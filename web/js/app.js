@@ -1,0 +1,386 @@
+import * as THREE from "three";
+import { GLTFLoader } from "../vendor/three/jsm/loaders/GLTFLoader.js";
+import { OrbitControls } from "../vendor/three/jsm/controls/OrbitControls.js";
+
+/* ---------------------------------------------------------------------
+ * Grundgeruest
+ * ------------------------------------------------------------------- */
+
+const canvas = document.getElementById("viewer");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.localClippingEnabled = true;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x11151a);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 1, 10000);
+const assemblyGroup = new THREE.Group();
+scene.add(assemblyGroup);
+
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x1a1a1a, 1.1));
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+keyLight.position.set(300, 420, 520);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xaecbff, 0.55);
+fillLight.position.set(-400, -200, -300);
+scene.add(fillLight);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.12;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+controls.mouseButtons = {
+  LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN,
+};
+controls.screenSpacePanning = true;
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener("resize", resize);
+resize();
+
+(function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+
+/* ---------------------------------------------------------------------
+ * Material-Darstellung je Werkstoff (muss zu scripts/export_viewer_assets.py
+ * passen; die GLBs tragen bereits PBR-Materialien, hier nur die
+ * Schnittflaechen-Fuellfarbe je Werkstoff)
+ * ------------------------------------------------------------------- */
+
+const CAP_COLOR = 0xff8a3d; // Schnittflaechen-Fuellfarbe (alle Werkstoffe)
+const HIGHLIGHT_COLOR = new THREE.Color(0x5bb6ff);
+
+/* ---------------------------------------------------------------------
+ * Schnittebene (gemeinsame Clipping-Plane-Liste fuer alle Materialien -
+ * Inhalt wird mutiert, nicht neu zugewiesen, damit alle Referenzen aktuell
+ * bleiben)
+ * ------------------------------------------------------------------- */
+
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const activeClipPlanes = [];
+let sectionEnabled = false;
+let sectionAxis = "long"; // "long" = Laengsschnitt, "cross" = Querschnitt
+let sectionSide = 1; // +1 oder -1
+let sectionPos = 50; // 0..100
+
+let modelBounds = new THREE.Box3();
+
+function updateCutPlane() {
+  if (sectionAxis === "cross") {
+    const zMin = modelBounds.min.z, zMax = modelBounds.max.z;
+    const z0 = zMin + (zMax - zMin) * (sectionPos / 100);
+    cutPlane.normal.set(0, 0, sectionSide);
+    cutPlane.constant = -sectionSide * z0;
+  } else {
+    const az = (sectionPos / 100) * Math.PI; // 0..180 Grad um die Achse
+    const nx = Math.cos(az) * sectionSide, ny = Math.sin(az) * sectionSide;
+    cutPlane.normal.set(nx, ny, 0);
+    cutPlane.constant = 0;
+  }
+}
+
+function applySectionState() {
+  updateCutPlane();
+  activeClipPlanes.length = 0;
+  if (sectionEnabled) activeClipPlanes.push(cutPlane);
+  for (const p of parts) for (const cap of p.caps) cap.visible = sectionEnabled;
+}
+
+/* ---------------------------------------------------------------------
+ * Bauteile laden
+ * ------------------------------------------------------------------- */
+
+const parts = []; // { meta, group, meshes:[], capMesh, visible }
+const ANCHOR_MONTAGE_ORDER = 7; // Statormodul bleibt beim Explodieren stehen
+const AXIAL_GAP = 55; // mm je Montageschritt-Differenz, bei 100% Explosion
+const RADIAL_GAP = 75; // mm zusaetzlicher Radialversatz der Rotorschaufeln
+
+const loader = new GLTFLoader();
+
+function loadPart(meta) {
+  return new Promise((resolve, reject) => {
+    loader.load(meta.file, (gltf) => {
+      const group = new THREE.Group();
+      group.name = meta.id;
+
+      const meshes = [];
+      gltf.scene.traverse((obj) => {
+        if (obj.isMesh) meshes.push(obj);
+      });
+
+      const caps = [];
+      for (const mesh of meshes) {
+        mesh.material.clippingPlanes = activeClipPlanes;
+        mesh.material.clipShadows = false;
+        group.add(mesh);
+
+        // Schnittflaechen-Fuellung: Rueckseiten-Kopie derselben Geometrie,
+        // als Kind von `mesh` angehaengt, damit sie dessen Transform
+        // (Position/Rotation) automatisch mit erbt.
+        const cap = new THREE.Mesh(
+          mesh.geometry,
+          new THREE.MeshBasicMaterial({
+            color: CAP_COLOR, side: THREE.BackSide,
+            clippingPlanes: [cutPlane],
+          })
+        );
+        cap.visible = false;
+        cap.renderOrder = 10;
+        mesh.add(cap);
+        caps.push(cap);
+      }
+
+      assemblyGroup.add(group);
+      parts.push({ meta, group, meshes, caps, visible: true });
+      resolve();
+    }, undefined, reject);
+  });
+}
+
+async function loadAll(manifest) {
+  const ordered = [...manifest.parts].sort((a, b) => a.montage_order - b.montage_order);
+  for (const meta of ordered) {
+    try {
+      await loadPart(meta);
+    } catch (e) {
+      console.error("Konnte Bauteil nicht laden:", meta.id, e);
+    }
+  }
+  applySectionState();
+  frameCamera();
+  buildPartsList(ordered);
+  document.getElementById("loading").hidden = true;
+}
+
+function frameCamera() {
+  modelBounds = new THREE.Box3().setFromObject(assemblyGroup);
+  const sphere = new THREE.Sphere();
+  modelBounds.getBoundingSphere(sphere);
+  const center = sphere.center;
+  const radius = sphere.radius;
+
+  // Aspect-bewusste Einpassung: auf schmalen Hochkant-Handybildschirmen ist
+  // das horizontale Sichtfeld viel enger als das vertikale - sonst wird die
+  // Baugruppe links/rechts angeschnitten.
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+  const minFov = Math.min(vFov, hFov);
+  const distance = (radius / Math.sin(minFov / 2)) * 1.08;
+
+  controls.target.copy(center);
+  // Seitlich-schraeger 3/4-Blick (Triebwerksprofil), nicht axial in die
+  // Bohrung hinein, damit beim ersten Laden die ganze Baugruppe zu sehen ist.
+  const dir = new THREE.Vector3(1.1, 0.6, 0.5).normalize();
+  camera.position.copy(center).addScaledVector(dir, distance);
+  camera.near = Math.max(radius * 0.01, 1);
+  camera.far = radius * 40;
+  camera.updateProjectionMatrix();
+  controls.update();
+}
+
+/* ---------------------------------------------------------------------
+ * Explosionsansicht
+ * ------------------------------------------------------------------- */
+
+function applyExplosion(factorPercent) {
+  const f = factorPercent / 100;
+  for (const p of parts) {
+    const order = p.meta.montage_order;
+    const dz = (order - ANCHOR_MONTAGE_ORDER) * AXIAL_GAP * f;
+    let dx = 0, dy = 0;
+    if (p.meta.is_blade) {
+      const a = (p.meta.angle_deg || 0) * Math.PI / 180;
+      dx = Math.cos(a) * RADIAL_GAP * f;
+      dy = Math.sin(a) * RADIAL_GAP * f;
+    }
+    p.group.position.set(dx, dy, dz);
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Bauteilliste (UI)
+ * ------------------------------------------------------------------- */
+
+const MATERIAL_SWATCH = {
+  PETG: "#9a9ea6", PA12: "#eeece4", TOUGH_RESIN: "#3a56c7",
+  STAHLBLECH_VERZINKT: "#c3cad0",
+};
+
+function buildPartsList(ordered) {
+  const ul = document.getElementById("partsList");
+  ul.innerHTML = "";
+  for (const meta of ordered) {
+    const partObj = parts.find((p) => p.meta.id === meta.id);
+    if (!partObj) continue;
+
+    const li = document.createElement("li");
+
+    const swatch = document.createElement("span");
+    swatch.className = "swatch";
+    swatch.style.background = MATERIAL_SWATCH[meta.material] || "#888";
+
+    const label = document.createElement("span");
+    label.className = "label";
+    label.innerHTML = `${meta.name.replace(/_/g, " ")}<small>${meta.process} · ${meta.material}</small>`;
+    label.addEventListener("click", () => showInfo(partObj));
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = true;
+    cb.addEventListener("change", () => {
+      partObj.group.visible = cb.checked;
+      partObj.visible = cb.checked;
+    });
+
+    li.append(swatch, label, cb);
+    ul.appendChild(li);
+  }
+}
+
+document.getElementById("partsShowAll").addEventListener("click", () => {
+  for (const p of parts) p.group.visible = true;
+  document.querySelectorAll("#partsList input[type=checkbox]").forEach((c) => (c.checked = true));
+});
+document.getElementById("partsHideAll").addEventListener("click", () => {
+  for (const p of parts) p.group.visible = false;
+  document.querySelectorAll("#partsList input[type=checkbox]").forEach((c) => (c.checked = false));
+});
+
+/* ---------------------------------------------------------------------
+ * Info-Karte
+ * ------------------------------------------------------------------- */
+
+function showInfo(partObj) {
+  const m = partObj.meta;
+  document.getElementById("infoName").textContent = m.name.replace(/_/g, " ");
+  document.getElementById("infoMaterial").textContent = m.material;
+  document.getElementById("infoProcess").textContent = m.process;
+  document.getElementById("infoBbox").textContent =
+    `${m.bbox_mm.x} × ${m.bbox_mm.y} × ${m.bbox_mm.z} mm`;
+  document.getElementById("infoOrder").textContent = `${m.montage_order}`;
+  openSheet("infoCard");
+}
+
+/* ---------------------------------------------------------------------
+ * Tap-Erkennung im 3D-View (Raycast), ohne die Orbit-Steuerung zu stoeren
+ * ------------------------------------------------------------------- */
+
+const raycaster = new THREE.Raycaster();
+const pointerNdc = new THREE.Vector2();
+let downInfo = null;
+
+canvas.addEventListener("pointerdown", (ev) => {
+  if (ev.isPrimary === false) { downInfo = null; return; }
+  downInfo = { x: ev.clientX, y: ev.clientY, t: performance.now(), multi: false };
+});
+canvas.addEventListener("pointermove", (ev) => {
+  if (downInfo && ev.buttons && !ev.isPrimary) downInfo.multi = true;
+});
+canvas.addEventListener("pointerup", (ev) => {
+  if (!downInfo || downInfo.multi) { downInfo = null; return; }
+  const dx = ev.clientX - downInfo.x, dy = ev.clientY - downInfo.y;
+  const dt = performance.now() - downInfo.t;
+  downInfo = null;
+  if (Math.hypot(dx, dy) > 8 || dt > 500) return; // war ein Drag, kein Tap
+
+  pointerNdc.x = (ev.clientX / window.innerWidth) * 2 - 1;
+  pointerNdc.y = -(ev.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNdc, camera);
+  const hits = raycaster.intersectObjects(assemblyGroup.children, true)
+    .filter((h) => h.object.material?.side !== THREE.BackSide); // Schnittflaechen-Caps ausschliessen
+
+  for (const hit of hits) {
+    let obj = hit.object;
+    while (obj.parent && obj.parent !== assemblyGroup) obj = obj.parent;
+    const partObj = parts.find((p) => p.group === obj);
+    if (partObj && partObj.group.visible) { // ausgeblendete Teile ignorieren
+      showInfo(partObj);
+      return;
+    }
+  }
+});
+
+/* ---------------------------------------------------------------------
+ * Bottom-Sheets / Toolbar
+ * ------------------------------------------------------------------- */
+
+const SHEETS = ["infoCard", "partsSheet", "sectionSheet", "explodeSheet"];
+function openSheet(id) {
+  const target = document.getElementById(id);
+  const wasOpen = target && !target.hidden;
+  for (const s of SHEETS) document.getElementById(s).hidden = true;
+  if (target) target.hidden = wasOpen; // war schon offen -> schliessen, sonst oeffnen
+  syncToolbarActive();
+}
+
+function syncToolbarActive() {
+  document.getElementById("btnParts").classList.toggle("active", !document.getElementById("partsSheet").hidden);
+  document.getElementById("btnSection").classList.toggle("active", !document.getElementById("sectionSheet").hidden);
+  document.getElementById("btnExplode").classList.toggle("active", !document.getElementById("explodeSheet").hidden);
+}
+
+document.getElementById("btnParts").addEventListener("click", () => openSheet("partsSheet"));
+document.getElementById("btnSection").addEventListener("click", () => openSheet("sectionSheet"));
+document.getElementById("btnExplode").addEventListener("click", () => openSheet("explodeSheet"));
+document.getElementById("infoClose").addEventListener("click", () => { document.getElementById("infoCard").hidden = true; });
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  frameCamera();
+});
+
+/* ---- Explosion ---- */
+const explodeSlider = document.getElementById("explodeSlider");
+const explodeValue = document.getElementById("explodeValue");
+explodeSlider.addEventListener("input", () => {
+  explodeValue.textContent = `${explodeSlider.value} %`;
+  applyExplosion(Number(explodeSlider.value));
+});
+
+/* ---- Schnittansicht ---- */
+const sectionEnable = document.getElementById("sectionEnable");
+const sectionPosSlider = document.getElementById("sectionPos");
+const sectionFlipBtn = document.getElementById("sectionFlip");
+const sectionAxisBtns = document.querySelectorAll("#sectionAxisGroup .seg");
+
+sectionEnable.addEventListener("change", () => {
+  sectionEnabled = sectionEnable.checked;
+  applySectionState();
+});
+sectionPosSlider.addEventListener("input", () => {
+  sectionPos = Number(sectionPosSlider.value);
+  applySectionState();
+});
+sectionFlipBtn.addEventListener("click", () => {
+  sectionSide *= -1;
+  applySectionState();
+});
+sectionAxisBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    sectionAxisBtns.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    sectionAxis = btn.dataset.axis;
+    applySectionState();
+  });
+});
+
+/* ---------------------------------------------------------------------
+ * Start
+ * ------------------------------------------------------------------- */
+
+fetch("assets/parts.json")
+  .then((r) => r.json())
+  .then((manifest) => loadAll(manifest))
+  .catch((e) => {
+    console.error(e);
+    document.getElementById("loading").textContent = "Fehler beim Laden der Baugruppe.";
+  });

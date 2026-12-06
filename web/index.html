@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Windkanal-Ventilator 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#111418">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<canvas id="viewer"></canvas>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div>Lade Baugruppe…</div>
+</div>
+
+<div id="infoCard" class="sheet" hidden>
+  <div class="sheet-handle"></div>
+  <button id="infoClose" class="icon-btn corner">✕</button>
+  <h2 id="infoName">—</h2>
+  <dl>
+    <dt>Werkstoff</dt><dd id="infoMaterial">—</dd>
+    <dt>Verfahren</dt><dd id="infoProcess">—</dd>
+    <dt>Begrenzungsquader</dt><dd id="infoBbox">—</dd>
+    <dt>Montageschritt</dt><dd id="infoOrder">—</dd>
+  </dl>
+</div>
+
+<div id="partsSheet" class="sheet" hidden>
+  <div class="sheet-handle"></div>
+  <h2>Bauteile</h2>
+  <div class="sheet-actions">
+    <button id="partsShowAll" class="chip">Alle einblenden</button>
+    <button id="partsHideAll" class="chip">Alle ausblenden</button>
+  </div>
+  <ul id="partsList"></ul>
+</div>
+
+<div id="sectionSheet" class="sheet" hidden>
+  <div class="sheet-handle"></div>
+  <h2>Schnittansicht</h2>
+  <div class="row">
+    <label class="switch-label">
+      <input type="checkbox" id="sectionEnable">
+      Schnitt aktiv
+    </label>
+  </div>
+  <div class="row seg-group" id="sectionAxisGroup">
+    <button class="seg active" data-axis="long">Längsschnitt</button>
+    <button class="seg" data-axis="cross">Querschnitt</button>
+  </div>
+  <div class="row">
+    <label for="sectionPos">Position</label>
+    <input type="range" id="sectionPos" min="0" max="100" value="50">
+  </div>
+  <div class="row">
+    <button id="sectionFlip" class="chip">Seite umschalten ⇄</button>
+  </div>
+</div>
+
+<div id="explodeSheet" class="sheet" hidden>
+  <div class="sheet-handle"></div>
+  <h2>Explosionsansicht</h2>
+  <div class="row">
+    <label for="explodeSlider">Auseinanderfahren</label>
+    <input type="range" id="explodeSlider" min="0" max="100" value="0">
+    <span id="explodeValue" class="value-badge">0 %</span>
+  </div>
+</div>
+
+<nav id="toolbar">
+  <button class="tool-btn" id="btnParts"><span class="tool-icon">▤</span><span>Teile</span></button>
+  <button class="tool-btn" id="btnExplode"><span class="tool-icon">⇕</span><span>Explosion</span></button>
+  <button class="tool-btn" id="btnSection"><span class="tool-icon">◐</span><span>Schnitt</span></button>
+  <button class="tool-btn" id="btnReset"><span class="tool-icon">⟲</span><span>Zurücksetzen</span></button>
+</nav>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

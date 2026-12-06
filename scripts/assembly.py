@@ -77,40 +77,70 @@ def main():
     print(f"Statormodul:    z = {stator_offset:7.1f} .. {hub_rear + m08.BOSS_LEN:7.1f}")
     print(f"Heckmodul:      z = {heck_offset:7.1f} .. {grille_offset:7.1f}")
 
-    asm = cq.Assembly()
-    asm.add(m01.build(), loc=cq.Location(cq.Vector(0, 0, einlauf_offset)), name="01_Einlaufmodul",
-            color=cq.Color(0.6, 0.6, 0.65, 1.0))
-    asm.add(place(m02.build(), nabe_offset, do_flip=True), name="02_Spinner",
-            color=cq.Color(0.8, 0.8, 0.85, 1.0))
-    asm.add(place(m03.build(), nabe_offset), name="03_Nabe", color=cq.Color(0.9, 0.5, 0.2, 1.0))
-
     blade = m04.build()
     z_slot_center = nabe_offset + NB["length"] - P.BLADE_ROOT["engagement_length"] / 2.0
+    containment_start = einlauf_offset + FL["thickness"] + E["vorlaenge"]
+    containment_end = containment_start + C["length"]
+
+    # Montagereihenfolge nach docs/Montageanleitung.md (1 = zuerst montiert).
+    # raw_shape = unplatziertes Bauteil (fuer Begrenzungsquader in Original-
+    # lage); z/flip/rot_z wie von place() erwartet.
+    parts = [
+        dict(key="01_einlaufmodul", name="Einlaufmodul", process="FDM", material="PETG",
+             montage_order=1, raw_shape=m01.build(), z=einlauf_offset, flip=False, rot_z=0.0,
+             color=(0.6, 0.6, 0.65, 1.0)),
+        dict(key="03_nabe", name="Nabe", process="SLS", material="PA12",
+             montage_order=3, raw_shape=m03.build(), z=nabe_offset, flip=False, rot_z=0.0,
+             color=(0.9, 0.5, 0.2, 1.0)),
+    ]
     for i in range(P.Z_ROTOR):
         angle = 360.0 * i / P.Z_ROTOR
-        asm.add(place(blade, z_slot_center, rot_z=angle), name=f"04_Schaufel_Rotor_{i+1}",
-                color=cq.Color(0.9, 0.7, 0.3, 1.0))
+        parts.append(dict(key=f"04_schaufel_rotor_{i+1}", name=f"Schaufel_Rotor_{i+1}",
+                           process="SLS", material="PA12", montage_order=4, raw_shape=blade,
+                           z=z_slot_center, flip=False, rot_z=angle, color=(0.9, 0.7, 0.3, 1.0),
+                           is_blade=True, angle_deg=angle))
+    parts += [
+        dict(key="05_deckscheibe", name="Deckscheibe", process="SLS", material="PA12",
+             montage_order=5, raw_shape=m05.build(), z=nabe_rear, flip=False, rot_z=0.0,
+             color=(0.9, 0.5, 0.2, 1.0)),
+        dict(key="06_rotoradapter", name="Rotoradapter", process="SLS", material="PA12",
+             montage_order=6, raw_shape=m06.build(), z=bell_forward_face, flip=True, rot_z=0.0,
+             color=(0.9, 0.5, 0.2, 1.0)),
+        dict(key="07_statormodul", name="Statormodul", process="FDM", material="PETG",
+             montage_order=7, raw_shape=m07.build(), z=stator_offset, flip=False, rot_z=0.0,
+             color=(0.6, 0.6, 0.65, 1.0)),
+        dict(key="08_motoradapter", name="Motoradapter", process="FDM", material="PETG",
+             montage_order=8, raw_shape=m08.build(), z=motoradapter_offset, flip=False, rot_z=0.0,
+             color=(0.5, 0.5, 0.55, 1.0)),
+        dict(key="09_heckmodul_aussenschale", name="Heckmodul_Aussenschale", process="FDM",
+             material="PETG", montage_order=9, raw_shape=m09.build(), z=heck_offset, flip=False,
+             rot_z=0.0, color=(0.6, 0.6, 0.65, 1.0)),
+        dict(key="10_heckkegel", name="Heckkegel", process="FDM", material="PETG",
+             montage_order=10, raw_shape=m10.build(), z=heckkegel_offset, flip=False, rot_z=0.0,
+             color=(0.6, 0.6, 0.65, 1.0)),
+        dict(key="02_spinner", name="Spinner", process="FDM", material="PETG",
+             montage_order=11, raw_shape=m02.build(), z=nabe_offset, flip=True, rot_z=0.0,
+             color=(0.8, 0.8, 0.85, 1.0)),
+        dict(key="11_schutzgitter", name="Schutzgitter", process="FDM", material="PETG",
+             montage_order=12, raw_shape=m11.build(), z=grille_offset, flip=False, rot_z=0.0,
+             color=(0.3, 0.3, 0.3, 1.0)),
+    ]
 
-    asm.add(place(m05.build(), nabe_rear), name="05_Deckscheibe", color=cq.Color(0.9, 0.5, 0.2, 1.0))
-    asm.add(place(m06.build(), bell_forward_face, do_flip=True), name="06_Rotoradapter",
-            color=cq.Color(0.9, 0.5, 0.2, 1.0))
+    asm = cq.Assembly()
+    for part in parts:
+        shape = place(part["raw_shape"], part["z"], do_flip=part["flip"], rot_z=part["rot_z"])
+        asm.add(shape, name=part["key"], color=cq.Color(*part["color"]))
 
-    asm.add(place(m07.build(), stator_offset), name="07_Statormodul", color=cq.Color(0.6, 0.6, 0.65, 1.0))
-    asm.add(place(m08.build(), motoradapter_offset), name="08_Motoradapter", color=cq.Color(0.5, 0.5, 0.55, 1.0))
-    asm.add(place(m09.build(), heck_offset), name="09_Heckmodul_Aussenschale",
-            color=cq.Color(0.6, 0.6, 0.65, 1.0))
-    asm.add(place(m10.build(), heckkegel_offset), name="10_Heckkegel", color=cq.Color(0.6, 0.6, 0.65, 1.0))
-    asm.add(place(m11.build(), grille_offset), name="11_Schutzgitter", color=cq.Color(0.3, 0.3, 0.3, 1.0))
-
-    return asm, dict(
+    info = dict(
         einlauf_offset=einlauf_offset, einlauf_len=einlauf_len,
-        containment_start=einlauf_offset + FL["thickness"] + E["vorlaenge"],
-        containment_end=einlauf_offset + FL["thickness"] + E["vorlaenge"] + C["length"],
+        containment_start=containment_start, containment_end=containment_end,
         nabe_offset=nabe_offset, nabe_rear=nabe_rear, z_slot_center=z_slot_center,
         stator_offset=stator_offset, hub_rear=hub_rear, heck_offset=heck_offset,
         grille_offset=grille_offset, motoradapter_offset=motoradapter_offset,
         bell_forward_face=bell_forward_face, heckkegel_offset=heckkegel_offset,
+        parts=parts,
     )
+    return asm, info
 
 
 if __name__ == "__main__":

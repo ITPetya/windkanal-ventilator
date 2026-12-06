@@ -3,3 +3,4 @@
 # aarch64-Binaerwheels fuer cadquery-ocp - kein Miniforge/conda noetig.
 cadquery==2.8.0
 numpy==2.5.5
+trimesh==5.2.2

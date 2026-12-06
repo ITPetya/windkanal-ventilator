@@ -1,0 +1,14 @@
+[Unit]
+Description=Windkanal-Ventilator 3D-Viewer (statischer Webserver, Port 8080)
+After=network.target
+
+[Service]
+Type=simple
+User=development
+WorkingDirectory=/home/development/projekte/windkanal-ventilator/web
+ExecStart=/usr/bin/python3 /home/development/projekte/windkanal-ventilator/web/serve.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
