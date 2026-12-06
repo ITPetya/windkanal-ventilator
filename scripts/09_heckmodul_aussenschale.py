@@ -19,8 +19,10 @@ FAST = P.FASTENER_M3
 
 def build():
     z = 0.0
+    # Vorderflansch: Gewindeeinsaetze sitzen im Statormodul-Rueckflansch
+    # (Skript 07), hier daher Durchgangsbohrungen.
     model = flange_disk(MF["outer_d"], MF["bore_id"], MF["thickness"],
-                         MF["n_bolts"], MF["pcd"], FAST["insert_hole_d"], origin_z=z)
+                         MF["n_bolts"], MF["pcd"], FAST["clearance_hole_d"], origin_z=z)
     model = spigot_female_cut(model, MF["spigot_d"] + MF["spigot_clearance_dia"],
                                MF["spigot_depth"], origin_z=z)
     z += MF["thickness"]
@@ -31,8 +33,10 @@ def build():
     model = model.union(shell)
     z += HM["auslass_laenge"]
 
+    # Gitterflansch: traegt die Gewindeeinsaetze, das Schutzgitter (Skript 11)
+    # hat dazu passende Durchgangsbohrungen.
     grille_flange = flange_disk(GM["outer_d"], P.DUCT_ID, GM["thickness"],
-                                 GM["n_bolts"], GM["pcd"], FAST["clearance_hole_d"],
+                                 GM["n_bolts"], GM["pcd"], FAST["insert_hole_d"],
                                  origin_z=z)
     model = model.union(grille_flange)
     z += GM["thickness"]

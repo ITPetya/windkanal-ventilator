@@ -38,9 +38,11 @@ def vane_solid():
 def build():
     z = 0.0
 
-    # Vorderflansch (weiblich: Nut fuer Einlaufmodul-Zentrierbund)
+    # Vorderflansch (weiblich: Nut fuer Einlaufmodul-Zentrierbund). Die
+    # Gewindeeinsaetze sitzen im Einlaufmodul-Rueckflansch (Skript 01);
+    # hier daher Durchgangsbohrungen.
     model = flange_disk(MF["outer_d"], MF["bore_id"], MF["thickness"],
-                         MF["n_bolts"], MF["pcd"], FAST["insert_hole_d"], origin_z=z)
+                         MF["n_bolts"], MF["pcd"], FAST["clearance_hole_d"], origin_z=z)
     model = spigot_female_cut(model, MF["spigot_d"] + MF["spigot_clearance_dia"],
                                MF["spigot_depth"], origin_z=z)
     z += MF["thickness"]
@@ -71,6 +73,25 @@ def build():
                .box(r_len, SM["cable_channel_w"], SM["cable_channel_h"],
                     centered=(True, True, False)))
     model = model.cut(channel)
+
+    # Montagepunkt fuer einen Hall- oder Reflexsensor zur Drehzahlmessung:
+    # kleiner Gewindeeinsatz-Boss radial auf dem Gehaeuse, mittig ueber
+    # der Nabe, 90 Grad versetzt zum Kabelkanal, damit beides unabhaengig
+    # zugaenglich bleibt.
+    sensor_angle = angle + math.pi / 2.0
+    sensor_r = SHELL_OD / 2.0
+    ux, uy = math.cos(sensor_angle), math.sin(sensor_angle)
+    boss_h = 6.0
+    boss = (cq.Workplane("XY").workplane(offset=z_vane_center - 6.0)
+            .moveTo(sensor_r * ux, sensor_r * uy)
+            .circle(7.0).extrude(12.0))
+    model = model.union(boss)
+    sensor_plane = cq.Plane(
+        origin=((sensor_r + boss_h) * ux, (sensor_r + boss_h) * uy, z_vane_center),
+        normal=(-ux, -uy, 0), xDir=(0, 0, 1))
+    sensor_hole = cq.Workplane(sensor_plane).circle(FAST["insert_hole_d"] / 2.0) \
+        .extrude(FAST["insert_blind_depth"])
+    model = model.cut(sensor_hole)
 
     z += SM["axial_laenge"]
 

@@ -5,12 +5,16 @@ einen kleinen saugenden Schul-Windkanal. Alle Bauteile werden aus einer
 zentralen Parameterdatei per CadQuery erzeugt und als STEP/STL exportiert.
 
 Auslegungspunkt: Q = 0,30 m^3/s, Delta p_t = 250 Pa, Kanal-ID 150 mm,
-n ~ 4700 1/min. Details siehe `docs/Auslegungsbericht.md`.
+n = 5500 1/min, D_Nabe = 56 mm (beide begruendet aus der Vorgabespanne
+gewaehlt, s. Bericht). Details siehe `docs/Auslegungsbericht.md`.
 
 ## Projektstruktur
 
 ```
-docs/              Auslegungsbericht, Stueckliste, Druckempfehlungen, Montage
+docs/              Auslegungsbericht.md      - Rechnung, Annahmen, Pruefergebnisse
+                   Stueckliste.md            - Bauteile + Kaufteile
+                   Druckempfehlungen.md      - P2S-Druckparameter je FDM-Teil
+                   Montageanleitung.md       - Schritt-fuer-Schritt-Montage
 params/            zentrale Parameterdatei (parameters.py)
 scripts/           ein Python-Skript pro Bauteil + Baugruppe + Pruefskript
 out/               generierte STEP/STL-Dateien (Ergebnis von generate_all.py)
@@ -53,4 +57,4 @@ Konsolenausgabe und in `docs/Auslegungsbericht.md`, Abschnitt "Pruefergebnisse".
 - [x] Etappe 3: Parameterdatei
 - [x] Etappe 4: Bauteile
 - [x] Etappe 5: Baugruppe und Pruefskript
-- [ ] Etappe 6: Stueckliste, Druckempfehlungen, Montageanleitung
+- [x] Etappe 6: Stueckliste, Druckempfehlungen, Montageanleitung

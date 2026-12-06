@@ -437,9 +437,9 @@ Nullpunkt an der Diffusorflansch-Vorderseite).
 | 4 | Schaufel_Rotor (je 1 Stk.) | SLS | 1,94 g |
 | 5 | Deckscheibe | SLS | 6,80 g |
 | 6 | Rotoradapter | SLS | 22,52 g |
-| 7 | Statormodul | FDM | 221,14 g |
+| 7 | Statormodul | FDM | 222,87 g |
 | 8 | Motoradapter | FDM | 19,50 g |
-| 9 | Heckmodul_Aussenschale | FDM | 160,61 g |
+| 9 | Heckmodul_Aussenschale | FDM | 160,63 g |
 | 10 | Heckkegel | FDM | 9,99 g |
 | 11 | Schutzgitter | FDM | 64,53 g |
 | 12-15 | Pruefkoerper | FDM/SLS | 1,11-36,77 g |
@@ -455,6 +455,22 @@ rotationssymmetrischen Spitzenspiel-Nachweis oben). Keine CFD, keine
 FEM-Simulation der Spannungen (nur Handrechnung Abschnitt 12), keine
 Schwingungs-/Wuchtanalyse (siehe Montageanleitung fuer das praktische
 Vorgehen).
+
+Beim Zusammenstellen der Stueckliste (Etappe 6) wurde ausserdem eine
+Inkonsistenz bei drei Flanschbohrungen gefunden und korrigiert: die
+Statormodul-Vorderseite und die Heckmodul-Vorderseite hatten faelschlich
+ebenfalls Gewindeeinsatz-Bohrungen (Ø4,0 mm) statt Durchgangsbohrungen
+(Ø3,4 mm), und der Gitterflansch am Heckmodul hatte Durchgangsbohrungen
+statt Gewindeeinsaetze - in Summe haette an diesen Verbindungen keine
+Seite ein Gegengewinde gehabt. Behoben in den Skripten 07 und 09; die
+Massen in der Tabelle oben spiegeln den korrigierten Stand wider.
+
+Ebenfalls in Etappe 6 ergaenzt: der in Abschnitt 12/Montageanleitung
+vorausgesetzte Montagepunkt fuer einen Hall- oder Reflexsensor war im
+CAD-Modell des Statormoduls (Skript 07) noch nicht vorhanden und wurde
+nachtraeglich als radialer Gewindeeinsatz-Boss auf dem Gehaeuse (90°
+versetzt zum Kabelkanal) hinzugefuegt - daher die leicht hoehere
+Statormodul-Masse (222,87 g statt 221,27 g) in der Tabelle oben.
 
 Die urspruengliche Schaetzung der Schaufel-/Nabensegmentmasse
 (Annahme 10, Abschnitt 15) wird durch die tatsaechliche CAD-Masse ersetzt:
