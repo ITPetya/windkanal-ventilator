@@ -326,6 +326,71 @@ GRILLE_MOUNT = dict(
     pcd=168.0,
     max_opening=6.0,           # mm, Maschenweite (ANNAHME, finger-sicher, ISO 13857)
     rim_width=4.0,
+    thickness=4.0,             # mm, Rahmendicke
+    n_rings=5,                 # konzentrische Ringe als Fingerschutz
+)
+
+# ---------------------------------------------------------------------------
+# 7b. Modul- und Bauteilgeometrie (Laengen, Naben, Spinner, Deckscheibe, ...)
+# ---------------------------------------------------------------------------
+
+SHELL_WALL = 3.2                 # mm, Standard-Gehaeusewandstaerke FDM (Vielfaches 0.4)
+SHELL_OD = DUCT_ID + 2 * SHELL_WALL   # mm, Aussendurchmesser der Kanalwand ausserhalb des Containment-Bereichs
+
+NABE = dict(
+    length=40.0,                 # mm, axiale Baulaenge der Nabe
+    bore_d=ROTOR_ADAPTER["hub_interface_d"] + 0.2,   # mm, Bohrung fuer Rotoradapter (0.1mm Spiel/Seite)
+    adapter_bolt_pcd=42.0,        # mm, Lochkreis Rotoradapter<->Nabe (zwischen Bohrung und Nabenaussenradius)
+    adapter_bolt_count=3,
+    spinner_boss_pcd=40.0,        # mm, Lochkreis fuer Spinner-Befestigung
+    spinner_boss_count=3,
+    deckscheibe_bolt_pcd=48.0,    # mm, Lochkreis Deckscheibe<->Nabe (zwischen den Schaufeln)
+)
+
+DECKSCHEIBE = dict(
+    thickness=4.0,                # mm
+    bore_d=NABE["bore_d"],
+)
+
+SPINNER = dict(
+    length=45.0,                  # mm, Baulaenge Nasenkappe
+    wall=1.6,                     # mm, Vielfaches 0.4
+    tip_radius=3.0,                # mm, Rundung an der Spitze
+    bolt_pcd=NABE["spinner_boss_pcd"],
+    bolt_count=NABE["spinner_boss_count"],
+)
+
+EINLAUFMODUL = dict(
+    vorlaenge=25.0,                 # mm, Uebergang Flansch -> Containment-Beginn
+    nachlaenge=20.0,                 # mm, Containment-Ende -> Rueckflansch
+    # Gesamtlaenge = vorlaenge + CONTAINMENT.length + nachlaenge
+)
+
+STATORMODUL = dict(
+    hub_od=D_HUB,                  # mm, zentrale Nabe fuer Motoradapter (gleich wie Rotor-Nabe)
+    axial_laenge=46.0,              # mm, Baulaenge (>= Statorsehne + Randbereiche)
+    cable_channel_w=4.0,             # mm, Kabelkanal-Breite (3 Motorphasenleitungen)
+    cable_channel_h=3.0,             # mm, Kabelkanal-Tiefe
+    cable_channel_vane_index=0,      # welche Leitschaufel den Kanal erhaelt
+)
+
+HECKMODUL = dict(
+    auslass_laenge=40.0,            # mm, Laenge der Aussenschale hinter dem Stator bis Gitterflansch
+)
+
+HECKKEGEL = dict(
+    laenge=40.0,                    # mm, Kegellaenge ab Statornabe-Rueckflaeche
+    spitzenradius=3.0,               # mm
+    bolt_pcd=22.0,                    # mm, gleich wie Nabe-Rotoradapter fuer Normteile
+    bolt_count=3,
+)
+
+TESTPIECES = dict(
+    ring_bore_test_height=15.0,     # mm, Gehaeusebohrungs-Pruefring
+    ring_bore_test_wall=4.0,         # mm
+    flansch_test_arc_deg=70.0,       # mm, Bogenausschnitt mit 2 Einsatzbohrungen
+    schaufelfuss_test_length=25.0,   # mm, axiale Laenge der Fuss-Probe
+    nabensegment_test_arc_deg=90.0,  # Grad, Ausschnitt der Nabe mit einer Nut
 )
 
 # ---------------------------------------------------------------------------
