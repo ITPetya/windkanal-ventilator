@@ -196,3 +196,16 @@ def find_part(parts, name):
         if p["name"] == name:
             return p
     raise KeyError(name)
+
+
+def load_part_module(script_path):
+    """Laedt ein Bauteilskript (Dateiname beginnt mit Ziffern, daher kein
+    regulaerer Modulname) als Python-Modul, ohne dessen __main__-Block
+    auszufuehren (der Export passiert hier nicht automatisch)."""
+    import importlib.util
+    import pathlib
+    script_path = pathlib.Path(script_path)
+    spec = importlib.util.spec_from_file_location(script_path.stem, script_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module

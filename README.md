@@ -49,8 +49,8 @@ Konsolenausgabe und in `docs/Auslegungsbericht.md`, Abschnitt "Pruefergebnisse".
 ## Status
 
 - [x] Etappe 1: Umgebung
-- [ ] Etappe 2: Auslegungsrechnung und Bericht
-- [ ] Etappe 3: Parameterdatei
-- [ ] Etappe 4: Bauteile
-- [ ] Etappe 5: Baugruppe und Pruefskript
+- [x] Etappe 2: Auslegungsrechnung und Bericht
+- [x] Etappe 3: Parameterdatei
+- [x] Etappe 4: Bauteile
+- [x] Etappe 5: Baugruppe und Pruefskript
 - [ ] Etappe 6: Stueckliste, Druckempfehlungen, Montageanleitung

@@ -277,7 +277,7 @@ CONTAINMENT = dict(
     sheet_thickness=0.5,          # mm, Parameterbereich 0.5-1.0
     wall_min=4.0,                 # mm, Mindestwandstaerke Einlaufmodul im Bereich
     shoulder_height=2.0,          # mm, >= sheet_thickness + 1 mm
-    length=75.0,                  # mm, Rotor axial + 2x mittlere Schaufelsehne
+    length=85.0,                  # mm, Laufrad (Nabe, 40 mm) axial + 2x mittlere Schaufelsehne (22 mm)
     blank_overlap=20.0,           # mm, Ueberlappung Blechzuschnitt
     material="verzinktes Stahlband, DX51D+Z-aehnlich (ANNAHME)",
     rm_mpa=300.0,                 # ANNAHME, Zugfestigkeit Blech
@@ -362,13 +362,16 @@ SPINNER = dict(
 
 EINLAUFMODUL = dict(
     vorlaenge=25.0,                 # mm, Uebergang Flansch -> Containment-Beginn
-    nachlaenge=20.0,                 # mm, Containment-Ende -> Rueckflansch
+    nachlaenge=5.0,                  # mm, Containment-Ende -> Rueckflansch (klein gehalten,
+    # damit das Laufrad bei der gegebenen Motor-/Adapter-Baulaenge innerhalb
+    # des Containment-Bereichs bleibt, s. scripts/assembly.py)
     # Gesamtlaenge = vorlaenge + CONTAINMENT.length + nachlaenge
 )
 
 STATORMODUL = dict(
     hub_od=D_HUB,                  # mm, zentrale Nabe fuer Motoradapter (gleich wie Rotor-Nabe)
-    axial_laenge=46.0,              # mm, Baulaenge (>= Statorsehne + Randbereiche)
+    axial_laenge=28.0,              # mm, Baulaenge (>= Statorsehne ~21 mm + Randbereiche;
+    # klein gehalten, damit das Laufrad axial im Containment-Bereich bleibt)
     cable_channel_w=4.0,             # mm, Kabelkanal-Breite (3 Motorphasenleitungen)
     cable_channel_h=3.0,             # mm, Kabelkanal-Tiefe
     cable_channel_vane_index=0,      # welche Leitschaufel den Kanal erhaelt

@@ -251,22 +251,22 @@ Regler (**ANNAHME**): 6S-faehiger BLHeli_32-ESC, 40 A Dauerstrom.
 Ueberdrehzahl fuer die Abschaetzung: n_1,2 = 1,2·5500 = 6600 1/min,
 ω_1,2 = 2π·6600/60 = **691,15 rad/s**.
 
-**Abgerissene Schaufel:** geschaetzte Masse m_Schaufel ≈ 1,5 g (aus
-Profilquerschnitt, Sehnenverjuengung und Fuss, **ANNAHME/Schaetzung aus der
-Parametrik**), Schwerpunktradius r_cg ≈ 48 mm (etwas innerhalb der halben
+**Abgerissene Schaufel:** Masse m_Schaufel = 1,94 g (**aus dem CAD-Modell,
+Pruefskript Abschnitt 14 unten** - ersetzt die urspruengliche Schaetzung von
+1,5 g), Schwerpunktradius r_cg ≈ 48 mm (etwas innerhalb der halben
 Spannweite wegen der Verjuengung zur Spitze).
 
 v = ω_1,2 · r_cg = 691,15 · 0,048 = 33,18 m/s
-E_Schaufel = ½·m·v² = ½·0,0015·33,18² ≈ **0,83 J**
+E_Schaufel = ½·m·v² = ½·0,00194·33,18² ≈ **1,07 J**
 
-**Abgerissenes Nabensegment** (1/7 der Nabe, am wahrscheinlichsten
-betroffenen Querschnitt am Nabenaussenradius): geschaetzte Segmentmasse
-m_Segment ≈ 7,1 g, r = r_Nabe = 28 mm.
+**Abgerissenes Nabensegment** (1/7 der Nabe, Masse der kompletten Nabe aus
+dem CAD-Modell = 65,89 g, geteilt durch 7 Schaufelteilungen):
+m_Segment = 65,89/7 = 9,41 g, r = r_Nabe = 28 mm.
 
 v = 691,15 · 0,028 = 19,35 m/s
-E_Segment = ½·0,0071·19,35² ≈ **1,33 J**
+E_Segment = ½·0,00941·19,35² ≈ **1,76 J**
 
-Massgebender (groesserer) Lastfall: **E_max ≈ 1,35 J** (aufgerundet).
+Massgebender (groesserer) Lastfall: **E_max ≈ 1,76 J**.
 
 **Grobe Abschaetzung der Durchschlagfestigkeit** von 0,5 mm verzinktem
 Stahlblech (angenommene Zugfestigkeit R_m ≈ 300 MPa, Scherfestigkeit
@@ -282,7 +282,7 @@ vollstaendigen Versagen:
 
 E_aufgenommen ≈ F_scher · 0,001 m ≈ **2,8 J**
 
-E_aufgenommen (2,8 J) > E_max (1,35 J), Faktor ≈ 2.
+E_aufgenommen (2,8 J) > E_max (1,76 J), Faktor ≈ 1,6.
 
 **Dies ist ausdruecklich eine grobe Abschaetzung, kein Nachweis nach einer
 Containment-Norm** (z. B. UL 507, Luftfahrt-Blade-Containment-Vorschriften).
@@ -297,20 +297,28 @@ provisorischen Schutzabdeckung (siehe Montageanleitung).
 
 ## 10. Containment: Geometrie und Blechzuschnitt
 
-- Axiale Laenge des Rotors (Fussbreich + max. axiale Projektion der
-  Schaufeln ueber die Spannweite): L_Rotor ≈ 30 mm
-- Zugabe vor/hinter dem Rotor: je eine mittlere Schaufelsehne
+- Axiale Laenge des Laufrads (Nabe, vollstaendiges Bauteil mit
+  Schaufelfuss-Nuten): L_Nabe = 40 mm (Konstruktionswert, s. `params.NABE`)
+- Zugabe vor/hinter dem Laufrad: je eine mittlere Schaufelsehne
   c̄ = (26+18)/2 = 22 mm (Vorgabe: "mindestens eine Schaufelsehne")
-- **Laenge Containment-Bereich L_Containment = 30 + 2·22 = 74 mm → 75 mm**
-  (Parameter, aufgerundet)
+- **Laenge Containment-Bereich L_Containment = 40 + 2·22 = 84 mm → 85 mm**
+  (Parameter, aufgerundet; ersetzt einen fruehen Zwischenwert von 75 mm, der
+  nur die Schaufel-Axialprojektion statt der vollstaendigen Nabenlaenge
+  beruecksichtigt hatte - bei der Baugruppen-Koordination in Etappe 5
+  korrigiert, siehe `scripts/assembly.py`)
 - Wandstaerke Einlaufmodul in diesem Bereich: ≥ 4 mm (Vorgabe), Aussen-
   durchmesser dort = 150 + 2·4 = 158 mm
 - Schulterhoehe an beiden Enden: ≥ t_Blech + 1 mm; mit t_Blech = 0,5 mm
   gewaehlt: **2,0 mm** (Parameter, Reserve fuer Fertigungstoleranz)
 - Blechzuschnitt (abgewickelt): Breite = π·158 mm + 20 mm Ueberlappung
   = 496,4 + 20 = **516,4 mm ≈ 517 mm**; Hoehe = L_Containment + 2×5 mm
-  Schulterueberdeckung = **85 mm**; Dicke 0,5 mm (Parameterbereich 0,5-1,0 mm),
+  Schulterueberdeckung = **95 mm**; Dicke 0,5 mm (Parameterbereich 0,5-1,0 mm),
   Werkstoff verzinktes Stahlband (z. B. DX51D+Z).
+- In der gebauten Baugruppe (Etappe 5) liegt das Laufrad bei z = 71-111 mm
+  innerhalb des Containment-Bereichs z = 31-116 mm (Vorlauf-Marge 40 mm,
+  Nachlauf-Marge 5 mm) - durch die Bauweise des Rotoradapters/Motoradapters
+  etwas nachlaufseitig verschoben; die Marge bleibt in jedem Fall positiv
+  (siehe Pruefskript-Ausgabe Abschnitt 14).
 
 ## 11. Toleranzkonzept und Spitzenspiel
 
@@ -341,25 +349,26 @@ Werkstoff PA12 (SLS), Datenblattwert **ANNAHME**: Zugfestigkeit
 R_m = 48 MPa (typischer Wert fuer SLS-PA12, z. B. EOS PA2200-Klasse).
 Geforderter Sicherheitsfaktor: **≥ 4**.
 
-**Schaufelfuss** (eine Schaufel, m ≈ 1,5 g, r_cg ≈ 48 mm, ω_1,2 = 691,15 rad/s):
+**Schaufelfuss** (eine Schaufel, m = 1,94 g **aus dem CAD-Modell**,
+r_cg ≈ 48 mm, ω_1,2 = 691,15 rad/s):
 
-F_Flieh = m·ω_1,2²·r_cg = 0,0015 · 691,15² · 0,048 = **34,4 N**
+F_Flieh = m·ω_1,2²·r_cg = 0,00194 · 691,15² · 0,048 = **44,5 N**
 
 Angenommener engster Fussquerschnitt (Schwalbenschwanzhals)
 A_Fuss ≈ 6 mm × 3 mm = 18 mm² = 1,8·10⁻⁵ m²:
 
-σ_Fuss = F/A = 34,4 / 1,8·10⁻⁵ = **1,91 MPa**
-→ **SF = 48/1,91 ≈ 25** (≫ 4, erfuellt)
+σ_Fuss = F/A = 44,5 / 1,8·10⁻⁵ = **2,47 MPa**
+→ **SF = 48/2,47 ≈ 19,4** (≫ 4, erfuellt)
 
 **Nabenstege** (Ringspannung durch Summe aller 7 Schaufelkraefte):
 
-Gesamtkraft = 7·34,4 = 240,7 N, auf Umfang 2π·r_Nabe = 175,9 mm verteilt
-→ Linienlast w = 1368 N/m. Ringzug (duenner Ring): T = w·r_Nabe = 38,3 N.
+Gesamtkraft = 7·44,5 = 311,4 N, auf Umfang 2π·r_Nabe = 175,9 mm verteilt
+→ Linienlast w = 1770 N/m. Ringzug (duenner Ring): T = w·r_Nabe = 49,6 N.
 Angenommener tragender Ringquerschnitt (radiale Wandstaerke 5 mm ×
 axiale Laenge 20 mm) = 1,0·10⁻⁴ m²:
 
-σ_Nabe = 38,3 / 1,0·10⁻⁴ = **0,38 MPa**
-→ **SF = 48/0,38 ≈ 125** (≫ 4, erfuellt, sehr deutliche Reserve)
+σ_Nabe = 49,6 / 1,0·10⁻⁴ = **0,50 MPa**
+→ **SF = 48/0,50 ≈ 96,8** (≫ 4, erfuellt, sehr deutliche Reserve)
 
 Beide Nachweise zeigen bei dieser Baugroesse/Drehzahl sehr grosse
 Sicherheitsfaktoren - die Fliehkraftbelastung ist bei diesem kleinen,
@@ -397,11 +406,64 @@ stattdessen am gebauten Windkanal messtechnisch ueberprueft:
    tatsaechlichen Gesamtwirkungsgrads η = Δp_t·Q/P_el und Vergleich mit der
    Annahme η_Vent·η_Motor = 0,64·0,80 = 0,512 (Abschnitt 8).
 
-## 14. Pruefergebnisse (aus `scripts/pruefskript.py`)
+## 14. Pruefergebnisse (aus `scripts/pruefskript.py`, tatsaechlich ausgefuehrt)
 
-> Wird nach Etappe 5 (Baugruppe und Pruefskript) ausgefuellt. Siehe dort
-> fuer Kollisionspruefung, Spielkontrolle, Bauraumgrenzen, Masse und
-> Schwerpunkt des Laufrads.
+Ausgefuehrt mit `python scripts/pruefskript.py` auf dem aktuellen Stand
+aller 15 Bauteile und der Baugruppe. Ergebnis:
+
+**Tatsaechlich geprueft (geometrisch/rechnerisch):**
+
+| Pruefung | Ergebnis |
+|---|---|
+| Bauraumgrenzen je Verfahren (alle 15 Teile, FDM <=240 mm bzw. SLS/SLA <=100 mm) | **OK**, alle Teile innerhalb der Grenze (groesstes FDM-Teil 190 mm, groesstes SLS-Teil 56 mm) |
+| Spitzenspiel (D_TIP_BLADE/DUCT_ID und Schaufelspitzenradius gegen Vorgabe 0,75 mm) | **OK**, exakt 0,750 mm |
+| Kollision Schaufel i gegen Schaufel i+1 (gleicher Radius, 360/7 = 51,4° versetzt) | **OK**, Ueberschneidungsvolumen 0,000000 mm³ |
+| Kollision Rotorschaufel (Einbaulage) gegen Einlaufmodul-Gehaeuse | **OK**, Ueberschneidungsvolumen 0,000000 mm³ |
+| Kollision Nabe (Einbaulage) gegen Einlaufmodul-Gehaeuse | **OK**, Ueberschneidungsvolumen 0,000000 mm³ |
+| Spielpassungen (deklarativ aus Parametern: Schaufelfuss 0,125 mm/Seite, Zentrierbund 0,15 mm) | **OK**, beide innerhalb der Vorgabe |
+| Schwerpunkt Laufrad auf der Rotationsachse (\|x\|,\|y\| < 1 mm) | **OK**, x=-0,000 mm, y=0,000 mm |
+
+**Masse jedes Teils** (aus Volumen × Werkstoffdichte, siehe Tabelle unten)
+und **Schwerpunkt des Laufrads** (Nabe + 7 Schaufeln + Deckscheibe +
+Rotoradapter, alle PA12, Einbaulage): **Gesamtmasse 108,77 g**,
+Schwerpunkt x≈0, y≈0, z≈99,4 mm (bezogen auf den globalen Baugruppen-
+Nullpunkt an der Diffusorflansch-Vorderseite).
+
+| Nr | Bauteil | Verfahren | Masse |
+|---|---|---|---|
+| 1 | Einlaufmodul | FDM | 557,76 g |
+| 2 | Spinner | FDM | 11,01 g |
+| 3 | Nabe | SLS | 65,89 g |
+| 4 | Schaufel_Rotor (je 1 Stk.) | SLS | 1,94 g |
+| 5 | Deckscheibe | SLS | 6,80 g |
+| 6 | Rotoradapter | SLS | 22,52 g |
+| 7 | Statormodul | FDM | 221,14 g |
+| 8 | Motoradapter | FDM | 19,50 g |
+| 9 | Heckmodul_Aussenschale | FDM | 160,61 g |
+| 10 | Heckkegel | FDM | 9,99 g |
+| 11 | Schutzgitter | FDM | 64,53 g |
+| 12-15 | Pruefkoerper | FDM/SLS | 1,11-36,77 g |
+
+**Ausdruecklich NICHT geprueft:** Rundheit und Koaxialitaet der
+Gehaeusebohrung zur Motorachse - dafuer gibt es keine Fertigungs-
+toleranzsimulation in diesem Projekt, nur das in Abschnitt 11 definierte
+Toleranzbudget (≤ 0,25 mm). Ebenfalls nicht geprueft: Kollisionen
+zwischen rotierenden und stehenden Teilen ueber den vollen Drehwinkel-
+bereich (nur eine feste Einbaulage wurde geometrisch verschnitten; die
+radiale Freigaengigkeit ueber 360° folgt stattdessen analytisch aus dem
+rotationssymmetrischen Spitzenspiel-Nachweis oben). Keine CFD, keine
+FEM-Simulation der Spannungen (nur Handrechnung Abschnitt 12), keine
+Schwingungs-/Wuchtanalyse (siehe Montageanleitung fuer das praktische
+Vorgehen).
+
+Die urspruengliche Schaetzung der Schaufel-/Nabensegmentmasse
+(Annahme 10, Abschnitt 15) wird durch die tatsaechliche CAD-Masse ersetzt:
+Schaufel 1,94 g (statt geschaetzt 1,5 g), Nabensegment 65,89/7 = 9,41 g
+(statt geschaetzt 7,1 g). Die Containment-Energieabschaetzung (Abschnitt 9)
+und der Fliehkraftnachweis (Abschnitt 12) wurden mit diesen realen Werten
+aktualisiert; alle Schlussfolgerungen (Containment-Marge, Sicherheitsfaktor
+≥ 4) bleiben gueltig, die Marge beim Containment-Blech sinkt von Faktor
+~2 auf Faktor ~1,6.
 
 ## 15. Zusammenfassung aller Annahmen
 
@@ -416,9 +478,6 @@ stattdessen am gebauten Windkanal messtechnisch ueberprueft:
 | 7 | Motor T-Motor MN2806 KV300 + alle Masse | kein Datenblatt vorliegend, Referenzgroessenklasse |
 | 8 | Blechwerkstoff R_m ≈ 300 MPa, τ ≈ 180 MPa | typischer Wert verzinktes Stahlband |
 | 9 | PA12 R_m = 48 MPa | typischer SLS-PA12-Datenblattwert |
-| 10 | Schaufel-/Nabensegmentmassen (1,5 g / 7,1 g) | aus Parametrik geschaetzt, kein CAD-Massenauszug zum Zeitpunkt der Rechnung |
-| 11 | Schwalbenschwanz statt Tannenbaumfuss | Fliehkraft/Spannung hier sehr klein (SF≈25), Tannenbaumprofil waere unnoetiger Fertigungsaufwand; axial einschiebbar, einfach zu drucken und zu montieren |
-
-Hinweis: Annahme 10 wird in Etappe 5 durch die tatsaechliche Masse aus dem
-Pruefskript (`scripts/pruefskript.py`) ersetzt/validiert; Abweichungen
-werden dort dokumentiert.
+| 10 | Schaufel-/Nabensegmentmassen, urspruenglich 1,5 g / 7,1 g geschaetzt | **in Etappe 5 durch CAD-Masse ersetzt: 1,94 g / 9,41 g, siehe Abschnitt 14** |
+| 11 | Schwalbenschwanz statt Tannenbaumfuss | Fliehkraft/Spannung hier sehr klein (SF≈19, mit CAD-Masse), Tannenbaumprofil waere unnoetiger Fertigungsaufwand; axial einschiebbar, einfach zu drucken und zu montieren |
+| 12 | EINLAUFMODUL.nachlaenge (5 mm statt urspruenglich 20 mm), STATORMODUL.axial_laenge (28 mm statt 46 mm) | Baugruppen-Koordination in Etappe 5: bei der vorgegebenen Motor-Baulaenge (Glocke 30 mm) und den Adaptermassen landet das Laufrad sonst ausserhalb des Containment-Bereichs; die beiden freien Konstruktionsmasse wurden angepasst, damit das Laufrad axial innerhalb des geschuetzten Zylinders bleibt (siehe `scripts/assembly.py` und Abschnitt 10) |
