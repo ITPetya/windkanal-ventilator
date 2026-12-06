@@ -1,0 +1,5 @@
+# Getestet auf Raspberry Pi OS (Debian 13 "trixie"), aarch64, Python 3.13.5.
+# Installation ueber piwheels (https://www.piwheels.org) liefert fertige
+# aarch64-Binaerwheels fuer cadquery-ocp - kein Miniforge/conda noetig.
+cadquery==2.8.0
+numpy==2.5.5

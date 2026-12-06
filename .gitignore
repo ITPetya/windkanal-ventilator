@@ -1,0 +1,25 @@
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.mypy_cache/
+.pytest_cache/
+
+# Conda / Miniforge (falls genutzt)
+miniforge3/
+.conda/
+*.conda
+
+# Build-/Exportartefakte, die reproduzierbar erzeugt werden
+# (STEP/STL der eigentlichen Bauteile bleiben im Repo, damit sie ohne Build
+#  einsehbar sind - nur Diagnose-/Testausgaben werden ignoriert)
+/build/
+/out/test/
+*.log
+
+# OS/Editor
+.DS_Store
+.vscode/
+*.swp
