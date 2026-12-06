@@ -15,6 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import json
 import tempfile
+import numpy as np
 import cadquery as cq
 import trimesh
 from params import parameters as P
@@ -25,8 +26,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB_ASSETS = ROOT / "web" / "assets"
 GLB_DIR = WEB_ASSETS / "glb"
 
-VIEWER_TOLERANCE = 0.06
-VIEWER_ANGULAR_TOLERANCE = 2.0
+VIEWER_TOLERANCE = 0.015
+VIEWER_ANGULAR_TOLERANCE = 0.5
+# STL kennt nur Facettennormalen (flach schattiert) - runde Flaechen wuerden
+# deshalb immer kantig/eckig aussehen, egal wie fein vernetzt wird. Deshalb
+# werden Normalen zwischen Facetten mit kleinem Winkel zueinander geglaettet
+# (rund wirkende Flaechen), echte Kanten (> Schwellwert, z.B. Fasen/Absaetze)
+# bleiben scharf.
+SMOOTH_ANGLE_DEG = 35.0
 
 # Farbe je Werkstoff: [r,g,b,a] 0..1, metallic, roughness
 MATERIAL_STYLE = {
@@ -45,13 +52,19 @@ def shape_to_glb(shape: cq.Workplane, material: str, out_path: pathlib.Path):
         cq.exporters.export(shape, str(tmp_path), tolerance=VIEWER_TOLERANCE,
                              angularTolerance=VIEWER_ANGULAR_TOLERANCE)
         mesh = trimesh.load(str(tmp_path))
+        mesh = trimesh.graph.smooth_shade(mesh, angle=np.radians(SMOOTH_ANGLE_DEG))
         mat = trimesh.visual.material.PBRMaterial(
             baseColorFactor=style["color"], metallicFactor=style["metallic"],
             roughnessFactor=style["roughness"],
             alphaMode="BLEND" if style["color"][3] < 1.0 else "OPAQUE")
         mesh.visual = trimesh.visual.TextureVisuals(material=mat)
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        mesh.export(str(out_path))
+        # include_normals=True: ohne explizite Normalen wuerde der Loader
+        # beim Fehlen einer NORMAL-Accessor rein aus der (unverschweissten)
+        # Facettenliste schattieren - das sieht trotz smooth_shade wieder
+        # eckig aus. Mit expliziten, an den Flachkanten geglaetteten
+        # Normalen wirken die Rundungen tatsaechlich rund.
+        mesh.export(str(out_path), file_type="glb", include_normals=True)
     finally:
         tmp_path.unlink(missing_ok=True)
 
