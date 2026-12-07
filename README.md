@@ -17,6 +17,12 @@ innen ein Gummiband als glatte Kanalwand (Bericht Abschnitt 16).
 Details siehe `docs/Auslegungsbericht.md`; das Design-Review mit
 Vorher/Nachher-Vergleich (Rev. 1 -> Rev. 2) steht in `docs/Design-Review.md`.
 
+Die **Steuerung** liegt unter `firmware/` (ESP32-S3, PlatformIO): PID-
+Drehzahlregelung, Rampen, Sperrbereiche aus einem Resonanzlauf,
+Abschaltungen mit Totmann-Funktion, Weboberflaeche fuer das Handy und
+eine dokumentierte Schnittstelle fuer den Messrechner. Einstieg:
+[Steuerung-Inbetriebnahme.md](docs/Steuerung-Inbetriebnahme.md).
+
 ## Projektstruktur
 
 ```
@@ -26,6 +32,10 @@ docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergle
                    Stueckliste.md            - Bauteile + Kaufteile
                    Druckempfehlungen.md      - P2S-Druckparameter je FDM-Teil
                    Montageanleitung.md       - Schritt-fuer-Schritt-Montage
+                   Steuerung-Hardware.md     - Schaltplan, Pinbelegung, Not-Aus, BOM
+                   Steuerung-Inbetriebnahme.md - Inbetriebnahme, Reglerabstimmung,
+                                               Resonanzlauf, Fehlersuche
+                   Steuerung-API.md          - REST/WebSocket fuer den Messrechner
 params/            zentrale Parameterdatei (parameters.py)
 scripts/           ein Python-Skript pro Bauteil + Baugruppe + Pruefskript
                    + design_review.py (misst Schaufelwerte, Spitzenspiel,
@@ -35,6 +45,15 @@ scripts/           ein Python-Skript pro Bauteil + Baugruppe + Pruefskript
 out/               generierte STEP/STL-Dateien (Ergebnis von generate_all.py)
 web/               mobiler 3D-Viewer (statische Seite, three.js, Port 8080)
 deploy/            systemd-Unit + Installationsskript fuer den 3D-Viewer
+firmware/          Steuerung fuer den ESP32-S3 (PlatformIO)
+                   lib/core/                 - Regelung, Rampen, Sperrbereiche,
+                                               Abschaltungen, Signalanalyse,
+                                               Resonanzauswertung, Simulation
+                                               (ohne Arduino, auf dem Rechner testbar)
+                   src/hal/                  - ESC, Hall, INA226, ADXL345, DS18B20
+                   src/net/                  - LittleFS, WLAN, Webserver, API, OTA
+                   data/www/                 - Weboberflaeche (kein CDN)
+                   test/                     - Rechnertests (9 Suiten, 1306 Pruefungen)
 ```
 
 ## Einrichtung der Umgebung
@@ -139,6 +158,49 @@ Installiert `deploy/windkanal-viewer.service` nach
 Viewer unter Port 8080 erreichbar, auch nach einem Reboot. Logs:
 `journalctl -u windkanal-viewer -f`.
 
+## Steuerung (Firmware)
+
+Eigener Abschnitt mit Begruendung der Plattformwahl und
+Verzeichnisuebersicht: [firmware/README.md](firmware/README.md).
+
+```bash
+cd firmware
+pio test -e native                  # Rechnertests, keine Hardware noetig
+pio run  -e esp32s3                 # uebersetzen
+pio run  -e esp32s3 -t upload       # Firmware aufspielen
+pio run  -e esp32s3 -t uploadfs     # Weboberflaeche aufspielen (nicht vergessen)
+pio run  -e esp32s3-ota -t upload   # spaeter: Update ueber WLAN
+```
+
+Ist kein Systemcompiler fuer `pio test -e native` vorhanden, uebersetzt
+`bash firmware/test/run_host_tests.sh` die Tests mit g++, clang++ oder
+`python -m ziglang c++`.
+
+Danach `http://windkanal.local/` im Handy oeffnen. Beim ersten Start
+oeffnet der ESP32 einen eigenen Zugangspunkt `Windkanal-Ventilator`.
+
+**Was die Steuerung ohne Hardware kann:** Im Simulationsbetrieb
+(*System* -> *Simulationsbetrieb*) rechnet sie Drehzahl, Strom,
+Temperatur und Vibration aus einem Modell - mit zwei kuenstlichen
+Resonanzen bei etwa 2900 und 4700 1/min, an denen sich der
+Resonanzlauf gefahrlos ueben laesst.
+
+**Sicherheitsregeln, die in der Firmware fest verdrahtet sind:**
+
+- Der Not-Aus wirkt netzseitig und vollkommen unabhaengig vom ESP32.
+- Nach jedem Neustart ist der Motor gesperrt; Start nur nach
+  ausdruecklicher Freigabe.
+- Kommt laenger als 2 s kein Lebenszeichen von der Oberflaeche oder
+  einem API-Client, faehrt der Motor herunter (gilt auch fuer den
+  Messrechner, s. `docs/Steuerung-API.md`).
+- Jede Drehzahlaenderung laeuft ueber die Rampe; Sperrbereiche werden
+  mit der hoechsten Rampe durchfahren und nie darin verweilt.
+- Ein Sollwert in einem Sperrbereich wird auf die naechste zulaessige
+  Drehzahl verschoben und das angezeigt.
+- Bei einem schweren Fehler geht im selben Regeltakt das
+  Leerlaufsignal heraus; eine Stoerung quittiert sich nie von selbst.
+- 6600 1/min nur im Pruefmodus nach Eingabe des Bestaetigungsworts.
+
 ## Status
 
 - [x] Etappe 1: Umgebung
@@ -148,6 +210,17 @@ Viewer unter Port 8080 erreichbar, auch nach einem Reboot. Logs:
 - [x] Etappe 5: Baugruppe und Pruefskript
 - [x] Etappe 6: Stueckliste, Druckempfehlungen, Montageanleitung
 - [x] Mobiler 3D-Viewer (web/, als systemd-Dienst auf Port 8080)
+- [x] Etappe F1: PlatformIO-Projekt, Plattformwahl begruendet, Pinbelegung,
+      Schaltplan und Elektronik-Stueckliste (`docs/Steuerung-Hardware.md`)
+- [x] Etappe F2: Regelung, Rampen, Sperrbereiche, Abschaltungen,
+      Konfiguration, Ereignisprotokoll - alles ohne Arduino und auf dem
+      Rechner testbar
+- [x] Etappe F3: Sensortreiber (ESC, Hall, INA226, ADXL345 mit 3200 Hz,
+      DS18B20), Ordnungsanalyse, Simulationsmodell, Resonanzlauf
+- [x] Etappe F4: Anwendung, WLAN, Webserver, REST/WebSocket-API, OTA
+- [x] Etappe F5: Weboberflaeche fuer das Handy (LittleFS, 72 kB)
+- [x] Etappe F6: Schnittstellenbeschreibung und Inbetriebnahmeanleitung
+      (`docs/Steuerung-API.md`, `docs/Steuerung-Inbetriebnahme.md`)
 - [x] Rev. 3, Nachtrag: Schwingungsentkopplung (Kupplung, Staender,
       Daempferfuesse, alle Eigenfrequenzen < 30 Hz nominal), Sensorhalter
       ADXL345 und DS18B20, TPU-Druckempfehlungen
