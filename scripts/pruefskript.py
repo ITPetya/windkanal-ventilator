@@ -102,13 +102,22 @@ def main():
         if r.startswith("04_schaufel_rotor_") and r != "04_schaufel_rotor_1":
             continue
         for s in stationary:
+            if r == "00_motor_glocke" and s == "00_motor_grundplatte":
+                continue      # Luftspalt im Kaufteil selbst, nicht Teil der Konstruktion
             dd, _, _ = DR.min_distance(placed[r], placed[s])
             if dd < worst[0]:
                 worst = (dd, f"{r} / {s}")
-            if dd < 0.4:
+            if dd < 1.0:
                 print(f"    knapp: {r} / {s}: {dd:.3f} mm")
-    check("Rotierend gegen stehend: kleinster Abstand >= 0,4 mm", worst[0] >= 0.4,
-          f"({worst[0]:.3f} mm, {worst[1]})")
+    # Ausnahme: Spitzenspiel ist Vorgabe (0,75 mm), separat in Abschnitt 2 geprueft
+    worst_ex = min(((DR.min_distance(placed[r], placed[s])[0], f"{r} / {s}")
+                    for r in rotating if not r.startswith("04_")
+                    for s in stationary if not (r == "00_motor_glocke" and s == "00_motor_grundplatte")),
+                   default=(1e9, ""))
+    check("Rotierend gegen stehend (ohne Schaufelspitze): kleinster Abstand >= 1,0 mm",
+          worst_ex[0] >= 1.0, f"({worst_ex[0]:.3f} mm, {worst_ex[1]})")
+    check("Schaufelspitze gegen Gehaeuse = Spitzenspiel (Vorgabe 0,75 mm)",
+          abs(worst[0] - P.TIP_CLEARANCE) < 0.02 or worst[0] >= 1.0, f"({worst[0]:.3f} mm)")
     del proj_ok
 
     print("\n" + "=" * 78)
@@ -194,6 +203,70 @@ def main():
     print(f"  Gesamtmasse Laufrad: {total*1000:.2f} g, Schwerpunkt x={cg.x:.3f} y={cg.y:.3f} z={cg.z:.3f}")
     check("Schwerpunkt Laufrad auf der Achse (|x|,|y| < 0,05 mm)",
           abs(cg.x) < 0.05 and abs(cg.y) < 0.05)
+
+    print("\n" + "=" * 78)
+    print("9) FLIEHKRAFT BEI 1,2-FACHER DREHZAHL (Handrechnung, scripts/festigkeit.py)")
+    print("=" * 78)
+    from scripts import festigkeit as FE
+    fe = FE.nachweis()
+    print(f"  Schaufel {fe['m_blade_g']:.2f} g, r_cg {fe['r_cg_mm']:.1f} mm, F = {fe['F_blade']:.1f} N")
+    for r in fe["rows"]:
+        print(f"    {r['name']:58s} {r['sigma_mpa']:6.2f} MPa  SF {r['sf']:6.1f}")
+    check("Sicherheitsfaktor >= 4 an allen Nachweisstellen", fe["sf_min"] >= FE.SF_MIN,
+          f"(min {fe['sf_min']:.1f})")
+    nb_g = P.NABE
+    check("SLS-Mindestwand 1,5 mm an tragenden Stellen (Nabe/Rotoradapter-Taschen)",
+          min(nb_g["pocket_wall_bore"], nb_g["pocket_floor"], nb_g["pocket_rib"],
+              P.ROTOR_ADAPTER["pocket_skin"], P.ROTOR_ADAPTER["pocket_wall"],
+              (P.D_HUB - P.ROTOR_ADAPTER["skirt_id"]) / 2.0) >= 1.5 - 1e-9)
+
+    print("\n" + "=" * 78)
+    print("10) MOTOR, KABELKANAL, ZUGAENGLICHKEIT (params.MOTOR / CABLES / CONTROL)")
+    print("=" * 78)
+    MO, CT, CB = P.MOTOR, P.CONTROL, P.CABLES
+    i_os = P.POWER["p_elec_overspeed_w"] / CT["netzteil_v"]
+    print(f"  {MO['bezeichnung']}, Quelle: {MO['quelle']}")
+    check("Netzteilspannung im 6S-Bereich (<= 25,2 V)", CT["netzteil_v"] <= MO["spannung_max_v"],
+          f"({CT['netzteil_v']:.1f} V)")
+    check("Strom bei 1,2 n <= Motor-Dauerstrom und <= Netzteil",
+          i_os <= MO["dauerstrom_a"] and i_os <= CT["netzteil_a_min"], f"({i_os:.1f} A)")
+    check("Leistung bei 1,2 n <= halbe Motor-Maximalleistung",
+          P.POWER["p_elec_overspeed_w"] <= 0.5 * MO["max_leistung_w"],
+          f"({P.POWER['p_elec_overspeed_w']:.0f} W / {MO['max_leistung_w']:.0f} W)")
+    gas = P.N_RPM_DESIGN / (MO["kv"] * CT["netzteil_v"])
+    check("Gasstellung bei Nenndrehzahl 70-85 %", 0.70 <= gas <= 0.85, f"({gas*100:.1f} %)")
+    u_need = 1.2 * P.N_RPM_DESIGN / MO["kv"] + MO["widerstand_ohm"] * i_os
+    check("1,2-fache Drehzahl mit 24 V erreichbar", u_need < CT["netzteil_v"], f"(ca. {u_need:.1f} V)")
+    gap_b = (P.ROTOR_ADAPTER["lip_id"] - MO["bell_od"]) / 2.0
+    check("Glocke im Nabenmantel: radial >= 2,5 mm (auch am Magnetring)", gap_b >= 2.5 - 1e-9,
+          f"({gap_b:.2f} mm am Ring, {(P.ROTOR_ADAPTER['skirt_id'] - MO['bell_od']) / 2.0:.2f} mm am Mantel)")
+    r_win = P.MOTOR_ADAPTER["window_d"] / 2.0
+    check("Flash-Anschluss und Reverse-Schalter im Mittelfenster (durch die Statornabe erreichbar)",
+          max(MO["flash_port_r"], MO["reverse_switch_r"]) + 2.0 <= r_win,
+          f"(Fenster r = {r_win:.1f} mm, ANNAHME-Lage pruefen)")
+    st = P.STATOR
+    w, l = st["strut_channel_w"], st["strut_channel_l"]
+    a_ch = w * (l - w) + math.pi * w ** 2 / 4.0
+    a_cab = (CB["power_count"] * CB["power_od"] ** 2 + CB["signal_od"] ** 2 + CB["hall_od"] ** 2) * math.pi / 4
+    check("Kabelkanal Fuellgrad <= 45 %", a_cab / a_ch <= CB["fill_max"],
+          f"({a_cab:.0f} von {a_ch:.0f} mm2 = {a_cab / a_ch * 100:.0f} %)")
+    # Strebe muss das Langloch mit >= 1,6 mm Wand je Seite umschliessen
+    tc, c = st["strut_t_over_c"], st["strut_chord"]
+    def t_naca(x):
+        return 5 * tc * c * (0.2969 * math.sqrt(x) - 0.1260 * x - 0.3516 * x ** 2
+                             + 0.2843 * x ** 3 - 0.1015 * x ** 4)
+    # Strebe ist im Flaechenschwerpunkt gestapelt; das Langloch sitzt dort mittig
+    xs_ = [i / 2000.0 for i in range(1, 2000)]
+    x_c = sum(2 * t_naca(x) * x for x in xs_) / sum(2 * t_naca(x) for x in xs_)
+    walls = []
+    for k in range(201):
+        z = -l / 2 + l * k / 200.0
+        e = abs(z) - (l - w) / 2.0
+        w_loc = w if e <= 0 else 2 * math.sqrt(max(0.0, (w / 2) ** 2 - e * e))
+        walls.append((2 * t_naca(x_c + z / c) - w_loc) / 2.0)
+    t_min = w + 2 * min(walls)
+    check("Strebe umschliesst den Kabelkanal (Wand >= 1,6 mm)", (t_min - w) / 2.0 >= 1.6,
+          f"(Restwand min {(t_min - w) / 2.0:.2f} mm)")
 
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")

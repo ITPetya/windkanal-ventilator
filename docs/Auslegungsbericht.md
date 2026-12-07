@@ -9,6 +9,11 @@ uebernommen - dieser Bericht und der Code verwenden dieselben Symbole.
 
 ## 1. Auslegungspunkt und Randbedingungen
 
+> **Rev. 3** (Motor und Gewicht): realer Motor D-Power BULLET 4108-320 mit
+> integriertem Regler (Abschnitt 8), Kuehlluftweg durch den Nabenraum,
+> groesserer Kabelkanal, erleichterte SLS-Teile (Abschnitt 12), Ansteuerung
+> und Messkette mit ESP32 (Abschnitt 13). Aerodynamik unveraendert.
+>
 > **Rev. 2** (Design-Review, `docs/Design-Review.md`): Die Abschnitte 1-8,
 > 10-12, 14 und 15 wurden neu gerechnet. Rev. 1 erreichte nach Nachrechnung
 > an der Geometrie nur ca. 34 Pa (Stator spiegelverkehrt, Rotor zu wenig
@@ -145,10 +150,10 @@ ueberumgelenkt (κ2 < 0), damit die Abstroemung axial wird.
 | 5 | 28,7 | 0,800 | 16,1 | −6,0 | 5,1 | 22,1 | 21,54 | 0,961 | 0,212 |
 
 Profil wie Rotor (NACA-4-Dicke, t/c = 10 %, Hinterkante 0,8 mm). Die
-Motorleitungen laufen nicht durch eine Leitschaufel (Rev. 1: 4-mm-Kanal in
+Leitungen laufen nicht durch eine Leitschaufel (Rev. 1: 4-mm-Kanal in
 2 mm dicker Schaufel), sondern durch eine eigene **Kabelstrebe**
-(symmetrisches Profil, Sehne 40 mm, t/c = 0,2, Kanal Ø4,5) in der
-drallfreien Zone hinter dem Leitrad.
+(symmetrisches Profil in der drallfreien Zone hinter dem Leitrad;
+Rev. 3: Sehne 50 mm, t/c = 0,24, Langloch 5,5 x 22 mm, s. Abschnitt 8).
 
 ## 8. Leistungsbilanz, Wirkungsgrad, Motorwahl
 
@@ -160,26 +165,132 @@ Austrittsverluste (Rev. 1: η_h·η_Massstab = 0,85·0,75 = 0,64; der
 Spaltverlust ist jetzt explizit in η_aero, der Rest entsprechend kleiner,
 das Produkt praktisch unveraendert).
 
-P_Welle = 75,0/0,637 = **117,8 W**; η_Motor = 0,80 (**ANNAHME**) →
+P_Welle = 75,0/0,637 = **117,8 W**; η_Motor = 0,80 inkl. integriertem Regler (**ANNAHME**) →
 P_el = **147,3 W**. Bei 1,2-facher Drehzahl (P ~ n³): P_Welle = 203,6 W,
 P_el = 254,5 W.
 
-### Motorwahl
+### Motorwahl (Rev. 3)
 
-Referenzmodell (**ANNAHME, Masse geschaetzt, kein Datenblatt**): **T-Motor
-MN2806 KV300**, 6S, Dauerleistung ≈ 320 W, Spitze ≈ 450 W. Glocke Ø34,8 mm,
-Baulaenge 30 mm (davon Grundplatte 4 mm, Ø27,5), Welle Ø4, Lochkreise
-12 mm (Glocke) und 16 mm (Grundplatte), je 4×M3.
+Rev. 2 nahm einen "T-Motor MN2806 KV300" an. Diese Variante gibt es nicht
+(nur KV400/KV650), und der MN2806 hat nur ca. 190-220 W fuer 180 s,
+keine Dauerleistung. Rev. 3 verwendet den **gekauften** Motor (2 Stueck,
+einer als Ersatz):
 
-**Einbau (Rev. 2, im CAD modelliert):** Der Motor sitzt **vor** der
-Statornabe: Grundplatte auf dem Motoradapter (Tasche in der Statornaben-
-Stirn), Glocke im Nabenmantel des Rotoradapters. Rev. 1 hatte den Motor
-nicht modelliert; nach dessen Parametern ragte die rotierende Glocke 23 mm
-in die Statornabenbohrung Ø33,9 (0,45 mm Uebermass).
+| Groesse | **D-Power BULLET 4108-320** (Art.-Nr. BT4108320) |
+|---|---|
+| Bauart | Aussenlaeufer mit **integriertem Regler** im Gehaeuse ("Motor & Regler System") |
+| KV | 320 1/min/V |
+| Betrieb | 2-6S (7,4-22,2 V Nennspannung) |
+| Dauerstrom / max. Leistung | 40 A / 630 W |
+| Gehaeuse | Ø47 mm x 35,9 mm, Welle Ø4 mm |
+| Stator | Ø40,6 mm, Hoehe 8 mm, 24 Nuten, 22 Pole (11 Polpaare) |
+| Masse | 196 g inkl. Kabel; Motor- und Signalkabel je 600 mm |
+| Bedienung | Reverse-Schalter (Drehrichtung), Flash-Anschluss an der Gehaeuseunterseite |
 
-Gasstellung bei 24 V: 5500/(300·24) = **76,4 %** (Vorgabe 70-85 %).
-Reserve: 147 W ≈ 46 % der Dauerleistung. Regler (**ANNAHME**): 6S
-BLHeli_32-ESC, 40 A, Drehrichtung per Konfiguration.
+**Datenquelle:** Haendlerangaben D-Power / Derkum Modellbau (Artikel
+BT4108320). Ein Massblatt liegt nicht vor. **Nicht angegeben und deshalb
+als ANNAHME parametriert** (`params.MOTOR`, bis zur Messung, Anleitung in
+`README.md` "Motor vermessen"): Lochbild der Grundplatte (4x M3,
+Lochkreis 25), Befestigung an der Glocke (4x M3, Lochkreis 19),
+Einschraubtiefen (3 mm), Laenge des stehenden hinteren Gehaeuseteils mit
+Regler (12 mm), Wellenueberstand vorn (15 mm), Lage von Flash-Anschluss
+und Reverse-Schalter (Radius 5 mm), Innenwiderstand (0,05 Ω).
+
+**Leistungsreserve:** P_el = 147 W im Nennpunkt, 255 W bei 1,2-facher
+Drehzahl, also 23 % bzw. 40 % der Maximalleistung 630 W. Strom bei 24 V:
+6,1 A bzw. 10,6 A, das sind 15 % bzw. 27 % des Dauerstroms 40 A.
+
+**Versorgung 24 V:** 6S hat 22,2 V Nennspannung und 25,2 V Ladeschluss
+(4,2 V/Zelle). Ein 24-V-Netzteil liegt innerhalb des Bereichs, den der
+Regler im Akkubetrieb ohnehin sieht (24 V ≤ 25,2 V). Netzteil 24 V,
+≥ 15 A (360 W): Reserve gegen den Anlaufstrom und die 10,6 A bei 1,2 n.
+**Hinweis:** Die Haendlerangabe "bis 22,2 V" ist die 6S-Nennspannung.
+Ein dauerhafter Betrieb bei 24 V entspricht einem zu ca. 80 % geladenen
+6S-Akku. Vor dem Erstlauf mit dem Haendler abklaeren, dass das zulaessig
+ist; Alternative: 22,2-V-Netzteil (Gasstellung dann 77 %).
+
+**Gasstellung bei 5500 1/min:** 5500 / (320 · 24 V) = **71,6 %**
+(Vorgabe 70-85 %), entsprechend ca. 1716 µs Servo-Impuls bei
+1000-2000 µs. Unter Last liegt sie hoeher (Schlupf, Spannungsabfall); das
+gleicht die Drehzahlregelung (Abschnitt 13) aus. 1,2-fache Drehzahl:
+6600/320 = 20,6 V Gegenspannung + 0,05 Ω · 10,6 A ≈ 21,2 V < 24 V
+→ erreichbar bei ca. 88 % Gas.
+
+**Kuehlung im Nabenraum (wichtig):** Der Regler sitzt im Motorgehaeuse und
+damit im Raum, den Nabenmantel, Deckplatte und Statornabe einschliessen.
+Rev. 3 sieht dafuer einen Kuehlluftweg vor (naechster Abschnitt). Die
+Verlustleistung ist trotzdem nur abgeschaetzt. **Beim Probelauf Temperatur
+messen** (Thermoelement oder IR-Sensor an der Motorunterseite bzw. am
+Motoradapter, durch die Statornabe gefuehrt): Bei mehr als 60 °C am
+Motoradapter abschalten; PETG erweicht ab ca. 75-80 °C. Dann den
+Motoradapter aus ASA oder PA12 fertigen und die Kuehlluftoeffnungen
+vergroessern.
+
+### Kuehlluftweg durch den Nabenraum (Rev. 3)
+
+Prinzip: Der statische Druck steigt durch das Leitrad. An der Nabe hinter
+dem Leitrad (p3) ist er hoeher als an der Nabe zwischen Rotor und Leitrad
+(p2). Diese Differenz treibt Luft rueckwaerts durch die hohle Nabe:
+
+1. **Eintritt:** 8 radiale Bohrungen Ø6 in die Statornabe zwischen Leitrad
+   und Kabelstrebe (eigene 10-mm-Zone).
+2. Durch die Statornabenbohrung Ø32 nach vorn, durch das Mittelfenster
+   Ø16 des Motoradapters.
+3. Unter der **Motorunterseite (Regler)** radial nach aussen durch den
+   3-mm-Spalt zwischen den vier Auflageaugen.
+4. Zwischen Glocke (Ø47) und Nabenmantel (Ø57) nach vorn, ueber die
+   ganze Glockenlaenge.
+5. **Austritt:** 8 Bohrungen Ø4 im Nabenmantel direkt hinter der
+   Deckplatte und der 1,5-mm-Spalt zwischen Mantelende und Statornabe,
+   beide auf Druck p2.
+
+Abschaetzung (Nabenschnitt, Abschnitt 7): p3 − p2 ≈ ½ρ(C2² − C3²)·0,8 =
+½·1,2·(25,4² − 20,7²)·0,8 ≈ **105 Pa**. Querschnitte in Reihe:
+Eintritt 226 mm², Fenster 201 mm² minus Kabel ≈ 155 mm², Spalt unter dem
+Motor 347 mm², Austritt 100 + 264 mm². Daraus wirksamer Querschnitt
+≈ 114 mm², mit Ausflusszahl 0,6 → 68 mm². Kuehlluftstrom
+Q_K = 68·10⁻⁶ m² · √(2·105/1,2) m/s ≈ **0,9 l/s**. Die Fliehkraftwirkung
+der mitdrehenden Luft im Mantel foerdert zusaetzlich nach aussen; sie ist
+nicht eingerechnet.
+
+Erwaermung der Kuehlluft bei konservativ 29 W Verlust (η_Motor+Regler =
+0,8 bei 147 W): ΔT = 29 W / (1,2 · 1005 · 0,0009) ≈ **27 K**. Das ist
+vertretbar. Ohne Luftweg waere der Raum geschlossen und die Waerme koennte
+nur ueber den schlecht leitenden PA12-Mantel abgegeben werden.
+
+**Einfluss auf die Aerodynamik:** Der Kuehlluftstrom ist 0,3 % des
+Hauptstroms und umstroemt das Leitrad rueckwaerts (Leckage). Leistungs-
+verlust ≈ Q_K · (p3 − p2) = 0,0009 · 105 ≈ 0,1 W von 75 W Nutzleistung,
+das entspricht **< 0,5 Pa**. Die Ein- und Austrittsgeschwindigkeiten
+(ca. 4 bzw. 2,5 m/s gegen 21 m/s Hauptstroemung) stoeren nur die
+Grenzschicht an der Nabe. Gesamtwirkung deutlich unter 1 % der
+Druckerhoehung.
+
+### Kabelfuehrung und Kabelstrebe (Rev. 3)
+
+Durch die Kabelstrebe laufen jetzt (statt drei Motorphasen):
+
+- 2 Versorgungsleitungen, ausgelegt fuer 40 A Dauerstrom: **3,3 mm²
+  (AWG 12) Silikon**, Aussen-Ø ca. 4,4 mm. Mindestens 2,5 mm²
+  verwenden. Im Betrieb fliessen nur 6-11 A; Spannungsabfall ueber
+  2 x 0,6 m AWG 12 bei 11 A ca. 0,07 V. Sind die mitgelieferten 600-mm-
+  Leitungen duenner, ist der Kanal entsprechend weniger gefuellt.
+- 1 Signalkabel (3 Adern, Servo-Kabel, ca. Ø3,2 als Rundquerschnitt)
+- 1 Hall-Sensor-Kabel (3 Adern, ca. Ø3,0)
+
+Kabelquerschnitt zusammen 46 mm². Der Kanal ist deshalb ein **Langloch
+5,5 x 22 mm** (114 mm², Fuellgrad 40 %, Rev. 2: Bohrung Ø4,5 = 16 mm²).
+Damit das Langloch mit ≥ 1,6 mm Wand umschlossen bleibt, ist die Strebe
+groesser: Sehne 40 → **50 mm**, t/c 0,20 → **0,24** (Restwand min.
+1,9 mm, vom Pruefskript gerechnet).
+
+Stroemungsverlust der Strebe (Widerstandsbeiwert nach Hoerner
+c_W = 2c_f(1 + 2t/c + 60(t/c)⁴), c_f = 0,074·Re^−0,2, Anstroemung
+C3 = 20,7 m/s): Rev. 2 c_W = 0,025, Δp ≈ 0,8 Pa; Rev. 3 c_W = 0,027,
+Δp ≈ **1,1 Pa**. Mehrverlust ca. 0,3 Pa (0,1 % von 250 Pa).
+Versperrung des Ringquerschnitts 3,7 % statt 2,4 %, lokal hinter dem
+Leitrad in der drallfreien Zone. Die Strebe liegt dort, wo die
+Stroemung schon drallfrei ist; der Einfluss ist vernachlaessigbar.
 
 ## 9. Containment: Energieabschaetzung (keine normative Nachweisrechnung)
 
@@ -255,108 +366,199 @@ Spitze eben statt zylindrisch beschnitten war).
 
 ## 12. Fliehkraft und Festigkeit (bei 1,2× Nenndrehzahl)
 
-PA12 (SLS) R_m = 48 MPa (**ANNAHME**, Datenblattwert), gefordert SF ≥ 4.
+PA12 (SLS) R_m = 48 MPa (**ANNAHME**, Datenblattwert), Schub gegen
+R_m/√3 = 27,7 MPa. Gefordert: SF ≥ 4. Gerechnet von
+`scripts/festigkeit.py` (vom Pruefskript aufgerufen) mit Masse und
+Schwerpunkt der Schaufel aus dem CAD-Modell und den tatsaechlichen
+Taschenmassen. Handrechnung, keine FEM.
 
-**Schaufelfuss:** m = 4,88 g, r_cg = 45,9 mm (CAD):
-F = m·ω_1,2²·r_cg = 0,00488 · 691,15² · 0,0459 = **107 N**.
-Tragender Schwalbenschwanzhals: Breite 6 mm × Nutlaenge 28,8 mm =
-173 mm² → σ = 0,62 MPa → **SF ≈ 77**. Selbst mit dem in Rev. 1
-angesetzten, sehr konservativen Querschnitt 6 × 3 mm (18 mm²) waere
-σ = 5,9 MPa, **SF ≈ 8**.
+Schaufel: m = 4,88 g, r_cg = 45,9 mm, ω_1,2 = 691,2 1/s →
+**F = m·ω²·r_cg = 106,9 N** je Schaufel.
 
-**Nabe (Ringzug):** 9 · 107 N = 962 N auf den Umfang 2π·30 mm verteilt →
-w = 5100 N/m, T = w·r = 153 N. Tragender Ring zwischen Bohrung und
-Nutgrund (≈ 5 mm × 39 mm = 195 mm²): σ ≈ 0,8 MPa, dazu Eigen-Fliehkraft
-ρω²r² ≈ 0,4 MPa → **SF ≈ 40**.
+**Rev. 3: Erleichterung der SLS-Teile.** Nabe: je Nut eine Tasche von
+hinten (offen zur Rueckseite, kein eingeschlossenes Pulver), r = 16,6 …
+22,9 mm, z = 8 … 39 mm; Restwand 1,5 mm zur Bohrung, **2,0 mm zum
+Nutgrund**, Rippen 2 mm mittig zwischen den Nuten, Augen Ø7 um die
+Gewindeeinsaetze, vorn 8 mm massiv (Spinnerbund). Rotoradapter: 3 Taschen
+von hinten in der Deckplatte (Restwand vorn 1,5 mm), Mantelwand 1,5 mm.
+Mindestwand an tragenden Stellen ≥ 1,5 mm.
 
-**Laufrad-Verbindung:** 4×M3 in die Glockenstirn (Motorgewinde) und 3×M3
-Rotoradapter → Nabe; das Antriebsmoment ist bei 118 W / 576 rad/s nur
-0,2 N·m.
+| Nachweisstelle | Modell | σ bzw. τ [MPa] | SF |
+|---|---|---|---|
+| Schaufelhals, Zug | F / (6 mm × 28,8 mm Nutlaenge) | 0,62 | 77,6 |
+| Schaufelhals, Zug, sehr konservativ | F / (6 × 3 mm), wie Rev. 1/2 | 5,94 | **8,1** |
+| Nabensteg ueber der Flanke, Abscheren | F / (2 × 3 mm × 28,8 mm) | 0,62 | 44,8 |
+| **Nabenring unter der Nut (erleichtert)** | Ringzug T = n·F/2π = 153 N anteilig auf Restwand 2,0 mm + Bohrungswand 1,5 mm, dazu Ringbiegung zwischen 9 Einzellasten M = F·R/2·(1/sin(π/n) − n/π) = 75 N·mm (Roark) auf 2,0 × 31 mm, dazu Eigenfliehkraft | 5,33 | **9,0** |
+| Stegfuss zwischen den Nuten, Zug | F / (8,1 × 31 mm) | 0,43 | 113 |
+| Rotoradapter-Mantel (Wand 1,5 mm) an den 8 Lueftungsbohrungen Ø4 | ρω²r² · K_t (K_t = 3) | 1,24 | 38,8 |
+| Rotoradapter-Deckplatte, rotierende Scheibe | (3+ν)/8·ρω²R² | 0,18 | 260 |
 
-Die Fliehkraft ist bei dieser Baugroesse unkritisch; begrenzend sind
+Kleinster Sicherheitsfaktor **8,1** (konservativer Halsquerschnitt);
+massgebend fuer die Erleichterung ist der Nabenring unter der Nut mit
+**SF 9,0** (Rev. 2 massiv, gleiche Formel: SF ≈ 58). Die Restwand 2,0 mm
+zum Nutgrund ist bewusst dicker als die SLS-Mindestwand, weil dort die
+Ringbiegung zwischen den Schaufeln wirkt; mit 1,5 mm laege der SF bei ca. 5,7.
+
+**Laufrad-Verbindung:** 4×M3 Rotoradapter → Glockenstirn (zentriert auf
+der Welle Ø4, Lochbild ANNAHME bis zur Messung) und 3×M3-Senkschrauben
+Rotoradapter → Nabe; Antriebsmoment
+nur ca. 0,2 N·m (118 W / 576 1/s).
+
+Die Fliehkraft bleibt bei dieser Baugroesse unkritisch; begrenzend sind
 Unwucht und Schwingungen (statisches Auswuchten, Montageanleitung).
 
-## 13. Validierung: geplante Kennlinienmessung
+## 13. Ansteuerung, Drehzahlregelung und Validierung (Rev. 3)
+
+### Ansteuerung
+
+Kein VESC: Der Regler ist im Motor integriert und wird wie ein
+Modellbau-ESC mit einem **Servo-PWM-Signal (50 Hz, 1000-2000 µs)** vom
+**ESP32** angesteuert (LEDC-Kanal, 16 bit → 0,3 µs Aufloesung). Signal-
+masse des Reglers mit der ESP32-Masse verbinden. Den 5-V-Ausgang des
+Signalkabels (falls BEC vorhanden) **nicht** mit dem 3,3-V-Netz verbinden.
+Drehrichtung mit dem Reverse-Schalter am Motor, nicht in Software.
+
+### Drehzahlregelung (PID im ESP32)
+
+Istwert: Hall-Sensor (Statornaben-Stirn) und ein Magnet im Rotoradapter
+ergeben 1 Impuls je Umdrehung, also 91,7 Hz bei 5500 1/min. Messung der
+Periodendauer per Interrupt mit `esp_timer`/µs-Zeitstempel, gleitender
+Mittelwert ueber 4 Impulse; n = 60 / T_Periode.
+
+Regelkreis (Takt 50 Hz = PWM-Takt, Δt = 20 ms):
+
+```
+e      = n_soll(rampe) - n_ist
+I      = I + Ki * e * dt           (nur wenn Ausgang nicht in der Begrenzung: Anti-Windup)
+D      = Kd * d(n_ist)/dt          (auf den Istwert, nicht auf e)
+u_ff   = 100 % * n_soll / (KV * U_Netzteil)       Vorsteuerung, 71,6 % bei 5500 1/min
+u      = clamp(u_ff + Kp*e + I - D, 0 %, 90 %)
+PWM    = 1000 µs + u * 10 µs/%
+```
+
+Sollwert mit Rampe (max. 500 1/min pro s), damit Anlaufstrom und
+Containment-Belastung klein bleiben. Ausgang auf 90 % begrenzt;
+Abschaltung bei fehlendem Hall-Signal laenger als 0,5 s, bei
+n > 7000 1/min oder bei I > 15 A (INA226).
+
+**Startwerte** (`params.CONTROL`) aus einem Streckenmodell PT1:
+- Verstaerkung K ≈ 5500 / 71,6 ≈ 77 (1/min)/%.
+- Zeitkonstante τ = J / (dM/dω): Traegheitsmoment des Laufrads mit
+  Motorglocke J ≈ 1,9·10⁻⁴ kg·m². Luefterlast M ~ ω², M = 0,205 N·m,
+  dM/dω = 2M/ω = 7,1·10⁻⁴ N·m·s. Daraus **τ ≈ 0,27 s**.
+
+PI-Auslegung mit Kompensation der Streckenzeitkonstante (T_i = τ) fuer
+eine geschlossene Zeitkonstante von 0,5 s:
+**Kp = τ / (K · 0,5 s) ≈ 0,007 %/(1/min), Ki = Kp / τ ≈ 0,026 %/(1/min·s),
+Kd = 0.** Beispiel: Eine Abweichung von 100 1/min ergibt 0,7 % Gas
+sofort und 2,6 % je Sekunde dazu.
+
+**Einstellen beim ersten Lauf** (Laufrad montiert, Gehaeuse geschlossen,
+Schutzabdeckung):
+1. Nur Vorsteuerung (Kp = Ki = 0), 2000 → 4000 1/min Sollwert: Abweichung
+   Ist/Soll notieren. Ist die Abweichung > 15 %, U_Netzteil bzw. KV in der
+   Vorsteuerung anpassen (Lastschlupf).
+2. Kp = 0,007 aktivieren, Sollwertsprung 4000 → 4500 1/min: Antwort
+   ohne Schwingen. Kp in Schritten x1,5 erhoehen, bis ein leichtes
+   Ueberschwingen auftritt, dann auf 60 % davon zurueck.
+3. Ki = 0,026 aktivieren: Die bleibende Abweichung muss innerhalb von
+   1-2 s verschwinden. Bei Schwingen Ki halbieren.
+4. Kd nur verwenden, wenn mit Ki > 0 Ueberschwinger > 5 % bleiben (Start
+   Kd = 0,0005). Das Hall-Signal ist verrauscht; deshalb nur gefiltert.
+5. Pruefen bei 5500 und 6600 1/min: Drehzahl stabil auf ±1 %.
+
+### Leistungsmessung
+
+**INA226** auf der High-Side zwischen Netzteil (+24 V) und Motor-Plus,
+Shunt **2 mΩ, ≥ 3 W** (Kelvin-Anschluss): Messbereich 81,92 mV / 2 mΩ
+= **40,96 A** (gefordert ≥ 20 A). Verlust bei 11 A 0,24 W, bei 20 A 0,8 W.
+Kalibrierung: Current_LSB = 40,96 A / 32768 = 1,25 mA,
+CAL = 0,00512 / (1,25 mA · 2 mΩ) = **2048**, Power_LSB = 31,25 mW.
+Busspannungseingang direkt an +24 V (zulaessig bis 36 V). Mittelung 16 x,
+Wandlungszeit 1,1 ms → neuer Wert alle ca. 35 ms. Anschluss an den
+ESP32 per I²C (3,3 V). Alternative **INA228** (20 bit, gleicher Shunt).
+
+Netzteil: **24 V, ≥ 15 A**. 24 V liegt innerhalb des 6S-Bereichs
+(max. 25,2 V), siehe Abschnitt 8. Strom im Nennpunkt 6,1 A, bei 1,2 n
+10,6 A.
+
+### Kennlinienmessung
 
 Eine CFD-Simulation wurde bewusst nicht durchgefuehrt; die Auslegung wird
-stattdessen am gebauten Windkanal messtechnisch ueberprueft:
+am gebauten Windkanal gemessen:
 
 1. **Aufbau:** Ventilator am Kanalende, Diffusor-Einlauf wie im Betrieb.
-   Am Auslass eine Reihe austauschbarer Drosselblenden/Lochbleche
-   unterschiedlichen Durchflusswiderstands, um den Betriebspunkt entlang
-   der Kennlinie zu verschieben.
-2. **Druck:** Differenzdrucksensor (oder U-Rohr-Manometer) zwischen einer
-   ruhenden Stelle vor dem Diffusor (Totaldruck ≈ Umgebungsdruck) und
-   einer Messbohrung kurz vor dem Ventilator, zur Bestimmung der
-   statischen/totalen Druckerhoehung ueber den Kanal.
-3. **Volumenstrom:** Kalibrierte Messduese/Venturi im 150-mm-Kanal oder
-   Traversierung mit einem Hitzdraht-/Fluegelrad-Anemometer, Mittelung
-   ueber den Querschnitt.
-4. **Drehzahl:** Hall-Sensor in der Statornaben-Stirn gegenueber dem
-   Magneten im Rotoradapter (1,5 mm Abstand) oder eRPM-Telemetrie des
-   ESC, Auswertung per Mikrocontroller.
-5. **Elektrische Leistung:** Wattmeter (Spannung × Strom) zwischen Akku/
-   Netzteil und ESC.
-6. **Messreihen:** mindestens bei n = 3500 / 4500 / 5500 / 6200 1/min
-   (feste Drehzahlregelung), jeweils mehrere Blendenstufen von frei
-   durchstroemt bis nahezu abgesperrt, daraus Δp-Q-Kennlinien je Drehzahl
-   ("Luefterkennfeld").
-7. **Auswertung:** Vergleich des gemessenen Punktes bei n = 5500 1/min und
-   Q = 0,30 m³/s mit dem hier berechneten Δp_t = 250 Pa; Bestimmung des
-   tatsaechlichen Gesamtwirkungsgrads η = Δp_t·Q/P_el und Vergleich mit der
-   Annahme η_Vent·η_Motor = 0,637·0,80 = 0,51 (Abschnitt 8).
+   Am Auslass austauschbare Drosselblenden/Lochbleche, um den
+   Betriebspunkt entlang der Kennlinie zu verschieben.
+2. **Druck:** Differenzdrucksensor zwischen einer ruhenden Stelle vor dem
+   Diffusor (Totaldruck ≈ Umgebungsdruck) und einer Messbohrung kurz vor
+   dem Ventilator.
+3. **Volumenstrom:** kalibrierte Messduese/Venturi im 150-mm-Kanal oder
+   Traversierung mit einem Anemometer, gemittelt ueber den Querschnitt.
+4. **Drehzahl:** Hall-Sensor (wie Regelung), vom ESP32 mitgeschrieben.
+5. **Elektrische Leistung:** INA226 (U, I, P) vom ESP32 mitgeschrieben,
+   zusammen mit Drehzahl, Sollwert und PWM-Wert, z. B. als CSV ueber USB.
+6. **Temperatur:** Thermoelement/NTC an Motorunterseite bzw. Motoradapter
+   (durch die Statornabe gefuehrt), im ersten Dauerlauf alle 10 s.
+   Abbruch bei > 60 °C am Adapter (Abschnitt 8).
+7. **Messreihen:** n = 3500 / 4500 / 5500 / 6200 1/min (geregelt), je
+   mehrere Blendenstufen von frei durchstroemt bis nahezu abgesperrt,
+   daraus Δp-Q-Kennlinien je Drehzahl.
+8. **Auswertung:** gemessener Punkt bei 5500 1/min und 0,30 m³/s gegen
+   Δp_t = 250 Pa; Gesamtwirkungsgrad η = Δp_t·Q / P_el (P_el aus dem
+   INA226, inkl. Regler) gegen die Annahme η_Vent·η_Motor = 0,637·0,80
+   = 0,51 (Abschnitt 8).
 
 ## 14. Pruefergebnisse (aus `scripts/pruefskript.py`, tatsaechlich ausgefuehrt)
 
-Rev. 2, ausgefuehrt ueber `python scripts/generate_all.py` mit allen 13
-Teilnummern und der Baugruppe (inkl. vereinfachtem Motor).
-**Gesamtergebnis: 25/25 bestanden.** Anders als in Rev. 1 werden Spiel,
-Kollisionen und Anlagen **gemessen** (BRepExtrema/Boolesche Schnitte in
-der Baugruppe), nicht aus Parametern abgeleitet.
+Rev. 3, ausgefuehrt mit allen 13 Teilnummern und der Baugruppe inkl.
+vereinfachtem Modell des D-Power BULLET 4108-320 (Haendlermasse, Rest
+ANNAHME). **Gesamtergebnis: 37/37 bestanden.** Spiel, Kollisionen und
+Anlagen sind in der Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 
 | Pruefung | Ergebnis |
 |---|---|
-| Bauraum je Verfahren und gueltige Volumenkoerper (13 Teile) | OK - groesstes FDM-Teil 190 mm, groesstes SLS-Teil 60 mm |
-| Spitzenspiel gemessen, alle 9 Schaufeln, jeweils Minimum | OK - 0,750 mm an jeder Schaufel |
-| Spitzenspiel entlang der Spitze VK / 25 % / 50 % / 75 % / HK | OK - je 0,750 mm |
-| Spalt Profil/Nabe an Vorder- und Hinterkante | OK - 0,000 mm (Profil steckt 0,6 mm in der Plattform) |
-| Schaufel/Nachbarschaufel | OK - kein Schnitt, Abstand 7,57 mm |
-| Rotierend gegen stehend, kleinster Abstand ≥ 0,4 mm | OK - 0,50 mm (Motorglocke/Grundplatte, Kaufteil); Laufrad/Gehaeuse 0,75 mm, Nabenmantel/Statornabe 1,5 mm |
-| Anlage ohne Durchdringung: Einlauf/Stator-Heck, Nabe/Rotoradapter, Rotoradapter/Glocke, Motoradapter/Motor, Motoradapter/Statornabe, Spinner/Nabe, Heckkegel/Statornabe, Gitter/Gitterflansch | OK - jeweils Abstand 0,000 mm, Ueberschneidung 0,000 mm³ |
-| Schaufelfuesse in den Nuten ohne Durchdringung | OK |
+| Bauraum je Verfahren, gueltige Volumenkoerper (13 Teile) | OK - groesstes FDM-Teil 190 mm (Stator-Heckmodul 189 mm hoch), groesstes SLS-Teil 60 mm |
+| Spitzenspiel gemessen, 9 Schaufeln und entlang der Spitze | OK - 0,750 mm ueberall |
+| Spalt Profil/Nabe an Vorder- und Hinterkante | OK - 0,000 mm |
+| Schaufel/Nachbarschaufel | OK - Abstand 7,57 mm |
+| Rotierend gegen stehend ohne Schaufelspitze, ≥ 1,0 mm (Motormasse noch nicht gemessen) | OK - min. 1,50 mm (Nabenmantel/Statornabe, axial); Mantelring/Motor-Reglerteil 2,50 mm; Mantelring/Motoradapter 2,50 mm |
+| Glocke Ø47 im Nabenmantel, ≥ 2,5 mm radial | OK - 2,50 mm am Magnetring (Ø52), 5,00 mm am Mantel (Ø57) |
+| Anlagen ohne Durchdringung (8 Verbindungen inkl. Motor/Motoradapter, Rotoradapter/Glocke, Heckkegel/Statornabe) | OK - Abstand 0,000 mm, Ueberschneidung 0,000 mm³ |
+| Schaufelfuesse in den Nuten | OK |
 | Laufrad ± c̄ im Containment | OK - Laufrad z = 56-95, Containment 19,5-129,5 |
-| D < 0,45 Rotor/Stator, de Haller > 0,72, Solidity, Z teilerfremd, Nabenmarge | OK - D max 0,437 / 0,401; dH min 0,773 / 0,814; 9/13; 14,5 % |
-| Spielpassungen (deklarativ) | OK |
-| Schwerpunkt Laufrad auf der Achse (\|x\|,\|y\| < 0,05 mm) | OK - x = y = 0,000 mm |
+| Aerodynamische Kriterien (D, de Haller, Solidity, Z, Nabenmarge) | OK - unveraendert gegen Rev. 2 |
+| Schwerpunkt Laufrad auf der Achse | OK - x = y = 0,000 mm |
+| Fliehkraft 1,2 n, SF ≥ 4 an allen Nachweisstellen (Abschnitt 12) | OK - min. SF 8,1 |
+| SLS-Mindestwand 1,5 mm an tragenden Stellen | OK |
+| 24 V ≤ 25,2 V; Strom 1,2 n ≤ 40 A und ≤ Netzteil | OK - 10,6 A |
+| Leistung 1,2 n ≤ halbe Motor-Maximalleistung | OK - 254 W / 630 W |
+| Gasstellung bei 5500 1/min 70-85 % | OK - 71,6 % |
+| 1,2 n mit 24 V erreichbar | OK - ca. 21,2 V noetig |
+| Flash-Anschluss/Reverse-Schalter im Mittelfenster Ø16 | OK - **fuer die ANNAHME-Lage**, nach Messung erneut pruefen |
+| Kabelkanal-Fuellgrad ≤ 45 % / Wand der Strebe ≥ 1,6 mm | OK - 40 % / 1,90 mm |
 
-Laufrad (Nabe + 9 Schaufeln + Rotoradapter, PA12): **170,7 g**, Schwerpunkt
-z = 79,9 mm.
+Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
+(Rev. 2: 170,7 g), Schwerpunkt z = 78,0 mm.
 
 | Nr | Bauteil | Verfahren | Begrenzungsquader [mm] | Masse |
 |---|---|---|---|---|
-| 1 | Einlaufmodul | FDM | 190 × 190 × 149 | 509,6 g |
+| 1 | Einlaufmodul | FDM | 190 × 190 × 148,9 | 509,3 g |
 | 2 | Spinner | FDM | 60 × 60 × 54 | 17,5 g |
-| 3 | Nabe | SLS | 60 × 60 × 39 | 67,2 g |
+| 3 | Nabe | SLS | 60 × 60 × 39 | 50,3 g |
 | 4 | Schaufel_Rotor (je Stk., 9 Stk.) | SLS | 49,3 × 31,9 × 28,8 | 4,88 g |
-| 5 | Rotoradapter | SLS | 60 × 60 × 43,5 | 42,1 g |
-| 6 | Stator_Heckmodul | FDM | 180 × 180 × 178 | 713,6 g |
-| 7 | Motoradapter | FDM | 48 × 48 × 6 | 12,0 g |
+| 5 | Rotoradapter | SLS | 60 × 60 × 52,4 | 29,2 g |
+| 6 | Stator_Heckmodul | FDM | 180 × 180 × 189 | 777,4 g |
+| 7 | Motoradapter | FDM | 48 × 48 × 9 | 12,0 g |
 | 8 | Heckkegel | FDM | 60 × 60 × 74,8 | 22,9 g |
 | 9 | Schutzgitter | FDM | 180 × 180 × 4 | 64,5 g |
 | 10-13 | Pruefkoerper | FDM/SLS | — | 1,4-36,8 g |
 
-Zusaetzlich misst `scripts/design_review.py` die Schaufelkennwerte an
-Zylinderschnitten der erzeugten Solids, die Rundheit von STEP/STL/GLB und
-rechnet die erreichbare Druckerhoehung nach (Vergleich Rev. 1/Rev. 2 in
-`docs/Design-Review.md`).
-
-**Ausdruecklich NICHT geprueft:** Rundheit/Koaxialitaet der gedruckten
-Bohrung (Fertigung, nur Toleranzbudget Abschnitt 11); Festigkeit nur als
-Handrechnung (Abschnitt 12); keine CFD, keine FEM, keine Schwingungs-/
-Wuchtanalyse. Die Abstaende wurden in einer festen Drehlage gemessen; da
-Laufrad und Gegenflaechen rotationssymmetrisch sind (Gehaeusebohrung,
-Statornabe), gelten sie fuer jede Drehlage. Die Motorgeometrie ist
-vereinfacht (Zylinder) und geschaetzt.
+**Ausdruecklich NICHT geprueft:** die tatsaechlichen Motormasse
+(Lochbilder, Reglerteil, Lage Flash/Reverse - ANNAHME bis zur Messung);
+Rundheit/Koaxialitaet der gedruckten Bohrung; Festigkeit nur als
+Handrechnung; Kuehlluftstrom und Temperaturen nur abgeschaetzt (Messung
+beim Probelauf); keine CFD, keine FEM, keine Schwingungsanalyse.
 
 ## 15. Zusammenfassung aller Annahmen
 
@@ -366,14 +568,18 @@ vereinfacht (Zylinder) und geschaetzt.
 | 2 | n = 5500 1/min | Nabenmarge, Gasstellung 76 % |
 | 3 | η_h = 0,85, Spaltabschlag 2·δ/h → η_aero = 0,816 | Literaturwert Einzelstufe; Spaltverlust in Rev. 1 vergessen |
 | 4 | η_Rest = 0,78 | Rauheit, Radseitenreibung, Austritt; η_Vent = 0,637 |
-| 5 | η_Motor = 0,80 | typischer BLDC+ESC-Wirkungsgrad Teillast |
+| 5 | η_Motor = 0,80 (Motor + integrierter Regler) | typischer BLDC-Wirkungsgrad mit Regler im Teillastbereich |
 | 6 | Profil: Kreisbogen + NACA-4-Dicke, t/c 10 → 7 %, HK 1,0 mm | niedriges Re (8,6·10⁴), SLS-Mindestwand |
 | 7 | Minderumlenkung nach Carter, m = 0,23 + κ2/500 | Standardkorrelation fuer Kreisbogengitter |
 | 8 | Solidity Rotor 1,30 → 0,70, Stator 1,35 → 0,80; Z = 9 / 13 | uebliche Werte, D < 0,45; teilerfremd |
-| 9 | Drehrichtung im Uhrzeigersinn (von der Einlaufseite) | Festlegung; Schaufeln, Montageanleitung und ESC-Einstellung danach |
-| 10 | Motor T-Motor MN2806 KV300 + alle Masse | kein Datenblatt vorliegend |
+| 9 | Drehrichtung im Uhrzeigersinn (von der Einlaufseite) | Festlegung; Schaufeln, Montageanleitung und Reverse-Schalter am Motor danach |
+| 10 | Motor D-Power BULLET 4108-320: Haendlerangaben (KV, Ø47 x 35,9, Welle Ø4, 40 A, 630 W). Lochbilder (Grundplatte 4x M3 Lk 25, Glocke 4x M3 Lk 19), Einschraubtiefen 3 mm, Laenge Reglerteil 12 mm, Wellenueberstand 15 mm, Lage Flash/Reverse r = 5 mm, R_i = 0,05 Ω | **ANNAHME** bis zur Messung (README "Motor vermessen"), alles in `params.MOTOR` |
 | 11 | Blech R_m ≈ 300 MPa, τ ≈ 180 MPa; Dicke 0,75 mm | typischer Wert; Dicke wegen schwererer Schaufel erhoeht (Abschnitt 9) |
 | 12 | PA12 R_m = 48 MPa | typischer SLS-PA12-Datenblattwert |
 | 13 | Schaufel-/Nabensegmentmasse aus CAD: 4,88 g / 7,47 g | Abschnitt 9, 12 |
 | 14 | Schwalbenschwanz mit Plattform | Fliehkraft gering (SF ≥ 8); Plattform schliesst die Nabenkontur |
 | 15 | STL-Winkeltoleranz 5° statt 0,5° (Sehnenfehler 0,01 mm absolut bleibt) | 0,5° ergaebe > 100 MB je Schaufel ohne Genauigkeitsgewinn |
+| 16 | Kuehlluftweg: p3 − p2 ≈ 105 Pa an der Nabe, Ausflusszahl 0,6, Verlust Motor + Regler 29 W | Abschaetzung, beim Probelauf Temperatur messen (Abschnitt 8, 13) |
+| 17 | Versorgungsleitungen AWG 12 (3,3 mm², Ø4,4), Signal Ø3,2, Hall Ø3,0 | fuer 40 A Dauerstrom; Kanal 5,5 x 22 mm, Fuellgrad 40 % |
+| 18 | Regelstrecke PT1: K ≈ 77 (1/min)/%, τ ≈ 0,27 s; PI-Startwerte Kp 0,007, Ki 0,026 | aus J ≈ 1,9·10⁻⁴ kg·m² und M ~ ω² (Abschnitt 13), beim ersten Lauf nachstellen |
+| 19 | 24-V-Netzteil am 6S-Regler | 24 V ≤ 25,2 V (6S voll); Zulaessigkeit fuer Dauerbetrieb beim Haendler bestaetigen lassen |

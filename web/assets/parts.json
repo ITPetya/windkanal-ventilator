@@ -19,7 +19,7 @@
       "bbox_mm": {
         "x": 180.0,
         "y": 180.0,
-        "z": 178.0
+        "z": 189.0
       },
       "is_blade": false,
       "explode": [
@@ -38,7 +38,7 @@
       "bbox_mm": {
         "x": 48.0,
         "y": 48.0,
-        "z": 6.0
+        "z": 9.0
       },
       "is_blade": false,
       "explode": [
@@ -55,9 +55,9 @@
       "material": "KAUFTEIL",
       "montage_order": 3,
       "bbox_mm": {
-        "x": 34.8,
-        "y": 34.8,
-        "z": 28.5
+        "x": 47.0,
+        "y": 47.0,
+        "z": 50.4
       },
       "is_blade": false,
       "explode": [
@@ -74,9 +74,9 @@
       "material": "KAUFTEIL",
       "montage_order": 3,
       "bbox_mm": {
-        "x": 27.5,
-        "y": 27.5,
-        "z": 4.0
+        "x": 47.0,
+        "y": 47.0,
+        "z": 12.0
       },
       "is_blade": false,
       "explode": [
@@ -313,7 +313,7 @@
       "bbox_mm": {
         "x": 60.0,
         "y": 60.0,
-        "z": 43.5
+        "z": 52.4
       },
       "is_blade": false,
       "explode": [
@@ -370,7 +370,7 @@
       "bbox_mm": {
         "x": 190.0,
         "y": 190.0,
-        "z": 149.0
+        "z": 148.9
       },
       "is_blade": false,
       "explode": [

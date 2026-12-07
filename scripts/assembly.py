@@ -1,10 +1,12 @@
-"""Baugruppe (Rev. 2): alle Bauteile in Einbaulage, als cq.Assembly nach
+"""Baugruppe (Rev. 3): alle Bauteile in Einbaulage, als cq.Assembly nach
 STEP exportiert. Die axiale Lage jedes Teils kommt aus params.AXIAL (dort
 aus den Bauteilmassen hergeleitet), nicht aus hart kodierten Zahlen.
 
 Zusaetzlich (nicht gedruckt, nur fuer Kollisionspruefung und Viewer) ein
-vereinfachtes Motormodell nach den MOTOR-Annahmen: rotierende Glocke und
-stehende Grundplatte.
+vereinfachtes Motormodell des D-Power BULLET 4108-320 (Haendlermasse
+Ø47 x 35,9 mm, Welle Ø4): rotierende Glocke mit Welle vorn, stehender
+hinterer Gehaeuseteil mit dem integrierten Regler (Laenge ANNAHME,
+params.MOTOR["base_length"]).
 
 Jedes Teil traegt ausserdem einen Explosionsvektor (mm bei 100 %):
 Gehaeuse- und Nabenteile wandern entlang der Achse in der Reihenfolge ihrer
@@ -40,12 +42,22 @@ def motor_parts():
     base_len = MO["base_length"]
     base = (cq.Workplane("XY").workplane(offset=A["motor_base"] - base_len)
             .circle(MO["base_od"] / 2.0).extrude(base_len))
-    # 0,5 mm Luftspalt Glocke/Grundplatte (wie im realen Aussenlaeufer)
+    # 0,5 mm Luftspalt Glocke / stehender Teil (wie im realen Aussenlaeufer)
     bell = (cq.Workplane("XY").workplane(offset=A["bell_front"])
             .circle(MO["bell_od"] / 2.0).extrude(MO["body_length"] - base_len - 0.5))
-    shaft = (cq.Workplane("XY").workplane(offset=A["bell_front"] - 3.0)
-             .circle(MO["shaft_d"] / 2.0).extrude(3.0))
-    return base, bell.union(shaft)
+    shaft_front = (cq.Workplane("XY").workplane(offset=A["bell_front"] - MO["shaft_front"])
+                   .circle(MO["shaft_d"] / 2.0).extrude(MO["shaft_front"] + 1.0))
+    shaft_rear = (cq.Workplane("XY").workplane(offset=A["motor_base"])
+                  .circle(MO["shaft_d"] / 2.0).extrude(max(MO["shaft_rear"], 0.01)))
+    # Welle laeuft im stehenden Teil (Lager): im Modell als Bohrung
+    base = base.cut(cq.Workplane("XY").workplane(offset=A["motor_base"] - base_len - 1)
+                    .circle(MO["shaft_d"] / 2.0 + 0.5).extrude(base_len + 2))
+    inner = (cq.Workplane("XY").workplane(offset=A["motor_base"] - base_len - 0.5)
+             .circle(MO["shaft_d"] / 2.0).extrude(base_len + 0.5 - 0.5))
+    rot = bell.union(shaft_front).union(inner)
+    if MO["shaft_rear"] > 0:
+        rot = rot.union(shaft_rear)
+    return base, rot
 
 
 def main():
@@ -74,7 +86,7 @@ def main():
         part("06_stator_heckmodul", "Stator_Heckmodul", "FDM", "PETG", 1,
              m["06_stator_heckmodul"].build(), A["stator_offset"]),
         part("07_motoradapter", "Motoradapter", "FDM", "PETG", 2,
-             m["07_motoradapter"].build(), A["stator_hub_front"], ex=-1,
+             m["07_motoradapter"].build(), A["motor_base"], ex=-1,
              color=(0.5, 0.5, 0.55, 1.0)),
         part("00_motor_grundplatte", "Motor_Grundplatte", "Kaufteil", "KAUFTEIL", 3,
              base, 0.0, ex=-2, color=(0.2, 0.2, 0.22, 1.0), purchased=True),

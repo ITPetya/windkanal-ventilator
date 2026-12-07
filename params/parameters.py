@@ -54,7 +54,7 @@ ETA_HYDRAULISCH = 0.85           # ANNAHME: Profil-/Sekundaerverluste der Schauf
 ETA_SPALT_ABSCHLAG = 2.0 * TIP_CLEARANCE / ((D_TIP_BLADE - D_HUB) / 2.0)
 ETA_AERO = ETA_HYDRAULISCH - ETA_SPALT_ABSCHLAG   # wirkt auf den Druck -> Arbeitszahl
 ETA_REST = 0.78                  # ANNAHME: Radseiten-/Lagerreibung, Rauheit (nur Leistung)
-ETA_MOTOR = 0.80                 # ANNAHME: BLDC+ESC Wirkungsgrad Teillast
+ETA_MOTOR = 0.80                 # ANNAHME: Motor + integrierter Regler, Teillast
 
 # ---------------------------------------------------------------------------
 # 2. Schaufelgeometrie-Eingaben
@@ -315,35 +315,71 @@ POWER = power_balance()
 
 
 # ---------------------------------------------------------------------------
-# 5. Motor (ANNAHME: Referenzmodell T-Motor MN2806 KV300, s. Bericht Abschn. 8)
+# 5. Motor (D-Power BULLET 4108-320 mit integriertem Regler, s. Bericht Abschn. 8)
 #    -> wird NUR ueber Motoradapter / Rotoradapter eingebunden.
 # ---------------------------------------------------------------------------
 
+# Rev. 3: gekaufter Motor (2 Stueck, einer Ersatz). Datenquelle: Haendler-
+# angaben D-Power / Derkum Modellbau, Artikel BT4108320 "BULLET 4108-320
+# Brushless Motor & Regler System". Aussenlaeufer mit INTEGRIERTEM Regler im
+# Gehaeuse (kein separater ESC), Ansteuerung per Servo-PWM.
+# Alle mit ANNAHME markierten Werte sind NICHT angegeben und muessen am Motor
+# gemessen werden (Messanleitung in README.md, Abschnitt "Motor vermessen").
+# Danach nur diese Parameter aendern und `python scripts/generate_all.py`.
 MOTOR = dict(
-    bezeichnung="T-Motor MN2806 KV300 (Referenz, ANNAHME)",
-    kv=300,
-    spannung_v=24.0,
-    bell_od=34.8,             # mm, Aussendurchmesser rotierende Glocke (ANNAHME)
-    body_length=30.0,         # mm, Baulaenge Grundplatte bis Glockenstirn (ANNAHME)
-    base_length=4.0,          # mm, stehende Grundplatte (ANNAHME)
-    base_od=27.5,             # mm, Grundplatte (ANNAHME)
-    shaft_d=4.0,              # mm, Wellendurchmesser (ANNAHME)
-    bell_mount_pcd=12.0,      # mm, Lochkreis Glockenstirn, 4x M3 (ANNAHME)
-    base_mount_pcd=16.0,      # mm, Lochkreis Grundplatte, 4x M3 (ANNAHME)
-    mount_hole_count=4,
-    mount_screw="M3",
-    gewicht_g=95.0,
+    bezeichnung="D-Power BULLET 4108-320 (Motor + integrierter Regler, Art.-Nr. BT4108320)",
+    quelle="Haendlerangaben D-Power / Derkum Modellbau",
+    kv=320,                   # 1/min/V
+    zellen_min=2, zellen_max=6,   # 7,4-22,2 V Nennspannung
+    spannung_max_v=25.2,      # 6S voll geladen (4,2 V/Zelle)
+    dauerstrom_a=40.0,
+    max_leistung_w=630.0,
+    widerstand_ohm=0.05,      # ANNAHME (nicht angegeben), nur fuer die Drehzahlreserve
+    bell_od=47.0,             # mm, Gehaeuse-Ø (Haendler)
+    body_length=35.9,         # mm, Gehaeuselaenge (Haendler)
+    shaft_d=4.0,              # mm (Haendler)
+    stator_d=40.6, stator_h=8.0, nuten=24, pole=22,
+    gewicht_g=196.0,          # inkl. Kabel
+    kabel_laenge_mm=600.0,    # Motor- und Signalkabel je 600 mm
+    # --- ANNAHMEN, am Motor messen -------------------------------------
+    base_length=12.0,         # mm, stehender hinterer Gehaeuseteil (Regler + Montageflaeche)
+    base_od=47.0,             # mm, Ø stehender Teil
+    shaft_front=15.0,         # mm, Wellenueberstand vor der Glockenstirn
+    shaft_rear=0.0,           # mm, Wellenstummel hinten
+    bell_mount_pcd=19.0,      # mm, Lochkreis Glockenstirn
+    bell_mount_count=4,
+    bell_mount_thread="M3",
+    bell_screw_max_depth=3.0, # mm, Einschraubtiefe Glockenstirn
+    base_mount_pcd=25.0,      # mm, Lochkreis Grundplatte (Montageflaeche hinten)
+    base_mount_count=4,
+    base_mount_thread="M3",
+    base_screw_max_depth=3.0, # mm
+    flash_port_r=5.0,         # mm, Lage Flash-Anschluss auf der Gehaeuseunterseite (Radius)
+    flash_port_deg=0.0,
+    reverse_switch_r=5.0,     # mm, Lage Reverse-Schalter (Radius, 0 = mittig)
+    reverse_switch_deg=180.0,
+)
+
+# Leitungen durch die Kabelstrebe (Rev. 3)
+CABLES = dict(
+    power_mm2=3.3,            # 2 Versorgungsleitungen AWG 12 Silikon (40 A dauernd)
+    power_od=4.4,             # mm, Aussen-Ø AWG 12 Silikon (typisch 4,0-4,4)
+    power_count=2,
+    signal_od=3.2,            # mm, Servokabel 3 x 0,25 mm2 (als Rundquerschnitt angesetzt)
+    hall_od=3.0,              # mm, Hall-Sensor-Kabel 3-adrig
+    fill_max=0.45,            # max. Fuellgrad Kanalquerschnitt (Einziehen von Hand)
 )
 
 MOTOR_ADAPTER = dict(
     od=48.0,                  # mm, sitzt buendig in einer Tasche der Statornabe
     thickness=6.0,
+    standoff_h=3.0,           # mm, 4 Auflageaugen: Kuehlluft stroemt unter der Motorunterseite
+    standoff_d=8.0,           # mm, Augen um die Motorschrauben
+    window_d=16.0,            # mm, Mittelfenster: Kuehlluft, Kabel, Zugang Flash/Reverse
     recess_clearance_dia=0.3, # mm, Spiel im Durchmesser zur Tasche
-    stator_bolt_pcd=39.0,     # mm, 4x M3 in Gewindeeinsaetze der Statornabe
+    stator_bolt_pcd=41.0,     # mm, 4x M3 von vorn in Gewindeeinsaetze der Statornabe
     stator_bolt_count=4,
-    cable_hole_d=6.0,         # mm, Motorleitungen, ausserhalb der Grundplatte
-    cable_hole_r=15.5,        # mm, Radius der Kabelbohrung (reicht in die Nabenbohrung)
-    counterbore_d=6.0,
+    counterbore_d=6.0,        # Kopfsenkung M3 (vorn)
     counterbore_depth=3.2,
 )
 
@@ -352,19 +388,39 @@ ROTOR_ADAPTER = dict(
     plug_len=8.0,             # mm, Zentrierzapfen in der Nabenbohrung
     hub_interface_d=30.0,     # mm, Passdurchmesser Zapfen/Nabenbohrung
     bore_clearance=0.10,      # mm, Spiel im Durchmesser
-    skirt_id=54.0,            # mm, Nabenmantel ueber der Motorglocke
-    lip_id=48.0,              # mm, verstaerkter Ring am Mantelende (Magnet)
+    shaft_fit_d=4.05,         # mm, Zentrierbohrung auf der Motorwelle Ø4 (nach SLS aufreiben)
+    skirt_id=57.0,            # mm, Nabenmantel (Wand 1,5 mm, nicht tragend) ueber der Glocke Ø47
+    lip_id=52.0,              # mm, Ring am Mantelende (Magnet), 2,5 mm radial zur Glocke
     lip_len=4.0,
     gap_to_stator=1.5,        # mm, axialer Spalt rotierender Mantel / Statornabe
-    hub_bolt_pcd=42.0,        # mm, 3x M3 in Gewindeeinsaetze der Nabe
+    hub_bolt_pcd=42.0,        # mm, 3x M3-Senkschrauben von hinten in Einsaetze der Nabe
     hub_bolt_count=3,
-    magnet_d=3.2,             # mm, Tasche fuer Drehzahlmagnet (Hall-Sensor)
+    hub_countersink_d=6.5,    # mm, Senkkopf buendig: die Glockenstirn liegt an der Platte
+    bell_counterbore_d=6.0,   # mm, Kopfsenkung der Glockenschrauben im Zapfen
+    bell_counterbore_depth=4.0,
+    magnet_d=2.1,             # mm, Tasche fuer Drehzahlmagnet Ø2 x 2 (Hall-Sensor)
     magnet_depth=2.0,
+    # Kuehlluft-Austritt (Rev. 3): Bohrungen im Mantel direkt hinter der Deckplatte
+    vent_count=8,
+    vent_d=4.0,
+    vent_z=10.5,              # mm hinter der Plattenvorderseite (Mantel beginnt bei plate_t)
+    # Erleichterung (Rev. 3): 3 Taschen von hinten in der Deckplatte
+    pocket_r_in=12.7,         # mm, ausserhalb der Glockenschrauben (r 9,5 + 1,7 + 1,5)
+    pocket_skin=1.5,          # mm, Restwand vorn (SLS-Mindestwand)
+    pocket_wall=1.5,          # mm, Wand zum Mantel und um die Schraubenaugen
 )
 
-ESC = dict(
-    bezeichnung="6S BLHeli_32 ESC 40A (ANNAHME)",
-    dauerstrom_a=40.0,
+# Rev. 3: kein separater Regler (im Motor integriert). Ansteuerung und Messkette:
+CONTROL = dict(
+    pwm_hz=50.0,              # Servo-Signal vom ESP32
+    pwm_min_us=1000.0, pwm_max_us=2000.0,
+    netzteil_v=24.0, netzteil_a_min=15.0,
+    ina="INA226",             # Leistungsmessung zwischen Netzteil und Motor (High-Side)
+    shunt_mohm=2.0,           # 81,92 mV / 2 mOhm = 40,96 A Messbereich
+    shunt_w=3.0,
+    pid_kp=0.007, pid_ki=0.026, pid_kd=0.0,  # Startwerte (Bericht 13): %-Gas je 1/min bzw. je 1/min*s
+    pid_ff=True,              # Vorsteuerung Gas = n_soll / (KV * U)
+    pid_dt_s=0.02,            # 50 Hz Regeltakt (= PWM-Takt)
 )
 
 # ---------------------------------------------------------------------------
@@ -453,6 +509,13 @@ NABE = dict(
     adapter_bolt_pcd=ROTOR_ADAPTER["hub_bolt_pcd"],
     adapter_bolt_count=ROTOR_ADAPTER["hub_bolt_count"],
     bolt_start_deg=180.0 / Z_ROTOR,   # Einsaetze mittig zwischen den Nuten
+    # Erleichterung (Rev. 3): je Schaufelnut eine Tasche von hinten unter der
+    # Nut; Rippen mittig zwischen den Nuten tragen die Stege (Lastpunkte).
+    pocket_wall_bore=1.5,     # mm, Restwand zur Bohrung (SLS-Mindestwand)
+    pocket_floor=2.0,         # mm, Restwand zum Nutgrund (Ringbiegung, s. Bericht 12)
+    pocket_rib=2.0,           # mm, Rippenbreite
+    pocket_boss_d=7.0,        # mm, Auge um die Gewindeeinsaetze (Ø4 + 2 x 1,5)
+    pocket_front=8.0,         # mm, massiver Bereich vorn (Spinnerbund mit radialen Einsaetzen)
 )
 # Stapelpunkt der Schaufel (z=0 im Schaufelskript) in Nabenkoordinaten
 NABE["z_stack"] = NABE["length"] - PLATFORM["z_max"]
@@ -467,18 +530,29 @@ STATOR = dict(
     hub_od=D_HUB,
     hub_bore=32.0,                # mm, Durchgang zu den Motorschrauben / Kabeln
     vane_margin=2.0,              # mm, axialer Rand vor/nach den Leitschaufeln
-    strut_chord=40.0,             # mm, Kabelstrebe (symmetrisches Profil, drallfreie Zone)
-    strut_t_over_c=0.20,
-    strut_channel_d=4.5,          # mm, Kabelkanal (3 Motorphasen + Hall-Sensor)
+    strut_chord=50.0,             # mm, Kabelstrebe (symmetrisches Profil, drallfreie Zone)
+    strut_t_over_c=0.24,          # Rev. 3: dicker fuer den Langloch-Kanal (Rev. 2: 40 mm / 0,20)
+    strut_channel_w=5.5,          # mm, Langloch-Kabelkanal: Breite (Umfangsrichtung) ...
+    strut_channel_l=22.0,         # ... und Laenge (axial); 2 x AWG 12 + Signal + Hall
+    vent_zone=10.0,               # mm, Zone zwischen Leitrad und Strebe: Kuehlluft-Eintritt
+    vent_count=8,                 # radiale Bohrungen in die hohle Statornabe
+    vent_d=6.0,
     strut_margin=3.0,
-    sensor_r=27.0,                # mm, Hall-Sensor-Tasche in der Statornaben-Stirn
+    sensor_r=27.1,                # mm, Hall-Sensor-Tasche in der Statornaben-Stirn (= Magnetradius)
     sensor_pocket_d=3.4,
     sensor_pocket_depth=5.0,
     sensor_wire_d=1.6,
+    sensor_wire_z=8.0,            # mm hinter der Stirn: unter dem Taschenboden des Motoradapters
 )
 STATOR["vane_zone"] = math.ceil(STATOR_AXIAL_EXTENT + 2 * STATOR["vane_margin"])
-STATOR["strut_zone"] = STATOR["strut_chord"] + 2 * STATOR["strut_margin"]
-STATOR["hub_len_behind_flange"] = (STATOR["vane_zone"] + STATOR["strut_zone"]
+# Strebe ist im Flaechenschwerpunkt gestapelt (ca. 42 % der Sehne): Vorder-/
+# Hinterkante liegen deshalb unsymmetrisch zum Stapelpunkt.
+_strut_sec = PROFIL.stacked_section(STATOR["strut_chord"], 0.0, 0.0, STATOR["strut_t_over_c"],
+                                    STATOR_T_TE)
+STATOR["strut_z_min"] = min(p[1] for p in _strut_sec)
+STATOR["strut_z_max"] = max(p[1] for p in _strut_sec)
+STATOR["strut_zone"] = (STATOR["strut_z_max"] - STATOR["strut_z_min"]) + 2 * STATOR["strut_margin"]
+STATOR["hub_len_behind_flange"] = (STATOR["vane_zone"] + STATOR["vent_zone"] + STATOR["strut_zone"]
                                    + SPIGOT_COVER["length"])   # Bund fuer den Heckkegel
 
 HECKKEGEL = dict(
@@ -515,7 +589,8 @@ def axial_layout():
     # relativ zur Stirnflaeche des Stator-Heckmoduls (s = 0):
     # Statornaben-Stirn liegt um 'protrusion' vor der Modulstirn, damit das
     # Laufrad samt Zugabe ganz im Containment des Einlaufmoduls liegt.
-    rel_rotor_hub_rear_minus_hubfront = -(MO["body_length"] + RA["plate_t"])
+    rel_rotor_hub_rear_minus_hubfront = -(MOTOR_ADAPTER["standoff_h"] + MO["body_length"]
+                                          + RA["plate_t"])
     # Containment-Ende = Nabe hinten + c_bar <= -MF.thickness - nachlauf_min
     protrusion = max(0.0, (rel_rotor_hub_rear_minus_hubfront + c_bar)
                      + MF["thickness"] + nachlauf_min + MF["thickness"])
@@ -541,8 +616,8 @@ def axial_layout():
         einlauf_rear_face=off,                  # = Stirn Stator-Heckmodul
         stator_offset=off,
         stator_hub_front=s_hub_front + off,
-        motor_base=s_hub_front + off,           # Motoradapter bündig in der Nabenstirn
-        bell_front=s_hub_front + off - MO["body_length"],
+        motor_base=s_hub_front + off - MOTOR_ADAPTER["standoff_h"],   # Motorunterseite
+        bell_front=s_hub_front + off - MOTOR_ADAPTER["standoff_h"] - MO["body_length"],
         rotor_adapter_plate_front=s_rotor_hub_rear + off,
         nabe_rear=s_rotor_hub_rear + off,
         nabe_front=s_rotor_hub_front + off,
@@ -555,7 +630,9 @@ def axial_layout():
     L["einlauf_len"] = L["einlauf_rear_face"] + MF["spigot_depth"]
     L["vane_zone_start"] = L["stator_offset"] + MF["thickness"]
     L["vane_center"] = L["vane_zone_start"] + STATOR["vane_zone"] / 2.0
-    L["strut_center"] = L["vane_zone_start"] + STATOR["vane_zone"] + STATOR["strut_zone"] / 2.0
+    L["vent_center"] = L["vane_zone_start"] + STATOR["vane_zone"] + STATOR["vent_zone"] / 2.0
+    L["strut_center"] = (L["vane_zone_start"] + STATOR["vane_zone"] + STATOR["vent_zone"]
+                         + STATOR["strut_margin"] - STATOR["strut_z_min"])   # Stapelpunkt
     L["stator_hub_rear"] = L["vane_zone_start"] + STATOR["hub_len_behind_flange"]
     L["heckkegel_offset"] = L["stator_hub_rear"]
     L["grille_offset"] = L["stator_hub_rear"] + STATOR_HECK["tail_zone"]

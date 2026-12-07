@@ -1,4 +1,4 @@
-# Design-Review Axialventilator (Rev. 1 → Rev. 2)
+# Design-Review Axialventilator (Rev. 1 → Rev. 2 → Rev. 3)
 
 Gegenstand: Stand Rev. 1 (Commit `97842db`). Alle Ist-Werte in Schritt 1
 sind **an der erzeugten Geometrie gemessen** (`scripts/design_review.py`:
@@ -335,3 +335,103 @@ Erzeugt mit `scripts/review_vergleich.py` aus den Messdateien `review_vorher.jso
 | GLB Spinner | 21564 Dreiecke, max. Sehnenfehler 0,202 mm; Kreis R13,7: ≈15-Eck | 23994 Dreiecke, max. Sehnenfehler 0,025 mm; Kreis R27,0: ≈69-Eck |
 | **GLB alle Teile: groesster Sehnenfehler** | **0,896 mm** | **0,026 mm** |
 
+
+
+---
+
+## Rev. 3: Motor und Gewicht
+
+Ausloeser: Der in Rev. 2 angenommene Motor "T-Motor MN2806 KV300" existiert
+nicht (nur KV400/KV650, ca. 190-220 W fuer 180 s, keine Dauerleistung).
+Rev. 3 verwendet den gekauften **D-Power BULLET 4108-320** mit
+integriertem Regler (2 Stueck, einer Ersatz). Datenquelle:
+Haendlerangaben D-Power / Derkum. Lochbilder, Laenge des Reglerteils,
+Wellenueberstand und Lage von Flash-Anschluss/Reverse-Schalter sind als
+ANNAHME parametriert, Messanleitung in `README.md`. Die Aerodynamik ist
+unveraendert (254 Pa bei 0,30 m³/s nach Nachrechnung).
+
+### Motordaten
+
+| Groesse | Rev. 2 (Annahme) | Rev. 3 (gekauft) |
+|---|---|---|
+| Motor | T-Motor MN2806 KV300 (existiert nicht) | D-Power BULLET 4108-320, Art.-Nr. BT4108320 |
+| Regler | separater ESC 6S 40 A | **im Motor integriert**, Servo-PWM vom ESP32 |
+| KV | 300 | 320 |
+| Gehaeuse-Ø x Laenge | 34,8 x 30 mm | 47 x 35,9 mm |
+| Welle | Ø4 | Ø4 |
+| Masse | 95 g (geschaetzt) | 196 g inkl. Kabel |
+| Leistung | "320 W dauernd" (falsch; real ca. 190-220 W fuer 180 s) | 40 A Dauerstrom, max. 630 W |
+| Versorgung | 6S-Akku | Netzteil 24 V ≥ 15 A (≤ 25,2 V) |
+| Gasstellung bei 5500 1/min | 76,4 % (24 V) | 71,6 % (24 V) |
+| Strom / Leistung bei 1,2 n | 11,5 A / 254 W (> Motorgrenze) | 10,6 A / 254 W = 27 % Dauerstrom, 40 % P_max |
+| Lochbilder | 4x M3 Lk 12 / 16 (geschaetzt) | 4x M3 Lk 19 / 25 (ANNAHME, messen) |
+| Kuehlung | nicht betrachtet | Kuehlluftweg durch die Nabe, ca. 0,9 l/s, ΔT_Luft ≈ 27 K, Temperaturmessung beim Probelauf |
+| Kabel durch die Strebe | 3 Phasen + Hall, Bohrung Ø4,5 (16 mm²) | 2 x AWG 12 + Signal + Hall, Langloch 5,5 x 22 (115 mm², Fuellgrad 40 %) |
+| Kabelstrebe | Sehne 40, t/c 0,20, Verlust ca. 0,8 Pa | Sehne 50, t/c 0,24, Verlust ca. 1,1 Pa |
+| Drehzahlmessung/-regelung | Hall oder ESC-Telemetrie | Hall + PID im ESP32 (Kp 0,007, Ki 0,026), INA226 mit Shunt 2 mΩ |
+
+### Massen der SLS-Teile und des Laufrads (CAD)
+
+| Teil | Rev. 2 | Rev. 3 | Aenderung |
+|---|---|---|---|
+| Nabe (9 Taschen von hinten) | 67,2 g | **50,3 g** | −25 % |
+| Rotoradapter (Taschen in der Platte, Mantel 1,5 mm) | 42,1 g | **29,2 g** | −31 % |
+| Schaufeln 9 x 4,88 g | 43,9 g | 43,9 g | 0 |
+| **SLS-Teile gesamt** | 153,2 g | **123,4 g** | −19 % |
+| **Laufrad** (inkl. Spinner 17,5 g, FDM) | 170,7 g | **141,0 g** | −17 % |
+| Schwerpunkt Laufrad x / y | 0,000 / 0,000 mm | 0,000 / 0,000 mm | auf der Achse |
+
+### Sicherheitsfaktoren bei 1,2-facher Drehzahl (`scripts/festigkeit.py`)
+
+| Nachweisstelle | Rev. 2 | Rev. 3 |
+|---|---|---|
+| Schaufelhals Zug (6 x 28,8 mm) | 77,6 | 77,6 |
+| Schaufelhals Zug, konservativ (6 x 3 mm) | 8,1 | 8,1 |
+| Nabensteg Abscheren | 44,8 | 44,8 |
+| Nabenring unter der Nut | 58,1 (massiv) | **9,0** (Restwand 2,0 mm) |
+| Stegfuss zwischen den Nuten | 113 | 113 |
+| Rotoradapter-Mantel | 122 (Wand 3 mm) | **38,8** (Wand 1,5 mm, Bohrungen K_t = 3) |
+| Rotoradapter-Deckplatte | 260 | 260 |
+| **kleinster SF (gefordert ≥ 4)** | **8,1** | **8,1** |
+
+Rev.-2-Werte mit derselben Formel nachgerechnet (Rev. 2 hatte nur eine
+grobe Ringabschaetzung, SF ≈ 40).
+
+### Abstaende rotierend gegen stehend (gemessen, `scripts/abstaende.py`)
+
+Mindestforderung Rev. 3: 1,0 mm (Motormasse noch nicht gemessen), Glocke
+im Mantel ≥ 2,5 mm radial. Rohdaten: `docs/review/abstaende_rev2.json`,
+`abstaende_rev3.json`. Paare ueber 15 mm sind nicht aufgefuehrt.
+
+| Paar | Rev. 2 [mm] | Rev. 3 [mm] |
+|---|---|---|
+| Motorglocke / stehender Motorteil (im Kaufteil, nicht Konstruktion) | 0,50 | 0,50 |
+| Motorglocke / Statornabe | 8,11 | > 15 |
+| Motorglocke / Motoradapter | 4,50 | 6,52 |
+| Schaufelspitze / Gehaeusebohrung (Vorgabe 0,75) | 0,75 | 0,75 |
+| Nabenmantel (Ring) / stehender Motorteil | 10,25 | 2,50 |
+| Nabenmantel / Statornabe (axial) | 1,50 | 1,50 |
+| Nabenmantel (Ring) / Motoradapter | 1,50 | 2,50 |
+| Glocke / Nabenmantel radial (aus Massen) | 9,60 | 5,00 |
+| Glocke / Magnetring radial (aus Massen) | 6,60 | 2,50 |
+
+### Weitere Aenderungen der Achslage
+
+| Groesse | Rev. 2 | Rev. 3 |
+|---|---|---|
+| Motor-Auflage (Augen) | — | 3 mm (Kuehlluftspalt unter dem Regler) |
+| Statornaben-Stirn z | 132,0 | 140,9 |
+| Einlaufmodul Hoehe | 149,0 | 148,9 |
+| Stator-Heckmodul Hoehe | 178,0 | 189,0 (Kuehlluftzone 10 mm, laengere Strebe) |
+| Stator-Heckmodul Masse | 713,6 g | 777,4 g |
+
+### Bewertung
+
+- Der Motor hat bei 1,2-facher Drehzahl 2,5-fache Leistungs- und 3,8-fache
+  Stromreserve (Rev. 2: Motor ueberlastet).
+- Die SLS-Teile sind 19 % leichter, der kleinste Sicherheitsfaktor bleibt
+  8,1 ≥ 4. Der Nabenring ist jetzt die massgebende Stelle der Nabe
+  (SF 9,0).
+- Offene Punkte: Motormasse messen und Parameter nachtragen (danach alles
+  neu erzeugen); Kuehlung beim Probelauf mit Temperaturmessung bestaetigen;
+  Zulaessigkeit von 24 V Dauerbetrieb beim Haendler bestaetigen.

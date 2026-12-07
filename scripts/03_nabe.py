@@ -5,7 +5,14 @@ Nut geschlossen (Stirnwand); hinten haelt die Deckplatte des Rotoradapters
 (Skript 05) die Schaufeln. Bohrung fuer den Zentrierzapfen des
 Rotoradapters, vorn ein Zentrierbund mit 3 radialen Gewindeeinsaetzen
 fuer den Spinner, hinten 3 axiale Einsaetze fuer den Rotoradapter, jeweils
-mittig zwischen zwei Nuten. SLS/PA12."""
+mittig zwischen zwei Nuten. SLS/PA12.
+
+Rev. 3: erleichtert durch je eine Tasche unter jeder Nut, offen zur
+Rueckseite (Pulver kann vollstaendig heraus). Restwand 1,5 mm zur Bohrung
+und 2,0 mm zum Nutgrund, Rippen 2 mm mittig zwischen den Nuten (dort
+greifen die Schaufelkraefte ueber die Stege an), Augen Ø7 um die drei
+hinteren Gewindeeinsaetze; vorn 8 mm massiv (Spinnerbund).
+Festigkeitsnachweis: Bericht Abschnitt 12 / Pruefskript Abschnitt 9."""
 import sys
 import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
@@ -43,6 +50,40 @@ def slot_cutter():
     return pocket.union(dove)
 
 
+def pocket_geometry():
+    """Radien/Winkel der Erleichterungstaschen (auch fuer den Nachweis)."""
+    c = BR["clearance_per_side"]
+    r_slot_bottom = R_HUB - BR["platform_t"] - BR["neck_height"] - c
+    r_in = NB["bore_d"] / 2.0 + NB["pocket_wall_bore"]
+    r_out = r_slot_bottom - NB["pocket_floor"]
+    return dict(r_in=r_in, r_out=r_out, r_slot_bottom=r_slot_bottom,
+                z0=NB["pocket_front"], z1=NB["length"])
+
+
+def pockets():
+    g = pocket_geometry()
+    pitch = 360.0 / P.Z_ROTOR
+    r_in, r_out = g["r_in"], g["r_out"]
+    bolt_angles = [(NB["bolt_start_deg"] + 360.0 * k / NB["adapter_bolt_count"]) % 360.0
+                   for k in range(NB["adapter_bolt_count"])]
+    r_bolt = NB["adapter_bolt_pcd"] / 2.0
+    out = None
+    for i in range(P.Z_ROTOR):
+        a_c = pitch * i                               # Nutmitte
+        lo, hi = a_c - pitch / 2.0, a_c + pitch / 2.0  # Rippen bei a_c +- pitch/2
+        def half_gap(ang_rib):
+            near_bolt = any(abs(((ang_rib - b) + 180.0) % 360.0 - 180.0) < 1e-6 for b in bolt_angles)
+            w = NB["pocket_boss_d"] if near_bolt else NB["pocket_rib"]
+            # Winkel so, dass die Rippe/das Auge auch am Innenradius volle Breite hat
+            rr = r_in if not near_bolt else max(r_in, r_bolt - NB["pocket_boss_d"] / 2.0)
+            return math.degrees((w / 2.0) / rr)
+        a0 = lo + half_gap(lo)
+        a1 = hi - half_gap(hi)
+        sec = annular_sector(r_in, r_out, a0, a1, g["z0"], g["z1"] - g["z0"] + 1.0)
+        out = sec if out is None else out.union(sec)
+    return out
+
+
 def build():
     length = NB["length"]
     model = (cq.Workplane("XY").circle(R_HUB).circle(NB["bore_d"] / 2.0).extrude(length))
@@ -61,7 +102,7 @@ def build():
     c2 = (cq.Workplane("XY").workplane(offset=length - FAST["insert_blind_depth"])
           .pushPoints(bolt_circle_positions(NB["adapter_bolt_count"], NB["adapter_bolt_pcd"], start))
           .circle(FAST["insert_hole_d"] / 2.0).extrude(FAST["insert_blind_depth"]))
-    return model.cut(c1).cut(c2)
+    return model.cut(c1).cut(c2).cut(pockets())
 
 
 if __name__ == "__main__":

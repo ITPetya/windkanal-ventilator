@@ -1,0 +1,9 @@
+{
+ "00_motor_glocke / 00_motor_grundplatte": 0.5,
+ "00_motor_glocke / 06_stator_heckmodul": 8.112,
+ "00_motor_glocke / 07_motoradapter": 4.5,
+ "04_schaufel_rotor_1 / 01_einlaufmodul": 0.75,
+ "05_rotoradapter / 00_motor_grundplatte": 10.25,
+ "05_rotoradapter / 06_stator_heckmodul": 1.5,
+ "05_rotoradapter / 07_motoradapter": 1.5
+}

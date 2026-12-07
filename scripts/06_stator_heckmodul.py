@@ -1,4 +1,4 @@
-"""Stator-Heckmodul (Rev. 2, ersetzt Statormodul + Heckmodul-Aussenschale
+"""Stator-Heckmodul (Rev. 3: Kuehlluft-Eintritt, Langloch-Kabelkanal; Rev. 2, ersetzt Statormodul + Heckmodul-Aussenschale
 aus Rev. 1 -> eine Flanschverbindung, 6 Schrauben und 6 Einsaetze weniger).
 
 Enthaelt:
@@ -8,6 +8,8 @@ Enthaelt:
     (Rev. 1: Leitschaufeln spiegelverkehrt, Inzidenz 21-64 Grad)
   - Kabelstrebe (symmetrisches Profil in der drallfreien Zone hinter dem
     Stator) mit Kabelkanal von der hohlen Statornabe nach aussen
+  - Kuehlluft-Eintritt: radiale Bohrungen in die hohle Statornabe zwischen
+    Leitrad und Strebe (hoher statischer Druck hinter dem Leitrad)
   - hohle Statornabe: vorn Tasche fuer den Motoradapter + Hall-Sensor-Tasche,
     hinten Zentrierbund mit radialen Einsaetzen fuer den Heckkegel
   - Auslassschale und Gitterflansch
@@ -45,6 +47,7 @@ Z_HUB_FRONT = A["stator_hub_front"] - Z0
 Z_HUB_REAR = A["stator_hub_rear"] - Z0
 Z_VANE = A["vane_center"] - Z0
 Z_STRUT = A["strut_center"] - Z0
+Z_VENT = A["vent_center"] - Z0
 STRUT_ANGLE = 180.0 / P.Z_STATOR        # zwischen zwei Leitschaufeln
 
 
@@ -109,8 +112,11 @@ def hub():
     model = model.cut(cq.Workplane("XY").workplane(offset=Z_HUB_FRONT - 1)
                       .moveTo(ST["sensor_r"], 0).circle(ST["sensor_pocket_d"] / 2.0)
                       .extrude(ST["sensor_pocket_depth"] + 1))
-    wire = cq.Workplane(cq.Plane(origin=(ST["sensor_r"], 0,
-                                         Z_HUB_FRONT + ST["sensor_pocket_depth"] - 1.0),
+    # Leitung: axial bis unter den Taschenboden, dann radial in die Nabenbohrung
+    model = model.cut(cq.Workplane("XY").workplane(offset=Z_HUB_FRONT)
+                      .moveTo(ST["sensor_r"], 0).circle(ST["sensor_wire_d"] / 2.0)
+                      .extrude(ST["sensor_wire_z"] + ST["sensor_wire_d"] / 2.0))
+    wire = cq.Workplane(cq.Plane(origin=(ST["sensor_r"], 0, Z_HUB_FRONT + ST["sensor_wire_z"]),
                                  xDir=(0, 0, 1), normal=(-1, 0, 0)))
     model = model.cut(wire.circle(ST["sensor_wire_d"] / 2.0).extrude(ST["sensor_r"] - R_BORE + 1))
     # Zentrierbund hinten: 3 radiale Gewindeeinsaetze fuer den Heckkegel
@@ -128,12 +134,16 @@ def build():
                             .translate((0, 0, Z_VANE)))
     strut = strut_solid().rotate((0, 0, 0), (0, 0, 1), STRUT_ANGLE).translate((0, 0, Z_STRUT))
     model = model.union(strut)
-    # Kabelkanal radial durch Nabe, Strebe und Aussenschale
+    # Kabelkanal radial durch Nabe, Strebe und Aussenschale: Langloch
+    # (axial lang, in Umfangsrichtung schmal), 2 x AWG 12 + Signal + Hall
     ux, uy = math.cos(math.radians(STRUT_ANGLE)), math.sin(math.radians(STRUT_ANGLE))
     ch = cq.Workplane(cq.Plane(origin=(R_BORE * ux - ux, R_BORE * uy - uy, Z_STRUT),
                                xDir=(0, 0, 1), normal=(ux, uy, 0)))
-    model = model.cut(ch.circle(ST["strut_channel_d"] / 2.0)
+    model = model.cut(ch.slot2D(ST["strut_channel_l"], ST["strut_channel_w"])
                       .extrude(P.SHELL_OD / 2.0 - R_BORE + 3.0))
+    # Kuehlluft-Eintritt: radiale Bohrungen in die Nabenbohrung
+    model = model.cut(radial_holes(ST["vent_count"], R_HUB + 0.5, R_HUB - R_BORE + 1.5,
+                                   ST["vent_d"], Z_VENT, start_deg=STRUT_ANGLE + 180.0 / ST["vent_count"]))
     # Elefantenfuss-Fase an der Druckbett-Seite (Gitterflansch, z = L)
     try:
         model = model.faces(">Z").edges().chamfer(P.PRINT_FDM["base_chamfer"])

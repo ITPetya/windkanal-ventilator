@@ -1,19 +1,25 @@
-"""Rotoradapter (Rev. 2): einziges Bauteil zwischen Nabe und Motorglocke -
+"""Rotoradapter (Rev. 3, Motor D-Power BULLET 4108-320): einziges Bauteil zwischen Nabe und Motorglocke -
 bei Motorwechsel werden nur dieses Teil und der Motoradapter (Skript 07)
-neu erzeugt. Vereint drei Aufgaben (Rev. 1: Rotoradapter + Deckscheibe,
-Motorglocke frei im Kanal):
+neu erzeugt. Aufgaben:
 
   1. Zentrierzapfen in der Nabenbohrung + Deckplatte, an der die Nabe mit
-     3x M3 verschraubt ist (Schrauben von hinten, Koepfe im Mantelinneren).
-     Die Deckplatte (Ø = D_Nabe) haelt zugleich alle Schaufeln axial.
-  2. Verschraubung mit der Glockenstirn des Motors (4x M3, von vorn durch
-     die Nabenbohrung).
-  3. Nabenmantel Ø D_Nabe ueber der Motorglocke bis kurz vor die
-     Statornabe -> durchgehende Nabenkontur ohne Stufe (Rev. 1: 23 mm
-     freiliegende Glocke Ø34,8 in einer Ø56-Nabenkontur). Am Mantelende
-     ein verstaerkter Ring mit zwei gegenueberliegenden Taschen fuer den
-     Drehzahlmagneten (Hall-Sensor in der Statornabe) bzw. ein gleich
-     schweres Gegengewicht.
+     3x M3-Senkschrauben von hinten verschraubt ist (Koepfe buendig, da die
+     Glockenstirn des Motors an der Plattenrueckseite anliegt). Die
+     Deckplatte (Ø = D_Nabe) haelt zugleich alle Schaufeln axial.
+  2. Zentrierung auf der Motorwelle Ø4 (Bohrung 4,05, nach dem SLS-Druck
+     aufreiben) und Verschraubung mit der Glockenstirn (Lochbild aus
+     params.MOTOR, ANNAHME bis zur Messung; von vorn durch die Nabenbohrung,
+     Koepfe im Zapfen versenkt).
+  3. Nabenmantel Ø D_Nabe ueber der Motorglocke Ø47 bis kurz vor die
+     Statornabe (durchgehende Nabenkontur). Wand 1,5 mm (nur Eigenfliehkraft,
+     ca. 0,4 MPa). Am Mantelende ein
+     Ring mit zwei gegenueberliegenden Taschen fuer den Drehzahlmagneten
+     Ø2 x 2 bzw. ein gleich schweres Gegengewicht. 8 Bohrungen Ø4 im Mantel
+     direkt hinter der Deckplatte: Austritt der Kuehlluft (Rev. 3, der
+     Regler sitzt im Motor im eingeschlossenen Nabenraum).
+  4. Erleichterung: 3 Taschen von hinten in der Deckplatte zwischen den
+     Schraubenaugen (offen zur Motorseite, kein eingeschlossenes Pulver),
+     Restwand vorn 1,5 mm.
 
 Koordinaten: z = 0 = Plattenvorderseite = Nabenrueckseite; Zapfen bei
 z < 0, Mantel bei z > 0. SLS/PA12."""
@@ -23,8 +29,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import cadquery as cq
 from params import parameters as P
+import math
 from scripts._geom_utils import (
-    revolve_profile, bolt_circle_positions, export_part, find_part, part_filename_stem,
+    revolve_profile, bolt_circle_positions, annular_sector, radial_holes, export_part, find_part,
+    part_filename_stem,
 )
 
 RA = P.ROTOR_ADAPTER
@@ -48,23 +56,56 @@ def build():
     ]
     model = revolve_profile(pts)
 
-    # Wellendurchgang und Glockenverschraubung (durch Zapfen + Platte)
+    # Zentrierbohrung auf der Motorwelle (durch Zapfen + Platte)
     shaft = cq.Workplane("XY").workplane(offset=-RA["plug_len"] - 1).circle(
-        (MOTOR["shaft_d"] + 0.5) / 2.0).extrude(RA["plug_len"] + t + 2)
-    bell = (cq.Workplane("XY").workplane(offset=-RA["plug_len"] - 1)
-            .pushPoints(bolt_circle_positions(MOTOR["mount_hole_count"], MOTOR["bell_mount_pcd"]))
+        RA["shaft_fit_d"] / 2.0).extrude(RA["plug_len"] + t + 2)
+    # Glockenverschraubung 3x M3, Koepfe von vorn im Zapfen versenkt
+    bell_pts = bolt_circle_positions(MOTOR["bell_mount_count"], MOTOR["bell_mount_pcd"], 45.0)
+    bell = (cq.Workplane("XY").workplane(offset=-RA["plug_len"] - 1).pushPoints(bell_pts)
             .circle(FAST["clearance_hole_d"] / 2.0).extrude(RA["plug_len"] + t + 2))
-    # Nabenverschraubung: Durchgangsbohrungen in der Platte
-    hub = (cq.Workplane("XY").workplane(offset=-0.5)
-           .pushPoints(bolt_circle_positions(RA["hub_bolt_count"], RA["hub_bolt_pcd"],
-                                             NB["bolt_start_deg"]))
+    bell_cb = (cq.Workplane("XY").workplane(offset=-RA["plug_len"] - 1).pushPoints(bell_pts)
+               .circle(RA["bell_counterbore_d"] / 2.0).extrude(RA["bell_counterbore_depth"] + 1))
+    # Nabenverschraubung: Senkschrauben von hinten (Kopf buendig mit der Rueckseite)
+    hub_pts = bolt_circle_positions(RA["hub_bolt_count"], RA["hub_bolt_pcd"], NB["bolt_start_deg"])
+    hub = (cq.Workplane("XY").workplane(offset=-0.5).pushPoints(hub_pts)
            .circle(FAST["clearance_hole_d"] / 2.0).extrude(t + 1))
+    cs_h = (RA["hub_countersink_d"] - FAST["clearance_hole_d"]) / 2.0     # 90-Grad-Senkung
+    cs = None
+    for x, y in hub_pts:
+        cone = cq.Solid.makeCone(FAST["clearance_hole_d"] / 2.0, RA["hub_countersink_d"] / 2.0 + 0.5,
+                                 cs_h + 0.5, cq.Vector(x, y, t - cs_h), cq.Vector(0, 0, 1))
+        cs = cone if cs is None else cs.fuse(cone)
     # Magnet- und Gegengewichtstasche in der Ring-Stirnflaeche
     r_mag = 0.5 * (rl + R)
     mag = (cq.Workplane("XY").workplane(offset=SKIRT_END - RA["magnet_depth"])
            .pushPoints([(r_mag, 0), (-r_mag, 0)])
            .circle(RA["magnet_d"] / 2.0).extrude(RA["magnet_depth"] + 1))
-    return model.cut(shaft).cut(bell).cut(hub).cut(mag)
+    vents = radial_holes(RA["vent_count"], R + 0.5, R - RA["skirt_id"] / 2.0 + 1.5, RA["vent_d"],
+                         RA["vent_z"], start_deg=180.0 / RA["vent_count"])
+    model = (model.cut(shaft).cut(bell).cut(bell_cb).cut(hub).cut(cq.Workplane().add(cs))
+             .cut(mag).cut(vents))
+    return model.cut(pockets())
+
+
+def pocket_geometry():
+    r_out = RA["skirt_id"] / 2.0 - RA["pocket_wall"]
+    boss_r = RA["hub_countersink_d"] / 2.0 + RA["pocket_wall"]
+    r_bolt = RA["hub_bolt_pcd"] / 2.0
+    half = math.degrees(math.asin(min(1.0, boss_r / (r_bolt - boss_r))))
+    return dict(r_in=RA["pocket_r_in"], r_out=r_out, z0=RA["pocket_skin"],
+                z1=RA["plate_t"], half_gap_deg=half)
+
+
+def pockets():
+    g = pocket_geometry()
+    n = RA["hub_bolt_count"]
+    out = None
+    for k in range(n):
+        a_b = NB["bolt_start_deg"] + 360.0 * k / n
+        a0, a1 = a_b + g["half_gap_deg"], a_b + 360.0 / n - g["half_gap_deg"]
+        sec = annular_sector(g["r_in"], g["r_out"], a0, a1, g["z0"], g["z1"] - g["z0"] + 0.5)
+        out = sec if out is None else out.union(sec)
+    return out
 
 
 if __name__ == "__main__":
