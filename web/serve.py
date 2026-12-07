@@ -16,6 +16,13 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB_DIR), **kwargs)
 
+    def end_headers(self):
+        # Browser muss bei jedem Laden nachfragen (Antwort 304, wenn
+        # unveraendert) - sonst zeigt das Handy nach einem Neuerzeugen der
+        # GLB-Dateien noch die alte Geometrie aus dem Cache.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def log_message(self, fmt, *args):
         pass  # ruhiges Log, systemd/journald zeigt nur Start/Fehler
 

@@ -1,0 +1,825 @@
+{
+ "aero": {
+  "rotation_sign": -1,
+  "rotation_source": "nicht festgelegt - aus Rotorgeometrie abgeleitet (guenstigster Fall)",
+  "z_rotor": 7,
+  "z_stator": 11,
+  "gcd": 1,
+  "twist_rotor": -40.24108105117027,
+  "twist_stator": -10.075451033296464,
+  "stations": [
+   {
+    "r": 28.0,
+    "r_meas": 29.5,
+    "U": 16.126842288427603,
+    "dCu_soll": 15.198142006483513,
+    "rotor": {
+     "chord": 25.706302542905263,
+     "sigma": 0.9708134179062347,
+     "stagger": 22.608630827298445,
+     "camber": 32.01204370790839,
+     "kappa1": 37.278701008932394,
+     "kappa2": 5.266657301024004,
+     "t_over_c": 0.09062555100189536,
+     "t_le": 0.4823056530804899,
+     "t_te": 0.5204361734627445,
+     "max_camber_rel": 0.07357913983330584,
+     "beta1": 38.612388752160314,
+     "beta2_soll": 2.6332733888894495,
+     "incidence": 1.3336877432279195,
+     "deviation": 7.814851899966848,
+     "beta2_ist": 13.081509200990851,
+     "de_haller": 0.7822115263368558,
+     "lieblein_D": 0.5206846444214811,
+     "cl_required": 1.428403283195212,
+     "dCu_carter": 11.434701971288513,
+     "dCu_einzelprofil": 11.068466528837996,
+     "dCu_ist": 11.413323649675055
+    },
+    "stator": {
+     "chord": 21.817382898230893,
+     "sigma": 1.2947724633695699,
+     "stagger": -18.02525024376935,
+     "camber": -33.82417771015384,
+     "kappa1": -34.94283683450986,
+     "kappa2": -1.1186591243560198,
+     "t_over_c": 0.09044408548269525,
+     "t_le": 0.4558668789122007,
+     "t_te": 0.4611237137829107,
+     "alpha2_soll": 36.96701771860933,
+     "alpha2_ist": 29.475905293177707,
+     "incidence": 64.41874212768757,
+     "deviation": 6.903391890175727,
+     "alpha3": -8.022051014531748,
+     "cu3": -2.8458369409993147,
+     "de_haller": 0.7989818121653949,
+     "lieblein_D": 0.43324246137368494,
+     "orientation_ok": false
+    },
+    "w_ist": 184.06087048509056,
+    "w_soll": 245.09803921568627,
+    "dp_euler": 180.5786378002375,
+    "dp_inc_rotor": 0.21706897955716156,
+    "dp_inc_stator": 262.62233605956584,
+    "dp_restdrall": 4.859272736853802,
+    "dp_net": -87.1200399757393
+   },
+   {
+    "r": 44.34259380099455,
+    "r_meas": 44.34259380099455,
+    "U": 25.539500603158803,
+    "dCu_soll": 9.59682192005633,
+    "rotor": {
+     "chord": 23.326823015347713,
+     "sigma": 0.5860742933372062,
+     "stagger": 44.30379222934063,
+     "camber": 12.527100823294411,
+     "kappa1": 49.432606131989836,
+     "kappa2": 36.905505308695425,
+     "t_over_c": 0.08953514464497138,
+     "t_le": 0.3949330282810576,
+     "t_te": 0.4001045731926196,
+     "max_camber_rel": 0.02928803855340695,
+     "beta1": 51.66836299705851,
+     "beta2_soll": 38.29191529607896,
+     "incidence": 2.235756865068673,
+     "deviation": 4.971388987021002,
+     "beta2_ist": 41.876894295716426,
+     "de_haller": 0.790216409714134,
+     "lieblein_D": 0.46125510134791825,
+     "cl_required": 1.1313523724914136,
+     "dCu_carter": 7.43623990105257,
+     "dCu_einzelprofil": 7.711510311123416,
+     "dCu_ist": 7.664122899076434
+    },
+    "stator": {
+     "chord": 19.874731026331354,
+     "sigma": 0.7846807224729155,
+     "stagger": -12.73089753406832,
+     "camber": -24.0957550287541,
+     "kappa1": -24.774370716617902,
+     "kappa2": -0.6786156878638039,
+     "t_over_c": 0.09016848403858009,
+     "t_le": 0.37002171981248283,
+     "t_te": 0.37221565892150554,
+     "alpha2_soll": 25.419863446133828,
+     "alpha2_ist": 20.784132509281772,
+     "incidence": 45.55850322589967,
+     "deviation": 6.293281033911886,
+     "alpha3": -6.97189672177569,
+     "cu3": -2.469309678238633,
+     "de_haller": 0.9031865342611426,
+     "lieblein_D": 0.37033125832431646,
+     "orientation_ok": false
+    },
+    "w_ist": 195.73787140364578,
+    "w_soll": 245.09803921568627,
+    "dp_euler": 192.03472248519842,
+    "dp_inc_rotor": 0.9679360051663853,
+    "dp_inc_stator": 142.67440529246056,
+    "dp_restdrall": 3.658494172225788,
+    "dp_net": 44.73388701534567
+   },
+   {
+    "r": 56.11177461103863,
+    "r_meas": 56.11177461103863,
+    "U": 32.31806213128629,
+    "dCu_soll": 7.583933659760284,
+    "rotor": {
+     "chord": 21.310415070774322,
+     "sigma": 0.423112714747498,
+     "stagger": 54.10029546570502,
+     "camber": 6.796738433890667,
+     "kappa1": 57.02027361605304,
+     "kappa2": 50.22353518216237,
+     "t_over_c": 0.0892745925192404,
+     "t_le": 0.3654872636606191,
+     "t_te": 0.3672682083400435,
+     "max_camber_rel": 0.0157341593745267,
+     "beta1": 58.002265213476406,
+     "beta2_soll": 50.77201186722404,
+     "incidence": 0.9819915974233666,
+     "deviation": 3.4528238638150444,
+     "beta2_ist": 53.676359045977414,
+     "de_haller": 0.8378861802992457,
+     "lieblein_D": 0.39729055320708107,
+     "cl_required": 1.0257087052393423,
+     "dCu_carter": 4.8526688690271556,
+     "dCu_einzelprofil": 4.206123804409382,
+     "dCu_ist": 4.206123804409382
+    },
+    "stator": {
+     "chord": 18.344779681932764,
+     "sigma": 0.572362685943405,
+     "stagger": -10.297601145194905,
+     "camber": -19.42601927917155,
+     "kappa1": -20.007911366783976,
+     "kappa2": -0.5818920876124287,
+     "t_over_c": 0.09008388625135878,
+     "t_le": 0.3229568841164811,
+     "t_te": 0.32496382534996443,
+     "alpha2_soll": 20.58498916538906,
+     "alpha2_ist": 11.766365098097618,
+     "incidence": 31.774276464881595,
+     "deviation": 5.935645485142883,
+     "alpha3": -6.517537572755312,
+     "cu3": -2.3069390412006543,
+     "de_haller": 0.9361516820745885,
+     "lieblein_D": 0.37099307783513547,
+     "orientation_ok": false
+    },
+    "w_ist": 135.93377044278466,
+    "w_soll": 245.09803921568627,
+    "dp_euler": 133.36205046143468,
+    "dp_inc_rotor": 0.2559217539873837,
+    "dp_inc_stator": 70.77973475333286,
+    "dp_restdrall": 3.1931806438894763,
+    "dp_net": 59.133213310224946
+   },
+   {
+    "r": 65.80879025631758,
+    "r_meas": 65.80879025631758,
+    "U": 37.903142201994456,
+    "dCu_soll": 6.466430617005396,
+    "rotor": {
+     "chord": 19.578360161553746,
+     "sigma": 0.33144431764294735,
+     "stagger": 59.4288203531117,
+     "camber": 4.398619918127061,
+     "kappa1": 61.31233307050284,
+     "kappa2": 56.91371315237578,
+     "t_over_c": 0.08945796874426108,
+     "t_le": 0.33799731566542485,
+     "t_te": 0.3397655291708834,
+     "max_camber_rel": 0.01019340515379926,
+     "beta1": 61.95366875137245,
+     "beta2_soll": 57.28608929731217,
+     "incidence": 0.6413356808696093,
+     "deviation": 2.6269491366048054,
+     "beta2_ist": 59.540662288980585,
+     "de_haller": 0.8699973658818412,
+     "lieblein_D": 0.35714432282236847,
+     "cl_required": 0.9725332819530728,
+     "dCu_carter": 3.566887866523963,
+     "dCu_einzelprofil": 2.645671555618624,
+     "dCu_ist": 2.645671555618624
+    },
+    "stator": {
+     "chord": 17.08610376659501,
+     "sigma": 0.4545398340020318,
+     "stagger": -8.88038455365848,
+     "camber": -16.79296173925578,
+     "kappa1": -17.276123730390857,
+     "kappa2": -0.48316199113507796,
+     "t_over_c": 0.09007218275625804,
+     "t_le": 0.3001673089408842,
+     "t_te": 0.3020691571472762,
+     "alpha2_soll": 17.75686535140621,
+     "alpha2_ist": 7.464409128832253,
+     "incidence": 24.74053285922311,
+     "deviation": 5.752941876344261,
+     "alpha3": -6.236103867479339,
+     "cu3": -2.206514137975313,
+     "de_haller": 0.9523592630555922,
+     "lieblein_D": 0.38312114254810903,
+     "orientation_ok": false
+    },
+    "w_ist": 100.2792651923846,
+    "w_soll": 245.09803921568627,
+    "dp_euler": 98.3820899049611,
+    "dp_inc_rotor": 0.13864782133862297,
+    "dp_inc_stator": 43.58599057616911,
+    "dp_restdrall": 2.9212227846509626,
+    "dp_net": 51.73622872280241
+   },
+   {
+    "r": 74.25,
+    "r_meas": 73.95,
+    "U": 42.76492999699105,
+    "dCu_soll": 5.731285874498834,
+    "rotor": {
+     "chord": 18.162095324926725,
+     "sigma": 0.27361880642431424,
+     "stagger": 62.84971187846872,
+     "camber": 3.1764584244362837,
+     "kappa1": 64.26116317454809,
+     "kappa2": 61.084704750111804,
+     "t_over_c": 0.08948521478222035,
+     "t_le": 0.31473342163773277,
+     "t_te": 0.3153412982349173,
+     "max_camber_rel": 0.007338013765963497,
+     "beta1": 64.72420619408823,
+     "beta2_soll": 61.39834023472001,
+     "incidence": 0.4630430195401374,
+     "deviation": 2.1385619353488177,
+     "beta2_ist": 63.22326668546062,
+     "de_haller": 0.8919165404497117,
+     "lieblein_D": 0.32953725910441317,
+     "cl_required": 0.9368142670323185,
+     "dCu_carter": 2.7496320626977706,
+     "dCu_einzelprofil": 1.8640006046963051,
+     "dCu_ist": 1.8640006046963051
+    },
+    "stator": {
+     "chord": 16.028148930939416,
+     "sigma": 0.3794530147490594,
+     "stagger": -7.949799210472885,
+     "camber": -15.056171426081448,
+     "kappa1": -15.479147121853467,
+     "kappa2": -0.4229756957720182,
+     "t_over_c": 0.09006536546677889,
+     "t_le": 0.28153677274902184,
+     "t_te": 0.28328065721625834,
+     "alpha2_soll": 15.845444218649755,
+     "alpha2_ist": 5.2740387704149105,
+     "incidence": 20.753185892268377,
+     "deviation": 5.64232124848317,
+     "alpha3": -6.065296944255188,
+     "cu3": -2.145617410101788,
+     "de_haller": 0.9620017314756603,
+     "lieblein_D": 0.3977837163919615,
+     "orientation_ok": false
+    },
+    "w_ist": 79.71385537418648,
+    "w_soll": 245.09803921568627,
+    "dp_euler": 78.20575540764781,
+    "dp_inc_rotor": 0.08764460840821026,
+    "dp_inc_stator": 30.979665841426772,
+    "dp_restdrall": 2.762204442319143,
+    "dp_net": 44.376240515493684
+   }
+  ],
+  "performance": {
+   "q": 0.3,
+   "n": 5500.0,
+   "ca": 20.192789977958043,
+   "eta_h": 0.85,
+   "d_eta_spalt": 0.032432432432432434,
+   "w_soll": 245.09803921568627,
+   "w_ist": 140.9595674921134,
+   "dp_euler": 138.2927648638842,
+   "dp_inc_rotor": 0.37871559361876944,
+   "dp_inc_stator": 100.96028289311471,
+   "dp_restdrall": 3.395909047588175,
+   "dp_net": 33.55785732956255,
+   "dp_soll": 250.0
+  }
+ },
+ "clearance": {
+  "per_blade": [
+   {
+    "angle": 0.0,
+    "min_clearance": 0.317754267390805
+   },
+   {
+    "angle": 51.42857142857143,
+    "min_clearance": 0.3177542673906347
+   },
+   {
+    "angle": 102.85714285714286,
+    "min_clearance": 0.31775426739030405
+   },
+   {
+    "angle": 154.28571428571428,
+    "min_clearance": 0.31775426739006646
+   },
+   {
+    "angle": 205.71428571428572,
+    "min_clearance": 0.31775426739006796
+   },
+   {
+    "angle": 257.14285714285717,
+    "min_clearance": 0.3177542673903068
+   },
+   {
+    "angle": 308.57142857142856,
+    "min_clearance": 0.3177542673906353
+   }
+  ],
+  "along_tip": [
+   {
+    "pos": "Vorderkante",
+    "clearance": 0.317754267390427
+   },
+   {
+    "pos": "25 %",
+    "clearance": 0.5679818559210048
+   },
+   {
+    "pos": "50 %",
+    "clearance": 0.711048979035553
+   },
+   {
+    "pos": "75 %",
+    "clearance": 0.5629062061640724
+   },
+   {
+    "pos": "Hinterkante",
+    "clearance": 0.317754267390427
+   }
+  ],
+  "min": 0.31775426739006646,
+  "max": 0.317754267390805,
+  "soll": 0.75,
+  "root_gap_le": 0.3719107268605626,
+  "root_gap_te": 0.37191072686055904
+ },
+ "interfaces": {
+  "abstand_rotoradapter_nabe": 0.1500000000001318,
+  "ueberdeckung_rotoradapter_nabe_mm3": 0.0,
+  "nabe_z": [
+   71.0,
+   111.0
+  ],
+  "rotoradapter_z": [
+   111.0,
+   127.0
+  ],
+  "abstand_deckscheibe_rotoradapter": 0.1499999999998682,
+  "freie_nabenkontur_z": [
+   111.0,
+   134.0
+  ],
+  "freie_nabenkontur_laenge": 23.0
+ },
+ "roundness": {
+  "step": {
+   "01_Einlaufmodul_FDM_PETG_x1": {
+    "faces": {
+     "CYLINDER": 24,
+     "CONE": 13,
+     "PLANE": 18
+    },
+    "edges": {
+     "CIRCLE": 61,
+     "LINE": 36,
+     "BSPLINE": 1
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "02_Spinner_FDM_PETG_x1": {
+    "faces": {
+     "PLANE": 4,
+     "BSPLINE": 2,
+     "CONE": 2,
+     "CYLINDER": 2
+    },
+    "edges": {
+     "BSPLINE": 7,
+     "CIRCLE": 5,
+     "LINE": 3
+    },
+    "max_kink_deg": {
+     "max_deg": 29.15681615606436,
+     "count": 2
+    }
+   },
+   "03_Nabe_SLS_PA12_x1": {
+    "faces": {
+     "CYLINDER": 15,
+     "PLANE": 43
+    },
+    "edges": {
+     "LINE": 85,
+     "CIRCLE": 44
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "04_Schaufel_Rotor_SLS_PA12_x7": {
+    "faces": {
+     "BSPLINE": 32,
+     "PLANE": 10
+    },
+    "edges": {
+     "BSPLINE": 104,
+     "LINE": 16
+    },
+    "max_kink_deg": {
+     "max_deg": 23.89868074238417,
+     "count": 31
+    }
+   },
+   "05_Deckscheibe_SLS_PA12_x1": {
+    "faces": {
+     "CYLINDER": 9,
+     "PLANE": 2
+    },
+    "edges": {
+     "CIRCLE": 18,
+     "LINE": 9
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "06_Rotoradapter_SLS_PA12_x1": {
+    "faces": {
+     "CYLINDER": 11,
+     "PLANE": 11
+    },
+    "edges": {
+     "CIRCLE": 22,
+     "LINE": 11
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "07_Statormodul_FDM_PETG_x1": {
+    "faces": {
+     "CYLINDER": 28,
+     "CONE": 8,
+     "PLANE": 24,
+     "BSPLINE": 351
+    },
+    "edges": {
+     "CIRCLE": 83,
+     "LINE": 57,
+     "BSPLINE": 1061
+    },
+    "max_kink_deg": {
+     "max_deg": 3.2168214192577054,
+     "count": 328
+    }
+   },
+   "08_Motoradapter_FDM_PETG_x1": {
+    "faces": {
+     "CYLINDER": 18,
+     "PLANE": 14
+    },
+    "edges": {
+     "CIRCLE": 52,
+     "LINE": 26
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "09_Heckmodul_Aussenschale_FDM_PETG_x1": {
+    "faces": {
+     "CYLINDER": 17,
+     "CONE": 8,
+     "PLANE": 5
+    },
+    "edges": {
+     "CIRCLE": 42,
+     "LINE": 25
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "10_Heckkegel_FDM_PETG_x1": {
+    "faces": {
+     "PLANE": 4,
+     "BSPLINE": 2,
+     "CONE": 2,
+     "CYLINDER": 2
+    },
+    "edges": {
+     "BSPLINE": 7,
+     "CIRCLE": 5,
+     "LINE": 3
+    },
+    "max_kink_deg": {
+     "max_deg": 27.422911183949584,
+     "count": 2
+    }
+   },
+   "11_Schutzgitter_FDM_PETG_x1": {
+    "faces": {
+     "CYLINDER": 133,
+     "CONE": 133,
+     "PLANE": 266
+    },
+    "edges": {
+     "CIRCLE": 399,
+     "LINE": 674,
+     "PARABOLA": 228,
+     "BSPLINE": 24
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "12_Pruefring_Gehaeusebohrung_FDM_PETG_x1": {
+    "faces": {
+     "CYLINDER": 2,
+     "CONE": 2,
+     "PLANE": 2
+    },
+    "edges": {
+     "CIRCLE": 6,
+     "LINE": 4
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "13_Pruefstueck_Flansch_FDM_PETG_x1": {
+    "faces": {
+     "CYLINDER": 4,
+     "PLANE": 6,
+     "CONE": 4
+    },
+    "edges": {
+     "CIRCLE": 12,
+     "LINE": 14,
+     "PARABOLA": 4
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   },
+   "14_Pruefstueck_Schaufelfuss_SLS_PA12_x1": {
+    "faces": {
+     "PLANE": 5,
+     "CYLINDER": 1
+    },
+    "edges": {
+     "LINE": 10,
+     "CIRCLE": 2
+    },
+    "max_kink_deg": {
+     "max_deg": 20.556045219563355,
+     "count": 2
+    }
+   },
+   "15_Pruefstueck_Nabensegment_SLS_PA12_x1": {
+    "faces": {
+     "CYLINDER": 3,
+     "PLANE": 7
+    },
+    "edges": {
+     "LINE": 18,
+     "CIRCLE": 6
+    },
+    "max_kink_deg": {
+     "max_deg": 0.0,
+     "count": 0
+    }
+   }
+  },
+  "stl": {
+   "01_Einlaufmodul_FDM_PETG_x1": {
+    "triangles": 3418,
+    "kreis_radius": 79.000003793324,
+    "kreis_sehnenfehler": 0.3939075965377157,
+    "kreis_n_eck": 31,
+    "sehnenfehler_max": 0.4190417017933723,
+    "sehnenfehler_p95": 0.29762689079190446
+   },
+   "02_Spinner_FDM_PETG_x1": {
+    "triangles": 24058,
+    "kreis_radius": 13.706569901852598,
+    "kreis_sehnenfehler": 0.1894762861193353,
+    "kreis_n_eck": 19,
+    "sehnenfehler_max": 0.1587427712140561,
+    "sehnenfehler_p95": 0.0018593916014546434
+   },
+   "03_Nabe_SLS_PA12_x1": {
+    "triangles": 1708,
+    "kreis_radius": 25.301310053690596,
+    "kreis_sehnenfehler": 0.4263105557431466,
+    "kreis_n_eck": 17,
+    "sehnenfehler_max": 0.09782348946005377,
+    "sehnenfehler_p95": 0.012957324271489759
+   },
+   "04_Schaufel_Rotor_SLS_PA12_x7": {
+    "triangles": 356,
+    "sehnenfehler_max": 0.20896962695040147,
+    "sehnenfehler_p95": 0.05792452084475983
+   },
+   "05_Deckscheibe_SLS_PA12_x1": {
+    "triangles": 988,
+    "kreis_radius": 28.000000750757415,
+    "kreis_sehnenfehler": 0.10106047969935616,
+    "kreis_n_eck": 37,
+    "sehnenfehler_max": 0.0978234894601661,
+    "sehnenfehler_p95": 0.09782281479276926
+   },
+   "06_Rotoradapter_SLS_PA12_x1": {
+    "triangles": 1168,
+    "kreis_radius": 14.950000404100493,
+    "kreis_sehnenfehler": 0.10900282170834252,
+    "kreis_n_eck": 26,
+    "sehnenfehler_max": 0.014576381300966586,
+    "sehnenfehler_p95": 0.01101339577370445
+   },
+   "07_Statormodul_FDM_PETG_x1": {
+    "triangles": 5144,
+    "kreis_radius": 78.2000028480278,
+    "kreis_sehnenfehler": 0.4676367861151931,
+    "kreis_n_eck": 29,
+    "sehnenfehler_max": 0.6102413819294197,
+    "sehnenfehler_p95": 0.2950174925260472
+   },
+   "08_Motoradapter_FDM_PETG_x1": {
+    "triangles": 1818,
+    "kreis_radius": 25.950000762939453,
+    "kreis_sehnenfehler": 0.12408731436256559,
+    "kreis_n_eck": 32,
+    "sehnenfehler_max": 0.039519874710319085,
+    "sehnenfehler_p95": 0.013814820182364356
+   },
+   "09_Heckmodul_Aussenschale_FDM_PETG_x1": {
+    "triangles": 2344,
+    "kreis_radius": 78.20000246878517,
+    "kreis_sehnenfehler": 0.32637003894122074,
+    "kreis_n_eck": 34,
+    "sehnenfehler_max": 0.3906762160786718,
+    "sehnenfehler_p95": 0.38006157650949485
+   },
+   "10_Heckkegel_FDM_PETG_x1": {
+    "triangles": 24548,
+    "kreis_radius": 13.62071306631101,
+    "kreis_sehnenfehler": 0.226567459343892,
+    "kreis_n_eck": 17,
+    "sehnenfehler_max": 0.15235986304749088,
+    "sehnenfehler_p95": 0.00190810033074506
+   },
+   "11_Schutzgitter_FDM_PETG_x1": {
+    "triangles": 6792,
+    "kreis_radius": 90.00000160308876,
+    "kreis_sehnenfehler": 0.3476073988702808,
+    "kreis_n_eck": 36,
+    "sehnenfehler_max": 0.3328715914563382,
+    "sehnenfehler_p95": 0.2312117124348972
+   },
+   "12_Pruefring_Gehaeusebohrung_FDM_PETG_x1": {
+    "triangles": 378,
+    "kreis_radius": 79.00000312943808,
+    "kreis_sehnenfehler": 0.2902841309778239,
+    "kreis_n_eck": 37,
+    "sehnenfehler_max": 0.3419501903680586,
+    "sehnenfehler_p95": 0.3419469217150405
+   },
+   "13_Pruefstueck_Flansch_FDM_PETG_x1": {
+    "triangles": 446,
+    "sehnenfehler_max": 0.19422906246291902,
+    "sehnenfehler_p95": 0.13511082897802829
+   },
+   "14_Pruefstueck_Schaufelfuss_SLS_PA12_x1": {
+    "triangles": 60,
+    "sehnenfehler_max": 1.000447834575583e-12,
+    "sehnenfehler_p95": 5.000160530167116e-13
+   },
+   "15_Pruefstueck_Nabensegment_SLS_PA12_x1": {
+    "triangles": 80,
+    "sehnenfehler_max": 0.07702399423642517,
+    "sehnenfehler_p95": 0.07702394713682795
+   }
+  },
+  "glb": {
+   "01_einlaufmodul": {
+    "triangles": 3196,
+    "kreis_radius": 79.00000300181212,
+    "kreis_sehnenfehler": 0.48988135919481124,
+    "kreis_n_eck": 28,
+    "sehnenfehler_max": 0.615445778866288,
+    "sehnenfehler_p95": 0.5247474434505205,
+    "has_normals": true
+   },
+   "03_nabe": {
+    "triangles": 1682,
+    "kreis_radius": 25.301310053690596,
+    "kreis_sehnenfehler": 0.4263105557431466,
+    "kreis_n_eck": 17,
+    "sehnenfehler_max": 0.20843308829862267,
+    "sehnenfehler_p95": 0.09782320057288602,
+    "has_normals": true
+   },
+   "04_schaufel_rotor_1": {
+    "triangles": 322,
+    "sehnenfehler_max": 0.2074987644331163,
+    "sehnenfehler_p95": 0.11480641673951546,
+    "has_normals": true
+   },
+   "05_deckscheibe": {
+    "triangles": 964,
+    "kreis_radius": 28.00000045431657,
+    "kreis_sehnenfehler": 0.1529740644759805,
+    "kreis_n_eck": 30,
+    "sehnenfehler_max": 0.18139425192742747,
+    "sehnenfehler_p95": 0.0978234894601661,
+    "has_normals": true
+   },
+   "06_rotoradapter": {
+    "triangles": 1144,
+    "kreis_radius": 26.400000506397188,
+    "kreis_sehnenfehler": 0.19248678613427828,
+    "kreis_n_eck": 26,
+    "sehnenfehler_max": 0.17102940655540247,
+    "sehnenfehler_p95": 0.09685150687432194,
+    "has_normals": true
+   },
+   "07_statormodul": {
+    "triangles": 4760,
+    "kreis_radius": 78.20000303197897,
+    "kreis_sehnenfehler": 0.6901387387680415,
+    "kreis_n_eck": 24,
+    "sehnenfehler_max": 0.8958720069928453,
+    "sehnenfehler_p95": 0.5057970321385689,
+    "has_normals": true
+   },
+   "08_motoradapter": {
+    "triangles": 1786,
+    "kreis_radius": 25.950000762939453,
+    "kreis_sehnenfehler": 0.18788729232804613,
+    "kreis_n_eck": 26,
+    "sehnenfehler_max": 0.16811380569918352,
+    "sehnenfehler_p95": 0.10883631676255733,
+    "has_normals": true
+   },
+   "09_heckmodul_aussenschale": {
+    "triangles": 2232,
+    "kreis_radius": 78.20000303197897,
+    "kreis_sehnenfehler": 0.43428903945189745,
+    "kreis_n_eck": 30,
+    "sehnenfehler_max": 0.583055181749795,
+    "sehnenfehler_p95": 0.5066095450425009,
+    "has_normals": true
+   },
+   "10_heckkegel": {
+    "triangles": 20676,
+    "kreis_radius": 11.230156384610671,
+    "kreis_sehnenfehler": 0.17286188410948533,
+    "kreis_n_eck": 18,
+    "sehnenfehler_max": 0.2728550938952037,
+    "sehnenfehler_p95": 0.004804732788592266,
+    "has_normals": true
+   },
+   "02_spinner": {
+    "triangles": 21564,
+    "kreis_radius": 13.7061504637815,
+    "kreis_sehnenfehler": 0.28783860065804134,
+    "kreis_n_eck": 15,
+    "sehnenfehler_max": 0.20228014895885457,
+    "sehnenfehler_p95": 0.003981314756437461,
+    "has_normals": true
+   },
+   "11_schutzgitter": {
+    "triangles": 6740,
+    "kreis_radius": 90.00000212510646,
+    "kreis_sehnenfehler": 0.5262043826227938,
+    "kreis_n_eck": 29,
+    "sehnenfehler_max": 0.5830551414181462,
+    "sehnenfehler_p95": 0.25892014602854774,
+    "has_normals": true
+   }
+  }
+ }
+}

@@ -8,77 +8,141 @@ import math
 import cadquery as cq
 
 
-def airfoil_profile_points(chord_mm: float, t_over_c: float, camber_deg: float,
-                            n_per_side: int = 16):
-    """Kreisbogen-Sehnenlinie + parabolische (bikonvexe) Dickenverteilung.
+def section_wire(r_mm, pts_sz, z_offset=0.0, planar=False):
+    """Profilschnitt auf dem Zylinder Radius r: (s, z) -> (r cos(s/r),
+    r sin(s/r), z). Ein Spline laeuft von der Hinterkante ueber die runde
+    Nase zurueck zur Hinterkante, eine Gerade schliesst die (endlich dicke)
+    Hinterkante. Ergebnis: glatte Flaeche ohne Facetten.
+    planar=True: Schnitt in der Ebene x = r (nur fuer die Loft-Endschnitte,
+    die anschliessend weggeschnitten werden - ebene Endschnitte sind noetig,
+    damit der Loft ein geschlossener, gueltiger Volumenkoerper wird)."""
+    if planar:
+        pts3 = [cq.Vector(r_mm, s, z + z_offset) for s, z in pts_sz]
+    else:
+        pts3 = [cq.Vector(r_mm * math.cos(s / r_mm), r_mm * math.sin(s / r_mm), z + z_offset)
+                for s, z in pts_sz]
+    spline = cq.Edge.makeSpline(pts3)
+    te = cq.Edge.makeLine(pts3[-1], pts3[0])
+    return cq.Wire.assembleEdges([spline, te])
 
-    Siehe Auslegungsbericht Abschnitt 6: Profilfamilie fuer niedrige
-    Reynoldszahlen, gut SLS-druckbar. Rueckgabe: geschlossene Punktliste
-    (x,y), x=0 an der Vorderkante (LE), x=chord an der Hinterkante (TE),
-    Sehne zentriert um x=0 (x in [-chord/2, chord/2]) fuer symmetrische
-    radiale Stapelung ("Mid-Chord-Stacking").
+
+def blade_loft(sections, r_in, r_out, n_profile=60):
+    """Gelofteter Schaufel-Solid (B-Spline-Flaechen) durch Zylinderschnitte.
+
+    sections: Liste (r, chord, kappa1, kappa2, t/c, t_te), aufsteigende r,
+              Winkel vorzeichenbehaftet (siehe params/profil.py).
+    r_in/r_out: Schnitte werden mit den Daten des ersten/letzten Schnitts bis
+              zu diesen Radien verlaengert (ebene Endschnitte x = r_in bzw.
+              x = r_out); der Aufrufer schneidet anschliessend mit exakten
+              Zylindern auf die gewuenschten Radien zurueck.
     """
-    c = chord_mm
-    t_max = t_over_c * c
-    cam = math.radians(max(camber_deg, 0.01))  # Division durch 0 vermeiden
-
-    # Kreisbogenradius aus Sehnenlaenge und Umlenkwinkel (voller Bogenwinkel = camber_deg)
-    R = c / (2.0 * math.sin(cam / 2.0))
-    half_c = c / 2.0
-    y_edge = math.sqrt(max(R * R - half_c * half_c, 0.0))
-
-    def camber_line(x_from_le):
-        xc = x_from_le - half_c
-        return math.sqrt(max(R * R - xc * xc, 0.0)) - y_edge
-
-    def thickness(x_from_le):
-        f = x_from_le / c
-        return 4.0 * t_max * f * (1.0 - f)
-
-    upper = []
-    lower = []
-    for i in range(n_per_side + 1):
-        x = c * i / n_per_side
-        yc = camber_line(x)
-        th = thickness(x)
-        upper.append((x - half_c, yc + th / 2.0))
-        lower.append((x - half_c, yc - th / 2.0))
-
-    pts = upper + list(reversed(lower[1:-1]))
-    return pts
+    from params import profil
+    secs = list(sections)
+    ext = [(r_in,) + tuple(secs[0][1:])] + secs + [(r_out,) + tuple(secs[-1][1:])]
+    wires = []
+    for i, (r, c, k1, k2, tc, tte) in enumerate(ext):
+        pts = profil.stacked_section(c, k1, k2, tc, tte, n_profile)
+        wires.append(section_wire(r, pts, planar=(i == 0 or i == len(ext) - 1)))
+    solid = cq.Solid.makeLoft(wires, ruled=False)
+    assert solid.isValid(), "Schaufel-Loft ist kein gueltiger Volumenkoerper"
+    return cq.Workplane("XY").add(solid)
 
 
-def rotated_profile_points(chord_mm, t_over_c, camber_deg, stagger_deg, n_per_side=16):
-    """Profilpunkte, um den Staffelungswinkel (von der Axialrichtung aus) gedreht.
+def annulus_solid(r_in, r_out, z0=-500.0, length=1000.0):
+    """Exakter Kreisring (Zylinderflaechen) fuer den Beschnitt von Schaufeln."""
+    return (cq.Workplane("XY").workplane(offset=z0)
+            .circle(r_out).circle(r_in).extrude(length))
 
-    Lokales (c, t) -> (a, b) mit a = c*sin(stagger) + t*cos(stagger)
-    (Umfangsrichtung), b = c*cos(stagger) - t*sin(stagger) (Axialrichtung).
+
+def sector_prism(phi_min_deg, phi_max_deg, r_big, z0, length):
+    """Keil (radiale Ebenen bei phi_min/phi_max) entlang Z."""
+    n = max(2, int(abs(phi_max_deg - phi_min_deg) / 5.0) + 2)
+    pts = [(0.0, 0.0)]
+    for i in range(n + 1):
+        a = math.radians(phi_min_deg + (phi_max_deg - phi_min_deg) * i / n)
+        pts.append((r_big * math.cos(a), r_big * math.sin(a)))
+    return (cq.Workplane("XY").workplane(offset=z0).polyline(pts).close()
+            .extrude(length))
+
+
+def annular_sector(r_in, r_out, phi_min_deg, phi_max_deg, z0, length):
+    """Kreisringsektor: Zylinderflaechen innen/aussen, radiale Seitenflaechen."""
+    ring = annulus_solid(r_in, r_out, z0, length)
+    wedge = sector_prism(phi_min_deg, phi_max_deg, 2.5 * r_out, z0 - 1.0, length + 2.0)
+    return ring.intersect(wedge)
+
+
+def revolve_profile(pts_rz, segments=None):
+    """Rotationskoerper um Z aus einem geschlossenen (r, z)-Linienzug ->
+    exakte Zylinder-/Kegel-/Kreisringflaechen."""
+    wp = cq.Workplane("XZ").polyline(pts_rz).close()
+    return wp.revolve(360.0, (0, 0, 0), (0, 1, 0))
+
+
+def revolve_spline_shell(r_base, length, wall, direction=+1, ring_len=6.0, shape="ellipse"):
+    """Duennwandige, glatte Rotations-Verkleidung (Spinner/Heckkegel).
+
+    Kontur = Spline, tangential an den Nabenzylinder bei (r_base, z = 0),
+    Spitze bei z = direction*length; um Z rotiert -> SurfaceOfRevolution,
+    jeder Querschnitt ist ein exakter Kreis.
+      shape="ellipse":  Ellipsenviertel (stumpfe, runde Nase - Spinner)
+      shape="parabola": r = R*(1-(z/L)^2), schlanker Abstroemkegel
+    Innenkontur um `wall` versetzt. Auf der Gegenseite (z von 0 bis
+    -direction*ring_len) ein zylindrischer Ring gleicher Wandstaerke, der
+    ueber den Zentrierbund der Nabe geschoben und radial verschraubt wird.
     """
-    pts = airfoil_profile_points(chord_mm, t_over_c, camber_deg, n_per_side)
-    s = math.radians(stagger_deg)
-    sin_s, cos_s = math.sin(s), math.cos(s)
-    return [(c_ * sin_s + t_ * cos_s, c_ * cos_s - t_ * sin_s) for c_, t_ in pts]
+    d = direction
+    r_end = 1.0   # Kontur endet bei r = 1 mm, kleine ebene Stirnflaeche
+    # (eine bis auf die Achse laufende Rotationsflaeche hat einen entarteten
+    # Pol, an dem die feine Vernetzung haengen bleibt)
+
+    def contour(rb, L, n=40):
+        if shape == "ellipse":
+            t_end = math.acos(r_end / rb)
+            return [(rb * math.cos(t_end * i / n), L * math.sin(t_end * i / n))
+                    for i in range(n + 1)]
+        f_end = math.sqrt(1.0 - r_end / rb)
+        return [(rb * (1.0 - (f_end * i / n) ** 2), L * f_end * i / n) for i in range(n + 1)]
+
+    L_in = length - wall * (1.0 if shape == "ellipse" else 2.5)
+    outer = contour(r_base, length)
+    inner = contour(r_base - wall, L_in)
+    o_edge = cq.Edge.makeSpline([cq.Vector(x, 0, d * z) for x, z in outer])
+    i_edge = cq.Edge.makeSpline([cq.Vector(x, 0, d * z) for x, z in reversed(inner)])
+    zo, zi = outer[-1][1], inner[-1][1]
+    p_ir = cq.Vector(r_base - wall, 0, -d * ring_len)
+    p_or = cq.Vector(r_base, 0, -d * ring_len)
+    wire = cq.Wire.assembleEdges([
+        o_edge,
+        cq.Edge.makeLine(cq.Vector(r_end, 0, d * zo), cq.Vector(0, 0, d * zo)),
+        cq.Edge.makeLine(cq.Vector(0, 0, d * zo), cq.Vector(0, 0, d * zi)),
+        cq.Edge.makeLine(cq.Vector(0, 0, d * zi), cq.Vector(r_end, 0, d * zi)),
+        i_edge,
+        cq.Edge.makeLine(cq.Vector(r_base - wall, 0, 0), p_ir),
+        cq.Edge.makeLine(p_ir, p_or),
+        cq.Edge.makeLine(p_or, cq.Vector(r_base, 0, 0))])
+    face = cq.Face.makeFromWires(wire)
+    solid = cq.Solid.revolve(face, 360.0, cq.Vector(0, 0, 0), cq.Vector(0, 0, 1))
+    return cq.Workplane("XY").add(solid)
 
 
-def loft_blade(stations, radii_mm, n_per_side=16):
-    """Lofted Schaufel/Leitschaufel-Solid aus einer Liste von Station-Objekten
-    (mit .chord_rotor/.stagger_rotor_deg/.camber_rotor_deg oder die
-    Stator-Entsprechungen - der Aufrufer uebergibt bereits die passenden
-    (chord, stagger, camber)-Tripel) und zugehoerigen Radien.
-
-    stations: Liste von (chord_mm, stagger_deg, camber_deg)
-    radii_mm: Liste gleicher Laenge, aufsteigende Radien (erste = Nabe)
-    Rueckgabe: cq.Workplane mit dem gelofteten Solid, Nabenschnitt bei X=radii[0].
-    """
-    assert len(stations) == len(radii_mm)
-    wp = cq.Workplane("YZ")
-    prev_r = 0.0
-    for (chord, stagger, camber), r in zip(stations, radii_mm):
-        pts = rotated_profile_points(chord, t_over_c=0.09, camber_deg=camber, stagger_deg=stagger,
-                                      n_per_side=n_per_side)
-        wp = wp.workplane(offset=(r - prev_r)).polyline(pts).close()
-        prev_r = r
-    return wp.loft(combine=True)
+def radial_holes(n, r_outer, depth, d, z, start_deg=0.0, countersink_d=None):
+    """n radiale Bohrungen (von aussen nach innen) auf Hoehe z; optional mit
+    90-Grad-Senkung fuer Senkkopfschrauben."""
+    cut = None
+    for i in range(n):
+        a = start_deg + 360.0 * i / n
+        ux, uy = math.cos(math.radians(a)), math.sin(math.radians(a))
+        pl = cq.Plane(origin=(r_outer * ux, r_outer * uy, z), xDir=(0, 0, 1),
+                      normal=(-ux, -uy, 0))
+        c = cq.Workplane(pl).workplane(offset=-1.0).circle(d / 2.0).extrude(depth + 1.0)
+        if countersink_d:
+            rk = countersink_d / 2.0 + 0.5
+            k = cq.Solid.makeCone(rk, 0.0, rk, cq.Vector((r_outer + 0.5) * ux, (r_outer + 0.5) * uy, z),
+                                  cq.Vector(-ux, -uy, 0))
+            c = c.union(cq.Workplane("XY").add(k))
+        cut = c if cut is None else cut.union(c)
+    return cut
 
 
 def dovetail_foot_solid(r_hub_mm, neck_width, base_width, neck_height,
@@ -173,16 +237,26 @@ def spigot_female_cut(wp_target, d_clearance, depth, origin_z):
     return wp_target.cut(cutter)
 
 
+def export_stl(shape, path, tolerance, angular_deg):
+    """STL mit ABSOLUTER Sehnenabweichung (mm) und Winkeltoleranz (Grad).
+    Hinweis: cq.exporters.export() rechnet die Toleranz standardmaessig
+    RELATIV zur Kantenlaenge (relative=True) und den Winkel im Bogenmass -
+    das ergab in Rev. 1 Sehnenfehler bis 0,6 mm (30-Ecke statt Kreisen)."""
+    s = shape.val() if isinstance(shape, cq.Workplane) else shape
+    s.exportStl(str(path), tolerance, math.radians(angular_deg), False, False, True)
+
+
 def export_part(solid, out_dir, filename_stem):
-    """Exportiert ein Solid als STEP und fein vernetztes STL (siehe
-    Lastenheft: Sehnenabweichung <=0.01 mm, Winkel <=0.5 Grad, Einheit mm)."""
+    """Exportiert ein Solid als STEP und fein vernetztes STL (Lastenheft:
+    Sehnenabweichung <= 0,01 mm, Winkel <= 0,5 Grad, Einheit mm)."""
     import pathlib
+    from params import parameters as P
     out_dir = pathlib.Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     step_path = out_dir / f"{filename_stem}.step"
     stl_path = out_dir / f"{filename_stem}.stl"
     cq.exporters.export(solid, str(step_path))
-    cq.exporters.export(solid, str(stl_path), tolerance=0.01, angularTolerance=0.5)
+    export_stl(solid, stl_path, P.MESH_STL["tolerance"], P.MESH_STL["angular_deg"])
     return step_path, stl_path
 
 

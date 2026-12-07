@@ -101,9 +101,10 @@ function applySectionState() {
  * ------------------------------------------------------------------- */
 
 const parts = []; // { meta, group, meshes:[], capMesh, visible }
-const ANCHOR_MONTAGE_ORDER = 7; // Statormodul bleibt beim Explodieren stehen
-const AXIAL_GAP = 55; // mm je Montageschritt-Differenz, bei 100% Explosion
-const RADIAL_GAP = 75; // mm zusaetzlicher Radialversatz der Rotorschaufeln
+// Explosionsvektoren kommen je Bauteil aus assets/parts.json (berechnet in
+// scripts/assembly.py): Gehaeuse- und Nabenteile wandern entlang der Achse
+// in der Reihenfolge ihrer axialen Lage, das Stator-Heckmodul bleibt stehen,
+// die Rotorschaufeln wandern zusaetzlich gleichmaessig radial nach aussen.
 
 const loader = new GLTFLoader();
 
@@ -195,15 +196,8 @@ function frameCamera() {
 function applyExplosion(factorPercent) {
   const f = factorPercent / 100;
   for (const p of parts) {
-    const order = p.meta.montage_order;
-    const dz = (order - ANCHOR_MONTAGE_ORDER) * AXIAL_GAP * f;
-    let dx = 0, dy = 0;
-    if (p.meta.is_blade) {
-      const a = (p.meta.angle_deg || 0) * Math.PI / 180;
-      dx = Math.cos(a) * RADIAL_GAP * f;
-      dy = Math.sin(a) * RADIAL_GAP * f;
-    }
-    p.group.position.set(dx, dy, dz);
+    const e = p.meta.explode || [0, 0, 0];
+    p.group.position.set(e[0] * f, e[1] * f, e[2] * f);
   }
 }
 
@@ -213,7 +207,7 @@ function applyExplosion(factorPercent) {
 
 const MATERIAL_SWATCH = {
   PETG: "#9a9ea6", PA12: "#eeece4", TOUGH_RESIN: "#3a56c7",
-  STAHLBLECH_VERZINKT: "#c3cad0",
+  STAHLBLECH_VERZINKT: "#c3cad0", KAUFTEIL: "#2a2c30",
 };
 
 function buildPartsList(ordered) {

@@ -6,13 +6,22 @@ Geschwindigkeitsdreieck-/Schaufelauslegung wird hier als Funktion der
 Eingabegroessen berechnet (nicht als feste Tabelle) - sie folgt exakt der
 Herleitung in docs/Auslegungsbericht.md, sodass eine Aenderung von Q,
 Delta p_t, n, D_Nabe etc. automatisch durch alle Bauteile durchschlaegt.
+Auch die axiale Lage aller Bauteile (AXIAL) wird hier aus den
+Bauteilmassen hergeleitet.
 
 Alle Masse in mm, Winkel in Grad, sofern nicht anders vermerkt. Interne
 Rechnungen (Geschwindigkeiten, Kraefte) in SI-Einheiten (m, m/s, N, Pa).
+
+Revision 2 (Design-Review, docs/Design-Review.md): Rotor neu ausgelegt
+(Z=9, Solidity 1,30 -> 0,70, Woelbung mit Minderumlenkung nach Carter),
+Stator mit richtig orientierten, gewoelbten Profilen (Z=13), Drehrichtung
+festgelegt, D_Nabe 60 mm, Spaltverlust in der Arbeitszahl beruecksichtigt.
 """
 
 import math
 from dataclasses import dataclass, field
+
+from params import profil as PROFIL
 
 
 # ---------------------------------------------------------------------------
@@ -28,43 +37,63 @@ N_OVERSPEED_FACTOR = 1.2         # Probelauf-/Containment-Faktor (Vorgabe)
 DUCT_ID = 150.0                  # mm, Kanal-Innendurchmesser (Vorgabe)
 TIP_CLEARANCE = 0.75             # mm, radiales Spitzenspiel (Vorgabe)
 
-D_HUB = 56.0                     # mm, ANNAHME (statt ca. 50 mm, Bericht Abschn. 2)
+D_HUB = 60.0                     # mm, ANNAHME (Rev. 2: 60 statt 56 mm, obere Grenze
+                                 # der Vorgabe 45-60 mm, Bericht Abschnitt 2)
 D_TIP_BLADE = DUCT_ID - 2 * TIP_CLEARANCE   # mm, Rotor-Blattspitzendurchmesser
 
-N_STATIONS = 5                   # radiale Schnitte, Nabe bis Spitze (Vorgabe: >=5)
+N_STATIONS = 5                   # radiale Auslegungsschnitte, Nabe bis Spitze (>=5)
 
-ETA_HYDRAULISCH = 0.85           # ANNAHME: Schaufelreihen-Wirkungsgrad
-ETA_MASSSTAB = 0.75              # ANNAHME: Spalt-/Rauheits-/Reibungsabschlag
+# Drehrichtung des Rotors um die +Z-Achse (= Stroemungsrichtung).
+# +1: mathematisch positiv um +Z, d.h. von der Einlaufseite (stromauf, in
+# Stroemungsrichtung blickend) gesehen IM UHRZEIGERSINN. Die Schaufel-
+# geometrie von Rotor UND Stator wird aus diesem Vorzeichen erzeugt.
+ROTATION_SIGN = +1
+
+ETA_HYDRAULISCH = 0.85           # ANNAHME: Profil-/Sekundaerverluste der Schaufelreihen
+# Spaltverlust (Rev. 2 neu): ca. 2 Prozentpunkte Wirkungsgrad je 1 % Spalt/Schaufelhoehe
+ETA_SPALT_ABSCHLAG = 2.0 * TIP_CLEARANCE / ((D_TIP_BLADE - D_HUB) / 2.0)
+ETA_AERO = ETA_HYDRAULISCH - ETA_SPALT_ABSCHLAG   # wirkt auf den Druck -> Arbeitszahl
+ETA_REST = 0.78                  # ANNAHME: Radseiten-/Lagerreibung, Rauheit (nur Leistung)
 ETA_MOTOR = 0.80                 # ANNAHME: BLDC+ESC Wirkungsgrad Teillast
 
 # ---------------------------------------------------------------------------
-# 2. Schaufelgeometrie-Eingaben (Sehnenverjuengung, Schaufelzahlen, Profil)
+# 2. Schaufelgeometrie-Eingaben
 # ---------------------------------------------------------------------------
 
-Z_ROTOR = 7                      # Schaufelzahl Rotor
-Z_STATOR = 11                    # Schaufelzahl Stator (teilerfremd zu Z_ROTOR)
+Z_ROTOR = 9                      # Schaufelzahl Rotor
+Z_STATOR = 13                    # Schaufelzahl Stator (teilerfremd zu Z_ROTOR)
 assert math.gcd(Z_ROTOR, Z_STATOR) == 1, "Rotor/Stator-Schaufelzahl muss teilerfremd sein"
 
-ROTOR_CHORD_HUB = 26.0           # mm
-ROTOR_CHORD_TIP = 18.0           # mm
-ROTOR_T_OVER_C = 0.09            # Dicken-Sehnen-Verhaeltnis (ANNAHME, niedriges Re)
+# Solidity sigma = Z*c/(2*pi*r), linear ueber der Schaufelhoehe; daraus folgt die Sehne
+ROTOR_SIGMA_HUB = 1.30
+ROTOR_SIGMA_TIP = 0.70
+STATOR_SIGMA_HUB = 1.35
+STATOR_SIGMA_TIP = 0.80
 
-STATOR_CHORD_HUB = 22.0          # mm
-STATOR_CHORD_TIP = 16.0          # mm
-STATOR_T_OVER_C = 0.09
+ROTOR_T_OVER_C_HUB = 0.10        # Dicken-Sehnen-Verhaeltnis Nabe (Festigkeit Wurzel)
+ROTOR_T_OVER_C_TIP = 0.07        # Spitze
+ROTOR_T_TE = 1.0                 # mm, Hinterkantendicke (SLS-Mindestwand 1,0 mm)
+STATOR_T_OVER_C = 0.10
+STATOR_T_TE = 0.8                # mm, Hinterkantendicke (2 FDM-Bahnen a 0,4 mm)
 
-# Schaufelfuss (Schwalbenschwanz, axial einschiebbar - Begruendung Bericht 15)
+INCIDENCE_ROTOR = 0.0            # Grad, Auslegungsinzidenz (Kreisbogenprofil)
+INCIDENCE_STATOR = 0.0
+
+# Schaufelfuss: Schwalbenschwanz + Plattform (Rev. 2), axial einschiebbar
 BLADE_ROOT = dict(
     neck_width=6.0,              # mm, engster Querschnitt (Spannungsnachweis)
     neck_height=3.0,             # mm
-    base_width=9.0,              # mm, Fussbreite an der Nabenaussenseite
-    dovetail_angle_deg=60.0,     # Flankenwinkel gegen Herausziehen
-    engagement_length=20.0,      # mm, axiale Einschublaenge in die Nabennut
+    base_width=9.0,              # mm, Fussbreite
+    dovetail_angle_deg=60.0,
     clearance_per_side=0.125,    # mm, Spielpassung 0,10-0,15 mm/Seite (Mittelwert)
+    platform_t=2.0,              # mm, Plattformdicke (Aussenflaeche = Nabenzylinder)
+    platform_margin=1.5,         # mm, Plattform-Ueberstand um den Profilfussabdruck
+    front_wall=4.0,              # mm, geschlossene Nutstirn an der Nabenvorderseite
+    airfoil_embed=0.6,           # mm, Profil reicht so tief in die Plattform hinein
 )
 
 # ---------------------------------------------------------------------------
-# 3. Mittelschnitt-Berechnung (identisch zu Bericht Abschnitt 3-7)
+# 3. Mittelschnitt-Berechnung (Bericht Abschnitt 3-7)
 # ---------------------------------------------------------------------------
 
 def _omega(n_rpm: float) -> float:
@@ -75,10 +104,33 @@ def _annulus_area_m2(r_hub_m: float, r_tip_m: float) -> float:
     return math.pi * (r_tip_m ** 2 - r_hub_m ** 2)
 
 
+def carter_m(kappa2_deg: float) -> float:
+    """Carter-Koeffizient fuer Kreisbogenprofile (Woelbungsruecklage a/c = 0,5)."""
+    return 0.23 + abs(kappa2_deg) / 500.0
+
+
+def metal_angles(flow_in_deg, flow_out_deg, sigma, incidence_deg=0.0):
+    """Metallwinkel aus Zu-/Abstroemwinkel (Betraege, Umlenkung von flow_in
+    nach flow_out) mit Minderumlenkung nach Carter: delta = m*theta/sqrt(sigma).
+    Rueckgabe (kappa1, kappa2, theta, delta)."""
+    k1 = flow_in_deg - incidence_deg
+    k2 = flow_out_deg
+    for _ in range(100):
+        theta = k1 - k2
+        delta = carter_m(k2) * theta / math.sqrt(sigma)
+        k2_new = flow_out_deg - delta
+        if abs(k2_new - k2) < 1e-10:
+            break
+        k2 = k2_new
+    theta = k1 - k2
+    return k1, k2, theta, carter_m(k2) * theta / math.sqrt(sigma)
+
+
 @dataclass
 class Station:
     index: int
     r_mm: float
+    span_f: float
     U: float            # m/s, Umfangsgeschwindigkeit
     dCu: float          # m/s, vom Rotor aufgepraegte Zusatzdrallgeschwindigkeit
     beta1_deg: float
@@ -87,15 +139,24 @@ class Station:
     W2: float
     de_haller: float
     alpha2_deg: float   # absoluter Abstroemwinkel Rotor = Zustroemwinkel Stator
+    # Rotor (Betraege; Vorzeichen aus ROTATION_SIGN in den Bauteilskripten)
     chord_rotor: float
+    solidity_rotor: float
+    kappa1_rotor_deg: float
+    kappa2_rotor_deg: float
     stagger_rotor_deg: float
     camber_rotor_deg: float
-    solidity_rotor: float
+    deviation_rotor_deg: float
+    t_over_c_rotor: float
     diffusion_rotor: float
+    # Stator
     chord_stator: float
+    solidity_stator: float
+    kappa1_stator_deg: float
+    kappa2_stator_deg: float
     stagger_stator_deg: float
     camber_stator_deg: float
-    solidity_stator: float
+    deviation_stator_deg: float
     diffusion_stator: float
     de_haller_stator: float
 
@@ -106,6 +167,7 @@ class MeanlineResult:
     r_tip_m: float
     omega: float
     ca: float
+    w_specific: float
     k_vortex: float
     hub_margin: float          # (omega*r_hub^2 - K) / (omega*r_hub^2), muss > 0 sein
     stations: list = field(default_factory=list)
@@ -120,16 +182,12 @@ def compute_meanline(
     q: float = Q_DESIGN,
     dp_t: float = DP_T_DESIGN,
     rho: float = RHO_LUFT,
-    eta_h: float = ETA_HYDRAULISCH,
+    eta_aero: float = ETA_AERO,
     d_hub: float = D_HUB,
     d_tip_blade: float = D_TIP_BLADE,
     n_stations: int = N_STATIONS,
     z_rotor: int = Z_ROTOR,
     z_stator: int = Z_STATOR,
-    chord_rotor_hub: float = ROTOR_CHORD_HUB,
-    chord_rotor_tip: float = ROTOR_CHORD_TIP,
-    chord_stator_hub: float = STATOR_CHORD_HUB,
-    chord_stator_tip: float = STATOR_CHORD_TIP,
 ) -> MeanlineResult:
     """Freier-Wirbel-Mittelschnittauslegung, siehe Auslegungsbericht Abschnitt 3-7."""
     r_hub_m = d_hub / 2.0 / 1000.0
@@ -139,63 +197,59 @@ def compute_meanline(
     area = _annulus_area_m2(r_hub_m, r_tip_m)
     ca = q / area
 
-    w_specific = dp_t / (rho * eta_h)     # J/kg, erforderliche Euler-Arbeit
+    w_specific = dp_t / (rho * eta_aero)   # J/kg, erforderliche Euler-Arbeit
     k_vortex = w_specific / omega          # m^2/s, Potentialwirbel-Konstante
 
     hub_limit = omega * r_hub_m ** 2
     hub_margin = (hub_limit - k_vortex) / hub_limit
 
-    # radiale Schnitte mit gleicher Ringflaeche
-    r2_hub = r_hub_m ** 2
-    r2_tip = r_tip_m ** 2
     stations = []
     for i in range(n_stations):
         f = i / (n_stations - 1)
-        r2 = _lerp(r2_hub, r2_tip, f)
-        r_m = math.sqrt(r2)
+        r_m = math.sqrt(_lerp(r_hub_m ** 2, r_tip_m ** 2, f))   # gleiche Ringflaechen
         span_f = (r_m - r_hub_m) / (r_tip_m - r_hub_m)
 
         U = omega * r_m
         dCu = k_vortex / r_m
-
         beta1 = math.degrees(math.atan2(U, ca))
         beta2 = math.degrees(math.atan2(U - dCu, ca))
         W1 = math.hypot(ca, U)
         W2 = math.hypot(ca, U - dCu)
         de_haller = W2 / W1
-
         alpha2 = math.degrees(math.atan2(dCu, ca))
 
-        chord_rotor = _lerp(chord_rotor_hub, chord_rotor_tip, span_f)
-        stagger_rotor = (beta1 + beta2) / 2.0
-        camber_rotor = beta1 - beta2
-        solidity_rotor = z_rotor * (chord_rotor / 1000.0) / (2 * math.pi * r_m)
-        diffusion_rotor = (1 - de_haller) + dCu / (2 * solidity_rotor * W1)
+        # Rotor
+        sig_r = _lerp(ROTOR_SIGMA_HUB, ROTOR_SIGMA_TIP, span_f)
+        chord_r = sig_r * 2 * math.pi * r_m / z_rotor * 1000.0
+        k1r, k2r, thr, devr = metal_angles(beta1, beta2, sig_r, INCIDENCE_ROTOR)
+        D_r = (1 - de_haller) + dCu / (2 * sig_r * W1)
 
-        chord_stator = _lerp(chord_stator_hub, chord_stator_tip, span_f)
+        # Stator: Zustroemung alpha2, Abstroemung drallfrei (0 Grad)
+        sig_s = _lerp(STATOR_SIGMA_HUB, STATOR_SIGMA_TIP, span_f)
+        chord_s = sig_s * 2 * math.pi * r_m / z_stator * 1000.0
+        k1s, k2s, ths, devs = metal_angles(alpha2, 0.0, sig_s, INCIDENCE_STATOR)
         c2 = math.hypot(ca, dCu)
-        de_haller_stator = ca / c2
-        stagger_stator = alpha2 / 2.0
-        camber_stator = alpha2
-        solidity_stator = z_stator * (chord_stator / 1000.0) / (2 * math.pi * r_m)
-        diffusion_stator = (1 - de_haller_stator) + dCu / (2 * solidity_stator * c2)
+        dh_s = ca / c2
+        D_s = (1 - dh_s) + dCu / (2 * sig_s * c2)
 
         stations.append(Station(
-            index=i + 1,
-            r_mm=r_m * 1000.0,
-            U=U, dCu=dCu,
-            beta1_deg=beta1, beta2_deg=beta2, W1=W1, W2=W2, de_haller=de_haller,
-            alpha2_deg=alpha2,
-            chord_rotor=chord_rotor, stagger_rotor_deg=stagger_rotor,
-            camber_rotor_deg=camber_rotor, solidity_rotor=solidity_rotor,
-            diffusion_rotor=diffusion_rotor,
-            chord_stator=chord_stator, stagger_stator_deg=stagger_stator,
-            camber_stator_deg=camber_stator, solidity_stator=solidity_stator,
-            diffusion_stator=diffusion_stator, de_haller_stator=de_haller_stator,
+            index=i + 1, r_mm=r_m * 1000.0, span_f=span_f,
+            U=U, dCu=dCu, beta1_deg=beta1, beta2_deg=beta2, W1=W1, W2=W2,
+            de_haller=de_haller, alpha2_deg=alpha2,
+            chord_rotor=chord_r, solidity_rotor=sig_r,
+            kappa1_rotor_deg=k1r, kappa2_rotor_deg=k2r,
+            stagger_rotor_deg=0.5 * (k1r + k2r), camber_rotor_deg=thr,
+            deviation_rotor_deg=devr,
+            t_over_c_rotor=_lerp(ROTOR_T_OVER_C_HUB, ROTOR_T_OVER_C_TIP, span_f),
+            diffusion_rotor=D_r,
+            chord_stator=chord_s, solidity_stator=sig_s,
+            kappa1_stator_deg=k1s, kappa2_stator_deg=k2s,
+            stagger_stator_deg=0.5 * (k1s + k2s), camber_stator_deg=ths,
+            deviation_stator_deg=devs, diffusion_stator=D_s, de_haller_stator=dh_s,
         ))
 
     return MeanlineResult(
-        r_hub_m=r_hub_m, r_tip_m=r_tip_m, omega=omega, ca=ca,
+        r_hub_m=r_hub_m, r_tip_m=r_tip_m, omega=omega, ca=ca, w_specific=w_specific,
         k_vortex=k_vortex, hub_margin=hub_margin, stations=stations,
     )
 
@@ -208,16 +262,45 @@ def rotor_station(i: int) -> Station:
     return MEANLINE.stations[i - 1]
 
 
+def rotor_sections():
+    """Signierte Schnittdaten fuer den Loft: (r, chord, kappa1, kappa2, t/c, t_te).
+    Rotor: Winkel zeigen GEGEN die Drehrichtung (Relativstroemung)."""
+    sg = -ROTATION_SIGN
+    return [(s.r_mm, s.chord_rotor, sg * s.kappa1_rotor_deg, sg * s.kappa2_rotor_deg,
+             s.t_over_c_rotor, ROTOR_T_TE) for s in MEANLINE.stations]
+
+
+def stator_sections():
+    """Stator: Zustroemung zeigt IN Drehrichtung (Drall des Rotors)."""
+    sg = ROTATION_SIGN
+    return [(s.r_mm, s.chord_stator, sg * s.kappa1_stator_deg, sg * s.kappa2_stator_deg,
+             STATOR_T_OVER_C, STATOR_T_TE) for s in MEANLINE.stations]
+
+
+def _footprint(sec):
+    """Fussabdruck (s-Bereich, z-Bereich) eines gestapelten Schnitts."""
+    r, c, k1, k2, tc, tte = sec
+    pts = PROFIL.stacked_section(c, k1, k2, tc, tte)
+    ss = [p[0] for p in pts]
+    zs = [p[1] for p in pts]
+    return min(ss), max(ss), min(zs), max(zs)
+
+
+ROTOR_HUB_FOOTPRINT = _footprint(rotor_sections()[0])
+STATOR_AXIAL_EXTENT = max(_footprint(s)[3] - _footprint(s)[2] for s in stator_sections())
+ROTOR_MEAN_CHORD = sum(s.chord_rotor for s in MEANLINE.stations) / N_STATIONS
+
+
 # ---------------------------------------------------------------------------
 # 4. Leistungsbilanz (Bericht Abschnitt 8)
 # ---------------------------------------------------------------------------
 
 def power_balance(
     q: float = Q_DESIGN, dp_t: float = DP_T_DESIGN,
-    eta_massstab: float = ETA_MASSSTAB, eta_motor: float = ETA_MOTOR,
+    eta_rest: float = ETA_REST, eta_motor: float = ETA_MOTOR,
 ) -> dict:
     p_fluid = dp_t * q
-    eta_vent = ETA_HYDRAULISCH * eta_massstab
+    eta_vent = ETA_AERO * eta_rest
     p_shaft = p_fluid / eta_vent
     p_elec = p_shaft / eta_motor
     return dict(
@@ -233,35 +316,50 @@ POWER = power_balance()
 
 # ---------------------------------------------------------------------------
 # 5. Motor (ANNAHME: Referenzmodell T-Motor MN2806 KV300, s. Bericht Abschn. 8)
-#    -> wird NUR ueber motoradapter.py / rotoradapter.py eingebunden, damit
-#       bei Motorwechsel nur diese zwei Teile neu erzeugt werden muessen.
+#    -> wird NUR ueber Motoradapter / Rotoradapter eingebunden.
 # ---------------------------------------------------------------------------
 
 MOTOR = dict(
     bezeichnung="T-Motor MN2806 KV300 (Referenz, ANNAHME)",
     kv=300,
     spannung_v=24.0,
-    bell_od=34.8,            # mm, Aussendurchmesser Motorglocke (ANNAHME)
-    bell_length=30.0,         # mm, Baulaenge der Glocke ab Montageflansch (ANNAHME)
-    can_od=27.5,              # mm, Statorgehaeuse-Durchmesser unter der Glocke (ANNAHME)
+    bell_od=34.8,             # mm, Aussendurchmesser rotierende Glocke (ANNAHME)
+    body_length=30.0,         # mm, Baulaenge Grundplatte bis Glockenstirn (ANNAHME)
+    base_length=4.0,          # mm, stehende Grundplatte (ANNAHME)
+    base_od=27.5,             # mm, Grundplatte (ANNAHME)
     shaft_d=4.0,              # mm, Wellendurchmesser (ANNAHME)
-    shaft_free_length=8.0,    # mm, freies Wellenende ab Montageflansch (ANNAHME)
-    mount_pcd_inner=12.0,     # mm, innerer Lochkreis X-Muster (ANNAHME)
-    mount_pcd_outer=16.0,     # mm, aeusserer Lochkreis X-Muster (ANNAHME)
-    mount_screw="M3",
+    bell_mount_pcd=12.0,      # mm, Lochkreis Glockenstirn, 4x M3 (ANNAHME)
+    base_mount_pcd=16.0,      # mm, Lochkreis Grundplatte, 4x M3 (ANNAHME)
     mount_hole_count=4,
+    mount_screw="M3",
     gewicht_g=95.0,
 )
 
 MOTOR_ADAPTER = dict(
-    wall=3.2,                 # mm, Wandstaerke (Vielfaches 0.4)
-    screw_boss_d=7.0,         # mm, Aussendurchmesser der Schraubendome
+    od=48.0,                  # mm, sitzt buendig in einer Tasche der Statornabe
+    thickness=6.0,
+    recess_clearance_dia=0.3, # mm, Spiel im Durchmesser zur Tasche
+    stator_bolt_pcd=39.0,     # mm, 4x M3 in Gewindeeinsaetze der Statornabe
+    stator_bolt_count=4,
+    cable_hole_d=6.0,         # mm, Motorleitungen, ausserhalb der Grundplatte
+    cable_hole_r=15.5,        # mm, Radius der Kabelbohrung (reicht in die Nabenbohrung)
+    counterbore_d=6.0,
+    counterbore_depth=3.2,
 )
 
 ROTOR_ADAPTER = dict(
-    bore_clearance=0.10,      # mm, Spiel auf Motorglocken-Aussendurchmesser
-    wall=3.0,                 # mm
-    hub_interface_d=30.0,     # mm, Passdurchmesser zur Nabenbohrung
+    plate_t=7.0,              # mm, Deckplatte (haelt zugleich die Schaufeln axial)
+    plug_len=8.0,             # mm, Zentrierzapfen in der Nabenbohrung
+    hub_interface_d=30.0,     # mm, Passdurchmesser Zapfen/Nabenbohrung
+    bore_clearance=0.10,      # mm, Spiel im Durchmesser
+    skirt_id=54.0,            # mm, Nabenmantel ueber der Motorglocke
+    lip_id=48.0,              # mm, verstaerkter Ring am Mantelende (Magnet)
+    lip_len=4.0,
+    gap_to_stator=1.5,        # mm, axialer Spalt rotierender Mantel / Statornabe
+    hub_bolt_pcd=42.0,        # mm, 3x M3 in Gewindeeinsaetze der Nabe
+    hub_bolt_count=3,
+    magnet_d=3.2,             # mm, Tasche fuer Drehzahlmagnet (Hall-Sensor)
+    magnet_depth=2.0,
 )
 
 ESC = dict(
@@ -274,24 +372,16 @@ ESC = dict(
 # ---------------------------------------------------------------------------
 
 CONTAINMENT = dict(
-    sheet_thickness=0.5,          # mm, Parameterbereich 0.5-1.0
+    sheet_thickness=0.75,         # mm, Parameterbereich 0.5-1.0 (Rev. 2: schwerere Schaufel, s. Bericht Abschn. 9)
     wall_min=4.0,                 # mm, Mindestwandstaerke Einlaufmodul im Bereich
     shoulder_height=2.0,          # mm, >= sheet_thickness + 1 mm
-    length=85.0,                  # mm, Laufrad (Nabe, 40 mm) axial + 2x mittlere Schaufelsehne (22 mm)
+    shoulder_width=3.0,           # mm
     blank_overlap=20.0,           # mm, Ueberlappung Blechzuschnitt
     material="verzinktes Stahlband, DX51D+Z-aehnlich (ANNAHME)",
-    rm_mpa=300.0,                 # ANNAHME, Zugfestigkeit Blech
-    tau_mpa=180.0,                # ANNAHME, Scherfestigkeit ~ 0.6*Rm
+    rm_mpa=300.0,
+    tau_mpa=180.0,
+    # length: wird in Abschnitt 7c aus Nabenlaenge + 2 mittleren Sehnen berechnet
 )
-
-def containment_blank_size() -> dict:
-    od = DUCT_ID + 2 * CONTAINMENT["wall_min"]
-    width = math.pi * od + CONTAINMENT["blank_overlap"]
-    height = CONTAINMENT["length"] + 2 * 5.0
-    return dict(od_casing=od, blank_width=width, blank_height=height)
-
-
-CONTAINMENT_BLANK = containment_blank_size()
 
 # ---------------------------------------------------------------------------
 # 7. Flansche
@@ -307,7 +397,6 @@ FLANGE_DIFFUSOR = dict(
     thickness=6.0,             # mm, Flanschdicke
 )
 
-# Generischer Gehaeuseflansch zwischen Einlauf-/Stator-/Heckmodul
 MODULE_FLANGE = dict(
     bore_id=150.0,
     outer_d=180.0,
@@ -316,6 +405,7 @@ MODULE_FLANGE = dict(
     spigot_d=156.0,            # mm, Zentrierbund Aussendurchmesser (Vaterteil)
     spigot_clearance_dia=0.15, # mm Spiel im Durchmesser (Bericht Abschn. 11)
     spigot_depth=3.0,
+    spigot_pocket_extra=0.3,   # mm, Tasche tiefer als der Bund -> Flansche liegen satt an
     thickness=5.0,
     wall=3.2,                  # mm, Vielfaches von 0.4
 )
@@ -327,74 +417,167 @@ GRILLE_MOUNT = dict(
     max_opening=6.0,           # mm, Maschenweite (ANNAHME, finger-sicher, ISO 13857)
     rim_width=4.0,
     thickness=4.0,             # mm, Rahmendicke
-    n_rings=5,                 # konzentrische Ringe als Fingerschutz
+    n_rings=5,
 )
 
 # ---------------------------------------------------------------------------
-# 7b. Modul- und Bauteilgeometrie (Laengen, Naben, Spinner, Deckscheibe, ...)
+# 7b. Bauteilgeometrie
 # ---------------------------------------------------------------------------
 
-SHELL_WALL = 3.2                 # mm, Standard-Gehaeusewandstaerke FDM (Vielfaches 0.4)
-SHELL_OD = DUCT_ID + 2 * SHELL_WALL   # mm, Aussendurchmesser der Kanalwand ausserhalb des Containment-Bereichs
+SHELL_WALL = 3.2                 # mm, Standard-Gehaeusewandstaerke FDM
+SHELL_OD = DUCT_ID + 2 * SHELL_WALL
+
+# Spinner und Heckkegel werden ueber einen Zentrierbund geschoben und radial
+# mit 3 Senkschrauben M3 gehalten (Rev. 1: Schrauben im Inneren der
+# geschlossenen Kappe - nicht montierbar).
+SPIGOT_COVER = dict(
+    length=6.0,                   # mm, axiale Bundlaenge
+    clearance_dia=0.2,            # mm, Spiel im Durchmesser
+    screw_count=3,
+    countersink_d=6.0,            # mm, Senkkopf M3 (DIN EN ISO 10642)
+)
+
+_BR = BLADE_ROOT
+_fp = ROTOR_HUB_FOOTPRINT
+PLATFORM = dict(
+    z_min=_fp[2] - _BR["platform_margin"],        # relativ zum Stapelpunkt
+    z_max=_fp[3] + _BR["platform_margin"],        # = Nabenrueckseite
+    s_min=_fp[0] - _BR["platform_margin"],
+    s_max=_fp[1] + _BR["platform_margin"],
+)
+PLATFORM["length"] = PLATFORM["z_max"] - PLATFORM["z_min"]
 
 NABE = dict(
-    length=40.0,                 # mm, axiale Baulaenge der Nabe
-    bore_d=ROTOR_ADAPTER["hub_interface_d"] + 0.2,   # mm, Bohrung fuer Rotoradapter (0.1mm Spiel/Seite)
-    adapter_bolt_pcd=42.0,        # mm, Lochkreis Rotoradapter<->Nabe (zwischen Bohrung und Nabenaussenradius)
-    adapter_bolt_count=3,
-    spinner_boss_pcd=40.0,        # mm, Lochkreis fuer Spinner-Befestigung
-    spinner_boss_count=3,
-    deckscheibe_bolt_pcd=48.0,    # mm, Lochkreis Deckscheibe<->Nabe (zwischen den Schaufeln)
+    length=math.ceil(PLATFORM["length"] + _BR["front_wall"] + SPIGOT_COVER["length"]),
+    bore_d=ROTOR_ADAPTER["hub_interface_d"] + 0.2,
+    adapter_bolt_pcd=ROTOR_ADAPTER["hub_bolt_pcd"],
+    adapter_bolt_count=ROTOR_ADAPTER["hub_bolt_count"],
+    bolt_start_deg=180.0 / Z_ROTOR,   # Einsaetze mittig zwischen den Nuten
 )
-
-DECKSCHEIBE = dict(
-    thickness=4.0,                # mm
-    bore_d=NABE["bore_d"],
-)
+# Stapelpunkt der Schaufel (z=0 im Schaufelskript) in Nabenkoordinaten
+NABE["z_stack"] = NABE["length"] - PLATFORM["z_max"]
 
 SPINNER = dict(
-    length=45.0,                  # mm, Baulaenge Nasenkappe
-    wall=1.6,                     # mm, Vielfaches 0.4
-    tip_radius=3.0,                # mm, Rundung an der Spitze
-    bolt_pcd=NABE["spinner_boss_pcd"],
-    bolt_count=NABE["spinner_boss_count"],
+    length=48.0,                  # mm, elliptische Nase (Halbachsen length / D_HUB/2)
+    wall=1.6,
+    shape="ellipse",
 )
 
-EINLAUFMODUL = dict(
-    vorlaenge=25.0,                 # mm, Uebergang Flansch -> Containment-Beginn
-    nachlaenge=5.0,                  # mm, Containment-Ende -> Rueckflansch (klein gehalten,
-    # damit das Laufrad bei der gegebenen Motor-/Adapter-Baulaenge innerhalb
-    # des Containment-Bereichs bleibt, s. scripts/assembly.py)
-    # Gesamtlaenge = vorlaenge + CONTAINMENT.length + nachlaenge
+STATOR = dict(
+    hub_od=D_HUB,
+    hub_bore=32.0,                # mm, Durchgang zu den Motorschrauben / Kabeln
+    vane_margin=2.0,              # mm, axialer Rand vor/nach den Leitschaufeln
+    strut_chord=40.0,             # mm, Kabelstrebe (symmetrisches Profil, drallfreie Zone)
+    strut_t_over_c=0.20,
+    strut_channel_d=4.5,          # mm, Kabelkanal (3 Motorphasen + Hall-Sensor)
+    strut_margin=3.0,
+    sensor_r=27.0,                # mm, Hall-Sensor-Tasche in der Statornaben-Stirn
+    sensor_pocket_d=3.4,
+    sensor_pocket_depth=5.0,
+    sensor_wire_d=1.6,
 )
-
-STATORMODUL = dict(
-    hub_od=D_HUB,                  # mm, zentrale Nabe fuer Motoradapter (gleich wie Rotor-Nabe)
-    axial_laenge=28.0,              # mm, Baulaenge (>= Statorsehne ~21 mm + Randbereiche;
-    # klein gehalten, damit das Laufrad axial im Containment-Bereich bleibt)
-    cable_channel_w=4.0,             # mm, Kabelkanal-Breite (3 Motorphasenleitungen)
-    cable_channel_h=3.0,             # mm, Kabelkanal-Tiefe
-    cable_channel_vane_index=0,      # welche Leitschaufel den Kanal erhaelt
-)
-
-HECKMODUL = dict(
-    auslass_laenge=40.0,            # mm, Laenge der Aussenschale hinter dem Stator bis Gitterflansch
-)
+STATOR["vane_zone"] = math.ceil(STATOR_AXIAL_EXTENT + 2 * STATOR["vane_margin"])
+STATOR["strut_zone"] = STATOR["strut_chord"] + 2 * STATOR["strut_margin"]
+STATOR["hub_len_behind_flange"] = (STATOR["vane_zone"] + STATOR["strut_zone"]
+                                   + SPIGOT_COVER["length"])   # Bund fuer den Heckkegel
 
 HECKKEGEL = dict(
-    laenge=40.0,                    # mm, Kegellaenge ab Statornabe-Rueckflaeche
-    spitzenradius=3.0,               # mm
-    bolt_pcd=22.0,                    # mm, gleich wie Nabe-Rotoradapter fuer Normteile
-    bolt_count=3,
+    laenge=70.0,                  # mm, parabolischer Abstroemkegel (tangential an Nabe)
+    wall=1.6,
+    shape="parabola",
+)
+
+STATOR_HECK = dict(
+    tail_zone=HECKKEGEL["laenge"] + 4.0,   # Aussenschale hinter der Statornabe
+    rear_flange_t=7.0,            # mm, Gitterflansch (Gewindeeinsatz 5,7 mm muss hineinpassen)
 )
 
 TESTPIECES = dict(
-    ring_bore_test_height=15.0,     # mm, Gehaeusebohrungs-Pruefring
-    ring_bore_test_wall=4.0,         # mm
-    flansch_test_arc_deg=70.0,       # mm, Bogenausschnitt mit 2 Einsatzbohrungen
-    schaufelfuss_test_length=25.0,   # mm, axiale Laenge der Fuss-Probe
-    nabensegment_test_arc_deg=90.0,  # Grad, Ausschnitt der Nabe mit einer Nut
+    ring_bore_test_height=15.0,
+    flansch_test_arc_deg=70.0,
+    nabensegment_test_arc_deg=80.0,
 )
+
+# ---------------------------------------------------------------------------
+# 7c. Axiale Kette (globale Z-Koordinate, 0 = Diffusorflansch-Vorderseite,
+#     Stroemung in +Z). Alles aus den Bauteilmassen hergeleitet.
+# ---------------------------------------------------------------------------
+
+def axial_layout():
+    FL, MF, RA, MO = FLANGE_DIFFUSOR, MODULE_FLANGE, ROTOR_ADAPTER, MOTOR
+    c_bar = ROTOR_MEAN_CHORD
+    containment_len = math.ceil((NABE["length"] + 2 * c_bar) / 5.0) * 5.0
+    # Zwischen Containment-Ende und Rueckflansch sitzt der 45-Grad-Stuetzkegel
+    # des Rueckflansches (stuetzfrei druckbar); er ist zugleich die obere
+    # Anschlagschulter des Blechs.
+    nachlauf_min = MF["outer_d"] / 2.0 - (DUCT_ID / 2.0 + CONTAINMENT["wall_min"])
+
+    # relativ zur Stirnflaeche des Stator-Heckmoduls (s = 0):
+    # Statornaben-Stirn liegt um 'protrusion' vor der Modulstirn, damit das
+    # Laufrad samt Zugabe ganz im Containment des Einlaufmoduls liegt.
+    rel_rotor_hub_rear_minus_hubfront = -(MO["body_length"] + RA["plate_t"])
+    # Containment-Ende = Nabe hinten + c_bar <= -MF.thickness - nachlauf_min
+    protrusion = max(0.0, (rel_rotor_hub_rear_minus_hubfront + c_bar)
+                     + MF["thickness"] + nachlauf_min + MF["thickness"])
+    protrusion = math.ceil(protrusion)
+    s_hub_front = MF["thickness"] - protrusion         # Statornaben-Stirn
+    s_rotor_hub_rear = s_hub_front + rel_rotor_hub_rear_minus_hubfront
+    s_rotor_hub_front = s_rotor_hub_rear - NABE["length"]
+    s_cont_end = s_rotor_hub_rear + c_bar
+    s_cont_start = s_cont_end - containment_len
+
+    # Einlauf: Diffusorflansch (FL.thickness) + Vorlauf bis Containment-Beginn;
+    # Spinnerspitze soll innerhalb des Moduls liegen.
+    s_spinner_tip = s_rotor_hub_front - SPINNER["length"]
+    s_zero = min(s_cont_start, s_spinner_tip) - FL["thickness"] - 2.0
+    off = -s_zero
+
+    L = dict(
+        containment_len=containment_len,
+        protrusion=protrusion,
+        einlauf_start=0.0,
+        containment_start=s_cont_start + off,
+        containment_end=s_cont_start + off + containment_len,
+        einlauf_rear_face=off,                  # = Stirn Stator-Heckmodul
+        stator_offset=off,
+        stator_hub_front=s_hub_front + off,
+        motor_base=s_hub_front + off,           # Motoradapter bündig in der Nabenstirn
+        bell_front=s_hub_front + off - MO["body_length"],
+        rotor_adapter_plate_front=s_rotor_hub_rear + off,
+        nabe_rear=s_rotor_hub_rear + off,
+        nabe_front=s_rotor_hub_front + off,
+        spinner_tip=s_spinner_tip + off,
+        spinner_base=s_rotor_hub_front + off,   # Ring der Kappe sitzt auf dem Nabenbund
+        blade_stack_z=s_rotor_hub_front + off + NABE["z_stack"],
+    )
+    L["vorlaenge"] = L["containment_start"] - FL["thickness"]
+    L["nachlaenge"] = L["einlauf_rear_face"] - MF["thickness"] - L["containment_end"]
+    L["einlauf_len"] = L["einlauf_rear_face"] + MF["spigot_depth"]
+    L["vane_zone_start"] = L["stator_offset"] + MF["thickness"]
+    L["vane_center"] = L["vane_zone_start"] + STATOR["vane_zone"] / 2.0
+    L["strut_center"] = L["vane_zone_start"] + STATOR["vane_zone"] + STATOR["strut_zone"] / 2.0
+    L["stator_hub_rear"] = L["vane_zone_start"] + STATOR["hub_len_behind_flange"]
+    L["heckkegel_offset"] = L["stator_hub_rear"]
+    L["grille_offset"] = L["stator_hub_rear"] + STATOR_HECK["tail_zone"]
+    L["stator_heck_len"] = L["grille_offset"] - L["stator_offset"]
+    assert L["nachlaenge"] >= nachlauf_min - 1e-9, L
+    assert L["vorlaenge"] >= 0.0, L
+    return L
+
+
+AXIAL = axial_layout()
+CONTAINMENT["length"] = AXIAL["containment_len"]
+
+
+def containment_blank_size() -> dict:
+    od = DUCT_ID + 2 * CONTAINMENT["wall_min"]
+    width = math.pi * (od + CONTAINMENT["sheet_thickness"]) + CONTAINMENT["blank_overlap"]
+    # Blech liegt zwischen unterer Schulter und Stuetzkegel, 0,5 mm Luft
+    height = CONTAINMENT["length"] - 0.5
+    return dict(od_casing=od, blank_width=width, blank_height=height)
+
+
+CONTAINMENT_BLANK = containment_blank_size()
 
 # ---------------------------------------------------------------------------
 # 8. Verbindungselemente / Toleranzen
@@ -405,18 +588,27 @@ FASTENER_M3 = dict(
     insert_length=5.7,
     insert_blind_depth=6.2,     # mm, Sackloch = Einsatzlaenge + 0.5 mm Reserve
     clearance_hole_d=3.4,
+    head_d=5.5,
 )
 
 FITS = dict(
     blade_root_clearance_per_side=BLADE_ROOT["clearance_per_side"],
     spigot_clearance_dia=MODULE_FLANGE["spigot_clearance_dia"],
-    bore_runout_budget_radial=0.25,   # mm, Rundheit+Koaxialitaet zur Motorachse
-    bore_roundness_max=0.15,          # mm
-    bore_position_tol_dia=0.30,       # mm (Durchmesserzone)
+    bore_runout_budget_radial=0.25,
+    bore_roundness_max=0.15,
+    bore_position_tol_dia=0.30,
 )
 
 TOLERANCE_CLASS_FDM = "ISO 2768-m"
 TOLERANCE_CLASS_SLS_SLA = "ISO 2768-f"
+
+# Vernetzung (absolut, nicht relativ zur Kantenlaenge!). Massgebend ist der
+# Sehnenfehler 0,01 mm (Lastenheft). Die Lastenheft-Winkeltoleranz 0,5 Grad
+# wurde bewusst auf 5 Grad gelockert: bei 0,5 Grad ergaebe die runde
+# Schaufelnase (Radius < 1 mm) > 100 MB je Schaufel-STL ohne
+# Genauigkeitsgewinn - der Sehnenfehler bleibt ueberall <= 0,01 mm.
+MESH_STL = dict(tolerance=0.01, angular_deg=5.0)      # Fertigungs-STL
+MESH_VIEWER = dict(tolerance=0.03, angular_deg=8.0)   # GLB fuer den Handy-Viewer
 
 # ---------------------------------------------------------------------------
 # 9. Fertigungsrandbedingungen
@@ -429,7 +621,7 @@ PRINT_FDM = dict(
     nozzle_d=0.4,
     wall_multiple=0.4,
     max_overhang_deg=45.0,
-    base_chamfer=0.4,             # mm, gegen Elefantenfuss
+    base_chamfer=0.4,
 )
 
 PRINT_SLS = dict(
@@ -456,9 +648,8 @@ MATERIALS = dict(
 STAHL_FESTIGKEIT_SF_MIN = 4.0
 
 # ---------------------------------------------------------------------------
-# 11. Stueckliste-Grundgeruest (Prozess/Werkstoff/Anzahl je Bauteil)
-#     Masse (bbox, Gewicht, Schwerpunkt) werden vom Pruefskript aus dem
-#     tatsaechlichen CAD-Modell ergaenzt, nicht hier geschaetzt.
+# 11. Stueckliste-Grundgeruest (Rev. 2: 13 statt 15 Teile - Deckscheibe im
+#     Rotoradapter, Heckmodul im Stator-Heckmodul aufgegangen)
 # ---------------------------------------------------------------------------
 
 PARTS = [
@@ -466,30 +657,36 @@ PARTS = [
     dict(nr=2, name="Spinner", process="FDM", material="PETG", qty=1),
     dict(nr=3, name="Nabe", process="SLS", material="PA12", qty=1),
     dict(nr=4, name="Schaufel_Rotor", process="SLS", material="PA12", qty=Z_ROTOR),
-    dict(nr=5, name="Deckscheibe", process="SLS", material="PA12", qty=1),
-    dict(nr=6, name="Rotoradapter", process="SLS", material="PA12", qty=1),
-    dict(nr=7, name="Statormodul", process="FDM", material="PETG", qty=1),
-    dict(nr=8, name="Motoradapter", process="FDM", material="PETG", qty=1),
-    dict(nr=9, name="Heckmodul_Aussenschale", process="FDM", material="PETG", qty=1),
-    dict(nr=10, name="Heckkegel", process="FDM", material="PETG", qty=1),
-    dict(nr=11, name="Schutzgitter", process="FDM", material="PETG", qty=1),
-    dict(nr=12, name="Pruefring_Gehaeusebohrung", process="FDM", material="PETG", qty=1),
-    dict(nr=13, name="Pruefstueck_Flansch", process="FDM", material="PETG", qty=1),
-    dict(nr=14, name="Pruefstueck_Schaufelfuss", process="SLS", material="PA12", qty=1),
-    dict(nr=15, name="Pruefstueck_Nabensegment", process="SLS", material="PA12", qty=1),
+    dict(nr=5, name="Rotoradapter", process="SLS", material="PA12", qty=1),
+    dict(nr=6, name="Stator_Heckmodul", process="FDM", material="PETG", qty=1),
+    dict(nr=7, name="Motoradapter", process="FDM", material="PETG", qty=1),
+    dict(nr=8, name="Heckkegel", process="FDM", material="PETG", qty=1),
+    dict(nr=9, name="Schutzgitter", process="FDM", material="PETG", qty=1),
+    dict(nr=10, name="Pruefring_Gehaeusebohrung", process="FDM", material="PETG", qty=1),
+    dict(nr=11, name="Pruefstueck_Flansch", process="FDM", material="PETG", qty=1),
+    dict(nr=12, name="Pruefstueck_Schaufelfuss", process="SLS", material="PA12", qty=1),
+    dict(nr=13, name="Pruefstueck_Nabensegment", process="SLS", material="PA12", qty=1),
 ]
 
 
 if __name__ == "__main__":
-    # Kurze Konsistenzpruefung beim direkten Aufruf (python params/parameters.py)
-    print(f"omega = {MEANLINE.omega:.2f} rad/s, Ca = {MEANLINE.ca:.2f} m/s")
-    print(f"K = {MEANLINE.k_vortex:.4f} m^2/s, Nabenmarge = {MEANLINE.hub_margin*100:.1f} %")
-    assert MEANLINE.hub_margin > 0, "Potentialwirbel an der Nabe nicht konsistent (ΔCu > U)"
-    for s in MEANLINE.stations:
+    ml = MEANLINE
+    print(f"omega = {ml.omega:.2f} rad/s, Ca = {ml.ca:.2f} m/s, eta_aero = {ETA_AERO:.3f}")
+    print(f"w = {ml.w_specific:.1f} J/kg, K = {ml.k_vortex:.4f} m^2/s, "
+          f"Nabenmarge = {ml.hub_margin*100:.1f} %")
+    assert ml.hub_margin > 0, "Potentialwirbel an der Nabe nicht konsistent (dCu > U)"
+    for s in ml.stations:
         assert s.de_haller >= 0.72, f"de-Haller-Kriterium verletzt an Schnitt {s.index}"
         assert s.de_haller_stator >= 0.72, f"Stator de-Haller verletzt an Schnitt {s.index}"
-        print(f"  Schnitt {s.index}: r={s.r_mm:6.2f} mm  beta1={s.beta1_deg:5.2f}  "
-              f"beta2={s.beta2_deg:5.2f}  deHaller={s.de_haller:.3f}  D={s.diffusion_rotor:.3f}")
+        assert s.diffusion_rotor < 0.45, f"Rotor-Diffusionszahl >= 0,45 an Schnitt {s.index}"
+        assert s.diffusion_stator < 0.45, f"Stator-Diffusionszahl >= 0,45 an Schnitt {s.index}"
+        print(f"  {s.index}: r={s.r_mm:5.1f}  R: c={s.chord_rotor:4.1f} sig={s.solidity_rotor:.2f} "
+              f"xi={s.stagger_rotor_deg:5.1f} th={s.camber_rotor_deg:5.1f} D={s.diffusion_rotor:.3f} "
+              f"dH={s.de_haller:.3f} | S: c={s.chord_stator:4.1f} sig={s.solidity_stator:.2f} "
+              f"xi={s.stagger_stator_deg:5.1f} th={s.camber_stator_deg:5.1f} D={s.diffusion_stator:.3f}")
+    print("Plattform:", {k: round(v, 2) for k, v in PLATFORM.items()})
+    print("Nabe:", NABE)
+    print("Axial:", {k: round(v, 1) for k, v in AXIAL.items()})
     print("Leistungsbilanz:", {k: round(v, 2) for k, v in POWER.items()})
     print("Containment-Blechzuschnitt:", {k: round(v, 1) for k, v in CONTAINMENT_BLANK.items()})
     print("OK: alle Konsistenzpruefungen bestanden.")

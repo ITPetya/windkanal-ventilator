@@ -1,51 +1,39 @@
-"""Spinner (Nasenkappe): vor der Nabe, schraubt auf deren Vorderseite.
-Duennwandige Stroemungsverkleidung. FDM/PETG (Alternative: SLA
-Tough-Resin, siehe Stueckliste)."""
+"""Spinner (Nasenkappe, Rev. 2): elliptische Rotationskontur (exakte
+Kreisquerschnitte), tangential an den Nabenzylinder. Der hintere Ring wird
+ueber den Zentrierbund der Nabe (Skript 03) geschoben und mit 3 radialen
+Senkschrauben M3 gehalten - von aussen zugaenglich (Rev. 1: Schrauben im
+Inneren der geschlossenen Kappe).
+
+Koordinaten: z = 0 = Nabenvorderseite, Spitze bei z = -SPINNER.length,
+Ring z = 0 .. +SPIGOT_COVER.length. FDM/PETG, Spitze oben gedruckt
+(Alternative SLA Tough-Resin, siehe Stueckliste)."""
 import sys
 import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-import cadquery as cq
 from params import parameters as P
-from scripts._geom_utils import bolt_circle_positions, add_base_chamfer, export_part, find_part, part_filename_stem
+from scripts._geom_utils import (
+    revolve_spline_shell, radial_holes, export_part, find_part, part_filename_stem,
+)
 
 SP = P.SPINNER
+SC = P.SPIGOT_COVER
 FAST = P.FASTENER_M3
-BASE_D = P.D_HUB
+R = P.D_HUB / 2.0
 
 
 def build():
-    outer = (cq.Workplane("XY")
-             .circle(BASE_D / 2.0)
-             .workplane(offset=SP["length"] - SP["tip_radius"])
-             .circle(SP["tip_radius"])
-             .workplane(offset=SP["tip_radius"])
-             .circle(0.1)
-             .loft(combine=True))
-
-    inner = (cq.Workplane("XY").workplane(offset=-0.1)
-             .circle(BASE_D / 2.0 - SP["wall"])
-             .workplane(offset=SP["length"] - SP["tip_radius"] - SP["wall"] + 0.1)
-             .circle(max(SP["tip_radius"] - SP["wall"], 0.3))
-             .loft(combine=True))
-
-    model = outer.cut(inner)
-
-    base_flange = (cq.Workplane("XY").circle(BASE_D / 2.0)
-                   .circle(BASE_D / 2.0 - SP["wall"]).extrude(4.0))
-    model = model.union(base_flange)
-    cutter = (cq.Workplane("XY")
-              .pushPoints(bolt_circle_positions(SP["bolt_count"], SP["bolt_pcd"]))
-              .circle(FAST["clearance_hole_d"] / 2.0).extrude(4.0))
-    model = model.cut(cutter)
-
-    model = add_base_chamfer(model, P.PRINT_FDM["base_chamfer"])
-    return model
+    model = revolve_spline_shell(R, SP["length"], SP["wall"], direction=-1,
+                                 ring_len=SC["length"], shape=SP["shape"])
+    holes = radial_holes(SC["screw_count"], R, SP["wall"] + 0.5, FAST["clearance_hole_d"],
+                         SC["length"] / 2.0, start_deg=P.NABE["bolt_start_deg"],
+                         countersink_d=SC["countersink_d"])
+    return model.cut(holes)
 
 
 if __name__ == "__main__":
     solid = build()
     bb = solid.val().BoundingBox()
-    print(f"Spinner BBox: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
+    print(f"Spinner BBox: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm, gueltig {solid.val().isValid()}")
     part = find_part(P.PARTS, "Spinner")
     export_part(solid, "out/parts", part_filename_stem(part))

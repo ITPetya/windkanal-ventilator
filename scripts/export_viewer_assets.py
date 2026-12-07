@@ -5,9 +5,11 @@
 - web/assets/parts.json: Name, Datei, Werkstoff, Verfahren,
   Montagereihenfolge, Begrenzungsquader, Explosions-/Spitzenspiel-Hinweise
 
-Nutzt bewusst eine groebere Vernetzung als die Fertigungs-STL (aus
-scripts/_geom_utils.export_part) - fuer den Webviewer zaehlt kleine
-Dateigroesse/Performance auf dem Handy mehr als 0,01-mm-Genauigkeit.
+- je Bauteil ein Explosionsvektor (aus scripts/assembly.py): Gehaeuse- und
+  Nabenteile entlang der Achse, Rotorschaufeln zusaetzlich radial
+
+Vernetzung mit ABSOLUTER Sehnenabweichung P.MESH_VIEWER (Rev. 1 nutzte
+unbeabsichtigt eine relative Toleranz -> 24- bis 30-Ecke statt Kreisen).
 """
 import sys
 import pathlib
@@ -20,20 +22,18 @@ import cadquery as cq
 import trimesh
 from params import parameters as P
 from scripts import assembly as asm_mod
-from scripts._geom_utils import tube
+from scripts._geom_utils import tube, export_stl
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB_ASSETS = ROOT / "web" / "assets"
 GLB_DIR = WEB_ASSETS / "glb"
 
-VIEWER_TOLERANCE = 0.015
-VIEWER_ANGULAR_TOLERANCE = 0.5
 # STL kennt nur Facettennormalen (flach schattiert) - runde Flaechen wuerden
 # deshalb immer kantig/eckig aussehen, egal wie fein vernetzt wird. Deshalb
 # werden Normalen zwischen Facetten mit kleinem Winkel zueinander geglaettet
 # (rund wirkende Flaechen), echte Kanten (> Schwellwert, z.B. Fasen/Absaetze)
 # bleiben scharf.
-SMOOTH_ANGLE_DEG = 35.0
+SMOOTH_ANGLE_DEG = 30.0
 
 # Farbe je Werkstoff: [r,g,b,a] 0..1, metallic, roughness
 MATERIAL_STYLE = {
@@ -41,6 +41,7 @@ MATERIAL_STYLE = {
     "PA12": dict(color=[0.93, 0.92, 0.89, 1.0], metallic=0.0, roughness=0.65),
     "TOUGH_RESIN": dict(color=[0.20, 0.33, 0.78, 1.0], metallic=0.1, roughness=0.35),
     "STAHLBLECH_VERZINKT": dict(color=[0.75, 0.78, 0.80, 0.35], metallic=0.7, roughness=0.35),
+    "KAUFTEIL": dict(color=[0.16, 0.17, 0.19, 1.0], metallic=0.6, roughness=0.4),
 }
 
 
@@ -49,8 +50,7 @@ def shape_to_glb(shape: cq.Workplane, material: str, out_path: pathlib.Path):
     with tempfile.NamedTemporaryFile(suffix=".stl", delete=False) as tmp:
         tmp_path = pathlib.Path(tmp.name)
     try:
-        cq.exporters.export(shape, str(tmp_path), tolerance=VIEWER_TOLERANCE,
-                             angularTolerance=VIEWER_ANGULAR_TOLERANCE)
+        export_stl(shape, tmp_path, P.MESH_VIEWER["tolerance"], P.MESH_VIEWER["angular_deg"])
         mesh = trimesh.load(str(tmp_path))
         mesh = trimesh.graph.smooth_shade(mesh, angle=np.radians(SMOOTH_ANGLE_DEG))
         mat = trimesh.visual.material.PBRMaterial(
@@ -77,6 +77,8 @@ def bbox_of(shape: cq.Workplane):
 def main():
     asm, info = asm_mod.main()
     parts_meta = []
+    for old in GLB_DIR.glob("*.glb"):        # entfallene Teile nicht liegen lassen
+        old.unlink()
 
     for part in info["parts"]:
         placed = asm_mod.place(part["raw_shape"], part["z"], do_flip=part["flip"],
@@ -89,27 +91,29 @@ def main():
             montage_order=part["montage_order"],
             bbox_mm=bbox_of(part["raw_shape"]),
             is_blade=part.get("is_blade", False),
+            explode=[round(v, 2) for v in part["explode"]],
         )
         if part.get("is_blade"):
             entry["angle_deg"] = round(part["angle_deg"], 2)
         parts_meta.append(entry)
 
     # Containment-Blech: eigenes, nicht gedrucktes Bauteil (Kaufteil Blech),
-    # als halbtransparenter Zylonder im Containment-Bereich.
+    # als halbtransparenter Zylinder zwischen den Anschlagschultern.
     t_sheet = P.CONTAINMENT["sheet_thickness"]
     od_casing = P.CONTAINMENT_BLANK["od_casing"]
-    blech = tube(od_casing + 2 * t_sheet, od_casing, P.CONTAINMENT["length"],
+    blech = tube(od_casing + 2 * t_sheet, od_casing, P.CONTAINMENT_BLANK["blank_height"],
                  origin_z=info["containment_start"])
     glb_name = "00_containment_blech.glb"
     shape_to_glb(blech, "STAHLBLECH_VERZINKT", GLB_DIR / glb_name)
     parts_meta.append(dict(
         id="00_containment_blech", name="Containment_Blech",
         file=f"assets/glb/{glb_name}", process="Blech, gerollt",
-        material="STAHLBLECH_VERZINKT", montage_order=2,
+        material="STAHLBLECH_VERZINKT", montage_order=9,
         bbox_mm=dict(x=round(od_casing + 2 * t_sheet, 1),
                      y=round(od_casing + 2 * t_sheet, 1),
                      z=round(P.CONTAINMENT["length"], 1)),
         is_blade=False,
+        explode=next(p["explode"] for p in info["parts"] if p["key"] == "01_einlaufmodul"),
     ))
 
     parts_meta.sort(key=lambda p: (p["montage_order"], p["id"]))
@@ -118,6 +122,8 @@ def main():
         generated_by="scripts/export_viewer_assets.py",
         units="mm",
         design_point=dict(q_m3s=P.Q_DESIGN, dp_pa=P.DP_T_DESIGN, n_rpm=P.N_RPM_DESIGN),
+        rotation="im Uhrzeigersinn, von der Einlaufseite gesehen" if P.ROTATION_SIGN > 0
+        else "gegen den Uhrzeigersinn, von der Einlaufseite gesehen",
         axis="z",
         parts=parts_meta,
     )

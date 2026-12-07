@@ -1,4 +1,5 @@
-"""Erzeugt alle Einzelteile, die Baugruppe und fuehrt das Pruefskript aus.
+"""Erzeugt alle Einzelteile, die Baugruppe, die Viewer-Daten und fuehrt das
+Pruefskript aus.
 
 Aufruf: python scripts/generate_all.py (venv muss aktiviert sein)
 """
@@ -8,12 +9,13 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
+sys.path.insert(0, str(ROOT))
 
-PART_SCRIPTS = [f"{i:02d}_" for i in range(1, 16)]
+from params import parameters as P  # noqa: E402
 
 
 def run(path):
-    print(f"\n=== {path.name} ===")
+    print(f"\n=== {path.name} ===", flush=True)
     result = subprocess.run([sys.executable, str(path)], cwd=ROOT)
     if result.returncode != 0:
         print(f"FEHLER in {path.name}, Abbruch.")
@@ -21,14 +23,23 @@ def run(path):
 
 
 def main():
-    for prefix in PART_SCRIPTS:
-        matches = sorted(SCRIPTS.glob(f"{prefix}*.py"))
-        for m in matches:
-            run(m)
+    out = ROOT / "out" / "parts"
+    out.mkdir(parents=True, exist_ok=True)
+    expected = set()
+    for part in P.PARTS:
+        script = next(SCRIPTS.glob(f"{part['nr']:02d}_*.py"))
+        run(script)
+        stem = f"{part['nr']:02d}_{part['name']}_{part['process']}_{part['material']}_x{part['qty']}"
+        expected |= {f"{stem}.step", f"{stem}.stl"}
+    for f in out.iterdir():          # veraltete Dateien (umbenannte/entfallene Teile)
+        if f.name not in expected:
+            print(f"  entferne veraltete Datei {f.name}")
+            f.unlink()
 
     run(SCRIPTS / "assembly.py")
+    run(SCRIPTS / "export_viewer_assets.py")
     run(SCRIPTS / "pruefskript.py")
-    print("\nAlle Bauteile, die Baugruppe und das Pruefskript wurden erzeugt.")
+    print("\nAlle Bauteile, die Baugruppe, die Viewer-Daten und das Pruefskript wurden erzeugt.")
 
 
 if __name__ == "__main__":

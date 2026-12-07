@@ -6,35 +6,103 @@
     "dp_pa": 250.0,
     "n_rpm": 5500.0
   },
+  "rotation": "im Uhrzeigersinn, von der Einlaufseite gesehen",
   "axis": "z",
   "parts": [
     {
-      "id": "01_einlaufmodul",
-      "name": "Einlaufmodul",
-      "file": "assets/glb/01_einlaufmodul.glb",
+      "id": "06_stator_heckmodul",
+      "name": "Stator_Heckmodul",
+      "file": "assets/glb/06_stator_heckmodul.glb",
       "process": "FDM",
       "material": "PETG",
       "montage_order": 1,
       "bbox_mm": {
-        "x": 190.0,
-        "y": 190.0,
-        "z": 129.0
+        "x": 180.0,
+        "y": 180.0,
+        "z": 178.0
       },
-      "is_blade": false
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        0.0
+      ]
     },
     {
-      "id": "00_containment_blech",
-      "name": "Containment_Blech",
-      "file": "assets/glb/00_containment_blech.glb",
-      "process": "Blech, gerollt",
-      "material": "STAHLBLECH_VERZINKT",
+      "id": "07_motoradapter",
+      "name": "Motoradapter",
+      "file": "assets/glb/07_motoradapter.glb",
+      "process": "FDM",
+      "material": "PETG",
       "montage_order": 2,
       "bbox_mm": {
-        "x": 159.0,
-        "y": 159.0,
-        "z": 85.0
+        "x": 48.0,
+        "y": 48.0,
+        "z": 6.0
       },
-      "is_blade": false
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -60.0
+      ]
+    },
+    {
+      "id": "00_motor_glocke",
+      "name": "Motor_Glocke",
+      "file": "assets/glb/00_motor_glocke.glb",
+      "process": "Kaufteil",
+      "material": "KAUFTEIL",
+      "montage_order": 3,
+      "bbox_mm": {
+        "x": 34.8,
+        "y": 34.8,
+        "z": 28.5
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -120.0
+      ]
+    },
+    {
+      "id": "00_motor_grundplatte",
+      "name": "Motor_Grundplatte",
+      "file": "assets/glb/00_motor_grundplatte.glb",
+      "process": "Kaufteil",
+      "material": "KAUFTEIL",
+      "montage_order": 3,
+      "bbox_mm": {
+        "x": 27.5,
+        "y": 27.5,
+        "z": 4.0
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -120.0
+      ]
+    },
+    {
+      "id": "08_heckkegel",
+      "name": "Heckkegel",
+      "file": "assets/glb/08_heckkegel.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 4,
+      "bbox_mm": {
+        "x": 60.0,
+        "y": 60.0,
+        "z": 74.8
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        120.0
+      ]
     },
     {
       "id": "03_nabe",
@@ -42,13 +110,18 @@
       "file": "assets/glb/03_nabe.glb",
       "process": "SLS",
       "material": "PA12",
-      "montage_order": 3,
+      "montage_order": 5,
       "bbox_mm": {
-        "x": 56.0,
-        "y": 56.0,
-        "z": 40.0
+        "x": 60.0,
+        "y": 60.0,
+        "z": 39.0
       },
-      "is_blade": false
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -240.0
+      ]
     },
     {
       "id": "04_schaufel_rotor_1",
@@ -56,13 +129,18 @@
       "file": "assets/glb/04_schaufel_rotor_1.glb",
       "process": "SLS",
       "material": "PA12",
-      "montage_order": 4,
+      "montage_order": 6,
       "bbox_mm": {
         "x": 49.3,
-        "y": 17.2,
-        "z": 24.3
+        "y": 31.9,
+        "z": 28.8
       },
       "is_blade": true,
+      "explode": [
+        70.0,
+        0.0,
+        -240.0
+      ],
       "angle_deg": 0.0
     },
     {
@@ -71,14 +149,19 @@
       "file": "assets/glb/04_schaufel_rotor_2.glb",
       "process": "SLS",
       "material": "PA12",
-      "montage_order": 4,
+      "montage_order": 6,
       "bbox_mm": {
         "x": 49.3,
-        "y": 17.2,
-        "z": 24.3
+        "y": 31.9,
+        "z": 28.8
       },
       "is_blade": true,
-      "angle_deg": 51.43
+      "explode": [
+        53.62,
+        45.0,
+        -240.0
+      ],
+      "angle_deg": 40.0
     },
     {
       "id": "04_schaufel_rotor_3",
@@ -86,14 +169,19 @@
       "file": "assets/glb/04_schaufel_rotor_3.glb",
       "process": "SLS",
       "material": "PA12",
-      "montage_order": 4,
+      "montage_order": 6,
       "bbox_mm": {
         "x": 49.3,
-        "y": 17.2,
-        "z": 24.3
+        "y": 31.9,
+        "z": 28.8
       },
       "is_blade": true,
-      "angle_deg": 102.86
+      "explode": [
+        12.16,
+        68.94,
+        -240.0
+      ],
+      "angle_deg": 80.0
     },
     {
       "id": "04_schaufel_rotor_4",
@@ -101,14 +189,19 @@
       "file": "assets/glb/04_schaufel_rotor_4.glb",
       "process": "SLS",
       "material": "PA12",
-      "montage_order": 4,
+      "montage_order": 6,
       "bbox_mm": {
         "x": 49.3,
-        "y": 17.2,
-        "z": 24.3
+        "y": 31.9,
+        "z": 28.8
       },
       "is_blade": true,
-      "angle_deg": 154.29
+      "explode": [
+        -35.0,
+        60.62,
+        -240.0
+      ],
+      "angle_deg": 120.0
     },
     {
       "id": "04_schaufel_rotor_5",
@@ -116,14 +209,19 @@
       "file": "assets/glb/04_schaufel_rotor_5.glb",
       "process": "SLS",
       "material": "PA12",
-      "montage_order": 4,
+      "montage_order": 6,
       "bbox_mm": {
         "x": 49.3,
-        "y": 17.2,
-        "z": 24.3
+        "y": 31.9,
+        "z": 28.8
       },
       "is_blade": true,
-      "angle_deg": 205.71
+      "explode": [
+        -65.78,
+        23.94,
+        -240.0
+      ],
+      "angle_deg": 160.0
     },
     {
       "id": "04_schaufel_rotor_6",
@@ -131,14 +229,19 @@
       "file": "assets/glb/04_schaufel_rotor_6.glb",
       "process": "SLS",
       "material": "PA12",
-      "montage_order": 4,
+      "montage_order": 6,
       "bbox_mm": {
         "x": 49.3,
-        "y": 17.2,
-        "z": 24.3
+        "y": 31.9,
+        "z": 28.8
       },
       "is_blade": true,
-      "angle_deg": 257.14
+      "explode": [
+        -65.78,
+        -23.94,
+        -240.0
+      ],
+      "angle_deg": 200.0
     },
     {
       "id": "04_schaufel_rotor_7",
@@ -146,98 +249,78 @@
       "file": "assets/glb/04_schaufel_rotor_7.glb",
       "process": "SLS",
       "material": "PA12",
-      "montage_order": 4,
+      "montage_order": 6,
       "bbox_mm": {
         "x": 49.3,
-        "y": 17.2,
-        "z": 24.3
+        "y": 31.9,
+        "z": 28.8
       },
       "is_blade": true,
-      "angle_deg": 308.57
+      "explode": [
+        -35.0,
+        -60.62,
+        -240.0
+      ],
+      "angle_deg": 240.0
     },
     {
-      "id": "05_deckscheibe",
-      "name": "Deckscheibe",
-      "file": "assets/glb/05_deckscheibe.glb",
-      "process": "SLS",
-      "material": "PA12",
-      "montage_order": 5,
-      "bbox_mm": {
-        "x": 56.0,
-        "y": 56.0,
-        "z": 4.0
-      },
-      "is_blade": false
-    },
-    {
-      "id": "06_rotoradapter",
-      "name": "Rotoradapter",
-      "file": "assets/glb/06_rotoradapter.glb",
+      "id": "04_schaufel_rotor_8",
+      "name": "Schaufel_Rotor_8",
+      "file": "assets/glb/04_schaufel_rotor_8.glb",
       "process": "SLS",
       "material": "PA12",
       "montage_order": 6,
       "bbox_mm": {
-        "x": 52.8,
-        "y": 52.8,
-        "z": 16.0
+        "x": 49.3,
+        "y": 31.9,
+        "z": 28.8
       },
-      "is_blade": false
+      "is_blade": true,
+      "explode": [
+        12.16,
+        -68.94,
+        -240.0
+      ],
+      "angle_deg": 280.0
     },
     {
-      "id": "07_statormodul",
-      "name": "Statormodul",
-      "file": "assets/glb/07_statormodul.glb",
-      "process": "FDM",
-      "material": "PETG",
+      "id": "04_schaufel_rotor_9",
+      "name": "Schaufel_Rotor_9",
+      "file": "assets/glb/04_schaufel_rotor_9.glb",
+      "process": "SLS",
+      "material": "PA12",
+      "montage_order": 6,
+      "bbox_mm": {
+        "x": 49.3,
+        "y": 31.9,
+        "z": 28.8
+      },
+      "is_blade": true,
+      "explode": [
+        53.62,
+        -45.0,
+        -240.0
+      ],
+      "angle_deg": 320.0
+    },
+    {
+      "id": "05_rotoradapter",
+      "name": "Rotoradapter",
+      "file": "assets/glb/05_rotoradapter.glb",
+      "process": "SLS",
+      "material": "PA12",
       "montage_order": 7,
       "bbox_mm": {
-        "x": 180.0,
-        "y": 180.0,
-        "z": 41.0
+        "x": 60.0,
+        "y": 60.0,
+        "z": 43.5
       },
-      "is_blade": false
-    },
-    {
-      "id": "08_motoradapter",
-      "name": "Motoradapter",
-      "file": "assets/glb/08_motoradapter.glb",
-      "process": "FDM",
-      "material": "PETG",
-      "montage_order": 8,
-      "bbox_mm": {
-        "x": 51.9,
-        "y": 51.9,
-        "z": 11.0
-      },
-      "is_blade": false
-    },
-    {
-      "id": "09_heckmodul_aussenschale",
-      "name": "Heckmodul_Aussenschale",
-      "file": "assets/glb/09_heckmodul_aussenschale.glb",
-      "process": "FDM",
-      "material": "PETG",
-      "montage_order": 9,
-      "bbox_mm": {
-        "x": 180.0,
-        "y": 180.0,
-        "z": 49.0
-      },
-      "is_blade": false
-    },
-    {
-      "id": "10_heckkegel",
-      "name": "Heckkegel",
-      "file": "assets/glb/10_heckkegel.glb",
-      "process": "FDM",
-      "material": "PETG",
-      "montage_order": 10,
-      "bbox_mm": {
-        "x": 56.0,
-        "y": 56.0,
-        "z": 42.9
-      },
-      "is_blade": false
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -180.0
+      ]
     },
     {
       "id": "02_spinner",
@@ -245,27 +328,75 @@
       "file": "assets/glb/02_spinner.glb",
       "process": "FDM",
       "material": "PETG",
-      "montage_order": 11,
+      "montage_order": 8,
       "bbox_mm": {
-        "x": 56.0,
-        "y": 56.0,
-        "z": 48.5
+        "x": 60.0,
+        "y": 60.0,
+        "z": 54.0
       },
-      "is_blade": false
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -330.0
+      ]
     },
     {
-      "id": "11_schutzgitter",
-      "name": "Schutzgitter",
-      "file": "assets/glb/11_schutzgitter.glb",
+      "id": "00_containment_blech",
+      "name": "Containment_Blech",
+      "file": "assets/glb/00_containment_blech.glb",
+      "process": "Blech, gerollt",
+      "material": "STAHLBLECH_VERZINKT",
+      "montage_order": 9,
+      "bbox_mm": {
+        "x": 159.5,
+        "y": 159.5,
+        "z": 110.0
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -540.0
+      ]
+    },
+    {
+      "id": "01_einlaufmodul",
+      "name": "Einlaufmodul",
+      "file": "assets/glb/01_einlaufmodul.glb",
       "process": "FDM",
       "material": "PETG",
-      "montage_order": 12,
+      "montage_order": 10,
+      "bbox_mm": {
+        "x": 190.0,
+        "y": 190.0,
+        "z": 149.0
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -540.0
+      ]
+    },
+    {
+      "id": "09_schutzgitter",
+      "name": "Schutzgitter",
+      "file": "assets/glb/09_schutzgitter.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 11,
       "bbox_mm": {
         "x": 180.0,
         "y": 180.0,
         "z": 4.0
       },
-      "is_blade": false
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        210.0
+      ]
     }
   ]
 }

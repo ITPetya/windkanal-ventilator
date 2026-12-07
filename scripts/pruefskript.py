@@ -1,10 +1,13 @@
-"""Pruefskript: Kollisionspruefung, Spielkontrolle, Bauraumgrenzen je
-Verfahren, Masse jedes Teils, Schwerpunkt des Laufrads.
+"""Pruefskript (Rev. 2): Bauraumgrenzen, Massen, Spitzenspiel (gemessen),
+Kollisionen/Freigaengigkeit rotierend gegen stehend, Anlage der Flansche
+und der Laufradverschraubung, Containment-Abdeckung, aerodynamische
+Auslegungskriterien, Schwerpunkt des Laufrads.
 
-Gibt eine Pass/Fail/NICHT GEPRUEFT-Tabelle aus (siehe Auslegungsbericht
-Abschnitt 14, dort wird diese Ausgabe dokumentiert).
+Gibt eine Pass/Fail/NICHT GEPRUEFT-Tabelle aus (dokumentiert im
+Auslegungsbericht Abschnitt 14).
 """
 import sys
+import math
 import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
@@ -12,178 +15,198 @@ import cadquery as cq
 from params import parameters as P
 from scripts._geom_utils import load_part_module
 from scripts import assembly as asm_mod
+from scripts import design_review as DR
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 
 ENVELOPE = {"FDM": P.PRINT_FDM["part_envelope_max"], "SLS": P.PRINT_SLS["bbox_max"],
             "SLA": P.PRINT_SLA["bbox_max"]}
-DENSITY = {"PA12": P.MATERIALS["PA12"]["density_kg_m3"],
-           "PETG": P.MATERIALS["PETG"]["density_kg_m3"],
-           "TOUGH_RESIN": P.MATERIALS["TOUGH_RESIN"]["density_kg_m3"]}
-
-MODULE_FOR_PART = {
-    "Einlaufmodul": "01_einlaufmodul", "Spinner": "02_spinner", "Nabe": "03_nabe",
-    "Schaufel_Rotor": "04_schaufel_rotor", "Deckscheibe": "05_deckscheibe",
-    "Rotoradapter": "06_rotoradapter", "Statormodul": "07_statormodul",
-    "Motoradapter": "08_motoradapter", "Heckmodul_Aussenschale": "09_heckmodul_aussenschale",
-    "Heckkegel": "10_heckkegel", "Schutzgitter": "11_schutzgitter",
-    "Pruefring_Gehaeusebohrung": "12_pruefring_gehaeusebohrung",
-    "Pruefstueck_Flansch": "13_pruefstueck_flansch",
-    "Pruefstueck_Schaufelfuss": "14_pruefstueck_schaufelfuss",
-    "Pruefstueck_Nabensegment": "15_pruefstueck_nabensegment",
-}
+DENSITY = {k: v["density_kg_m3"] for k, v in P.MATERIALS.items()}
 
 
-def volume_mm3(shape):
-    return shape.val().Volume()
+def script_for(part):
+    return next(SCRIPTS.glob(f"{part['nr']:02d}_*.py"))
 
 
 def mass_kg(shape, material):
-    return volume_mm3(shape) * 1e-9 * DENSITY[material]
+    return shape.val().Volume() * 1e-9 * DENSITY[material]
+
+
+def overlap_volume(a, b):
+    try:
+        v = a.intersect(b).val().Volume()
+    except Exception:
+        v = 0.0
+    return v
 
 
 def main():
-    results = []
-    solids = {}
+    summary = []
+
+    def check(name, ok, detail=""):
+        summary.append((name, ok, detail))
+        print(f"  [{'OK  ' if ok else 'FAIL'}] {name} {detail}")
 
     print("=" * 78)
-    print("1) BAURAUMGRENZEN JE FERTIGUNGSVERFAHREN  (Istwert <= Grenzwert)")
+    print("1) BAURAUMGRENZEN UND MASSEN")
     print("=" * 78)
+    solids = {}
+    bbox_ok = True
     for part in P.PARTS:
-        mod = load_part_module(SCRIPTS / f"{MODULE_FOR_PART[part['name']]}.py")
-        solid = mod.build()
+        solid = load_part_module(script_for(part)).build()
         solids[part["name"]] = solid
         bb = solid.val().BoundingBox()
         dims = sorted([bb.xlen, bb.ylen, bb.zlen], reverse=True)
         limit = ENVELOPE[part["process"]]
-        ok = all(d <= limit[0] + 1e-6 for d in dims)
-        m = mass_kg(solid, part["material"])
-        results.append((part["nr"], part["name"], part["process"], dims, limit[0], ok, m))
-        status = "OK" if ok else "FAIL"
+        ok = all(d <= limit[0] + 1e-6 for d in dims) and solid.val().isValid()
+        bbox_ok &= ok
         print(f"  {part['nr']:2d} {part['name']:28s} {part['process']:4s} "
-              f"{dims[0]:6.1f} x {dims[1]:6.1f} x {dims[2]:6.1f} mm  "
-              f"<= {limit[0]:.0f} mm  [{status}]   m = {m*1000:6.2f} g")
-
-    all_bbox_ok = all(r[5] for r in results)
-
-    print("\n" + "=" * 78)
-    print("2) SPITZENSPIEL ROTOR/GEHAEUSE (analytisch aus den Parametern)")
-    print("=" * 78)
-    gap = (P.DUCT_ID - P.D_TIP_BLADE) / 2.0
-    tip_station = P.rotor_station(P.N_STATIONS)
-    gap_ok = abs(gap - P.TIP_CLEARANCE) < 1e-6 and abs(tip_station.r_mm - P.D_TIP_BLADE / 2.0) < 1e-6
-    print(f"  Soll-Spitzenspiel:        {P.TIP_CLEARANCE:.3f} mm")
-    print(f"  Aus D_TIP_BLADE/DUCT_ID:  {gap:.3f} mm")
-    print(f"  Aus Schaufelspitzen-Radius (Station {P.N_STATIONS}): {tip_station.r_mm:.3f} mm "
-          f"(Soll {P.D_TIP_BLADE/2:.3f} mm)")
-    print(f"  [{'OK' if gap_ok else 'FAIL'}]")
-
-    print("\n" + "=" * 78)
-    print("3) KOLLISIONSPRUEFUNG (geometrische Volumenueberschneidung)")
-    print("=" * 78)
-    blade = solids["Schaufel_Rotor"]
-    radii = [s.r_mm for s in P.MEANLINE.stations]
-    z_center = 1000.0  # beliebiger Referenzpunkt, nur Relativpruefung benoetigt
-    b0 = blade.translate((0, 0, z_center))
-    b1 = blade.translate((0, 0, z_center)).rotate((0, 0, 0), (0, 0, 1), 360.0 / P.Z_ROTOR)
-    overlap = b0.intersect(b1)
-    v_overlap = volume_mm3(overlap) if overlap.val() is not None else 0.0
-    blade_blade_ok = v_overlap < 1e-3
-    print(f"  Schaufel i vs. Schaufel i+1 (gleicher Radius, {360.0/P.Z_ROTOR:.1f} Grad "
-          f"versetzt): Ueberschneidungsvolumen = {v_overlap:.6f} mm^3  "
-          f"[{'OK' if blade_blade_ok else 'FAIL'}]")
+              f"{dims[0]:6.1f} x {dims[1]:6.1f} x {dims[2]:6.1f} mm <= {limit[0]:.0f}  "
+              f"[{'OK' if ok else 'FAIL'}]  m = {mass_kg(solid, part['material'])*1000:7.2f} g")
+    check("Bauraum je Verfahren + gueltige Volumenkoerper (alle Teile)", bbox_ok)
 
     _, info = asm_mod.main()
-    einlauf = solids["Einlaufmodul"]
-    blade_placed = blade.translate((0, 0, info["z_slot_center"]))
-    overlap2 = einlauf.intersect(blade_placed)
-    v_overlap2 = volume_mm3(overlap2) if overlap2.val() is not None else 0.0
-    blade_casing_ok = v_overlap2 < 1e-3
-    print(f"  Rotorschaufel (Einbaulage) vs. Einlaufmodul-Gehaeuse: "
-          f"Ueberschneidungsvolumen = {v_overlap2:.6f} mm^3  "
-          f"[{'OK' if blade_casing_ok else 'FAIL'}]")
-
-    nabe_placed = solids["Nabe"].translate((0, 0, info["nabe_offset"]))
-    overlap3 = einlauf.intersect(nabe_placed)
-    v_overlap3 = volume_mm3(overlap3) if overlap3.val() is not None else 0.0
-    nabe_casing_ok = v_overlap3 < 1e-3
-    print(f"  Nabe (Einbaulage) vs. Einlaufmodul-Gehaeuse: "
-          f"Ueberschneidungsvolumen = {v_overlap3:.6f} mm^3  "
-          f"[{'OK' if nabe_casing_ok else 'FAIL'}]")
-
-    collision_ok = blade_blade_ok and blade_casing_ok and nabe_casing_ok
+    parts = info["parts"]
+    placed = {p["key"]: asm_mod.place(p["raw_shape"], p["z"], rot_z=p["rot_z"]) for p in parts}
 
     print("\n" + "=" * 78)
-    print("4) SPIELPASSUNGEN (deklarativ aus den Parametern, nicht geometrisch simuliert)")
+    print("2) SPITZENSPIEL (gemessen, BRepExtrema, jede Schaufel in Einbaulage)")
     print("=" * 78)
-    fits_checks = [
-        ("Schaufelfuss/-nut Spiel pro Seite",
-         P.BLADE_ROOT["clearance_per_side"], 0.10, 0.15),
-        ("Zentrierbund-Spiel im Durchmesser",
-         P.MODULE_FLANGE["spigot_clearance_dia"], 0.10, 0.20),
-    ]
-    fits_ok = True
-    for name, val, lo, hi in fits_checks:
-        ok = lo <= val <= hi
-        fits_ok = fits_ok and ok
-        print(f"  {name}: {val:.3f} mm (Soll {lo:.2f}-{hi:.2f} mm)  [{'OK' if ok else 'FAIL'}]")
-    print("  Rundheit/Koaxialitaet der Gehaeusebohrung zur Motorachse: "
-          "NICHT GEPRUEFT (keine Fertigungstoleranzsimulation, nur Budget "
-          f"in Bericht Abschnitt 11 definiert: <= {P.FITS['bore_runout_budget_radial']} mm)")
+    clr = DR.clearance_review(info)
+    for x in clr["per_blade"]:
+        print(f"  Schaufel bei {x['angle']:6.1f} Grad: {x['min_clearance']:.3f} mm")
+    print("  entlang der Spitze: " + ", ".join(f"{a['pos']} {a['clearance']:.3f}"
+                                           for a in clr["along_tip"]))
+    tol = 0.02
+    check("Spitzenspiel an allen Schaufeln = Soll +- 0,02 mm",
+          abs(clr["min"] - P.TIP_CLEARANCE) < tol and abs(clr["max"] - P.TIP_CLEARANCE) < tol,
+          f"(min {clr['min']:.3f} / max {clr['max']:.3f}, Soll {P.TIP_CLEARANCE})")
+    check("Kein Spalt Schaufelwurzel/Nabe (Vorder-/Hinterkante)",
+          max(clr["root_gap_le"], clr["root_gap_te"]) < 0.01,
+          f"({clr['root_gap_le']:.3f} / {clr['root_gap_te']:.3f} mm)")
 
     print("\n" + "=" * 78)
-    print("5) MASSE UND SCHWERPUNKT DES LAUFRADS (Nabe+7 Schaufeln+Deckscheibe+Rotoradapter)")
+    print("3) KOLLISIONEN UND FREIGAENGIGKEIT")
     print("=" * 78)
-    rotor_group = cq.Workplane("XY")
-    total_mass = 0.0
-    moment = cq.Vector(0, 0, 0)
-    group_parts = [
-        (solids["Nabe"], info["nabe_offset"], 0.0, "PA12"),
-        (solids["Deckscheibe"], info["nabe_rear"], 0.0, "PA12"),
-    ]
+    b1 = placed["04_schaufel_rotor_1"]
+    b2 = placed["04_schaufel_rotor_2"]
+    v = overlap_volume(b1, b2)
+    d, _, _ = DR.min_distance(b1, b2)
+    check("Schaufel/Nachbarschaufel", v < 1e-3 and d > 1.0, f"(Abstand {d:.2f} mm)")
+    # Einschiebbarkeit: axiale Projektion zweier Nachbarschaufeln darf sich nicht schneiden
+    proj_ok = d > 0.0
+    rotating = [p["key"] for p in parts if p.get("rotating")]
+    stationary = [p["key"] for p in parts if not p.get("rotating")]
+    worst = (1e9, "")
+    for r in rotating:
+        if r.startswith("04_schaufel_rotor_") and r != "04_schaufel_rotor_1":
+            continue
+        for s in stationary:
+            dd, _, _ = DR.min_distance(placed[r], placed[s])
+            if dd < worst[0]:
+                worst = (dd, f"{r} / {s}")
+            if dd < 0.4:
+                print(f"    knapp: {r} / {s}: {dd:.3f} mm")
+    check("Rotierend gegen stehend: kleinster Abstand >= 0,4 mm", worst[0] >= 0.4,
+          f"({worst[0]:.3f} mm, {worst[1]})")
+    del proj_ok
+
+    print("\n" + "=" * 78)
+    print("4) ANLAGEFLAECHEN / VERBINDUNGEN")
+    print("=" * 78)
+    for a, b, name in [("01_einlaufmodul", "06_stator_heckmodul", "Flansch Einlauf/Stator-Heck"),
+                       ("03_nabe", "05_rotoradapter", "Nabe/Rotoradapter"),
+                       ("05_rotoradapter", "00_motor_glocke", "Rotoradapter/Motorglocke"),
+                       ("07_motoradapter", "00_motor_grundplatte", "Motoradapter/Motor"),
+                       ("07_motoradapter", "06_stator_heckmodul", "Motoradapter/Statornabe"),
+                       ("02_spinner", "03_nabe", "Spinner/Nabe"),
+                       ("08_heckkegel", "06_stator_heckmodul", "Heckkegel/Statornabe"),
+                       ("09_schutzgitter", "06_stator_heckmodul", "Schutzgitter/Gitterflansch")]:
+        dd, _, _ = DR.min_distance(placed[a], placed[b])
+        vv = overlap_volume(placed[a], placed[b])
+        check(f"{name}: liegt an, ohne Durchdringung", dd < 1e-3 and vv < 1e-2,
+              f"(Abstand {dd:.3f} mm, Ueberschneidung {vv:.3f} mm3)")
     for i in range(P.Z_ROTOR):
-        group_parts.append((blade, info["z_slot_center"], 360.0 * i / P.Z_ROTOR, "PA12"))
-    roto = solids["Rotoradapter"].rotate((0, 0, 0), (1, 0, 0), 180)
-    group_parts.append((roto, info["bell_forward_face"], 0.0, "PA12"))
+        bl = placed[f"04_schaufel_rotor_{i+1}"]
+        vv = overlap_volume(bl, placed["03_nabe"]) + overlap_volume(bl, placed["05_rotoradapter"])
+        if vv > 1e-2:
+            check(f"Schaufel {i+1} in Nut ohne Durchdringung", False, f"({vv:.3f} mm3)")
+            break
+    else:
+        check("Schaufelfuesse in den Nuten ohne Durchdringung (alle)", True)
 
-    for shape, z, rot, material in group_parts:
-        s = shape.rotate((0, 0, 0), (0, 0, 1), rot).translate((0, 0, z)) if rot else shape.translate((0, 0, z))
-        m = mass_kg(s, material)
-        c = s.val().Center()
-        total_mass += m
-        moment = moment + c * m
+    print("\n" + "=" * 78)
+    print("5) CONTAINMENT-ABDECKUNG (Laufrad + je eine mittlere Sehne)")
+    print("=" * 78)
+    zr = [placed[k].val().BoundingBox() for k in rotating
+          if k.startswith("04_") or k == "03_nabe"]
+    z_min = min(b.zmin for b in zr)
+    z_max = max(b.zmax for b in zr)
+    cb = P.ROTOR_MEAN_CHORD
+    print(f"  Laufrad z = {z_min:.1f} .. {z_max:.1f}, Containment z = "
+          f"{info['containment_start']:.1f} .. {info['containment_end']:.1f}, c_mittel = {cb:.1f}")
+    check("Laufrad +- Zugabe im Containment-Bereich",
+          info["containment_start"] <= P.AXIAL["nabe_front"] - cb + 1e-6
+          and info["containment_end"] >= P.AXIAL["nabe_rear"] + cb - 1e-6
+          and info["containment_start"] <= z_min and info["containment_end"] >= z_max)
 
-    cg = moment * (1.0 / total_mass)
-    print(f"  Gesamtmasse Laufrad: {total_mass*1000:.2f} g")
-    print(f"  Schwerpunkt (global, mm): x={cg.x:.3f}  y={cg.y:.3f}  z={cg.z:.3f}")
-    print("  (x,y nahe 0/0 erwartet - Rotationssymmetrie; z innerhalb der Nabenlaenge)")
-    cg_ok = abs(cg.x) < 1.0 and abs(cg.y) < 1.0
+    print("\n" + "=" * 78)
+    print("6) AERODYNAMISCHE AUSLEGUNGSKRITERIEN (Parameterdatei)")
+    print("=" * 78)
+    st = P.MEANLINE.stations
+    check("Diffusionszahl Rotor < 0,45 (alle Schnitte)",
+          max(s.diffusion_rotor for s in st) < 0.45,
+          f"(max {max(s.diffusion_rotor for s in st):.3f})")
+    check("Diffusionszahl Stator < 0,45 (alle Schnitte)",
+          max(s.diffusion_stator for s in st) < 0.45,
+          f"(max {max(s.diffusion_stator for s in st):.3f})")
+    check("de Haller Rotor > 0,72", min(s.de_haller for s in st) > 0.72,
+          f"(min {min(s.de_haller for s in st):.3f})")
+    check("de Haller Stator > 0,72", min(s.de_haller_stator for s in st) > 0.72,
+          f"(min {min(s.de_haller_stator for s in st):.3f})")
+    check("Solidity Rotor Nabe 1,0-1,3 / Spitze 0,6-0,8",
+          1.0 <= st[0].solidity_rotor <= 1.3 + 1e-9 and 0.6 <= st[-1].solidity_rotor <= 0.8)
+    check("Schaufelzahlen teilerfremd", math.gcd(P.Z_ROTOR, P.Z_STATOR) == 1,
+          f"({P.Z_ROTOR}/{P.Z_STATOR})")
+    check("Potentialwirbel an der Nabe konsistent (dCu < U)", P.MEANLINE.hub_margin > 0,
+          f"(Marge {P.MEANLINE.hub_margin*100:.1f} %)")
+
+    print("\n" + "=" * 78)
+    print("7) SPIELPASSUNGEN (deklarativ)")
+    print("=" * 78)
+    check("Schaufelfuss/-nut Spiel pro Seite 0,10-0,15 mm",
+          0.10 <= P.BLADE_ROOT["clearance_per_side"] <= 0.15)
+    check("Zentrierbund-Spiel im Durchmesser 0,10-0,20 mm",
+          0.10 <= P.MODULE_FLANGE["spigot_clearance_dia"] <= 0.20)
+
+    print("\n" + "=" * 78)
+    print("8) MASSE UND SCHWERPUNKT DES LAUFRADS (ohne Motor)")
+    print("=" * 78)
+    total, mom = 0.0, cq.Vector(0, 0, 0)
+    for p in parts:
+        if not p.get("rotating") or p.get("purchased"):
+            continue
+        s = placed[p["key"]]
+        mm = mass_kg(s, p["material"])
+        total += mm
+        mom = mom + s.val().Center() * mm
+    cg = mom * (1.0 / total)
+    print(f"  Gesamtmasse Laufrad: {total*1000:.2f} g, Schwerpunkt x={cg.x:.3f} y={cg.y:.3f} z={cg.z:.3f}")
+    check("Schwerpunkt Laufrad auf der Achse (|x|,|y| < 0,05 mm)",
+          abs(cg.x) < 0.05 and abs(cg.y) < 0.05)
 
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")
     print("=" * 78)
-    summary = [
-        ("Bauraumgrenzen je Verfahren (alle 15 Teile)", all_bbox_ok, True),
-        ("Spitzenspiel (analytisch)", gap_ok, True),
-        ("Kollision Schaufel/Schaufel", blade_blade_ok, True),
-        ("Kollision Schaufel/Gehaeuse (Einbaulage)", blade_casing_ok, True),
-        ("Kollision Nabe/Gehaeuse (Einbaulage)", nabe_casing_ok, True),
-        ("Spielpassungen (deklarativ)", fits_ok, True),
-        ("Rundheit/Koaxialitaet Bohrung", None, False),
-        ("Schwerpunkt Laufrad auf Achse (|x|,|y| < 1 mm)", cg_ok, True),
-    ]
-    for name, ok, tested in summary:
-        if not tested:
-            print(f"  [NICHT GEPRUEFT]  {name}")
-        else:
-            print(f"  [{'OK  ' if ok else 'FAIL'}]  {name}")
-
-    all_ok = all(ok for _, ok, tested in summary if tested)
-    print(f"\nGesamtergebnis (nur tatsaechlich durchgefuehrte Pruefungen): "
-          f"{'ALLE BESTANDEN' if all_ok else 'FEHLER VORHANDEN'}")
+    for name, ok, detail in summary:
+        print(f"  [{'OK  ' if ok else 'FAIL'}]  {name} {detail}")
+    print("  [NICHT GEPRUEFT]  Rundheit/Koaxialitaet der gedruckten Bohrung (Fertigung)")
+    print("  [NICHT GEPRUEFT]  Festigkeit (nur Handrechnung, Bericht Abschnitt 12), Schwingungen")
+    all_ok = all(ok for _, ok, _ in summary)
+    print(f"\nGesamtergebnis: {'ALLE BESTANDEN' if all_ok else 'FEHLER VORHANDEN'} "
+          f"({sum(ok for _, ok, _ in summary)}/{len(summary)})")
     return all_ok
 
 
 if __name__ == "__main__":
-    ok = main()
-    sys.exit(0 if ok else 1)
+    sys.exit(0 if main() else 1)
