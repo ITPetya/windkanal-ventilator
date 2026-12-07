@@ -13,6 +13,8 @@ uebernommen - dieser Bericht und der Code verwenden dieselben Symbole.
 > integriertem Regler (Abschnitt 8), Kuehlluftweg durch den Nabenraum,
 > groesserer Kabelkanal, erleichterte SLS-Teile (Abschnitt 12), Ansteuerung
 > und Messkette mit ESP32 (Abschnitt 13). Aerodynamik unveraendert.
+> Nachtrag: Schwingungsentkopplung (TPU-Faltenbalg mit innenliegendem
+> Gummiband, Daempferfuesse) und Sensorhalter (Abschnitt 16).
 >
 > **Rev. 2** (Design-Review, `docs/Design-Review.md`): Die Abschnitte 1-8,
 > 10-12, 14 und 15 wurden neu gerechnet. Rev. 1 erreichte nach Nachrechnung
@@ -583,3 +585,173 @@ beim Probelauf); keine CFD, keine FEM, keine Schwingungsanalyse.
 | 17 | Versorgungsleitungen AWG 12 (3,3 mm², Ø4,4), Signal Ø3,2, Hall Ø3,0 | fuer 40 A Dauerstrom; Kanal 5,5 x 22 mm, Fuellgrad 40 % |
 | 18 | Regelstrecke PT1: K ≈ 77 (1/min)/%, τ ≈ 0,27 s; PI-Startwerte Kp 0,007, Ki 0,026 | aus J ≈ 1,9·10⁻⁴ kg·m² und M ~ ω² (Abschnitt 13), beim ersten Lauf nachstellen |
 | 19 | 24-V-Netzteil am 6S-Regler | 24 V ≤ 25,2 V (6S voll); Zulaessigkeit fuer Dauerbetrieb beim Haendler bestaetigen lassen |
+| 20 | TPU 95A gedruckt: E = 26 MPa, ν = 0,48; dynamisch bis x1,7 | Datenblaetter TPU 95A (10-30 MPa); obere Schaetzung fuer Frequenzen, Klopftest beim Aufbau (Abschnitt 16) |
+| 21 | Naturkautschukfolie 0,3 mm: E = 1,5 MPa | ca. 40 Shore A |
+| 22 | Faltenbalg-Steifigkeiten nach EJMA (U-Falte, C_f = 1) | die 45-Grad-V-Falte ist weicher: Werte sind eine obere Schaetzung |
+| 23 | Diffusoraustritt Ø150,0, Flansch Ø190, 8x M3 auf Lk 172, Dicke 6 mm | Vorgabe/ANNAHME; Zentrierung von Ring A mit der Zentrierlehre |
+| 24 | Exzentrizitaet/Toleranz je Wandstufe ± 0,10 mm | Zentrierlehre (Ring A), Stifte (Ring B), Folienstaerke ± 0,05 |
+| 25 | ADXL345-Platine GY-291: 20,3 x 15,4 mm, 2 Loecher Abstand 15 mm | ANNAHME, an der Platine pruefen (`params.SENSORS`) |
+
+## 16. Schwingungsentkopplung und Sensorhalter (Rev. 3, Nachtrag)
+
+Ziel: Der Ventilator steht auf eigenen Fuessen und ist mit dem Kanal nur
+ueber eine weiche Kupplung verbunden. Alle Starrkoerper-Eigenfrequenzen
+des Ventilators sollen unter 30 Hz liegen, also mindestens Faktor 3 unter
+der Drehfrequenz von 91,7 Hz bei 5500 1/min. Dann werden Unwuchtkraefte
+nur mit 1/(r²−1) ≤ 1/8 in Kanal und Boden uebertragen. Die Rechnung steht
+in `scripts/schwingung.py`, die Ergebnisse im Pruefskript, Abschnitt 11.
+
+### 16.1 Warum ein Gummiband innen und ein Faltenbalg aussen
+
+Eine glatte TPU-Huelle Ø150 kann axiale Bewegung nur durch Dehnen oder
+Stauchen ihrer Wand aufnehmen. Dafuer ist k = E·2πRt/L. Mit 0,8 mm Wand,
+10 mm freier Laenge und E = 26 MPa ergibt das **985 N/mm**, bei 2,24 kg
+also eine axiale Eigenfrequenz von rund 91 Hz, genau die Drehfrequenz.
+Weich ist TPU 95A nur, wenn es auf Biegung beansprucht wird, also in
+Falten. Eine Falte zur Stroemung hin waere aber ein Spalt in der
+Kanalwand. Deshalb sind die Aufgaben getrennt:
+
+- **Faltenbalg (Teil 16, TPU 95A) aussen:** traegt den Unterdruck und ist
+  weich. 3 V-Falten unter 45° (stuetzfrei druckbar), Faltenhoehe 15 mm,
+  Wand 0,8 mm, Stuetzringe auf den Kaemmen. Die Manschetten Ø160 (0,2 mm
+  Uebermass, 1,6 mm Wand) sind mit Schlauchschellen auf den Zapfen der
+  Kupplungsringe geklemmt. TPU haelt keine Gewindeeinsaetze, und ein
+  einteiliger Balg mit flachen Flanschen liesse sich nicht um die starren
+  Gegenringe herum montieren.
+- **Gummiband innen:** 0,3 mm Naturkautschukfolie, buendig in Ansenkungen
+  an den Zapfenenden eingeklebt. Es bildet die glatte, spaltfreie
+  Kanalwand ueber den freien Spalt. Zwei Bohrungen Ø1,2 in Ring A
+  belueften den Raum zwischen Band und Balg zum Kanal. Das Band ist damit
+  drucklos und kann sich nicht nach innen woelben; den Unterdruck traegt
+  der Balg.
+- **Kupplungsringe (14/15, PETG):** Bohrbild 8x M3 auf Lk 172 wie der
+  Diffusorflansch, Einsaetze in beiden Ringen. Ring A wird von der
+  Diffusorseite verschraubt und mit der **Zentrierlehre (19)** zentriert.
+  Ring B wird von hinten durch den Einlauf-Vorderflansch verschraubt und
+  mit 2 Zylinderstiften Ø3 zentriert. Die Einsaetze des Einlaufmoduls im
+  Vorderflansch entfallen.
+
+**Freier Spalt:** 10 mm zwischen den starren Zapfenenden, nur vom Band
+(innen) und vom Balg (aussen) ueberbrueckt. Er liegt an der Obergrenze
+des Richtwerts: so bleibt das Band schubweich (3,6 N/mm quer), und die
+Folie kann noch ohne Durchhang gespannt werden. Die Zapfen (52,4 mm) tragen
+den Balg radial ausserhalb: Faltengrund 2,0 mm ueber dem Zapfen, nach
+der statischen Verlagerung (0,57 mm) bleiben 1,43 mm. Die Kupplung ist
+**130,8 mm** lang (Diffusorstirn bis Einlaufstirn). Der Ventilator steht
+damit 130,8 mm weiter stromab als in Rev. 3 ohne Kupplung.
+
+### 16.2 Kanalwand: Stufen und Einfluss auf die Stroemung
+
+Die Wandradien steigen in Stroemungsrichtung nur nach aussen. Eine Stufe
+nach aussen (rueckspringend) ist bei duenner Grenzschicht verlustarm, eine
+vorspringende waere es nicht:
+
+| Uebergang | Radius vorher → nachher | Stufe nominal | mit ± 0,10 mm |
+|---|---|---|---|
+| Diffusor → Ring A | 75,00 → 75,20 | +0,20 | +0,10 … +0,30 |
+| Ring A → Band | 75,20 → 75,30 | +0,10 | 0 … +0,20 |
+| Band → Ring B | 75,30 → 75,45 | +0,15 | +0,05 … +0,25 |
+| Ring B → Einlauf | 75,45 → 75,65 | +0,20 | +0,10 … +0,30 |
+
+Danach verengt sich der Einlauf nach einem 4 mm langen zylindrischen
+Absatz mit einem Kegel (Halbwinkel ca. 2,7°) bis z = 18 mm auf Ø150,0, noch
+vor dem Containment und 38 mm vor dem Laufrad. Die Kontraktion
+beschleunigt die Stroemung leicht und ist unkritisch. Die Stufen sind
+mit ≤ 0,3 mm um zwei Groessenordnungen kleiner als die Grenzschichtdicke
+am Diffusoraustritt (einige 10 mm). Der Querschnitt aendert sich um
+ΔA/A ≤ 0,8 %; als Erweiterungsverlust (Borda-Carnot) sind das
+(ΔA/A)²·q < 0,01 Pa. Der Einfluss auf die Stroemung ist damit
+vernachlaessigbar.
+
+### 16.3 Steifigkeiten (Annahmen TPU 95A: E = 26 MPa, ν = 0,48)
+
+| Element | axial | quer | Kippen | Torsion | Grundlage |
+|---|---|---|---|---|---|
+| Faltenbalg (3 Falten) | 0,40 N/mm | 2,2 N/mm | 1,6 N·m/rad | 236 N·m/rad | EJMA, U-Falte (obere Schaetzung); Schub der Flanken als Scheibe, Torsion ∫ds/r³ |
+| Gummiband (10 mm frei) | 21,3 N/mm | 3,6 N/mm | — | 40 N·m/rad | duenne Zylinderschale |
+| Daempferfuss je Stueck | 5,1 N/mm (Ringachse) | 0,6 N/mm (quer) | — | — | 3D-Stabwerk (60 Balken), senkrecht 7,0 N/mm |
+
+TPU 95A ist in den Datenblaettern mit 10-30 MPa angegeben. Bei 20-90 Hz
+ist das Material steifer, das bildet der Faktor 1,7 als obere Schaetzung
+ab. Die Ringfedern liegen laengs: quer und beim Rollen um die Achse sind
+sie weich, axial steifer, damit der Unterdruckzug (7,6 N bei 300 Pa) und
+der Anfahrstoss keine grossen Wege erzeugen.
+
+Reaktionsmoment des Motors: 0,21 N·m im Nennpunkt, beim Anfahren mit
+Rampe < 0,5 N·m. Die Verdrehung betraegt damit < 0,002 rad (0,15 mm am
+Umfang). Die Kupplung nimmt Anlauf- und Bremsstoesse also weich auf.
+
+### 16.4 Eigenfrequenzen (Starrkoerper, 6 Freiheitsgrade)
+
+Abgestuetzte Masse 2,26 kg (Ventilator mit Motor, Containment-Blech,
+Ring B, halber Balg und halbes Band, Staender, Fuesse). Schwerpunkt
+z = 136,6 mm, 11,4 mm unter der Achse. Masse und Traegheitstensor kommen
+aus dem CAD.
+
+| Mode | E = 26 MPa | E x 1,7 | Abstand zu 91,7 Hz |
+|---|---|---|---|
+| quer (x) | 6,3 Hz | 7,7 Hz | 14,6 / 11,9 |
+| axial (z) | 16,3 Hz | 18,5 Hz | 5,6 / 5,0 |
+| Gieren | 18,6 Hz | 21,1 Hz | 4,9 / 4,3 |
+| senkrecht (y) | 20,1 Hz | 24,9 Hz | 4,6 / 3,7 |
+| Nicken | 26,8 Hz | 33,0 Hz | 3,4 / 2,8 |
+| Rollen um die Achse | 28,1 Hz | 35,8 Hz | 3,3 / 2,6 |
+
+**Mit den Nennwerten ist die Vorgabe erfuellt: hoechste Eigenfrequenz
+28,1 Hz, Faktor 3,3.** Wird das TPU bei 20-40 Hz so steif wie in der
+oberen Schaetzung, steigen Nicken und Rollen auf 33-36 Hz (Faktor 2,6).
+Die Isolation wirkt dann noch (Uebertragung ≤ 18 %), die Vorgabe
+Faktor 3 ist aber verfehlt. Gegenmassnahme, falls der Klopftest das zeigt:
+Fusswand von 2,0 auf 1,6 mm (`FOOT["t"]`) und eine 4. Falte
+(`bellows_n`, +30 mm Laenge, −0,4 Hz). Der Parameterscan ergab, dass Nicken
+und Rollen vom Faltenbalg (Torsion) und von den Fuessen unter dem
+Schwerpunkt bestimmt werden.
+
+Statische Einfederung der Fuesse 0,79 mm, Last vorn/hinten 52/48 %. Die
+Fuesse liegen axial ± 65 mm um den Schwerpunkt, seitlich ± 45 mm. Die
+Ventilatorachse liegt 137 mm ueber dem Boden. Der Kanal ist mit
+Unterlegplatten unter den Fuessen auf diese Hoehe auszurichten, damit
+die Kupplung im Stand keine Last traegt.
+
+### 16.5 Unterdruck (Auslegung 300 Pa)
+
+- Ringbeulen des Faltenbalgs (Falten als Ringsteifen, I ≈ t·√2·h²/12):
+  p_cr = 3EI/R³ = **2280 Pa, Sicherheit 7,6**. Bei Kriechen unter
+  Dauerlast (E etwa halbiert) bleibt sie ≈ 3,8.
+- Durchbiegung einer Faltenflanke zwischen Kamm und Grund: 0,11 mm.
+- Das Band ist belueftet und daher drucklos; es kann weder einbeulen
+  noch flattern.
+- Unterdruckzug auf den Ventilator: p·πD_m²/4 = 7,6 N zum Diffusor hin.
+  Ihn tragen Fuesse und Band, Weg 0,15 mm.
+
+### 16.6 Sensorhalter
+
+- **ADXL345** (Teil des Stator-Heckmoduls): ebener Sockel aussen auf der
+  Schale direkt ueber dem Leitrad, 17-43 mm hinter der Statorstirn. Die
+  13 Leitschaufeln verbinden die Statornabe mit Motoradapter und
+  Motorlager steif mit dieser Stelle. Der Sockel ist Teil des Druckteils
+  und keine weiche Lasche: die Platine liegt plan, wird mit 2 Schrauben
+  befestigt und zusaetzlich mit Sekundenkleber fixiert. Die SPI-Leitung
+  (7 Adern) laeuft in einer Rinne 4,5 x 3 mm zum Kabel-Langloch der
+  Strebe.
+- **DS18B20** (wie in `docs/Steuerung-Hardware.md`): Durchgangsbohrung
+  Ø6,2 im Motoradapter zwischen zwei Auflageaugen. Der Fuehler wird von
+  hinten durch die hohle Statornabe eingeschoben, die Spitze liegt mit
+  Waermeleitpaste an der Motorunterseite (integrierter Regler). Er misst
+  damit genau die Grenztemperatur von 60 °C am PETG-Adapter. Leitung
+  gemeinsam mit dem Hall-Sensor in einem 4-adrigen Kabel (Ø3,5): der
+  Kanal ist zu 42 % gefuellt.
+
+### 16.7 Pruefung am Aufbau
+
+1. Klopftest ohne Motor: ADXL345 mit 3200 Hz abtasten und in drei
+   Richtungen gegen das Stator-Heckmodul klopfen. Die Spitzen im Spektrum
+   muessen unter 30 Hz liegen. Liegen sie hoeher, Fuesse duenner
+   nachdrucken (siehe 16.4).
+2. Hochlauf 0 → 6600 1/min mit Rampe, Schwingbeschleunigung ueber der
+   Drehzahl aufzeichnen. Resonanzen duerfen nur unter ca. 1800 1/min
+   auftreten. Die Firmware kann solche Bereiche als Sperrbereiche
+   schnell durchfahren.
+3. Im Betrieb: 1x-Ordnung (91,7 Hz) am Ventilator und, mit dem Sensor kurz
+   am Diffusor angeklebt, am Kanal messen. Das Verhaeltnis ist die
+   erreichte Isolation (Erwartung ≤ 0,15).

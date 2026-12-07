@@ -42,8 +42,10 @@ Im 3D-Viewer zeigt die Explosionsansicht dieselbe Reihenfolge.
    Stiftleiste zur Kabelrinne). Lochbild vorher an der Platine pruefen
    (ANNAHME 15 mm). Steif befestigen: Platine plan aufliegend, zusaetzlich
    mit einem Tropfen Sekundenkleber - **kein** Schaumklebeband, sonst misst
-   der Sensor die Eigenschwingung der Befestigung. Leitung (4 Adern, I²C)
-   in der Rinne zum Kabel-Langloch, dort zu den Motorleitungen.
+   der Sensor die Eigenschwingung der Befestigung. Leitung (SPI, 7 Adern
+   0,14 mm²: 3,3 V, GND, CS, SDO, SDI, SCL, INT1 - Belegung
+   `docs/Steuerung-Hardware.md`) in der Rinne zum Kabel-Langloch und
+   dort aussen mit den Motorleitungen zum ESP32.
 
 ## 3. Motor einbauen (07 + Motor D-Power BULLET 4108-320)
 
@@ -55,10 +57,6 @@ Im 3D-Viewer zeigt die Explosionsansicht dieselbe Reihenfolge.
    Reverse-Schalter umschalten. Ein Firmware-Update/Einstellen ueber den
    Flash-Anschluss ebenfalls jetzt durchfuehren. Masse nach `README.md`
    ("Motor vermessen") nehmen, falls noch nicht geschehen.
-5a. **NTC** (10 kΩ, Glasperle Ø ≤ 2,5 mm) mit Waermeleitpaste in die
-   Tasche des Sockels im Motoradapter (07) setzen, Leitungen in der Rinne
-   zum Mittelfenster, dann durch die Statornabe und das Kabel-Langloch.
-   Die Perle beruehrt spaeter ueber die Paste die Motorunterseite (Regler).
 6. Motoradapter (07) mit der Scheibe in die Tasche der Statornabe, die
    vier Augen nach vorn; 4x M3 x 8 von vorn (Kopfsenkungen) in die
    Einsaetze.
@@ -71,6 +69,13 @@ Im 3D-Viewer zeigt die Explosionsansicht dieselbe Reihenfolge.
    die hohle Statornabe (Innensechskant mit langem Schaft ≥ 120 mm oder
    Kugelkopf) in die Motorunterseite. Einschraubtiefe ca. 3 mm - nicht
    laenger, sonst kann der Regler im Gehaeuse beschaedigt werden.
+8a. **DS18B20** (wasserdichter Fuehler Ø6 oder TO-92 mit duennen Litzen)
+   mit etwas Waermeleitpaste an der Spitze von hinten durch die hohle
+   Statornabe in die Bohrung Ø6,2 des Motoradapters schieben, bis die
+   Spitze an der Motorunterseite anliegt; hinten mit einem Tropfen Silikon
+   sichern. Leitung zusammen mit dem Hall-Sensor in **einem** 4-adrigen
+   Kabel (3,3 V und GND gemeinsam) durch das Kabel-Langloch - sonst wird
+   der Kanal zu voll.
 9. Heckkegel (08) ueber den Bund am Nabenende schieben, 3x M3-Senk-
    schrauben radial.
 
@@ -184,7 +189,7 @@ Nichts darf den Ventilatorstaender mit dem Kanalstaender verbinden
     dem Finger leicht seitlich bewegen und federt zurueck.
 27. Netzteil 24 V (≥ 15 A) ueber den INA226 (Shunt 2 mΩ, High-Side) an
     die beiden Versorgungsleitungen, Signalkabel an den ESP32 (PWM 50 Hz,
-    gemeinsame Masse), ADXL345 (I²C) und NTC an den ESP32. Bei niedriger
+    gemeinsame Masse), ADXL345 (SPI) und DS18B20 (1-Wire) an den ESP32. Bei niedriger
     Drehzahl kontrollieren, dass die Luft zum Gitter hin austritt.
     Drehzahlregler nach Bericht Abschnitt 13 einstellen.
 28. **Klopftest (ohne Motorlauf):** ADXL345 mit 800-3200 Hz auslesen,
@@ -193,7 +198,7 @@ Nichts darf den Ventilatorstaender mit dem Kanalstaender verbinden
     seinen Fuessen muessen unter 30 Hz liegen (Bericht Abschnitt 16).
     Liegen sie hoeher, ist das TPU steifer als angenommen: Fuesse mit
     duennerer Wand (params.FOOT["t"]) nachdrucken.
-29. **Temperatur messen:** NTC im Motoradapter (Schritt 5a). Erster Dauerlauf 10 min bei 5500 1/min, alle
+29. **Temperatur messen:** DS18B20 im Motoradapter (Schritt 8a). Erster Dauerlauf 10 min bei 5500 1/min, alle
     10 s ablesen; **bei mehr als 60 °C am Motoradapter abschalten** (der
     Regler sitzt im eingeschlossenen Nabenraum, s. Bericht Abschnitt 8).
     **Probelauf bei 1,2-facher Nenndrehzahl (6600 1/min) ausschliesslich

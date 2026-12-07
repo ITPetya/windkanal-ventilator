@@ -435,3 +435,35 @@ im Mantel ≥ 2,5 mm radial. Rohdaten: `docs/review/abstaende_rev2.json`,
 - Offene Punkte: Motormasse messen und Parameter nachtragen (danach alles
   neu erzeugen); Kuehlung beim Probelauf mit Temperaturmessung bestaetigen;
   Zulaessigkeit von 24 V Dauerbetrieb beim Haendler bestaetigen.
+
+---
+
+## Rev. 3, Nachtrag: Schwingungsentkopplung und Sensorhalter
+
+Details und Rechnung: Bericht Abschnitt 16, `scripts/schwingung.py`.
+
+**Zielkonflikt und Entscheidung:** Eine glatte TPU-95A-Huelle zwischen
+Diffusor und Einlauf waere axial etwa 985 N/mm steif. Die axiale
+Eigenfrequenz laege dann bei rund 91 Hz, also auf der Drehfrequenz. Die
+Huelle muesste 10- bis 20-mal weicher sein, das geht nur mit Falten.
+Entschieden (Rueckfrage an den Nutzer): **TPU-Faltenbalg aussen plus
+Gummiband innen.** Das Band bildet die glatte Kanalwand, der Balg traegt
+Unterdruck und Bewegung.
+
+| Groesse | vorher (Rev. 3) | Nachtrag |
+|---|---|---|
+| Verbindung Diffusor / Einlauf | starr verschraubt (8x M3) | Kupplung: Ring A, Faltenbalg (TPU 95A), Gummiband 0,3 mm, Ring B |
+| Freier Spalt starr/starr | 0 | 10 mm |
+| Baulaenge Diffusorstirn → Einlaufstirn | 0 | 130,8 mm |
+| Stufen der Kanalwand | Diffusor/Einlauf ±? (Flanschverschraubung) | 4 Stufen +0,10 … +0,20 mm, alle nach aussen, ≤ 0,3 mm inkl. Toleranz |
+| Aufstellung | ueber den Diffusor am Kanal | eigener Staender (17) mit 4 TPU-Ringfedern (18), ohne Verbindung zum Kanalstaender |
+| Hoechste Starrkoerper-Eigenfrequenz | — (starr) | 28,1 Hz nominal (Faktor 3,3), 35,8 Hz obere Schaetzung (Faktor 2,6) |
+| Unterdruck 300 Pa | — | Balg-Beulsicherheit 7,6; Band belueftet, drucklos |
+| ADXL345 | — | Sockel im Stator-Heckmodul ueber dem Leitrad, Kabelrinne zum Langloch |
+| Temperatursensor | Fuehler lose an der Motorunterseite | DS18B20 in einer Bohrung Ø6,2 im Motoradapter, Spitze an der Motorunterseite |
+| Kabelkanal | 40 % | 42 % (Hall + DS18B20 in einem 4-adrigen Kabel) |
+| Teilenummern | 13 | 19 |
+
+Offene Punkte: E-Modul des gedruckten TPU per Klopftest bestaetigen;
+Diffusorflansch und ADXL345-Lochbild nachmessen; die Achshoehe des
+Kanals (137 mm ueber Boden) mit Unterlegplatten abgleichen.

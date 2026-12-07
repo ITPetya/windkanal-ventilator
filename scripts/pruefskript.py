@@ -325,9 +325,19 @@ def main():
     check("ADXL345-Sockel ueber dem Leitrad (steifer Weg zum Motorlager), Platine passt",
           pad[0] < vz[1] and pad[1] > vz[0],
           f"(Sockel z {pad[0]:.0f}-{pad[1]:.0f}, Leitrad z {vz[0]:.0f}-{vz[1]:.0f} ab Statorstirn)")
-    check("NTC-Sockel unter der Motorauflage (traegt nicht), ausserhalb des Mittelfensters",
-          SE["ntc_top_gap"] > 0 and SE["ntc_r"] - SE["ntc_pedestal_d"] / 2.0 > P.MOTOR_ADAPTER["window_d"] / 2.0,
-          f"(Spalt {SE['ntc_top_gap']:.1f} mm, r {SE['ntc_r']:.1f} mm)")
+    import math as _m
+    MA_ = P.MOTOR_ADAPTER
+    tx, ty = (SE["temp_r"] * _m.cos(_m.radians(SE["temp_deg"])),
+              SE["temp_r"] * _m.sin(_m.radians(SE["temp_deg"])))
+    walls = [_m.hypot(tx - x, ty - y) - SE["temp_hole_d"] / 2 - P.MOTOR_ADAPTER["standoff_d"] / 2
+             for x, y in __import__("scripts._geom_utils", fromlist=["x"]).bolt_circle_positions(
+                 P.MOTOR["base_mount_count"], P.MOTOR["base_mount_pcd"])]
+    walls += [_m.hypot(tx - x, ty - y) - SE["temp_hole_d"] / 2 - MA_["counterbore_d"] / 2
+              for x, y in __import__("scripts._geom_utils", fromlist=["x"]).bolt_circle_positions(
+                  MA_["stator_bolt_count"], MA_["stator_bolt_pcd"], 45.0)]
+    check("DS18B20-Bohrung im Motoradapter: Wand >= 1,5 mm zu Augen/Kopfsenkungen, von der "
+          "Statornabe erreichbar", min(walls) >= 1.5 and SE["temp_r"] + SE["temp_hole_d"] / 2
+          < P.STATOR["hub_bore"] / 2, f"(Wand min {min(walls):.1f} mm)")
     print(f"  Abgestuetzte Masse {sw['m']:.2f} kg, Boden bei y = {sw['floor_y']:.1f} mm "
           f"(Achshoehe {-sw['floor_y']:.0f} mm ueber Boden)")
 

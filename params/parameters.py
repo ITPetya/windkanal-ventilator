@@ -366,7 +366,7 @@ CABLES = dict(
     power_od=4.4,             # mm, Aussen-Ø AWG 12 Silikon (typisch 4,0-4,4)
     power_count=2,
     signal_od=3.2,            # mm, Servokabel 3 x 0,25 mm2 (als Rundquerschnitt angesetzt)
-    hall_od=3.0,              # mm, Hall-Sensor-Kabel 3-adrig
+    hall_od=3.5,              # mm, Hall-Sensor + DS18B20 in EINEM 4-adrigen Kabel (3,3 V/GND gemeinsam)
     fill_max=0.45,            # max. Fuellgrad Kanalquerschnitt (Einziehen von Hand)
 )
 
@@ -559,13 +559,12 @@ SENSORS = dict(
     adxl_pilot_d=2.1,         # mm, Kernloch fuer M2,5-Blechschraube / gewindeformend
     adxl_pad_zl=17.0,         # mm ab Stator-Stirn: ueber dem Leitrad (traegt den Motor)
     adxl_pad_h=4.0,           # mm, Aufdickung in Plattenmitte
-    adxl_groove=(3.0, 2.0),   # mm, Kabelrinne zum Kabel-Langloch (Breite, Tiefe)
-    # NTC-Glasperle 10 kOhm (z. B. Ø2,4 mm) auf einem Sockel im Motoradapter,
-    # Waermeleitpaste zur Motorunterseite (Regler). DS18B20 (TO-92, 4,5 mm)
-    # passt nicht in den 3-mm-Kuehlspalt.
-    ntc_r=12.0, ntc_deg=45.0, ntc_pedestal_d=5.0, ntc_pocket_d=2.8, ntc_pocket_depth=2.2,
-    ntc_top_gap=0.4,          # mm, Sockel unter der Motorauflage (traegt nicht)
-    ntc_wire_groove=1.2,
+    adxl_groove=(4.5, 3.0),   # mm, Kabelrinne zum Langloch: SPI, 7 Adern (Breite, Tiefe)
+    # Temperatur: DS18B20 (wie docs/Steuerung-Hardware.md, GPIO16, 1-Wire) -
+    # wasserdichter Fuehler Ø6 oder TO-92 - von hinten durch die hohle
+    # Statornabe in eine Durchgangsbohrung des Motoradapters, Spitze mit
+    # Waermeleitpaste an der Motorunterseite (integrierter Regler).
+    temp_hole_d=6.2, temp_r=12.0, temp_deg=45.0,
 )
 
 GRILLE_MOUNT = dict(

@@ -11,10 +11,10 @@ Mittelfenster Ø16 radial an der Motorunterseite (integrierter Regler)
 entlang nach aussen. Durch das Mittelfenster laufen auch die Leitungen,
 und Flash-Anschluss / Reverse-Schalter auf der Gehaeuseunterseite sind
 nach Abnehmen von Schutzgitter und Heckkegel durch die Statornabe
-erreichbar. NTC-Sockel (Rev. 3, Nachtrag): zwischen zwei Augen ein Sockel
-mit Tasche fuer eine NTC-Glasperle, 0,4 mm unter der Motorauflage (traegt
-nicht); Waermeleitpaste zur Motorunterseite, Leitungen in einer Rinne zum
-Mittelfenster. Befestigung an der Statornabe mit 4x M3 von vorn
+erreichbar. Temperatursensor (Rev. 3, Nachtrag): Durchgangsbohrung Ø6,2
+zwischen zwei Augen fuer einen DS18B20 (wasserdichter Fuehler Ø6 oder
+TO-92), von hinten durch die hohle Statornabe eingeschoben, Spitze mit
+Waermeleitpaste an der Motorunterseite. Befestigung an der Statornabe mit 4x M3 von vorn
 (Kopfsenkungen, vor dem Motor montiert).
 
 Koordinaten: z = 0 = Oberseite der Augen (Motorauflage),
@@ -49,18 +49,11 @@ def build():
     stator_pts = bolt_circle_positions(MA["stator_bolt_count"], MA["stator_bolt_pcd"], 45.0)
     model = model.cut(_holes(stator_pts, FAST["clearance_hole_d"], -1, T + 2))
     model = model.cut(_holes(stator_pts, MA["counterbore_d"], H - 1, MA["counterbore_depth"] + 1))
-    # NTC-Sockel
+    # Durchgangsbohrung fuer den DS18B20
     SE = P.SENSORS
-    a = math.radians(SE["ntc_deg"])
-    x, y = SE["ntc_r"] * math.cos(a), SE["ntc_r"] * math.sin(a)
-    z0 = SE["ntc_top_gap"]
-    model = model.union(_holes([(x, y)], SE["ntc_pedestal_d"], z0, H - z0 + 0.01))
-    model = model.cut(_holes([(x, y)], SE["ntc_pocket_d"], z0 - 1, SE["ntc_pocket_depth"] + 1))
-    g = SE["ntc_wire_groove"]
-    groove = (cq.Workplane("XY").workplane(offset=z0 - 1).center(0, 0)
-              .rect(SE["ntc_r"], g, centered=(False, True)).extrude(1.0 + 1.0)
-              .rotate((0, 0, 0), (0, 0, 1), SE["ntc_deg"]))
-    model = model.cut(groove)
+    a = math.radians(SE["temp_deg"])
+    model = model.cut(_holes([(SE["temp_r"] * math.cos(a), SE["temp_r"] * math.sin(a))],
+                             SE["temp_hole_d"], -1, T + 2))
     return model
 
 
