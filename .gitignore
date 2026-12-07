@@ -23,3 +23,9 @@ miniforge3/
 .DS_Store
 .vscode/
 *.swp
+
+# PlatformIO (Firmware)
+firmware/.pio/
+firmware/.pioenvs/
+firmware/.piolibdeps/
+firmware/compile_commands.json
