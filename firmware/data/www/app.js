@@ -1,0 +1,1109 @@
+/* =====================================================================
+   Weboberflaeche der Ventilatorsteuerung
+
+   Kein Framework, kein CDN - alles liegt im Flash des ESP32.
+
+   Verbindung:
+   * REST fuer Befehle und Einstellungen (/api/...)
+   * WebSocket /ws fuer Messwerte (Standard 10 Hz) und Ereignisse
+   * Lebenszeichen alle 500 ms ueber den WebSocket. Bleibt es laenger
+     als 2 s aus, faehrt der Motor herunter - deshalb wird es auch
+     gesendet, wenn die Seite im Hintergrund ist, und beim Verlassen
+     der Seite bewusst NICHT mehr.
+   ===================================================================== */
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const api = (path) => path;
+
+let token = localStorage.getItem('wk_token') || '';
+let ws = null;
+let last = {};            // letzte Telemetrie
+let blocked = [];         // Sperrbereiche
+let limits = {};
+let nMin = 1200, nMax = 6000, snapMargin = 25;
+let heartbeatTimer = null;
+let lastEventSeq = 0;
+let resonanceData = null;
+
+/* ---------------------------------------------------------------------
+   Kleine Helfer
+   ------------------------------------------------------------------- */
+function toast(message, kind) {
+  const t = $('toast');
+  t.textContent = message;
+  t.className = 'toast' + (kind ? ' ' + kind : '');
+  t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.hidden = true; }, 4000);
+}
+
+function fmt(value, digits) {
+  if (value === undefined || value === null || Number.isNaN(value)) return '–';
+  return Number(value).toFixed(digits === undefined ? 0 : digits);
+}
+
+async function request(path, options) {
+  const opt = Object.assign({ headers: {} }, options || {});
+  opt.headers['Authorization'] = 'Bearer ' + token;
+  if (opt.body) opt.headers['Content-Type'] = 'application/json';
+  const response = await fetch(api(path), opt);
+  if (response.status === 401) {
+    showLogin('Sitzung abgelaufen – bitte neu anmelden');
+    throw new Error('unauthorized');
+  }
+  const text = await response.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { raw: text }; }
+  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+  return data;
+}
+
+async function command(cmd, extra) {
+  try {
+    await request('/api/command', {
+      method: 'POST',
+      body: JSON.stringify(Object.assign({ cmd }, extra || {}))
+    });
+    return true;
+  } catch (e) {
+    toast(e.message, 'bad');
+    return false;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Anmeldung
+   ------------------------------------------------------------------- */
+function showLogin(message) {
+  $('login').style.display = 'flex';
+  if (message) { $('loginErr').textContent = message; $('loginErr').hidden = false; }
+  if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+  stopHeartbeat();
+}
+
+$('loginForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  $('loginErr').hidden = true;
+  try {
+    const response = await fetch(api('/api/login'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: $('pw').value })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Anmeldung fehlgeschlagen');
+    token = data.token;
+    localStorage.setItem('wk_token', token);
+    $('pw').value = '';
+    $('login').style.display = 'none';
+    if (data.password_is_default) {
+      notice('Das Zugangspasswort steht auf dem Standardwert. ' +
+             'Unter „System“ ändern.');
+    }
+    await boot();
+  } catch (e) {
+    $('loginErr').textContent = e.message;
+    $('loginErr').hidden = false;
+  }
+});
+
+function notice(text) {
+  const bar = $('noticeBar');
+  if (!text) { bar.hidden = true; return; }
+  bar.textContent = text;
+  bar.hidden = false;
+}
+
+/* ---------------------------------------------------------------------
+   WebSocket und Lebenszeichen
+   ------------------------------------------------------------------- */
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(proto + '://' + location.host + '/ws');
+
+  ws.onopen = () => {
+    // Anmeldung als erste Nachricht - das Token steht damit nicht in
+    // der Adresszeile.
+    ws.send(JSON.stringify({ t: 'auth', token: token }));
+  };
+  ws.onmessage = (ev) => {
+    let msg;
+    try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    if (msg.t === 'auth') {
+      if (msg.ok) { $('connDot').classList.add('on'); startHeartbeat(); }
+      else { showLogin('Anmeldung abgelehnt'); }
+      return;
+    }
+    if (msg.t === 'tel' || msg.t === 'status') {
+      if (msg.blocked) { blocked = msg.blocked; renderBlocked(); }
+      applyTelemetry(msg);
+      return;
+    }
+    if (msg.t === 'ev') { addEvents(msg.items || []); return; }
+    if (msg.t === 'ack' && !msg.ok) { toast(msg.error, 'bad'); }
+  };
+  ws.onclose = () => {
+    $('connDot').classList.remove('on');
+    stopHeartbeat();
+    setTimeout(() => { if (token) connect(); }, 1500);
+  };
+  ws.onerror = () => { $('connDot').classList.remove('on'); };
+}
+
+function startHeartbeat() {
+  stopHeartbeat();
+  // 500 ms: viermal innerhalb der Totmannfrist von 2 s, also robust
+  // gegen einzelne verlorene Pakete im WLAN.
+  heartbeatTimer = setInterval(() => {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ t: 'hb' }));
+    }
+  }, 500);
+}
+function stopHeartbeat() {
+  if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+}
+
+// Die Seite verlassen heisst: kein Lebenszeichen mehr. Der Motor faehrt
+// dann nach 2 s von selbst herunter - das ist gewollt und wird hier
+// nicht umgangen.
+window.addEventListener('pagehide', () => { stopHeartbeat(); });
+
+/* ---------------------------------------------------------------------
+   Telemetrie anzeigen
+   ------------------------------------------------------------------- */
+const STATE_TEXT = {
+  locked: 'gesperrt', arming: 'armiert', ready: 'bereit',
+  running: 'läuft', stopping: 'fährt herunter', fault: 'störung'
+};
+
+function applyTelemetry(d) {
+  last = d;
+
+  $('nAct').textContent = fmt(d.n_act);
+  $('nSet').textContent = fmt(d.n_set);
+
+  const badge = $('stateBadge');
+  badge.textContent = STATE_TEXT[d.state] || d.state;
+  badge.className = 'badge st-' + d.state;
+
+  $('simBadge').hidden = !(d.warn & (1 << 9));
+  $('testBadge').hidden = !d.test_mode;
+
+  // Störung
+  const fb = $('faultBar');
+  if (d.fault && d.fault !== 'none') {
+    fb.hidden = false;
+    fb.innerHTML = '<b>Störung:</b> ' + (d.fault_text || d.fault) +
+      ' (Wert ' + fmt(d.fault_value, 2) + ', Grenze ' + fmt(d.fault_limit, 2) + ')' +
+      ' &nbsp;<button class="btn small" id="btnClear">Quittieren</button>';
+    const b = $('btnClear');
+    if (b) b.onclick = () => command('clear_fault');
+  } else {
+    fb.hidden = true;
+  }
+
+  // Hinweise
+  const hints = [];
+  if (d.adj) hints.push('Sollwert lag in einem Sperrbereich und wurde auf ' +
+                        fmt(d.n_set) + ' 1/min verschoben.');
+  if (d.trav) hints.push('Sperrbereich wird durchfahren.');
+  if (d.warn & (1 << 0)) hints.push('Vibration über der Warnschwelle.');
+  if (d.warn & (1 << 1)) hints.push('Temperatur über der Warnschwelle.');
+  if (d.warn & (1 << 2)) hints.push('Strom über der Warnschwelle.');
+  if (d.warn & (1 << 5)) hints.push('Kein Vibrationssensor.');
+  if (d.warn & (1 << 6)) hints.push('Keine Leistungsmessung.');
+  if (d.warn & (1 << 7)) hints.push('Kein Temperaturfühler.');
+  if (!d.estop_ok) hints.push('Not-Aus ist ausgelöst.');
+  notice(hints.length ? hints.join(' ') : '');
+
+  // Kacheln
+  set('vN', fmt(d.n_act));
+  set('vCmd', fmt(d.n_cmd));
+  set('vThr', fmt(d.thr, 1));
+  set('vUs', fmt(d.esc_us));
+  set('vU', fmt(d.u, 2));
+  set('vI', fmt(d.i, 2));
+  set('vP', fmt(d.p, 1));
+  set('vT', fmt(d.temp, 1));
+  set('vVib', fmt(d.vib, 3));
+  set('vO1', fmt(d.vib_o1, 3));
+  set('vOb', fmt(d.vib_ob, 3));
+  set('vTrip', fmt(d.n_trip));
+
+  tileLevel('vVib', d.vib, limits.vib_rms_warn_g, limits.vib_rms_trip_g);
+  tileLevel('vT', d.temp, limits.temp_warn_c, limits.temp_trip_c);
+  tileLevel('vI', d.i, limits.current_warn_a, limits.current_trip_a);
+
+  // Schaltflaechen
+  const running = (d.state === 'running' || d.state === 'stopping');
+  $('btnEnable').textContent = d.enabled ? 'Freigabe zurücknehmen' : 'Freigabe';
+  $('btnEnable').classList.toggle('warn', d.enabled);
+  $('btnStart').disabled = (d.state !== 'ready');
+  if (d.state === 'arming' && d.arm_ms > 0) {
+    $('armHint').hidden = false;
+    $('armHint').textContent = 'Regler armiert – Start in ' +
+      (d.arm_ms / 1000).toFixed(1) + ' s möglich. Das Leerlaufsignal ' +
+      'wird gehalten.';
+  } else {
+    $('armHint').hidden = true;
+  }
+
+  $('btnModeSpeed').classList.toggle('active', d.mode === 'speed');
+  $('btnModeThr').classList.toggle('active', d.mode === 'throttle');
+  $('throttleBox').hidden = (d.mode !== 'throttle');
+
+  // Slider nachziehen, solange der Finger nicht darauf liegt
+  if (!spSlider._dragging && d.n_req > 0) {
+    $('spSlider').value = Math.round(d.n_req);
+    $('spVal').textContent = fmt(d.n_req);
+  }
+  const max = d.test_mode ? d.n_limit : (limits.n_max_normal_rpm || d.n_limit);
+  if (max && Number($('spSlider').max) !== Math.round(max)) {
+    $('spSlider').max = Math.round(max);
+    $('scaleMax').textContent = fmt(max);
+    nMax = max;
+    renderBandOverlay();
+  }
+
+  // Resonanzlauf
+  const sw = d.sweep_state;
+  if (sw) {
+    $('resProgWrap').hidden = false;
+    $('resProg').style.width = Math.round(sw.progress * 100) + '%';
+    const PHASE = { approach: 'fährt an', settle: 'beruhigt', measure: 'misst',
+                    done: 'fertig', aborted: 'abgebrochen', idle: '–' };
+    $('resPhase').textContent = 'Stufe ' + (sw.step + 1) + ' von ' + sw.steps +
+      ' bei ' + fmt(sw.n) + ' 1/min – ' + (PHASE[sw.phase] || sw.phase);
+    if (sw.phase === 'done' || sw.phase === 'aborted') {
+      if (!resonanceData || resonanceData._phase !== sw.phase) loadResonance();
+    }
+  } else {
+    $('resProgWrap').hidden = true;
+  }
+
+  pushChart(d);
+}
+
+function set(id, text) { const e = $(id); if (e) e.textContent = text; }
+
+function tileLevel(id, value, warn, trip) {
+  const tile = $(id) && $(id).closest('.tile');
+  if (!tile || value === undefined || warn === undefined) return;
+  tile.classList.toggle('alarm', trip !== undefined && value >= trip);
+  tile.classList.toggle('warnlevel',
+    value >= warn && !(trip !== undefined && value >= trip));
+}
+
+/* ---------------------------------------------------------------------
+   Sollwert und Sperrbereiche
+   ------------------------------------------------------------------- */
+const spSlider = $('spSlider');
+spSlider._dragging = false;
+
+function bandAt(n) {
+  for (const b of blocked) if (n >= b.lo && n <= b.hi) return b;
+  return null;
+}
+
+/** Naechste zulaessige Drehzahl - gleiche Regel wie in der Firmware. */
+function snapOut(n) {
+  if (!bandAt(n)) return n;
+  let down = n, up = n, guard = 0;
+  while (bandAt(down) && guard++ < 20) down = bandAt(down).lo - snapMargin;
+  guard = 0;
+  while (bandAt(up) && guard++ < 20) up = bandAt(up).hi + snapMargin;
+  const downOk = down >= nMin, upOk = up <= nMax;
+  if (downOk && upOk) return (up - n < n - down) ? up : down;
+  if (downOk) return down;
+  if (upOk) return up;
+  return n;
+}
+
+function renderBandOverlay() {
+  const wrap = $('bandOverlay');
+  const lo = Number(spSlider.min), hi = Number(spSlider.max);
+  wrap.innerHTML = '';
+  for (const b of blocked) {
+    const a = Math.max(b.lo, lo), z = Math.min(b.hi, hi);
+    if (z <= a) continue;
+    const el = document.createElement('i');
+    // Der Daumen ist 34 px breit; seine Mitte wandert nur ueber
+    // (Breite - 34 px). Die Marke wird genauso abgebildet, damit sie
+    // zur Reglerstellung passt.
+    const fa = (a - lo) / (hi - lo), fz = (z - lo) / (hi - lo);
+    el.style.left = 'calc(17px + ' + (fa * 100) + '% - ' + (fa * 34) + 'px)';
+    el.style.width = 'calc(' + ((fz - fa) * 100) + '% - ' +
+                     ((fz - fa) * 34) + 'px)';
+    el.title = fmt(b.lo) + '–' + fmt(b.hi) + ' 1/min';
+    wrap.appendChild(el);
+  }
+}
+
+spSlider.addEventListener('pointerdown', () => { spSlider._dragging = true; });
+spSlider.addEventListener('pointerup', () => { spSlider._dragging = false; });
+spSlider.addEventListener('input', () => {
+  $('spVal').textContent = fmt(spSlider.value);
+});
+spSlider.addEventListener('change', () => {
+  let n = Number(spSlider.value);
+  const snapped = snapOut(n);
+  if (snapped !== n) {
+    toast(fmt(n) + ' 1/min liegt in einem Sperrbereich – ' + fmt(snapped) +
+          ' 1/min gewählt', 'bad');
+    n = snapped;
+    spSlider.value = n;
+    $('spVal').textContent = fmt(n);
+  }
+  command('setpoint', { value: n });
+});
+
+document.querySelectorAll('.btn.step').forEach((b) => {
+  b.onclick = () => {
+    const n = snapOut(Number(spSlider.value) + Number(b.dataset.step));
+    spSlider.value = Math.min(Math.max(n, nMin), nMax);
+    $('spVal').textContent = fmt(spSlider.value);
+    command('setpoint', { value: Number(spSlider.value) });
+  };
+});
+document.querySelectorAll('.btn.preset').forEach((b) => {
+  b.onclick = () => {
+    const n = snapOut(Number(b.dataset.n));
+    spSlider.value = n;
+    $('spVal').textContent = fmt(n);
+    command('setpoint', { value: n });
+  };
+});
+
+const thrSlider = $('thrSlider');
+thrSlider.addEventListener('input', () => { $('thrVal').textContent = thrSlider.value; });
+thrSlider.addEventListener('change', () =>
+  command('throttle', { value: Number(thrSlider.value) }));
+
+/* ---------------------------------------------------------------------
+   Bedienknoepfe
+   ------------------------------------------------------------------- */
+$('btnEnable').onclick = () => command(last.enabled ? 'disable' : 'enable');
+$('btnStart').onclick = () => command('start');
+$('btnStop').onclick = () => command('stop');
+$('btnEstop').onclick = () => command('estop');
+$('btnModeSpeed').onclick = () => command('mode', { value: 'speed' });
+$('btnModeThr').onclick = () => command('mode', { value: 'throttle' });
+$('btnTestOn').onclick = () =>
+  command('test_mode', { value: true, confirm: $('tmConfirm').value.trim() })
+    .then((ok) => { if (ok) { $('tmConfirm').value = ''; loadLimits(); } });
+$('btnTestOff').onclick = () => command('test_mode', { value: false, confirm: '' });
+
+$('btnSaveRamp').onclick = async () => {
+  try {
+    const data = await request('/api/config', {
+      method: 'POST',
+      body: JSON.stringify({ ramp: {
+        up_rpm_s: Number($('rampUp').value),
+        down_rpm_s: Number($('rampDown').value),
+        traverse_rpm_s: Number($('rampTrav').value)
+      } })
+    });
+    toast((data.notes && data.notes.length)
+      ? 'Gespeichert, angepasst: ' + data.notes.join(', ')
+      : 'Rampen gespeichert', 'good');
+    loadConfig();
+  } catch (e) { toast(e.message, 'bad'); }
+};
+
+/* ---------------------------------------------------------------------
+   Reiter
+   ------------------------------------------------------------------- */
+document.querySelectorAll('.tab').forEach((t) => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
+    document.querySelectorAll('.tabpage').forEach((x) => x.classList.remove('active'));
+    t.classList.add('active');
+    $('tab-' + t.dataset.tab).classList.add('active');
+    if (t.dataset.tab === 'log') loadEvents();
+    if (t.dataset.tab === 'sys') loadInfo();
+    if (t.dataset.tab === 'reso') loadResonance();
+    if (t.dataset.tab === 'limits') loadLimits();
+    setTimeout(drawAll, 30);
+  };
+});
+
+/* ---------------------------------------------------------------------
+   Sperrbereiche verwalten
+   ------------------------------------------------------------------- */
+function renderBlocked() {
+  const body = $('blockTable').querySelector('tbody');
+  body.innerHTML = '';
+  blocked.forEach((b, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + fmt(b.lo) + '</td><td>' + fmt(b.hi) + '</td>' +
+      '<td>' + (b.auto ? 'Resonanzlauf' : 'manuell') +
+      (b.label ? '<br><span class="muted small">' + escapeHtml(b.label) + '</span>' : '') +
+      '</td><td class="nowrap"><button class="btn small" data-del="' + i + '">Löschen</button></td>';
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('[data-del]').forEach((b) => {
+    b.onclick = () => blockedAction('delete', { index: Number(b.dataset.del) });
+  });
+  renderBandOverlay();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+async function blockedAction(action, extra) {
+  try {
+    const data = await request('/api/blocked', {
+      method: 'POST',
+      body: JSON.stringify(Object.assign({ action }, extra || {}))
+    });
+    blocked = data.ranges || [];
+    nMin = data.n_min; nMax = data.n_max; snapMargin = data.snap_margin;
+    renderBlocked();
+    toast('Sperrbereiche gespeichert', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+$('btnAddBlock').onclick = () => blockedAction('add', {
+  lo: Number($('newLo').value), hi: Number($('newHi').value),
+  label: $('newLabel').value.trim()
+});
+$('btnClearAuto').onclick = () => blockedAction('clear_auto');
+$('btnClearAll').onclick = () => {
+  if (confirm('Wirklich alle Sperrbereiche löschen?')) blockedAction('clear_all');
+};
+
+async function loadBlocked() {
+  const data = await request('/api/blocked');
+  blocked = data.ranges || [];
+  nMin = data.n_min; nMax = data.n_max; snapMargin = data.snap_margin;
+  $('snapMargin').textContent = fmt(snapMargin);
+  spSlider.min = Math.round(nMin);
+  $('scaleMin').textContent = fmt(nMin);
+  renderBlocked();
+}
+
+/* ---------------------------------------------------------------------
+   Resonanzlauf
+   ------------------------------------------------------------------- */
+function resEstimate() {
+  const from = Number($('resFrom').value), to = Number($('resTo').value);
+  const step = Number($('resStep').value);
+  const settle = Number($('resSettle').value), meas = Number($('resMeas').value);
+  if (!(step > 0) || !(to > from)) { $('resEstimate').textContent = ''; return; }
+  const steps = Math.floor((to - from) / step) + 1;
+  // je Stufe: Anfahren (grob 2 s) + beruhigen + messen
+  const seconds = steps * (2 + settle / 1000 + meas / 1000);
+  $('resEstimate').textContent = steps + ' Stufen, Dauer etwa ' +
+    Math.round(seconds / 60) + ' min. Nach dem Lauf werden die ' +
+    'Vorschläge angezeigt und erst auf Bestätigung übernommen.';
+}
+['resFrom', 'resTo', 'resStep', 'resSettle', 'resMeas'].forEach((id) =>
+  $(id).addEventListener('input', resEstimate));
+
+$('btnResStart').onclick = async () => {
+  try {
+    await request('/api/config', {
+      method: 'POST',
+      body: JSON.stringify({ resonance: {
+        n_from_rpm: Number($('resFrom').value),
+        n_to_rpm: Number($('resTo').value),
+        n_step_rpm: Number($('resStep').value),
+        settle_ms: Number($('resSettle').value),
+        measure_ms: Number($('resMeas').value)
+      } })
+    });
+    await request('/api/resonance', {
+      method: 'POST', body: JSON.stringify({ action: 'start' })
+    });
+    toast('Resonanzlauf gestartet', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+};
+$('btnResAbort').onclick = async () => {
+  try {
+    await request('/api/resonance', {
+      method: 'POST', body: JSON.stringify({ action: 'abort' })
+    });
+    toast('Abbruch angefordert');
+  } catch (e) { toast(e.message, 'bad'); }
+};
+$('btnResApply').onclick = async () => {
+  if (!confirm('Gefundene Bänder als Sperrbereiche übernehmen?')) return;
+  try {
+    await request('/api/resonance', {
+      method: 'POST', body: JSON.stringify({ action: 'apply', replace: true })
+    });
+    toast('Übernommen', 'good');
+    loadBlocked();
+  } catch (e) { toast(e.message, 'bad'); }
+};
+$('btnResReload').onclick = () => loadResonance();
+
+async function loadResonance() {
+  try {
+    const data = await request('/api/resonance');
+    resonanceData = data;
+    resonanceData._phase = data.phase;
+    const steps = data.steps || [];
+    const bands = data.bands || [];
+    $('resSummary').textContent = steps.length
+      ? steps.length + ' Stufen gemessen, Grundlinie ' +
+        fmt(data.baseline_rms_g, 3) + ' g, ' + bands.length +
+        ' auffällige Bereiche: ' +
+        bands.map((b) => fmt(b.lo) + '–' + fmt(b.hi)).join(', ')
+      : 'Noch kein Lauf durchgeführt.';
+    $('btnResApply').disabled = (bands.length === 0);
+
+    const body = $('resTable').querySelector('tbody');
+    body.innerHTML = '';
+    steps.forEach((s) => {
+      const tr = document.createElement('tr');
+      if (s.flag) tr.className = 'flag';
+      tr.innerHTML = '<td>' + fmt(s.n_set) + '</td><td>' + fmt(s.rms, 3) +
+        '</td><td>' + fmt(s.o1, 3) + '</td><td>' + fmt(s.ob, 3) +
+        '</td><td>' + fmt(s.i, 2) + '</td><td>' + fmt(s.t, 1) +
+        '</td><td class="muted small">' + escapeHtml(s.why || '') + '</td>';
+      body.appendChild(tr);
+    });
+    drawResonance();
+  } catch (e) { /* stillschweigend - Reiter kann offen sein ohne Lauf */ }
+}
+
+/* ---------------------------------------------------------------------
+   Grenzwerte
+   ------------------------------------------------------------------- */
+const LIMIT_TEXT = {
+  n_nominal_rpm: ['Nenndrehzahl', '1/min'],
+  n_max_normal_rpm: ['Höchstdrehzahl Normalbetrieb', '1/min'],
+  n_max_test_rpm: ['Höchstdrehzahl Prüfmodus', '1/min'],
+  n_min_run_rpm: ['Mindestdrehzahl', '1/min'],
+  n_trip_margin_pct: ['Abschaltzuschlag', '%'],
+  vib_rms_warn_g: ['Vibration Warnung', 'g'],
+  vib_rms_trip_g: ['Vibration Abschaltung', 'g'],
+  vib_jump_g: ['Vibrationssprung', 'g'],
+  vib_jump_window_ms: ['Sprungfenster', 'ms'],
+  temp_warn_c: ['Temperatur Warnung', '°C'],
+  temp_trip_c: ['Temperatur Abschaltung', '°C'],
+  current_warn_a: ['Strom Warnung', 'A'],
+  current_trip_a: ['Strom Abschaltung', 'A'],
+  voltage_min_v: ['Spannung Minimum', 'V'],
+  voltage_max_v: ['Spannung Maximum', 'V'],
+  hall_timeout_ms: ['Drehzahlsignal fehlt ab', 'ms'],
+  watchdog_ms: ['Totmann', 'ms'],
+  arming_hold_ms: ['Arming-Haltezeit', 'ms'],
+  sensor_timeout_ms: ['Sensorausfall ab', 'ms'],
+  throttle_max_pct: ['Gas Obergrenze', '%'],
+  throttle_min_pct: ['Gas Untergrenze', '%']
+};
+
+async function loadLimits() {
+  limits = await request('/api/limits');
+  const body = $('limitTable').querySelector('tbody');
+  body.innerHTML = '';
+  for (const key of Object.keys(LIMIT_TEXT)) {
+    if (limits[key] === undefined) continue;
+    const [name, unit] = LIMIT_TEXT[key];
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + name + '</td><td class="nowrap"><b>' +
+      limits[key] + '</b> ' + unit + '</td>';
+    body.appendChild(tr);
+  }
+  $('tmNormal').textContent = fmt(limits.n_max_normal_rpm);
+  $('tmTest').textContent = fmt(limits.n_max_test_rpm);
+  thrSlider.max = limits.throttle_max_pct;
+}
+
+$('btnLimitEdit').onclick = () => {
+  $('limitJson').value = JSON.stringify(limits, null, 2);
+  $('limitEditBox').hidden = false;
+};
+$('btnLimitCancel').onclick = () => { $('limitEditBox').hidden = true; };
+$('btnLimitSave').onclick = async () => {
+  try {
+    const parsed = JSON.parse($('limitJson').value);
+    const data = await request('/api/config', {
+      method: 'POST', body: JSON.stringify({ limits: parsed })
+    });
+    $('limitNotes').textContent = (data.notes && data.notes.length)
+      ? 'Von der Firmware angepasst: ' + data.notes.join(', ')
+      : 'Alle Werte übernommen.';
+    await loadLimits();
+    toast('Grenzwerte gespeichert', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+};
+
+async function loadConfig() {
+  const cfg = await request('/api/config');
+  $('rampUp').value = cfg.ramp.up_rpm_s;
+  $('rampDown').value = cfg.ramp.down_rpm_s;
+  $('rampTrav').value = cfg.ramp.traverse_rpm_s;
+  $('resFrom').value = cfg.resonance.n_from_rpm;
+  $('resTo').value = cfg.resonance.n_to_rpm;
+  $('resStep').value = cfg.resonance.n_step_rpm;
+  $('resSettle').value = cfg.resonance.settle_ms;
+  $('resMeas').value = cfg.resonance.measure_ms;
+  resEstimate();
+
+  const body = $('pidTable').querySelector('tbody');
+  body.innerHTML = '';
+  const rows = [
+    ['Kp', cfg.pid.kp, '%/(1/min)'],
+    ['Ki', cfg.pid.ki, '%/(1/min·s)'],
+    ['Kd', cfg.pid.kd, '%/((1/min)/s)'],
+    ['D-Filter', cfg.pid.d_filter_tau_s, 's'],
+    ['Vorsteuerung', cfg.pid.feed_forward ? 'ein' : 'aus', ''],
+    ['Motor KV', cfg.pid.motor_kv, '1/min/V'],
+    ['Versorgung', cfg.pid.supply_v, 'V'],
+    ['Vorsteuerfaktor', cfg.pid.ff_scale, ''],
+    ['Rampe hoch', cfg.ramp.up_rpm_s, '1/min/s'],
+    ['Rampe runter', cfg.ramp.down_rpm_s, '1/min/s'],
+    ['Durchfahren', cfg.ramp.traverse_rpm_s, '1/min/s'],
+    ['Abtastrate Vibration', cfg.sensors.adxl_odr_hz, 'Hz'],
+    ['Analysefenster', cfg.sensors.adxl_window, 'Werte'],
+    ['Schaufelzahl', cfg.sensors.blade_count, ''],
+    ['Grundlinienfenster', cfg.resonance.baseline_window_steps, 'Stufen']
+  ];
+  for (const [k, v, u] of rows) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + k + '</td><td class="nowrap"><b>' + v + '</b> ' + u + '</td>';
+    body.appendChild(tr);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Ereignisse
+   ------------------------------------------------------------------- */
+function addEvents(items) {
+  const list = $('eventList');
+  for (const e of items) {
+    if (e.seq <= lastEventSeq) continue;
+    const li = document.createElement('li');
+    li.className = e.level;
+    const when = e.epoch_ms
+      ? new Date(e.epoch_ms).toLocaleTimeString('de-DE')
+      : '+' + (e.uptime_ms / 1000).toFixed(1) + ' s';
+    li.innerHTML = '<time>' + when + ' · ' + escapeHtml(e.code) + '</time>' +
+                   escapeHtml(e.text);
+    list.insertBefore(li, list.firstChild);
+  }
+  const maxSeq = items.reduce((m, e) => Math.max(m, e.seq), lastEventSeq);
+  lastEventSeq = maxSeq;
+  while (list.children.length > 200) list.removeChild(list.lastChild);
+}
+
+async function loadEvents() {
+  const items = await request('/api/events');
+  $('eventList').innerHTML = '';
+  lastEventSeq = 0;
+  addEvents(items.slice().reverse());
+}
+
+/* ---------------------------------------------------------------------
+   System
+   ------------------------------------------------------------------- */
+async function loadInfo() {
+  const d = await request('/api/info');
+  const body = $('infoTable').querySelector('tbody');
+  body.innerHTML = '';
+  const rows = [
+    ['Firmware', d.firmware],
+    ['Chip', d.chip + ', ' + d.cores + ' Kerne'],
+    ['Flash', d.flash_kb + ' kB, Programm ' + d.sketch_kb + ' kB, frei ' +
+      d.sketch_free_kb + ' kB'],
+    ['PSRAM', d.psram_kb + ' kB'],
+    ['Dateisystem', d.fs_used_kb + ' von ' + d.fs_total_kb + ' kB'],
+    ['Netz', d.net.text],
+    ['Clients', d.net.clients],
+    ['INA226', d.sensors.ina226 ? 'erkannt, CAL ' + d.sensors.ina_cal : 'NICHT erkannt'],
+    ['ADXL345', d.sensors.adxl345
+      ? 'erkannt, ' + d.sensors.adxl_odr_hz + ' Hz, Schaufelordnung aliasfrei bis ' +
+        fmt(d.sensors.adxl_aliasfree_rpm) + ' 1/min'
+      : 'NICHT erkannt'],
+    ['DS18B20', d.sensors.ds18b20 ? 'erkannt, ' + d.sensors.ds18b20_rom : 'NICHT erkannt'],
+    ['Hall', d.sensors.hall_pulses + ' Impulse, ' + d.sensors.hall_glitches +
+      ' verworfen'],
+    ['Vibrationsfenster', d.sensors.vib_windows + ', ' + d.sensors.vib_overruns +
+      ' FIFO-Überläufe'],
+    ['Simulation', d.sensors.simulate ? 'EIN' : 'aus'],
+    ['Laufzeit', Math.floor(d.runtime.uptime_s / 60) + ' min'],
+    ['Regeltakte', d.runtime.control_ticks + ', ' + d.runtime.control_overruns +
+      ' Überschreitungen, max ' + d.runtime.max_tick_us + ' µs'],
+    ['Heap', d.runtime.free_heap + ' B (min ' + d.runtime.min_free_heap + ')'],
+    ['Messdaten', d.runtime.csv_rows + ' von ' + d.runtime.csv_capacity + ' Zeilen']
+  ];
+  for (const [k, v] of rows) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + k + '</td><td>' + escapeHtml(String(v)) + '</td>';
+    body.appendChild(tr);
+  }
+  $('csvRows').textContent = d.runtime.csv_rows;
+  $('csvCap').textContent = d.runtime.csv_capacity;
+}
+
+$('btnInfo').onclick = () => loadInfo();
+$('btnSimOn').onclick = () => command('simulate', { value: true }).then(loadInfo);
+$('btnSimOff').onclick = () => command('simulate', { value: false }).then(loadInfo);
+
+$('btnPw').onclick = async () => {
+  try {
+    await request('/api/password', {
+      method: 'POST',
+      body: JSON.stringify({ old: $('pwOld').value, new: $('pwNew').value })
+    });
+    $('pwOld').value = ''; $('pwNew').value = '';
+    localStorage.removeItem('wk_token');
+    token = '';
+    showLogin('Passwort geändert – bitte neu anmelden');
+  } catch (e) { toast(e.message, 'bad'); }
+};
+
+$('btnRestart').onclick = async () => {
+  if (!confirm('Gerät neu starten? Der Motor wird gesperrt.')) return;
+  try { await request('/api/restart', { method: 'POST' }); } catch (e) {}
+  toast('Neustart läuft …');
+};
+
+$('btnCsv').onclick = () => downloadWithToken('/api/data.csv', 'windkanal-messdaten.csv');
+$('btnLogDl').onclick = (ev) => {
+  ev.preventDefault();
+  downloadWithToken('/api/events.log', 'windkanal-ereignisse.log');
+};
+
+/** Download mit Bearer-Token: ohne Token in der Adresszeile. */
+async function downloadWithToken(path, filename) {
+  try {
+    toast('Datei wird erzeugt …');
+    const response = await fetch(api(path), {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast('Fertig: ' + filename, 'good');
+  } catch (e) { toast('Download fehlgeschlagen: ' + e.message, 'bad'); }
+}
+
+/* --- OTA --- */
+function otaUpload(input, path, what) {
+  input.onchange = () => {
+    const file = input.files[0];
+    if (!file) return;
+    if (!confirm(what + ' hochladen und Gerät neu starten?')) {
+      input.value = ''; return;
+    }
+    const form = new FormData();
+    form.append('file', file, file.name);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', api(path));
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+    $('otaProgWrap').hidden = false;
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        $('otaProg').style.width = Math.round(e.loaded / e.total * 100) + '%';
+      }
+    };
+    xhr.onload = () => {
+      $('otaMsg').textContent = (xhr.status === 200)
+        ? what + ' geschrieben – das Gerät startet neu. Seite in etwa ' +
+          '20 Sekunden neu laden.'
+        : 'Fehlgeschlagen: ' + xhr.responseText;
+      input.value = '';
+    };
+    xhr.onerror = () => { $('otaMsg').textContent = 'Übertragung abgebrochen.'; };
+    xhr.send(form);
+  };
+}
+otaUpload($('otaFw'), '/api/ota', 'Firmware');
+otaUpload($('otaFs'), '/api/ota/fs', 'Oberfläche');
+
+/* ---------------------------------------------------------------------
+   Diagramme (Canvas, ohne Bibliothek)
+   ------------------------------------------------------------------- */
+const HISTORY = 240;     // bei 10 Hz Telemetrie und 2 Hz Ablage: 2 min
+const hist = { t: [], n: [], nset: [], p: [], i: [], v: [], temp: [] };
+let lastHistMs = 0;
+
+function pushChart(d) {
+  const now = d.ms || Date.now();
+  if (now - lastHistMs < 500) return;     // 2 Hz reicht fuer die Kurven
+  lastHistMs = now;
+  hist.t.push(now / 1000);
+  hist.n.push(d.n_act || 0);
+  hist.nset.push(d.n_cmd || 0);
+  hist.p.push(d.p || 0);
+  hist.i.push(d.i || 0);
+  hist.v.push(d.vib || 0);
+  hist.temp.push(d.temp || 0);
+  for (const k of Object.keys(hist)) {
+    while (hist[k].length > HISTORY) hist[k].shift();
+  }
+  if ($('tab-meas').classList.contains('active')) drawAll();
+}
+
+function prepare(canvas) {
+  const ratio = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth || 320;
+  const height = Number(canvas.getAttribute('height'));
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  return { ctx, width, height };
+}
+
+function drawSeries(canvas, series, opts) {
+  const { ctx, width, height } = prepare(canvas);
+  const pad = { l: 44, r: 8, t: 8, b: 18 };
+  const w = width - pad.l - pad.r, h = height - pad.t - pad.b;
+
+  let lo = opts && opts.min !== undefined ? opts.min : Infinity;
+  let hi = opts && opts.max !== undefined ? opts.max : -Infinity;
+  let count = 0;
+  for (const s of series) {
+    count = Math.max(count, s.data.length);
+    for (const v of s.data) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  }
+  if (!isFinite(lo) || !isFinite(hi) || count < 2) {
+    ctx.fillStyle = '#93a4b4';
+    ctx.font = '13px system-ui';
+    ctx.fillText('noch keine Daten', pad.l, pad.t + h / 2);
+    return;
+  }
+  if (hi - lo < 1e-6) { hi = lo + 1; }
+  const span = hi - lo;
+  const floor = (opts && opts.min !== undefined) ? opts.min : -Infinity;
+  lo = Math.max(lo - span * 0.1, floor);
+  hi += span * 0.1;
+
+  const x = (i) => pad.l + (i / (count - 1)) * w;
+  const y = (v) => pad.t + h - ((v - lo) / (hi - lo)) * h;
+
+  // Raster und Achsenbeschriftung
+  ctx.strokeStyle = '#2e3b47';
+  ctx.fillStyle = '#93a4b4';
+  ctx.font = '11px system-ui';
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 4; ++g) {
+    const value = lo + (hi - lo) * g / 4;
+    const yy = Math.round(y(value)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + w, yy); ctx.stroke();
+    ctx.fillText(value.toFixed(opts && opts.digits !== undefined ? opts.digits : 0),
+                 4, yy + 4);
+  }
+
+  // Grenzlinien
+  if (opts && opts.marks) {
+    for (const m of opts.marks) {
+      if (m.value === undefined || m.value < lo || m.value > hi) continue;
+      ctx.strokeStyle = m.color;
+      ctx.setLineDash([5, 4]);
+      const yy = Math.round(y(m.value)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + w, yy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  for (const s of series) {
+    if (s.data.length < 2) continue;
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = s.width || 2;
+    if (s.dash) ctx.setLineDash(s.dash); else ctx.setLineDash([]);
+    ctx.beginPath();
+    const offset = count - s.data.length;
+    s.data.forEach((v, i) => {
+      const px = x(i + offset), py = y(v);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Legende
+  if (opts && opts.legend !== false) {
+    let lx = pad.l + 4;
+    ctx.font = '11px system-ui';
+    for (const s of series) {
+      ctx.fillStyle = s.color;
+      ctx.fillRect(lx, pad.t + 2, 10, 3);
+      ctx.fillStyle = '#93a4b4';
+      ctx.fillText(s.name, lx + 14, pad.t + 8);
+      lx += 18 + ctx.measureText(s.name).width;
+    }
+  }
+}
+
+function drawAll() {
+  drawSeries($('chartN'), [
+    { name: 'Ist', data: hist.n, color: '#3da9fc' },
+    { name: 'Führung', data: hist.nset, color: '#93a4b4', dash: [4, 3], width: 1.5 }
+  ], { digits: 0, marks: [
+    { value: limits.n_max_normal_rpm, color: '#f2a33c' },
+    { value: last.n_trip, color: '#ef4b4b' }
+  ] });
+
+  drawSeries($('chartP'), [
+    { name: 'Leistung W', data: hist.p, color: '#37c871' },
+    { name: 'Strom A ×10', data: hist.i.map((v) => v * 10), color: '#f2a33c' }
+  ], { digits: 0, min: 0 });
+
+  drawSeries($('chartV'), [
+    { name: 'RMS g', data: hist.v, color: '#d6b8ff' }
+  ], { digits: 2, min: 0, marks: [
+    { value: limits.vib_rms_warn_g, color: '#f2a33c' },
+    { value: limits.vib_rms_trip_g, color: '#ef4b4b' }
+  ] });
+
+  drawSeries($('chartT'), [
+    { name: '°C', data: hist.temp, color: '#ef8a4b' }
+  ], { digits: 1, marks: [
+    { value: limits.temp_warn_c, color: '#f2a33c' },
+    { value: limits.temp_trip_c, color: '#ef4b4b' }
+  ] });
+
+  drawResonance();
+}
+
+/** Resonanzlauf: Vibration ueber der Drehzahl, mit Baendern. */
+function drawResonance() {
+  const canvas = $('chartR');
+  if (!canvas) return;
+  const { ctx, width, height } = prepare(canvas);
+  const steps = (resonanceData && resonanceData.steps) || [];
+  if (steps.length < 2) {
+    ctx.fillStyle = '#93a4b4'; ctx.font = '13px system-ui';
+    ctx.fillText('noch kein Resonanzlauf', 44, height / 2);
+    return;
+  }
+  const pad = { l: 48, r: 8, t: 8, b: 22 };
+  const w = width - pad.l - pad.r, h = height - pad.t - pad.b;
+  const nLo = steps[0].n_set, nHi = steps[steps.length - 1].n_set;
+  let vHi = 0;
+  for (const s of steps) vHi = Math.max(vHi, s.rms, s.o1 || 0, s.ob || 0);
+  vHi = vHi * 1.15 || 1;
+
+  const x = (n) => pad.l + ((n - nLo) / Math.max(nHi - nLo, 1)) * w;
+  const y = (v) => pad.t + h - (v / vHi) * h;
+
+  // gefundene Baender
+  for (const b of (resonanceData.bands || [])) {
+    ctx.fillStyle = '#ef4b4b33';
+    const a = x(Math.max(b.lo, nLo)), z = x(Math.min(b.hi, nHi));
+    ctx.fillRect(a, pad.t, Math.max(z - a, 2), h);
+  }
+
+  ctx.strokeStyle = '#2e3b47'; ctx.fillStyle = '#93a4b4'; ctx.font = '11px system-ui';
+  for (let g = 0; g <= 4; ++g) {
+    const value = vHi * g / 4;
+    const yy = Math.round(y(value)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + w, yy); ctx.stroke();
+    ctx.fillText(value.toFixed(2), 4, yy + 4);
+  }
+  ctx.fillText(fmt(nLo) + ' 1/min', pad.l, height - 6);
+  ctx.fillText(fmt(nHi), pad.l + w - 30, height - 6);
+
+  const line = (key, color, dash) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    if (dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+    ctx.beginPath();
+    steps.forEach((s, i) => {
+      const px = x(s.n_set), py = y(s[key] || 0);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  line('base', '#93a4b4', [4, 3]);
+  line('ob', '#37c871');
+  line('o1', '#f2a33c');
+  line('rms', '#3da9fc');
+
+  let lx = pad.l + 4;
+  const legend = [['RMS', '#3da9fc'], ['1. Ordnung', '#f2a33c'],
+                  ['Schaufelordnung', '#37c871'], ['Grundlinie', '#93a4b4']];
+  for (const [name, color] of legend) {
+    ctx.fillStyle = color; ctx.fillRect(lx, pad.t + 2, 10, 3);
+    ctx.fillStyle = '#93a4b4'; ctx.fillText(name, lx + 14, pad.t + 8);
+    lx += 18 + ctx.measureText(name).width;
+  }
+}
+
+/* --- Spektrum --- */
+$('btnSpec').onclick = async () => {
+  try {
+    const d = await request('/api/spectrum');
+    if (!d.ok) { toast(d.error || 'kein Spektrum', 'bad'); return; }
+    const canvas = $('chartS');
+    const { ctx, width, height } = prepare(canvas);
+    const pad = { l: 44, r: 8, t: 8, b: 22 };
+    const w = width - pad.l - pad.r, h = height - pad.t - pad.b;
+    const amp = d.amp || [];
+    let hi = 0;
+    for (const v of amp) hi = Math.max(hi, v);
+    hi = hi * 1.15 || 1;
+    const fMax = amp.length * d.bin_hz;
+
+    ctx.strokeStyle = '#2e3b47'; ctx.fillStyle = '#93a4b4'; ctx.font = '11px system-ui';
+    for (let g = 0; g <= 4; ++g) {
+      const yy = Math.round(pad.t + h - h * g / 4) + 0.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + w, yy); ctx.stroke();
+      ctx.fillText((hi * g / 4).toFixed(3), 4, yy + 4);
+    }
+
+    // Marken fuer 1. und 9. Ordnung
+    const fRot = (last.n_act || 0) / 60;
+    for (const [order, color] of [[1, '#f2a33c'], [9, '#37c871']]) {
+      const f = fRot * order;
+      if (f <= 0 || f > fMax) continue;
+      const px = pad.l + (f / fMax) * w;
+      ctx.strokeStyle = color; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + h); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      ctx.fillText(order + '. Ordn. ' + f.toFixed(0) + ' Hz', px + 3, pad.t + 12);
+    }
+
+    ctx.strokeStyle = '#d6b8ff'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    amp.forEach((v, k) => {
+      const px = pad.l + (k / Math.max(amp.length - 1, 1)) * w;
+      const py = pad.t + h - (v / hi) * h;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#93a4b4';
+    ctx.fillText('0 Hz', pad.l, height - 6);
+    ctx.fillText(fMax.toFixed(0) + ' Hz', pad.l + w - 42, height - 6);
+  } catch (e) { toast(e.message, 'bad'); }
+};
+
+window.addEventListener('resize', () => setTimeout(drawAll, 50));
+
+/* ---------------------------------------------------------------------
+   Start
+   ------------------------------------------------------------------- */
+async function boot() {
+  try {
+    await loadLimits();
+    await loadBlocked();
+    await loadConfig();
+    await loadEvents();
+    connect();
+  } catch (e) {
+    if (e.message !== 'unauthorized') toast(e.message, 'bad');
+  }
+}
+
+if (token) {
+  $('login').style.display = 'none';
+  boot();
+} else {
+  showLogin();
+}
