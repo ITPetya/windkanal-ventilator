@@ -1,4 +1,4 @@
-# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 4
+# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 4 mit Nachtrag Elektroniksockel
 
 Allgemein: Duese 0,4 mm, Wandlinien/Infill als Vielfache von 0,4 mm bzw.
 gaengige Slicer-Prozentwerte. Die Bauteile haben an der Druckbett-Seite
@@ -10,6 +10,8 @@ Rev. 4: TPU 95A entfaellt; alle TPU-Teile sind aus **Bambu Lab TPU for
 AMS (68D)** und laufen ueber das AMS. Die Kupplung besteht aus den
 Aderkronen 16/17, den PETG-Klemmringen 14/15 und einer gekauften
 Gummihaut; neu sind die Teile des Grundgestells 20-27.
+Rev. 4 Nachtrag: Haut aus Silikonplatte 1 mm (Kaufteil); statt Alu-
+Gestell der gedruckte Elektroniksockel 21-30 mit TPU-Fuessen 29.
 
 Die STL-Dateien sind mit absolutem Sehnenfehler 0,01 mm vernetzt
 (Rev. 1: relativ zur Kantenlaenge, bis 0,6 mm Fehler, Bohrungen als
@@ -33,13 +35,16 @@ Segmenten.
 | 18 | Daempferelement x 4 (**TPU for AMS 68D**) | **stehend**: Standplatte (M5) unten, Ringebenen senkrecht | 0,16 mm | Ring 4 Bahnen (1,6 mm), massiv | 100 % | **Ja, nur innen oben**: Baumstuetze "nur auf der Bauplatte" unter dem flachen Scheitel der Ringe (ca. 22 mm, mehr als die 20-mm-Bruecke des Datenblatts) |
 | 19 | Zentrierlehre | stehend, Griffsteg unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein |
 | 20 | Ventilatortraeger | liegend | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - 4 Einsaetze Daempfer (unten), 4 Einsaetze Zugentlastungen (oben) |
-| 21 | Netzteilhalter x 2 | liegend (Buegelprofil auf dem Bett, 20 mm hoch) | 0,20 mm | 4 (1,6 mm) | 40 % | Nein |
-| 22 | Elektronikgehaeuse | Boden unten | 0,20 mm | 3 (1,2 mm) | 20 % | Nein - USB-Ausschnitt 13 mm und XT60-Ausschnitt 16,5 mm werden ueberbrueckt, Rundloecher Ø16,2 drucken als Kreis |
-| 23 | Elektronikdeckel | Oberseite unten | 0,20 mm | 3 (1,2 mm) | 20 % | Nein |
-| 24 | Not-Aus-Gehaeuse (**PETG gelb**) | Oberseite (Tasterbohrung) unten | 0,20 mm | 4 (1,6 mm) | 30 % | Nein - Laschen liegen dann oben |
-| 25 | Kabelkanal x 5 | Boden unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Wulst 0,8 mm aussen ist ein kleiner Ueberhang |
-| 26 | Kabelkanal-Deckel x 5 | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben |
-| 27 | Zugentlastung x 3 | Grundplatte unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Buegel Ø9 wird ueberbrueckt |
+| 21 | Sockel links | **Boden unten** | 0,20 mm | 4 (1,6 mm) | 25 % gyroid | Nein - Lueftungsschlitze 3 mm im Boden sind Durchbrueche; Einsatzbloecke und Teilungsflansch stehen senkrecht; Teile ≤ 236 mm (Bett 256) |
+| 22 | Sockel rechts | Boden unten | 0,20 mm | 4 (1,6 mm) | 25 % gyroid | **Ja, nur im C14-Ausschnitt**: Oberkante der Wandverduennung (47 mm breit), Stuetze "nur auf der Bauplatte"; USB-Fenster (12 mm) wird ueberbrueckt. Wanddicke am Ausschnitt vorher mit Pruefteil 30 bestaetigen |
+| 23 | Sockeldeckel | **Oberseite unten** (Rippen oben) | 0,20 mm | 4 (1,6 mm) | 30 % gyroid | Nein - 4 Einsaetze M5 fuer die Daempfer |
+| 24 | Anschlussplatte | Oberseite unten (Steg oben) | 0,20 mm | 4 (1,6 mm) | 30 % | Nein - Ausbrechscheibe GX16 (0,6 mm) liegt auf dem Bett, nicht durchbohren |
+| 25 | Kabelkanal x 3 | Boden unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Wulst 0,8 mm aussen ist ein kleiner Ueberhang |
+| 26 | Kabelkanal-Deckel x 3 | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben |
+| 27 | Zugentlastung x 2 | Grundplatte unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Buegel Ø9 wird ueberbrueckt |
+| 28 | Beruehrungsschutz 230 V (PETG rot oder Aufkleber) | Oberseite unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Schlitze 3 mm (IP2X: Pruefsonde Ø12 kommt nicht durch) |
+| 29 | Sockelfuss x 4 (**TPU for AMS 68D**) | **Kontaktflaeche unten** (Riffelung auf dem Bett), Zapfen oben | 0,16 mm | massiv | **100 %** | Nein - Widerhaken am Zapfen 45° angefast; Einstellungen wie Daempfer 18 |
+| 30 | Pruefteil C14-Ausschnitt | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte); **zuerst drucken**, Einbaustecker einrasten, Wanddicke in `INLET["panel_t"]` eintragen |
 
 Das Stator-Heckmodul hat seit dem Nachtrag zu Rev. 3 unten vier
 Anschraubaugen und aussen den ADXL345-Sockel mit Kabelrinne. Alle drei
@@ -56,7 +61,7 @@ Nabe und Rotoradapter haben Erleichterungstaschen, die zur Rueckseite
 offen sind: beim Dienstleister "Entpulvern mit Druckluft" angeben.
 Tragende Waende ≥ 1,5 mm, Nabenring unter den Nuten 2,0 mm.
 
-## TPU for AMS (Shore 68D) auf dem P2S mit AMS (Kronen 16/17, Daempfer 18)
+## TPU for AMS (Shore 68D) auf dem P2S mit AMS (Kronen 16/17, Daempfer 18, Sockelfuesse 29)
 
 Werte aus dem Datenblatt **Bambu Lab TPU for AMS, V1.0** (Quelle: Bambu
 Lab, Technical Data Sheet); was dort fehlt, ist als ANNAHME markiert.
@@ -105,9 +110,13 @@ Adern werden porös und weich - bei Knistern/Faeden sofort nachtrocknen.
 belasten - er soll ca. 0,8 mm einfedern (Rechnung: 0,6 kg je Daempfer, 0,88 mm mit E_Z). Wenn
 er deutlich weniger einfedert (Material steifer als E_Z), steigt die
 obere Eigenfrequenz; dann mit dem ADXL345-Klopftest messen (Bericht
-Abschnitt 16.7).
+Abschnitt 16.8).
 
-## Gummihaut (Kaufteil, nicht gedruckt)
+## Haut (Kaufteil, nicht gedruckt)
 
-Naturkautschuk-/Latexfolie 0,25 mm (ca. 40 Shore A). Zuschnitt und
-Einkleben: Montageanleitung Abschnitt 8.
+Silikonplatte 1,0 mm, 40 ± 5 Shore A (Rev. 4 Nachtrag). Bewertung der
+Varianten (Lueftungsstutzen DN 150, EPDM/Silikon, TPU 85A/90A ueber die
+externe Spule): Bericht Abschnitt 16.2. TPU 85A/90A wird nicht gedruckt:
+6-10fach steifer als die Silikonhaut, die Eigenfrequenzen der Kupplung
+steigen ueber die Grenze. Zuschnitt und Einkleben: Montageanleitung
+Abschnitt 8.3.

@@ -36,13 +36,12 @@ X, Y, Z = np.eye(3)
 def stages(keys):
     """Ablauf (umgekehrte Montagereihenfolge). keys: alle Teileschluessel."""
     blades = sorted(k for k in keys if k.startswith("04_schaufel_rotor"))
-    frame = [k for k in keys if k.startswith(("00_grundgestell", "00_netzteil", "21_", "22_", "23_",
-                                               "00_platine", "00_relais", "00_wandler", "24_",
-                                               "00_notaus", "25_", "26_"))] + ["27_zugentlastung_1"]
+    sockel = [k for k in keys if k.startswith(("21_", "22_", "23_", "24_", "25_", "26_", "28_", "29_",
+                                                "00_netzteil", "00_c14", "00_lochraster", "00_dcdc"))]
     return [
         dict(name="Aderkrone A", keys=["16_aderkrone_diffusor"], dir=-Z),
         dict(name="Klemmring A", keys=["14_klemmring_diffusor"], dir=-Z),
-        dict(name="Gummihaut", keys=["00_gummihaut"], dir=-Z),
+        dict(name="Silikonhaut", keys=["00_gummihaut"], dir=-Z),
         dict(name="Klemmring B", keys=["15_klemmring_ventilator"], dir=-Z),
         dict(name="Aderkrone B", keys=["17_aderkrone_ventilator"], dir=-Z),
         dict(name="Schutzgitter", keys=["09_schutzgitter"], dir=Z),
@@ -56,20 +55,24 @@ def stages(keys):
         dict(name="Rotoradapter", keys=["05_rotoradapter"], dir=-Z),
         dict(name="Motor", keys=["00_motor_glocke", "00_motor_grundplatte"], dir=-Z),
         dict(name="Motoradapter", keys=["07_motoradapter"], dir=-Z),
-        dict(name="Zugentlastungen Ventilator", keys=["27_zugentlastung_2", "27_zugentlastung_3"], dir=-Z),
-        dict(name="Grundgestell", keys=frame, dir=-Y),
+        dict(name="Zugentlastungen Ventilator", keys=["27_zugentlastung_1", "27_zugentlastung_2"], dir=-Z),
+        dict(name="Sockel", keys=sockel, dir=X),          # unter dem Ventilator zur Bedienseite herausziehen
         dict(name="Daempferelemente", keys=[k for k in keys if k.startswith("18_")], dir=-Y),
         dict(name="Ventilatortraeger", keys=["20_ventilatortraeger"], dir=-Y),
-        dict(name="Kabelkanal-Deckel", keys=[k for k in keys if k.startswith("26_")], dir=Y, stagger=True),
-        dict(name="Zugentlastung Netzteil", keys=["27_zugentlastung_1"], dir=Y),
-        dict(name="Not-Aus-Taster", keys=["00_notaus_taster"], dir=Y),
-        dict(name="Not-Aus-Gehaeuse", keys=["24_notaus_gehaeuse"], dir=Y),
-        dict(name="Elektronikdeckel", keys=["23_elektronikdeckel"], dir=Y),
-        dict(name="Elektronik", keys=["00_platine", "00_relais", "00_wandler"], dir=Y),
-        dict(name="Elektronikgehaeuse", keys=["22_elektronikgehaeuse"], dir=Y),
-        dict(name="Netzteilhalter", keys=[k for k in keys if k.startswith("21_")], dir=Y),
+        dict(name="Kanaldeckel Anschlussplatte", keys=["26_kabelkanal_deckel_3"], dir=Y),
+        dict(name="Kabelkanal Anschlussplatte", keys=["25_kabelkanal_3"], dir=Y),
+        dict(name="Sockeldeckel", keys=["23_sockeldeckel"], dir=Y),
+        dict(name="Anschlussplatte", keys=["24_anschlussplatte"], dir=Y),
+        dict(name="Beruehrungsschutz 230 V", keys=["28_beruehrungsschutz_230v"], dir=Y),
+        dict(name="Kanaldeckel Sockel", keys=["26_kabelkanal_deckel_1", "26_kabelkanal_deckel_2"], dir=Y,
+             stagger=True),
+        dict(name="Lochraster mit ESP32", keys=["00_lochraster_esp32"], dir=Y),
+        dict(name="DC/DC-Wandler", keys=["00_dcdc"], dir=Y),
+        dict(name="Kabelkanaele Sockel", keys=["25_kabelkanal_1", "25_kabelkanal_2"], dir=Y, stagger=True),
         dict(name="Netzteil", keys=["00_netzteil"], dir=Y),
-        dict(name="Kabelkanaele", keys=[k for k in keys if k.startswith("25_")], dir=Y, stagger=True),
+        dict(name="C14-Einbaustecker", keys=["00_c14_einbaustecker"], dir=Z),
+        dict(name="Sockelfuesse", keys=[k for k in keys if k.startswith("29_")], dir=-Y),
+        dict(name="Sockel rechts", keys=["22_sockel_rechts"], dir=X),
     ]
 
 
@@ -156,7 +159,7 @@ def plan(aabbs, keys=None, sheet_t=1.0):
         o = offset(key, k)
         return (np.asarray(lo) + o, np.asarray(hi) + o)
 
-    for _ in range(200):
+    for _ in range(3000):
         changed = False
         for k in range(N):
             M = st[k]["keys"]
@@ -185,6 +188,9 @@ def plan(aabbs, keys=None, sheet_t=1.0):
                 if not js:
                     js = [j for j in range(k) if m in st[j]["keys"] and q not in st[j]["keys"]
                           and np.allclose(_dir(st[j], m, centers), -d)]
+                if not js:      # fruehere Stufe des Teils quer dazu (z. B. Sockel seitlich heraus)
+                    js = [j for j in range(k) if m in st[j]["keys"] and q not in st[j]["keys"]
+                          and abs(float(np.dot(_dir(st[j], m, centers), d))) < 1e-6]
                 return js[-1] if js else None
 
             fixed = [lim for lim, q, d, m in limits if pushable(q, d, m) is None]

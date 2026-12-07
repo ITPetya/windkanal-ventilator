@@ -1,4 +1,4 @@
-# Montageanleitung (Rev. 4)
+# Montageanleitung (Rev. 4 mit Nachtrag Elektroniksockel)
 
 Sicherheitshinweis vorab: Sicherheit hat in diesem Projekt Vorrang vor
 Wirkungsgrad. Den Probelauf (Schritt 35) nicht ohne Abdeckung und
@@ -11,10 +11,16 @@ Statorschaufeln sind fuer diese Richtung ausgelegt; in Gegenrichtung
 foerdert der Ventilator praktisch nichts. Die Richtung wird mit dem
 Reverse-Schalter am Motor eingestellt - **vor dem Einbau** (Schritt 5).
 
-Die Teilenummern beziehen sich auf die Stueckliste (27 Teilnummern). Rev. 4
+Die Teilenummern beziehen sich auf die Stueckliste (30 Teilnummern). Rev. 4
 brachte die neue Kupplung (Klemmringe 14/15, Aderkronen 16/17 aus TPU for
-AMS 68D, Gummihaut), die Daempferelemente 18, den Ventilatortraeger 20
-und das Grundgestell mit Elektronik (21-27).
+AMS 68D), die Daempferelemente 18 und den Ventilatortraeger 20. Der
+Nachtrag zu Rev. 4 ersetzt das Alu-Grundgestell durch den gedruckten
+**Elektroniksockel** (21-30) mit Netzteil LRS-350-24 und die Gummihaut
+durch eine **Silikonhaut 1 mm**.
+
+> **230-V-Verdrahtung nur durch oder unter Abnahme einer
+> Elektrofachkraft.** Vor dem ersten Einschalten den 115/230-V-Schalter
+> des Netzteils auf **230 V** stellen.
 Im 3D-Viewer faehrt die Explosionsansicht die Teile in umgekehrter
 Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
 
@@ -29,6 +35,11 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
    muss buendig mit dem Nabenzylinder abschliessen. Bei Klemmen
    `BLADE_ROOT.clearance_per_side` in `params/parameters.py` um 0,05 mm
    erhoehen und neu erzeugen.
+3. **C14-Pruefteil (30)** zuerst drucken: den Einbaustecker in die drei
+   Felder (1,5 / 2,0 / 2,5 mm, 1/2/3 Punkte) einrasten. Die Dicke, in der
+   er fest sitzt, ohne zu klemmen, und deren Sicherungslade sich noch
+   ziehen laesst, in `INLET["panel_t"]` eintragen (Standard 2,0 mm) und
+   Sockel rechts (22) neu erzeugen.
 
 ## 2. Stator-Heckmodul vorbereiten (06)
 
@@ -146,69 +157,94 @@ gilt nur der Weg ueber Schritt 5.
     0,75 mm).
 22. Schutzgitter (09) auf den Gitterflansch, 6x M3 x 8.
 
-## 8. Grundgestell, Elektronik, Kupplung, Inbetriebnahme
+## 8. Elektroniksockel, Kupplung, Inbetriebnahme
 
 Ventilator und Kanal haben **getrennte** Unterbauten. Der Ventilator
-steht auf vier Daempferelementen auf dem Grundgestell; die einzige
-Verbindung zum Kanal ist die Kupplung (Aderkronen 16/17, Gummihaut).
-Nichts darf Ventilator oder Grundgestell mit dem Kanal verbinden, und
-auch die Ventilatorleitungen haengen in einer losen Schlaufe (kein
-Kabelkanal zwischen Traeger und Gestell), damit sie die Daempfer nicht
-ueberbruecken.
+steht auf vier Daempferelementen auf dem Sockeldeckel; die einzige
+Verbindung zum Kanal ist die Kupplung (Aderkronen 16/17, Silikonhaut).
+Nichts darf Ventilator oder Sockel mit dem Kanal verbinden, und auch die
+Ventilatorleitungen haengen zwischen Kabelkanal und Traeger in einer
+losen Schlaufe, damit sie die Daempfer nicht ueberbruecken.
 
-### 8.1 Grundgestell
+Ins Geraet geht nur ein Kaltgeraetekabel. Der Not-Aus ist ein fertiger
+**Not-Aus-Zwischenstecker** (mit Wiederanlaufschutz) zwischen Steckdose
+und Kaltgeraetekabel.
 
-23. **Profile:** Alu-Profil 20 x 20 Nut 6: 2 Laengsprofile 380 mm, 4
-    Querprofile 400 mm, mit 8 Eckwinkeln 2020 verbinden. Lage der
-    Querprofile (Mitte, ab Gestell-Vorderkante): 10 / 104 / 234 / 370 mm
-    (Daempferreihen auf 104 und 234 mm, siehe `params.FRAME`). **Vor dem
-    Verschrauben** Nutensteine in die obere Nut schieben: vorderes
-    Querprofil 6x M5 + 2x M3, die beiden Daempfer-Querprofile je 8x M5,
-    Laengsprofil Bedienseite (+x) 6x M5. 4 Geraetefuesse unter die
-    Laengsprofile (25 mm von den Enden). Gestell auf einer ebenen
-    Platte ausrichten, alle Fuesse muessen tragen.
-24. **Netzteil:** Mean Well GST360A24-C6P flach auf die beiden Daempfer-
-    Querprofile der linken Seite (-x) legen, **Ausgangsleitung nach vorn,
-    Kaltgeraetebuchse nach hinten** (frei zugaenglich). Die beiden
-    Netzteilhalter (21) ueber das Netzteil, je 2x M5 x 10 in die
-    Nutensteine. Ober- und Unterseite bleiben bis auf die 20-mm-Buegel
-    frei (Konvektion).
-25. **Not-Aus-Gehaeuse (24, gelb):** Pilztaster 22 mm mit der
-    Verdrehsicherung nach vorn einsetzen, Kontaktbloecke (1 Oeffner, 1
-    Schliesser) aufrasten. Leitung (4 x 0,5 mm2) durch die Bohrung an der
-    Stirnseite. Gehaeuse mit 2x M5 x 10 auf das Laengsprofil der
-    Bedienseite, hinten.
-26. **Elektronikgehaeuse (22):** Verdrahtung nach `docs/Elektroschema.md`
-    (Relais, Sicherungen, Wandler, Steuerplatine, Shunt, XT60 und GX16 an
-    der Rueckwand, zwei Kabelverschraubungen M16 an der Bedienseite).
-    Gehaeuse mit 4x M5 x 10 durch den Boden auf die Daempfer-Querprofile
-    der rechten Seite. USB-C des ESP32 zeigt in die Oeffnung der Stirnwand.
-    Deckel (23) mit 4x M3 x 8 erst nach der Pruefung in Schritt 33.
-27. **Kabelkanaele (25):** drei Abschnitte auf dem vorderen Querprofil,
-    zwei auf dem Laengsprofil der Bedienseite, je 2x M5 x 8. Die breite
-    Kammer (ueber dem Profilschlitz) fuer die 24-V-Netzteilleitung, die
-    schmale fuer die Not-Aus-Leitung. Netzteilleitung vorn mit der
-    Zugentlastung (27) auf dem vorderen Querprofil sichern (2x M3 x 8 in
-    M3-Nutensteine, Kabelbinder durch den Schlitz). Deckel (26)
-    aufclipsen.
+### 8.1 Elektroniksockel
 
-### 8.2 Ventilator auf den Traeger
+23. **Einsaetze:** M3-Einsaetze in die Bloecke der Wannen (21: 7 fuer
+    den Deckel; 22: 2 fuer den Deckel, 2 fuer die Anschlussplatte), 2 in
+    die Leiste der Anschlussplatte (24), 4 **M5**-Einsaetze in den
+    Sockeldeckel (23, Daempfer). Die zwei M4-Einsaetze fuer den Shunt
+    erst in Stufe 2.
+    **Fuesse:** die vier Sockelfuesse (29, TPU 68D) mit dem Zapfen in
+    die Bohrungen unter den Wannen druecken, bis der Widerhaken einrastet.
+24. **Wannen verbinden:** Sockel links (21) und rechts (22) an den
+    Teilungsflanschen zusammenstecken, 5x M3 x 10 mit Mutter (vorn 2,
+    hinten 2, Trennwand 1). Sockel auf eine ebene Platte stellen: alle
+    vier Fuesse muessen tragen (sonst Unterlegplatte unter den Fuss).
+25. **Netzteil (G1) einsetzen** - Verdrahtung 230 V nur durch oder unter
+    Abnahme einer Elektrofachkraft (`docs/Elektroschema.md`):
+    a) **Wahlschalter 115/230 V auf 230 V** stellen und den Aufkleber
+       "Netzteil auf 230 V gestellt" neben den Einbaustecker kleben.
+    b) LRS-350-24 mit den Klemmen nach hinten (zum Einbaustecker), das
+       Luftergitter oben, auf den Boden legen; 4x M4 x 6 mit Scheibe
+       0,8 mm von unten durch den Boden (Einschraubtiefe max. 3 mm laut
+       Datenblatt - laengere Schrauben beschaedigen die Platine).
+    c) C14-Einbaustecker hochkant von aussen in den Ausschnitt der
+       Rueckwand von 22 druecken, bis er einrastet. Die Sicherungslade
+       (T 5 A H) muss sich von aussen ziehen lassen.
+    d) L (braun), N (blau), PE (gruen-gelb) 1,0 mm2: am Einbaustecker
+       vollisolierte Flachsteckhuelsen 4,8, am Netzteil isolierte
+       Gabelkabelschuhe M3,5 auf Klemme 1 (L), 2 (N), 3 (FG). Leitungen
+       im Bogen ohne Knick fuehren, mit Kabelbinder an der Bruecke hinter
+       dem Einbaustecker sichern. Klemmen 0,8-1,0 N·m.
+    e) **Beruehrungsschutz (28)** ueber Einbaustecker und Klemmen 1-3
+       setzen, 2x M3 x 8 mit Mutter unter dem Boden. Danach ist kein
+       230-V-Teil mehr beruehrbar (Schlitze 3 mm).
+26. **Niederspannung:**
+    a) AWG 12 rot/schwarz mit Gabelkabelschuh M3,5 (4-6 mm2) an Klemme 9
+       (+V) und 4 (-V), in der Leistungskammer des Kabelkanals im Gang zur
+       Anschlussplatte, am Kanalende mit Kabelbinder sichern; an die
+       XT60-Einbaubuchse loeten (Schrumpf-
+       schlauch).
+    b) 0,5 mm2 von Klemme 8 (+V) ueber die 2-A-Sicherung und von Klemme 5
+       (-V) zum DC/DC-Wandler in der Mulde (Kabelbinder). Ausgang auf
+       5,0 V einstellen, **bevor** der ESP32 aufgesteckt wird.
+    c) Lochraster (ESP32-DevKit in Buchsenleisten, 330 Ohm, Schraub-
+       klemmen) mit 4 Blechschrauben 2,5 x 6 auf die Stuetzen; die
+       USB-Buchse liegt hinter dem Fenster in der Vorderwand, die Antenne
+       ragt zur Seitenwand, weg vom Netzteil.
+    d) Signal (2 x 0,25 mm2, verdrillt) vom Lochraster durch die
+       Trennwand zur GX12-Buchse.
+    e) **Kabelkanaele (25)** auf den Sockelboden (Gang und Steuerraum),
+       je 2x M3 x 8 mit Mutter; Leitungen einlegen, Deckel (26)
+       aufclipsen. Keine Leitung haengt lose.
+27. **Anschlussplatte (24):** XT60 (2 Blechschrauben 2,2 x 6,5) und GX12
+    einbauen, Platte auf die rechte Wanne legen, 2x M3 x 10 in die Bloecke an der Seitenwand.
+    Kabelkanal 25 auf der Platte (zum Ventilator), 2x M3 x 8.
+28. **Pruefung vor dem Deckel** nach `docs/Elektroschema.md` Abschnitt 6
+    (Elektrofachkraft: Schutzleiter, Isolation, Ableitstrom; 24 V an der
+    XT60, 5 V am ESP32). Dann **Sockeldeckel (23)** auflegen, 11x M3 x 10
+    (9 in die Wannen, 2 in die Leiste der Anschlussplatte).
 
-28. **Traeger und Daempfer:** 4 Einsaetze von unten in den Traeger (20),
+### 8.2 Ventilator auf den Sockel
+
+29. **Traeger und Daempfer:** 4 Einsaetze von unten in den Traeger (20),
     4 von oben (Zugentlastungen). Die vier Daempferelemente (18) **mit
     den Ringen quer zur Ventilatorachse** (Ringachse = Ventilatorachse)
     oben je mit 1x M3 x 8 an den Traeger schrauben (Schraube von innen
     durch die offenen Ringe). Ventilator auf den Traeger setzen, 4x
     M3 x 10 von unten in die Anschraubaugen des Stator-Heckmoduls.
-    Ventilator samt Traeger auf das Gestell stellen: die Daempfer unten je
-    mit 1x M5 x 10 in die Nutensteine der Daempfer-Querprofile.
-29. **Ventilatorleitungen:** Motorleitung (XT60) und Sensorleitung (GX16)
+    Ventilator samt Traeger auf den Sockel stellen: die Daempfer unten je
+    mit 1x M5 x 12 in die M5-Einsaetze des Deckels.
+    **Ventilatorleitungen:** Motorleitung (XT60) und Signalleitung (GX12)
     je mit einer Zugentlastung (27) am Traeger sichern, dann in einer
-    **losen Schlaufe** (ca. 80 mm Durchhang) zur Rueckwand des
-    Elektronikgehaeuses. Stecken - fertig; zum Abnehmen des Ventilators
-    nur diese beiden Stecker ziehen.
+    **losen Schlaufe** (ca. 80 mm Durchhang) vom Ende des Kabelkanals auf
+    der Anschlussplatte zu den Buchsen. Zum Abnehmen des Ventilators nur
+    diese beiden Stecker ziehen.
 
-### 8.3 Kupplung (Aderkronen + Gummihaut)
+### 8.3 Kupplung (Aderkronen + Silikonhaut)
 
 30. **Kupplung vormontieren (am Tisch):**
     a) Je 8 Einsaetze in die Klemmringe 14 und 15, in Ring 15 zusaetzlich
@@ -217,31 +253,36 @@ ueberbruecken.
     b) Klemmring 14 von der Aderseite ueber Bund und Adern auf den
        Flansch von Krone 16 schieben, Ring 15 ebenso auf Krone 17 (die
        Stifte durch die Stiftbohrungen der Krone).
-    c) **Haut zuschneiden:** Naturkautschuk-/Latexfolie 0,25 mm, Streifen
-       **31,2 x 438 mm** (438 mm = Sitzumfang 474,7 mm / 1,08: 8 %
-       Umfangsvordehnung). Quer zwei Linien 6 mm von den Laengskanten
-       anzeichnen (Sitzende). Enden stumpf mit Sekundenkleber zu einem
-       Ring stossen, Naht ohne Ueberlappung.
-    d) Flexiblen Kleber mit Offenzeit (MS-Polymer) duenn in den Sitz von
-       Krone 17 und auf die Innenkanten ihrer Adern. Haut von innen in
-       den Sitz druecken, bis die Linie an der Sitzkante liegt; die
-       Vordehnung zieht sie glatt.
+    c) **Haut zuschneiden:** Silikonplatte 1,0 mm, 40 Shore A, Streifen
+       **38,2 x 467 mm**: Laenge 462 mm = mittlerer Hautumfang 476,3 mm
+       x 0,97 (3 % Umfangsvordehnung) plus 5 mm Schaeftung; Breite = 2 x
+       6 mm Sitz + 28 mm / 1,07 (7 % axiale Vordehnung der freien Laenge).
+       Quer zwei Linien 6 mm von den Laengskanten anzeichnen (Sitzende).
+       Beide Enden auf 5 mm Laenge **schaeften** (keilfoermig auf 0
+       auslaufend, Cutter mit Lineal), Klebeflaechen mit Primer fuer
+       Silikon (z. B. Loctite SF 770) vorbehandeln, mit Sekundenkleber
+       (Loctite 406) zum Ring fuegen. Die Naht ist dann nicht dicker als
+       die Haut: Stufe innen ≤ 0,3 mm.
+    d) Sitz von Krone 17 und Haut am Rand (6 mm) mit Primer vorbehandeln,
+       Sekundenkleber duenn in den Sitz, Haut von innen einlegen, bis die
+       Linie an der Sitzkante liegt. **Die Haut wird nicht auf die Adern
+       geklebt** - die Adern sind nur Schutz (Bericht 16.1).
     e) Krone 16 ebenso vorbereiten und von der anderen Seite aufschieben,
        dabei die Adern **auf Luecke** zwischen die Adern von 17 drehen
        (sie greifen ineinander, ohne sich zu beruehren). Haut auf die
-       zweite Linie ziehen (4 % axiale Vordehnung), Abstand der
-       Bundenden 20 mm (Messschieber). Aushaerten lassen, Haut innen
-       faltenfrei und buendig.
+       zweite Linie ziehen (7 % axiale Vordehnung), Abstand der
+       Bundenden **28 mm** (Messschieber). Haut innen faltenfrei, an den
+       Bundenden buendig (Stufe ≤ 0,3 mm, mit Fuehlerlehre pruefen).
 31. **Krone A an den Diffusor:** Zentrierlehre (19) durch Krone B und die
     Haut in Krone A schieben, bis ihr duenner Teil im Diffusoraustritt
     sitzt. 8x M3 von der Diffusorseite durch Diffusorflansch und Kronen-
     flansch in die Einsaetze von Klemmring 14 (Laenge = Diffusor-
     flanschdicke + 8 mm, bei 6 mm Flansch M3 x 14), ueber Kreuz
     anziehen, Lehre zurueck herausziehen.
-32. **Ventilator an Krone B:** Das Grundgestell so vor den Kanal stellen,
+32. **Ventilator an Krone B:** Den Sockel so vor den Kanal stellen,
     dass die Stifte von Ring 15 ohne Anheben in die Stiftbohrungen des
-    Einlaufmoduls gleiten (Hoehe mit Unterlegscheiben unter den Gestell-
-    fuessen). 8x M3 x 14 von hinten durch den Einlauf-Vorderflansch und
+    Einlaufmoduls gleiten (Achse 238 mm ueber dem Tisch; Hoehe mit
+    Unterlegplatten unter den Sockelfuessen). 8x M3 x 14 von hinten durch den Einlauf-Vorderflansch und
     den Flansch von Krone 17 in Ring 15. Kontrolle: die Haut ist innen
     glatt, die Adern beruehren sich nirgends, der Ventilator laesst sich
     mit dem Finger leicht seitlich bewegen und federt zurueck.
@@ -249,18 +290,18 @@ ueberbruecken.
 ### 8.4 Pruefung und Inbetriebnahme
 
 33. **Elektrik pruefen** nach `docs/Elektroschema.md` Abschnitt 6
-    (Relais nur nach Freigabe, Not-Aus laesst es abfallen, ESP32-Reset
-    ebenso), dann Deckel (23) aufschrauben. Signalseite: ADXL345 (SPI),
-    DS18B20, Hall und ESC-Signal am GX16. Bei niedriger Drehzahl
+    (Netzteil auf 230 V, Not-Aus-Zwischenstecker trennt, nach dem
+    Wiedereinschalten bleibt der Motor gesperrt). Stufe 1: nur das
+    ESC-Signal am GX12; Sensoren (Stufe 2) ueber GX16. Bei niedriger Drehzahl
     kontrollieren, dass die Luft zum Gitter hin austritt.
     Drehzahlregler nach Bericht Abschnitt 13 einstellen.
-34. **Klopftest (ohne Motorlauf):** ADXL345 mit 800-3200 Hz auslesen,
+34. **Klopftest (ohne Motorlauf):** ADXL345 (Stufe 2; in Stufe 1 ein Handy mit Beschleunigungs-App auf dem Stator-Heckmodul) auslesen,
     gegen das Stator-Heckmodul klopfen (quer, senkrecht, axial) und das
     Spektrum ansehen. Die Starrkoerper-Eigenfrequenzen des Ventilators auf
     den Daempfern muessen unter 30 Hz liegen (Bericht Abschnitt 16).
     Liegen sie hoeher, ist das 68D-Material steifer als angenommen:
     Daempfer mit duennerer Wand (`params.DAMPER["t"]`) nachdrucken.
-35. **Temperatur messen:** DS18B20 im Motoradapter (Schritt 8a). Erster
+35. **Temperatur messen:** DS18B20 im Motoradapter (Schritt 8a; in Stufe 1 Kontaktthermometer am Motoradapter, Netzteilgehaeuse und an der Luft beim ESP32). Erster
     Dauerlauf 10 min bei 5500 1/min, alle 10 s ablesen; **bei mehr als
     60 °C am Motoradapter abschalten** (der Regler sitzt im
     eingeschlossenen Nabenraum, s. Bericht Abschnitt 8).

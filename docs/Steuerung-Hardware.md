@@ -16,44 +16,40 @@ Gehoert zu `firmware/` (PlatformIO). Mechanik und Aerodynamik siehe
 
 ## 1. Uebersicht der Leistungs- und Signalpfade
 
-> **Rev. 4 (Grundgestell mit Elektronik):** Der Not-Aus sitzt nicht mehr
-> auf der Netzseite. Im Geraet gibt es keine 230-V-Verdrahtung; das
-> Netzteil Mean Well GST360A24-C6P wird mit einem Kaltgeraetekabel
-> angeschlossen. Der Not-Aus schaltet ueber ein Leistungsrelais die
-> 24-V-Motorleitung. Vollstaendiger Schaltplan mit Querschnitten:
-> **`docs/Elektroschema.md`**.
+> **Rev. 4 Nachtrag (Elektroniksockel, Stufe 1):** Die ganze Elektronik
+> sitzt im Sockel unter dem Ventilator. Ins Geraet geht nur ein
+> Kaltgeraetekabel; der Not-Aus ist ein fertiger **Not-Aus-Zwischenstecker**
+> in der Schuko-Zuleitung und trennt das ganze Geraet vom Netz. Netzteil
+> Mean Well **LRS-350-24** (im Sockel verdrahtet, 230 V nur unter der
+> Beruehrungsschutzhaube), Steuerung **klassisches ESP32-DevKit**.
+> Leistungsrelais und Not-Aus-Rueckmeldung (Rev. 4) entfallen. Vollstaendiger
+> Schaltplan mit Querschnitten, Sicherungen und den noetigen
+> Firmware-Aenderungen: **`docs/Elektroschema.md`**.
 
 ```
- 230 V ~ Kaltgeraetekabel -> [C14] Netzteil GST360A24-C6P 24 V / 15 A
-                                   | +24V                          | GND (Sternpunkt)
-                                   |                               |
-                              [F1 20 A]                            |
-                 +-----------------+-----------------+             |
-                 |                                   |             |
-              [F2 2 A]                      [K1 Leistungsrelais]   |
-          +------+-------+                    Schliesser >= 40 A   |
-          |              |                           |             |
-  [Not-Aus Oeffner]  [DC/DC 24->5 V]     [Shunt 2 mOhm, INA226]    |
-          |              |                           |             |
-    [K1-Spule]      ESP32-S3 (bleibt          [XT60] Motor + Regler BULLET 4108-320
-          |          versorgt)                       |             |
-   [MOSFET] <- GPIO6                                 +-------------+
-          |
-         GND        Not-Aus Schliesser -> GPIO17 (gedrueckt = LOW)
+ Steckdose -> [Not-Aus-Zwischenstecker] -> Kaltgeraetekabel -> [C14 + Schalter + T5A]
+                                                                    | L, N, PE (unter Haube 28)
+                                                      [LRS-350-24  24 V / 14,6 A]
+                                         +V/-V (Klemme 9/4) |          | +V/-V (Klemme 8/5)
+                                                  AWG 12    |       [F2 2 A]
+                                                            |          |
+                                   [XT60] Motor + Regler BULLET   [DC/DC 24->5 V]
+                                            ^                          |
+                                            | Puls/GND                 v
+                                   [GX12] <---- 330 Ohm <---- GPIO25  ESP32-DevKit (USB vorn)
 ```
 
-**Wichtig:** Der Oeffner des Not-Aus liegt im Spulenkreis des Relais
-und wirkt damit unabhaengig von der Firmware: gedrueckt -> Relais
-faellt ab -> der Regler ist stromlos. Der ESP32 kann das Relais ueber
-GPIO6 zusaetzlich abschalten (zweiter, unabhaengiger Weg); nach einem
-Reset bleibt es aus, bis die Firmware freigibt. Der Schliesser meldet
-den Taster an GPIO17 (Anzeige/Protokoll). Der ESP32 bleibt versorgt.
+Der Motor und der ESP32 haengen am selben Netzteil; der Not-Aus
+schaltet beide ab. Nach dem Wiedereinschalten startet die Firmware
+gesperrt (Abschnitt 5), der Regler armiert erst mit dem Leerlaufsignal.
+Die Versorgung des ESP32 laeuft ueber einen eigenen Wandler mit eigener
+2-A-Sicherung; ein Kurzschluss im Motorpfad bringt das Netzteil in den
+Hiccup-Betrieb, der ESP32 startet danach neu und bleibt gesperrt.
 
-Die Versorgung des ESP32 erfolgt **getrennt** vom Motorstrompfad (eigener
-24-V->5-V-Wandler vor dem Relais, >= 1 A; zum Programmieren USB-C). Grund: Der Regler darf
-beim Einschalten der 24 V schon ein gueltiges Leerlaufsignal sehen (siehe
-Abschnitt 5, Arming), und ein Zusammenbrechen der 24 V darf den Rechner
-nicht mitnehmen.
+Stufe 2 (INA226 mit Shunt, Hall, ADXL345, DS18B20) ist im Sockel
+vorbereitet, aber nicht bestueckt. Die Abschnitte 2-4 beschreiben die
+volle Ausstattung mit dem **ESP32-S3** (Firmware-Stand); die Belegung
+fuer den klassischen ESP32 steht in `docs/Elektroschema.md` Abschnitt 7.
 
 ---
 
@@ -103,10 +99,10 @@ und dort aenderbar.
 
 | Pos | Teil | Wert / Typ | Bemerkung |
 |---|---|---|---|
-| E1 | Rechner | ESP32-S3-DevKitC-1 N16R8 | 16 MB Flash fuer 2 OTA-Slots + LittleFS |
-| E2 | Netzteil | Mean Well GST360A24-C6P, 24 V / 15 A, IEC C14 | Tischnetzteil, Kaltgeraetekabel; Gegenstecker Molex Mini-Fit Jr. 39-01-2066 |
-| E3 | Not-Aus | Pilztaster 22 mm, rastend, 1 Oeffner + 1 Schliesser | Oeffner im Spulenkreis K1, Schliesser an GPIO17 (Rev. 4) |
-| E4 | Leistungsrelais K1 | 24 V DC Spule, >= 40 A / 24 V DC, Einschaltstrom >= 100 A | + 1N4007 / Z 33 V, Logik-MOSFET, 2 A Steuersicherung |
+| E1 | Rechner | ESP32-DevKit klassisch (DevKitC V4) - Rev. 4 Nachtrag; Firmware-Stand: ESP32-S3-DevKitC-1 N16R8 | Umstellung siehe Elektroschema Abschnitt 7 |
+| E2 | Netzteil | Mean Well LRS-350-24, 24 V / 14,6 A, im Sockel | C14-Einbaustecker mit Schalter und Sicherung T5A |
+| E3 | Not-Aus | Not-Aus-Zwischenstecker Schuko, rastend, mit Wiederanlaufschutz | trennt das ganze Geraet vom Netz |
+| E4 | (entfaellt) | Leistungsrelais (Rev. 4) | mit dem Zwischenstecker nicht mehr noetig |
 | E5 | Strommessung | INA226-Modul (I2C) | Adresse 0x40 (A0=A1=GND) |
 | E6 | Shunt | 2 mOhm, >= 3 W, Kelvin-Anschluss | 81,92 mV / 2 mOhm = 40,96 A |
 | E7 | Vibration | ADXL345-Breakout | SPI-Betrieb (4-Draht), +-16 g |
@@ -114,9 +110,9 @@ und dort aenderbar.
 | E9 | Temperatur | DS18B20 (wasserdichte Ausfuehrung) | am Motoradapter/Motorunterseite |
 | E10 | Pegelanpassung | 330 Ohm (ESC), 2x 4,7 kOhm (I2C), 4,7 kOhm (1-Wire), 10 kOhm (Hall, CS, ALERT) | |
 | E11 | Entstoerung | 470 µF/35 V Elko + 100 nF am Motoranschluss | nahe am Regler |
-| E12 | 24 V -> 5 V | DC/DC-Wandler, >= 1 A, galvanisch nicht getrennt ausreichend | vor dem Relais: der ESP32 bleibt beim Not-Aus versorgt |
-| E13 | Sicherung | 20 A KFZ-Flachsicherung in der +24-V-Leitung | direkt nach dem Netzteilstecker |
-| E14 | Motorstecker | XT60 (Buchse am Gehaeuse) | Ventilator ohne Werkzeug trennbar |
+| E12 | 24 V -> 5 V | DC/DC-Wandler, >= 1 A, galvanisch nicht getrennt ausreichend | eigene 2-A-Sicherung in der Zuleitung |
+| E13 | Sicherungen | T 5 A H 5 x 20 im Einbaustecker; 2 A Mini-Flachsicherung DC/DC | Hauptleitung AWG 12 durch die Strombegrenzung des Netzteils geschuetzt |
+| E14 | Motorstecker | XT60 (Einbaubuchse in der Anschlussplatte des Sockels) | Ventilator ohne Werkzeug trennbar; Signal getrennt ueber GX12 |
 
 ---
 
@@ -242,28 +238,11 @@ Tasche am Motoradapter (FDM-PETG) bzw. mit Kaptonband an der
 Motorunterseite. Aufloesung 12 bit, Wandlungszeit 750 ms -> Abfrage
 im Sekundentakt, asynchron (kein Blockieren des Regeltakts).
 
-### 4.6 Not-Aus-Rueckmeldung (Rev. 4)
+### 4.6 Not-Aus und Relais (Rev. 4) - entfallen
 
-```
-Schliesser des Not-Aus (13-14, potentialfrei)
-GPIO17 ---+--- Kontakt --- GND          (interner Pull-up aktiv)
-```
-**LOW = Not-Aus gedrueckt, HIGH = nicht gedrueckt** (bis Rev. 3 war es
-umgekehrt, Hilfskontakt als Oeffner). Ein Leitungsbruch zeigt hier
-"nicht gedrueckt" - die Abschaltung haengt davon nicht ab: der Oeffner im
-Spulenkreis laesst bei einem Bruch das Relais abfallen, und der INA226
-sieht die fehlende Busspannung. `ESTOP_SENSE_ENABLED` in
-`firmware/src/hal/Pins.h` auf `true` setzen.
-
-### 4.7 Leistungsrelais (Rev. 4)
-
-GPIO6 -> 1 kOhm -> Gate eines Logik-MOSFET (Source an GND, 100 kOhm
-Gate-GND). Drain an die Spule von K1; die Spule liegt ueber den Not-Aus-
-Oeffner und die 2-A-Sicherung an +24 V. Freilauf 1N4007 in Reihe mit
-einer Z-Diode 33 V parallel zur Spule (kurze Abfallzeit). Der INA226
-misst VBUS am Relaisausgang: so prueft die Firmware, ob das Relais
-wirklich abgefallen ist. Code-Aenderungen: `docs/Elektroschema.md`
-Abschnitt 7.
+Mit dem Rev.-4-Nachtrag trennt ein Not-Aus-Zwischenstecker das ganze
+Geraet vom Netz. Not-Aus-Rueckmeldung (GPIO17) und Leistungsrelais
+(GPIO6) gibt es nicht mehr; `ESTOP_SENSE_ENABLED` bleibt `false`.
 
 ---
 
@@ -291,13 +270,18 @@ Ablauf, den die Firmware erzwingt (`firmware/src/hal/EscOutput.*`):
    (Zustand `ARMING` -> `BEREIT`).
 6. Erst `START` verlaesst den Leerlauf, und zwar immer ueber die Rampe.
 
-**Einschaltreihenfolge am Pruefstand:**
-`Steckdosenleiste ein` (Netzteil und ESP32 laufen, Relais offen) ->
-warten bis die Status-LED gruen blinkt -> Not-Aus entriegelt ->
-Weboberflaeche -> `Freigabe` (Relais zieht an, Regler armiert) -> `Start`.
+**Einschaltreihenfolge am Pruefstand (Rev. 4 Nachtrag):**
+Not-Aus-Zwischenstecker entriegelt und eingeschaltet -> Netzschalter am
+Sockel ein (Netzteil, ESP32 und Regler bekommen gleichzeitig Spannung;
+die Firmware gibt sofort nach dem Boot Leerlauf aus, der Regler armiert)
+-> Weboberflaeche -> `Freigabe` -> `Start`.
 
 Ausschalten in umgekehrter Reihenfolge: `Stopp` -> Drehzahl 0 ->
-`Sperren` (Relais faellt ab) -> Steckdosenleiste aus.
+`Sperren` -> Netzschalter aus. Im Notfall: Not-Aus-Zwischenstecker.
+
+Hinweis: Weil der Regler jetzt gleichzeitig mit dem ESP32 Spannung
+bekommt, muss das Leerlaufsignal innerhalb der Armierzeit des Reglers
+(einige Sekunden) anliegen; der ESP32 bootet in < 1 s.
 
 ---
 
@@ -331,12 +315,15 @@ ist diese Datei die Quelle fuer Netzliste und Bauteilwerte.
 
 ## 8. Sicherheitshinweise zum Aufbau
 
-1. Im Geraet gibt es keine 230-V-Verdrahtung (Rev. 4): Netzteil mit
-   fertigem Kaltgeraetekabel; das Netzteil nie oeffnen.
-2. Der Not-Aus muss **ohne** Firmware und **ohne** ESP32 wirken. Das
-   wird vor dem ersten Lauf geprueft (`docs/Elektroschema.md`
-   Abschnitt 6): bei laufendem Motor Not-Aus druecken, der Motor muss
-   austrudeln.
+1. Rev. 4 Nachtrag: Im Sockel liegt 230 V (Einbaustecker -> Netzteil),
+   nur unter der Beruehrungsschutzhaube. **230-V-Verdrahtung nur durch
+   eine Elektrofachkraft oder unter ihrer Abnahme** (Pruefung nach
+   `docs/Elektroschema.md` Abschnitt 6). Vor dem ersten Einschalten den
+   115/230-V-Schalter des Netzteils auf 230 V stellen.
+2. Der Not-Aus (Zwischenstecker) wirkt **ohne** Firmware und **ohne**
+   ESP32. Vor dem ersten Lauf pruefen: bei laufendem Motor Not-Aus
+   druecken, der Motor muss austrudeln; nach dem Entriegeln laeuft er
+   nicht von selbst wieder an.
 3. Laufrad nie ohne Schutzgitter und Containment-Ring betreiben
    (`docs/Auslegungsbericht.md`, Abschnitt 9/10).
 4. Der Ueberdrehzahl-Pruefmodus (6600 1/min) wird nur mit montiertem

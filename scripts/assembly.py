@@ -1,18 +1,18 @@
 """Baugruppe (Rev. 4): alle Bauteile in Einbaulage, als cq.Assembly nach
 STEP exportiert. Die axiale Lage jedes Teils kommt aus params.AXIAL bzw.
-params.COUPLING_AX und scripts/_gestell.py, nicht aus hart kodierten Zahlen.
+params.COUPLING_AX und scripts/_sockel.py, nicht aus hart kodierten Zahlen.
 
 Zusaetzlich (nicht gedruckt, fuer Kollisionspruefung, Massen und Viewer)
 vereinfachte Kaufteile: Motor D-Power BULLET 4108-320 (Haendlermasse
 Ø47 x 35,9 mm, Welle Ø4; Glocke rotierend, hinterer Teil mit Regler
-stehend), Containment-Blech, Gummihaut der Kupplung, Grundgestell aus
-Alu-Profil 20x20 mit Geraetefuessen, Netzteil Mean Well GST360A24-C6P,
-Elektronik im Gehaeuse, Not-Aus-Pilztaster.
+stehend), Containment-Blech, Silikonhaut der Kupplung, im Sockel Netzteil
+Mean Well LRS-350-24, C14-Einbaustecker, Lochraster mit ESP32-DevKit,
+DC/DC-Wandler.
 
 Rev. 4: Kupplung aus Aderkronen (TPU for AMS 68D), PETG-Klemmringen und
-Gummihaut; Ventilatortraeger auf vier 68D-Daempferelementen auf dem
-gemeinsamen Grundgestell mit Elektronik. Teile mit duct_side=True gehoeren
-zum Kanal, frame=True zum Grundgestell (beide nicht abgestuetzte Masse),
+Silikonhaut; Ventilatortraeger auf vier 68D-Daempferelementen auf dem
+Elektroniksockel (Rev. 4 Nachtrag). Teile mit duct_side=True gehoeren
+zum Kanal, frame=True zum Sockel (beide nicht abgestuetzte Masse),
 mass_fraction=0,5 = Haut/Daempfer je zur Haelfte.
 
 Explosionsansicht: gestaffelt, Wege aus der Geometrie (scripts/_explosion.py).
@@ -64,62 +64,37 @@ def _box(x0, x1, y0, y1, z0, z1):
     return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
 
 
-def profile_2020(length, axis):
-    """Alu-Profil 20 x 20 Nut 6 (vereinfacht: Quadrat mit vier Nuten und
-    Mittelbohrung), Laenge entlang 'axis' ab 0, Querschnitt um 0."""
-    pr = P.FRAME["profile"]
-    sec = (cq.Workplane("XY").rect(pr, pr).extrude(length)
-           .cut(cq.Workplane("XY").circle(2.1).extrude(length)))
-    for (dx, dy, w, h) in ((pr / 2 - 3, 0, 6.2, 6.2), (-pr / 2 + 3, 0, 6.2, 6.2),
-                           (0, pr / 2 - 3, 6.2, 6.2), (0, -pr / 2 + 3, 6.2, 6.2)):
-        sec = sec.cut(cq.Workplane("XY").center(dx, dy).rect(w, h).extrude(length))
-    if axis == "x":
-        return sec.rotate((0, 0, 0), (0, 1, 0), 90)
-    return sec
-
-
-def frame_parts():
-    """Grundgestell (ein Teil), Netzteil, Elektronik-Einbauten, Not-Aus-Taster."""
-    from scripts import _gestell as G
-    pr = P.FRAME["profile"]
-    yc = G.TOP - pr / 2.0
-    frame = None
-    for (x, z0, z1) in G.rails():
-        r = profile_2020(z1 - z0, "z").translate((x, yc, z0))
-        frame = r if frame is None else frame.union(r)
-    for (z, x0, x1) in G.crossbars():
-        frame = frame.union(profile_2020(x1 - x0, "x").translate((x0, yc, z)))
-    for (x, z) in G.feet():
-        frame = frame.union(cq.Workplane("XY").add(cq.Solid.makeCylinder(
-            P.FRAME["foot_d"] / 2.0, P.FRAME["foot_h"], cq.Vector(x, G.TOP - pr - P.FRAME["foot_h"], z),
-            cq.Vector(0, 1, 0))))
-    x0, x1, y0, y1, z0, z1 = G.psu_box()
-    psu = _box(x0, x1, y0, y1, z0, z1).edges("|Z").fillet(6)
-    psu = psu.cut(_box((x0 + x1) / 2 - 12, (x0 + x1) / 2 + 12, y0 + 12, y0 + 30, z1 - 8, z1 + 1))  # C14
-    psu = psu.union(cq.Workplane("XY").add(cq.Solid.makeCylinder(
-        4.5, 8, cq.Vector(P.FRAME["relief_psu_x"] + 1.0, y0 + 9.0, z0 - 8), cq.Vector(0, 0, 1))))  # Ausgangsleitung
-    m22 = load_part_module(SCRIPTS / "22_elektronikgehaeuse.py")
-    inner = {k: _box(*v) for k, v in m22.layout().items()}
-    ex0, ex1, ey0, ey1, ez0, ez1 = G.estop_box()
-    xc, zc = (ex0 + ex1) / 2, (ez0 + ez1) / 2
-    btn = (cq.Workplane("XY").add(cq.Solid.makeCylinder(13.0, 14, cq.Vector(xc, ey1, zc), cq.Vector(0, 1, 0)))
-           .union(cq.Workplane("XY").add(cq.Solid.makeCylinder(20.0, 12, cq.Vector(xc, ey1 + 14, zc),
-                                                                cq.Vector(0, 1, 0))))
-           .union(cq.Workplane("XY").add(cq.Solid.makeCylinder(10.9, 32, cq.Vector(xc, ey1 - 32, zc),
-                                                                cq.Vector(0, 1, 0)))))
-    return frame, psu, inner, btn
+def sockel_purchased():
+    """Kaufteile im Sockel als vereinfachte Koerper: Netzteil LRS-350-24 mit
+    Klemmleiste, C14-Einbaustecker (Koerper + Frontrahmen), Lochraster mit
+    ESP32-DevKit, DC/DC-Wandler."""
+    from scripts import _sockel as SK
+    b = SK.masses_purchased()
+    x0, x1, y0, y1, z0, z1 = b["netzteil"]
+    td = P.PSU["terminal_depth"]
+    psu = _box(x0, x1 - td, y0, y1, z0, z1).union(_box(x1 - td, x1, y0, y1 - 4.0, z0 + 2.0, z1 - 2.0))
+    fx, fz = SK.psu_fan()
+    psu = psu.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(P.PSU["fan_d"] / 2 - 3, 1.0,
+                                                                 cq.Vector(fx, y1 - 0.8, fz), cq.Vector(0, 1, 0))))
+    c14 = _box(*b["c14"]).union(_box(*b["c14_front"]))
+    perf = _box(*b["lochraster"]).union(_box(*b["esp32"]))
+    for (x, z) in SK.perf_holes():
+        perf = perf.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(1.1, 3, cq.Vector(x, b["lochraster"][2] - 1, z),
+                                                                      cq.Vector(0, 1, 0))))
+    dcdc = _box(*b["dcdc"])
+    return psu, c14, perf, dcdc
 
 
 def main():
-    from scripts import _gestell as G
     from scripts import _explosion as EX
     m = {k: load_part_module(SCRIPTS / f"{k}.py") for k in (
         "01_einlaufmodul", "02_spinner", "03_nabe", "04_schaufel_rotor", "05_rotoradapter",
         "06_stator_heckmodul", "07_motoradapter", "08_heckkegel", "09_schutzgitter",
         "14_klemmring_diffusor", "15_klemmring_ventilator", "16_aderkrone_diffusor",
         "17_aderkrone_ventilator", "18_daempferelement", "20_ventilatortraeger",
-        "21_netzteilhalter", "22_elektronikgehaeuse", "23_elektronikdeckel", "24_notaus_gehaeuse",
-        "25_kabelkanal", "26_kabelkanal_deckel", "27_zugentlastung")}
+        "21_sockel_links", "22_sockel_rechts", "23_sockeldeckel", "24_anschlussplatte",
+        "25_kabelkanal", "26_kabelkanal_deckel", "27_zugentlastung", "28_beruehrungsschutz_230v",
+        "29_sockelfuss")}
     KA, K = P.COUPLING_AX, P.COUPLING
 
     for k in ("einlauf_start", "containment_start", "containment_end", "spinner_tip",
@@ -182,7 +157,7 @@ def main():
         part("14_klemmring_diffusor", "Klemmring_Diffusor", "FDM", "PETG", 12,
              m["14_klemmring_diffusor"].build(), KA["ring_a"][0], duct_side=True,
              color=(0.45, 0.47, 0.5, 1.0)),
-        part("00_gummihaut", "Gummihaut", "Kaufteil", "GUMMI", 13, skin, 0.0,
+        part("00_gummihaut", "Silikonhaut", "Kaufteil", "GUMMI", 13, skin, 0.0,
              purchased=True, mass_fraction=0.5),
         part("17_aderkrone_ventilator", "Aderkrone_Ventilator", "FDM", "TPU68D", 12,
              m["17_aderkrone_ventilator"].build().mirror("XY"), 0.0),
@@ -201,48 +176,50 @@ def main():
         parts.append(part(f"18_daempferelement_{i+1}", f"Daempferelement_{i+1}", "FDM", "TPU68D", 15,
                           dmp.translate((x, y_c, 0)), z, mass_fraction=0.5))
     relief = m["27_zugentlastung"].build()
-    rz0 = G.crossbars()[0][0]
-    parts.append(part("27_zugentlastung_1", "Zugentlastung_Netzteil", "FDM", "PETG", 17,
-                      relief.rotate((0, 0, 0), (0, 1, 0), 90).translate((P.FRAME["relief_psu_x"], G.TOP, rz0)), 0.0,
-                      frame=True))
     for i, (x, z) in enumerate(m["20_ventilatortraeger"].relief_points()):
-        parts.append(part(f"27_zugentlastung_{i+2}", f"Zugentlastung_Ventilator_{i+1}", "FDM", "PETG", 16,
+        parts.append(part(f"27_zugentlastung_{i+1}", f"Zugentlastung_Ventilator_{i+1}", "FDM", "PETG", 16,
                           relief.translate((x, ST["lug_y"], z)), 0.0))
-    frame, psu, inner, btn = frame_parts()
+
+    # --- Elektroniksockel (Rev. 4 Nachtrag) ---
+    S = P.SOCKEL
+    sock = dict(frame=True)
+    grey = (0.32, 0.33, 0.36, 1.0)
     parts += [
-        part("00_grundgestell", "Grundgestell", "Kaufteil", "ALU", 16, frame, 0.0,
-             purchased=True, frame=True),
-        part("00_netzteil", "Netzteil_GST360A24", "Kaufteil", "KAUFTEIL", 17, psu, 0.0,
-             purchased=True, frame=True),
-        part("22_elektronikgehaeuse", "Elektronikgehaeuse", "FDM", "PETG", 17,
-             m["22_elektronikgehaeuse"].build(), 0.0, frame=True),
-        part("00_platine", "Steuerplatine_ESP32_INA226", "Kaufteil", "ELEKTRONIK", 18, inner["platine"], 0.0,
-             purchased=True, frame=True),
-        part("00_relais", "Leistungsrelais", "Kaufteil", "ELEKTRONIK", 18, inner["relais"], 0.0,
-             purchased=True, frame=True),
-        part("00_wandler", "Wandler_24V_5V", "Kaufteil", "ELEKTRONIK", 18, inner["wandler"], 0.0,
-             purchased=True, frame=True),
-        part("23_elektronikdeckel", "Elektronikdeckel", "FDM", "PETG", 19,
-             m["23_elektronikdeckel"].build(), 0.0, frame=True),
-        part("24_notaus_gehaeuse", "NotAus_Gehaeuse", "FDM", "PETG_GELB", 17,
-             m["24_notaus_gehaeuse"].build(), 0.0, frame=True),
-        part("00_notaus_taster", "NotAus_Pilztaster", "Kaufteil", "NOTAUS", 18, btn, 0.0,
-             purchased=True, frame=True),
+        part("21_sockel_links", "Sockel_Links", "FDM", "PETG", 20, m["21_sockel_links"].build(), 0.0,
+             color=grey, **sock),
+        part("22_sockel_rechts", "Sockel_Rechts", "FDM", "PETG", 20, m["22_sockel_rechts"].build(), 0.0,
+             color=grey, **sock),
     ]
-    holder = m["21_netzteilhalter"].build()
-    x0, x1 = P.FRAME["psu_x"]
-    for i, z in enumerate(G.psu_holder_z()):
-        parts.append(part(f"21_netzteilhalter_{i+1}", f"Netzteilhalter_{i+1}", "FDM", "PETG", 18,
-                          holder.translate(((x0 + x1) / 2.0, G.TOP, 0)), z, frame=True))
+    foot = m["29_sockelfuss"].build()
+    for i, (x, z) in enumerate(S["feet"]):
+        parts.append(part(f"29_sockelfuss_{i+1}", f"Sockelfuss_{i+1}", "FDM", "TPU68D", 21,
+                          foot.translate((x, S["table_y"], z)), 0.0, **sock))
+    psu, c14, perf, dcdc = sockel_purchased()
+    parts += [
+        part("00_netzteil", "Netzteil_LRS-350-24", "Kaufteil", "KAUFTEIL", 22, psu, 0.0,
+             purchased=True, color=(0.72, 0.74, 0.76, 1.0), **sock),
+        part("00_c14_einbaustecker", "C14_Einbaustecker_Schalter_Sicherung", "Kaufteil", "ELEKTRONIK", 22,
+             c14, 0.0, purchased=True, color=(0.1, 0.1, 0.1, 1.0), **sock),
+        part("00_lochraster_esp32", "Lochraster_ESP32_DevKit", "Kaufteil", "ELEKTRONIK", 23, perf, 0.0,
+             purchased=True, color=(0.1, 0.45, 0.25, 1.0), **sock),
+        part("00_dcdc", "DC_DC_24V_5V", "Kaufteil", "ELEKTRONIK", 23, dcdc, 0.0,
+             purchased=True, color=(0.1, 0.25, 0.6, 1.0), **sock),
+        part("28_beruehrungsschutz_230v", "Beruehrungsschutz_230V", "FDM", "PETG", 24,
+             m["28_beruehrungsschutz_230v"].build(), 0.0, color=(0.85, 0.2, 0.15, 1.0), **sock),
+        part("24_anschlussplatte", "Anschlussplatte", "FDM", "PETG", 25, m["24_anschlussplatte"].build(), 0.0,
+             color=(0.45, 0.47, 0.5, 1.0), **sock),
+        part("23_sockeldeckel", "Sockeldeckel", "FDM", "PETG", 26, m["23_sockeldeckel"].build(), 0.0,
+             color=(0.45, 0.47, 0.5, 1.0), **sock),
+    ]
     duct, lid = m["25_kabelkanal"].build(), m["26_kabelkanal_deckel"].build()
-    for i, (ax, fix, a0, a1) in enumerate(G.duct_segments()):
+    for i, (ax, fix, a0, y0) in enumerate(P.DUCT["segments"]):
         for key, shp, nm in (("25_kabelkanal", duct, "Kabelkanal"), ("26_kabelkanal_deckel", lid, "Kabelkanal_Deckel")):
             if ax == "x":
-                pl = shp.translate((a0, G.TOP, fix))
+                pl = shp.translate((a0, y0, fix))
             else:
-                pl = shp.rotate((0, 0, 0), (0, 1, 0), -90).translate((fix, G.TOP, a0))
-            parts.append(part(f"{key}_{i+1}", f"{nm}_{i+1}", "FDM", "PETG", 17 if key.startswith("25") else 19,
-                              pl, 0.0, frame=True))
+                pl = shp.rotate((0, 0, 0), (0, 1, 0), -90).translate((fix, y0, a0))
+            parts.append(part(f"{key}_{i+1}", f"{nm}_{i+1}", "FDM", "PETG", 23 if key.startswith("25") else 24,
+                              pl, 0.0, **sock))
 
     asm = cq.Assembly()
     for p in parts:

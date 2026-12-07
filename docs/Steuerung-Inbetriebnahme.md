@@ -23,7 +23,7 @@ Vorab lesen: [Steuerung-Hardware.md](Steuerung-Hardware.md)
 
 | | Punkt |
 |---|---|
-| ☐ | Not-Aus verdrahtet, Funktion durch Druecken geprueft (Relais faellt ab, XT60 spannungslos; Elektroschema Abschnitt 6) |
+| ☐ | Not-Aus-Zwischenstecker (mit Wiederanlaufschutz) in der Zuleitung, Funktion geprueft; 230-V-Verdrahtung von einer Elektrofachkraft abgenommen, Netzteil auf 230 V (Elektroschema Abschnitt 6) |
 | ☐ | Netzteil 24 V, Strombegrenzung oder Sicherung 20 A eingebaut |
 | ☐ | Massepunkt sternfoermig, Leistungs- und Signalmasse getrennt gefuehrt |
 | ☐ | INA226-Shunt in der **Minusleitung**, Shuntwert in der Konfiguration eingetragen |
@@ -304,7 +304,7 @@ Drehzahl, etwa 2500 1/min:
 |---|---|---|
 | Totmann | Handy sperren, 3 s warten | `watchdog`, Rampe auf null |
 | Not-Halt | Knopf in der Oberflaeche | sofort Leerlauf, verriegelt |
-| Not-Aus (Hardware) | Pilzkopf druecken | Relais faellt ab, Motor stromlos, ESP32 (bleibt versorgt) meldet `estop` |
+| Not-Aus (Hardware) | Pilzkopf am Zwischenstecker druecken | Geraet stromlos, Motor trudelt aus; nach Entriegeln und Einschalten startet der ESP32 gesperrt |
 | Drehzahlsignal | Hall-Stecker im Lauf ziehen | `hall_lost`, sofort Leerlauf |
 | Uebertemperatur | `temp_trip_c` kurz auf 30 setzen | `overtemp`, Rampe auf null |
 | Ueberstrom | `current_trip_a` kurz auf 1 setzen | `overcurrent`, sofort Leerlauf |

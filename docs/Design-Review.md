@@ -521,3 +521,64 @@ per Klopftest bestaetigen. Firmware-Aenderungen fuer Relais und Not-Aus
 umgesetzt. Die Teilenummer des 16-AWG-Crimpkontakts zum Mini-Fit-Gehaeuse
 beim Haendler waehlen.
 
+
+## Rev. 4, Nachtrag: Silikonhaut und Elektroniksockel
+
+Details: Bericht Abschnitt 16.1-16.6 und 17, `docs/Elektroschema.md`
+(Stufe 1). Pruefskript: **96/96 bestanden** (Rev. 4: 73/73); Explosion
+9042 Stellungen ohne Durchdringung.
+
+**Haut.** Drei Varianten verglichen (Bericht 16.2): flexibler
+Lueftungsstutzen DN 150 (Gewebe, Blechstutzen mit Stufen > 0,3 mm, zu
+lang - verworfen), Elastomerplatte 1 mm (gewaehlt: **Silikon 40 A**),
+TPU 85A/90A ueber die externe Spule (6-10fach steifer, Torsion 314-575
+N·m/rad, Rollen/Nicken > 30 Hz - verworfen). Die 1-mm-Silikonhaut traegt
+300 Pa ohne Stuetze (Einbeulung 0,21 mm bei 28 mm freier Laenge). Die
+Adern sind deshalb **nicht verklebt**, nur Schutz und Gestaltung
+(1,5 mm hoch statt 3 mm, 0,3 mm Luft zur Haut) und tragen nichts zur
+Steifigkeit bei.
+
+**Sockel.** Die ganze Elektronik sitzt in einem gedruckten Sockel unter
+dem Ventilator; ins Geraet geht nur ein Kaltgeraetekabel, der Not-Aus ist
+ein Zwischenstecker in der Zuleitung. Netzteil LRS-350-24 mit C14-
+Einbaustecker (Schalter, T 5 A H), Beruehrungsschutz IP2X, klassisches
+ESP32-DevKit, DC/DC, XT60 und GX12. Hinweis: das LRS-350 hat einen
+eingebauten temperaturgesteuerten Luefter, keine reine Konvektion; der
+Sockel fuehrt ihm die Luft von oben zu (Bericht 17.4).
+
+### Vergleich Rev. 4 → Rev. 4 Nachtrag
+
+| Groesse | Rev. 4 | Rev. 4 Nachtrag |
+|---|---|---|
+| Haut | Latex 0,25 mm, auf den Adern verklebt | **Silikon 1,0 mm 40 A, nicht verklebt** |
+| Adern | 0,8 x 3 mm, 45°, stuetzen die Haut | 0,8 x 1,5 mm, 28°, nur Schutz; A und B axial trennbar (bei 35° verhakten sie sich) |
+| Freie Laenge / Baulaenge Kupplung | 20 / 41 mm | 28 / **49 mm** |
+| Masse Kupplung | 127 g | **134 g** |
+| Kupplung axial / Umfang | 26,5 / 9,2 N/mm | 38,1 / 9,7 N/mm |
+| Kupplung Torsion / Kippen | 53 / 75 N·m/rad | 56 / 109 N·m/rad |
+| Einbeulung 300 Pa | 0,138 mm (gestuetzt) | 0,205 mm (ohne Stuetze) |
+| Hoechste Eigenfrequenz nominal / obere Schaetzung | 25,0 / 35,3 Hz | 26,2 / 36,4 Hz (Faktor 3,5 / 2,5) |
+| Torsion/Querschub-Moden obere Schaetzung | ≤ 26,1 Hz | ≤ 26,3 Hz |
+| Unterbau | Alu-Profil 2020 (1,32 kg) + Gummifuesse | gedruckter Sockel 21-24 + TPU-Fuesse 29 |
+| Achshoehe ueber Tisch | 193 mm | **238 mm** |
+| Netzteil | GST360A24-C6P, 1,4 kg, steckerfertig | **LRS-350-24**, 0,76 kg, im Sockel verdrahtet (Elektrofachkraft) |
+| Not-Aus | Pilztaster + 40-A-Relais in der 24-V-Leitung | Not-Aus-Zwischenstecker in der Schuko-Zuleitung |
+| Steuerung | ESP32-S3-DevKitC-1 | klassisches ESP32-DevKit (Firmware-Umstellung offen) |
+| Sicherungen | 20 A + 2 A ATO | T 5 A H (C14) + 2 A (DC/DC) |
+| Sockel-Eigenfrequenzen | - | Deckel 182, Platte 181, Boden 223, auf Fuessen 1132 Hz |
+| Geraet gesamt (ohne Kanalseite) | 5,71 kg, Schwerpunkt 102 mm | **4,38 kg**, Schwerpunkt 144 mm |
+| Kippen Schub / Moment / beides / Rutschen | 10 / 4,1 / - / 3,8 | 4,4 / 4,2 / 2,1 / 2,9 |
+| Druckteile Gestell/Elektronik | 21-27: 383,5 g | 21-30: 1027 g |
+| **Teilenummern / Druckteile (Stueck)** | **27 / 49** | **30 / 49** |
+| Druckmasse gesamt | 2407 g | ca. 3039 g |
+| Kaufteile entfallen | - | Alu-Profile, Winkel, Nutensteine, Gummifuesse, GST360 mit Mini-Fit, Relais mit Treiber, Not-Aus-Taster, ATO 20 A, Kabelverschraubungen, Latexfolie |
+| Kaufteile neu | - | LRS-350-24, C14 mit Schalter/Sicherung, T5A (2), Not-Aus-Zwischenstecker, GX12, Aderleitung 1,0 mm², Flachsteckhuelsen, Gabelkabelschuhe, M5-Einsaetze, Silikonplatte |
+
+Die Druckmasse steigt um ca. 630 g, das Geraet wird aber 1,3 kg
+leichter (kein Alu-Gestell, leichteres Netzteil). Die Standsicherheit
+sinkt mit dem hoeheren Schwerpunkt, bleibt aber in allen Faellen ≥ 2.
+
+Offene Punkte: Wanddicke am C14-Ausschnitt mit Pruefteil 30 festlegen;
+Lage des 115/230-V-Schalters und Schmelzintegral der T5A am Bauteil
+pruefen; Firmware auf den klassischen ESP32 umstellen (`docs/Elektroschema.md`
+Abschnitt 7, nicht umgesetzt); Temperaturen im Dauerlauf messen.

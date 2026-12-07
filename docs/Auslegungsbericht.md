@@ -16,6 +16,11 @@ uebernommen - dieser Bericht und der Code verwenden dieselben Symbole.
 > Nachtrag: Schwingungsentkopplung (TPU-Faltenbalg mit innenliegendem
 > Gummiband, Daempferfuesse) und Sensorhalter (Abschnitt 16).
 >
+> **Rev. 4** (mit Nachtrag): Kupplung aus Aderkronen TPU 68D und
+> Silikonhaut 1 mm ohne Stuetze (Abschnitt 16), Elektroniksockel mit
+> Netzteil LRS-350-24, C14-Einbaustecker und ESP32 unter dem Ventilator,
+> Not-Aus als Zwischenstecker (Abschnitt 17, `docs/Elektroschema.md`).
+>
 > **Rev. 2** (Design-Review, `docs/Design-Review.md`): Die Abschnitte 1-8,
 > 10-12, 14 und 15 wurden neu gerechnet. Rev. 1 erreichte nach Nachrechnung
 > an der Geometrie nur ca. 34 Pa (Stator spiegelverkehrt, Rotor zu wenig
@@ -513,47 +518,44 @@ am gebauten Windkanal gemessen:
 
 ## 14. Pruefergebnisse (aus `scripts/pruefskript.py`, tatsaechlich ausgefuehrt)
 
-Rev. 4 (neue Kupplung, Daempferelemente, Grundgestell mit Elektronik,
-gestaffelte Explosion), ausgefuehrt mit allen 27 Teilnummern und der Baugruppe inkl.
-vereinfachtem Modell des D-Power BULLET 4108-320 (Haendlermasse, Rest
-ANNAHME) und vereinfachten Kaufteilen (Profile, Netzteil, Elektronik,
-Not-Aus). **Gesamtergebnis: 73/73 bestanden.** Spiel, Kollisionen und
-Anlagen sind in der Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
+Rev. 4 mit Nachtrag (Silikonhaut, Elektroniksockel 21-30), ausgefuehrt
+mit allen 30 Teilnummern und der Baugruppe inkl. vereinfachtem Modell des
+D-Power BULLET 4108-320 und vereinfachten Kaufteilen (Netzteil LRS-350-24
+mit Klemmleiste, C14-Einbaustecker, Lochraster mit ESP32, DC/DC).
+**Gesamtergebnis: 96/96 bestanden.** Spiel, Kollisionen und Anlagen sind in der
+Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 
 | Pruefung | Ergebnis |
 |---|---|
-| Bauraum je Verfahren, gueltige Volumenkoerper (13 Teile) | OK - groesstes FDM-Teil 190 mm (Stator-Heckmodul 189 mm hoch), groesstes SLS-Teil 60 mm |
+| Bauraum je Verfahren, gueltige Volumenkoerper (alle Teile) | OK - Sockelteile ≤ 236 mm (max. 230 mm) |
 | Spitzenspiel gemessen, 9 Schaufeln und entlang der Spitze | OK - 0,750 mm ueberall |
-| Spalt Profil/Nabe an Vorder- und Hinterkante | OK - 0,000 mm |
-| Schaufel/Nachbarschaufel | OK - Abstand 7,57 mm |
-| Rotierend gegen stehend ohne Schaufelspitze, ≥ 1,0 mm (Motormasse noch nicht gemessen) | OK - min. 1,50 mm (Nabenmantel/Statornabe, axial); Mantelring/Motor-Reglerteil 2,50 mm; Mantelring/Motoradapter 2,50 mm |
-| Glocke Ø47 im Nabenmantel, ≥ 2,5 mm radial | OK - 2,50 mm am Magnetring (Ø52), 5,00 mm am Mantel (Ø57) |
-| Anlagen ohne Durchdringung (8 Verbindungen inkl. Motor/Motoradapter, Rotoradapter/Glocke, Heckkegel/Statornabe) | OK - Abstand 0,000 mm, Ueberschneidung 0,000 mm³ |
-| Schaufelfuesse in den Nuten | OK |
-| Laufrad ± c̄ im Containment | OK - Laufrad z = 56-95, Containment 19,5-129,5 |
-| Aerodynamische Kriterien (D, de Haller, Solidity, Z, Nabenmarge) | OK - unveraendert gegen Rev. 2 |
-| Schwerpunkt Laufrad auf der Achse | OK - x = y = 0,000 mm |
-| Fliehkraft 1,2 n, SF ≥ 4 an allen Nachweisstellen (Abschnitt 12) | OK - min. SF 8,1 |
-| SLS-Mindestwand 1,5 mm an tragenden Stellen | OK |
-| 24 V ≤ 25,2 V; Strom 1,2 n ≤ 40 A und ≤ Netzteil | OK - 10,6 A |
-| Leistung 1,2 n ≤ halbe Motor-Maximalleistung | OK - 254 W / 630 W |
-| Gasstellung bei 5500 1/min 70-85 % | OK - 71,6 % |
-| 1,2 n mit 24 V erreichbar | OK - ca. 21,2 V noetig |
-| Flash-Anschluss/Reverse-Schalter im Mittelfenster Ø16 | OK - **fuer die ANNAHME-Lage**, nach Messung erneut pruefen |
-| Kabelkanal-Fuellgrad ≤ 45 % / Wand der Strebe ≥ 1,6 mm | OK - 42 % (Hall + DS18B20 in einem Kabel) / 1,90 mm |
-| Anlagen Krone B/Einlauf, Klemmringe/Kronen, Traeger/Anschraubaugen, Daempfer/Traeger und Gestell, Netzteil, Elektronik- und Not-Aus-Gehaeuse/Profile | OK - Abstand 0,000 mm, ohne Durchdringung |
-| Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Abschnitt 16) | OK - max. 25,0 Hz (Faktor 3,7); obere Schaetzung 35,3 Hz (Faktor 2,6, Pruefung ≥ 2,5) |
+| Spalt Profil/Nabe an Vorder- und Hinterkante / Schaufel zu Nachbarschaufel | OK - 0,000 mm / 7,57 mm |
+| Rotierend gegen stehend ohne Schaufelspitze, ≥ 1,0 mm | OK - min. 1,50 mm |
+| Glocke Ø47 im Nabenmantel, ≥ 2,5 mm radial | OK - 2,50 mm am Magnetring, 5,00 mm am Mantel |
+| Anlagen ohne Durchdringung (25 Verbindungen: Ventilator, Kupplung, Daempfer, Sockelwannen/-deckel/-platte, Netzteil, C14, Haube, Fuesse, Kanal, Lochraster) | OK - Abstand 0,000 mm, Ueberschneidung 0,000 mm³ |
+| Beruehrungsschutz mit Luft ueber dem Netzteil | OK - 0,20 mm |
+| Laufrad ± c̄ im Containment; aerodynamische Kriterien | OK - unveraendert |
+| Fliehkraft 1,2 n, SF ≥ 4 (Abschnitt 12) / SLS-Mindestwand | OK - min. SF 8,1 |
+| 24 V ≤ 25,2 V; Strom 1,2 n ≤ 40 A und ≤ Netzteil; Leistung ≤ halbe Motorleistung | OK - 10,6 A; 254 W / 630 W |
+| Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Abschnitt 16.5) | OK - max. 26,2 Hz (Faktor 3,50); obere Schaetzung 36,4 Hz (Faktor 2,52, Pruefung ≥ 2,5) |
 | Kanalwand-Stufen 0 … 0,3 mm, nur nach aussen | OK - +0,20 / +0,10 / +0,15 / +0,20 mm (± 0,10) |
-| Haut bei 300 Pa ≤ 0,15 mm / Adern ≤ 0,2 mm und ≤ 0,2 Rm_Z | OK - 0,138 mm / 0,147 mm, 1,25 MPa |
-| Adern A/B beruehren sich nicht (−Verdrehung beim Anlauf) / Aderspitzen zum Gegenbund | OK - 9,0 − 0,69 mm / 4,0 − 0,23 mm |
-| Kupplung ≤ 1/3 der Rev.-3-Masse / Klemmringe ≤ 10 mm / Baulaenge ≤ 50 mm | OK - 127 g (22 %) / 8 mm / 41 mm |
-| Daempfer: Einfederung, Lastteilung, symmetrisch zum Schwerpunkt | OK - 0,88 mm, 49 % vorn, Δz 1,0 mm |
-| Daempferspannung dauernd ≤ 5 MPa / kurzzeitig mit 1,19 N·m ≤ 7,8 MPa | OK - 4,07 / 6,57 MPa |
-| Gestell/Traeger ohne Verbindung zur Kanalseite | OK - 39,9 mm |
-| ADXL345-Sockel ueber dem Leitrad / DS18B20-Bohrung Wand ≥ 1,5 mm | OK / OK - 2,3 mm |
-| Explosion: ≥ 50 Stellungen, Netzkollision, alle frei bei 100 % (Abschnitt 17.4) | OK - 7390 Stellungen, 0 Durchdringungen, min. 6,2 mm |
-| Kippen Schub / Moment + Schub / Rutschen | OK - SF 10 / 4,1 / 3,8 |
-| Sicherung 20 A, Relais ≥ 30 A, Antenne/USB, Not-Aus auf der Bedienseite | OK |
+| Silikonhaut ohne Stuetze bei 300 Pa ≤ 0,3 mm, Wand ≥ Diffusorradius | OK - 0,205 mm, r min 75,09 mm |
+| Haut umlaufend gespannt (Umfangsvorspannung ≥ 1,5 x p·R) | OK - Faktor 2,24 |
+| Adern nicht verbunden (Luft ≥ 0,15 mm), lastfrei | OK - 0,30 mm |
+| Hautvariante = weichste zulaessige ohne Stuetze (16.2) | OK - Silikon 1,0 mm 40 A |
+| Adern A/B beruehren sich nicht / axial trennbar / Spitzen zum Gegenbund | OK - 11,8 − 0,67 mm / 22,0 ≤ 24,0 mm / 4,0 − 0,17 mm |
+| Kupplung ≤ 1/3 der Rev.-3-Masse / Klemmringe ≤ 10 mm / Baulaenge ≤ 50 mm | OK - 134 g (23 %) / 8 mm / 49 mm |
+| Daempfer: Einfederung, Lastteilung, Symmetrie, Spannung dauernd/kurzzeitig | OK - 0,88 mm, 49 % vorn, Δz 0,7 mm, 4,04 / 6,33 MPa |
+| Sockel/Traeger ohne Verbindung zur Kanalseite | OK - 66,5 mm |
+| Explosion: Netzkollision, alle frei bei 100 % (Abschnitt 17.6) | OK - 9042 Stellungen, 0 Durchdringungen, 7 Rastverbindungen elastisch, min. 8,2 mm bei 100 % |
+| Kippen Schub / Moment / beides; Rutschen | OK - SF 4,4 / 4,2 / 2,1; 2,9 |
+| Sockel-Eigenfrequenzen ≥ 1,5 x Drehfrequenz | OK - Deckel 182, Platte 181, Boden 223, auf Fuessen 1132 Hz |
+| Netzteilluefter frei (≥ 20 mm) / M4-Einschraubtiefe ≤ 3 mm | OK - 20,0 mm / 2,2 mm |
+| C14: ≥ 15 mm frei, Leitungen ohne Knick; Ausschnitt in der Pruefteil-Wanddicke | OK - 2,0 mm, Ausschnitt 47,4 x 27,7 mm |
+| T 5 A: Nennstrom ≥ 1,25 x 3,4 A, Einschaltstoss ≤ 0,3 I²t | OK - 4,5 ≥ 4,25 A; 5,4 ≤ 12 A²s |
+| AWG 12 / XT60 tragen die Strombegrenzung 140 %; DC/DC-Zuleitung mit 2 A | OK - 20,4 ≤ 25 A; 0,25 < 2 ≤ 6 A |
+| ESP32-Antenne am Rand, ≥ 30 mm vom Netzteil, kein Metall darueber; USB erreichbar | OK - 3,0 mm / 34 mm / keins; Buchse 2,0 mm hinter der Wand |
+| 230 V / SELV getrennt; Schlitze ≤ 3 mm; Warmluft nicht auf den ESP32 | OK - Haubenwand zwischen Klemme 3 und 4, Abstand 36 mm; 3,0 mm; Trennwand |
 
 Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
 (Rev. 2: 170,7 g), Schwerpunkt z = 78,0 mm.
@@ -571,23 +573,30 @@ Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
 | 9 | Schutzgitter | FDM | 180 × 180 × 4 | 64,5 g |
 | 10-13 | Pruefkoerper | FDM/SLS | — | 1,4-36,8 g |
 | 14 / 15 | Klemmring Diffusor / Ventilator | FDM | 182 × 182 × 8 | 31,9 / 32,7 g |
-| 16 / 17 | Aderkrone Diffusor / Ventilator | FDM TPU for AMS 68D | 183 × 183 × 27,1 | 28,6 / 30,3 g |
+| 16 / 17 | Aderkrone Diffusor / Ventilator | FDM TPU for AMS 68D | 183 × 183 × 35,1 | 23,0 / 24,7 g |
 | 18 | Daempferelement (je Stk., 4 Stk.) | FDM TPU for AMS 68D | 53,6 × 50 × 24 | 9,3 g |
 | 19 | Zentrierlehre | FDM | 150,3 × 150,3 × 23 | 43,6 g |
 | 20 | Ventilatortraeger | FDM | 197,9 × 130 × 8 | 179,9 g |
-| 21 | Netzteilhalter (je Stk., 2 Stk.) | FDM | 128 × 49,5 × 20 | 17,2 g |
-| 22 / 23 | Elektronikgehaeuse / -deckel | FDM | 150 × 100 × 62 / 5,4 | 143,9 / 45,4 g |
-| 24 | Not-Aus-Gehaeuse | FDM PETG gelb | 91 × 62 × 50 | 47,4 g |
-| 25 / 26 | Kabelkanal / Deckel (je 5 Stk.) | FDM | 104 × 31,6 × 16 / 5,2 | 14,7 / 6,7 g |
-| 27 | Zugentlastung (3 Stk.) | FDM | 32 × 12 × 11,9 | 1,7 g |
+| 21 / 22 | Sockel links / rechts | FDM | 230 × 132 × 66 | ca. 258 / 252 g |
+| 23 | Sockeldeckel | FDM | 230 × 202 × 17 | 300,5 g |
+| 24 | Anschlussplatte | FDM | 230 × 68 × 29 | 98,6 g |
+| 25 / 26 | Kabelkanal / Deckel (je 3 Stk.) | FDM | 80 × 31,6 × 16 / 5,2 | 11,4 / 5,2 g |
+| 27 | Zugentlastung (2 Stk.) | FDM | 32 × 12 × 11,9 | 1,7 g |
+| 28 | Beruehrungsschutz 230 V | FDM | 63,6 × 58,8 × 54 | 19,2 g |
+| 29 | Sockelfuss (4 Stk.) | FDM TPU for AMS 68D | Ø24 × 18 | 6,1 g |
+| 30 | Pruefteil C14-Ausschnitt | FDM | 192 × 52,8 × 3 | 20,7 g |
 
 **Ausdruecklich NICHT geprueft:** die tatsaechlichen Motormasse
 (Lochbilder, Reglerteil, Lage Flash/Reverse - ANNAHME bis zur Messung);
 Rundheit/Koaxialitaet der gedruckten Bohrung; Festigkeit nur als
 Handrechnung; Kuehlluftstrom und Temperaturen nur abgeschaetzt (Messung
-beim Probelauf); keine CFD, keine Festigkeits-FEM; Schwingungen nur als
-Starrkoerpermodell mit Ersatzfedern (Haut aus einem ebenen FE-Modell,
-Daempfer aus einem Stabwerk); Elektrik nur Bemessung.
+beim Probelauf), auch im Sockel (Netzteil mit eigenem Luefter); keine
+CFD, keine Festigkeits-FEM; Schwingungen nur als Starrkoerpermodell mit
+Ersatzfedern (Haut aus einem ebenen FE-Modell, Daempfer aus einem
+Stabwerk, Sockelplatten als Plattenstreifen); Elektrik nur Bemessung,
+keine Pruefung nach DIN VDE 0701-0702 (Elektrofachkraft, Elektroschema
+Abschnitt 6); Lage des 115/230-V-Schalters und Schmelzintegral der
+Sicherung nicht aus Datenblaettern belegt.
 
 ## 15. Zusammenfassung aller Annahmen
 
@@ -613,16 +622,20 @@ Daempfer aus einem Stabwerk); Elektrik nur Bemessung.
 | 18 | Regelstrecke PT1: K ≈ 77 (1/min)/%, τ ≈ 0,27 s; PI-Startwerte Kp 0,007, Ki 0,026 | aus J ≈ 1,9·10⁻⁴ kg·m² und M ~ ω² (Abschnitt 13), beim ersten Lauf nachstellen |
 | 19 | 24-V-Netzteil am 6S-Regler | 24 V ≤ 25,2 V (6S voll); Zulaessigkeit fuer Dauerbetrieb beim Haendler bestaetigen lassen |
 | 20 | TPU for AMS 68D: Datenblatt E 1190/600 MPa (X-Y/Z), Rm 22,4/11,2 MPa; ν = 0,45 und dynamisch x1,2 **ANNAHME**; Daempfer nominal mit E_Z | Datenblatt Bambu Lab V1.0; stehend gedruckt laeuft die Biegespannung an den Ringflanken quer zu den Schichten |
-| 21 | Naturkautschukfolie 0,25 mm: E = 1,5 MPa, ν = 0,49, dynamisch x1,3; Vordehnung 8 % (Umfang) / 4 % (axial) | ca. 40 Shore A |
-| 22 | Haut-FE: Scheibe + Balken (Adern), Unterdruck als vorgespannte Membran auf Ringbettung | Abschnitt 16.3; Adernanbindung an die Haut als starr verklebt |
+| 21 | Silikonplatte 1,0 mm 40 Shore A: E = 1,70 MPa (Gent), ν = 0,49, dynamisch x1,3; Vordehnung 3 % (Umfang) / 7 % (axial). Vergleich: Latex 1,5 MPa, EPDM 60 A 3,62 MPa, TPU 85A/90A ca. 12/22 MPa | Rev. 4 Nachtrag; Haerte ± 5 Shore A (Abschnitt 16.2) |
+| 22 | Haut-FE: Scheibe mit Biegesteifigkeit + Vorspannung, in den Sitzen eingespannt; Adern nicht verbunden | Abschnitt 16.4; `COUPLING["skin_bonded"] = False` |
 | 23 | Diffusoraustritt Ø150,0, Flansch Ø190, 8x M3 auf Lk 172, Dicke 6 mm | Vorgabe/ANNAHME; Zentrierung von Ring A mit der Zentrierlehre |
 | 24 | Exzentrizitaet/Toleranz je Wandstufe ± 0,10 mm | Zentrierlehre (Krone A), Stifte (Krone B), Folienstaerke ± 0,05 |
 | 25 | ADXL345-Platine GY-291: 20,3 x 15,4 mm, 2 Loecher Abstand 15 mm | ANNAHME, an der Platine pruefen (`params.SENSORS`) |
 | 26 | Schub 4,4 N, Anlauf-/Bremsmoment 1,19 N·m (Kt = 0,0298 N·m/A aus Kv, 40 A), Reibbeiwert Fuss/Tisch 0,3 | konservativ: das Netzteil liefert nur ca. 15-22 A |
-| 27 | Massen Kaufteile: Profil 0,45 kg/m, Netzteil 1,4 kg (Datenblatt), Elektronik 125 g, Not-Aus 110 g | Herstellerangaben/Schaetzung |
-| 28 | Strombelastbarkeit 16 AWG im Buendel 10 A je Ader; 2,5 mm² 24 A | DIN VDE 0298-4, Verlegeart B2; konservativ |
+| 27 | Massen Kaufteile: Netzteil LRS-350-24 0,76 kg (Datenblatt), C14 60 g, Lochraster mit ESP32 40 g, DC/DC 15 g, Leitungen 120 g | Herstellerangaben/Schaetzung |
+| 28 | AWG 12 16-25 A, AWG 14 10-16 A (Mean Well Installationsanleitung); 1,0 mm² fuer ≤ 3,4 A | Netzteil begrenzt auf max. 140 % = 20,4 A |
+| 29 | ESP32-DevKitC V4 54,4 x 27,9 mm; DC/DC 43 x 21 x 14 mm; XT60-Flansch Lochabstand 23 mm; Shunt Lochabstand 70 mm | ANNAHME, Parameter in `CTRL`/`CONN`, an den Bauteilen pruefen |
+| 30 | Einschaltstoss LRS-350 60 A fuer 3 ms; Schmelzintegral T 5 A ca. 40 A²s, Pulsfaktor 0,3, Temperaturminderung 0,9 | Dauer und I²t nicht im Datenblatt; Herstellertabelle der Sicherung pruefen |
+| 31 | E-Modul PETG gedruckt 1500 MPa fuer die Sockel-Eigenfrequenzen | konservativ (Filament 2000 MPa) |
+| 32 | Lage des 115/230-V-Schalters am Netzteil | nicht im Datenblatt; am Geraet pruefen |
 
-## 16. Schwingungsentkopplung und Kupplung (Rev. 4)
+## 16. Schwingungsentkopplung und Kupplung (Rev. 4 mit Nachtrag)
 
 Ziel: Der Ventilator steht auf Daempferelementen und ist mit dem Kanal
 nur ueber eine weiche Kupplung verbunden. Alle Starrkoerper-
@@ -631,7 +644,8 @@ unter der Drehfrequenz von 91,7 Hz bei 5500 1/min. Dann werden
 Unwuchtkraefte nur mit 1/(r²−1) ≤ 1/8 uebertragen. Rechnung:
 `scripts/schwingung.py` und `scripts/_haut_fe.py`, Pruefung im
 Pruefskript Abschnitt 11. Rev. 3 (Ringe, Faltenbalg TPU 95A, Gummiband)
-ist ersetzt: 585 g und 130,8 mm Baulaenge werden zu **127 g und 41 mm**.
+ist ersetzt: 585 g und 130,8 mm Baulaenge werden zu **134 g und 49 mm**
+(Nachtrag: Silikonhaut 1 mm, freie Laenge 28 mm).
 
 ### 16.1 Werkstoff TPU for AMS (68D) und das Konzept Haut + Adern
 
@@ -640,28 +654,95 @@ E = 1190 MPa in der Druckebene und 600 MPa quer dazu, ist also
 fast so steif wie PETG. Eine geschlossene duennwandige 68D-Huelle Ø150 waere
 in Torsion und Querschub viel zu steif: schon 0,4 mm Wand ergeben
 3000-9000 N·m/rad Torsion. Fuer Rollen < 30 Hz sind ≤ ca. 280 N·m/rad
-zulaessig. Die Weichheit muss deshalb aus der Geometrie kommen:
+zulaessig. Die Weichheit muss deshalb aus der Haut kommen:
 
-- **Gummihaut** (Kaufteil, 0,25 mm Naturkautschuk): bildet die glatte
-  Kanalwand und dichtet. Sie ist in je einen 6-mm-Sitz der beiden
-  Kronen buendig eingeklebt und mit 8 % Umfangs- und 4 % Axialvordehnung
-  faltenfrei gespannt.
+- **Haut** (Kaufteil, Silikonplatte 1,0 mm, 40 Shore A, E ≈ 1,7 MPa nach
+  Gent): bildet die glatte Kanalwand und dichtet. Sie ist in je einen
+  6-mm-Sitz der beiden Kronen buendig eingeklebt (Primer + Sekunden-
+  kleber) und mit 3 % Umfangs- und 7 % Axialvordehnung faltenfrei
+  gespannt. Der Ring ist geschaeftet gestossen (5 mm), die Naht traegt
+  innen nicht auf.
+- **Stuetzbedarf bei 300 Pa:** Die Haut traegt den Unterdruck ohne
+  Stuetze. Ueber die freie Laenge von 28 mm (Membran mit Vorspannung und
+  Biegesteifigkeit, FE) beult sie **0,205 mm** ein (Grenze 0,3 mm). Die
+  Umfangsvorspannung haelt sie dabei gespannt: Reserve gegen Faltenbildung
+  2,2 (Grenze 1,5). Adern koennten nur stuetzen, wenn die Haut auf ihnen
+  verklebt waere - das versteift die Kupplung (16.2) und wird nicht
+  gemacht.
 - **Aderkronen 16/17** (68D): Flansch mit Lappen fuer 8x M3 (Lk 172),
-  Bund 78,55 mm und je 10 Adern. Die Adern sind 0,8 mm breit
-  (Umfangsrichtung) und 3 mm hoch (radial). Sie verzweigen sich nach 5 mm
-  Stamm in zwei Aeste unter 45° mit je einem Seitenzweig und enden 4 mm
-  vor dem Gegenbund. Die Adern von A und B greifen auf Luecke ineinander,
-  lichter Abstand 9,0 mm. Radial sind sie steif, in der Hautebene
-  biegeweich. Die Haut ist auf ihnen verklebt, sie halten sie gegen den
-  Unterdruck. Die 45°-Aeste drucken ohne Stuetzen.
+  Bund und je 10 Adern. Die Adern sind **nur Schutz und Gestaltung**:
+  so leicht wie moeglich (0,8 mm breit, 1,5 mm hoch), mit 0,3 mm Luft
+  ausserhalb der Haut, **nicht verklebt**. Sie verzweigen sich nach 5 mm
+  Stamm in zwei Aeste unter 28° und enden 4 mm vor dem Gegenbund. Die
+  Adern von A und B greifen auf Luecke ineinander, lichter Abstand
+  11,8 mm. Der Astwinkel ist auf ≤ 30° begrenzt: bei 35° haetten sich die
+  Y-foermigen Adern von A und B bei 28 mm freier Laenge verhakt
+  (2 x Spreizung + Aderbreite + 1 mm = 22,0 ≤ 24,0 mm halbe Teilung),
+  die Kronen liessen sich axial nicht mehr trennen. Weil sie die Haut nicht beruehren und einander nicht
+  beruehren, tragen sie **nichts** zur Steifigkeit bei. Sie schuetzen die
+  Haut aussen gegen Finger und Werkzeug.
 - **Klemmringe 14/15** (PETG, 8 mm hoch): klemmen die Kronenflansche,
   tragen die Gewindeeinsaetze. Krone A wird mit der Zentrierlehre
   zentriert, Krone B mit zwei Stiften.
 
-Zwischen Kanal und Ventilator gibt es keinen steifen Weg: Haut und
-Adern von A enden frei vor B und umgekehrt.
+Zwischen Kanal und Ventilator gibt es keinen steifen Weg: die Adern von
+A enden frei vor B und umgekehrt, die einzige Verbindung ist die Haut.
 
-### 16.2 Kanalwand: Stufen und Einfluss auf die Stroemung
+### 16.2 Hautvarianten
+
+Gleiches FE fuer alle Varianten (freie Laenge 28 mm, 10 Adern, 300 Pa).
+E aus der Shore-Haerte nach Gent; TPU-Werte ANNAHME aus typischen
+Datenblaettern. Grenzen: Einbeulung ≤ 0,3 mm, Torsion ≤ ca. 280 N·m/rad
+(Rollen < 30 Hz), Kippen so klein, dass Nicken in der oberen Schaetzung
+nicht weit ueber 30 Hz steigt.
+
+| Variante | E (MPa) | k_ax (N/mm) | k_Umfang (N/mm) | Torsion (N·m/rad) | Kippen (N·m/rad) | Einbeulung 300 Pa |
+|---|---|---|---|---|---|---|
+| Latex 0,25 mm, auf den Adern (28°) verklebt | 1,5 | 22,2 | 5,2 | 29 | 63 | 0,23 mm ¹ |
+| Latex 0,25 mm, ohne Stuetze | 1,5 | 8,4 | 2,1 | 12 | 24 | **1,44 mm** ✗ |
+| **Silikon 1,0 mm 40 A, ohne Stuetze (gewaehlt)** | 1,70 | **38,0** | **9,7** | **56** | **109** | **0,21 mm** ✓ |
+| Silikon 1,0 mm 30 A, ohne Stuetze | 1,15 | 25,7 | 6,5 | 38 | 74 | 0,30 mm (Grenze) |
+| EPDM 1,0 mm 60 A, ohne Stuetze | 3,62 | 81,0 | 20,7 | 119 | 233 | 0,10 mm |
+| TPU 85A gedruckt 0,8 mm | ca. 12 | 215 | 55 | **314** ✗ | 615 | 0,18 mm |
+| TPU 90A gedruckt 0,8 mm | ca. 22 | 393 | 100 | **575** ✗ | 1127 | 0,10 mm |
+
+¹ Haelt den Unterdruck nur mit verklebten Adern. Verklebte Adern sind
+ausgeschlossen (sie duerfen die Kupplung nicht versteifen); die Variante
+steht nur zum Vergleich in der Tabelle. Rev. 4 (Adern 3 mm hoch, 45°,
+20 mm freie Laenge) erreichte damit 0,14 mm.
+
+Bewertung der drei vorgegebenen Varianten:
+
+1. **Flexibler Verbindungsstutzen DN 150 (Lueftungstechnik):** Gewebe
+   mit PVC- oder Silikonbeschichtung zwischen zwei Blechstutzen.
+   *Steifigkeit:* das Gewebe ist in der Ebene schubsteif (Kettfaeden),
+   handelsuebliche Laengen 100-150 mm. *Dichtheit:* gut. *Montage:* die
+   Blechstutzen sitzen mit Sicke und Schelle aussen; innen entstehen
+   Stufen von 0,5-1 mm (Blechdicke) und das schlaffe Gewebe saugt sich
+   bei Unterdruck nach innen. Passt nicht in 49 mm Baulaenge und
+   verletzt die Stufenvorgabe ≤ 0,3 mm. **Verworfen.**
+2. **EPDM- oder Silikonplatte ca. 1 mm:** *Steifigkeit:* klein und
+   isotrop; Silikon 40 A hat die Haelfte der EPDM-Steifigkeit (60 A ist
+   die uebliche Plattenhaerte bei EPDM, weichere Platten sind selten).
+   *Dichtheit:* geschlossen, keine Naht ausser dem Schaeftstoss.
+   *Montage:* Zuschnitt mit dem Cutter, Kleben mit Primer. Silikon klebt
+   nur mit Primer (oder mit Silikonkleber), EPDM mit Kontaktkleber.
+   1 mm traegt den Unterdruck ohne Stuetze. **Gewaehlt: Silikon 40 A.**
+3. **TPU 85A/90A ueber die externe Spule gedruckt:** *Steifigkeit:*
+   6-10fach steifer als Silikon; Torsion 314-575 N·m/rad, Rollen und
+   Nicken lagen damit ueber 30 Hz. Duenner als 0,8 mm (2 Bahnen) wird
+   eine gedruckte Huelle nicht dicht. *Dichtheit:* Schichtnaehte sind
+   bei 2 Bahnen nicht sicher dicht. *Montage:* einfach (einteilig mit
+   den Bunden moeglich), aber die Innenflaeche hat Schichtrillen.
+   **Verworfen.**
+
+Silikon 30 A waere weicher, liegt aber genau auf der Grenze der
+Einbeulung; 40 A ist die weichste zulaessige Variante (Pruefskript
+Abschnitt 11). Silikonplatten werden mit ± 5 Shore A geliefert; mit
+45 A steigt die Steifigkeit um ca. 20 %, Nicken in der oberen Schaetzung
+auf ca. 38 Hz - weiterhin Faktor > 2,4.
+
+### 16.3 Kanalwand: Stufen und Einfluss auf die Stroemung
 
 Die Wandradien steigen in Stroemungsrichtung nur nach aussen. Eine
 rueckspringende Stufe ist bei duenner Grenzschicht verlustarm:
@@ -673,29 +754,36 @@ rueckspringende Stufe ist bei duenner Grenzschicht verlustarm:
 | Haut → Krone B | 75,30 → 75,45 | +0,15 | +0,05 … +0,25 |
 | Krone B → Einlauf | 75,45 → 75,65 | +0,20 | +0,10 … +0,30 |
 
-Danach verengt sich der Einlauf mit einem flachen Kegel auf Ø150,0
-(unveraendert gegen Rev. 3). Stufen ≤ 0,3 mm sind um zwei
+Alle Stufen ≤ 0,3 mm, die Haut ist innen glatt (Schaeftstoss ohne
+Ueberlappung). Danach verengt sich der Einlauf mit einem flachen Kegel
+auf Ø150,0 (unveraendert gegen Rev. 3). Stufen ≤ 0,3 mm sind um zwei
 Groessenordnungen kleiner als die Grenzschichtdicke; der
 Erweiterungsverlust liegt unter 0,01 Pa. Die Haut beult bei 300 Pa
-zwischen den Adern hoechstens 0,14 mm ein (16.4).
+hoechstens 0,21 mm ein (16.1).
 
-### 16.3 Steifigkeiten
+### 16.4 Steifigkeiten
 
 **Kupplung (Haut-FE, `scripts/_haut_fe.py`):** abgewickelter Sektor mit
-je einer Ader von A und B (periodisch). Haut als Scheibe (Q4-Elemente,
-0,33 mm), Adern als ebene Balken (E_Z = 600 MPa), knotengleich verklebt,
-Aderwurzeln eingespannt. Ergebnis fuer die ganze Kupplung:
+je einer Ader von A und B (periodisch). Haut als Scheibe mit
+Biegesteifigkeit und Vorspannung (Q4-Elemente), in den Sitzen
+eingespannt; die Adern sind nicht mit der Haut verbunden
+(`COUPLING["skin_bonded"] = False`) und gehen nicht ein. Ergebnis fuer
+die ganze Kupplung:
 
-| Richtung | nominal | obere Schaetzung (Haut x1,3, Adern x1,2) |
+| Richtung | nominal | obere Schaetzung (Haut dynamisch x 1,3) |
 |---|---|---|
-| axial | 26,5 N/mm | 34,3 N/mm |
-| Umfang (Schub) | 9,2 N/mm | 11,9 N/mm |
-| quer (= Umfang/2) | 4,6 N/mm | 5,9 N/mm |
-| Torsion (= k_Umfang·R²) | 53 N·m/rad | 68 N·m/rad |
-| Kippen (= k_ax·R²/2) | 75 N·m/rad | 98 N·m/rad |
+| axial | 38,1 N/mm | 49,5 N/mm |
+| Umfang (Schub) | 9,7 N/mm | 12,6 N/mm |
+| quer, Querschub (= Umfang/2) | 4,9 N/mm | 6,3 N/mm |
+| Torsion (= k_Umfang·R²) | 56 N·m/rad | 72 N·m/rad |
+| Kippen (= k_ax·R²/2) | 109 N·m/rad | 142 N·m/rad |
+
+Gegenueber der Latexhaut von Rev. 4 (auf den Adern verklebt) ist die
+Kupplung axial 1,8fach und in Torsion/Querschub 1,5fach steifer; die
+Adern tragen nichts mehr bei.
 
 **Daempferelement** (3 elliptische Ringe 52 x 44 mm, Wand 1,6 mm, je
-6 mm breit, 3 mm Luft; Stabwerk mit 160 Balken je Ring):
+6 mm breit, 3 mm Luft; Stabwerk mit 160 Balken je Ring), unveraendert:
 
 | Richtung | E_Z = 600 MPa (nominal) | E_XY x 1,2 (obere Schaetzung) |
 |---|---|---|
@@ -703,56 +791,51 @@ Aderwurzeln eingespannt. Ergebnis fuer die ganze Kupplung:
 | senkrecht y | 6,55 N/mm | 15,6 N/mm |
 | axial z (aus der Ringebene) | 3,40 N/mm | 8,1 N/mm |
 
-Die Ringe liegen quer zur Achse: seitlich und beim Rollen sind sie
-weich, axial steifer (Unterdruckzug + Schub). Schmale Ringe statt eines
-breiten halten auch die Steifigkeit aus der Ebene klein (∝ b³).
-
-### 16.4 Eigenfrequenzen, Lasten, Unterdruck
+### 16.5 Eigenfrequenzen, Lasten, Unterdruck
 
 Abgestuetzte Masse **2,36 kg** (Ventilator mit Motor, Containment,
 Krone B, Klemmring B, halbe Haut, Traeger, halbe Daempfer). Schwerpunkt
-z = 145,0 mm, 11,1 mm unter der Achse. Masse und Traegheitstensor kommen
+z = 144,7 mm, 11,1 mm unter der Achse. Masse und Traegheitstensor kommen
 aus dem CAD. Die Daempfer liegen axial ± 65 mm um z = 144 mm,
 seitlich ± 45 mm.
 
 | Mode | nominal | obere Schaetzung | Faktor zu 91,7 Hz |
 |---|---|---|---|
-| quer (x) | 6,5 Hz | 8,8 Hz | 14,0 / 10,4 |
-| senkrecht (y) | 16,5 Hz | 20,2 Hz | 5,6 / 4,5 |
-| Gieren | 16,8 Hz | 21,1 Hz | 5,5 / 4,3 |
-| Rollen um die Achse | 18,4 Hz | 26,1 Hz | 5,0 / 3,5 |
-| axial (z) | 19,2 Hz | 27,1 Hz | 4,8 / 3,4 |
-| Nicken | 25,0 Hz | 35,3 Hz | 3,7 / 2,6 |
+| quer (x) | 6,8 Hz | 9,1 Hz | 13,4 / 10,0 |
+| senkrecht (y) | 17,2 Hz | 21,6 Hz | 5,3 / 4,2 |
+| Gieren | 17,8 Hz | 23,9 Hz | 5,1 / 3,8 |
+| Rollen um die Achse (Torsion) | 18,7 Hz | 26,3 Hz | 4,9 / 3,5 |
+| axial (z) | 21,3 Hz | 27,5 Hz | 4,3 / 3,3 |
+| Nicken | 26,2 Hz | 36,4 Hz | 3,5 / 2,5 |
 
-**Hoechste Eigenfrequenz nominal 25,0 Hz (Faktor 3,7), Vorgabe erfuellt.**
-In der oberen Schaetzung steigt Nicken auf 35,3 Hz (Faktor 2,6; die
-Uebertragung bleibt ≤ 18 %). Ob die Daempfer nahe E_Z oder E_XY liegen,
-zeigt der Klopftest (16.7); bei Bedarf die Wand `DAMPER["t"]` von 1,6 auf
-1,2 mm reduzieren.
+**Alle Eigenfrequenzen nominal < 30 Hz (hoechste 26,2 Hz, Faktor 3,5),
+Vorgabe erfuellt.** Torsion und Querschub (Gieren, Rollen, quer) bleiben
+auch in der oberen Schaetzung unter 30 Hz. Nur Nicken steigt dort auf
+36,4 Hz (Faktor 2,5; Uebertragung ≤ 19 %) - es haengt fast nur an der
+Daempfersteifigkeit; ob die Daempfer nahe E_Z oder E_XY liegen, zeigt
+der Klopftest (16.8); bei Bedarf die Wand `DAMPER["t"]` von 1,6 auf
+1,2 mm reduzieren. Die Sockel-Eigenfrequenzen (17.5) liegen alle weit
+ueber 92 Hz und koppeln nicht.
 
 Lasten (Superposition, Betraege addiert):
 
 - Gewicht: Einfederung 0,88 mm, Last vorn/hinten 49/51 %.
-- Unterdruckzug der Haut p·πR² = 5,4 N plus Schub 4,4 N: axial 0,23 mm.
-- Anlauf-/Bremsmoment 1,19 N·m (40 A, konservativ): Rollen 0,52°,
-  0,69 mm am Umfang - weit unter dem Aderabstand von 9 mm.
-- Daempferspannung dauernd 4,07 MPa (≤ 5 MPa = 0,45 Rm_Z, Kriechen),
-  kurzzeitig mit Moment 6,57 MPa (≤ 7,8 MPa = 0,7 Rm_Z).
+- Unterdruckzug der Haut p·πR² = 5,4 N plus Schub 4,4 N: axial 0,17 mm.
+- Anlauf-/Bremsmoment 1,19 N·m (40 A, konservativ): Rollen 0,50°,
+  0,67 mm am Umfang - weit unter dem Aderabstand von 11,8 mm.
+- Daempferspannung dauernd 4,04 MPa (≤ 5 MPa = 0,45 Rm_Z, Kriechen),
+  kurzzeitig mit Moment 6,33 MPa (≤ 7,8 MPa = 0,7 Rm_Z).
 
-Unterdruck 300 Pa: Die Haut ist vorgespannt und auf den Adern sowie in
-den Sitzen verklebt. Der groesste freie Fleck hat 10,2 mm Durchmesser,
-die Einbeulung betraegt **0,138 mm**. Die laengste Ader (20,6 mm) biegt
-sich unter der Last der halben Hautflaeche um 0,147 mm durch, bei 1,25 MPa.
+### 16.6 Kupplung ausrichten
 
-### 16.5 Kupplung ausrichten
+Die Ventilatorachse liegt **238 mm** ueber dem Tisch (Sockel 70 mm,
+Fuesse 10 mm, Deckel, Daempfer, Traeger). Der Kanal ist auf diese Hoehe
+auszurichten (Unterlegplatten unter den Sockelfuessen), damit die
+Kupplung im Stand keine Last traegt. Die statische Verschiebung unter
+Gewicht (0,67 mm senkrecht) stellt sich beim Aufsetzen ein und wird mit
+dem Ausrichten ausgeglichen.
 
-Die Ventilatorachse liegt 193 mm ueber dem Boden. Der Kanal ist auf
-diese Hoehe auszurichten (Unterlegscheiben unter den Gestellfuessen),
-damit die Kupplung im Stand keine Last traegt. Die statische
-Verschiebung unter Gewicht (0,70 mm senkrecht) stellt sich beim
-Aufsetzen ein und wird mit dem Ausrichten ausgeglichen.
-
-### 16.6 Sensorhalter
+### 16.7 Sensorhalter
 
 - **ADXL345** (Teil des Stator-Heckmoduls): ebener Sockel aussen auf der
   Schale direkt ueber dem Leitrad, 17-43 mm hinter der Statorstirn. Die
@@ -770,12 +853,12 @@ Aufsetzen ein und wird mit dem Ausrichten ausgeglichen.
   gemeinsam mit dem Hall-Sensor in einem 4-adrigen Kabel (Ø3,5): der
   Kanal ist zu 42 % gefuellt.
 
-### 16.7 Pruefung am Aufbau
+### 16.8 Pruefung am Aufbau
 
 1. Klopftest ohne Motor: ADXL345 mit 3200 Hz abtasten und in drei
    Richtungen gegen das Stator-Heckmodul klopfen. Die Spitzen im Spektrum
    muessen unter 30 Hz liegen. Liegen sie hoeher, Daempfer mit duennerer
-   Wand nachdrucken (siehe 16.4).
+   Wand nachdrucken (siehe 16.5).
 2. Hochlauf 0 → 6600 1/min mit Rampe, Schwingbeschleunigung ueber der
    Drehzahl aufzeichnen. Resonanzen duerfen nur unter ca. 1800 1/min
    auftreten. Die Firmware kann solche Bereiche als Sperrbereiche
@@ -784,42 +867,113 @@ Aufsetzen ein und wird mit dem Ausrichten ausgeglichen.
    am Diffusor angeklebt, am Kanal messen. Das Verhaeltnis ist die
    erreichte Isolation (Erwartung ≤ 0,15).
 
-## 17. Grundgestell, Elektrik und Explosionsansicht (Rev. 4)
+## 17. Elektroniksockel, Elektrik und Explosionsansicht (Rev. 4 Nachtrag)
 
 ### 17.1 Aufbau
 
-Gemeinsames Grundgestell aus Alu-Profil 20 x 20 (2 Laengsprofile
-380 mm bei x = ± 210 mm, 4 Querprofile 400 mm), vier Geraetefuesse
-(Achse 193 mm ueber dem Boden). Auf den beiden Daempfer-Querprofilen
-stehen der Ventilator (4 Daempfer), links das Netzteil Mean Well
-GST360A24-C6P (flach, 2 Halter 21, Kaltgeraetebuchse hinten frei) und
-rechts das Elektronikgehaeuse 22/23. Hinten auf dem Laengsprofil der
-Bedienseite sitzt der Not-Aus (Gehaeuse 24, gelb). Kabelkanaele (25/26)
-fuehren Leistung und Signal in zwei Kammern; die Ventilatorleitungen
-haengen in einer losen Schlaufe (Zugentlastungen 27 am Traeger).
-Lagen: `scripts/_gestell.py`, Parameter `params.FRAME`.
+Statt des Alu-Grundgestells steht der Ventilator auf einem gedruckten
+**Elektroniksockel** 264 x 230 x 70 mm (PETG), der die ganze Elektronik
+aufnimmt. Lagen: `scripts/_sockel.py`, Parameter `params.SOCKEL`,
+`PSU`, `INLET`, `HOOD`, `CTRL`, `CONN`, `DUCT`.
+
+- **Wanne** in zwei Haelften (21 links, 22 rechts, Teilung bei x = 0,
+  verschraubte Flansche), weil 264 mm nicht auf das 256-mm-Bett passen;
+  alle Teile ≤ 236 mm. Boden 3 mm, Waende 3 mm.
+- **Netzteil LRS-350-24** liegt flach im linken und mittleren Teil,
+  Klemmen hinten, 4x M4 von unten (Einschraubtiefe 2,2 mm ≤ 3 mm laut
+  Datenblatt).
+- **C14-Einbaustecker** hochkant in der Rueckwand der rechten Wanne:
+  Ausschnitt 47,2 x 27,5 (+0,2) mm, Wand am Ausschnitt auf
+  `INLET["panel_t"]` = 2,0 mm verduennt (Pruefteil 30 mit 1,5/2,0/2,5 mm),
+  ≥ 15 mm frei hinter dem Einbaustecker. Sicherungslade aussen ziehbar.
+- **Beruehrungsschutz 28** (IP2X) ueber Einbaustecker und Netzteil-
+  klemmen 1-3; Schlitze 3 mm.
+- **Trennwand** zwischen Netzteilraum und Steuerraum (vorn rechts): darin
+  das ESP32-DevKit auf Lochraster (USB-Fenster in der Vorderwand, Antenne
+  zur Seitenwand, kein Metall darueber - der Deckel ist PETG) und der
+  DC/DC-Wandler. Reserve fuer Stufe 2: INA226-Mulde, Shunt-Bosse,
+  Ausbrechscheibe GX16.
+- **Anschlussplatte 24** rechts oben (XT60, GX12, Kabelkanal zum
+  Ventilator), **Sockeldeckel 23** mit Rippen und vier M5-Einsaetzen
+  fuer die Daempfer. Deckel und Platte auf Einsaetzen, abnehmbar.
+- **Kabelkanaele 25/26** mit Clipdeckeln im Sockel und auf der
+  Anschlussplatte; Durchfuehrungen mit gerundeten Kanten; Kabelbinder-
+  Bruecken im Boden als Zugentlastung.
+- **Sockelfuesse 29** aus TPU 68D, Ø24 x 10 mm, Kontaktflaeche geriffelt
+  (Rillen 1,0 x 0,6 mm), mit Widerhaken-Zapfen eingesteckt. Sie ersetzen
+  die Gummi-Geraetefuesse.
+
+Masse Sockel mit Elektronik 2,00 kg; Achse 238 mm ueber dem Tisch.
 
 ### 17.2 Standsicherheit
 
-Geraet ohne Kanalseite 5,71 kg, Schwerpunkt 102 mm ueber dem Boden
-(Netzteil und Profile liegen tief).
+Geraet ohne Kanalseite 4,38 kg, Schwerpunkt 144 mm ueber dem Tisch.
+Fuesse bei x = ± 112/119 mm, z = 44/248 mm.
 
-| Fall | Kippmoment | Rueckstellmoment | Sicherheit |
-|---|---|---|---|
-| Schub 4,4 N auf Achshoehe 193 mm, um die vorderen Fuesse | 0,85 N·m | m·g·Hebel z | 10 |
-| Anlauf-/Bremsmoment 1,19 N·m + Schub, kleinster Hebel | 2,04 N·m | m·g·Hebel | 4,1 |
-| Rutschen unter Schub (µ = 0,3) | 4,4 N | 16,8 N | 3,8 |
+| Fall | Sicherheit |
+|---|---|
+| Schub 4,4 N auf Achshoehe 238 mm, Kippen um die vorderen Fuesse | 4,4 |
+| Anlauf-/Bremsmoment 1,19 N·m, Kippen seitlich | 4,2 |
+| Schub und Moment zusammen, kleinster Hebel | 2,1 |
+| Rutschen unter Schub (µ = 0,3, TPU auf Tisch eher hoeher) | 2,9 |
+
+Alle Faelle ≥ 2 (Pruefskript Abschnitt 13). Die Kupplung haelt das Geraet
+zusaetzlich am Kanal; sie ist hier nicht angerechnet.
 
 ### 17.3 Elektrik
 
-Schaltplan, Querschnitte, Sicherungen und Pruefung: `docs/Elektroschema.md`.
-Im Geraet gibt es keine 230-V-Verdrahtung. Der Not-Aus (Oeffner) liegt
-im Spulenkreis eines 40-A-Leistungsrelais in der 24-V-Motorleitung. Der
-ESP32 kann das Relais ueber GPIO6 zusaetzlich abschalten und bleibt selbst
-versorgt. 20-A-Flachsicherung direkt nach dem Netzteilstecker, XT60 zum
-Ventilator.
+Schaltplan, Querschnitte, Sicherungen und Pruefung: `docs/Elektroschema.md`
+(Stufe 1). Ins Geraet geht nur ein Kaltgeraetekabel; der Not-Aus ist ein
+Not-Aus-Zwischenstecker mit Wiederanlaufschutz in der Schuko-Zuleitung.
+C14 mit 2-pol. Schalter und **T 5 A H** (Eingangsstrom 3,4 A x 1,25 /
+0,9 = 4,7 A; Einschaltstoss 60 A, I²t ≈ 5 A²s ≤ 30 % des Schmelz-
+integrals), L/N/PE 1,0 mm² ohne Knick zu den Klemmen 1-3, PE an FG
+(Netzteilgehaeuse). AWG 12 von Klemme 9/4 zur XT60; die Strombegrenzung
+des Netzteils (max. 140 % = 20,4 A) schuetzt AWG 12 (16-25 A) und XT60
+(30 A). DC/DC ueber eigene 2-A-Sicherung von Klemme 8/5. Signal GPIO25 ueber
+330 Ohm an GX12, getrennt von der Leistung. 230 V liegt nur unter der
+Haube 28, SELV verlaesst das Netzteil an den Klemmen 4-9 davor.
 
-### 17.4 Explosionsansicht
+**230-V-Verdrahtung nur durch oder unter Abnahme einer
+Elektrofachkraft.** Vor dem ersten Einschalten den 115/230-V-Schalter
+auf 230 V stellen (Hinweis am Sockel und in der Montageanleitung).
+
+### 17.4 Luftfuehrung
+
+Das LRS-350-24 hat einen **eingebauten, temperaturgesteuerten Luefter**
+(an ab 50 °C intern). Reine Konvektion reicht bei Volllast nicht:
+Verlust bei 350 W und 88 % Wirkungsgrad ca. 48 W; am Auslegungspunkt
+(147 W) ca. 20 W, bei Ueberdrehzahl (255 W) ca. 35 W.
+
+- Der Luefter saugt laut Datenblattzeichnung von oben an. Der Deckel hat
+  ueber dem Luefter ein Schlitzfeld; zwischen Lueftergitter und Deckel
+  bleiben ≥ 20 mm frei. Kuehle Luft kommt damit von oben, nicht aus dem
+  Sockel.
+- Abluft und Konvektion: Schlitze im Boden unter dem Netzteil
+  (Zuluft), in der Rueckwand und am hinteren Deckelrand (Abluft). Die
+  warme Luft tritt hinten aus, weg vom Ventilatoreinlauf (vorn, am Kanal)
+  und unterhalb der Ventilatorachse.
+- Die Trennwand haelt die Netzteilluft vom Steuerraum fern; der ESP32 hat
+  eigene Schlitze in Boden und Vorderwand.
+- Alle Schlitze 3 mm breit (IP2X).
+- Pruefung im Dauerlauf (Elektroschema Abschnitt 6, Schritt 8).
+
+### 17.5 Eigenfrequenzen des Sockels
+
+Der Sockel soll weit ueber der Drehfrequenz 91,7 Hz liegen, die
+Ventilatorisolation darunter (< 30 Hz, 16.5).
+
+| Bauteil | Modell | Eigenfrequenz |
+|---|---|---|
+| Sockeldeckel (Feld zwischen Rippen, mit Daempferlast) | orthotrope Platte, Rippen 13 x 2 mm | 182 Hz |
+| Anschlussplatte | Platte mit Steg 25 mm | 181 Hz |
+| Bodenfeld unter dem Netzteil | Platte, Netzteilmasse verteilt | 223 Hz |
+| Sockel auf den Fuessen (Starrkoerper) | k_Fuss 25 250 N/mm, 2,0 kg | 1132 Hz |
+
+Alle ≥ 1,5 x 91,7 Hz = 138 Hz (Pruefskript Abschnitt 13). Elastizitaets-
+modul PETG gedruckt 1500 MPa (ANNAHME, konservativ).
+
+### 17.6 Explosionsansicht
 
 Bis Rev. 3 hatte jedes Teil einen festen, linearen Explosionsvektor. Dabei
 teilten sich Containment-Blech und Einlauf einen Vektor, Band und
@@ -827,7 +981,9 @@ Balg ueberlappten auch bei 100 %, und in Zwischenstellungen liefen
 Teile durcheinander (Heckkegel/Stator, Spinner/Einlauf). Rev. 4
 (`scripts/_explosion.py`):
 
-- 30 Stufen in umgekehrter Montagereihenfolge, aeussere und
+- 33 Stufen in umgekehrter Montagereihenfolge (Nachtrag: Sockel als
+  Ganzes zur Bedienseite, dann Daempfer, Traeger, Deckel, Platte, Haube,
+  Elektronik, Netzteil, C14, Fuesse, rechte Wanne), aeussere und
   umschliessende Teile zuerst; der Regler steuert den Gesamtablauf, im
   Viewer steht der Name der laufenden Stufe.
 - Wege aus der Geometrie: fuer jedes Paar wird exakt berechnet, in welchem
@@ -845,11 +1001,19 @@ Pruefskript Abschnitt 12, Ergebnis in `out/explosion_check.json`):
 Viewer-Netze (Toleranz 0,03 mm) als geschlossene manifold3d-Koerper,
 0,05 mm nach innen versetzt (anliegende Flaechen zaehlen nicht). Die
 Abtastung ist so fein, dass sich kein Teil zwischen zwei Stellungen mehr
-als 1 mm bewegt: **7390 Stellungen**, 7317 exakte Schnitttests.
+als 1 mm bewegt: **9042 Stellungen**, 8319 exakte Schnitttests.
+Die Ausgabe listet jedes kollidierende Paar (nicht nur die groessten
+Treffer). Gefunden und behoben im Nachtrag: Lochraster unter den
+Einsatzbloecken der Anschlussplatte, Kabelkanal im Gang unter einem
+Plattenblock und ueber einer Kabelbinderbruecke, Haubenlasche in der
+Seitenwand, DC/DC am Teilungsflansch, verhakte Adern der Kronen A/B bei
+35° Astwinkel (jetzt 28°) - alle waeren auch beim realen Zusammenbau
+aufgefallen.
 
 | Ergebnis | Wert |
 |---|---|
 | Durchdringungen > 0,5 mm³ | **0** |
-| Rastverbindungen Kanal/Clip-Deckel (Haken federn ueber den Wulst, gewollt) | 5 Paare, max. 115 mm³ ≤ 158 mm³ Hakenvolumen |
-| kleinster Abstand bei 100 % | **6,2 mm** (Steuerplatine), alle Teile frei |
+| Rastverbindungen Kanal/Clip-Deckel (Haken federn ueber den Wulst, gewollt) | 3 Paare, max. 89 mm³ ≤ 122 mm³ Hakenvolumen |
+| Rastverbindungen Sockelfuss/Boden (Widerhaken federn aus den Hinterschnitten) | 4 Paare, max. 3,4 mm³ ≤ 8,9 mm³ Hakenvolumen |
+| kleinster Abstand bei 100 % | **8,2 mm** (Zugentlastung), alle Teile frei |
 

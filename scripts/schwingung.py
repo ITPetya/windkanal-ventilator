@@ -35,7 +35,7 @@ K = P.COUPLING
 KA = P.COUPLING_AX
 ST = P.STAND
 D = P.DAMPER
-FR = P.FRAME
+SO = P.SOCKEL
 EL = P.ELECTRICS
 G_ACC = 9.81
 F_ROT = P.N_RPM_DESIGN / 60.0          # Hz, Drehfrequenz
@@ -46,10 +46,13 @@ R_SKIN = K["r_skin"] + K["skin_t"] / 2.0
 
 # Kaufteile mit bekannter Masse [kg] (Huellkoerper werden darauf skaliert)
 PURCHASED_KG = {
-    "00_netzteil": FR["psu_kg"],                       # Datenblatt 1,4 kg
-    "00_platine": 0.045, "00_relais": 0.060, "00_wandler": 0.020,   # ANNAHME
-    "00_notaus_taster": 0.110,                         # ANNAHME (Pilztaster + 2 Kontakte)
+    "00_netzteil": P.PSU["kg"],                        # Datenblatt 0,76 kg
+    "00_c14_einbaustecker": 0.060,                     # ANNAHME
+    "00_lochraster_esp32": 0.040,                      # ANNAHME (Platine, DevKit, Buchsen, Klemmen)
+    "00_dcdc": 0.015,                                  # ANNAHME
 }
+WIRING_KG = 0.12                                       # ANNAHME Leitungen, Stecker, Schrauben im Sockel
+E_PETG_PRINT = 1500.0                                  # MPa, gedruckt mit Infill (ANNAHME, konservativ)
 
 
 # ---------------------------------------------------------------------------
@@ -170,10 +173,42 @@ def skin(upper=False):
     t, E = K["skin_t"], K["skin_e_mpa"]
     r = HF.solve(R_SKIN, K["n_veins"], K["free_len"], vein_geometry(), t, E * f_s, K["skin_nu"],
                  K["tpu68_e_z"] * f_v, p=K["p_design_pa"] * 1e-6,
-                 T_hoop=E * K["skin_prestretch"] * t, T_ax=E * K["skin_prestretch_ax"] * t)
+                 T_hoop=E * K["skin_prestretch"] * t, T_ax=E * K["skin_prestretch_ax"] * t,
+                 bonded=K["skin_bonded"])
     r["k_tors"] = r["k_umf"] * R_SKIN**2
     r["k_tilt"] = r["k_ax"] * R_SKIN**2 / 2.0
     return r
+
+
+def shore_a_to_e(sh):
+    """E-Modul [MPa] aus Shore A nach Gent (1958)."""
+    return 0.0981 * (56.0 + 7.66 * sh) / (0.137505 * (254.0 - 2.54 * sh))
+
+
+SKIN_VARIANTS = [
+    # Name, Dicke, E [MPa], Vordehnung Umfang/axial, auf Adern verklebt, Anmerkung
+    ("Latex 0,25 mm, auf Adern verklebt", 0.25, 1.5, 0.08, 0.04, True),
+    ("Latex 0,25 mm, ohne Stuetze", 0.25, 1.5, 0.08, 0.04, False),
+    ("Silikon 1,0 mm 40 A, ohne Stuetze", 1.0, shore_a_to_e(40), 0.03, 0.07, False),
+    ("Silikon 1,0 mm 30 A, ohne Stuetze", 1.0, shore_a_to_e(30), 0.03, 0.07, False),
+    ("EPDM 1,0 mm 60 A, ohne Stuetze", 1.0, shore_a_to_e(60), 0.03, 0.07, False),
+    ("TPU 85A gedruckt 0,8 mm (E ca. 12)", 0.8, 12.0, 0.0, 0.0, False),
+    ("TPU 90A gedruckt 0,8 mm (E ca. 22)", 0.8, 22.0, 0.0, 0.0, False),
+]
+
+
+def skin_variants():
+    """Steifigkeit und Unterdruck-Einbeulung der Hautvarianten (gleiches FE)."""
+    out = []
+    for name, t, E, eh, ea, bonded in SKIN_VARIANTS:
+        R = K["r_skin"] + t / 2.0
+        r = HF.solve(R, K["n_veins"], K["free_len"], vein_geometry(), t, E, K["skin_nu"],
+                     K["tpu68_e_z"], p=K["p_design_pa"] * 1e-6, T_hoop=max(E * eh * t, 1e-9),
+                     T_ax=max(E * ea * t, 1e-9), bonded=bonded)
+        out.append(dict(name=name, t=t, E=E, k_ax=r["k_ax"], k_umf=r["k_umf"],
+                        k_tors=r["k_umf"] * R**2, k_tilt=r["k_ax"] * R**2 / 2.0,
+                        w=r["w_max"], hoop=r["hoop_reserve"] if eh else 0.0, bonded=bonded))
+    return out
 
 
 def skin_point():
@@ -186,7 +221,13 @@ def skin_k6(r):
 
 def vein_vacuum():
     """Laengste Ader (Stamm + Ast) als Kragbalken radial unter dem
-    Unterdruck der halben Hautflaeche bis zur Nachbarader."""
+    Unterdruck der halben Hautflaeche bis zur Nachbarader. Ist die Haut
+    nicht auf den Adern verklebt (Rev. 4 Nachtrag), hebt sie bei
+    Unterdruck nach innen ab: die Ader ist lastfrei."""
+    if not K["skin_bonded"]:
+        reach = K["free_len"] - K["vein_tip_clear"]
+        Lb = (reach - K["vein_trunk"]) / math.cos(math.radians(K["vein_branch_deg"])) + K["vein_trunk"]
+        return dict(L=Lb, q=0.0, w=0.0, sigma=0.0, bonded=False, gap=K["vein_gap"])
     pitch = 2 * math.pi * R_SKIN / K["n_veins"]
     q = K["p_design_pa"] * 1e-6 * pitch / 2.0                 # N/mm
     reach = K["free_len"] - K["vein_tip_clear"]
@@ -227,12 +268,6 @@ def _vol_props(shape):
     return props.Mass(), np.array([c.X(), c.Y(), c.Z()]), I
 
 
-def frame_kg():
-    from scripts import _gestell as G
-    L = sum(z1 - z0 for _, z0, z1 in G.rails()) + sum(x1 - x0 for _, x0, x1 in G.crossbars())
-    return FR["profile_kg_m"] * L * 1e-3 + 4 * 0.015 + 8 * 0.025   # Fuesse, Eckwinkel (ANNAHME)
-
-
 def part_masses(parts, placed):
     """Je Teil (key, m [kg], Schwerpunkt [mm], I um den Schwerpunkt
     [kg mm^2], frame, duct_side, Anteil am Ventilator)."""
@@ -245,8 +280,6 @@ def part_masses(parts, placed):
             m = P.MOTOR["gewicht_g"] * 1e-3 * vol / motor_vol
         elif p["key"] in PURCHASED_KG:
             m = PURCHASED_KG[p["key"]]
-        elif p["key"] == "00_grundgestell":
-            m = frame_kg()
         else:
             m = vol * 1e-9 * DENS[p["material"]]
         out.append((p["key"], m, c, I * m / vol, bool(p.get("frame")), bool(p.get("duct_side")),
@@ -342,15 +375,15 @@ def steps():
 
 
 def stability(pm):
-    """Kippen und Rutschen des ganzen Geraets (Grundgestell auf 4 Fuessen)."""
-    from scripts import _gestell as G
+    """Kippen und Rutschen des ganzen Geraets (Sockel auf 4 Fuessen)."""
     m, cg, _ = system_body(pm)
+    m += WIRING_KG
     W = m * G_ACC
-    xs = [f[0] for f in G.feet()]
-    zs = [f[1] for f in G.feet()]
-    h = cg[1] - FR["floor_y"]
+    xs = [f[0] for f in SO["feet"]]
+    zs = [f[1] for f in SO["feet"]]
+    h = cg[1] - SO["table_y"]
     torque = EL["motor_kt"] * EL["i_peak_a"]                    # N*m
-    h_axis = -FR["floor_y"] * 1e-3                              # Schub auf der Achse
+    h_axis = -SO["table_y"] * 1e-3                              # Schub auf der Achse
     lever_z = (cg[2] - min(zs)) * 1e-3                          # Kippkante vordere Fuesse
     lever_x = min(max(xs) - cg[0], cg[0] - min(xs)) * 1e-3      # Kippkante seitlich
     return dict(m=m, cg=cg, h=h, torque=torque, lever_x=lever_x, lever_z=lever_z,
@@ -358,6 +391,75 @@ def stability(pm):
                 sf_torque=W * lever_x / torque,
                 sf_both=W * min(lever_x, lever_z) / (torque + THRUST_N * h_axis),
                 sf_slide=MU_FLOOR * W / THRUST_N)
+
+
+def _ortho_plate_f(a, b, Dx, Dy, H, mu):
+    """Grundfrequenz einer gelenkig gelagerten orthotropen Rechteckplatte
+    (a, b [mm], D [N mm], mu [t/mm^2]) -> Hz."""
+    w = math.pi**2 * math.sqrt((Dx / a**4 + 2 * H / (a * b) ** 2 + Dy / b**4) / mu)
+    return w / (2 * math.pi)
+
+
+def _t_section_D(t, s, rh, rt, E):
+    """Biegesteifigkeit je mm Breite einer Platte t mit Rippen (rh x rt) im
+    Abstand s (Rippen unten). -> N mm."""
+    A1, y1 = s * t, rh + t / 2.0
+    A2, y2 = rt * rh, rh / 2.0
+    yc = (A1 * y1 + A2 * y2) / (A1 + A2)
+    I = s * t**3 / 12 + A1 * (y1 - yc) ** 2 + rt * rh**3 / 12 + A2 * (y2 - yc) ** 2
+    return E * I / s
+
+
+def sockel_modes(pm):
+    """Eigenfrequenzen des Sockels (Vorgabe: deutlich ueber der Drehfrequenz).
+    Der Ventilator ist oberhalb 30 Hz von den Daempfern entkoppelt und zaehlt
+    nicht mit; die Daempfer selbst als Punktmassen auf dem Deckel."""
+    E = E_PETG_PRINT
+    rho = DENS["PETG"] * 1e-12                                   # t/mm^3
+    masses = {k: m for k, m, *_ in pm}
+    out = {}
+    # Deckel: Auflage linke Wand .. Auflage Anschlussplatte, Vorder- .. Rueckwand
+    a = (SO["plate_x0"] - SO["ledge_w"] / 2) - (SO["x"][0] + SO["wall"] / 2)
+    b = (SO["z"][1] - SO["wall"] / 2) - (SO["z"][0] + SO["wall"] / 2)
+    t, rh, rt = SO["lid_t"], SO["lid_rib_h"], SO["lid_rib_t"]
+    sx = max(abs(u - v) for u, v in zip(sorted(SO["lid_ribs_x"])[1:], sorted(SO["lid_ribs_x"])[:-1]))
+    zr = sorted(SO["lid_ribs_z"])
+    sz = max(abs(u - v) for u, v in zip(zr[1:], zr[:-1]))
+    Dp = E * t**3 / (12 * (1 - 0.38**2))
+    Dx = _t_section_D(t, sz, rh, rt, E)       # Biegung um z (Spannweite x): Rippen in x-Richtung
+    Dy = _t_section_D(t, sx, rh, rt, E)
+    m_lid = masses["23_sockeldeckel"] * 1e-3                    # t
+    m_d = 4 * 0.5 * masses["18_daempferelement_1"] * 1e-3
+    mu = (m_lid + 4 * m_d * 0.5) / (a * b)                      # Daempfer: modale Masse ca. 1/2 (Lage x +-45)
+    out["deckel"] = dict(f=_ortho_plate_f(a, b, Dx, Dy, Dp, mu), a=a, b=b, Dx=Dx, Dy=Dy, sx=sx, sz=sz)
+    # Anschlussplatte: L-Traeger zwischen Vorder- und Rueckwand, gelenkig
+    L = b
+    ft, fd = SO["plate_flange"]
+    w_p = SO["x"][1] - SO["plate_x0"]
+    A1, y1 = w_p * t, fd + t / 2
+    A2, y2 = ft * fd, fd / 2
+    yc = (A1 * y1 + A2 * y2) / (A1 + A2)
+    I = w_p * t**3 / 12 + A1 * (y1 - yc) ** 2 + ft * fd**3 / 12 + A2 * (y2 - yc) ** 2
+    m_conn = 0.06                                               # kg Steckverbinder + halbe Deckelauflage (ANNAHME)
+    mu_l = (masses["24_anschlussplatte"] + m_conn) * 1e-3 / L
+    out["platte"] = dict(f=(math.pi / L) ** 2 * math.sqrt(E * I / mu_l) / (2 * math.pi), L=L)
+    # Bodenfeld Steuerraum: Streifen zwischen Vorderwand und Trennwand, mit Lochraster/ESP32
+    bf = SO["partition_z"] - (SO["z"][0] + SO["wall"])
+    tf = SO["floor"]
+    Df = E * tf**3 / (12 * (1 - 0.38**2))
+    area = (SO["x"][1] - SO["wall"]) * bf
+    mu_f = (area * tf * rho + 0.5 * masses["00_lochraster_esp32"] * 1e-3) / area
+    out["boden"] = dict(f=math.pi / 2 * math.sqrt(Df / mu_f) / bf**2, b=bf)
+    # Geraet auf den Fuessen (TPU 68D, gedruckt mit der Kontaktflaeche auf dem Bett: Druck in Z)
+    Af = math.pi * SO["foot_d"] ** 2 / 4
+    gw, gd = SO["foot_texture"]
+    land = ((3.0 - gw) / 3.0) ** 2
+    Ez = K["tpu68_e_z"]
+    kf = 1.0 / (gd / (Ez * Af * land) + (SO["foot_h"] - gd) / (Ez * Af))      # N/mm
+    m_s = sum(m for k, m, c, I, fr, ds, f in pm if fr) + WIRING_KG               # kg, Sockel ohne Ventilator
+    out["fuesse"] = dict(k=kf, f=math.sqrt(4 * kf * 1e3 / m_s) / (2 * math.pi), m=m_s)
+    out["f_min"] = min(v["f"] for v in out.values() if isinstance(v, dict))
+    return out
 
 
 def nachweis(parts=None, placed=None):
@@ -379,7 +481,8 @@ def nachweis(parts=None, placed=None):
                 static=static(mt, cg, Kn, d_nom), steps=steps(), vein=vein_vacuum(),
                 sag=mt * G_ACC / 4.0 / d_nom["k_y"],
                 share_front=(max(zs) - cg[2]) / (max(zs) - min(zs)),
-                floor_y=FR["floor_y"], stab=stability(pm), coupling_mass=cpl, masses=pm)
+                floor_y=SO["table_y"], stab=stability(pm), coupling_mass=cpl, masses=pm,
+                sockel=sockel_modes(pm), variants=skin_variants())
 
 
 def report(r):
@@ -394,7 +497,10 @@ def report(r):
     print(f"    Unterdruck 300 Pa: w {s['w_max']:.3f} mm, groesster freier Fleck {s['span_max']:.1f} mm, "
           f"Abstand Adern A/B {s['gap_ab']:.1f} mm")
     v = r["vein"]
-    print(f"  Ader unter 300 Pa: L {v['L']:.1f} mm, w {v['w']:.3f} mm, sigma {v['sigma']:.2f} MPa")
+    if v.get("bonded", True):
+        print(f"  Ader unter 300 Pa: L {v['L']:.1f} mm, w {v['w']:.3f} mm, sigma {v['sigma']:.2f} MPa")
+    else:
+        print(f"  Adern nicht mit der Haut verbunden (Schutz/Gestaltung): Luft {v['gap']:.1f} mm, lastfrei")
     print(f"  Eigenfrequenzen (nominal / obere Abschaetzung), Drehfrequenz {F_ROT:.1f} Hz:")
     for f1, f2, n in zip(r["nom"]["f"], r["up"]["f"], r["nom"]["names"]):
         print(f"    {n:22s} {f1:6.1f} Hz   {f2:6.1f} Hz   Faktor {F_ROT/f1:4.1f} / {F_ROT/f2:4.1f}")
@@ -414,6 +520,14 @@ def report(r):
           f"beides SF {sb['sf_both']:.1f}; Rutschen SF {sb['sf_slide']:.1f}")
     print("  Kupplung: " + ", ".join(f"{k} {m*1000:.1f} g" for k, m in r["coupling_mass"].items())
           + f" = {sum(r['coupling_mass'].values())*1000:.0f} g")
+    so = r["sockel"]
+    print(f"  Sockel-Eigenfrequenzen: Deckel {so['deckel']['f']:.0f} Hz, Anschlussplatte {so['platte']['f']:.0f} Hz, "
+          f"Bodenfeld {so['boden']['f']:.0f} Hz, auf den Fuessen {so['fuesse']['f']:.0f} Hz "
+          f"(k_Fuss {so['fuesse']['k']:.0f} N/mm, Sockel {so['fuesse']['m']:.2f} kg)")
+    print("  Hautvarianten (gleiches FE):")
+    for v in r["variants"]:
+        print(f"    {v['name']:44s} E {v['E']:5.2f}  k_ax {v['k_ax']:6.1f}  k_umf {v['k_umf']:6.1f} N/mm  "
+              f"tors {v['k_tors']/1e3:5.0f}  kipp {v['k_tilt']/1e3:5.0f} N*m/rad  w {v['w']:.3f} mm")
 
 
 if __name__ == "__main__":

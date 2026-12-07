@@ -45,10 +45,7 @@ MATERIAL_STYLE = {
     "STAHLBLECH_VERZINKT": dict(color=[0.75, 0.78, 0.80, 0.35], metallic=0.7, roughness=0.35),
     "KAUFTEIL": dict(color=[0.16, 0.17, 0.19, 1.0], metallic=0.6, roughness=0.4),
     "TPU68D": dict(color=[0.18, 0.44, 0.56, 1.0], metallic=0.0, roughness=0.7),
-    "GUMMI": dict(color=[0.71, 0.51, 0.29, 1.0], metallic=0.0, roughness=0.9),
-    "ALU": dict(color=[0.78, 0.80, 0.83, 1.0], metallic=0.8, roughness=0.35),
-    "PETG_GELB": dict(color=[0.96, 0.80, 0.10, 1.0], metallic=0.0, roughness=0.5),
-    "NOTAUS": dict(color=[0.80, 0.08, 0.08, 1.0], metallic=0.0, roughness=0.4),
+    "GUMMI": dict(color=[0.86, 0.86, 0.82, 1.0], metallic=0.0, roughness=0.8),   # Silikonhaut
     "ELEKTRONIK": dict(color=[0.10, 0.45, 0.22, 1.0], metallic=0.1, roughness=0.6),
 }
 

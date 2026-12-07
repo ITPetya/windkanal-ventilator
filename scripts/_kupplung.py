@@ -56,8 +56,8 @@ def _segment(p0, p1, z0, r_mid, w, H):
 
 
 def veins(z0, phase_deg=0.0):
-    rs, ro = KA["r_skin_o"], K["crown_collar_ro"]
-    P_ = 2 * math.pi * rs / K["n_veins"]
+    rs, ro = KA["r_skin_o"] + K["vein_gap"], K["crown_collar_ro"]
+    P_ = 2 * math.pi * KA["r_skin_o"] / K["n_veins"]
     la, _ = vein_polylines(P_, K["free_len"], vein_params())
     r_mid = (rs + ro) / 2.0
     H = (ro - rs) + 2.0
@@ -66,7 +66,7 @@ def veins(z0, phase_deg=0.0):
         for a, b in zip(ln[:-1], ln[1:]):
             s = _segment(a, b, z0, r_mid, K["vein_w"], H)
             one = s if one is None else one.union(s)
-    shell = (cq.Workplane("XY").workplane(offset=z0 - 1).circle(ro).circle(rs)
+    shell = (cq.Workplane("XY").workplane(offset=z0 - 0.01).circle(ro).circle(rs)
              .extrude(K["free_len"] + 2))
     one = one.intersect(shell)
     out = None

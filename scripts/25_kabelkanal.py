@@ -1,8 +1,9 @@
-"""Kabelkanal (PETG, 5 Stueck je 130 mm): Zwei-Kammer-U-Profil 30 x 16 mm
-auf der Oberkante der Alu-Profile, je 2x M5 in Nutensteine. Kammer 1
-(16 mm, ueber dem Profilschlitz): 24-V-Leistung (Netzteil -> Gehaeuse);
-Kammer 2 (10 mm): Signal (Not-Aus-Kontakte). Leistung und Signal sind durch
-die Trennwand getrennt. Wulst aussen fuer den Clip-Deckel (26).
+"""Kabelkanal (PETG, 3 Stueck je 80 mm): Zwei-Kammer-U-Profil 30 x 16 mm.
+Im Sockel (Boden Steuerraum, Gang neben dem Netzteil) und auf der
+Anschlussplatte (Sockel -> Ventilator), je 2x M3 mit Mutter im Kanal.
+Kammer 1 (16 mm): Leistung (24 V, DC/DC-Zuleitung, AWG 12); Kammer 2
+(10 mm): Signal (Motorsignal, 5 V, Reserve Sensoren). Leistung und Signal
+sind durch die Trennwand getrennt. Wulst aussen fuer den Clip-Deckel (26).
 
 Koordinaten: Kanal laeuft in x von 0 bis L, Breite in z um 0, Unterkante
 y = 0. Gedruckt mit dem Boden auf dem Bett.
@@ -15,10 +16,10 @@ import cadquery as cq
 from params import parameters as P
 from scripts._geom_utils import export_part, find_part, part_filename_stem
 
-F = P.FRAME
-W, H = F["duct"]
-T = F["duct_wall"]
-L = F["duct_len"]
+D = P.DUCT
+W, H = D["w"], D["h"]
+T = D["wall"]
+L = D["len"]
 DIV_Z = 3.0            # Trennwand (Mitte z): Leistungskammer -z, Signalkammer +z
 BEAD = 0.8
 
@@ -30,8 +31,8 @@ def build():
     for sz in (-1, 1):       # Wulst fuer den Clip
         m = m.union(cq.Workplane("XY").box(L, 1.2, BEAD, centered=False)
                     .translate((0, H - 3.0, sz * (W / 2.0) + (0 if sz > 0 else -BEAD))))
-    for x in (25.0, L - 25.0):
-        m = m.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(2.75, 5, cq.Vector(x, -1, -5.0),
+    for x in (20.0, L - 20.0):
+        m = m.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(1.7, 5, cq.Vector(x, -1, -5.0),
                                                                 cq.Vector(0, 1, 0))))
     return m
 

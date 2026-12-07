@@ -39,6 +39,8 @@ def vein_polylines(P, L, k):
         dz = reach - zf
         tip = (s * dz * math.tan(a), reach)
         lines_a.append([(0.0, zf), tip])
+        if not k.get("twig_frac"):
+            continue
         # Seitenzweig: von 'twig_frac' des Astes axial weiter
         fz = zf + k["twig_frac"] * dz
         fu = s * (fz - zf) * math.tan(a)
@@ -102,10 +104,12 @@ def _frame2d(p, q, EA, EI):
 
 
 def solve(R, N, L, k, skin_t, skin_e, skin_nu, vein_e, h=0.33,
-          p=None, T_hoop=None, T_ax=None):
+          p=None, T_hoop=None, T_ax=None, bonded=True):
     """Steifigkeiten [N/mm] der ganzen Haut (N Sektoren) und Unterdruck-
     Durchbiegung [mm]. k: Adergeometrie (trunk_len, tip_clear, branch_deg,
-    twig_frac, w, h)."""
+    twig_frac, w, h). bonded=False: Adern nicht mit der Haut verbunden -
+    sie tragen weder zur Steifigkeit bei noch stuetzen sie die Haut (bei
+    Unterdruck hebt die Haut nach innen von ihnen ab)."""
     P = 2 * math.pi * R / N
     nu_ = int(round(P / h))
     nz = int(round(L / h))
@@ -147,7 +151,7 @@ def solve(R, N, L, k, skin_t, skin_e, skin_nu, vein_e, h=0.33,
     EA = vein_e * k["w"] * k["h"]
     EI = vein_e * k["h"] * k["w"] ** 3 / 12.0
     roots = {"A": [], "B": []}
-    for side, lines in (("A", la), ("B", lb)):
+    for side, lines in ((("A", la), ("B", lb)) if bonded else ()):
         for ln in lines:
             pts = _densify(ln, h)
             ids = []
@@ -215,12 +219,14 @@ def solve(R, N, L, k, skin_t, skin_e, skin_nu, vein_e, h=0.33,
                     rows.append(n); cols.append(nid(i + di, jj)); vals.append(-c)
                 rows.append(n); cols.append(n); vals.append(diag)
         Kw = sp.csr_matrix((vals, (rows, cols)), shape=(nn, nn))
-        fix = ((dA <= vw / 2) | (dB <= vw / 2) | (Z < 1e-9) | (Z > L - 1e-9)).ravel()
+        on_vein = ((dA <= vw / 2) | (dB <= vw / 2)) if bonded else np.zeros_like(Z, bool)
+        fix = (on_vein | (Z < 1e-9) | (Z > L - 1e-9)).ravel()
         free = ~fix
         w = np.zeros(nn)
         w[free] = spl.spsolve(Kw[free][:, free].tocsc(), f[free])
         res["w_max"] = float(w.max())
         # groesster freier Hautfleck (Durchmesser des groessten Inkreises)
         res["span_max"] = float(2 * np.max(np.minimum(np.minimum(dA, dB) - vw / 2,
-                                                      np.minimum(Z, L - Z))))
+                                                      np.minimum(Z, L - Z)))) if bonded else L
+        res["hoop_reserve"] = T_hoop / (p * R)      # Vorspannung / Ringdruck aus Unterdruck
     return res

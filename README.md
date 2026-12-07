@@ -11,12 +11,16 @@ Drehrichtung von der Einlaufseite gesehen im Uhrzeigersinn.
 Motor: D-Power BULLET 4108-320 mit integriertem Regler (Rev. 3),
 angesteuert per Servo-PWM vom ESP32, Drehzahlregelung (PID) ueber einen
 Hall-Sensor, Leistungsmessung mit INA226, Netzteil 24 V / 15 A.
-Rev. 4: Der Ventilator steht auf vier Daempferelementen aus TPU for AMS
-(68D) auf einem gemeinsamen Grundgestell aus Alu-Profil, das auch Netzteil,
-Elektronikgehaeuse, Not-Aus und Kabelkanaele traegt. Mit dem Diffusor ist
-er nur ueber eine kurze Kupplung verbunden: eine 0,25-mm-Gummihaut als
-glatte Kanalwand, gestuetzt von verzweigten 68D-Adern (Bericht Abschnitt
-16/17, Schaltplan `docs/Elektroschema.md`).
+Rev. 4 mit Nachtrag: Der Ventilator steht auf vier Daempferelementen aus
+TPU for AMS (68D) auf einem gedruckten **Elektroniksockel** mit Netzteil
+Mean Well LRS-350-24, C14-Einbaustecker (Schalter, Sicherung), ESP32 und
+Kabelkanaelen; ins Geraet geht nur ein Kaltgeraetekabel, der Not-Aus ist
+ein Zwischenstecker in der Zuleitung. Mit dem Diffusor ist er nur ueber
+eine kurze Kupplung verbunden: eine 1-mm-Silikonhaut als glatte
+Kanalwand, geschuetzt (nicht gestuetzt) von verzweigten 68D-Adern
+(Bericht Abschnitt 16/17, Schaltplan `docs/Elektroschema.md`).
+**230-V-Verdrahtung im Sockel nur durch oder unter Abnahme einer
+Elektrofachkraft.**
 Details siehe `docs/Auslegungsbericht.md`; das Design-Review mit
 Vorher/Nachher-Vergleich (Rev. 1 -> Rev. 2) steht in `docs/Design-Review.md`.
 
@@ -35,8 +39,9 @@ docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergle
                    Stueckliste.md            - Bauteile + Kaufteile
                    Druckempfehlungen.md      - P2S-Druckparameter je FDM-Teil
                    Montageanleitung.md       - Schritt-fuer-Schritt-Montage
-                   Elektroschema.md          - Grundgestell: Netzteil, Not-Aus-Relais,
-                                               Sicherungen, Querschnitte (Rev. 4)
+                   Elektroschema.md          - Elektroniksockel Stufe 1: C14, Netzteil,
+                                               Sicherungen, Querschnitte, Firmware-
+                                               Aenderungen (Rev. 4 Nachtrag)
                    Steuerung-Hardware.md     - Schaltplan, Pinbelegung, Not-Aus, BOM
                    Steuerung-Inbetriebnahme.md - Inbetriebnahme, Reglerabstimmung,
                                                Resonanzlauf, Fehlersuche
@@ -48,8 +53,8 @@ scripts/           ein Python-Skript pro Bauteil + Baugruppe + Pruefskript
                    (Fliehkraft), schwingung.py (Eigenfrequenzen auf den
                    Daempfern, Kupplung, Kippen), _haut_fe.py (FE der Haut
                    mit Adern), _explosion.py / _explosion_check.py
-                   (gestaffelte Explosion, Netzkollision), _gestell.py
-                   (Lage Grundgestell), abstaende.py (rotierend/stehend)
+                   (gestaffelte Explosion, Netzkollision), _sockel.py
+                   (Elektroniksockel), abstaende.py (rotierend/stehend)
 out/               generierte STEP/STL-Dateien (Ergebnis von generate_all.py)
 web/               mobiler 3D-Viewer (statische Seite, three.js, Port 8080)
 deploy/            systemd-Unit + Installationsskript fuer den 3D-Viewer
@@ -195,9 +200,9 @@ Resonanzlauf gefahrlos ueben laesst.
 
 **Sicherheitsregeln, die in der Firmware fest verdrahtet sind:**
 
-- Der Not-Aus schaltet ueber ein Leistungsrelais die 24-V-Motorleitung ab und wirkt
-  unabhaengig vom ESP32 (Oeffner im Spulenkreis); im Geraet gibt es keine 230-V-Verdrahtung
-  (Rev. 4, `docs/Elektroschema.md`).
+- Der Not-Aus ist ein Not-Aus-Zwischenstecker mit Wiederanlaufschutz in
+  der Zuleitung und trennt das ganze Geraet vom Netz, unabhaengig vom ESP32
+  (Rev. 4 Nachtrag, `docs/Elektroschema.md`).
 - Nach jedem Neustart ist der Motor gesperrt; Start nur nach
   ausdruecklicher Freigabe.
 - Kommt laenger als 2 s kein Lebenszeichen von der Oberflaeche oder
@@ -231,6 +236,11 @@ Resonanzlauf gefahrlos ueben laesst.
 - [x] Etappe F5: Weboberflaeche fuer das Handy (LittleFS, 72 kB)
 - [x] Etappe F6: Schnittstellenbeschreibung und Inbetriebnahmeanleitung
       (`docs/Steuerung-API.md`, `docs/Steuerung-Inbetriebnahme.md`)
+- [x] Rev. 4, Nachtrag: Silikonhaut 1 mm ohne Stuetze (Varianten-
+      vergleich, Adern nur Schutz, Kupplung 134 g / 49 mm), Elektroniksockel
+      mit LRS-350-24, C14, Beruehrungsschutz, ESP32-DevKit, TPU-Fuessen und
+      C14-Pruefteil (Teile 21-30); Firmware-Umstellung auf den klassischen
+      ESP32 in `docs/Elektroschema.md` Abschnitt 7 beschrieben, nicht umgesetzt
 - [x] Rev. 4: gestaffelte Explosionsansicht (Wege aus der Geometrie,
       Netzkollision geprueft), Kupplung aus Gummihaut + TPU-for-AMS-68D-
       Adern (127 g statt 585 g, 41 mm statt 131 mm), Grundgestell mit

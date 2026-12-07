@@ -1,7 +1,7 @@
-"""Zugentlastung (PETG, 3 Stueck): Schellenbuegel fuer Leitungen bis Ø9 mm,
+"""Zugentlastung (PETG, 2 Stueck): Schellenbuegel fuer Leitungen bis Ø9 mm,
 2x M3 (Abstand 20 mm) in Einsaetze des Ventilatortraegers (Motor- und
-Sensorleitung des Ventilators, getrennt) bzw. in Nutensteine M3 auf dem
-vorderen Querprofil (Netzteil-Ausgangsleitung). Die Leitung wird mit einem
+Signal-/Sensorleitung des Ventilators, getrennt). Im Sockel uebernehmen
+Kabelbinder-Bruecken im Boden die Zugentlastung. Die Leitung wird mit einem
 Kabelbinder durch die Schlitze gegen den Buegel gezogen.
 
 Koordinaten: Grundplatte auf y = 0, Schrauben bei z = +-10, Leitung laeuft

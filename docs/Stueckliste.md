@@ -1,4 +1,4 @@
-# Stueckliste (Rev. 4)
+# Stueckliste (Rev. 4 mit Nachtrag Elektroniksockel)
 
 Begrenzungsquader und Massen aus `scripts/pruefskript.py` (tatsaechlich
 berechnet). Toleranzklassen nach Auslegungsbericht Abschnitt 11.
@@ -14,6 +14,17 @@ Rev. 4: neue Kupplung (Klemmringe 14/15 PETG, Aderkronen 16/17 aus TPU for
 AMS 68D, Gummihaut als Kaufteil; 127 g statt 585 g), Daempferelemente 18
 (68D), Ventilatortraeger 20 und Grundgestell mit Elektronik (21-27):
 27 Teilnummern. Staender 17 und Daempferfuesse 18 aus Rev. 3 entfallen.
+**Rev. 4 Nachtrag:** Haut aus Silikonplatte 1,0 mm (nicht auf den Adern
+verklebt, Adern nur Schutz, freie Laenge 28 mm); Elektroniksockel unter
+dem Ventilator statt Alu-Grundgestell (21-30): Netzteil Mean Well
+LRS-350-24 im Sockel, C14-Einbaustecker mit Schalter und Sicherung,
+Not-Aus als Zwischenstecker in der Zuleitung. Entfallen: Alu-Profile,
+Netzteil GST360, Relais, Not-Aus-Taster und -Gehaeuse, Gummifuesse.
+30 Teilnummern.
+
+> **230-V-Verdrahtung im Sockel (Einbaustecker -> Netzteil) nur durch eine
+> Elektrofachkraft oder unter ihrer Abnahme.** Vor dem ersten Einschalten
+> den 115/230-V-Schalter des Netzteils auf 230 V stellen.
 
 ## Gedruckte Bauteile
 
@@ -34,18 +45,21 @@ AMS 68D, Gummihaut als Kaufteil; 127 g statt 585 g), Daempferelemente 18
 | 13 | Pruefstueck_Nabensegment | 1 | SLS | PA12 | ISO 2768-f | 39 x 38,5 x 15,2 | 12,2 g | beliebig | mit Nabe/Schaufeln bestellen |
 | 14 | Klemmring_Diffusor | 1 | FDM (P2S) | PETG | ISO 2768-m | 182 x 182 x 8 | 31,9 g | liegend | 8 Einsaetze |
 | 15 | Klemmring_Ventilator | 1 | FDM (P2S) | PETG | ISO 2768-m | 182 x 182 x 8 | 32,7 g | liegend | 8 Einsaetze; 2 Stiftbohrungen Ø3 nachbohren, Stifte einpressen |
-| 16 | Aderkrone_Diffusor | 1 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | 183 x 183 x 27,1 | 28,6 g | stehend, Flansch unten | Dichtnut pruefen |
-| 17 | Aderkrone_Ventilator | 1 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | 183 x 183 x 27,1 | 30,3 g | stehend, Flansch unten | Stiftbohrungen Ø3 nachbohren |
+| 16 | Aderkrone_Diffusor | 1 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | 183 x 183 x 35,1 | 23,0 g | stehend, Flansch unten | Dichtnut pruefen |
+| 17 | Aderkrone_Ventilator | 1 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | 183 x 183 x 35,1 | 24,7 g | stehend, Flansch unten | Stiftbohrungen Ø3 nachbohren |
 | 18 | Daempferelement | 4 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | 53,6 x 50 x 24 | 9,3 g | stehend, M5-Platte unten | Stuetze im Ringscheitel entfernen |
 | 19 | Zentrierlehre (Montagehilfe) | 1 | FDM (P2S) | PETG | ISO 2768-m | 150,3 x 150,3 x 23 | 43,6 g | Griffsteg unten | keine |
 | 20 | Ventilatortraeger | 1 | FDM (P2S) | PETG | ISO 2768-m | 197,9 x 130 x 8 | 179,9 g | liegend | 8 Einsaetze (4 Daempfer unten, 4 Zugentlastungen oben) |
-| 21 | Netzteilhalter | 2 | FDM (P2S) | PETG | ISO 2768-m | 128 x 49,5 x 20 | 17,2 g | liegend | keine |
-| 22 | Elektronikgehaeuse | 1 | FDM (P2S) | PETG | ISO 2768-m | 150 x 100 x 62 | 143,9 g | Boden unten | 4 Einsaetze (Deckel) |
-| 23 | Elektronikdeckel | 1 | FDM (P2S) | PETG | ISO 2768-m | 150 x 100 x 5,4 | 45,4 g | Oberseite unten | keine |
-| 24 | NotAus_Gehaeuse | 1 | FDM (P2S) | **PETG gelb** | ISO 2768-m | 91 x 62 x 50 | 47,4 g | Oberseite unten | keine |
-| 25 | Kabelkanal | 5 | FDM (P2S) | PETG | ISO 2768-m | 104 x 31,6 x 16 | 14,7 g | Boden unten | keine |
-| 26 | Kabelkanal_Deckel | 5 | FDM (P2S) | PETG | ISO 2768-m | 104 x 34,3 x 5,2 | 6,7 g | Oberseite unten | keine |
-| 27 | Zugentlastung | 3 | FDM (P2S) | PETG | ISO 2768-m | 32 x 12 x 11,9 | 1,7 g | Grundplatte unten | keine |
+| 21 | Sockel_Links | 1 | FDM (P2S) | PETG | ISO 2768-m | 230 x 132 x 66 | 258,1 g | Boden unten | 7 Einsaetze (Deckel), 2 Einsaetze M4 (Reserve Shunt, erst Stufe 2) |
+| 22 | Sockel_Rechts | 1 | FDM (P2S) | PETG | ISO 2768-m | 230 x 132 x 66 | 252,3 g | Boden unten | 4 Einsaetze (Deckel 2, Anschlussplatte 2); C14-Ausschnitt mit dem Pruefteil 30 abgestimmt |
+| 23 | Sockeldeckel | 1 | FDM (P2S) | PETG | ISO 2768-m | 230 x 202 x 17 | 300,5 g | Oberseite unten | 4 Einsaetze **M5** (Daempfer) |
+| 24 | Anschlussplatte | 1 | FDM (P2S) | PETG | ISO 2768-m | 230 x 68 x 29 | 98,6 g | Oberseite unten | 2 Einsaetze (Deckel); GX16-Ausbrechscheibe erst in Stufe 2 ausbrechen |
+| 25 | Kabelkanal | 3 | FDM (P2S) | PETG | ISO 2768-m | 80 x 31,6 x 16 | 11,4 g | Boden unten | keine |
+| 26 | Kabelkanal_Deckel | 3 | FDM (P2S) | PETG | ISO 2768-m | 80 x 34,3 x 5,2 | 5,2 g | Oberseite unten | keine |
+| 27 | Zugentlastung | 2 | FDM (P2S) | PETG | ISO 2768-m | 32 x 12 x 11,9 | 1,7 g | Grundplatte unten | keine |
+| 28 | Beruehrungsschutz_230V | 1 | FDM (P2S) | PETG (rot oder mit Aufkleber "230 V") | ISO 2768-m | 63,6 x 58,8 x 54 | 19,2 g | Oberseite unten | keine |
+| 29 | Sockelfuss | 4 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | Ø24 x 18 | 6,1 g | Kontaktflaeche unten, 100 % Infill | keine (ersetzt Kaufteil-Gummifuesse) |
+| 30 | Pruefteil_C14_Ausschnitt | 1 | FDM (P2S) | PETG | ISO 2768-m | 192 x 52,8 x 3 | 20,7 g | liegend | Einbaustecker probeweise einrasten (1,5 / 2,0 / 2,5 mm) |
 
 ¹ Alternative: SLA Tough-Resin. FDM/PETG als Standard, da auf dem P2S druckbar.
 
@@ -54,51 +68,51 @@ AMS 68D, Gummihaut als Kaufteil; 127 g statt 585 g), Daempferelemente 18
 | Bezeichnung | Anzahl | Bemerkung |
 |---|---|---|
 | **D-Power BULLET 4108-320** Brushless Motor & Regler System (Art.-Nr. BT4108320), KV 320, 2-6S, 40 A, max. 630 W, Ø47 x 35,9 mm, Welle Ø4, 196 g, Kabel 600 mm | **2** (1 Ersatz) | gekauft. Regler im Motor integriert, **kein separater ESC**. Lochbilder vor dem Druck messen (README "Motor vermessen") |
-| ESP32-Entwicklungsboard | 1 | Servo-PWM 50 Hz, Hall-Eingang, I²C fuer INA226 |
-| **INA226**-Modul (oder INA228) | 1 | High-Side zwischen Netzteil und Motor; **Shunt 2 mΩ, ≥ 3 W, Kelvin** (Messbereich 40,96 A). Fertigmodule haben oft 100 mΩ - Shunt tauschen bzw. extern anschliessen |
-| **Netzteil Mean Well GST360A24-C6P** (24 V, 15 A, 360 W, IEC C14, 220 x 95 x 46 mm, 1,4 kg; Ausgang 1 m 4 x 16 AWG mit Stecker C6P) | 1 | 24 V ≤ 25,2 V (6S voll), Bericht Abschnitt 8/13; im Netzteilhalter 21 |
-| Kaltgeraetekabel Schuko -> C13, 1,5-2 m | 1 | keine 230-V-Verdrahtung im Geraet |
-| **Molex Mini-Fit Jr. 39-01-2066** (Steckergehaeuse 6-pol., male, Serie 5559) + 6 Crimpkontakte male 16 AWG (Serie 5558) | 1 | Gegenstecker zum Netzteilstecker C6P; Kontaktnummer zum Gehaeuse beim Haendler waehlen |
-| Silikonlitze **AWG 12 (3,3 mm²)** rot/schwarz | je ca. 1 m | nur falls Verlaengerung der Motorleitung noetig |
-| Litze H07V-K **2,5 mm²** rot/schwarz | je 0,5 m | Hauptstrompfad im Gehaeuse (Elektroschema Abschnitt 3) |
-| Litze LiYY 0,5 mm², 4-adrig | 1 m | Not-Aus-Leitung (Oeffner im Spulenkreis, Schliesser an GPIO17) |
-| Leitung LiYCY 8 x 0,25 mm² geschirmt | 1 m | Sensoren + ESC-Signal Ventilator -> GX16 |
-| **XT60** Einbaubuchse + Stecker | 1 | Motorversorgung, Ventilator werkzeuglos trennbar |
-| Rundsteckverbinder **GX16-8** Einbaubuchse + Stecker | 1 | Sensorleitung Ventilator |
-| KFZ-Flachsicherung **ATO 20 A** + Inline-Halter 2,5 mm² | 1 | F1, direkt nach dem Netzteilstecker |
-| KFZ-Flachsicherung **ATO 2 A** + Halter | 1 | F2, Steuerkreis (Relaisspule, Wandler) |
-| **Leistungsrelais 24 V DC**, Schliesser ≥ 40 A bei 24 V DC, Einschaltstrom ≥ 100 A (z. B. KFZ-Lastrelais 24 V 40 A) | 1 | K1, schaltet die Motorleistung (Not-Aus) |
-| 1N4007, Z-Diode 33 V 1,3 W, Logik-MOSFET N-Kanal (IRLML6344 o. ae.), 1 kOhm, 100 kOhm | je 1 | Relaistreiber an GPIO6 |
-| DC/DC-Wandler 24 -> 5 V, ≥ 1 A | 1 | Versorgung ESP32 (vor dem Relais) |
-| Lochrasterplatine 70 x 100 mm + 4 Blechschrauben 2,5 x 6 | 1 | ESP32-S3-DevKitC-1 und INA226 |
-| **Not-Aus-Pilztaster 22 mm**, rot, rastend, Drehentriegelung, Kontaktbloecke **1 Oeffner + 1 Schliesser** | 1 | im gelben Gehaeuse 24, kein Schutzkragen |
-| Kabelverschraubung M16 x 1,5 (4-8 mm) | 2 | Elektronikgehaeuse, Bedienseite |
-| **Alu-Profil 20 x 20 Nut 6** (B-Typ) | 2 x 380 mm + 4 x 400 mm | Grundgestell, ca. 1,06 kg |
-| Eckwinkel 2020 mit Schrauben | 8 | Grundgestell |
-| Geraetefuss (Gummi, M5) | 4 | unter den Laengsprofilen |
-| Nutenstein M5 Nut 6 | 26 | Daempfer 4, Netzteilhalter 4, Elektronikgehaeuse 4, Not-Aus 2, Kabelkanaele 10, Reserve 2 |
-| Nutenstein M3 Nut 6 | 2 | Zugentlastung Netzteilleitung |
-| Zylinderschraube M5 x 10 | 14 | Daempfer unten 4, Netzteilhalter 4, Elektronikgehaeuse 4, Not-Aus 2 |
-| Zylinderschraube M5 x 8 | 10 | Kabelkanaele |
-| Kabelbinder 3,6 mm | 5 | Zugentlastungen |
+| **ESP32-DevKit, klassisch** (ANNAHME ESP32-DevKitC V4, 38 Pins, 54,4 x 27,9 mm; Masse `CTRL["esp_board"]`) + 2 Buchsenleisten 1 x 19 | 1 | Steuerung (Stufe 1); Firmware-Umstellung vom ESP32-S3 siehe Elektroschema Abschnitt 7 |
+| Lochrasterplatine 50 x 70 mm + 4 Blechschrauben 2,5 x 6 | 1 | ESP32, Widerstand 330 Ω, Schraubklemmen 5 mm (3-polig x 2) |
+| Widerstand 330 Ω 0,25 W | 1 | Signal GPIO25 -> Regler |
+| **Netzteil Mean Well LRS-350-24** (24 V, 14,6 A, 350 W, 215 x 115 x 30 mm, 0,76 kg) | 1 | im Sockel, 4 x M4 x 6 + Scheiben 0,8 von unten (Einschraubtiefe 2,2 mm <= 3 mm); **Schalter 115/230 V auf 230 V** |
+| **C14-Einbaustecker mit 2-pol. Netzschalter und Sicherungshalter 5 x 20**, Snap-in, Ausschnitt 47,2 x 27,5 mm, Flachstecker 4,8 x 0,8 | 1 | Rueckwand Sockel rechts, hochkant |
+| **Feinsicherung T 5 A H 250 V, 5 x 20 mm, Keramik** | 2 | F1 im Einbaustecker + Ersatz (Bemessung Elektroschema Abschnitt 3) |
+| Kaltgeraetekabel Schuko -> C13, 3G1,0 mm², ca. 2 m | 1 | einzige Zuleitung |
+| **Not-Aus-Zwischenstecker** Schuko 230 V / 16 A, Pilztaster rastend, mit Wiederanlaufschutz | 1 | in der Zuleitung, nicht Teil des Sockels |
+| Aderleitung H07V-K **1,0 mm²** braun, blau, gruen-gelb | je 0,3 m | Einbaustecker -> Netzteil (L, N, PE) |
+| Vollisolierte Flachsteckhuelsen 4,8 x 0,8 fuer 0,5-1,5 mm² | 3 (+2) | am Einbaustecker |
+| Isolierte Gabelkabelschuhe M3,5 fuer 0,5-1,5 mm² / fuer 4-6 mm² | 5 / 2 | Netzteilklemmen (L, N, FG, DC/DC-Zuleitung; AWG 12) |
+| Silikonlitze **AWG 12 (3,3 mm²)** rot/schwarz | je 0,3 m | Netzteil Klemme 9/4 -> XT60 |
+| **XT60** Einbaubuchse (female, mit Flansch) | 1 | Anschlussplatte; Gegenstueck am Motorkabel (Lieferumfang Motor bzw. anloeten) |
+| Rundsteckverbinder **GX12-3** Einbaubuchse + Kabelstecker | 1 | Signal zum Regler (Puls, GND) |
+| DC/DC-Wandler 24 -> 5 V, ≥ 1 A (ANNAHME 43 x 21 x 14 mm, `CTRL["dcdc"]`) | 1 | in der Mulde im Steuerraum, Kabelbinder |
+| Mini-Flachsicherung **2 A** + Inline-Halter 0,5-1 mm² | 1 | F2 in der DC/DC-Zuleitung |
+| Litze LiYY 0,5 mm² rot/schwarz | je 0,6 m | DC/DC-Zuleitung und 5 V |
+| Litze LiYY 2 x 0,25 mm² | 0,5 m | Signal im Sockel |
+| Kabelbinder 2,5 mm | 10 | Zugentlastung an den Bruecken im Sockelboden und am Kabelkanal (AWG 12), Wandler |
+| Aufkleber "Achtung 230 V" und "Netzteil vor dem ersten Einschalten auf 230 V stellen" | je 1 | Haube 28 und Sockel neben dem Einbaustecker |
+| Gewindeeinsatz **M5** (Heatset, Messing, ca. 9,5 mm) | 4 | Sockeldeckel, Daempfer unten |
+| Zylinderschraube M5 x 12 | 4 | Daempfer an den Sockeldeckel |
+| Zylinderschraube M3 x 10 | 13 | Sockeldeckel 11 (9 in die Wannen, 2 in die Leiste der Anschlussplatte), Anschlussplatte 2 |
+| Zylinderschraube M3 x 10 + Mutter M3 | 5 + 5 | Teilungsflansche Sockel links/rechts |
+| Zylinderschraube M3 x 8 + Mutter M3 | 8 + 8 | Kabelkanaele (2 je Kanal, Mutter im Kanal) und Haube 28 (2, Mutter unter dem Boden) |
+| Blechschraube 2,2 x 6,5 | 2 | XT60-Flansch |
+| Reserve Stufe 2: **INA226**-Modul, Shunt 20 A / 75 mV (ANNAHME Lochabstand 70 mm), Rundsteckverbinder **GX16-8**, Leitung LiYCY 8 x 0,25 geschirmt, Gewindeeinsaetze M4 (2) | - | nicht Teil von Stufe 1; Platz und Befestigungspunkte im Sockel vorhanden |
 | Servo-Verlaengerung 3-adrig | 1 | falls 600 mm Signalkabel nicht reichen |
 | Hall-Sensor, digital, 3,3-V-tauglich, z. B. **TI DRV5023 (SOT-23)** | 1 | Tasche Ø3,4 in der Statornaben-Stirn (TO-92-Gehaeuse passt nicht) |
 | Magnet NdFeB Ø2 x 2 mm + gleich schweres Gegengewicht | 1 + 1 | Rotoradapter, gegenueberliegende Taschen |
-| Gewindeeinsatz M3 x 5,7 mm (Heatset, Messing) | 57 | 6 Einlaufmodul + 17 Stator-Heckmodul + 6 Nabe + 8 Klemmring 14 + 8 Klemmring 15 + 8 Ventilatortraeger + 4 Elektronikgehaeuse |
+| Gewindeeinsatz M3 x 5,7 mm (Heatset, Messing) | 66 | 6 Einlaufmodul + 17 Stator-Heckmodul + 6 Nabe + 8 Klemmring 14 + 8 Klemmring 15 + 8 Ventilatortraeger + 11 Sockel (Wannen) + 2 Anschlussplatte |
 | Senkschraube M3 x 6 (ISO 10642) | 6 | Spinner 3, Heckkegel 3 (radial) |
 | Senkschraube M3 x 12 (ISO 10642) | 3 | Rotoradapter an Nabe (von hinten, Kopf buendig) |
-| Zylinderschraube M3 x 8 (ISO 4762) | 24 | Motoradapter in Statornabe 4, Schutzgitter 6, Daempfer oben 4, Elektronikdeckel 4, Zugentlastungen 6 |
+| Zylinderschraube M3 x 8 (ISO 4762) | 18 | Motoradapter in Statornabe 4, Schutzgitter 6, Daempfer oben 4, Zugentlastungen 4 |
 | Zylinderschraube M3 x 10 | 4 | Ventilatortraeger an die Anschraubaugen (von unten) |
 | Zylinderschraube M3 x 12 | 10 | Einlauf/Stator-Heck 6, Motor an Motoradapter 4 (von hinten, Einschraubtiefe ca. 3 mm) |
 | Zylinderschraube M3 x 14 | 8 | Einlauf-Vorderflansch + Krone 17 in Klemmring 15 (von hinten) |
 | Zylinderschraube M3 x 14 | 4 | Laufrad an Glockenstirn (Einschraubtiefe ca. 3 mm) |
 | Schrauben Diffusorflansch M3 | 8 | von der Diffusorseite durch Krone 16 in Klemmring 14; Laenge = Diffusorflanschdicke + 8 mm (bei 6 mm: M3 x 14) |
 | Zylinderstift Ø3 x 12 (ISO 8734) | 2 | Klemmring 15 / Krone 17 / Einlaufmodul (Zentrierung) |
-| Naturkautschuk-/Latexfolie **0,25 mm** (ca. 40 Shore A), Zuschnitt **31,2 x 438 mm** | 1 (+1 Ersatz) | **Gummihaut**: glatte Kanalwand und Dichtung der Kupplung, 3,4 g; 8 % Umfangsvordehnung |
-| Flexibler Kleber mit Offenzeit (MS-Polymer) + Sekundenkleber | wenig | Haut in die Sitze und auf die Adern / Hautnaht |
+| **Silikonplatte 1,0 mm, 40 ± 5 Shore A**, Zuschnitt **38,2 x 467 mm** (462 mm + 5 mm Schaeftung) | 1 (+1 Ersatz) | **Haut**: glatte Kanalwand und Dichtung der Kupplung, ca. 20 g; 3 % Umfangs-, 7 % Axialvordehnung; nicht auf den Adern verklebt (Bericht 16.1) |
+| Primer fuer Silikon/Polyolefine (z. B. Loctite SF 770) + Sekundenkleber (z. B. Loctite 406) | wenig | Haut in die Sitze der Kronen und Schaeftstoss der Haut |
 | ADXL345-Modul (GY-291 o. ae.) + 2 Blechschrauben 2,5 x 8 | 1 | auf dem Sockel am Stator-Heckmodul, SPI (Lochbild ANNAHME, pruefen) |
 | DS18B20 (wasserdichter Fuehler Ø6 oder TO-92) + Waermeleitpaste | 1 | im Motoradapter an der Motorunterseite; mit dem Hall-Sensor in einem 4-adrigen Kabel |
-| Unterlegscheiben M5 / Platten 0,5-1 mm | nach Bedarf | Hoehenausgleich unter den Gestellfuessen (Ausrichten der Kupplung) |
+| Unterlegplatten 0,5-1 mm | nach Bedarf | Hoehenausgleich unter den Sockelfuessen (Ausrichten der Kupplung) |
 | Verzinktes Stahlband, **0,75 mm**, Zuschnitt **519 x 109,5 mm** | 1 | Containment, Bericht Abschnitt 9/10 |
 | Moosgummi-Dichtband 3 mm | ca. 1,1 m | Dichtnuten Krone 16 (zum Diffusor) und Einlaufmodul (zu Krone 17) |
 | Dichtmasse (z. B. Silikon) | wenig | Kabel-Langloch aussen abdichten (Kuehlluftweg) |
@@ -106,6 +120,10 @@ AMS 68D, Gummihaut als Kaufteil; 127 g statt 585 g), Daempferelemente 18
 Schraubenlaengen fuer Motor und Glocke gelten fuer die angenommene
 Einschraubtiefe 3 mm; nach dem Vermessen anpassen. Entfallen gegenueber
 Rev. 2: separater ESC 40 A. Entfallen gegenueber Rev. 3: 2 Schlauch-
-schellen, 0,3-mm-Gummiband, 4 Gewindeeinsaetze des Staenders. Ventilator
+schellen, 0,3-mm-Gummiband, 4 Gewindeeinsaetze des Staenders. Entfallen
+mit dem Rev.-4-Nachtrag: Alu-Profile, Eckwinkel, Nutensteine,
+**Gummi-Geraetefuesse** (ersetzt durch Sockelfuesse 29 aus TPU 68D),
+Netzteil GST360 mit Mini-Fit-Gegenstecker, Leistungsrelais mit Treiber,
+Not-Aus-Taster und -Gehaeuse, ATO-Sicherungen 20 A, Kabelverschraubungen. Ventilator
 und Kanal haben getrennte Unterbauten; die Kanalseite (Diffusor, Krone 16,
 Klemmring 14) gehoert nicht zum Ventilator.

@@ -1,4 +1,4 @@
-"""Kabelkanal-Deckel (PETG, 5 Stueck): Clip-Deckel; die Schenkel rasten
+"""Kabelkanal-Deckel (PETG, 3 Stueck): Clip-Deckel; die Schenkel rasten
 unter dem Wulst des Kanals ein (werkzeuglos abnehmbar). Koordinaten wie
 Teil 25 (Deckel liegt auf y = H). Gedruckt mit der Oberseite auf dem Bett."""
 import sys
@@ -9,9 +9,8 @@ import cadquery as cq
 from params import parameters as P
 from scripts._geom_utils import export_part, find_part, part_filename_stem
 
-F = P.FRAME
-W, H = F["duct"]
-L = F["duct_len"]
+W, H = P.DUCT["w"], P.DUCT["h"]
+L = P.DUCT["len"]
 T = 1.2
 BEAD = 0.8
 CL = 0.15

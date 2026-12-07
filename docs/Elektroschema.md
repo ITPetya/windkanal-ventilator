@@ -1,203 +1,205 @@
-# Elektroschema Grundgestell (Rev. 4)
+# Elektroschema Elektroniksockel, Stufe 1 (Rev. 4 Nachtrag)
 
-Verdrahtung der Elektronik auf dem Grundgestell: Netzteil, Sicherung,
-Not-Aus, Leistungsrelais, Strommessung, Steuerung, Steckverbinder zum
-Ventilator. Mechanische Lage: `scripts/_gestell.py`, Teile 21-27,
-Stueckliste Abschnitt "Elektrik". Pinbelegung des ESP32:
-`docs/Steuerung-Hardware.md`. Parameter: `params/parameters.py`
-(`ELECTRICS`).
+Verdrahtung im Elektroniksockel unter dem Ventilator: Kaltgeraete-
+Einbaustecker mit Schalter und Sicherung, Netzteil Mean Well LRS-350-24,
+DC/DC-Wandler, ESP32-DevKit auf Lochraster, Steckverbinder zum Ventilator.
+Mechanische Lage: `scripts/_sockel.py`, Teile 21-30. Parameter:
+`params/parameters.py` (`PSU`, `INLET`, `CTRL`, `CONN`, `ELECTRICS`).
+Datenblaetter: Mean Well LRS-350-SPEC (Stand 2025-09-12) und
+Installationsanleitung "Enclosed Type".
 
-**Im Geraet gibt es keine 230-V-Verdrahtung.** Das Netzteil Mean Well
-GST360A24-C6P ist ein geschlossenes Tischnetzteil mit Kaltgeraete-
-Einbaustecker IEC 320-C14. Es wird mit einem fertigen Kaltgeraetekabel
-(Schutzkontaktstecker -> C13) an eine Steckdosenleiste mit Schalter
-angeschlossen. Alles hinter dem Netzteil ist 24 V DC (SELV).
+Dieses Schema ersetzt den Rev.-4-Stand mit Netzteil GST360, Leistungs-
+relais und Not-Aus am Geraet. **Stufe 2** (Strommessung INA226 mit Shunt,
+Sensoren Hall/ADXL345/DS18B20) ist mechanisch vorbereitet (Platz,
+Befestigungspunkte, Ausbrechscheibe GX16), aber nicht bestueckt.
+
+> **230-V-Verdrahtung nur durch eine Elektrofachkraft oder unter ihrer
+> Abnahme.** Vor dem ersten Einschalten: Wahlschalter 115/230 V am Netzteil
+> auf **230 V** stellen (Aufkleber am Sockel). Bei Stellung 115 V an 230 V
+> wird das Netzteil zerstoert.
 
 ---
 
 ## 1. Uebersicht
 
 ```
- 230 V ~ (fertiges Kaltgeraetekabel, Steckdosenleiste mit Schalter)
+ Steckdose 230 V
     |
- [C14] Mean Well GST360A24-C6P  24 V / 15 A / 360 W (-V intern an PE)
-    |  Ausgangsleitung 1 m UL2464 4 x 16 AWG, Stecker C6P (Molex 39-01-2060 aeq.)
-    |  Pin 1,2,3 = +V    Pin 4,5,6 = -V
+ [S0] Not-Aus-Zwischenstecker (Schuko, rastend, Wiederanlaufschutz) - nicht Teil des Sockels
     |
- [X1] Gegenstecker Molex Mini-Fit Jr. 39-01-2066 (6-pol., male) im Elektronikgehaeuse
+ Kaltgeraetekabel 3G1,0 mm2 (Schuko -> C13)
     |
-    +V (3 Kontakte gebrueckt) ---- 2,5 mm2 ----+
-    |                                          |
-    |                                     [F1] 20 A Flachsicherung (ATO), Halter mit 2,5 mm2
-    |                                          |
-    |                         +----------------+----------------------------+
-    |                         |                                             |
-    |                    [F2] 2 A (ATO)                            [K1] Leistungsrelais
-    |                         |                                       Kontakt NO, >= 40 A / 24 V DC
-    |          +--------------+---------------+                          |
-    |          |                              |                     [R1] Shunt 2 mOhm (INA226 High-Side)
-    |     [S1] Not-Aus NC (11-12)        [U1] DC/DC 24 -> 5 V            |
-    |          |                         (>= 1 A)                        |
-    |     [K1] Spule 24 V                     |                     [X2] XT60 Buchse (+)
-    |          |  || D1 1N4007 + D2 Z 33 V    +--> 5 V ESP32-S3         |
-    |          |                              |    (bleibt versorgt)     |  Motorleitung 2 x 2,5 mm2
-    |     [Q1] Logik-MOSFET (Drain)           |                          |  (12 AWG Silikon am Motor)
-    |          |  Gate <- 1 k <- GPIO6        |                          v
-    |          |  100 k Gate -> GND           |                    BULLET 4108-320
-    |          |  Source                      |                    (Motor + Regler)
-    -V --------+------------------------------+--------------------------+-- [X2] XT60 (-)
-    (3 Kontakte gebrueckt, 2,5 mm2, Sternpunkt im Gehaeuse)
-
- [S1] Not-Aus NO (13-14) ---- GPIO17 (interner Pull-up) / GND  : gedrueckt = LOW
- INA226 VBUS am Relaisausgang (vor dem Shunt) -> zeigt, ob K1 wirklich abgefallen ist
+ [X0] C14-Einbaustecker mit 2-pol. Netzschalter S1 und Sicherungslade F1 (T 5 A H, 5 x 20)
+    |  L (braun) ---- 1,0 mm2 ---- Klemme 1  AC/L  \
+    |  N (blau)  ---- 1,0 mm2 ---- Klemme 2  AC/N   |  unter der Haube 28 (IP2X)
+    |  PE (gn-ge) --- 1,0 mm2 ---- Klemme 3  FG    /   FG = Netzteilgehaeuse
+    |
+ [G1] Mean Well LRS-350-24  (Wahlschalter 115/230 V -> 230 V!)
+    |  Klemme 9 +V -- AWG 12 rot ------------------------------- [X2] XT60 (+)  Anschlussplatte
+    |  Klemme 4 -V -- AWG 12 schwarz --------------------------- [X2] XT60 (-)        |
+    |                                                                                 | Motorleitung 12 AWG
+    |  Klemme 8 +V -- 0,5 mm2 -- [F2] 2 A --+                                         v
+    |  Klemme 5 -V -- 0,5 mm2 --------------|--+                              BULLET 4108-320
+    |                                       |  |                              (Motor + Regler)
+    |                                  [U1] DC/DC 24 -> 5 V                           ^
+    |                                       |  |                                      | Puls + GND
+    |                                  5 V -+  +- GND                                 |
+    |                                       |  |                                      |
+    |                                 [A1] Lochraster: ESP32-DevKit 5V/GND            |
+    |                                       GPIO25 --[R1 330 Ohm]-- [X3] GX12 Pin 1 --+
+    |                                       GND -------------------- [X3] GX12 Pin 2
+    |
+ USB (Micro-USB am DevKit) durch die Vorderwand, ohne Demontage erreichbar
 ```
 
-Bezeichnungen: F = Sicherung, K = Relais, S = Taster, Q = Transistor,
-U = Wandler, X = Steckverbinder, R = Widerstand/Shunt.
+Bezeichnungen: S = Schalter, F = Sicherung, G = Netzteil, U = Wandler,
+A = Baugruppe, X = Steckverbinder, R = Widerstand.
+
+**Not-Aus.** Der Not-Aus-Zwischenstecker trennt das ganze Geraet vom Netz
+(Netzteil, Steuerung, Motor). Der Motor trudelt aus (Haltezeit des
+Netzteils typ. 16 ms bei 230 V). Der Zwischenstecker muss einen
+**Wiederanlaufschutz** haben: Nach Netzausfall oder Entriegeln schaltet
+er erst nach erneutem Druck auf "Ein" ein. Zusaetzlich muss die Firmware
+nach dem Einschalten im Zustand "gesperrt" starten, der Motor laeuft
+erst nach einer Freigabe in der Oberflaeche (Abschnitt 7).
 
 ---
 
-## 2. Not-Aus und Abschaltwege
+## 2. Netzteil LRS-350-24 (Datenblatt)
 
-Der Not-Aus-Pilztaster (22 mm, rastend, rot auf gelbem Gehaeuse 24,
-Kontaktbloecke 1 Oeffner + 1 Schliesser) schaltet die **Motorleistung
-auf der 24-V-Seite** ab:
+| Groesse | Wert |
+|---|---|
+| Ausgang | 24 V, 14,6 A, 350,4 W; einstellbar 21,6-28,8 V |
+| Eingang | 90-132 / 180-264 VAC **per Wahlschalter**, 47-63 Hz |
+| Eingangsstrom (Volllast, typ.) | 3,4 A bei 230 VAC (6,8 A bei 115 VAC) |
+| Einschaltstrom (Kaltstart, typ.) | 60 A bei 230 VAC |
+| Ableitstrom | < 2 mA bei 240 VAC |
+| Wirkungsgrad (24 V, typ.) | 88 % |
+| Ueberlast | 110-140 % -> Hiccup; Spitzenlast 150 % fuer max. 1 s |
+| Kuehlung | **eingebauter Luefter**, temperaturgesteuert (an >= 50 °C, aus <= 40 °C); Luftrichtung laut Zeichnung von oben (Luftergitter) durch das Gehaeuse |
+| Derating (waagerecht) | 100 % bis 50 °C, 60 % bei 70 °C |
+| Klemmen | 1 AC/L, 2 AC/N, 3 FG, 4-6 -V, 7-9 +V; Schraube M3,5, 0,78-0,98 N·m (8-10 kgf·cm, Installationsanleitung) |
+| Befestigung | Boden 4 x M4, Einschraubtiefe max. 3 mm; Seiten je 4 x M4, max. 5 mm |
+| Masse | 215 x 115 x 30 mm, 0,76 kg |
 
-1. **Hardware-Weg (Oeffner S1 11-12).** Der Oeffner liegt in Reihe mit
-   der Relaisspule K1. Gedrueckt -> Spulenstrom unterbrochen -> K1
-   faellt ab -> der Regler verliert die Versorgung, der Motor trudelt
-   aus. Das wirkt ohne Firmware und ohne ESP32. Auch ein Leitungsbruch im
-   Not-Aus-Kreis oder ein Ausfall der Steuerspannung laesst K1 abfallen
-   (Ruhestromprinzip).
-2. **Firmware-Weg (GPIO6 -> Q1).** Der ESP32 schaltet die Spule ueber
-   einen Logik-MOSFET auf Masse. Bei Stopp-Fehlern (Ueberstrom,
-   Uebertemperatur, Vibration, Verbindungsverlust nach Ablauf der
-   Sicherheitszeit) zieht er GPIO6 auf LOW, K1 faellt ab. Nach einem
-   Reset ist GPIO6 hochohmig; der 100-kOhm-Pulldown haelt Q1 sperrend,
-   d. h. **das Relais zieht erst an, wenn die Firmware es freigibt**.
-3. **Rueckmeldung (Schliesser S1 13-14) -> GPIO17.** Gedrueckt = LOW.
-   Nur Anzeige und Protokoll, nicht Teil der Abschaltkette.
-4. **Kontrolle der Abschaltung:** Der INA226 misst die Busspannung am
-   Relaisausgang. Bei abgefallenem Relais muss sie innerhalb von 0,5 s
-   unter 2 V fallen (Elkos im Regler entladen sich ueber den Regler).
-   Sonst meldet die Firmware "Relais klebt" und laesst keinen Start zu.
+Nicht im Datenblatt (ANNAHME, am Geraet pruefen): genaue Lage des
+115/230-V-Schalters (Seitenansicht: Fenster in der Laengsseite),
+Belastbarkeit einer einzelnen Klemme (Barriereklemme 9,5 mm Raster,
+typ. >= 20 A), Dauer der Einschaltstromspitze (hier 3 ms).
 
-Der ESP32 bleibt in allen Faellen versorgt (U1 haengt vor K1), damit er
-den Zustand anzeigen und protokollieren kann.
-
-**Entriegeln:** Pilztaster durch Drehen entriegeln. Das Relais zieht
-erst wieder an, wenn die Firmware GPIO6 freigibt (in der Oberflaeche
-"Freigabe"). Ein Wiederanlauf allein durch das Entriegeln ist damit
-ausgeschlossen. Nach dem Anziehen von K1 armiert der Regler mit dem
-Leerlaufsignal (Steuerung-Hardware.md Abschnitt 5).
-
-**Einschaltstrom:** Beim Anziehen von K1 laden sich die Eingangs-Elkos
-des Reglers (470 µF extern + intern) schlagartig auf; Spitzenstrom
-einige 10 A fuer < 1 ms. K1 muss dafuer ausgelegt sein (Einschaltstrom
->= 100 A, z. B. KFZ-Lastrelais 24 V / 40 A oder DC-Leistungsrelais mit
-Wolfram-Vorkontakt). Ein Leistungsrelais mit Nennstrom >= 30 A bei
-24 V DC **Gleichstrom** (nicht nur AC-Angabe!) verwenden.
+**Leistungsbedarf:** Auslegungspunkt 147 W elektrisch, bei Ueberdrehzahl
+255 W (Bericht Abschnitt 3); das Netzteil laeuft mit 42-73 % Last.
 
 ---
 
-## 3. Leitungen und Querschnitte
+## 3. Sicherungen
 
-| Strecke | Strom | Leitung | Querschnitt | Absicherung |
-|---|---|---|---|---|
-| Netzteil -> X1 (Netzteilleitung) | <= 15 A | UL2464 4 x 16 AWG (Lieferumfang) | 3 Adern je Pol parallel (3 x 1,31 mm2) | F1 |
-| X1 -> F1 -> K1 -> R1 -> X2 | <= 15 A (Netzteilgrenze) | H07V-K / Silikon | **2,5 mm2** | F1 20 A |
-| -V X1 -> Sternpunkt -> X2 | <= 15 A | H07V-K / Silikon | **2,5 mm2** | - |
-| X2 -> Motor (Motorleitung) | <= 15 A | Silikon 12 AWG (am Motor, 600 mm) | 3,3 mm2 | F1 |
-| F2 -> S1 -> K1-Spule -> Q1 | ca. 0,1 A | LiYY | 0,5 mm2 | F2 2 A |
-| F2 -> U1 (24 -> 5 V) | < 0,3 A | LiYY | 0,5 mm2 | F2 2 A |
-| U1 -> ESP32 5V/GND | < 0,5 A | LiYY | 0,5 mm2 | - |
-| S1 13-14 -> GPIO17 / GND | Signal | LiYY 2 x 0,25 | 0,25 mm2 | - |
-| Sensoren (Hall, ADXL345, DS18B20) | Signal | LiYCY 8 x 0,25 geschirmt, GX16-8 | 0,25 mm2 | - |
-| ESC-Signal (Puls, GND) | Signal | im Sensorkabel (eigenes Paar) | 0,25 mm2 | - |
-
-Bemessung (Pruefskript Abschnitt 13):
-
-- F1 = 20 A >= Netzteil-Nennstrom 15 A (loest im Normalbetrieb nicht
-  aus) und <= Belastbarkeit der geschuetzten Leitungen: 2,5 mm2 PVC,
-  Verlegeart B2 = 24 A (DIN VDE 0298-4); Netzteilleitung 3 x 16 AWG je
-  Pol, konservativ 10 A je Ader im Buendel = 30 A (ANNAHME).
-- Das Netzteil begrenzt den Strom selbst (Ueberlast 105-150 %, Hiccup).
-  F1 schuetzt vor einem Kurzschluss in der Verdrahtung und im Regler.
-- Spannungsfall bei 15 A: 2 x 0,5 m 2,5 mm2 = 0,11 V; Netzteilleitung
-  2 x 1 m 3 x 16 AWG = 0,13 V; zusammen < 1 % von 24 V.
-
-Leistung und Signal laufen getrennt: im Kabelkanal (Teil 25) in zwei
-Kammern, am Gehaeuse auf zwei Seiten (Leistung XT60 und Signal GX16
-mit Abstand an der Rueckwand, Netzteil- und Not-Aus-Leitung durch zwei
-Kabelverschraubungen an der Bedienseite). Die beiden Ventilatorleitungen
-haben je eine eigene Zugentlastung am Ventilatortraeger und haengen in
-einer losen Schlaufe (kein Kanal), damit sie die Schwingungsentkopplung
-nicht ueberbruecken.
-
----
-
-## 4. Steckverbinder
-
-| Pos | Verbinder | Gegenstueck | Bemerkung |
+| Pos | Ort | Wert | Bemessung |
 |---|---|---|---|
-| X1 | Netzteil C6P (Molex Mini-Fit Jr. 39-01-2060 aequivalent, 6-pol., female) | **Molex Mini-Fit Jr. 39-01-2066** (6-pol., male, 2-reihig) + 6 Crimpkontakte male 16 AWG (Serie 5558/5559, Teilenummer beim Haendler zur Gehaeuse-Nr. waehlen) | im Gehaeuse in einer Klemmleiste gesichert; 3 Kontakte je Pol, auf der Gehaeuseseite zu 2,5 mm2 zusammengefasst |
-| X2 | XT60 Einbaubuchse (female) an der Gehaeuse-Rueckwand | XT60 Stecker am Motorkabel | Ventilator ohne Werkzeug trennbar; verpolsicher |
-| X3 | Rundsteckverbinder GX16-8 (Einbaubuchse) | GX16-8 Kabelstecker | Hall, ADXL345 (SPI 4 + INT), DS18B20, ESC-Signal |
-| X4 | USB-C am ESP32-S3-DevKitC-1 | - | durch die Oeffnung in der Gehaeuse-Stirnwand erreichbar |
+| F1 | Sicherungslade im C14-Einbaustecker | **T 5 A H 250 V, 5 x 20 mm, Keramik** (+ Ersatz) | Nennstrom >= 1,25 x 3,4 A = 4,25 A, mit Minderung 0,9 fuer ca. 40 °C im Sockel: 4,5 A ✓. Einschaltstoss 60 A, 3 ms: I²t ≈ 60² x 0,003 / 2 = 5,4 A²s <= 0,3 x 40 A²s (Schmelzintegral T5A, ANNAHME - Herstellertabelle pruefen) ✓. Traege Sicherung, weil der Einschaltstoss sonst ausloest. Ausschaltvermoegen H (1500 A) fuer die Netzseite. |
+| F2 | Inline-Halter in der DC/DC-Zuleitung | **Mini-Flachsicherung 2 A** | Die DC/DC-Zuleitung (0,5 mm²) ist duenner als die Hauptleitung; das Netzteil liefert im Kurzschluss bis 140 % = 20 A. 2 A > Eingangsstrom des Wandlers (5 V x 1 A / 0,85 / 24 V = 0,25 A) und < Belastbarkeit 0,5 mm². |
+| - | Hauptleitung AWG 12 | keine Schmelzsicherung | Das Netzteil begrenzt selbst: Ueberlast 110-140 % = max. 20,4 A dauernd (Hiccup), 21,9 A fuer max. 1 s. AWG 12 ist laut Mean Well Installationsanleitung fuer 16-25 A ausgelegt, XT60 fuer 30 A. |
+| - | Netzteil intern | Eingangssicherung (Wert nicht im Datenblatt) | - |
 
 ---
 
-## 5. Bauteile (Elektrik)
+## 4. Leitungen und Querschnitte
+
+| Strecke | Strom | Leitung | Querschnitt | Enden |
+|---|---|---|---|---|
+| Steckdose -> Zwischenstecker -> C14 | <= 3,4 A | Kaltgeraetekabel H05VV-F 3G1,0 (fertig) | 1,0 mm² | Schuko / C13 |
+| C14 -> Netzteil L, N | <= 3,4 A | H07V-K braun / blau | **1,0 mm²** | vollisolierte Flachsteckhuelsen 4,8 x 0,8 / isolierte Gabelkabelschuhe M3,5 |
+| C14 PE -> Netzteil FG | Schutzleiter | H07V-K gruen-gelb | **1,0 mm²** (= Zuleitung) | vollisolierte Flachsteckhuelse / Gabelkabelschuh M3,5 |
+| Netzteil +V (9), -V (4) -> XT60 | <= 14,6 A (max. 20,4 A Begrenzung) | Silikonlitze rot / schwarz | **AWG 12 (3,3 mm²)** | Gabelkabelschuh M3,5 fuer 4-6 mm² / XT60 geloetet |
+| XT60 -> Motor | <= 14,6 A | Silikon 12 AWG (am Motor, 600 mm) | 3,3 mm² | XT60 |
+| Netzteil +V (8), -V (5) -> F2 -> DC/DC | < 0,3 A | LiYY | 0,5 mm² | Gabelkabelschuh M3,5 / Schraubklemme |
+| DC/DC -> Lochraster (5 V, GND) | < 0,5 A | LiYY | 0,5 mm² | Schraubklemme 5 mm |
+| ESP32 GPIO25 -> 330 Ohm -> GX12, GND | Signal | LiYY 2 x 0,25 verdrillt | 0,25 mm² | Loetkelch GX12 |
+| GX12 -> Regler (Puls, GND) | Signal | LiYY 2 x 0,25 / Servokabel | 0,25 mm² | GX12-Kabelstecker |
+| Reserve Stufe 2: Sensoren | Signal | LiYCY 8 x 0,25 geschirmt | 0,25 mm² | GX16-8 (Ausbrechscheibe) |
+
+Spannungsfall bei 14,6 A: 2 x 0,25 m AWG 12 = 0,04 V; Motorleitung
+2 x 0,6 m = 0,09 V; zusammen < 1 % von 24 V.
+
+**Verlegung und Trennung**
+- **230 V** (L, N, PE) liegt nur unter der Haube 28: vom Einbaustecker
+  (hochkant in der Rueckwand) 15-20 mm nach vorn, dann im Bogen (Radius
+  >= 8 mm, ohne Knick) zu den Klemmen 1-3. Die Vorderwand der Haube sitzt
+  in der Barriere zwischen Klemme 3 und 4. Zugentlastung: Kabelbinder an
+  der Bruecke im Boden hinter dem Einbaustecker.
+- **SELV** (24 V, 5 V, Signal) verlaesst das Netzteil an den Klemmen 4-9
+  vor der Haube. AWG 12 laeuft in der Leistungskammer des Kabelkanals 25
+  im Gang neben dem Netzteil und steigt an dessen Ende zur XT60 in der
+  Anschlussplatte (Kabelbinder am Kanalende). DC/DC-Zuleitung und Signal
+  laufen im Kabelkanal 25 (Gang, Steuerraum) - Leistung und Signal in
+  getrennten Kammern - durch die Durchfuehrung der Trennwand (gerundete
+  Kanten).
+- 230-V- und SELV-Leitungen werden nicht zusammen gefuehrt.
+- Vom Sockel zum Ventilator: Kabelkanal 25 auf der Anschlussplatte, dann
+  je eine lose Schlaufe zu den Zugentlastungen 27 am Ventilatortraeger
+  (Motor und Signal getrennt). Die Schlaufe darf die Schwingungs-
+  entkopplung nicht ueberbruecken.
+
+---
+
+## 5. Steckverbinder und Bauteile
 
 | Pos | Teil | Typ / Wert |
 |---|---|---|
-| G1 | Netzteil | Mean Well GST360A24-C6P (24 V, 15 A, 360 W, IEC C14, 220 x 95 x 46 mm, 1,4 kg) |
-| - | Netzkabel | Kaltgeraetekabel Schuko -> C13, 1,5-2 m (fertig konfektioniert) |
-| F1 | Hauptsicherung | KFZ-Flachsicherung ATO 20 A + Inline-Halter fuer 2,5 mm2 |
-| F2 | Steuersicherung | KFZ-Flachsicherung ATO 2 A + Halter |
-| K1 | Leistungsrelais | 24 V DC Spule, Schliesser >= 40 A bei 24 V DC, Einschaltstrom >= 100 A (z. B. KFZ-Lastrelais 24 V 40 A) |
-| D1 | Freilaufdiode | 1N4007 |
-| D2 | Z-Diode | 33 V / 1,3 W in Reihe mit D1 (schnelleres Abfallen von K1) |
-| Q1 | Logik-MOSFET | N-Kanal, V_GS(th) < 2 V, >= 30 V / 1 A (z. B. IRLML6344 oder AO3400) |
-| R2, R3 | Gate | 1 kOhm (Reihe), 100 kOhm (Pulldown) |
-| S1 | Not-Aus | Pilztaster 22 mm, rastend, rot, Drehentriegelung, Kontaktbloecke 1 Oeffner + 1 Schliesser |
-| U1 | DC/DC | 24 -> 5 V, >= 1 A (Step-down-Modul) |
-| R1 | Shunt | 2 mOhm, >= 3 W, Kelvin (mit INA226) |
-| A1 | Steuerung | ESP32-S3-DevKitC-1 N16R8 + INA226-Modul auf Lochraster 70 x 100 |
-| X1-X3 | Steckverbinder | siehe Abschnitt 4 |
-| - | Kabelverschraubungen | 2 x M16 x 1,5 (Leitung 4-8 mm) |
+| S0 | Not-Aus-Zwischenstecker | Schuko 230 V / 16 A, Pilztaster rastend, **mit Wiederanlaufschutz** (Kaufteil, nicht Teil des Sockels) |
+| - | Netzkabel | Kaltgeraetekabel Schuko -> C13, 3G1,0 mm², ca. 2 m |
+| X0 | Einbaustecker | IEC C14 mit 2-pol. Netzschalter und Sicherungslade 5 x 20 mm; Ausschnitt 47,2 x 27,5 (+0,2) mm, Frontrahmen 50 x 30,8 mm, Einbautiefe ca. 29,7 mm, Flachstecker 4,8 x 0,8 mm; hochkant in der Rueckwand, Wanddicke am Ausschnitt `INLET["panel_t"]` (Pruefteil 30) |
+| F1 | Geraetesicherung | T 5 A H 250 V, 5 x 20 mm (2 Stueck: eingesetzt + Ersatz) |
+| G1 | Netzteil | Mean Well LRS-350-24 |
+| F2 | DC/DC-Sicherung | Mini-Flachsicherung 2 A + Inline-Halter 0,5-1 mm² |
+| U1 | DC/DC | Step-down 24 -> 5 V, >= 1 A (ANNAHME Modul 43 x 21 x 14 mm, `CTRL["dcdc"]`) |
+| A1 | Steuerung | ESP32-DevKit (klassisch, ANNAHME DevKitC V4 54,4 x 27,9 mm, `CTRL["esp_board"]`) in 2 Buchsenleisten 1 x 19 auf Lochraster 50 x 70 mm; darauf R1 330 Ohm und Schraubklemmen 5 mm (5 V, GND, Signal) |
+| X2 | XT60 Einbaubuchse | female, Flansch mit 2 Schrauben M2,5 (ANNAHME Lochabstand 23 mm) |
+| X3 | GX12-3 | Einbaubuchse Ø12 (Signal, Pin 1 Puls, Pin 2 GND, Pin 3 frei) |
+| X4 | GX16-8 | Reserve Stufe 2 (Ausbrechscheibe in der Anschlussplatte) |
+| - | Kleinteile | vollisolierte Flachsteckhuelsen 4,8 (3), isolierte Gabelkabelschuhe M3,5 fuer 0,5-1,5 mm² (5) und 4-6 mm² (2), Kabelbinder, Schrumpfschlauch, Aufkleber "230 V" und "Netzteil auf 230 V stellen" |
 
 ---
 
-## 6. Pruefung vor dem ersten Lauf
+## 6. Pruefung vor dem ersten Einschalten (Elektrofachkraft)
 
-1. Netzteil ohne Motor: Spannung an X2 ohne Freigabe = 0 V (K1 offen).
-2. Freigabe in der Oberflaeche: K1 zieht an, X2 = 24 V. Not-Aus druecken:
-   K1 faellt ab, X2 < 2 V, GPIO17-Anzeige "Not-Aus".
-3. Not-Aus entriegeln: K1 bleibt offen, bis erneut freigegeben wird.
-4. Mit Motor (Laufrad montiert, Gitter und Containment montiert): bei
-   20 % Drehzahl Not-Aus druecken - Motor trudelt aus, Anzeige und
-   Protokoll stimmen.
-5. ESP32 waehrend des Laufs per Reset neu starten: K1 faellt ab (GPIO6
-   hochohmig, Pulldown).
-6. Leitung zum Not-Aus abziehen (Stecker im Gehaeuse 24): K1 faellt ab.
+1. Sichtpruefung: Wahlschalter am Netzteil auf **230 V**. Haube 28
+   montiert, keine blanken Leiter ausserhalb der Haube, Klemmen 1-3
+   angezogen (0,8-1,0 N·m).
+2. Schutzleiter: Durchgang PE-Kontakt des Kaltgeraetekabels ->
+   Netzteilgehaeuse < 0,3 Ohm (DIN VDE 0701-0702).
+3. Isolationswiderstand L+N gegen PE bei 500 V DC: >= 1 MOhm (Netzteil
+   laut Datenblatt >= 100 MOhm).
+4. Ableitstrom (Ersatzableitstrom oder Differenzstrom) <= 3,5 mA
+   (Datenblatt < 2 mA).
+5. Ohne Motor einschalten: 24,0 V an der XT60, 5,0 V am ESP32;
+   Netzschalter und Not-Aus-Zwischenstecker trennen beide.
+6. Not-Aus-Zwischenstecker druecken und entriegeln: das Geraet bleibt
+   aus, bis am Zwischenstecker eingeschaltet wird; danach startet die
+   Firmware gesperrt, der Motor laeuft nicht von selbst an.
+7. Mit Motor (Laufrad, Gitter, Containment montiert): bei 20 % Drehzahl
+   Not-Aus druecken - Motor trudelt aus.
+8. Dauerlauf 30 min bei Auslegungsdrehzahl, dann Temperatur am
+   Netzteilgehaeuse und am ESP32 messen (Netzteil <= 60 °C Gehaeuse,
+   Luft am ESP32 <= 45 °C).
 
 ---
 
 ## 7. Anpassungen in der Firmware (`firmware/`)
 
 Die Firmware stammt aus einer parallelen Arbeitssitzung und ist in
-diesem Stand **nicht** geaendert. Fuer den Rev.-4-Not-Aus-Kreis sind
-folgende Aenderungen noetig:
+diesem Stand **nicht** geaendert. Der Rev.-4-Stand (Relais, Not-Aus-
+Meldung) ist mit diesem Nachtrag hinfaellig. Noetig sind:
 
 | Datei | Aenderung |
 |---|---|
-| `firmware/src/hal/Pins.h` | `constexpr int RELAY_EN = 6;` (Ausgang, HIGH = Relais an); `ESTOP_SENSE_ENABLED = true` |
-| `firmware/src/hal/SensorHub.cpp` (Zeile ~202) | Polaritaet umkehren: Schliesser gegen GND, gedrueckt = LOW -> `estop_ok = (digitalRead(pins::ESTOP_SENSE) == HIGH);` |
-| `firmware/lib/core/SafetySupervisor.*` | neuer Ausgang "Leistung freigeben": nur HIGH in den Zustaenden ARMING/BEREIT/LAUF und nur, wenn kein Fehler und `estop_ok`; bei jedem Stopp-Fehler sofort LOW. Neuer Fehler `RELAY_STUCK`: Relais aus, aber INA226-VBUS > 2 V nach 500 ms |
-| `firmware/src/App.cpp` | GPIO6 beim Boot als Ausgang LOW initialisieren (vor allem anderen), danach vom SafetySupervisor steuern lassen; die Freigabe in der Oberflaeche setzt erst das Relais, dann laeuft die Arming-Zeit |
-| `firmware/src/hal/Ina226.*` | VBUS jetzt am Relaisausgang: Werte < 2 V bei offenem Relais sind normal (kein Unterspannungsfehler im Zustand GESPERRT) |
-| `docs/Steuerung-API.md` | Status um `relay_on` und Fehler `relay_stuck` ergaenzen |
+| `firmware/platformio.ini` | Board **klassischer ESP32** statt ESP32-S3: `board = esp32dev` (DevKitC V4). Flash des Moduls pruefen: bei 4 MB (WROOM-32E N4) eine eigene Partitionstabelle mit 2 OTA-Slots je ca. 1,5 MB + LittleFS ca. 0,9 MB statt `partitions_16mb.csv`; bei WROVER-E N8R8/N16R8 die Tabelle passend waehlen |
+| `firmware/src/hal/Pins.h` | Belegung fuer den klassischen ESP32 (Vorschlag, frei von Strapping- und Flash-Pins, GPIO16/17 frei fuer WROVER-PSRAM): `ESC_PWM = 25`, `HALL = 34` (nur Eingang, Pull-up extern), `I2C_SDA = 21`, `I2C_SCL = 22`, `INA_ALERT = 36`, `SPI_MOSI = 23`, `SPI_SCLK = 18`, `SPI_MISO = 19`, `ADXL_CS = 5`, `ADXL_INT1 = 35`, `ONEWIRE = 4`, `ESTOP_SENSE = -1`, `ESTOP_SENSE_ENABLED = false`, `BUZZER = 26`, `LED_RGB = -1` (DevKitC hat keine RGB-LED) |
+| `firmware/src/hal/*` | Keine Relais- oder Not-Aus-Logik (die Rev.-4-Vorschlaege `RELAY_EN`, `RELAY_STUCK` entfallen). USB ist eine UART-Bruecke (CP2102/CH340), kein natives USB-CDC |
+| `firmware/lib/core/SafetySupervisor.*` | Nach jedem Einschalten im Zustand GESPERRT starten, ESC-Signal 1000 µs (Leerlauf); Motorstart nur nach Freigabe in der Oberflaeche (Wiederanlaufschutz in der Firmware zusaetzlich zum Zwischenstecker) |
+| `firmware/src/hal/Ina226.*`, Sensoren | Stufe 1 ohne INA226 und ohne Sensoren: fehlende Bausteine duerfen keinen Fehler ausloesen, der eine Freigabe verhindert (Schalter "Stufe 1" in der Konfiguration) |
+| `docs/Steuerung-API.md` | Felder fuer Strom/Spannung, Vibration und Temperatur in Stufe 1 als "nicht verfuegbar" kennzeichnen |
 
-`docs/Steuerung-Hardware.md` ist auf diesen Stand gebracht (Abschnitte
-1-5 und 8).
+`docs/Steuerung-Hardware.md` Abschnitt 1 ist auf diesen Stand gebracht;
+die Pinbelegung dort (Abschnitt 2) beschreibt noch den ESP32-S3 und wird
+mit der Firmware-Umstellung ersetzt.

@@ -37,13 +37,30 @@ FREE_MIN = 3.0         # mm, Mindestabstand jedes Teils bei 100 %
 def _snap_volume():
     from params import parameters as P
     # 2 Haken je Deckel: Laenge x 0,8 mm x (Wulst 0,8 + Spiel 0,15)
-    return 2 * P.FRAME["duct_len"] * 0.8 * (0.8 + 0.15)
+    return 2 * P.DUCT["len"] * 0.8 * (0.8 + 0.15)
+
+
+def _foot_snap_volume():
+    """Widerhaken der Sockelfuesse: Ueberdeckung mit der Bohrung (Ringdreieck) x 3."""
+    import math
+    from params import parameters as P
+    S = P.SOCKEL
+    r_h, r0, r1, h = S["foot_peg_d"] / 2 + 0.1, S["foot_peg_d"] / 2 + 0.35, S["foot_peg_d"] / 2 - 0.2, 1.6
+    over = r0 - r_h
+    hh = h * over / (r0 - r1)
+    return 3 * 2 * math.pi * (r_h + over / 3) * over * hh / 2
 
 
 def _is_snap(a, b):
     na, nb = sorted((a, b))
-    return (na.startswith("25_kabelkanal_") and nb.startswith("26_kabelkanal_deckel_")
+    duct = (na.startswith("25_kabelkanal_") and nb.startswith("26_kabelkanal_deckel_")
             and na.rsplit("_", 1)[1] == nb.rsplit("_", 1)[1])
+    foot = nb.startswith("29_sockelfuss_") and na.startswith(("21_sockel_", "22_sockel_"))
+    return duct or foot
+
+
+def _snap_limit(a, b):
+    return _foot_snap_volume() if "29_sockelfuss_" in a + b else _snap_volume()
 
 
 def load_meshes(manifest):
@@ -110,7 +127,7 @@ def run(manifest=None, verbose=True):
                 mb = meshes[b].scale([st[b][1], st[b][1], 1.0]).translate(st[b][0].tolist())
                 v = (ma ^ mb).volume()
                 n_bool += 1
-                if _is_snap(a, b) and v <= v_snap:
+                if _is_snap(a, b) and v <= _snap_limit(a, b):
                     snap[(a, b)] = max(snap.get((a, b), 0.0), v)
                 elif v > V_TOL:
                     worst.append((v, f, a, b))
@@ -131,9 +148,21 @@ def run(manifest=None, verbose=True):
         print(f"  Explosion: {len(fs)} Stellungen, {len(keys)} Teile, {n_bool} exakte Schnitttests")
         for v, f, a, b in worst[:15]:
             print(f"    DURCHDRINGUNG {v:8.1f} mm3 bei {f*100:5.1f} %: {a} / {b}")
+        pairs = {}
+        for v, f, a, b in worst:
+            n, vm, f0, f1 = pairs.get((a, b), (0, 0.0, f, f))
+            pairs[(a, b)] = (n + 1, max(vm, v), min(f0, f), max(f1, f))
+        for (a, b), (n, vm, f0, f1) in sorted(pairs.items(), key=lambda kv: -kv[1][1]):
+            print(f"    Paar {a} / {b}: {n} Stellungen, max {vm:.1f} mm3, {f0*100:.1f}-{f1*100:.1f} %")
         if snap:
-            print(f"  Rastverbindungen Kanal/Deckel: {len(snap)} Paare, Haken federn ueber den Wulst "
-                  f"(max {res['snap_max']:.0f} mm3 <= {v_snap:.0f} mm3 Hakenvolumen)")
+            sd = {k: v for k, v in snap.items() if "29_" not in k[0] + k[1]}
+            sf = {k: v for k, v in snap.items() if "29_" in k[0] + k[1]}
+            if sd:
+                print(f"  Rastverbindungen Kanal/Deckel: {len(sd)} Paare, Haken federn ueber den Wulst "
+                      f"(max {max(sd.values()):.0f} mm3 <= {v_snap:.0f} mm3 Hakenvolumen)")
+            if sf:
+                print(f"  Rastverbindungen Sockelfuss/Boden: {len(sf)} Paare, Widerhaken federn aus den Hinterschnitten "
+                      f"(max {max(sf.values()):.1f} mm3 <= {_foot_snap_volume():.1f} mm3 Hakenvolumen)")
         print(f"  Bei 100 %: kleinster Abstand {res['min_gap']:.1f} mm ({res['min_gap_part']})")
     return res
 

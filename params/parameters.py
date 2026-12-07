@@ -477,11 +477,12 @@ MODULE_FLANGE = dict(
 #   Diffusorflansch | Aderkrone A (TPU for AMS 68D: Flansch + Bund + Adern)
 #   geklemmt von Klemmring A (PETG, 8 mm, Einsaetze) ... freie Haut ...
 #   Aderkrone B, geklemmt von Klemmring B | Einlaufmodul.
-# Die glatte Kanalwand bildet eine 0,25-mm-Naturkautschukhaut, buendig in
-# Sitzen der beiden Bunde verklebt und auf den Adern verklebt. Die Adern
-# (0,8 mm breit in Umfangsrichtung, 3 mm hoch radial) halten die Haut gegen
-# den Unterdruck (radial steif), sind in der Hautebene aber biegeweich
-# (45-Grad-Aeste): die Weichheit der Kupplung kommt aus der Geometrie.
+# Die glatte Kanalwand bildet eine 1,0-mm-Silikonhaut (Plattenware 40
+# Shore A, Schaeftstoss), buendig in Sitzen der beiden Bunde verklebt und
+# vorgespannt. Rev. 4 Nachtrag: Bei 300 Pa braucht die Haut keine Stuetze
+# (Bericht 16.3, Variantenvergleich) - die Adern sind NICHT mit der Haut
+# verbunden, stehen 0,3 mm frei und sind nur Schutz und Gestaltung; sie
+# tragen nichts zur Steifigkeit bei.
 # Die Adern von A und B greifen ineinander, beruehren sich aber nicht;
 # zwischen den starren Teilen gibt es keinen steifen Weg.
 # TPU for AMS ist mit E = 1190 MPa zu steif fuer eine weiche geschlossene
@@ -498,15 +499,18 @@ COUPLING = dict(
     einlauf_land=4.0,         # ... 4 mm lang, dann Kegel
     einlauf_taper_end=18.0,   # mm, auf r = 75,0 (Halbwinkel ca. 2,7 Grad)
     step_tol=0.10,            # mm, Exzentrizitaet/Fertigungstoleranz je Uebergang (ANNAHME)
-    # Haut (Kaufteil Naturkautschuk-/Latexfolie)
-    skin_t=0.25,              # mm
-    skin_e_mpa=1.5,           # ANNAHME Naturkautschuk ca. 40 Shore A
+    # Haut (Kaufteil Silikonplatte 1,0 mm, 40 +- 5 Shore A)
+    skin_t=1.0,               # mm
+    skin_shore_a=40.0,
+    skin_e_mpa=1.70,          # ANNAHME aus Shore A nach Gent (1958), 40 A -> 1,70 MPa
     skin_nu=0.49,
     skin_dyn_factor=1.3,      # ANNAHME dynamische Versteifung bei 20-30 Hz
-    skin_prestretch=0.08,     # Umfangsvorspannung: Zuschnitt 8 % kuerzer als der Umfang
-    skin_prestretch_ax=0.04,  # axial beim Einkleben 4 % gedehnt (Markierungen auf der Haut)
+    skin_prestretch=0.03,     # Umfangsvorspannung: Zuschnitt 3 % kuerzer als der Umfang
+    skin_prestretch_ax=0.07,  # axial beim Einkleben 7 % gedehnt (Markierungen auf der Haut)
+    skin_bonded=False,        # Haut nicht auf den Adern verklebt (nur in den Sitzen)
+    skin_w_allow=0.30,        # mm, Einbeulung bei 300 Pa (Wand bleibt >= r_diffusor - Toleranz)
     skin_seat_len=6.0,        # mm, Klebesitz je Bund
-    free_len=20.0,            # mm, freie Hautlaenge zwischen den Bunden (= freier Spalt)
+    free_len=28.0,            # mm, freie Hautlaenge zwischen den Bunden (Rev. 4 Nachtrag: 20 -> 28, Silikonhaut weicher)
     # Aderkronen (TPU for AMS, Shore 68D) - Datenblatt Bambu Lab V1.0
     tpu68_e_xy=1190.0,        # MPa, ISO 527, X-Y
     tpu68_e_z=600.0,          # MPa, Z (quer zu den Schichten)
@@ -518,14 +522,15 @@ COUPLING = dict(
     crown_web_r=83.0,         # mm, durchgehender Ring des Flansches (Dichtung bei r 80,5)
     crown_lobe_w=11.0,        # mm, Lappen um die 8 Schrauben
     crown_flange_r=91.5,      # mm, Aussenradius der Lappen (Lochkreis 172)
-    crown_collar_ro=78.55,    # mm, Bund aussen = Aderhoehe (Adern laufen buendig weiter)
+    crown_collar_ro=78.1,     # mm, Bund aussen = r_skin + skin_t + vein_gap + vein_h (Adern buendig)
     n_veins=10,               # Adern je Krone
     vein_w=0.8,               # mm, Breite in Umfangsrichtung (2 Bahnen)
-    vein_h=3.0,               # mm, Hoehe radial (r_skin + skin_t .. crown_collar_ro)
+    vein_h=1.5,               # mm, Hoehe radial (Schutz, nicht tragend)
+    vein_gap=0.3,             # mm, radial frei zur Hautaussenseite (nicht verbunden)
     vein_trunk=5.0,           # mm, Stamm axial ab Bundende
     vein_tip_clear=4.0,       # mm, Aderende bis zum gegenueberliegenden Bund
-    vein_branch_deg=45.0,     # Aeste <= 45 Grad zur Achse: stuetzfrei druckbar
-    vein_twig_frac=0.5,       # Seitenzweig ab halber Astlaenge, axial
+    vein_branch_deg=28.0,     # Aeste <= 45 Grad zur Achse (stuetzfrei); <= 30 Grad, damit A und B axial trennbar sind
+    vein_twig_frac=None,      # kein Seitenzweig (Adern so leicht wie moeglich)
     seal_groove=True,         # Moosgummi-Dichtnut in Krone A (zum Diffusor)
     # Klemmringe (PETG)
     ring_h=8.0,               # mm (Vorgabe <= 10)
@@ -568,66 +573,151 @@ DAMPER = dict(                # TPU-for-AMS-68D-Federpaket: 3 elliptische Ringe 
 DAMPER["width"] = DAMPER["n_rings"] * DAMPER["b"] + (DAMPER["n_rings"] - 1) * DAMPER["ring_gap"]
 DAMPER["height"] = 2 * (DAMPER["c"] + DAMPER["t"] / 2.0 + DAMPER["pad_t"] - DAMPER["pad_sink"])
 
-FRAME = dict(                 # Grundgestell: Alu-Profil 20 x 20 Nut 6 (Kaufteil)
-    profile=20.0,
-    profile_kg_m=0.45,        # ANNAHME, 2020 B-Typ ca. 0,4-0,5 kg/m
-    rail_x=210.0,             # mm, Laengsprofile (Mitte), laufen in z
-    z_front=-25.0,            # mm, Gestell vorn (Kupplungsseite)
-    z_rear=355.0,             # mm, Gestell hinten
-    foot_h=15.0,              # mm, Geraetefuesse (Kaufteil)
-    foot_d=30.0,
-    # Querprofile (Mitte z): vorn, unter den Daempferreihen, hinten - die
-    # mittleren werden aus STAND["damper_*"] gesetzt (unten)
-    # Netzteil Mean Well GST360A24-C6P (Datenblatt: 220 x 95 x 46 mm, 1,4 kg,
-    # Eingang IEC C14, Ausgang 1 m UL2464 4 x 16 AWG, Stecker C6P = Molex
-    # 39-01-2060 aeq., Pin 1-3 +V, 4-6 -V; Standard: -V an Schutzleiter)
-    psu=(220.0, 95.0, 46.0), psu_kg=1.4,
-    psu_x=(-185.0, -90.0),    # liegt flach auf den beiden Daempfer-Querprofilen
-    # Elektronikgehaeuse (ESP32-S3, INA226 + Shunt, 24->5 V, Relais, Sicherung)
-    box=(100.0, 62.0, 150.0), # mm aussen (x, y, z)
-    box_x0=76.0,
-    box_wall=2.4,
-    # Not-Aus-Gehaeuse (gelb), auf dem Laengsprofil der Bedienseite (+x)
-    estop=(62.0, 50.0, 62.0), estop_z0=238.0,
-    # Kabelkanal 2-Kammer (Leistung | Signal), Clip-Deckel
-    duct=(30.0, 16.0), duct_wall=1.6,
-)
-FRAME["crossbars_z"] = [FRAME["z_front"] + 10.0,
-                        STAND["damper_z_center"] - STAND["damper_span_half"],
-                        STAND["damper_z_center"] + STAND["damper_span_half"],
-                        FRAME["z_rear"] - 10.0]
-FRAME["top_y"] = STAND["lug_y"] - STAND["plate_t"] - DAMPER["height"]   # Oberkante Profile
-FRAME["floor_y"] = FRAME["top_y"] - FRAME["profile"] - FRAME["foot_h"]
-# Kabelkanal-Abschnitte auf den Profilen: (Achse, fest, von, bis) - Achse x:
-# auf einem Querprofil bei z = fest; Achse z: auf einem Laengsprofil bei x = fest
-FRAME["duct_len"] = 104.0     # alle Abschnitte gleich lang (ein Druckteil)
-FRAME["relief_psu_x"] = -138.5  # Zugentlastung Netzteilleitung auf dem vorderen Querprofil
-# vorn: 3 Abschnitte bis kurz vor den Kanal auf dem Laengsprofil (Deckel 1 mm frei),
-# Laengsprofil Bedienseite: 2 Abschnitte, dahinter das Not-Aus-Gehaeuse
-_x_end = FRAME["rail_x"] - 17.15 - 1.0 - 0.35
-_z_beg = FRAME["crossbars_z"][0] + 17.15 + 1.35
-FRAME["ducts"] = [("x", FRAME["crossbars_z"][0], _x_end - (3 - i) * 104.0, _x_end - (2 - i) * 104.0)
-                  for i in range(3)] + \
-                 [("z", FRAME["rail_x"], _z_beg + i * 104.0, _z_beg + (i + 1) * 104.0) for i in range(2)]
+# ---------------------------------------------------------------------------
+# Rev. 4 Nachtrag: Elektroniksockel unter dem Ventilator (ersetzt Grundgestell,
+# Netzteil GST360, Relais und Not-Aus im Geraet). Baugruppenkoordinaten:
+# Achse z (vorn = Kupplung), y nach oben (Achse y = 0), Bedienseite +x.
+# Ins Geraet geht nur ein Kaltgeraetekabel; der Not-Aus ist ein fertiger
+# Not-Aus-Zwischenstecker in der Schuko-Zuleitung.
+# ---------------------------------------------------------------------------
 
-# Elektrik im Grundgestell (Rev. 4, Schaltplan docs/Elektroschema.md)
+SOCKEL = dict(
+    x=(-132.0, 132.0),        # mm aussen; > 236 -> geteilt bei split_x (zwei Wannen)
+    z=(31.0, 261.0),          # mm aussen (Daempfermitte z = 144)
+    split_x=0.0,
+    h=70.0,                   # mm, Unterkante Boden .. Oberkante Deckel
+    wall=3.0, floor=3.0,
+    lid_t=4.0,                # Deckel liegt auf den Waenden (Oberkante = top_y)
+    lid_rib_h=13.0, lid_rib_t=2.0,                         # Unterkante 20 mm ueber dem Netzteil
+    lid_ribs_x=(-109.5, -77.0, -45.0, 0.0, 45.0),          # Rippen in z-Richtung (x-Lage)
+    lid_ribs_z=(55.0, 79.0, 112.0, 144.0, 176.0, 209.0, 232.0),   # Rippen in x-Richtung (z-Lage)
+    plate_x0=70.0,            # Anschlussplatte (fest) x 70 .. 132, Deckel x -132 .. 70
+    plate_flange=(3.0, 25.0), # Steg unter der Innenkante (Dicke, Tiefe unter dem Deckel)
+    ledge_w=6.0,              # Auflage des Deckels an der Anschlussplatte
+    partition_z=110.0,        # Trennwand Netzteilraum / Steuerraum (Vorderkante)
+    partition_top=-179.0,     # unter den Deckelrippen
+    joint_bolts=3,            # M3 je Teilungsflansch (vorn, hinten)
+    # Fuesse TPU for AMS 68D, eingesteckt (Widerhaken), Kontaktflaeche geriffelt
+    foot_d=24.0, foot_h=10.0, foot_peg_d=10.0, foot_peg_l=8.0,
+    feet=((-112.0, 44.0), (112.0, 44.0), (-119.0, 248.0), (119.0, 248.0)),   # (x, z), frei von Netzteil/Platine
+    foot_texture=(1.0, 0.6),  # Rillen Breite, Tiefe (Kreuzmuster)
+    vent_slot_w=3.0,          # mm, alle Lueftungsschlitze (IP2X: < 12,5 mm Pruefkugel/-finger)
+    max_part=236.0,           # mm, Druckraum P2S 240 minus Rand
+    psu_fan_free=20.0,        # mm, frei ueber dem Netzteillufter (ANNAHME; Datenblatt: "frei halten")
+)
+SOCKEL["top_y"] = STAND["lug_y"] - STAND["plate_t"] - DAMPER["height"]     # Deckeloberkante
+SOCKEL["floor_y"] = SOCKEL["top_y"] - SOCKEL["h"]                        # Unterkante Boden
+SOCKEL["table_y"] = SOCKEL["floor_y"] - SOCKEL["foot_h"]                 # Tischflaeche
+SOCKEL["in_floor"] = SOCKEL["floor_y"] + SOCKEL["floor"]                 # Bodenoberkante innen
+SOCKEL["wall_top"] = SOCKEL["top_y"] - SOCKEL["lid_t"]
+
+# Netzteil Mean Well LRS-350-24 (Datenblatt LRS-350-SPEC 2025-09-12, Case 207A)
+PSU = dict(
+    name="Mean Well LRS-350-24",
+    size=(215.0, 115.0, 30.0), kg=0.76,
+    v_out=24.0, i_out=14.6, p_out=350.4, eff=0.88,
+    i_in_230=3.4,             # A typ. bei 230 VAC, Volllast
+    inrush_230=60.0,          # A typ., Kaltstart 230 VAC
+    inrush_ms=3.0,            # ms, ANNAHME (nicht im Datenblatt): Dauer Ladestromspitze
+    leakage_ma=2.0,
+    olp=(1.10, 1.40),         # Ueberlast: 110-140 % -> Hiccup
+    peak=(1.50, 1.0),         # 150 % fuer max. 1 s
+    fan_on_c=50.0, fan_off_c=40.0,       # interner Luefter (RTH3), Luftrichtung laut Zeichnung von oben
+    derate=((50.0, 1.0), (70.0, 0.6)),  # Last ueber Umgebungstemperatur (waagerecht)
+    holes_bottom=((32.5, 32.5), (182.5, 32.5), (32.5, 82.5), (182.5, 82.5)),  # ab Klemmenende / ab "Unterkante" (Pin-1-Seite)
+    hole_thread="M4", hole_max_depth=3.0,   # Boden: L = 3 mm
+    side_max_depth=5.0,
+    terminal_pitch=9.5, pin1_edge=10.2,     # Klemme 1 (AC/L) 10,2 mm von der Pin-1-Kante (Zeichnung)
+    terminal_depth=14.0,
+    terminal_screw="M3.5", terminal_torque_nm=(0.78, 0.98),   # Installationsanleitung: 8-10 kgf*cm
+    pins={1: "AC/L", 2: "AC/N", 3: "FG", 4: "-V", 5: "-V", 6: "-V", 7: "+V", 8: "+V", 9: "+V"},
+    fan_center=(167.55, 79.0),          # ab Klemmenende / ab Pin-1-Kante, Luefter ca. Ø60
+    fan_d=60.0,
+    # Lage im Sockel: laengs x, Klemmenende zur Bedienseite (+x), Pin-1-Kante hinten
+    x1=94.0, z1=239.0,
+)
+PSU["x0"] = PSU["x1"] - PSU["size"][0]
+PSU["z0"] = PSU["z1"] - PSU["size"][1]
+
+
+def psu_pin_z(n):
+    return PSU["z1"] - PSU["pin1_edge"] - (n - 1) * PSU["terminal_pitch"]
+
+
+# Kaltgeraete-Einbaustecker C14 mit Netzschalter und Sicherungshalter 5x20
+INLET = dict(
+    cutout=(47.2, 27.5), cutout_tol=0.2,
+    frame=(50.0, 30.8), depth=29.7, free_behind=15.0,
+    tab=(4.8, 0.8),
+    panel_t=2.0,              # mm Wand am Ausschnitt (Pruefteil: 1,5 / 2,0 / 2,5)
+    test_t=(1.5, 2.0, 2.5),
+    vertical=True,            # hochkant eingebaut (Schalter/Lade bleiben aussen bedienbar)
+    x=112.25, y=None,         # Mitte (y unten gesetzt)
+)
+INLET["y"] = (SOCKEL["in_floor"] + SOCKEL["wall_top"]) / 2.0
+
+# Beruehrungsschutz 230 V (IP2X) ueber Einbaustecker-Rueckseite und Klemmen 1-3
+HOOD = dict(x0=76.0, z0=(psu_pin_z(3) + psu_pin_z(4)) / 2.0 - 1.0, t=2.0, top=-166.0)
+
+# Steuerraum (SELV, vorn): ESP32-DevKit auf Lochraster, DC/DC, Reserve Stufe 2
+CTRL = dict(
+    esp_board=(54.4, 27.9),   # ANNAHME ESP32-DevKitC V4 (38 Pins); anderes Board: hier aendern
+    esp_pin_row=22.86,        # Reihenabstand der Stiftleisten (ANNAHME)
+    esp_x=112.0,              # Mitte; Brett laengs z, USB zur Vorderwand, Antenne hinten am Rand
+    usb_set_back=2.0,         # mm, USB-Buchse hinter der Wand-Innenseite
+    usb_opening=(12.0, 9.0),
+    perf=(70.0, 50.0),        # Lochrasterplatine (x, z), ANNAHME 50 x 70 Standard
+    perf_x1=128.0, perf_hole_edge=2.5, perf_hole_d=2.2, standoff_h=8.0,
+    header_h=8.5,             # Buchsenleiste
+    dcdc=(43.0, 21.0, 14.0),  # ANNAHME LM2596-Modul (x, z, Hoehe)
+    dcdc_xz=(-8.0, 57.5),     # Mitte; vor dem Teilungsflansch z <= 46 frei
+    ina=(23.0, 20.0),         # Reserve Stufe 2: INA226-Modul (ANNAHME)
+    ina_xz=(-90.0, 56.0),
+    shunt_holes=((-115.0, 92.0), (-45.0, 92.0)),   # Reserve Shunt 20 A / 75 mV, Lochabstand 70 (ANNAHME)
+    duct_front=(-26.0, 92.0), # Kabelkanal vorn: x-Start, z-Mitte (Laenge = duct_len)
+)
+CTRL["usb_y"] = (SOCKEL["in_floor"] + CTRL["standoff_h"] + 1.6 + CTRL["header_h"] + 1.6 + 1.5)
+
+# Steckverbinder auf der Anschlussplatte (x 70 .. 132)
+CONN = dict(
+    x=121.0,
+    xt60=dict(z=190.0, cut=(16.2, 8.4), holes=23.0, hole_d=2.6),  # XT60 Einbaubuchse (ANNAHME Flanschmass)
+    gx12=dict(z=160.0, d=12.2),                                   # Signal (3-polig)
+    gx16=dict(z=132.0, d=16.2, knockout=0.6),                     # Reserve Stufe 2, Ausbrechscheibe
+    duct=(80.0, 125.0),       # Kanal Sockel -> Ventilator auf der Platte: x-Start (Breite 30), z-Start
+)
+CONN["x"] = 122.0
+
+# Kabelkanal 2-Kammer (Leistung | Signal) mit Clip-Deckel, alle Abschnitte gleich
+DUCT = dict(w=30.0, h=16.0, wall=1.6, len=80.0)
+# Abschnitte: (Achse, fest, von, Ebene) - Achse x: laeuft in x ab 'von' bei z = fest;
+# Achse z: laeuft in z ab 'von' bei x = fest; Ebene: Unterkante y
+DUCT["segments"] = [
+    ("x", CTRL["duct_front"][1], CTRL["duct_front"][0], SOCKEL["in_floor"]),       # Steuerraum
+    ("z", 111.5, 113.0, SOCKEL["in_floor"]),                                        # Gang Netzteil -> Steuerraum (endet vor dem Plattenblock z 195,5)
+    ("z", CONN["duct"][0] + DUCT["w"] / 2.0, CONN["duct"][1], SOCKEL["top_y"]),    # Sockel -> Ventilator
+]
+
 ELECTRICS = dict(
-    psu="Mean Well GST360A24-C6P", psu_a=15.0, psu_v=24.0,
-    psu_plug="Molex Mini-Fit Jr. 39-01-2066 (Stecker 6-polig, male) + Crimpkontakte 16 AWG",
-    psu_wire_awg=16, psu_wire_per_pole=3,         # Netzteilleitung UL2464 4 x 16 AWG ... je Pol 3 Kontakte
-    awg16_a=10.0,                 # A je Ader 1,3 mm2 im Buendel (ANNAHME, konservativ)
-    main_mm2=2.5,                 # Hauptstrompfad Sicherung -> Relais -> Shunt -> XT60
-    main_a=24.0,                  # A, Strombelastbarkeit 2,5 mm2 PVC, Verlegeart B2 (DIN VDE 0298-4)
-    motor_mm2=2.5,                # Motorleitung (12 AWG Silikon am Motor, 600 mm)
-    fuse_main_a=20.0,             # Flachsicherung (ATO), direkt nach dem Netzteilstecker
-    fuse_ctrl_a=2.0,              # Steuerkreis (Spule, Wandler)
-    relay_a=40.0,                 # Leistungsrelais 24 V DC Spule, Kontakt >= 30 A bei 24 V DC
-    relay_inrush_a=100.0,         # Einschaltstrom (Elkos im Regler), Relais muss ihn vertragen
+    stage=1,
+    mains_mm2=1.0,            # H05V-K/H07V-K 1,0 mm2 (L braun, N blau, PE gruen-gelb)
+    cord="Kaltgeraetekabel C13 / Schuko, 3G1,0 mm2, 10 A, ca. 2 m",
+    estop="Not-Aus-Zwischenstecker Schuko 230 V / 16 A, Pilztaster rastend, mit Wiederanlaufschutz",
+    fuse_in="T 5 A H 250 V, 5 x 20 mm, Keramik",
+    fuse_in_a=5.0,
+    fuse_in_i2t=40.0,         # A2s Schmelzintegral T5A 5x20 (ANNAHME, Herstellertabelle pruefen)
+    fuse_pulse_factor=0.3,    # zulaessiger Anteil fuer wiederholte Einschaltstoesse (ANNAHME)
+    fuse_temp_factor=0.9,     # Minderung bei ca. 40 C im Sockel
+    dc_awg=12, dc_mm2=3.3, dc_a=25.0,   # Mean Well Installationsanleitung: AWG 12 = 16-25 A
+    dc_pins=(9, 4),           # +V, -V Hauptleitung (Gabelkabelschuh M3,5 fuer 4-6 mm2)
+    dcdc_pins=(8, 5),         # +V, -V Zuleitung DC/DC 0,5 mm2
+    fuse_dcdc_a=2.0,          # Mini-Flachsicherung in der DC/DC-Zuleitung
+    dcdc_mm2=0.5,
     signal_mm2=0.25,
-    estop_contacts="1 Oeffner (Spulenkreis) + 1 Schliesser (Meldung ESP32 GPIO17)",
-    relay_gpio=6,                 # ESP32-S3 GPIO -> Logik-MOSFET -> Relaisspule (zweiter Abschaltweg)
+    signal_r=330.0,
+    esc_gpio=25,              # klassischer ESP32 (Vorschlag, Firmware anpassen)
     motor_kt=60.0 / (2 * math.pi * 320.0),   # N*m/A aus Kv (= 0,0298)
-    i_peak_a=40.0,                # A, Anlauf/Bremsen (Dauerstrom Motor; Netzteil begrenzt auf ~15 A)
+    i_peak_a=40.0,            # A, konservativ fuer Kippnachweis (Netzteil begrenzt auf ca. 20 A)
 )
 
 SENSORS = dict(
@@ -919,11 +1009,9 @@ MATERIALS = dict(
     PA12=dict(density_kg_m3=1010.0, rm_mpa=48.0, e_mpa=1650.0, process="SLS"),
     PETG=dict(density_kg_m3=1270.0, process="FDM"),
     TPU68D=dict(density_kg_m3=1260.0, process="FDM"),      # Bambu TPU for AMS, Datenblatt
-    GUMMI=dict(density_kg_m3=930.0, process="Kaufteil (Naturkautschuk-/Latexfolie)"),
+    GUMMI=dict(density_kg_m3=1150.0, process="Kaufteil (Silikonplatte 1,0 mm, 40 Shore A)"),
     ALU=dict(density_kg_m3=2700.0, process="Kaufteil (Alu-Profil 20x20)"),
-    PETG_GELB=dict(density_kg_m3=1270.0, process="FDM"),   # Not-Aus-Gehaeuse (gelbes PETG)
     ELEKTRONIK=dict(density_kg_m3=400.0, process="Kaufteil"),   # Ersatzdichte Huellquader (ANNAHME)
-    NOTAUS=dict(density_kg_m3=900.0, process="Kaufteil"),
     TOUGH_RESIN=dict(density_kg_m3=1100.0, process="SLA"),
     STAHLBLECH_VERZINKT=dict(density_kg_m3=7850.0, rm_mpa=300.0, process="Blech, gerollt"),
 )
@@ -956,13 +1044,16 @@ PARTS = [
     dict(nr=18, name="Daempferelement", process="FDM", material="TPU68D", qty=4),
     dict(nr=19, name="Zentrierlehre", process="FDM", material="PETG", qty=1),
     dict(nr=20, name="Ventilatortraeger", process="FDM", material="PETG", qty=1),
-    dict(nr=21, name="Netzteilhalter", process="FDM", material="PETG", qty=2),
-    dict(nr=22, name="Elektronikgehaeuse", process="FDM", material="PETG", qty=1),
-    dict(nr=23, name="Elektronikdeckel", process="FDM", material="PETG", qty=1),
-    dict(nr=24, name="NotAus_Gehaeuse", process="FDM", material="PETG", qty=1),
-    dict(nr=25, name="Kabelkanal", process="FDM", material="PETG", qty=5),
-    dict(nr=26, name="Kabelkanal_Deckel", process="FDM", material="PETG", qty=5),
-    dict(nr=27, name="Zugentlastung", process="FDM", material="PETG", qty=3),
+    dict(nr=21, name="Sockel_Links", process="FDM", material="PETG", qty=1),
+    dict(nr=22, name="Sockel_Rechts", process="FDM", material="PETG", qty=1),
+    dict(nr=23, name="Sockeldeckel", process="FDM", material="PETG", qty=1),
+    dict(nr=24, name="Anschlussplatte", process="FDM", material="PETG", qty=1),
+    dict(nr=25, name="Kabelkanal", process="FDM", material="PETG", qty=3),
+    dict(nr=26, name="Kabelkanal_Deckel", process="FDM", material="PETG", qty=3),
+    dict(nr=27, name="Zugentlastung", process="FDM", material="PETG", qty=2),
+    dict(nr=28, name="Beruehrungsschutz_230V", process="FDM", material="PETG", qty=1),
+    dict(nr=29, name="Sockelfuss", process="FDM", material="TPU68D", qty=4),
+    dict(nr=30, name="Pruefteil_C14_Ausschnitt", process="FDM", material="PETG", qty=1),
 ]
 
 
