@@ -1,0 +1,1065 @@
+#include "WebServerApp.h"
+
+#include <ArduinoJson.h>
+#include <ArduinoOTA.h>
+#include <AsyncTCP.h>
+#include <ESPAsyncWebServer.h>
+#include <LittleFS.h>
+#include <Update.h>
+#include <esp_random.h>
+
+#include <cstdio>
+#include <memory>
+
+#include "Sha256.h"
+
+namespace wk {
+
+namespace {
+
+/// Puffer fuer den Rumpf einer POST-Anfrage. ESPAsyncWebServer liefert
+/// ihn in Haeppchen; gesammelt wird in einem Objekt am Request.
+struct BodyBuffer {
+  std::string data;
+};
+
+BodyBuffer* bodyOf(AsyncWebServerRequest* request) {
+  if (request->_tempObject == nullptr) {
+    request->_tempObject = new BodyBuffer();
+  }
+  return static_cast<BodyBuffer*>(request->_tempObject);
+}
+
+std::string randomToken() {
+  char buf[33];
+  for (int i = 0; i < 4; ++i) {
+    const uint32_t r = esp_random();
+    std::snprintf(buf + i * 8, 9, "%08x", r);
+  }
+  return std::string(buf, 32);
+}
+
+std::string jsonError(const std::string& message) {
+  JsonDocument doc;
+  doc["ok"] = false;
+  doc["error"] = message;
+  std::string out;
+  serializeJson(doc, out);
+  return out;
+}
+
+std::string jsonOk() { return "{\"ok\":true}"; }
+
+/// Liest `field` als Text aus dem Rumpf; leer, wenn nicht vorhanden.
+std::string strField(JsonObjectConst o, const char* field) {
+  if (o.isNull()) return "";
+  const char* v = o[field];
+  return (v != nullptr) ? std::string(v) : std::string();
+}
+
+}  // namespace
+
+// =====================================================================
+// Sitzungen
+// =====================================================================
+
+std::string SessionStore::create(uint32_t now_ms) {
+  if (sessions_.size() >= kMaxSessions) sessions_.erase(sessions_.begin());
+  Session s;
+  s.token = randomToken();
+  s.created_ms = now_ms;
+  sessions_.push_back(s);
+  return s.token;
+}
+
+bool SessionStore::valid(const std::string& token, uint32_t now_ms) {
+  if (token.size() != 32) return false;
+  for (auto it = sessions_.begin(); it != sessions_.end();) {
+    if (now_ms - it->created_ms > kLifetimeMs) {
+      it = sessions_.erase(it);
+    } else {
+      ++it;
+    }
+  }
+  for (const Session& s : sessions_) {
+    if (constantTimeEquals(s.token, token)) return true;
+  }
+  return false;
+}
+
+void SessionStore::remove(const std::string& token) {
+  for (auto it = sessions_.begin(); it != sessions_.end(); ++it) {
+    if (it->token == token) {
+      sessions_.erase(it);
+      return;
+    }
+  }
+}
+
+void WebServerApp::rememberClient(uint32_t id) {
+  for (uint32_t existing : ws_clients_) {
+    if (existing == id) return;
+  }
+  if (ws_clients_.size() >= SessionStore::kMaxSessions) {
+    ws_clients_.erase(ws_clients_.begin());
+  }
+  ws_clients_.push_back(id);
+}
+
+void WebServerApp::forgetClient(uint32_t id) {
+  for (auto it = ws_clients_.begin(); it != ws_clients_.end(); ++it) {
+    if (*it == id) {
+      ws_clients_.erase(it);
+      return;
+    }
+  }
+}
+
+bool WebServerApp::clientAuthorized(uint32_t id) const {
+  for (uint32_t existing : ws_clients_) {
+    if (existing == id) return true;
+  }
+  return false;
+}
+
+// =====================================================================
+// Start
+// =====================================================================
+
+void WebServerApp::begin(App& app, WifiManager& wifi) {
+  app_ = &app;
+  wifi_ = &wifi;
+
+  NetConfig& net = app_->config().net;
+  if (net.ui_pass_hash.empty()) {
+    // Erster Start: Standardpasswort setzen und das deutlich melden.
+    net.ui_pass_salt = randomToken();
+    net.ui_pass_hash = passwordHash(net.ui_pass_salt, kDefaultPassword);
+    password_is_default_ = true;
+    app_->storage().saveConfig(app_->config(), app_->log());
+    app_->log().warn("web.default_pass",
+                     std::string("Zugangspasswort steht auf dem Standardwert \"") +
+                         kDefaultPassword + "\" - in der Oberflaeche aendern",
+                     millis());
+  } else {
+    password_is_default_ =
+        (net.ui_pass_hash == passwordHash(net.ui_pass_salt, kDefaultPassword));
+  }
+
+  server_ = new AsyncWebServer(80);
+  ws_ = new AsyncWebSocket("/ws");
+  registerRoutes();
+  server_->begin();
+
+  // --- OTA ueber espota (pio run -e esp32s3-ota -t upload) -----------
+  ArduinoOTA.setHostname(net.hostname.c_str());
+  if (!net.ota_pass.empty()) ArduinoOTA.setPassword(net.ota_pass.c_str());
+  ArduinoOTA.onStart([this]() {
+    // Sicherheitsregel: ein Update nur im gesperrten Zustand.
+    app_->log().warn("ota.start", "OTA-Update ueber espota begonnen", millis());
+    app_->controller().emergencyStop(millis());
+    app_->esc().idle();
+    ota_running_ = true;
+  });
+  ArduinoOTA.onEnd([this]() {
+    app_->log().info("ota.end", "OTA-Update fertig, Neustart", millis());
+  });
+  ArduinoOTA.onError([this](ota_error_t err) {
+    app_->log().error("ota.error",
+                      "OTA-Fehler " + std::to_string(static_cast<int>(err)),
+                      millis());
+    ota_running_ = false;
+  });
+  ArduinoOTA.begin();
+
+  app_->log().info("web.start",
+                   "Weboberflaeche auf Port 80, WebSocket /ws", millis());
+}
+
+void WebServerApp::loop() {
+  ArduinoOTA.handle();
+  if (ota_running_) return;
+  pushTelemetry();
+  pushEvents();
+  // Abgemeldete Clients aufraeumen
+  if (ws_ != nullptr) ws_->cleanupClients();
+}
+
+uint32_t WebServerApp::clients() const {
+  return (ws_ != nullptr) ? ws_->count() : 0;
+}
+
+// =====================================================================
+// Antworthilfen
+// =====================================================================
+
+void WebServerApp::sendJson(AsyncWebServerRequest* request, int code,
+                            const std::string& json) {
+  AsyncWebServerResponse* r =
+      request->beginResponse(code, "application/json; charset=utf-8", json.c_str());
+  r->addHeader("Cache-Control", "no-store");
+  request->send(r);
+}
+
+void WebServerApp::sendResult(AsyncWebServerRequest* request,
+                              const CommandResult& res) {
+  if (res.ok) {
+    sendJson(request, 200, jsonOk());
+  } else {
+    sendJson(request, 409, jsonError(res.reason));
+  }
+}
+
+void WebServerApp::sendUnauthorized(AsyncWebServerRequest* request) {
+  sendJson(request, 401, jsonError("nicht angemeldet"));
+}
+
+bool WebServerApp::authorized(AsyncWebServerRequest* request) {
+  std::string token;
+  if (request->hasHeader("Authorization")) {
+    const String h = request->header("Authorization");
+    if (h.startsWith("Bearer ")) token = h.substring(7).c_str();
+  }
+  if (token.empty() && request->hasParam("t")) {
+    token = request->getParam("t")->value().c_str();
+  }
+  return sessions_.valid(token, millis());
+}
+
+// =====================================================================
+// Statusdaten
+// =====================================================================
+
+std::string WebServerApp::telemetryJson() {
+  JsonDocument doc;
+  doc["t"] = "tel";
+  const ControllerStatus& st = app_->controller().status();
+  const SensorSnapshot& s = app_->sensors().snapshot();
+
+  doc["ms"] = millis();
+  doc["state"] = toString(st.state);
+  doc["mode"] = toString(st.mode);
+  doc["enabled"] = st.enabled;
+  doc["test_mode"] = st.test_mode;
+  doc["sweep"] = st.sweep_active;
+  doc["n_req"] = st.n_request_rpm;
+  doc["n_set"] = st.n_target_rpm;
+  doc["n_cmd"] = st.n_cmd_rpm;
+  doc["n_act"] = s.n_valid ? s.n_rpm : 0.0f;
+  doc["n_valid"] = s.n_valid;
+  doc["n_limit"] = st.n_limit_rpm;
+  doc["n_trip"] = st.n_trip_rpm;
+  doc["thr"] = st.throttle_pct;
+  doc["thr_req"] = st.throttle_request_pct;
+  doc["esc_us"] = app_->esc().lastUs();
+  doc["u"] = s.voltage_v;
+  doc["i"] = s.current_a;
+  doc["p"] = s.power_w;
+  doc["pwr_valid"] = s.power_valid;
+  doc["vib"] = s.vib_rms_g;
+  doc["vib_peak"] = s.vib_peak_g;
+  doc["vib_o1"] = s.vib_order1_g;
+  doc["vib_ob"] = s.vib_order9_g;
+  doc["vib_valid"] = s.vib_valid;
+  doc["temp"] = s.temp_c;
+  doc["temp_valid"] = s.temp_valid;
+  doc["estop_ok"] = s.estop_ok;
+  doc["warn"] = st.warnings;
+  doc["adj"] = st.setpoint_adjusted;
+  doc["trav"] = st.traversing;
+  doc["arm_ms"] = st.arming_remaining_ms;
+  doc["hb_ms"] = st.heartbeat_age_ms;
+  doc["fault"] = toString(st.fault.code);
+  if (st.fault.active()) {
+    doc["fault_text"] = faultText(st.fault.code);
+    doc["fault_value"] = st.fault.value;
+    doc["fault_limit"] = st.fault.limit;
+    doc["fault_sev"] = toString(st.fault.severity);
+  }
+  JsonObject pid = doc["pid"].to<JsonObject>();
+  pid["ff"] = st.pid.ff;
+  pid["p"] = st.pid.p;
+  pid["i"] = st.pid.i;
+  pid["d"] = st.pid.d;
+  pid["sat"] = st.pid.saturated;
+
+  if (app_->runner().active() || app_->runner().hasResult()) {
+    JsonObject sw = doc["sweep_state"].to<JsonObject>();
+    sw["phase"] = toString(app_->runner().phase());
+    sw["progress"] = app_->runner().progress();
+    sw["step"] = app_->runner().sweep().stepIndex();
+    sw["steps"] = app_->runner().sweep().stepCount();
+    sw["n"] = app_->runner().sweep().setpointRpm();
+  }
+  std::string out;
+  serializeJson(doc, out);
+  return out;
+}
+
+std::string WebServerApp::statusJson() {
+  // Fuer REST: Telemetrie + Sperrbereiche + Hinweise
+  JsonDocument doc;
+  deserializeJson(doc, telemetryJson());
+  doc["t"] = "status";
+  doc["password_is_default"] = password_is_default_;
+  doc["simulate"] = app_->sensors().simulating();
+  doc["clients"] = clients();
+
+  JsonArray b = doc["blocked"].to<JsonArray>();
+  for (const BlockedRange& r : app_->config().blocked.all()) {
+    JsonObject o = b.add<JsonObject>();
+    o["lo"] = r.lo_rpm;
+    o["hi"] = r.hi_rpm;
+    o["auto"] = r.automatic;
+    o["label"] = r.label;
+  }
+  std::string out;
+  serializeJson(doc, out);
+  return out;
+}
+
+std::string WebServerApp::blockedJson() {
+  JsonDocument doc;
+  doc["n_min"] = app_->config().limits.n_min_run_rpm;
+  doc["n_max"] = app_->config().limits.n_max_normal_rpm;
+  doc["n_max_test"] = app_->config().limits.n_max_test_rpm;
+  doc["snap_margin"] = BlockedRanges::kSnapMargin;
+  JsonArray b = doc["ranges"].to<JsonArray>();
+  for (const BlockedRange& r : app_->config().blocked.all()) {
+    JsonObject o = b.add<JsonObject>();
+    o["lo"] = r.lo_rpm;
+    o["hi"] = r.hi_rpm;
+    o["auto"] = r.automatic;
+    o["label"] = r.label;
+  }
+  std::string out;
+  serializeJson(doc, out);
+  return out;
+}
+
+std::string WebServerApp::infoJson() {
+  JsonDocument doc;
+  const SensorDiagnostics& d = app_->sensors().diagnostics();
+  const RuntimeStats& r = app_->stats();
+
+  doc["firmware"] = std::string(__DATE__) + " " + __TIME__;
+  doc["chip"] = ESP.getChipModel();
+  doc["cores"] = ESP.getChipCores();
+  doc["flash_kb"] = ESP.getFlashChipSize() / 1024;
+  doc["psram_kb"] = ESP.getPsramSize() / 1024;
+  doc["sketch_kb"] = ESP.getSketchSize() / 1024;
+  doc["sketch_free_kb"] = ESP.getFreeSketchSpace() / 1024;
+  doc["fs_used_kb"] = app_->storage().usedBytes() / 1024;
+  doc["fs_total_kb"] = app_->storage().totalBytes() / 1024;
+
+  JsonObject net = doc["net"].to<JsonObject>();
+  net["mode"] = (wifi_->mode() == NetMode::Station) ? "sta" : "ap";
+  net["ssid"] = wifi_->ssid();
+  net["ip"] = wifi_->ip();
+  net["rssi"] = wifi_->rssi();
+  net["hostname"] = app_->config().net.hostname;
+  net["clients"] = clients();
+  net["text"] = wifi_->describe();
+
+  JsonObject sen = doc["sensors"].to<JsonObject>();
+  sen["ina226"] = d.ina_present;
+  sen["ina_cal"] = d.ina_calibration;
+  sen["adxl345"] = d.adxl_present;
+  sen["adxl_odr_hz"] = d.adxl_odr_hz;
+  sen["adxl_aliasfree_rpm"] = d.adxl_max_aliasfree_rpm;
+  sen["ds18b20"] = d.ds18b20_present;
+  sen["ds18b20_rom"] = d.ds18b20_rom;
+  sen["hall_pulses"] = d.hall_pulses;
+  sen["hall_glitches"] = d.hall_glitches;
+  sen["hall_age_ms"] = d.hall_age_ms;
+  sen["vib_windows"] = d.vib_windows;
+  sen["vib_overruns"] = d.vib_overruns;
+  sen["simulate"] = d.simulating;
+
+  JsonObject run = doc["runtime"].to<JsonObject>();
+  run["uptime_s"] = r.uptime_s;
+  run["control_ticks"] = r.control_ticks;
+  run["control_overruns"] = r.control_overruns;
+  run["max_tick_us"] = r.max_tick_us;
+  run["free_heap"] = r.free_heap;
+  run["min_free_heap"] = r.min_free_heap;
+  run["csv_rows"] = app_->csv().size();
+  run["csv_capacity"] = app_->csv().capacity();
+
+  std::string out;
+  serializeJson(doc, out);
+  return out;
+}
+
+// =====================================================================
+// Routen
+// =====================================================================
+
+void WebServerApp::registerRoutes() {
+  AsyncWebServer& srv = *server_;
+
+  // --- WebSocket ------------------------------------------------------
+  ws_->onEvent([this](AsyncWebSocket* server, AsyncWebSocketClient* client,
+                      AwsEventType type, void* arg, uint8_t* data, size_t len) {
+    const uint32_t now = millis();
+    if (type == WS_EVT_CONNECT) {
+      // Angemeldet wird mit der ERSTEN Nachricht ({"t":"auth",...}).
+      // Das Token steht damit nicht in der Adresszeile und landet
+      // nicht in Verlauf oder Serverprotokoll.
+      client->text("{\"t\":\"hello\",\"auth_required\":true}");
+      return;
+    }
+    if (type == WS_EVT_DISCONNECT || type == WS_EVT_ERROR) {
+      forgetClient(client->id());
+      return;
+    }
+    if (type != WS_EVT_DATA || data == nullptr) return;
+
+    JsonDocument doc;
+    if (deserializeJson(doc, data, len)) return;
+    const std::string kind = doc["t"] | "";
+
+    if (kind == "auth") {
+      const std::string token = doc["token"] | "";
+      if (sessions_.valid(token, now)) {
+        rememberClient(client->id());
+        client->text("{\"t\":\"auth\",\"ok\":true}");
+        client->text(statusJson().c_str());
+      } else {
+        client->text("{\"t\":\"auth\",\"ok\":false}");
+        client->close(1008, "unauthorized");
+      }
+      return;
+    }
+    // Ohne Anmeldung wird nichts ausgefuehrt - auch kein Lebenszeichen.
+    if (!clientAuthorized(client->id())) {
+      client->text("{\"t\":\"auth\",\"ok\":false}");
+      return;
+    }
+
+    if (kind == "hb") {
+      // Lebenszeichen - das Herzstueck der Totmann-Funktion
+      app_->controller().heartbeat(now);
+      return;
+    }
+    if (!app_->lock(20)) return;
+    CommandResult res = CommandResult::accept();
+    if (kind == "sp") {
+      res = app_->controller().setSpeedSetpoint(doc["v"] | 0.0f, now);
+    } else if (kind == "th") {
+      res = app_->controller().setThrottleSetpoint(doc["v"] | 0.0f, now);
+    } else if (kind == "stop") {
+      res = app_->controller().stop(now);
+    } else if (kind == "estop") {
+      res = app_->controller().emergencyStop(now);
+    }
+    app_->controller().heartbeat(now);
+    app_->unlock();
+    if (!res.ok) {
+      JsonDocument ack;
+      ack["t"] = "ack";
+      ack["ok"] = false;
+      ack["error"] = res.reason;
+      std::string out;
+      serializeJson(ack, out);
+      client->text(out.c_str());
+    }
+  });
+  srv.addHandler(ws_);
+
+  // --- Anmeldung (ohne Token erreichbar) ------------------------------
+  srv.on(
+      "/api/login", HTTP_POST,
+      [this](AsyncWebServerRequest* r) {
+        BodyBuffer* b = bodyOf(r);
+        handleLogin(r, b->data);
+      },
+      nullptr,
+      [](AsyncWebServerRequest* r, uint8_t* data, size_t len, size_t index,
+         size_t total) {
+        BodyBuffer* b = bodyOf(r);
+        if (index == 0) b->data.clear();
+        b->data.append(reinterpret_cast<const char*>(data), len);
+      });
+
+  srv.on("/api/logout", HTTP_POST, [this](AsyncWebServerRequest* r) {
+    if (r->hasParam("t")) sessions_.remove(r->getParam("t")->value().c_str());
+    sendJson(r, 200, jsonOk());
+  });
+
+  // --- Lesen ----------------------------------------------------------
+  auto guarded = [this](std::function<std::string()> producer) {
+    return [this, producer](AsyncWebServerRequest* r) {
+      if (!authorized(r)) {
+        sendUnauthorized(r);
+        return;
+      }
+      sendJson(r, 200, producer());
+    };
+  };
+
+  srv.on("/api/status", HTTP_GET, guarded([this] { return statusJson(); }));
+  srv.on("/api/info", HTTP_GET, guarded([this] { return infoJson(); }));
+  srv.on("/api/blocked", HTTP_GET, guarded([this] { return blockedJson(); }));
+  srv.on("/api/config", HTTP_GET,
+         guarded([this] { return app_->config().toJson(false); }));
+  srv.on("/api/limits", HTTP_GET, guarded([this] {
+           JsonDocument doc;
+           deserializeJson(doc, app_->config().toJson(false));
+           std::string out;
+           serializeJson(doc["limits"], out);
+           return out;
+         }));
+
+  srv.on("/api/events", HTTP_GET, [this](AsyncWebServerRequest* r) {
+    if (!authorized(r)) {
+      sendUnauthorized(r);
+      return;
+    }
+    uint32_t since = 0;
+    if (r->hasParam("since")) since = r->getParam("since")->value().toInt();
+    sendJson(r, 200, app_->log().toJson(since, 150));
+  });
+
+  srv.on("/api/events.log", HTTP_GET, [this](AsyncWebServerRequest* r) {
+    if (!authorized(r)) {
+      sendUnauthorized(r);
+      return;
+    }
+    const std::string text = app_->storage().readEvents();
+    AsyncWebServerResponse* res =
+        r->beginResponse(200, "text/plain; charset=utf-8", text.c_str());
+    res->addHeader("Content-Disposition",
+                   "attachment; filename=\"windkanal-ereignisse.log\"");
+    r->send(res);
+  });
+
+  srv.on("/api/spectrum", HTTP_GET, [this](AsyncWebServerRequest* r) {
+    if (!authorized(r)) {
+      sendUnauthorized(r);
+      return;
+    }
+    std::vector<float> spec;
+    float bin = 0.0f;
+    JsonDocument doc;
+    if (!app_->sensors().spectrum(&spec, &bin)) {
+      doc["ok"] = false;
+      doc["error"] = "noch kein Analysefenster";
+    } else {
+      doc["ok"] = true;
+      doc["bin_hz"] = bin;
+      doc["fs_hz"] = app_->config().sensors.adxl_odr_hz;
+      // Nur bis 1200 Hz ausliefern - darueber ist fuer die Anzeige
+      // nichts Interessantes, und es spart Daten auf dem Handy.
+      const std::size_t last =
+          std::min(spec.size(), static_cast<std::size_t>(1200.0f / bin));
+      JsonArray a = doc["amp"].to<JsonArray>();
+      for (std::size_t k = 0; k < last; ++k) a.add(spec[k]);
+    }
+    std::string out;
+    serializeJson(doc, out);
+    sendJson(r, 200, out);
+  });
+
+  srv.on("/api/resonance", HTTP_GET, [this](AsyncWebServerRequest* r) {
+    if (!authorized(r)) {
+      sendUnauthorized(r);
+      return;
+    }
+    if (app_->runner().hasResult() || app_->runner().active()) {
+      sendJson(r, 200,
+               resonanceToJson(app_->runner().analysis(), app_->runner().phase(),
+                               app_->runner().progress()));
+    } else {
+      const std::string stored = app_->storage().loadResonance();
+      sendJson(r, 200, stored.empty() ? "{\"phase\":\"idle\",\"steps\":[]}" : stored);
+    }
+  });
+
+  srv.on("/api/data.csv", HTTP_GET, [this](AsyncWebServerRequest* r) {
+    if (!authorized(r)) {
+      sendUnauthorized(r);
+      return;
+    }
+    sendCsv(r);
+  });
+
+  srv.on("/api/heartbeat", HTTP_POST, [this](AsyncWebServerRequest* r) {
+    if (!authorized(r)) {
+      sendUnauthorized(r);
+      return;
+    }
+    app_->controller().heartbeat(millis());
+    sendJson(r, 200, jsonOk());
+  });
+
+  // --- Schreiben ------------------------------------------------------
+  auto withBody = [this](const char* path,
+                         void (WebServerApp::*handler)(AsyncWebServerRequest*,
+                                                       const std::string&)) {
+    server_->on(
+        path, HTTP_POST,
+        [this, handler](AsyncWebServerRequest* r) {
+          if (!authorized(r)) {
+            sendUnauthorized(r);
+            return;
+          }
+          BodyBuffer* b = bodyOf(r);
+          (this->*handler)(r, b->data);
+        },
+        nullptr,
+        [](AsyncWebServerRequest* r, uint8_t* data, size_t len, size_t index,
+           size_t total) {
+          BodyBuffer* b = bodyOf(r);
+          if (index == 0) b->data.clear();
+          b->data.append(reinterpret_cast<const char*>(data), len);
+        });
+  };
+
+  withBody("/api/command", &WebServerApp::handleCommand);
+  withBody("/api/config", &WebServerApp::handleConfigPost);
+  withBody("/api/blocked", &WebServerApp::handleBlockedPost);
+  withBody("/api/resonance", &WebServerApp::handleResonancePost);
+  withBody("/api/password", &WebServerApp::handlePasswordPost);
+
+  // --- OTA ueber den Browser ------------------------------------------
+  auto otaUpload = [this](bool filesystem) {
+    return [this, filesystem](AsyncWebServerRequest* r, const String& filename,
+                              size_t index, uint8_t* data, size_t len,
+                              bool final) {
+      if (!authorized(r)) return;
+      if (index == 0) {
+        // Sicherheitsregel: Update nur im gesperrten Zustand.
+        const FanState st = app_->controller().status().state;
+        if (st != FanState::Locked && st != FanState::Fault) {
+          app_->log().warn("ota.reject",
+                           "Update abgelehnt - Motor nicht gesperrt", millis());
+          return;
+        }
+        app_->esc().idle();
+        ota_running_ = true;
+        app_->log().warn("ota.start",
+                         std::string("Update begonnen: ") + filename.c_str() +
+                             (filesystem ? " (Oberflaeche)" : " (Firmware)"),
+                         millis());
+        Update.begin(UPDATE_SIZE_UNKNOWN,
+                     filesystem ? U_SPIFFS : U_FLASH);
+      }
+      if (!ota_running_) return;
+      Update.write(data, len);
+      if (final) {
+        if (Update.end(true)) {
+          app_->log().info("ota.end", "Update geschrieben, Neustart", millis());
+        } else {
+          app_->log().error("ota.fail",
+                            std::string("Update fehlgeschlagen: ") +
+                                Update.errorString(),
+                            millis());
+          ota_running_ = false;
+        }
+      }
+    };
+  };
+
+  srv.on(
+      "/api/ota", HTTP_POST,
+      [this](AsyncWebServerRequest* r) {
+        if (!authorized(r)) {
+          sendUnauthorized(r);
+          return;
+        }
+        const bool ok = !Update.hasError();
+        sendJson(r, ok ? 200 : 500,
+                 ok ? "{\"ok\":true,\"restart\":true}"
+                    : jsonError(Update.errorString()));
+        if (ok) {
+          r->client()->onDisconnect([](void*, AsyncClient*) { ESP.restart(); });
+        }
+      },
+      otaUpload(false));
+
+  srv.on(
+      "/api/ota/fs", HTTP_POST,
+      [this](AsyncWebServerRequest* r) {
+        if (!authorized(r)) {
+          sendUnauthorized(r);
+          return;
+        }
+        const bool ok = !Update.hasError();
+        sendJson(r, ok ? 200 : 500,
+                 ok ? "{\"ok\":true,\"restart\":true}"
+                    : jsonError(Update.errorString()));
+        if (ok) {
+          r->client()->onDisconnect([](void*, AsyncClient*) { ESP.restart(); });
+        }
+      },
+      otaUpload(true));
+
+  srv.on("/api/restart", HTTP_POST, [this](AsyncWebServerRequest* r) {
+    if (!authorized(r)) {
+      sendUnauthorized(r);
+      return;
+    }
+    app_->log().warn("sys.restart", "Neustart ueber die Oberflaeche", millis());
+    app_->esc().idle();
+    sendJson(r, 200, jsonOk());
+    r->client()->onDisconnect([](void*, AsyncClient*) { ESP.restart(); });
+  });
+
+  // --- Statische Dateien ---------------------------------------------
+  srv.serveStatic("/", LittleFS, "/www/")
+      .setDefaultFile("index.html")
+      .setCacheControl("max-age=86400");
+
+  srv.onNotFound([this](AsyncWebServerRequest* r) {
+    if (r->url().startsWith("/api/")) {
+      sendJson(r, 404, jsonError("unbekannter Endpunkt"));
+      return;
+    }
+    // Einseiten-Oberflaeche: alles andere auf index.html
+    if (LittleFS.exists("/www/index.html")) {
+      r->send(LittleFS, "/www/index.html", "text/html");
+    } else {
+      r->send(200, "text/plain; charset=utf-8",
+              "Die Weboberflaeche ist nicht im Flash. Einmal\n"
+              "  pio run -e esp32s3 -t uploadfs\n"
+              "ausfuehren. Die API unter /api/... und die serielle\n"
+              "Diagnosekonsole arbeiten unabhaengig davon.\n");
+    }
+  });
+
+  DefaultHeaders::Instance().addHeader("X-Content-Type-Options", "nosniff");
+}
+
+// =====================================================================
+// Handler
+// =====================================================================
+
+void WebServerApp::handleLogin(AsyncWebServerRequest* request,
+                               const std::string& body) {
+  const uint32_t now = millis();
+  if (lockout_until_ms_ != 0 && now < lockout_until_ms_) {
+    sendJson(request, 429,
+             jsonError("zu viele Fehlversuche - " +
+                       std::to_string((lockout_until_ms_ - now) / 1000) +
+                       " s warten"));
+    return;
+  }
+
+  JsonDocument doc;
+  if (deserializeJson(doc, body)) {
+    sendJson(request, 400, jsonError("ungueltige Anfrage"));
+    return;
+  }
+  const std::string password = strField(doc.as<JsonObjectConst>(), "password");
+  const NetConfig& net = app_->config().net;
+  const std::string given = passwordHash(net.ui_pass_salt, password);
+
+  if (!constantTimeEquals(given, net.ui_pass_hash)) {
+    ++login_fails_;
+    app_->log().warn("web.login_fail",
+                     "Fehlgeschlagene Anmeldung (" + std::to_string(login_fails_) +
+                         ")",
+                     now);
+    if (login_fails_ >= kMaxLoginFails) {
+      lockout_until_ms_ = now + kLockoutMs;
+      login_fails_ = 0;
+    }
+    sendJson(request, 401, jsonError("falsches Passwort"));
+    return;
+  }
+
+  login_fails_ = 0;
+  const std::string token = sessions_.create(now);
+  JsonDocument out;
+  out["ok"] = true;
+  out["token"] = token;
+  out["lifetime_s"] = SessionStore::kLifetimeMs / 1000;
+  out["password_is_default"] = password_is_default_;
+  std::string text;
+  serializeJson(out, text);
+  app_->log().info("web.login", "Anmeldung erfolgreich", now);
+  sendJson(request, 200, text);
+}
+
+void WebServerApp::handlePasswordPost(AsyncWebServerRequest* request,
+                                      const std::string& body) {
+  JsonDocument doc;
+  if (deserializeJson(doc, body)) {
+    sendJson(request, 400, jsonError("ungueltige Anfrage"));
+    return;
+  }
+  const std::string old_pass = strField(doc.as<JsonObjectConst>(), "old");
+  const std::string new_pass = strField(doc.as<JsonObjectConst>(), "new");
+  NetConfig& net = app_->config().net;
+
+  if (!constantTimeEquals(passwordHash(net.ui_pass_salt, old_pass),
+                          net.ui_pass_hash)) {
+    sendJson(request, 403, jsonError("altes Passwort stimmt nicht"));
+    return;
+  }
+  if (new_pass.size() < 8) {
+    sendJson(request, 400, jsonError("neues Passwort braucht mindestens 8 Zeichen"));
+    return;
+  }
+  net.ui_pass_salt = randomToken();
+  net.ui_pass_hash = passwordHash(net.ui_pass_salt, new_pass);
+  password_is_default_ = false;
+  app_->storage().saveConfig(app_->config(), app_->log());
+  // Alle Sitzungen beenden - neu anmelden.
+  sessions_.clear();
+  app_->log().warn("web.password", "Zugangspasswort geaendert", millis());
+  sendJson(request, 200, jsonOk());
+}
+
+void WebServerApp::handleCommand(AsyncWebServerRequest* request,
+                                 const std::string& body) {
+  JsonDocument doc;
+  if (deserializeJson(doc, body)) {
+    sendJson(request, 400, jsonError("ungueltige Anfrage"));
+    return;
+  }
+  JsonObjectConst o = doc.as<JsonObjectConst>();
+  const std::string cmd = strField(o, "cmd");
+  const uint32_t now = millis();
+
+  if (!app_->lock(100)) {
+    sendJson(request, 503, jsonError("Steuerung belegt"));
+    return;
+  }
+  CommandResult res = CommandResult::reject("unbekannter Befehl: " + cmd);
+
+  if (cmd == "enable") {
+    res = app_->controller().enable(now);
+  } else if (cmd == "disable") {
+    res = app_->controller().disable(now);
+  } else if (cmd == "start") {
+    res = app_->controller().start(now);
+  } else if (cmd == "stop") {
+    res = app_->controller().stop(now);
+  } else if (cmd == "estop") {
+    res = app_->controller().emergencyStop(now);
+  } else if (cmd == "clear_fault") {
+    res = app_->controller().clearFault(now);
+  } else if (cmd == "setpoint") {
+    res = app_->controller().setSpeedSetpoint(o["value"] | 0.0f, now);
+  } else if (cmd == "throttle") {
+    res = app_->controller().setThrottleSetpoint(o["value"] | 0.0f, now);
+  } else if (cmd == "mode") {
+    const std::string v = strField(o, "value");
+    if (v == "speed") {
+      res = app_->controller().setMode(ControlMode::Speed, now);
+    } else if (v == "throttle") {
+      res = app_->controller().setMode(ControlMode::Throttle, now);
+    } else {
+      res = CommandResult::reject("Betriebsart muss speed oder throttle sein");
+    }
+  } else if (cmd == "test_mode") {
+    res = app_->controller().setTestMode(o["value"] | false, strField(o, "confirm"),
+                                        now);
+  } else if (cmd == "simulate") {
+    const FanState st = app_->controller().status().state;
+    if (st == FanState::Running || st == FanState::Stopping) {
+      res = CommandResult::reject("Simulation nur im Stillstand umschalten");
+    } else {
+      app_->sensors().setSimulate(o["value"] | false);
+      app_->storage().saveConfig(app_->config(), app_->log());
+      res = CommandResult::accept();
+    }
+  }
+  app_->controller().heartbeat(now);
+  app_->unlock();
+  sendResult(request, res);
+}
+
+void WebServerApp::handleConfigPost(AsyncWebServerRequest* request,
+                                    const std::string& body) {
+  const FanState st = app_->controller().status().state;
+  if (st == FanState::Running || st == FanState::Stopping) {
+    sendJson(request, 409,
+             jsonError("Grenzwerte nur im Stillstand aendern"));
+    return;
+  }
+  if (!app_->lock(200)) {
+    sendJson(request, 503, jsonError("Steuerung belegt"));
+    return;
+  }
+  std::vector<std::string> notes;
+  const bool ok = app_->config().fromJson(body, &notes);
+  if (ok) app_->applyAndSaveConfig();
+  app_->unlock();
+
+  JsonDocument out;
+  out["ok"] = ok;
+  if (!ok) out["error"] = notes.empty() ? "ungueltiges JSON" : notes.front();
+  JsonArray n = out["notes"].to<JsonArray>();
+  for (const std::string& s : notes) n.add(s);
+  std::string text;
+  serializeJson(out, text);
+  sendJson(request, ok ? 200 : 400, text);
+}
+
+void WebServerApp::handleBlockedPost(AsyncWebServerRequest* request,
+                                     const std::string& body) {
+  JsonDocument doc;
+  if (deserializeJson(doc, body)) {
+    sendJson(request, 400, jsonError("ungueltige Anfrage"));
+    return;
+  }
+  JsonObjectConst o = doc.as<JsonObjectConst>();
+  const std::string action = strField(o, "action");
+  const float lo = o["lo"] | 0.0f;
+  const float hi = o["hi"] | 0.0f;
+  const std::string label = strField(o, "label");
+  const int index = o["index"] | -1;
+
+  if (!app_->lock(200)) {
+    sendJson(request, 503, jsonError("Steuerung belegt"));
+    return;
+  }
+  BlockedRanges& b = app_->config().blocked;
+  std::string error;
+  bool ok = false;
+
+  if (action == "add") {
+    ok = b.add(lo, hi, false, label.empty() ? "manuell" : label);
+    if (!ok) error = "Band unsinnig oder Liste voll (max " +
+                     std::to_string(BlockedRanges::kMaxRanges) + ")";
+  } else if (action == "update") {
+    ok = (index >= 0) &&
+         b.replaceAt(static_cast<std::size_t>(index), lo, hi, false,
+                     label.empty() ? "manuell" : label);
+    if (!ok) error = "Band unsinnig oder Nummer unbekannt";
+  } else if (action == "delete") {
+    ok = (index >= 0) && b.removeAt(static_cast<std::size_t>(index));
+    if (!ok) error = "Nummer unbekannt";
+  } else if (action == "clear_auto") {
+    b.clearAutomatic();
+    ok = true;
+  } else if (action == "clear_all") {
+    b.clearAll();
+    ok = true;
+  } else {
+    error = "action muss add, update, delete, clear_auto oder clear_all sein";
+  }
+
+  if (ok) {
+    b.sanitize();
+    app_->applyAndSaveConfig();
+    app_->log().info("blocked.change",
+                     "Sperrbereiche geaendert (" + action + "), jetzt " +
+                         std::to_string(b.size()),
+                     millis());
+  }
+  app_->unlock();
+
+  if (ok) {
+    sendJson(request, 200, blockedJson());
+  } else {
+    sendJson(request, 400, jsonError(error));
+  }
+}
+
+void WebServerApp::handleResonancePost(AsyncWebServerRequest* request,
+                                       const std::string& body) {
+  JsonDocument doc;
+  if (deserializeJson(doc, body)) {
+    sendJson(request, 400, jsonError("ungueltige Anfrage"));
+    return;
+  }
+  JsonObjectConst o = doc.as<JsonObjectConst>();
+  const std::string action = strField(o, "action");
+  const uint32_t now = millis();
+
+  if (!app_->lock(200)) {
+    sendJson(request, 503, jsonError("Steuerung belegt"));
+    return;
+  }
+  CommandResult res = CommandResult::reject("action muss start, abort oder apply sein");
+  if (action == "start") {
+    res = app_->runner().start(now, o["n_from"] | 0.0f, o["n_to"] | 0.0f);
+  } else if (action == "abort") {
+    app_->runner().abort("Abbruch ueber die Oberflaeche", now);
+    res = CommandResult::accept();
+  } else if (action == "apply") {
+    res = app_->runner().applyResult(o["replace"] | true, now);
+    if (res.ok) app_->applyAndSaveConfig();
+  }
+  app_->controller().heartbeat(now);
+  app_->unlock();
+  sendResult(request, res);
+}
+
+void WebServerApp::sendCsv(AsyncWebServerRequest* request) {
+  // Momentaufnahme des Ringpuffers unter der Sperre ziehen, damit die
+  // Datei in sich stimmig ist, auch wenn weiter gemessen wird.
+  auto rows = std::make_shared<std::vector<TelemetryRow>>();
+  if (app_->lock(200)) {
+    const TelemetryRing& ring = app_->csv();
+    rows->reserve(ring.size());
+    for (std::size_t i = 0; i < ring.size(); ++i) rows->push_back(ring.at(i));
+    app_->unlock();
+  }
+
+  auto pos = std::make_shared<std::size_t>(0);
+  auto header_sent = std::make_shared<bool>(false);
+  auto pending = std::make_shared<std::string>();
+
+  AsyncWebServerResponse* res = request->beginChunkedResponse(
+      "text/csv; charset=utf-8",
+      [rows, pos, header_sent, pending](uint8_t* buffer, size_t maxLen,
+                                        size_t index) -> size_t {
+        // Zeilenweise nachfuellen, bis der Puffer voll ist.
+        while (pending->size() < maxLen) {
+          if (!*header_sent) {
+            *pending += TelemetryRing::csvHeader();
+            *header_sent = true;
+            continue;
+          }
+          if (*pos >= rows->size()) break;
+          *pending += TelemetryRing::csvRow((*rows)[(*pos)++]);
+        }
+        const size_t n = std::min(pending->size(), maxLen);
+        if (n > 0) {
+          memcpy(buffer, pending->data(), n);
+          pending->erase(0, n);
+        }
+        return n;   // 0 beendet die Antwort
+      });
+  res->addHeader("Content-Disposition",
+                 "attachment; filename=\"windkanal-messdaten.csv\"");
+  res->addHeader("Cache-Control", "no-store");
+  request->send(res);
+}
+
+// =====================================================================
+// Push an die Clients
+// =====================================================================
+
+void WebServerApp::pushTelemetry() {
+  if (ws_ == nullptr || ws_->count() == 0) return;
+  const uint32_t hz = app_->config().net.telemetry_hz;
+  const uint32_t period = (hz > 0) ? 1000u / hz : 100u;
+  const uint32_t now = millis();
+  if (now - last_telemetry_ms_ < period) return;
+  last_telemetry_ms_ = now;
+  ws_->textAll(telemetryJson().c_str());
+}
+
+void WebServerApp::pushEvents() {
+  if (ws_ == nullptr || ws_->count() == 0) return;
+  const uint32_t last = app_->log().lastSeq();
+  if (last == last_event_seq_) return;
+  const std::string json = app_->log().toJson(last_event_seq_, 20);
+  last_event_seq_ = last;
+  JsonDocument doc;
+  doc["t"] = "ev";
+  JsonDocument items;
+  deserializeJson(items, json);
+  doc["items"] = items;
+  std::string out;
+  serializeJson(doc, out);
+  ws_->textAll(out.c_str());
+}
+
+}  // namespace wk

@@ -1,0 +1,175 @@
+#include "App.h"
+
+#include <Arduino.h>
+#include <esp_heap_caps.h>
+#include <esp_timer.h>
+#include <freertos/task.h>
+
+#include <ctime>
+
+#include "hal/Pins.h"
+
+namespace wk {
+
+App* app = nullptr;
+
+namespace {
+
+SemaphoreHandle_t g_tick_sem = nullptr;
+
+void IRAM_ATTR tickTimerCb(void*) {
+  if (g_tick_sem != nullptr) xSemaphoreGive(g_tick_sem);
+}
+
+void controlTaskEntry(void* arg) {
+  App* self = static_cast<App*>(arg);
+  while (true) {
+    if (g_tick_sem != nullptr) {
+      xSemaphoreTake(g_tick_sem, pdMS_TO_TICKS(100));
+    } else {
+      vTaskDelay(pdMS_TO_TICKS(App::kControlPeriodMs));
+    }
+    self->controlStep();
+  }
+}
+
+}  // namespace
+
+App::App()
+    : ctrl_(cfg_, log_), runner_(ctrl_, cfg_, log_) {}
+
+void App::begin() {
+  mutex_ = xSemaphoreCreateMutex();
+
+  // --- 1. ESC: Leerlaufsignal, so frueh wie moeglich -----------------
+  // Der Regler muss beim Einschalten der 24 V ein gueltiges
+  // Leerlaufsignal sehen (docs/Steuerung-Hardware.md, Abschnitt 5).
+  esc_.begin(pins::ESC_PWM);
+
+  // --- 2. Uhrzeitquelle fuer das Protokoll ---------------------------
+  log_.setClock([]() -> int64_t {
+    const time_t now = time(nullptr);
+    // Vor der SNTP-Synchronisierung liefert time() Werte um 1970.
+    if (now < 1600000000) return 0;
+    return static_cast<int64_t>(now) * 1000;
+  });
+
+  // --- 3. Dateisystem und Konfiguration -----------------------------
+  storage_.begin(log_);
+  storage_.loadConfig(cfg_, log_);
+  cfg_.validate();
+  log_.setSink([this](const Event& e) { storage_.appendEvent(e); });
+
+  csv_.setCapacity(cfg_.net.csv_rows);
+
+  // --- 4. Messkette --------------------------------------------------
+  sensors_.begin(cfg_, log_);
+
+  // --- 5. Regelung ---------------------------------------------------
+  ctrl_.begin(millis());
+}
+
+void App::startControlTask() {
+  g_tick_sem = xSemaphoreCreateBinary();
+  const esp_timer_create_args_t args = {
+      .callback = &tickTimerCb,
+      .arg = nullptr,
+      .dispatch_method = ESP_TIMER_TASK,
+      .name = "ctl_tick",
+      .skip_unhandled_events = true,
+  };
+  esp_timer_handle_t timer = nullptr;
+  if (esp_timer_create(&args, &timer) == ESP_OK) {
+    esp_timer_start_periodic(timer, kControlPeriodMs * 1000ULL);
+  }
+  // Prioritaet 5 auf Core 1; das Netzwerk laeuft auf Core 0.
+  xTaskCreatePinnedToCore(controlTaskEntry, "control", 8192, this, 5, nullptr, 1);
+}
+
+bool App::lock(uint32_t timeout_ms) {
+  if (mutex_ == nullptr) return true;
+  return xSemaphoreTake(mutex_, pdMS_TO_TICKS(timeout_ms)) == pdTRUE;
+}
+
+void App::unlock() {
+  if (mutex_ != nullptr) xSemaphoreGive(mutex_);
+}
+
+void App::controlStep() {
+  const int64_t t0 = esp_timer_get_time();
+  const uint32_t now = millis();
+
+  if (!lock(10)) {
+    // Sperre nicht bekommen: lieber den Takt auslassen als den
+    // Stellwert unkontrolliert stehen zu lassen - der ESC haelt den
+    // letzten Wert, und der naechste Takt kommt in 20 ms.
+    ++stats_.control_overruns;
+    return;
+  }
+
+  sensors_.update(now, esc_.lastPercent(), kControlDt);
+  const float throttle = ctrl_.update(sensors_.snapshot(), now, kControlDt);
+  esc_.writePercent(throttle);
+  runner_.update(now, sensors_.snapshot(), ctrl_.status());
+  if (runner_.hasResult() && resonance_saved_ && !runner_.active()) {
+    resonance_saved_ = false;   // beim naechsten Durchlauf speichern
+  }
+
+  // --- Messwerte in den CSV-Ringpuffer -------------------------------
+  const uint32_t csv_period =
+      (cfg_.net.csv_hz > 0) ? 1000u / cfg_.net.csv_hz : 100u;
+  if (now - last_csv_ms_ >= csv_period) {
+    last_csv_ms_ = now;
+    const SensorSnapshot& s = sensors_.snapshot();
+    const ControllerStatus& st = ctrl_.status();
+    TelemetryRow row;
+    row.uptime_ms = now;
+    row.epoch_ms = 0;
+    const time_t tnow = time(nullptr);
+    if (tnow >= 1600000000) row.epoch_ms = static_cast<int64_t>(tnow) * 1000;
+    row.n_set_rpm = st.n_target_rpm;
+    row.n_cmd_rpm = st.n_cmd_rpm;
+    row.n_act_rpm = s.n_valid ? s.n_rpm : 0.0f;
+    row.throttle_pct = st.throttle_pct;
+    row.voltage_v = s.voltage_v;
+    row.current_a = s.current_a;
+    row.power_w = s.power_w;
+    row.vib_rms_g = s.vib_rms_g;
+    row.vib_order1_g = s.vib_order1_g;
+    row.vib_blade_g = s.vib_order9_g;
+    row.temp_c = s.temp_c;
+    row.state = static_cast<uint8_t>(st.state);
+    row.mode = static_cast<uint8_t>(st.mode);
+    row.fault = static_cast<uint8_t>(st.fault.code);
+    csv_.push(row);
+  }
+
+  unlock();
+
+  const uint32_t dur = static_cast<uint32_t>(esp_timer_get_time() - t0);
+  ++stats_.control_ticks;
+  if (dur > stats_.max_tick_us) stats_.max_tick_us = dur;
+  if (dur > kControlPeriodMs * 1000u) ++stats_.control_overruns;
+  stats_.free_heap = ESP.getFreeHeap();
+  stats_.min_free_heap = ESP.getMinFreeHeap();
+  stats_.uptime_s = now / 1000;
+}
+
+bool App::applyAndSaveConfig() {
+  cfg_.validate();
+  ctrl_.applyConfig();
+  sensors_.applyConfig();
+  csv_.setCapacity(cfg_.net.csv_rows);
+  return storage_.saveConfig(cfg_, log_);
+}
+
+void App::persistResonanceIfNew() {
+  if (resonance_saved_) return;
+  resonance_saved_ = true;
+  const std::string json = resonanceToJson(runner_.analysis(), runner_.phase(),
+                                           runner_.progress());
+  storage_.saveResonance(json);
+  log_.info("sweep.saved", "Ergebnis des Resonanzlaufs gespeichert", millis());
+}
+
+}  // namespace wk
