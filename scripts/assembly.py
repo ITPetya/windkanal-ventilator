@@ -13,6 +13,12 @@ Gehaeuse- und Nabenteile wandern entlang der Achse in der Reihenfolge ihrer
 axialen Lage (stromauf liegende Teile nach vorn, stromab liegende nach
 hinten, Stator-Heckmodul bleibt stehen), die Rotorschaufeln zusaetzlich
 gleichmaessig radial nach aussen.
+
+Rev. 3 (Nachtrag Schwingungsentkopplung): stromauf der Einlauf-Stirn
+(z < 0) die Kupplung (Ring A am Diffusor, Faltenbalg, Gummiband, Ring B),
+unter dem Ventilator Staender und vier Daempferfuesse. Teile mit
+duct_side=True gehoeren zum Kanal (nicht abgestuetzte Masse),
+mass_fraction=0,5 = Balg/Band je zur Haelfte.
 """
 import sys
 import pathlib
@@ -63,7 +69,10 @@ def motor_parts():
 def main():
     m = {k: load_part_module(SCRIPTS / f"{k}.py") for k in (
         "01_einlaufmodul", "02_spinner", "03_nabe", "04_schaufel_rotor", "05_rotoradapter",
-        "06_stator_heckmodul", "07_motoradapter", "08_heckkegel", "09_schutzgitter")}
+        "06_stator_heckmodul", "07_motoradapter", "08_heckkegel", "09_schutzgitter",
+        "14_kupplungsring_diffusor", "15_kupplungsring_ventilator", "16_kupplung_faltenbalg",
+        "17_ventilatorstaender", "18_daempferfuss")}
+    KA, K = P.COUPLING_AX, P.COUPLING
 
     for k in ("einlauf_start", "containment_start", "containment_end", "spinner_tip",
               "nabe_front", "nabe_rear", "bell_front", "stator_offset", "stator_hub_front",
@@ -119,6 +128,37 @@ def main():
              m["09_schutzgitter"].build(), A["grille_offset"], ex=+3.5,
              color=(0.3, 0.3, 0.3, 1.0)),
     ]
+
+    # --- Kupplung und Staender (Rev. 3, Nachtrag) ---
+    band = (cq.Workplane("XY").workplane(offset=KA["gap_start"] - K["band_seat_len"])
+            .circle(K["r_band"] + K["band_t"]).circle(K["r_band"])
+            .extrude(K["gap"] + 2 * K["band_seat_len"]))
+    parts += [
+        part("14_kupplungsring_diffusor", "Kupplungsring_Diffusor", "FDM", "PETG", 12,
+             m["14_kupplungsring_diffusor"].build(), KA["diffusor_face"], ex=-14,
+             color=(0.45, 0.47, 0.5, 1.0), duct_side=True),
+        part("16_kupplung_faltenbalg", "Kupplung_Faltenbalg", "FDM", "TPU95A", 13,
+             m["16_kupplung_faltenbalg"].build(), KA["bellows_start"], ex=-12.5,
+             color=(0.18, 0.44, 0.56, 1.0), mass_fraction=0.5),
+        part("00_gummiband", "Gummiband", "Kaufteil", "GUMMI", 13, band, 0.0, ex=-11.5,
+             color=(0.71, 0.51, 0.29, 1.0), purchased=True, mass_fraction=0.5),
+        part("15_kupplungsring_ventilator", "Kupplungsring_Ventilator", "FDM", "PETG", 12,
+             m["15_kupplungsring_ventilator"].build().mirror("XY"), 0.0, ex=-10.5,
+             color=(0.45, 0.47, 0.5, 1.0)),
+    ]
+    st = part("17_ventilatorstaender", "Ventilatorstaender", "FDM", "PETG", 14,
+              m["17_ventilatorstaender"].build(), 0.0, color=(0.5, 0.5, 0.55, 1.0))
+    st["explode"] = [0.0, -1.2 * S, 0.0]
+    parts.append(st)
+    foot = m["18_daempferfuss"].build()
+    if P.FOOT.get("axis", "x") == "z":
+        foot = foot.rotate((0, 0, 0), (0, 1, 0), 90.0)
+    y_c = P.STAND["lug_y"] - P.STAND["plate_t"] - P.FOOT["height"] / 2.0
+    for i, (x, z) in enumerate(m["17_ventilatorstaender"].foot_points()):
+        f = part(f"18_daempferfuss_{i+1}", f"Daempferfuss_{i+1}", "FDM", "TPU95A", 15,
+                 foot.translate((x, y_c, 0)), z, color=(0.18, 0.44, 0.56, 1.0), foot=True)
+        f["explode"] = [0.0, -2.0 * S, 0.0]
+        parts.append(f)
 
     asm = cq.Assembly()
     for p in parts:

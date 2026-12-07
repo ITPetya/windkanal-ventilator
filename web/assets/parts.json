@@ -18,7 +18,7 @@
       "montage_order": 1,
       "bbox_mm": {
         "x": 180.0,
-        "y": 180.0,
+        "y": 190.0,
         "z": 189.0
       },
       "is_blade": false,
@@ -396,6 +396,177 @@
         0.0,
         0.0,
         210.0
+      ]
+    },
+    {
+      "id": "14_kupplungsring_diffusor",
+      "name": "Kupplungsring_Diffusor",
+      "file": "assets/glb/14_kupplungsring_diffusor.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 12,
+      "bbox_mm": {
+        "x": 184.0,
+        "y": 184.0,
+        "z": 60.4
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -840.0
+      ]
+    },
+    {
+      "id": "15_kupplungsring_ventilator",
+      "name": "Kupplungsring_Ventilator",
+      "file": "assets/glb/15_kupplungsring_ventilator.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 12,
+      "bbox_mm": {
+        "x": 184.0,
+        "y": 184.0,
+        "z": 60.4
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -630.0
+      ]
+    },
+    {
+      "id": "00_gummiband",
+      "name": "Gummiband",
+      "file": "assets/glb/00_gummiband.glb",
+      "process": "Kaufteil",
+      "material": "GUMMI",
+      "montage_order": 13,
+      "bbox_mm": {
+        "x": 151.2,
+        "y": 151.2,
+        "z": 22.0
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -690.0
+      ]
+    },
+    {
+      "id": "16_kupplung_faltenbalg",
+      "name": "Kupplung_Faltenbalg",
+      "file": "assets/glb/16_kupplung_faltenbalg.glb",
+      "process": "FDM",
+      "material": "TPU95A",
+      "montage_order": 13,
+      "bbox_mm": {
+        "x": 199.1,
+        "y": 199.1,
+        "z": 113.6
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        0.0,
+        -750.0
+      ]
+    },
+    {
+      "id": "17_ventilatorstaender",
+      "name": "Ventilatorstaender",
+      "file": "assets/glb/17_ventilatorstaender.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 14,
+      "bbox_mm": {
+        "x": 130.0,
+        "y": 8.0,
+        "z": 200.9
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        -72.0,
+        0.0
+      ]
+    },
+    {
+      "id": "18_daempferfuss_1",
+      "name": "Daempferfuss_1",
+      "file": "assets/glb/18_daempferfuss_1.glb",
+      "process": "FDM",
+      "material": "TPU95A",
+      "montage_order": 15,
+      "bbox_mm": {
+        "x": 24.0,
+        "y": 28.8,
+        "z": 14.0
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        -120.0,
+        0.0
+      ]
+    },
+    {
+      "id": "18_daempferfuss_2",
+      "name": "Daempferfuss_2",
+      "file": "assets/glb/18_daempferfuss_2.glb",
+      "process": "FDM",
+      "material": "TPU95A",
+      "montage_order": 15,
+      "bbox_mm": {
+        "x": 24.0,
+        "y": 28.8,
+        "z": 14.0
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        -120.0,
+        0.0
+      ]
+    },
+    {
+      "id": "18_daempferfuss_3",
+      "name": "Daempferfuss_3",
+      "file": "assets/glb/18_daempferfuss_3.glb",
+      "process": "FDM",
+      "material": "TPU95A",
+      "montage_order": 15,
+      "bbox_mm": {
+        "x": 24.0,
+        "y": 28.8,
+        "z": 14.0
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        -120.0,
+        0.0
+      ]
+    },
+    {
+      "id": "18_daempferfuss_4",
+      "name": "Daempferfuss_4",
+      "file": "assets/glb/18_daempferfuss_4.glb",
+      "process": "FDM",
+      "material": "TPU95A",
+      "montage_order": 15,
+      "bbox_mm": {
+        "x": 24.0,
+        "y": 28.8,
+        "z": 14.0
+      },
+      "is_blade": false,
+      "explode": [
+        0.0,
+        -120.0,
+        0.0
       ]
     }
   ]

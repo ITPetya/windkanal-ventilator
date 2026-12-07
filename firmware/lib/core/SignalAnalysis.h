@@ -1,0 +1,87 @@
+// =====================================================================
+// Signalauswertung der Vibrationsmessung
+//
+// Zwei Verfahren, bewusst beide:
+//
+//  * ORDNUNGSANALYSE mit dem Goertzel-Algorithmus. Die interessanten
+//    Frequenzen sind bekannt, weil die Drehzahl aus dem Hall-Signal
+//    exakt bekannt ist: 1. Ordnung = Drehfrequenz (Unwucht),
+//    9. Ordnung = Schaufelpassierfrequenz (Z_Rotor = 9), dazu 2. und
+//    18. Ordnung. Goertzel wertet genau eine Frequenz aus - ohne
+//    Bin-Raster, also ohne den Leckeffekt einer FFT, deren Bins bei
+//    1024 Punkten und 3200 Hz 3,125 Hz breit sind und die Drehfrequenz
+//    fast nie genau treffen. Kosten: O(N) je Ordnung statt O(N log N).
+//
+//  * FFT (Radix-2) nur fuer die Spektrumsanzeige in der Oberflaeche.
+//    Fuer die Entscheidung "Sperrbereich ja/nein" wird sie nicht
+//    gebraucht.
+//
+// Alle Funktionen sind frei von Hardwarebezug und werden auf dem PC
+// getestet (test/test_core/test_signal.cpp).
+// =====================================================================
+#pragma once
+
+#include <cstddef>
+#include <vector>
+
+namespace wk {
+
+/// Arithmetischer Mittelwert (Gleichanteil, bei der Vibration die
+/// Erdbeschleunigung).
+float mean(const float* x, std::size_t n);
+
+/// Effektivwert nach Abzug des Gleichanteils.
+float rmsAc(const float* x, std::size_t n);
+
+/// Groesster Betrag nach Abzug des Gleichanteils.
+float peakAc(const float* x, std::size_t n);
+
+/// Hann-Fenster der Laenge n in w schreiben.
+void hannWindow(float* w, std::size_t n);
+
+/// Amplitude (Spitzenwert einer Sinusschwingung) bei der Frequenz
+/// `f_hz`, geschaetzt mit dem Goertzel-Algorithmus und Hann-Fenster.
+/// Der Gleichanteil wird vorher abgezogen. Liegt `f_hz` ausserhalb von
+/// (0, fs/2), ist das Ergebnis 0.
+float goertzelAmplitude(const float* x, std::size_t n, float f_hz, float fs_hz);
+
+/// Amplituden mehrerer Ordnungen der Drehfrequenz in einem Durchgang.
+/// `orders` sind Vielfache der Drehfrequenz (z. B. {1, 2, 9, 18}).
+std::vector<float> orderAmplitudes(const float* x, std::size_t n, float fs_hz,
+                                   float f_rot_hz, const std::vector<float>& orders);
+
+/// FFT in-place, Radix-2. `n` muss eine Zweierpotenz sein; sonst wird
+/// false zurueckgegeben und nichts geaendert.
+bool fftRadix2(float* re, float* im, std::size_t n);
+
+/// Einseitiges Amplitudenspektrum (Spitzenwerte) mit Hann-Fenster.
+/// Liefert n/2 Werte; `bin_hz` wird mit der Bin-Breite belegt.
+bool amplitudeSpectrum(const float* x, std::size_t n, float fs_hz,
+                       std::vector<float>* out, float* bin_hz);
+
+/// Ergebnis einer Fensterauswertung der Vibration.
+struct VibrationResult {
+  float rms_g = 0.0f;       ///< Vektorbetrag, Gleichanteil entfernt
+  float peak_g = 0.0f;
+  float rms_x_g = 0.0f;
+  float rms_y_g = 0.0f;
+  float rms_z_g = 0.0f;
+  float order1_g = 0.0f;    ///< Drehfrequenz (Unwucht)
+  float order2_g = 0.0f;
+  float order_blade_g = 0.0f;  ///< Schaufelpassierfrequenz (Z_Rotor)
+  float order_blade2_g = 0.0f; ///< deren zweite Harmonische
+  bool orders_valid = false;   ///< false, wenn Drehzahl 0 oder Aliasing droht
+};
+
+/// Wertet ein Fenster der drei Achsen aus. `n` Samples je Achse.
+/// `f_rot_hz` aus der Drehzahlmessung; ist sie 0 oder wuerde die
+/// hoechste Ordnung oberhalb der Nyquist-Grenze liegen, bleiben die
+/// Ordnungsamplituden 0 und `orders_valid` false.
+VibrationResult analyseWindow(const float* ax, const float* ay, const float* az,
+                              std::size_t n, float fs_hz, float f_rot_hz,
+                              int blade_count);
+
+/// Median einer Kopie der Werte (fuer die Grundlinie des Resonanzlaufs).
+float median(std::vector<float> values);
+
+}  // namespace wk

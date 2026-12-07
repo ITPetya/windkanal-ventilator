@@ -466,6 +466,108 @@ MODULE_FLANGE = dict(
     wall=3.2,                  # mm, Vielfaches von 0.4
 )
 
+# ---------------------------------------------------------------------------
+# 7a. Schwingungsentkopplung (Rev. 3, Nachtrag): Kupplung Diffusor/Ventilator,
+#     Ventilatorstaender mit TPU-Daempferfuessen, Sensorhalter.
+#     Bericht Abschnitt 16, Rechnung scripts/schwingung.py.
+#
+# Aufbau in Stroemungsrichtung: Diffusorflansch | Kupplungsring A (PETG,
+# Einsaetze, Zapfen) ... freier Spalt ... Kupplungsring B (PETG, Einsaetze,
+# Zapfen) | Einlaufmodul. Den Spalt ueberbruecken nur
+#   - aussen ein TPU-95A-Faltenbalg (V-Falten, stuetzfrei druckbar), dessen
+#     Manschetten mit Schlauchschellen auf den Zapfen der Ringe geklemmt
+#     sind (TPU haelt keine Einsaetze; ein einteiliger Balg mit flachen
+#     Flanschen liesse sich nicht um starre Gegenringe herum montieren), und
+#   - innen ein 0,3-mm-Naturkautschukband, buendig in Ansenkungen der beiden
+#     Zapfen eingeklebt: glatte Kanalwand ohne Falte/Spalt. Der Raum zwischen
+#     Band und Balg ist ueber kleine Bohrungen zum Kanal belueftet, das Band
+#     ist dadurch drucklos (der Balg traegt den Unterdruck).
+# Radien der Kanalwand steigen in Stroemungsrichtung in Stufen <= 0,3 mm
+# (nur nach aussen): Diffusor -> Ring A -> Band -> Ring B -> Einlauf; der
+# Einlauf verengt sich danach mit einer flachen Kegelflaeche auf Ø150.
+# ---------------------------------------------------------------------------
+
+COUPLING = dict(
+    r_diffusor=75.0,          # mm, Diffusoraustritt (ANNAHME = Kanal-ID/2)
+    r_ring_a=75.2,            # Bohrung Kupplungsring A (+0,20 gegen Diffusor)
+    r_band=75.3,              # Innenflaeche Gummiband (+0,10)
+    r_ring_b=75.45,           # Bohrung Kupplungsring B (+0,15)
+    r_einlauf_entry=75.65,    # Einlauf-Eintritt (+0,20), zylindrischer Absatz ...
+    einlauf_land=4.0,         # ... 4 mm lang (Zentrierlehre/Messung), dann Kegel
+    einlauf_taper_end=18.0,   # mm, auf r = 75,0 (Halbwinkel ca. 2,7 Grad)
+    step_tol=0.10,            # mm, Exzentrizitaet/Fertigungstoleranz je Uebergang (ANNAHME)
+    band_t=0.3,               # mm, Naturkautschuk-/Latexfolie (Kaufteil)
+    band_e_mpa=1.5,           # ANNAHME Naturkautschuk ca. 40 Shore A
+    band_seat_len=6.0,        # mm, Klebesitz je Zapfen
+    gap=10.0,                 # mm, freier Spalt zwischen den starren Zapfenenden
+    flange_t_a=8.0,           # mm, Ring A (Einsaetze von der Diffusorseite)
+    flange_t_b=8.0,           # mm, Ring B (Einsaetze von der Einlaufseite)
+    flange_od=184.0,          # mm (Lochkreis 172, Einsatz Ø4 -> Rand 4 mm)
+    spigot_od=160.0,          # mm, Zapfen (Manschettensitz)
+    vent_d=1.2,               # mm, Belueftung Bandraum (2x in Ring A)
+    seal_groove=True,         # Moosgummi-Dichtnut in beiden Ringstirnflaechen
+    pin_d=3.0,                # mm, 2 Zylinderstifte Ring B / Einlauf (Zentrierung)
+    pin_deg=(22.5, 202.5),
+    # Faltenbalg (TPU 95A)
+    tpu_e_mpa=26.0,           # ANNAHME, quasistatisch (Datenblaetter TPU 95A: 10-30 MPa)
+    tpu_e_dyn_factor=1.7,     # ANNAHME, dynamische Versteifung -> obere Abschaetzung
+    tpu_nu=0.48,
+    bellows_n=3,              # Anzahl V-Falten (4 Falten: -0,4 Hz, aber 30 mm laenger)
+    bellows_h=15.0,           # mm, Faltenhoehe radial (45 Grad -> Teilung 30 mm)
+    bellows_t=0.8,            # mm, Wand (2 Bahnen a 0,4 mm)
+    valley_clearance=2.0,     # mm, Faltengrund (innen) zum Zapfen, radial
+    cuff_t=1.6,               # mm, Manschette
+    cuff_len=10.0,            # mm, Schlauchschelle 9 mm breit
+    cuff_interference=0.2,    # mm radial Uebermass auf dem Zapfen
+    cuff_face_clear=0.6,      # mm, Manschette zur Ringstirn
+    rib_h=1.6,                # mm, Stuetzringe auf den Faltenkaemmen (aussen)
+    p_design_pa=300.0,        # Unterdruck-Auslegung (Vorgabe)
+)
+
+STAND = dict(
+    axis_height=None,         # wird unten berechnet (Achse ueber Boden)
+    lug_x=35.0,               # mm, Anschraubaugen am Stator-Heckmodul, seitlich
+    lug_w=12.0,               # mm, Augenbreite (x) und -laenge (z)
+    lug_front_zl=17.0,        # mm ab Stator-Heckmodul-Stirn (hinter dem Stuetzkegel)
+    lug_rear_zl=95.0,
+    lug_y=-100.0,             # Unterkante der Augen = Oberseite Staender
+    plate_t=8.0,              # mm, Staenderplatte PETG
+    plate_w=130.0,            # mm (x)
+    foot_x=45.0,              # mm, Fuesse seitlich
+    foot_span_half=65.0,      # mm, Fuesse axial +- um den Gesamtschwerpunkt
+    foot_z_center=139.0,      # mm, = Schwerpunkt z des abgestuetzten Ventilators (schwingung.py)
+)
+
+FOOT = dict(                  # TPU-95A-Ringfeder, radial belastet
+    axis="z",                 # Ringachse laengs zur Ventilatorachse: quer weich (Rollen um
+                              # die Achse), axial steifer (Unterdruckzug, Anfahrstoss)
+    r_mid=11.0,               # mm, mittlerer Ringradius
+    t=2.0,                    # mm, Wand (5 Bahnen)
+    b=14.0,                   # mm, Breite (Ringachse)
+    pad_t=3.0,                # mm, Anschraub-/Standplatte
+    pad_l=20.0,               # mm, Plattenlaenge (z)
+    pad_arc_deg=30.0,         # Ringbereich +- um die Platte gilt als starr angebunden
+    pad_sink=0.6,             # mm, Platte taucht in den Ring ein (Verbindung)
+)
+FOOT["height"] = 2 * (FOOT["r_mid"] + FOOT["t"] / 2.0 + FOOT["pad_t"] - FOOT["pad_sink"])
+
+SENSORS = dict(
+    # ADXL345-Modul (GY-291, 20,3 x 15,4 mm; Lochbild ANNAHME, nachmessen)
+    adxl_board=(20.3, 15.4),
+    adxl_hole_spacing=15.0,   # mm, 2 Loecher an einer Schmalseite (ANNAHME)
+    adxl_hole_edge=2.5,       # mm, Lochmitte vom Platinenrand
+    adxl_pilot_d=2.1,         # mm, Kernloch fuer M2,5-Blechschraube / gewindeformend
+    adxl_pad_zl=17.0,         # mm ab Stator-Stirn: ueber dem Leitrad (traegt den Motor)
+    adxl_pad_h=4.0,           # mm, Aufdickung in Plattenmitte
+    adxl_groove=(3.0, 2.0),   # mm, Kabelrinne zum Kabel-Langloch (Breite, Tiefe)
+    # NTC-Glasperle 10 kOhm (z. B. Ø2,4 mm) auf einem Sockel im Motoradapter,
+    # Waermeleitpaste zur Motorunterseite (Regler). DS18B20 (TO-92, 4,5 mm)
+    # passt nicht in den 3-mm-Kuehlspalt.
+    ntc_r=12.0, ntc_deg=45.0, ntc_pedestal_d=5.0, ntc_pocket_d=2.8, ntc_pocket_depth=2.2,
+    ntc_top_gap=0.4,          # mm, Sockel unter der Motorauflage (traegt nicht)
+    ntc_wire_groove=1.2,
+)
+
 GRILLE_MOUNT = dict(
     outer_d=180.0,
     n_bolts=6,
@@ -646,6 +748,37 @@ AXIAL = axial_layout()
 CONTAINMENT["length"] = AXIAL["containment_len"]
 
 
+def coupling_layout():
+    """Axiale Lage der Kupplung (z < 0, stromauf der Einlauf-Stirn z = 0)."""
+    K = COUPLING
+    r_spig = K["spigot_od"] / 2.0
+    r_cuff_i = r_spig - K["cuff_interference"]
+    r_cuff_m = r_cuff_i + K["cuff_t"] / 2.0
+    r_valley_m = r_spig + K["valley_clearance"] + K["bellows_t"] / 2.0
+    trans = r_valley_m - r_cuff_m                      # 45-Grad-Uebergang
+    pitch = 2.0 * K["bellows_h"]
+    bel_len = 2 * K["cuff_len"] + 2 * trans + K["bellows_n"] * pitch
+    faces = bel_len + 2 * K["cuff_face_clear"]         # Abstand der Ringstirnen
+    spigot = (faces - K["gap"]) / 2.0
+    zb = -K["flange_t_b"]                              # Ring B Stirn (Zapfenseite)
+    za = zb - faces                                    # Ring A Stirn (Zapfenseite)
+    return dict(
+        ring_b_face=zb, ring_a_face=za,
+        diffusor_face=za - K["flange_t_a"],
+        spigot_len=spigot,
+        bellows_start=za + K["cuff_face_clear"],
+        bellows_len=bel_len,
+        bellows_active=K["bellows_n"] * pitch + 2 * trans,
+        gap_start=za + spigot, gap_end=zb - spigot,
+        r_cuff_m=r_cuff_m, r_valley_m=r_valley_m, r_peak_m=r_valley_m + K["bellows_h"],
+        transition=trans, pitch=pitch,
+        length=K["flange_t_a"] + faces + K["flange_t_b"],
+    )
+
+
+COUPLING_AX = coupling_layout()
+
+
 def containment_blank_size() -> dict:
     od = DUCT_ID + 2 * CONTAINMENT["wall_min"]
     width = math.pi * (od + CONTAINMENT["sheet_thickness"]) + CONTAINMENT["blank_overlap"]
@@ -718,6 +851,8 @@ PRINT_SLA = dict(
 MATERIALS = dict(
     PA12=dict(density_kg_m3=1010.0, rm_mpa=48.0, e_mpa=1650.0, process="SLS"),
     PETG=dict(density_kg_m3=1270.0, process="FDM"),
+    TPU95A=dict(density_kg_m3=1210.0, process="FDM"),
+    GUMMI=dict(density_kg_m3=930.0, process="Kaufteil (Naturkautschuk-Band)"),
     TOUGH_RESIN=dict(density_kg_m3=1100.0, process="SLA"),
     STAHLBLECH_VERZINKT=dict(density_kg_m3=7850.0, rm_mpa=300.0, process="Blech, gerollt"),
 )
@@ -743,6 +878,12 @@ PARTS = [
     dict(nr=11, name="Pruefstueck_Flansch", process="FDM", material="PETG", qty=1),
     dict(nr=12, name="Pruefstueck_Schaufelfuss", process="SLS", material="PA12", qty=1),
     dict(nr=13, name="Pruefstueck_Nabensegment", process="SLS", material="PA12", qty=1),
+    dict(nr=14, name="Kupplungsring_Diffusor", process="FDM", material="PETG", qty=1),
+    dict(nr=15, name="Kupplungsring_Ventilator", process="FDM", material="PETG", qty=1),
+    dict(nr=16, name="Kupplung_Faltenbalg", process="FDM", material="TPU95A", qty=1),
+    dict(nr=17, name="Ventilatorstaender", process="FDM", material="PETG", qty=1),
+    dict(nr=18, name="Daempferfuss", process="FDM", material="TPU95A", qty=4),
+    dict(nr=19, name="Zentrierlehre", process="FDM", material="PETG", qty=1),
 ]
 
 

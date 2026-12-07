@@ -26,6 +26,11 @@ def main(out_path):
     res = {}
     for r in rotating:
         for s in stationary:
+            ba, bb = placed[r].val().BoundingBox(), placed[s].val().BoundingBox()
+            gap = max(ba.xmin - bb.xmax, bb.xmin - ba.xmax, ba.ymin - bb.ymax, bb.ymin - ba.ymax,
+                      ba.zmin - bb.zmax, bb.zmin - ba.zmax)
+            if gap >= 15.0:
+                continue
             d, _, _ = DR.min_distance(placed[r], placed[s])
             if d < 15.0:                       # weit entfernte Paare nicht auflisten
                 res[f"{r} / {s}"] = round(d, 3)

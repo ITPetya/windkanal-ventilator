@@ -1,0 +1,240 @@
+// =====================================================================
+// JSON-Serialisierung der Konfiguration (ArduinoJson 7).
+// Getrennt von Config.cpp, damit die Validierung ohne JSON-Bibliothek
+// lesbar bleibt.
+//
+// Geheimnisse (WLAN-Passwoerter, Passworthash, OTA-Passwort) werden nur
+// geschrieben, wenn `include_secrets` gesetzt ist - also in die Datei im
+// Flash, aber nie in eine API-Antwort.
+// =====================================================================
+#include <ArduinoJson.h>
+
+#include "Config.h"
+
+namespace wk {
+
+namespace {
+
+void limitsTo(JsonObject o, const Limits& L) {
+  o["n_nominal_rpm"] = L.n_nominal_rpm;
+  o["n_max_normal_rpm"] = L.n_max_normal_rpm;
+  o["n_max_test_rpm"] = L.n_max_test_rpm;
+  o["n_min_run_rpm"] = L.n_min_run_rpm;
+  o["n_trip_margin_pct"] = L.n_trip_margin_pct;
+  o["vib_rms_warn_g"] = L.vib_rms_warn_g;
+  o["vib_rms_trip_g"] = L.vib_rms_trip_g;
+  o["vib_jump_g"] = L.vib_jump_g;
+  o["vib_jump_window_ms"] = L.vib_jump_window_ms;
+  o["temp_warn_c"] = L.temp_warn_c;
+  o["temp_trip_c"] = L.temp_trip_c;
+  o["current_warn_a"] = L.current_warn_a;
+  o["current_trip_a"] = L.current_trip_a;
+  o["voltage_min_v"] = L.voltage_min_v;
+  o["voltage_max_v"] = L.voltage_max_v;
+  o["hall_timeout_ms"] = L.hall_timeout_ms;
+  o["watchdog_ms"] = L.watchdog_ms;
+  o["arming_hold_ms"] = L.arming_hold_ms;
+  o["sensor_timeout_ms"] = L.sensor_timeout_ms;
+  o["throttle_max_pct"] = L.throttle_max_pct;
+  o["throttle_min_pct"] = L.throttle_min_pct;
+}
+
+void limitsFrom(JsonObjectConst o, Limits& L) {
+  if (o.isNull()) return;
+  L.n_nominal_rpm = o["n_nominal_rpm"] | L.n_nominal_rpm;
+  L.n_max_normal_rpm = o["n_max_normal_rpm"] | L.n_max_normal_rpm;
+  L.n_max_test_rpm = o["n_max_test_rpm"] | L.n_max_test_rpm;
+  L.n_min_run_rpm = o["n_min_run_rpm"] | L.n_min_run_rpm;
+  L.n_trip_margin_pct = o["n_trip_margin_pct"] | L.n_trip_margin_pct;
+  L.vib_rms_warn_g = o["vib_rms_warn_g"] | L.vib_rms_warn_g;
+  L.vib_rms_trip_g = o["vib_rms_trip_g"] | L.vib_rms_trip_g;
+  L.vib_jump_g = o["vib_jump_g"] | L.vib_jump_g;
+  L.vib_jump_window_ms = o["vib_jump_window_ms"] | L.vib_jump_window_ms;
+  L.temp_warn_c = o["temp_warn_c"] | L.temp_warn_c;
+  L.temp_trip_c = o["temp_trip_c"] | L.temp_trip_c;
+  L.current_warn_a = o["current_warn_a"] | L.current_warn_a;
+  L.current_trip_a = o["current_trip_a"] | L.current_trip_a;
+  L.voltage_min_v = o["voltage_min_v"] | L.voltage_min_v;
+  L.voltage_max_v = o["voltage_max_v"] | L.voltage_max_v;
+  L.hall_timeout_ms = o["hall_timeout_ms"] | L.hall_timeout_ms;
+  L.watchdog_ms = o["watchdog_ms"] | L.watchdog_ms;
+  L.arming_hold_ms = o["arming_hold_ms"] | L.arming_hold_ms;
+  L.sensor_timeout_ms = o["sensor_timeout_ms"] | L.sensor_timeout_ms;
+  L.throttle_max_pct = o["throttle_max_pct"] | L.throttle_max_pct;
+  L.throttle_min_pct = o["throttle_min_pct"] | L.throttle_min_pct;
+}
+
+}  // namespace
+
+std::string Config::toJson(bool include_secrets) const {
+  JsonDocument doc;
+  doc["version"] = 1;
+
+  limitsTo(doc["limits"].to<JsonObject>(), limits);
+
+  JsonObject p = doc["pid"].to<JsonObject>();
+  p["kp"] = pid.kp;
+  p["ki"] = pid.ki;
+  p["kd"] = pid.kd;
+  p["d_filter_tau_s"] = pid.d_filter_tau_s;
+  p["feed_forward"] = pid.feed_forward;
+  p["motor_kv"] = pid.motor_kv;
+  p["supply_v"] = pid.supply_v;
+  p["ff_scale"] = pid.ff_scale;
+
+  JsonObject r = doc["ramp"].to<JsonObject>();
+  r["up_rpm_s"] = ramp.up_rpm_s;
+  r["down_rpm_s"] = ramp.down_rpm_s;
+  r["traverse_rpm_s"] = ramp.traverse_rpm_s;
+  r["up_pct_s"] = ramp.up_pct_s;
+  r["down_pct_s"] = ramp.down_pct_s;
+
+  JsonObject s = doc["resonance"].to<JsonObject>();
+  s["n_from_rpm"] = resonance.n_from_rpm;
+  s["n_to_rpm"] = resonance.n_to_rpm;
+  s["n_step_rpm"] = resonance.n_step_rpm;
+  s["settle_ms"] = resonance.settle_ms;
+  s["measure_ms"] = resonance.measure_ms;
+  s["detect_factor"] = resonance.detect_factor;
+  s["detect_abs_g"] = resonance.detect_abs_g;
+  s["band_margin_rpm"] = resonance.band_margin_rpm;
+  s["abort_vib_g"] = resonance.abort_vib_g;
+  s["include_order_criterion"] = resonance.include_order_criterion;
+
+  JsonObject c = doc["sensors"].to<JsonObject>();
+  c["adxl_odr_hz"] = sensors.adxl_odr_hz;
+  c["adxl_window"] = sensors.adxl_window;
+  c["hall_pulses_per_rev"] = sensors.hall_pulses_per_rev;
+  c["hall_average"] = sensors.hall_average;
+  c["hall_min_interval_us"] = sensors.hall_min_interval_us;
+  c["shunt_mohm"] = sensors.shunt_mohm;
+  c["ina_max_current_a"] = sensors.ina_max_current_a;
+  c["blade_count"] = sensors.blade_count;
+  c["simulate"] = sensors.simulate;
+
+  JsonObject n = doc["net"].to<JsonObject>();
+  n["hostname"] = net.hostname;
+  n["sta_ssid"] = net.sta_ssid;
+  n["sta_ssid2"] = net.sta_ssid2;
+  n["ap_ssid"] = net.ap_ssid;
+  n["telemetry_hz"] = net.telemetry_hz;
+  n["csv_rows"] = net.csv_rows;
+  n["csv_hz"] = net.csv_hz;
+  n["ui_pass_set"] = !net.ui_pass_hash.empty();
+  if (include_secrets) {
+    n["sta_pass"] = net.sta_pass;
+    n["sta_pass2"] = net.sta_pass2;
+    n["ap_pass"] = net.ap_pass;
+    n["ui_pass_hash"] = net.ui_pass_hash;
+    n["ui_pass_salt"] = net.ui_pass_salt;
+    n["ota_pass"] = net.ota_pass;
+  }
+
+  JsonArray b = doc["blocked"].to<JsonArray>();
+  for (const BlockedRange& range : blocked.all()) {
+    JsonObject e = b.add<JsonObject>();
+    e["lo"] = range.lo_rpm;
+    e["hi"] = range.hi_rpm;
+    e["auto"] = range.automatic;
+    e["label"] = range.label;
+  }
+
+  std::string out;
+  serializeJson(doc, out);
+  return out;
+}
+
+bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) {
+  JsonDocument doc;
+  const DeserializationError err = deserializeJson(doc, json);
+  if (err) {
+    if (notes != nullptr) {
+      notes->push_back(std::string("JSON-Fehler: ") + err.c_str());
+    }
+    return false;
+  }
+
+  limitsFrom(doc["limits"].as<JsonObjectConst>(), limits);
+
+  JsonObjectConst p = doc["pid"].as<JsonObjectConst>();
+  if (!p.isNull()) {
+    pid.kp = p["kp"] | pid.kp;
+    pid.ki = p["ki"] | pid.ki;
+    pid.kd = p["kd"] | pid.kd;
+    pid.d_filter_tau_s = p["d_filter_tau_s"] | pid.d_filter_tau_s;
+    pid.feed_forward = p["feed_forward"] | pid.feed_forward;
+    pid.motor_kv = p["motor_kv"] | pid.motor_kv;
+    pid.supply_v = p["supply_v"] | pid.supply_v;
+    pid.ff_scale = p["ff_scale"] | pid.ff_scale;
+  }
+
+  JsonObjectConst r = doc["ramp"].as<JsonObjectConst>();
+  if (!r.isNull()) {
+    ramp.up_rpm_s = r["up_rpm_s"] | ramp.up_rpm_s;
+    ramp.down_rpm_s = r["down_rpm_s"] | ramp.down_rpm_s;
+    ramp.traverse_rpm_s = r["traverse_rpm_s"] | ramp.traverse_rpm_s;
+    ramp.up_pct_s = r["up_pct_s"] | ramp.up_pct_s;
+    ramp.down_pct_s = r["down_pct_s"] | ramp.down_pct_s;
+  }
+
+  JsonObjectConst s = doc["resonance"].as<JsonObjectConst>();
+  if (!s.isNull()) {
+    resonance.n_from_rpm = s["n_from_rpm"] | resonance.n_from_rpm;
+    resonance.n_to_rpm = s["n_to_rpm"] | resonance.n_to_rpm;
+    resonance.n_step_rpm = s["n_step_rpm"] | resonance.n_step_rpm;
+    resonance.settle_ms = s["settle_ms"] | resonance.settle_ms;
+    resonance.measure_ms = s["measure_ms"] | resonance.measure_ms;
+    resonance.detect_factor = s["detect_factor"] | resonance.detect_factor;
+    resonance.detect_abs_g = s["detect_abs_g"] | resonance.detect_abs_g;
+    resonance.band_margin_rpm = s["band_margin_rpm"] | resonance.band_margin_rpm;
+    resonance.abort_vib_g = s["abort_vib_g"] | resonance.abort_vib_g;
+    resonance.include_order_criterion =
+        s["include_order_criterion"] | resonance.include_order_criterion;
+  }
+
+  JsonObjectConst c = doc["sensors"].as<JsonObjectConst>();
+  if (!c.isNull()) {
+    sensors.adxl_odr_hz = c["adxl_odr_hz"] | sensors.adxl_odr_hz;
+    sensors.adxl_window = c["adxl_window"] | sensors.adxl_window;
+    sensors.hall_pulses_per_rev =
+        c["hall_pulses_per_rev"] | sensors.hall_pulses_per_rev;
+    sensors.hall_average = c["hall_average"] | sensors.hall_average;
+    sensors.hall_min_interval_us =
+        c["hall_min_interval_us"] | sensors.hall_min_interval_us;
+    sensors.shunt_mohm = c["shunt_mohm"] | sensors.shunt_mohm;
+    sensors.ina_max_current_a = c["ina_max_current_a"] | sensors.ina_max_current_a;
+    sensors.blade_count = c["blade_count"] | sensors.blade_count;
+    sensors.simulate = c["simulate"] | sensors.simulate;
+  }
+
+  JsonObjectConst n = doc["net"].as<JsonObjectConst>();
+  if (!n.isNull()) {
+    net.hostname = n["hostname"] | net.hostname;
+    net.sta_ssid = n["sta_ssid"] | net.sta_ssid;
+    net.sta_pass = n["sta_pass"] | net.sta_pass;
+    net.sta_ssid2 = n["sta_ssid2"] | net.sta_ssid2;
+    net.sta_pass2 = n["sta_pass2"] | net.sta_pass2;
+    net.ap_ssid = n["ap_ssid"] | net.ap_ssid;
+    net.ap_pass = n["ap_pass"] | net.ap_pass;
+    net.ui_pass_hash = n["ui_pass_hash"] | net.ui_pass_hash;
+    net.ui_pass_salt = n["ui_pass_salt"] | net.ui_pass_salt;
+    net.ota_pass = n["ota_pass"] | net.ota_pass;
+    net.telemetry_hz = n["telemetry_hz"] | net.telemetry_hz;
+    net.csv_rows = n["csv_rows"] | net.csv_rows;
+    net.csv_hz = n["csv_hz"] | net.csv_hz;
+  }
+
+  JsonArrayConst b = doc["blocked"].as<JsonArrayConst>();
+  if (!b.isNull()) {
+    blocked.clearAll();
+    for (JsonObjectConst e : b) {
+      blocked.add(e["lo"] | 0.0f, e["hi"] | 0.0f, e["auto"] | false,
+                  std::string(e["label"] | ""));
+    }
+  }
+
+  validate(notes);
+  return true;
+}
+
+}  // namespace wk

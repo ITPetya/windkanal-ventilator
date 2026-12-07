@@ -42,6 +42,8 @@ MATERIAL_STYLE = {
     "TOUGH_RESIN": dict(color=[0.20, 0.33, 0.78, 1.0], metallic=0.1, roughness=0.35),
     "STAHLBLECH_VERZINKT": dict(color=[0.75, 0.78, 0.80, 0.35], metallic=0.7, roughness=0.35),
     "KAUFTEIL": dict(color=[0.16, 0.17, 0.19, 1.0], metallic=0.6, roughness=0.4),
+    "TPU95A": dict(color=[0.18, 0.44, 0.56, 1.0], metallic=0.0, roughness=0.8),
+    "GUMMI": dict(color=[0.71, 0.51, 0.29, 1.0], metallic=0.0, roughness=0.9),
 }
 
 

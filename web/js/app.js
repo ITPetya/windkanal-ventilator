@@ -208,6 +208,7 @@ function applyExplosion(factorPercent) {
 const MATERIAL_SWATCH = {
   PETG: "#9a9ea6", PA12: "#eeece4", TOUGH_RESIN: "#3a56c7",
   STAHLBLECH_VERZINKT: "#c3cad0", KAUFTEIL: "#2a2c30",
+  TPU95A: "#2f6f8f", GUMMI: "#b5834a",
 };
 
 function buildPartsList(ordered) {

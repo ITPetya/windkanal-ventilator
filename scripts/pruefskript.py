@@ -12,6 +12,7 @@ import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import cadquery as cq
+import numpy as np
 from params import parameters as P
 from scripts._geom_utils import load_part_module
 from scripts import assembly as asm_mod
@@ -38,6 +39,18 @@ def overlap_volume(a, b):
     except Exception:
         v = 0.0
     return v
+
+
+def bbox_gap(a, b):
+    ba, bb = a.val().BoundingBox(), b.val().BoundingBox()
+    return max(ba.xmin - bb.xmax, bb.xmin - ba.xmax, ba.ymin - bb.ymax, bb.ymin - ba.ymax,
+               ba.zmin - bb.zmax, bb.zmin - ba.zmax)
+
+
+def dist(a, b):
+    """Kleinster Abstand; weit entfernte Paare (Quader > 15 mm) ohne BRepExtrema."""
+    g = bbox_gap(a, b)
+    return g if g > 15.0 else DR.min_distance(a, b)[0]
 
 
 def main():
@@ -104,13 +117,13 @@ def main():
         for s in stationary:
             if r == "00_motor_glocke" and s == "00_motor_grundplatte":
                 continue      # Luftspalt im Kaufteil selbst, nicht Teil der Konstruktion
-            dd, _, _ = DR.min_distance(placed[r], placed[s])
+            dd = dist(placed[r], placed[s])
             if dd < worst[0]:
                 worst = (dd, f"{r} / {s}")
             if dd < 1.0:
                 print(f"    knapp: {r} / {s}: {dd:.3f} mm")
     # Ausnahme: Spitzenspiel ist Vorgabe (0,75 mm), separat in Abschnitt 2 geprueft
-    worst_ex = min(((DR.min_distance(placed[r], placed[s])[0], f"{r} / {s}")
+    worst_ex = min(((dist(placed[r], placed[s]), f"{r} / {s}")
                     for r in rotating if not r.startswith("04_")
                     for s in stationary if not (r == "00_motor_glocke" and s == "00_motor_grundplatte")),
                    default=(1e9, ""))
@@ -130,7 +143,10 @@ def main():
                        ("07_motoradapter", "06_stator_heckmodul", "Motoradapter/Statornabe"),
                        ("02_spinner", "03_nabe", "Spinner/Nabe"),
                        ("08_heckkegel", "06_stator_heckmodul", "Heckkegel/Statornabe"),
-                       ("09_schutzgitter", "06_stator_heckmodul", "Schutzgitter/Gitterflansch")]:
+                       ("09_schutzgitter", "06_stator_heckmodul", "Schutzgitter/Gitterflansch"),
+                       ("15_kupplungsring_ventilator", "01_einlaufmodul", "Kupplungsring B/Einlauf"),
+                       ("17_ventilatorstaender", "06_stator_heckmodul", "Staender/Anschraubaugen"),
+                       ("18_daempferfuss_1", "17_ventilatorstaender", "Daempferfuss/Staender")]:
         dd, _, _ = DR.min_distance(placed[a], placed[b])
         vv = overlap_volume(placed[a], placed[b])
         check(f"{name}: liegt an, ohne Durchdringung", dd < 1e-3 and vv < 1e-2,
@@ -269,12 +285,62 @@ def main():
           f"(Restwand min {(t_min - w) / 2.0:.2f} mm)")
 
     print("\n" + "=" * 78)
+    print("11) SCHWINGUNGSENTKOPPLUNG, KUPPLUNG, SENSORHALTER (scripts/schwingung.py)")
+    print("=" * 78)
+    from scripts import schwingung as SW
+    K, KA = P.COUPLING, P.COUPLING_AX
+    sw = SW.nachweis(parts, placed)
+    SW.report(sw)
+    fn, fu = sw["nom"]["f"], sw["up"]["f"]
+    check("Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
+          max(fn) < SW.F_TARGET and SW.F_ROT / max(fn) >= 3.0,
+          f"(max {max(fn):.1f} Hz, Faktor {SW.F_ROT / max(fn):.2f})")
+    check("Obere Abschaetzung (E_TPU x1,7): Faktor >= 2,5 (Isolation weiter wirksam)",
+          SW.F_ROT / max(fu) >= 2.5, f"(max {max(fu):.1f} Hz, Faktor {SW.F_ROT / max(fu):.2f})")
+    check("Kanalwand: alle Stufen 0..0,3 mm und nur nach aussen (inkl. Toleranz)",
+          all(x["lo"] >= -1e-9 and x["hi"] <= 0.3 + 1e-9 for x in sw["steps"]),
+          "(" + ", ".join(f"{x['nom']:+.2f}" for x in sw["steps"]) + " mm)")
+    check("Freier Spalt zwischen den starren Teilen 5-10 mm", 5.0 <= K["gap"] <= 10.0,
+          f"({K['gap']:.1f} mm)")
+    check("Faltenbalg gegen 300 Pa Unterdruck: Beulsicherheit >= 3", sw["vac"]["sf"] >= 3.0,
+          f"(SF {sw['vac']['sf']:.1f}, Flanke {sw['vac']['w_flank']:.2f} mm)")
+    clr = KA["r_valley_m"] - K["bellows_t"] / 2.0 - K["spigot_od"] / 2.0
+    off = float(np.hypot(*sw["static"]["u_coupling"][0:2]))
+    check("Faltengrund zum Zapfen >= 1,0 mm (abzueglich statischer Verlagerung)",
+          clr - off >= 1.0, f"({clr:.2f} - {off:.2f} mm)")
+    check("Daempferfuesse: Einfederung <= 2 mm, Last vorn/hinten 40-60 %",
+          sw["foot_sag"] <= 2.0 and 0.4 <= sw["share_front"] <= 0.6,
+          f"({sw['foot_sag']:.2f} mm, vorn {sw['share_front']*100:.0f} %)")
+    check("Fuesse axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
+          abs(sw["cg"][2] - P.STAND["foot_z_center"]) <= 5.0,
+          f"(Schwerpunkt z {sw['cg'][2]:.1f}, Fussmitte {P.STAND['foot_z_center']:.1f})")
+    d_duct = min(dist(placed["14_kupplungsring_diffusor"], placed[k]) for k in placed
+                 if k.startswith("17_") or k.startswith("18_"))
+    check("Staender/Fuesse ohne Verbindung zur Kanalseite (Abstand > 5 mm)", d_duct > 5.0,
+          f"({d_duct:.1f} mm)")
+    SE = P.SENSORS
+    vz = (P.AXIAL["vane_zone_start"] - P.AXIAL["stator_offset"],
+          P.AXIAL["vane_zone_start"] - P.AXIAL["stator_offset"] + P.STATOR["vane_zone"])
+    pad = (SE["adxl_pad_zl"], SE["adxl_pad_zl"] + SE["adxl_board"][0] + 6.0)
+    check("ADXL345-Sockel ueber dem Leitrad (steifer Weg zum Motorlager), Platine passt",
+          pad[0] < vz[1] and pad[1] > vz[0],
+          f"(Sockel z {pad[0]:.0f}-{pad[1]:.0f}, Leitrad z {vz[0]:.0f}-{vz[1]:.0f} ab Statorstirn)")
+    check("NTC-Sockel unter der Motorauflage (traegt nicht), ausserhalb des Mittelfensters",
+          SE["ntc_top_gap"] > 0 and SE["ntc_r"] - SE["ntc_pedestal_d"] / 2.0 > P.MOTOR_ADAPTER["window_d"] / 2.0,
+          f"(Spalt {SE['ntc_top_gap']:.1f} mm, r {SE['ntc_r']:.1f} mm)")
+    print(f"  Abgestuetzte Masse {sw['m']:.2f} kg, Boden bei y = {sw['floor_y']:.1f} mm "
+          f"(Achshoehe {-sw['floor_y']:.0f} mm ueber Boden)")
+
+    print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")
     print("=" * 78)
     for name, ok, detail in summary:
         print(f"  [{'OK  ' if ok else 'FAIL'}]  {name} {detail}")
     print("  [NICHT GEPRUEFT]  Rundheit/Koaxialitaet der gedruckten Bohrung (Fertigung)")
-    print("  [NICHT GEPRUEFT]  Festigkeit (nur Handrechnung, Bericht Abschnitt 12), Schwingungen")
+    print("  [NICHT GEPRUEFT]  Festigkeit (nur Handrechnung, Bericht Abschnitt 12)")
+    print("  [NICHT GEPRUEFT]  Schwingungen nur Starrkoerpermodell + Ersatzsteifigkeiten; E-Modul TPU")
+    print("                    messen (Klopftest mit dem ADXL345, Bericht Abschnitt 16)")
+    print("  [NICHT GEPRUEFT]  Masse/Lochbild Diffusorflansch und ADXL345-Platine (ANNAHME)")
     all_ok = all(ok for _, ok, _ in summary)
     print(f"\nGesamtergebnis: {'ALLE BESTANDEN' if all_ok else 'FEHLER VORHANDEN'} "
           f"({sum(ok for _, ok, _ in summary)}/{len(summary)})")

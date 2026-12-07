@@ -13,6 +13,11 @@ Enthaelt:
   - hohle Statornabe: vorn Tasche fuer den Motoradapter + Hall-Sensor-Tasche,
     hinten Zentrierbund mit radialen Einsaetzen fuer den Heckkegel
   - Auslassschale und Gitterflansch
+  - Rev. 3 (Nachtrag): 4 Anschraubaugen unten fuer den Ventilatorstaender
+    (Einsaetze M3 von unten, 45-Grad-Rueckseite stuetzfrei), Sockel fuer
+    das ADXL345-Modul aussen ueber dem Leitrad (traegt ueber die
+    Leitschaufeln die Statornabe mit dem Motor: kurzer, steifer Weg zum
+    Motorlager) mit Kabelrinne zum Kabel-Langloch der Strebe
 FDM/PETG, stehend gedruckt (Gitterflansch unten).
 
 Koordinaten: z = 0 = Stirnflaeche zum Einlaufmodul, Stroemung +Z.
@@ -126,8 +131,61 @@ def hub():
     return model
 
 
+def lugs():
+    """Anschraubaugen fuer den Staender (Koordinaten: y nach oben)."""
+    SD = P.STAND
+    w, y0 = SD["lug_w"], SD["lug_y"]
+    y_top = -(R_SHELL + 1.0) * 0.8
+    out = None
+    for zl in (SD["lug_front_zl"], SD["lug_rear_zl"]):
+        h = y_top - y0
+        prof = (cq.Workplane("YZ").polyline([(y0, zl), (y_top, zl), (y_top, zl + w + h), (y0, zl + w)])
+                .close().extrude(w / 2.0, both=True))
+        for sx in (-1, 1):
+            lug = prof.translate((sx * SD["lug_x"], 0, 0))
+            ins = cq.Workplane("XY").add(cq.Solid.makeCylinder(
+                FAST["insert_hole_d"] / 2.0, FAST["insert_blind_depth"] + 1,
+                cq.Vector(sx * SD["lug_x"], y0 - 1, zl + w / 2.0), cq.Vector(0, 1, 0)))
+            lug = lug.cut(ins)
+            out = lug if out is None else out.union(lug)
+    return out.cut(annulus_solid(0.0, R_SHELL + 0.8))
+
+
+def adxl_pad():
+    """Sockel fuer das ADXL345-Modul (ebene Auflage, 2 Kernloecher) und
+    Kabelrinne entlang der Aussenschale bis zum Kabel-Langloch."""
+    SE = P.SENSORS
+    bl, bw = SE["adxl_board"]
+    ro = P.SHELL_OD / 2.0
+    u_top = ro + SE["adxl_pad_h"]
+    u_in = R_SHELL + 1.5
+    zl = SE["adxl_pad_zl"]
+    L = bl + 6.0
+    W = bw + 5.0
+    pad = (cq.Workplane("XZ").polyline([(u_in, zl), (u_top, zl), (u_top, zl + L),
+                                        (u_in, zl + L + (u_top - u_in))]).close()
+           .extrude(W / 2.0, both=True))
+    # Kernloecher (Lochbild ANNAHME): an der Schmalseite stromauf
+    z_h = zl + 3.0 + SE["adxl_hole_edge"]
+    for v in (-SE["adxl_hole_spacing"] / 2.0, SE["adxl_hole_spacing"] / 2.0):
+        pad = pad.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(
+            SE["adxl_pilot_d"] / 2.0, 6.0, cq.Vector(u_top - 6.0 + 0.01, v, z_h), cq.Vector(1, 0, 0))))
+    # Kabelrinne: Rippe von der Sockelkante bis ins Langloch, Nut oben
+    gw, gd = SE["adxl_groove"]
+    z1 = zl + L
+    z2 = Z_STRUT - ST["strut_channel_l"] / 2.0 + 4.0
+    u_r = ro + gd + 1.2
+    rib = (cq.Workplane("XZ").polyline([(u_in, z1 - 2.0), (u_r, z1 - 2.0), (u_r, z2), (u_in, z2 + (u_r - u_in))])
+           .close().extrude((gw + 4.0) / 2.0, both=True))
+    groove = (cq.Workplane("XY").box(gd + 5.0, gw, z2 - (z1 - 5.0) + 3.0, centered=False)
+              .translate((u_r - gd, -gw / 2.0, z1 - 5.0)))
+    model = pad.union(rib).cut(groove)
+    return model.cut(annulus_solid(0.0, R_SHELL + 0.8)).rotate((0, 0, 0), (0, 0, 1), STRUT_ANGLE)
+
+
 def build():
     model = housing().union(hub())
+    model = model.union(lugs()).union(adxl_pad())
     vane = vane_solid()
     for i in range(P.Z_STATOR):
         model = model.union(vane.rotate((0, 0, 0), (0, 0, 1), 360.0 * i / P.Z_STATOR)

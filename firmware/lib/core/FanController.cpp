@@ -1,0 +1,556 @@
+#include "FanController.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+
+namespace wk {
+
+namespace {
+
+/// Drehzahlbegrenzer der Betriebsart Gasvorgabe.
+///
+/// In dieser Betriebsart gibt der Bediener das Gas direkt vor; bei 90 %
+/// wuerde der Motor rund 6900 1/min erreichen und damit die
+/// Ueberdrehzahlabschaltung ausloesen. Statt abzuschalten begrenzt die
+/// Firmware weich auf n_limit. Drei Massnahmen zusammen, weil keine
+/// allein reicht:
+///   1. Die Gasrampe wird angehalten, solange die Drehzahl ueber der
+///      Grenze liegt (sie darf nur noch fallen). Ohne das arbeitet der
+///      Begrenzer gegen eine mit up_pct_s weiter steigende Vorgabe.
+///   2. Ein P-Anteil greift sofort ein (grobe Streckenverstaerkung
+///      77 (1/min)/% -> 0,05 %/(1/min) entspricht etwa einem Viertel
+///      der notwendigen Korrektur pro Takt, also gut gedaempft).
+///   3. Ein I-Anteil haelt den Arbeitspunkt, wenn die Vorgabe dauerhaft
+///      zu hoch ist, und wird mit 2 %/s abgebaut, sobald die Drehzahl
+///      wieder darunter liegt.
+constexpr float kOverspeedKp = 0.05f;    // %/(1/min)
+constexpr float kOverspeedKi = 0.10f;    // %/(1/min * s)
+constexpr float kOverspeedDecay = 2.0f;  // %/s
+
+std::string fmt(const char* f, float v) {
+  char buf[96];
+  std::snprintf(buf, sizeof(buf), f, static_cast<double>(v));
+  return buf;
+}
+
+}  // namespace
+
+FanController::FanController(Config& config, EventLog& log)
+    : cfg_(config), log_(log) {}
+
+void FanController::begin(uint32_t t_ms) {
+  applyConfig();
+  state_ = FanState::Locked;
+  enabled_ = false;
+  test_mode_ = false;
+  sweep_active_ = false;
+  mode_ = ControlMode::Speed;
+  n_request_ = 0.0f;
+  throttle_request_ = 0.0f;
+  throttle_out_ = 0.0f;
+  overspeed_offset_pct_ = 0.0f;
+  pending_fault_ = Fault{};
+  stopping_due_to_fault_ = false;
+  energized_since_ms_ = 0;
+  speed_ramp_.reset(0.0f);
+  throttle_ramp_.reset(0.0f);
+  pid_.reset(0.0f);
+  safety_.reset(t_ms);
+  status_ = ControllerStatus{};
+  status_.state = state_;
+  log_.info("boot.locked",
+            "Steuerung gestartet - Motor gesperrt, Freigabe erforderlich", t_ms);
+}
+
+void FanController::applyConfig() {
+  pid_.configure(cfg_.pid);
+  speed_ramp_.configure(cfg_.ramp.up_rpm_s, cfg_.ramp.down_rpm_s);
+  throttle_ramp_.configure(cfg_.ramp.up_pct_s, cfg_.ramp.down_pct_s);
+  safety_.configure(cfg_.limits);
+}
+
+float FanController::currentSpeedLimit() const {
+  return test_mode_ ? cfg_.limits.n_max_test_rpm : cfg_.limits.n_max_normal_rpm;
+}
+
+bool FanController::motorEnergized(uint32_t t_ms) const {
+  if (throttle_out_ <= kEnergizedThrottlePct) return false;
+  if (energized_since_ms_ == 0) return false;
+  return (t_ms - energized_since_ms_) >= kEnergizedGraceMs;
+}
+
+void FanController::toState(FanState next, uint32_t t_ms) {
+  if (state_ == next) return;
+  state_ = next;
+  status_.state = next;
+  log_.info(std::string("state.") + toString(next),
+            std::string("Zustand: ") + toString(next), t_ms);
+}
+
+void FanController::raiseFault(const Fault& f, uint32_t t_ms) {
+  if (state_ == FanState::Fault) return;
+  status_.fault = f;
+  const std::string detail =
+      std::string(faultText(f.code)) + " (Wert " + fmt("%.2f", f.value) +
+      ", Grenze " + fmt("%.2f", f.limit) + ")";
+  log_.error(std::string("fault.") + toString(f.code), detail, t_ms);
+
+  if (f.severity == FaultSeverity::Hard) {
+    // Sofort Leerlauf: kein Rampenlauf, kein weiterer Regelschritt.
+    throttle_out_ = 0.0f;
+    throttle_ramp_.reset(0.0f);
+    speed_ramp_.reset(0.0f);
+    pid_.reset(0.0f);
+    pending_fault_ = Fault{};
+    stopping_due_to_fault_ = false;
+    enabled_ = false;
+    sweep_active_ = false;
+    toState(FanState::Fault, t_ms);
+  } else {
+    // Geregelt herunterfahren, danach verriegeln.
+    pending_fault_ = f;
+    stopping_due_to_fault_ = true;
+    sweep_active_ = false;
+    toState(FanState::Stopping, t_ms);
+  }
+}
+
+// ---------------------------------------------------------------------
+// Bedienbefehle
+// ---------------------------------------------------------------------
+
+CommandResult FanController::enable(uint32_t t_ms) {
+  if (state_ == FanState::Fault) {
+    return CommandResult::reject("Stoerung liegt an - erst quittieren");
+  }
+  if (enabled_ && (state_ == FanState::Ready || state_ == FanState::Running)) {
+    return CommandResult::accept();
+  }
+  enabled_ = true;
+  arming_started_ms_ = t_ms;
+  safety_.reset(t_ms);
+  toState(FanState::Arming, t_ms);
+  log_.info("cmd.enable", "Freigabe erteilt - Regler armiert", t_ms);
+  return CommandResult::accept();
+}
+
+CommandResult FanController::disable(uint32_t t_ms) {
+  enabled_ = false;
+  sweep_active_ = false;
+  if (state_ == FanState::Running) {
+    stopping_due_to_fault_ = false;
+    toState(FanState::Stopping, t_ms);
+    log_.warn("cmd.disable", "Freigabe zurueckgezogen - faehrt herunter", t_ms);
+  } else if (state_ != FanState::Fault) {
+    throttle_out_ = 0.0f;
+    speed_ramp_.reset(0.0f);
+    throttle_ramp_.reset(0.0f);
+    toState(FanState::Locked, t_ms);
+    log_.info("cmd.disable", "Freigabe zurueckgezogen", t_ms);
+  }
+  return CommandResult::accept();
+}
+
+CommandResult FanController::start(uint32_t t_ms) {
+  switch (state_) {
+    case FanState::Running:
+      return CommandResult::accept();
+    case FanState::Locked:
+      return CommandResult::reject("keine Freigabe erteilt");
+    case FanState::Arming: {
+      const uint32_t waited = t_ms - arming_started_ms_;
+      const uint32_t need = cfg_.limits.arming_hold_ms;
+      return CommandResult::reject(
+          "Regler armiert noch (" +
+          std::to_string((need > waited) ? (need - waited) / 100 * 100 : 0) +
+          " ms)");
+    }
+    case FanState::Fault:
+      return CommandResult::reject("Stoerung liegt an - erst quittieren");
+    case FanState::Stopping:
+      return CommandResult::reject("faehrt gerade herunter");
+    case FanState::Ready:
+      break;
+  }
+
+  if (mode_ == ControlMode::Speed) {
+    computeTarget();
+    if (!(status_.n_target_rpm > 0.0f)) {
+      return CommandResult::reject(
+          "kein zulaessiger Sollwert - Sperrbereiche pruefen");
+    }
+  }
+  speed_ramp_.reset(0.0f);
+  throttle_ramp_.reset(0.0f);
+  overspeed_offset_pct_ = 0.0f;
+  pid_.reset(0.0f);
+  safety_.reset(t_ms);
+  energized_since_ms_ = 0;
+  stopping_due_to_fault_ = false;
+  toState(FanState::Running, t_ms);
+  log_.info("cmd.start",
+            "Start - Betriebsart " + std::string(toString(mode_)) +
+                (mode_ == ControlMode::Speed
+                     ? ", Sollwert " + fmt("%.0f", status_.n_target_rpm) + " 1/min"
+                     : ", Gas " + fmt("%.1f", throttle_request_) + " %"),
+            t_ms);
+  return CommandResult::accept();
+}
+
+CommandResult FanController::stop(uint32_t t_ms) {
+  if (state_ == FanState::Fault) return CommandResult::accept();
+  sweep_active_ = false;
+  if (state_ == FanState::Running) {
+    stopping_due_to_fault_ = false;
+    toState(FanState::Stopping, t_ms);
+    log_.info("cmd.stop", "Stopp - faehrt ueber die Rampe herunter", t_ms);
+  }
+  return CommandResult::accept();
+}
+
+CommandResult FanController::emergencyStop(uint32_t t_ms) {
+  raiseFault(Fault{FaultCode::ManualStop, FaultSeverity::Hard, 0.0f, 0.0f}, t_ms);
+  return CommandResult::accept();
+}
+
+CommandResult FanController::clearFault(uint32_t t_ms) {
+  if (state_ != FanState::Fault) return CommandResult::accept();
+  status_.fault = Fault{};
+  pending_fault_ = Fault{};
+  stopping_due_to_fault_ = false;
+  enabled_ = false;
+  test_mode_ = false;
+  throttle_out_ = 0.0f;
+  speed_ramp_.reset(0.0f);
+  throttle_ramp_.reset(0.0f);
+  pid_.reset(0.0f);
+  safety_.reset(t_ms);
+  toState(FanState::Locked, t_ms);
+  log_.info("cmd.clear_fault",
+            "Stoerung quittiert - Motor gesperrt, neue Freigabe erforderlich",
+            t_ms);
+  return CommandResult::accept();
+}
+
+CommandResult FanController::setMode(ControlMode mode, uint32_t t_ms) {
+  if (mode == mode_) return CommandResult::accept();
+  if (state_ == FanState::Running || state_ == FanState::Stopping) {
+    return CommandResult::reject("Betriebsart nur im Stillstand umschalten");
+  }
+  mode_ = mode;
+  throttle_request_ = 0.0f;
+  pid_.reset(0.0f);
+  log_.info("cmd.mode", std::string("Betriebsart: ") + toString(mode), t_ms);
+  return CommandResult::accept();
+}
+
+CommandResult FanController::setSpeedSetpoint(float n_rpm, uint32_t t_ms) {
+  if (!std::isfinite(n_rpm) || n_rpm < 0.0f) {
+    return CommandResult::reject("ungueltiger Sollwert");
+  }
+  if (sweep_active_) return CommandResult::reject("Resonanzlauf aktiv");
+  const float limit = currentSpeedLimit();
+  if (n_rpm > limit + 0.5f) {
+    return CommandResult::reject("ueber der Hoechstdrehzahl (" +
+                                 fmt("%.0f", limit) + " 1/min)");
+  }
+  n_request_ = n_rpm;
+  const SnapResult snap = cfg_.blocked.nearestAllowed(
+      std::min(std::max(n_rpm, cfg_.limits.n_min_run_rpm), limit),
+      cfg_.limits.n_min_run_rpm, limit);
+  if (!snap.ok) {
+    return CommandResult::reject(
+        "im erlaubten Bereich gibt es keine zulaessige Drehzahl");
+  }
+  if (snap.adjusted) {
+    log_.warn("setpoint.adjusted",
+              "Sollwert " + fmt("%.0f", n_rpm) + " 1/min liegt im Sperrbereich - " +
+                  "verschoben auf " + fmt("%.0f", snap.n_rpm) + " 1/min",
+              t_ms);
+  }
+  return CommandResult::accept();
+}
+
+CommandResult FanController::setThrottleSetpoint(float pct, uint32_t t_ms) {
+  if (!std::isfinite(pct) || pct < 0.0f) {
+    return CommandResult::reject("ungueltiger Gaswert");
+  }
+  if (mode_ != ControlMode::Throttle) {
+    return CommandResult::reject("nur in der Betriebsart Gasvorgabe");
+  }
+  const float max_pct = cfg_.limits.throttle_max_pct;
+  if (pct > max_pct + 0.01f) {
+    return CommandResult::reject("ueber der Stellgrenze (" + fmt("%.0f", max_pct) +
+                                 " %)");
+  }
+  throttle_request_ = std::min(std::max(pct, 0.0f), max_pct);
+  return CommandResult::accept();
+}
+
+CommandResult FanController::setTestMode(bool on, const std::string& confirm,
+                                         uint32_t t_ms) {
+  if (!on) {
+    if (test_mode_) {
+      test_mode_ = false;
+      log_.info("cmd.testmode_off", "Pruefmodus abgeschaltet", t_ms);
+      // Sollwert faellt automatisch auf die Normalgrenze (siehe
+      // computeTarget) - kein Sprung, die Rampe fuehrt ihn herunter.
+    }
+    return CommandResult::accept();
+  }
+  if (confirm != kTestModeConfirm) {
+    return CommandResult::reject(
+        std::string("Bestaetigung fehlt - genau \"") + kTestModeConfirm +
+        "\" eingeben");
+  }
+  if (state_ == FanState::Running || state_ == FanState::Stopping) {
+    return CommandResult::reject("Pruefmodus nur im Stillstand freischalten");
+  }
+  if (state_ == FanState::Fault) {
+    return CommandResult::reject("Stoerung liegt an");
+  }
+  if (cfg_.limits.n_max_test_rpm <= cfg_.limits.n_max_normal_rpm) {
+    return CommandResult::reject("kein Pruefbereich konfiguriert");
+  }
+  test_mode_ = true;
+  log_.warn("cmd.testmode_on",
+            "PRUEFMODUS freigeschaltet - Hoechstdrehzahl " +
+                fmt("%.0f", cfg_.limits.n_max_test_rpm) +
+                " 1/min, Containment und Sicherheitsabstand erforderlich",
+            t_ms);
+  return CommandResult::accept();
+}
+
+// ---------------------------------------------------------------------
+// Resonanzlauf
+// ---------------------------------------------------------------------
+
+CommandResult FanController::beginSweep(uint32_t t_ms) {
+  if (state_ != FanState::Ready && state_ != FanState::Running) {
+    return CommandResult::reject("erst Freigabe erteilen");
+  }
+  if (mode_ != ControlMode::Speed) {
+    return CommandResult::reject("Resonanzlauf nur mit Drehzahlregelung");
+  }
+  sweep_active_ = true;
+  sweep_setpoint_ = cfg_.resonance.n_from_rpm;
+  log_.info("sweep.begin",
+            "Resonanzlauf gestartet - Sperrbereiche sind waehrend des Laufs "
+            "ausgesetzt, Abschaltungen bleiben aktiv",
+            t_ms);
+  return CommandResult::accept();
+}
+
+void FanController::endSweep(uint32_t t_ms) {
+  if (!sweep_active_) return;
+  sweep_active_ = false;
+  log_.info("sweep.end", "Resonanzlauf beendet", t_ms);
+}
+
+void FanController::setSweepSetpoint(float n_rpm) {
+  if (!sweep_active_ || !std::isfinite(n_rpm)) return;
+  sweep_setpoint_ =
+      std::min(std::max(n_rpm, 0.0f), cfg_.limits.n_max_normal_rpm);
+}
+
+// ---------------------------------------------------------------------
+// Sollwertbildung
+// ---------------------------------------------------------------------
+
+void FanController::computeTarget() {
+  const float limit = currentSpeedLimit();
+  status_.n_limit_rpm = limit;
+  status_.n_trip_rpm = cfg_.limits.tripSpeed(limit);
+  status_.n_request_rpm = sweep_active_ ? sweep_setpoint_ : n_request_;
+  status_.setpoint_adjusted = false;
+
+  if (sweep_active_) {
+    // Waehrend des Resonanzlaufs bewusst OHNE Sperrbereichskorrektur.
+    status_.n_target_rpm = std::min(std::max(sweep_setpoint_, 0.0f), limit);
+    return;
+  }
+
+  const float wanted =
+      std::min(std::max(n_request_, cfg_.limits.n_min_run_rpm), limit);
+  const SnapResult snap =
+      cfg_.blocked.nearestAllowed(wanted, cfg_.limits.n_min_run_rpm, limit);
+  if (snap.ok) {
+    status_.n_target_rpm = snap.n_rpm;
+    status_.setpoint_adjusted = snap.adjusted;
+  } else {
+    status_.n_target_rpm = 0.0f;
+    status_.setpoint_adjusted = true;
+  }
+}
+
+// ---------------------------------------------------------------------
+// Regeltakt
+// ---------------------------------------------------------------------
+
+float FanController::update(const SensorSnapshot& sensors, uint32_t t_ms,
+                            float dt) {
+  if (!(dt > 0.0f)) dt = 0.02f;
+
+  status_.mode = mode_;
+  status_.enabled = enabled_;
+  status_.test_mode = test_mode_;
+  status_.sweep_active = sweep_active_;
+  status_.n_act_rpm = sensors.n_valid ? sensors.n_rpm : 0.0f;
+  status_.throttle_request_pct = throttle_request_;
+  status_.heartbeat_age_ms = safety_.heartbeatAgeMs(t_ms);
+
+  computeTarget();
+
+  // --- Sicherheitsabfrage ---------------------------------------------
+  const bool running = (state_ == FanState::Running);
+  const bool energized = motorEnergized(t_ms);
+  const bool require_hb = running || (state_ == FanState::Stopping && !stopping_due_to_fault_);
+  const Fault f = safety_.evaluate(sensors, t_ms, energized, require_hb,
+                                   status_.n_limit_rpm);
+  status_.warnings = safety_.warnings();
+  if (test_mode_) status_.warnings |= kWarnTestMode;
+  if (cfg_.sensors.simulate) status_.warnings |= kWarnSimulation;
+  if (status_.setpoint_adjusted) status_.warnings |= kWarnSetpointAdjusted;
+
+  if (f.active() && state_ != FanState::Fault) {
+    // Ein Fehler im Stillstand ohne Freigabe (z. B. Not-Aus gedrueckt,
+    // Sensor noch nicht da) soll nicht verriegeln - nur melden.
+    const bool relevant = running || state_ == FanState::Stopping ||
+                          state_ == FanState::Arming || state_ == FanState::Ready ||
+                          f.code == FaultCode::EStop;
+    if (relevant) raiseFault(f, t_ms);
+  }
+
+  // --- Zustandsabhaengige Stellwertbildung ----------------------------
+  switch (state_) {
+    case FanState::Locked:
+    case FanState::Fault:
+      throttle_out_ = 0.0f;
+      speed_ramp_.reset(0.0f);
+      throttle_ramp_.reset(0.0f);
+      overspeed_offset_pct_ = 0.0f;
+      pid_.reset(0.0f);
+      break;
+
+    case FanState::Arming: {
+      throttle_out_ = 0.0f;
+      const uint32_t waited = t_ms - arming_started_ms_;
+      status_.arming_remaining_ms =
+          (waited >= cfg_.limits.arming_hold_ms)
+              ? 0
+              : (cfg_.limits.arming_hold_ms - waited);
+      if (status_.arming_remaining_ms == 0) {
+        toState(FanState::Ready, t_ms);
+        log_.info("arming.done",
+                  "Regler armiert - Start moeglich", t_ms);
+      }
+      break;
+    }
+
+    case FanState::Ready:
+      throttle_out_ = 0.0f;
+      status_.arming_remaining_ms = 0;
+      speed_ramp_.reset(0.0f);
+      throttle_ramp_.reset(0.0f);
+      pid_.reset(0.0f);
+      break;
+
+    case FanState::Running:
+    case FanState::Stopping: {
+      const bool stopping = (state_ == FanState::Stopping);
+
+      if (mode_ == ControlMode::Speed) {
+        const float target = stopping ? 0.0f : status_.n_target_rpm;
+        // Durchfahren eines Sperrbereichs: Steigung anheben, damit dort
+        // nicht verweilt wird. Geprueft wird die aktuelle Rampenlage,
+        // nicht der Sollwert.
+        const bool in_band = cfg_.blocked.isBlocked(speed_ramp_.value());
+        status_.traversing = in_band && !sweep_active_;
+        if (status_.traversing) status_.warnings |= kWarnTraversing;
+        const float override_rate =
+            status_.traversing ? cfg_.ramp.traverse_rpm_s : 0.0f;
+
+        const float n_cmd = speed_ramp_.update(target, dt, override_rate);
+        status_.n_cmd_rpm = n_cmd;
+
+        if (n_cmd <= 1.0f && stopping) {
+          throttle_out_ = 0.0f;
+          pid_.reset(0.0f);
+        } else {
+          const PidTerms terms =
+              pid_.update(n_cmd, sensors.n_valid ? sensors.n_rpm : 0.0f, dt,
+                          cfg_.limits.throttle_min_pct, cfg_.limits.throttle_max_pct);
+          status_.pid = terms;
+          throttle_out_ = terms.out;
+        }
+      } else {
+        // --- Betriebsart Gasvorgabe (Diagnose) ------------------------
+        // Sperrbereiche werden hier NICHT erzwungen (das ist der Zweck
+        // der Betriebsart); die Drehzahlbegrenzung dagegen schon, und
+        // die Ueberdrehzahlabschaltung ebenfalls.
+        const float over =
+            sensors.n_valid ? (status_.n_act_rpm - status_.n_limit_rpm) : -1.0f;
+        const bool limiting = (over > 0.0f);
+
+        float target = stopping ? 0.0f : throttle_request_;
+        if (limiting && !stopping) {
+          // Rampe anhalten: sie darf nur noch nach unten laufen.
+          target = std::min(target, throttle_ramp_.value());
+        }
+        const float u_ramp = throttle_ramp_.update(target, dt);
+        status_.n_cmd_rpm = 0.0f;
+        status_.traversing = false;
+
+        if (limiting) {
+          overspeed_offset_pct_ += kOverspeedKi * over * dt;
+        } else {
+          overspeed_offset_pct_ -= kOverspeedDecay * dt;
+        }
+        overspeed_offset_pct_ = std::min(
+            std::max(overspeed_offset_pct_, 0.0f), cfg_.limits.throttle_max_pct);
+        const float p_part = limiting ? kOverspeedKp * over : 0.0f;
+
+        throttle_out_ =
+            std::min(std::max(u_ramp - overspeed_offset_pct_ - p_part,
+                              cfg_.limits.throttle_min_pct),
+                     cfg_.limits.throttle_max_pct);
+      }
+
+      if (stopping) {
+        const bool at_zero = (throttle_out_ <= 0.01f) &&
+                             (mode_ == ControlMode::Speed
+                                  ? speed_ramp_.value() <= 1.0f
+                                  : throttle_ramp_.value() <= 0.01f);
+        if (at_zero) {
+          if (stopping_due_to_fault_ && pending_fault_.active()) {
+            status_.fault = pending_fault_;
+            pending_fault_ = Fault{};
+            stopping_due_to_fault_ = false;
+            toState(FanState::Fault, t_ms);
+            log_.error("fault.latched",
+                       "Verriegelt nach geregeltem Herunterfahren", t_ms);
+          } else {
+            toState(enabled_ ? FanState::Ready : FanState::Locked, t_ms);
+          }
+        }
+      }
+      break;
+    }
+  }
+
+  // --- Anlaufkarenz fuer die Hall-Ueberwachung nachhalten -------------
+  if (throttle_out_ > kEnergizedThrottlePct) {
+    if (energized_since_ms_ == 0) energized_since_ms_ = (t_ms == 0) ? 1 : t_ms;
+  } else {
+    energized_since_ms_ = 0;
+  }
+
+  throttle_out_ = std::min(std::max(throttle_out_, 0.0f),
+                           Limits::kAbsMaxThrottlePct);
+  status_.throttle_pct = throttle_out_;
+  status_.state = state_;
+  return throttle_out_;
+}
+
+}  // namespace wk

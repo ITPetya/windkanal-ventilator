@@ -1,7 +1,7 @@
 # Montageanleitung (Rev. 3)
 
 Sicherheitshinweis vorab: Sicherheit hat in diesem Projekt Vorrang vor
-Wirkungsgrad. Den Probelauf (Schritt 24) nicht ohne Abdeckung und
+Wirkungsgrad. Den Probelauf (Schritt 29) nicht ohne Abdeckung und
 Sicherheitsabstand durchfuehren - siehe Bericht Abschnitt 9 (Containment
 ist eine Abschaetzung, kein normativer Nachweis).
 
@@ -11,8 +11,9 @@ Statorschaufeln sind fuer diese Richtung ausgelegt; in Gegenrichtung
 foerdert der Ventilator praktisch nichts. Die Richtung wird mit dem
 Reverse-Schalter am Motor eingestellt - **vor dem Einbau** (Schritt 5).
 
-Die Teilenummern beziehen sich auf die Stueckliste (13 Teilnummern,
-Rev. 1 hatte 15: Deckscheibe und Heckmodul-Aussenschale sind entfallen).
+Die Teilenummern beziehen sich auf die Stueckliste (19 Teilnummern; der
+Nachtrag zu Rev. 3 brachte Kupplung 14-16, Staender 17, Daempferfuesse 18
+und Zentrierlehre 19).
 Im 3D-Viewer zeigt die Explosionsansicht dieselbe Reihenfolge.
 
 ## 1. Pruefkoerper vor dem Hauptdruck
@@ -31,10 +32,18 @@ Im 3D-Viewer zeigt die Explosionsansicht dieselbe Reihenfolge.
 
 3. Gewindeeinsaetze M3 einschmelzen: 4x axial in den Boden der
    Motoradapter-Tasche (Statornaben-Stirn), 3x radial in den Bund am
-   Ende der Statornabe (Heckkegel), 6x in den Gitterflansch.
+   Ende der Statornabe (Heckkegel), 6x in den Gitterflansch, 4x von
+   unten in die Anschraubaugen fuer den Staender.
 4. Hall-Sensor (optional) in die Tasche Ø3,4 in der Statornaben-Stirn
    einkleben, Leitung durch die Ø1,6-Bohrung (erst axial, dann radial
    unter dem Taschenboden) in die Nabenbohrung fuehren.
+4a. **ADXL345-Modul** auf den Sockel aussen ueber dem Leitrad schrauben
+   (2x Blechschraube 2,5 x 8 in die Kernloecher Ø2,1, Loecher stromauf,
+   Stiftleiste zur Kabelrinne). Lochbild vorher an der Platine pruefen
+   (ANNAHME 15 mm). Steif befestigen: Platine plan aufliegend, zusaetzlich
+   mit einem Tropfen Sekundenkleber - **kein** Schaumklebeband, sonst misst
+   der Sensor die Eigenschwingung der Befestigung. Leitung (4 Adern, I²C)
+   in der Rinne zum Kabel-Langloch, dort zu den Motorleitungen.
 
 ## 3. Motor einbauen (07 + Motor D-Power BULLET 4108-320)
 
@@ -46,6 +55,10 @@ Im 3D-Viewer zeigt die Explosionsansicht dieselbe Reihenfolge.
    Reverse-Schalter umschalten. Ein Firmware-Update/Einstellen ueber den
    Flash-Anschluss ebenfalls jetzt durchfuehren. Masse nach `README.md`
    ("Motor vermessen") nehmen, falls noch nicht geschehen.
+5a. **NTC** (10 kΩ, Glasperle Ø ≤ 2,5 mm) mit Waermeleitpaste in die
+   Tasche des Sockels im Motoradapter (07) setzen, Leitungen in der Rinne
+   zum Mittelfenster, dann durch die Statornabe und das Kabel-Langloch.
+   Die Perle beruehrt spaeter ueber die Paste die Motorunterseite (Regler).
 6. Motoradapter (07) mit der Scheibe in die Tasche der Statornabe, die
    vier Augen nach vorn; 4x M3 x 8 von vorn (Kopfsenkungen) in die
    Einsaetze.
@@ -114,8 +127,10 @@ gilt nur der Weg ueber Schritt 5.
 20. Containment-Blech (Zuschnitt aus der Stueckliste, 0,75 mm verzinkt)
     um das Einlaufmodul (01) rollen - zwischen der unteren Schulter und
     dem Stuetzkegel unter dem Rueckflansch -, 20 mm Ueberlappung
-    verschrauben oder vernieten. Gewindeeinsaetze einschmelzen: 8x
-    Diffusorflansch, 6x Rueckflansch.
+    verschrauben oder vernieten. Gewindeeinsaetze einschmelzen: 6x
+    Rueckflansch (der Vorderflansch hat seit dem Nachtrag zu Rev. 3
+    Durchgangsbohrungen fuer Kupplungsring B und 2 Stiftbohrungen Ø3 -
+    diese mit einem 3-mm-Bohrer nachbohren).
 21. Einlaufmodul vorsichtig ueber Spinner und Laufrad schieben, bis der
     Zentrierbund in der Tasche des Stator-Heckmoduls sitzt und die
     Flansche satt aufeinander liegen. 6x M3 x 12 von hinten durch den
@@ -124,21 +139,69 @@ gilt nur der Weg ueber Schritt 5.
     0,75 mm).
 22. Schutzgitter (09) auf den Gitterflansch, 6x M3 x 8.
 
-## 8. Diffusor-Anschluss und Inbetriebnahme
+## 8. Staender, Kupplung zum Diffusor, Inbetriebnahme
 
-23. Moosgummi-Dichtband (3 mm) in die Dichtnut des Diffusorflansches,
-    Einlaufmodul mit 8x M3 an den Diffusor schrauben. Netzteil 24 V
-    (≥ 15 A) ueber den INA226 (Shunt 2 mΩ, High-Side) an die beiden
-    Versorgungsleitungen, Signalkabel an den ESP32 (PWM 50 Hz, gemeinsame
-    Masse). Bei niedriger Drehzahl kontrollieren, dass die Luft zum Gitter
-    hin austritt. Drehzahlregler nach Bericht Abschnitt 13 einstellen.
-24. **Temperatur messen:** Fuehler an die Motorunterseite/den Motoradapter
-    (durch die Statornabe). Erster Dauerlauf 10 min bei 5500 1/min, alle
+Ventilator und Kanal stehen auf **getrennten** Fuessen. Die einzige
+Verbindung ist die Kupplung (Ringe 14/15, Faltenbalg 16, Gummiband).
+Nichts darf den Ventilatorstaender mit dem Kanalstaender verbinden
+(auch keine Kabelbinder, Leitungen locker in einer Schlaufe fuehren).
+
+23. **Staender:** 4 Einsaetze von unten in den Staender (17). Die vier
+    Daempferfuesse (18) mit der **Ringachse laengs zur Ventilatorachse**
+    je mit 1x M3 x 8 anschrauben (Schraube von innen durch den Ring,
+    kurzer Winkelschluessel). Ventilator auf den Staender setzen, 4x
+    M3 x 10 von unten in die Anschraubaugen des Stator-Heckmoduls.
+24. **Kupplung vormontieren (am Tisch):**
+    a) Je 8 Einsaetze in die Stirnflaechen von Ring A (14) und Ring B
+       (15), in Ring B zusaetzlich 2 Zylinderstifte Ø3 x 10 einpressen.
+       Moosgummi-Dichtband in beide Dichtnuten.
+    b) Gummiband aus 0,3-mm-Naturkautschukfolie zuschneiden: 22 x 474 mm
+       (Laenge = Umfang Mitte Band, nachmessen), Enden stumpf mit
+       Sekundenkleber zu einem Ring stossen - Naht ohne Ueberlappung.
+    c) Band in den Sitz am Zapfenende von Ring B kleben (flexibler Kleber
+       mit Offenzeit, z. B. MS-Polymer; Band stumpf an die Schulter,
+       Fuge mit Kleber verfuellen).
+    d) Zapfen von Ring B von aussen in die eine Manschette des
+       Faltenbalgs schieben (bis 0,6 mm vor die Ringstirn), Schlauch-
+       schelle anziehen (Schellenschloss zwischen zwei Schrauben).
+    e) Kleber in den Bandsitz von Ring A, Zapfen von Ring A in die andere
+       Manschette schieben. Durch die offene Bohrung von Ring A das freie
+       Bandende in den Sitz fuehren. Abstand der Zapfenenden 10 mm
+       (Messschieber durch die Bohrung), Schelle anziehen, aushaerten
+       lassen. **Die beiden Belueftungsbohrungen Ø1,2 an der Zapfenstirn
+       von Ring A nicht zukleben** (sonst traegt das Band den Unterdruck).
+25. **Ring A an den Diffusor:** Zentrierlehre (19) durch Ring B und das
+    Band in Ring A schieben, bis ihr duenner Teil im Diffusoraustritt
+    sitzt. Ring A mit 8x M3 von der Diffusorseite anschrauben (Laenge =
+    Diffusorflanschdicke + 6 mm, bei 6 mm Flansch M3 x 12), ueber Kreuz
+    anziehen, Lehre zurueck herausziehen.
+26. **Ventilator an Ring B:** Ventilator auf seinen Fuessen heranschieben.
+    Hoehe und Seite mit Unterlegplatten unter den Fuessen so einstellen,
+    dass die Stifte von Ring B ohne Anheben in die Stiftbohrungen des
+    Einlaufmoduls gleiten (Kupplung haengt dabei frei). 8x M3 x 12 von
+    hinten durch den Einlauf-Vorderflansch in Ring B. Kontrolle: der
+    Faltenbalg ist ringsum gleichmaessig, der Ventilator laesst sich mit
+    dem Finger leicht seitlich bewegen und federt zurueck.
+27. Netzteil 24 V (≥ 15 A) ueber den INA226 (Shunt 2 mΩ, High-Side) an
+    die beiden Versorgungsleitungen, Signalkabel an den ESP32 (PWM 50 Hz,
+    gemeinsame Masse), ADXL345 (I²C) und NTC an den ESP32. Bei niedriger
+    Drehzahl kontrollieren, dass die Luft zum Gitter hin austritt.
+    Drehzahlregler nach Bericht Abschnitt 13 einstellen.
+28. **Klopftest (ohne Motorlauf):** ADXL345 mit 800-3200 Hz auslesen,
+    gegen das Stator-Heckmodul klopfen (quer, senkrecht, axial) und das
+    Spektrum ansehen. Die Starrkoerper-Eigenfrequenzen des Ventilators auf
+    seinen Fuessen muessen unter 30 Hz liegen (Bericht Abschnitt 16).
+    Liegen sie hoeher, ist das TPU steifer als angenommen: Fuesse mit
+    duennerer Wand (params.FOOT["t"]) nachdrucken.
+29. **Temperatur messen:** NTC im Motoradapter (Schritt 5a). Erster Dauerlauf 10 min bei 5500 1/min, alle
     10 s ablesen; **bei mehr als 60 °C am Motoradapter abschalten** (der
     Regler sitzt im eingeschlossenen Nabenraum, s. Bericht Abschnitt 8).
     **Probelauf bei 1,2-facher Nenndrehzahl (6600 1/min) ausschliesslich
     hinter einer zusaetzlichen, provisorischen Schutzabdeckung und mit
     Sicherheitsabstand.** Niemand haelt sich waehrend des Laufs axial vor
     oder hinter der Oeffnung auf.
-25. Erst nach erfolgreichem, vibrationsarmem Probelauf fuer den
+    Waehrend des Hochlaufs die Schwingbeschleunigung (ADXL345) ueber der
+    Drehzahl aufzeichnen; ein Maximum beim Durchfahren einer Eigenfrequenz
+    darf es nur unterhalb von ca. 1800 1/min (30 Hz) geben.
+30. Erst nach erfolgreichem, vibrationsarmem Probelauf fuer den
     Schulbetrieb freigeben; Kennlinienmessung nach Bericht Abschnitt 13.

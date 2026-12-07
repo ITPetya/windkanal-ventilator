@@ -9,6 +9,12 @@ Stuetzkegel (stuetzfrei druckbar, Material fuer die Gewindeeinsaetze und
 zugleich obere Anschlagschulter des Containment-Blechs); die untere
 Schulter hat eine 45-Grad-Unterseite. Die Aussenflaeche im Containment-
 Bereich bleibt ein glatter Zylinder ohne Formelemente.
+
+Rev. 3 (Schwingungsentkopplung): der Vorderflansch traegt Kupplungsring B
+(Teil 15) statt des Diffusors. 8 Durchgangsbohrungen M3 (Schrauben von
+hinten in die Einsaetze des Rings) und 2 Stiftbohrungen Ø3 (Zentrierung).
+Der Eintritt ist r = 75,65 (4 mm zylindrisch), dann verengt er sich mit
+einem flachen Kegel auf Ø150 (Stufe Ring B -> Einlauf 0,2 mm nach aussen).
 """
 import sys
 import pathlib
@@ -38,14 +44,17 @@ def build():
     cone0 = rf - (rfo - rc)                              # 45-Grad-Stuetzkegel
     assert cone0 >= ce - 1e-6, "Stuetzkegel ragt in den Containment-Bereich"
     zs = A["einlauf_rear_face"] + MF["spigot_depth"]
+    K = P.COUPLING
     pts = [
-        (ri, 0.0), (FL["outer_d"] / 2.0, 0.0), (FL["outer_d"] / 2.0, FL["thickness"]),
+        (K["r_einlauf_entry"], 0.0), (FL["outer_d"] / 2.0, 0.0), (FL["outer_d"] / 2.0, FL["thickness"]),
         (rc, FL["thickness"]),
         (rc, cs - C["shoulder_height"] - C["shoulder_width"]),
         (rs, cs - C["shoulder_width"]), (rs, cs), (rc, cs),
         (rc, cone0), (rfo, rf), (rfo, A["einlauf_rear_face"]),
         (MF["spigot_d"] / 2.0, A["einlauf_rear_face"]), (MF["spigot_d"] / 2.0, zs), (ri, zs),
+        (ri, K["einlauf_taper_end"]), (K["r_einlauf_entry"], K["einlauf_land"]),
     ]
+    assert K["einlauf_taper_end"] < A["containment_start"]
     model = revolve_profile(pts)
 
     # Dichtnut fuer 3 mm Moosgummiband auf der Diffusorflansch-Stirnflaeche
@@ -54,9 +63,14 @@ def build():
               .circle(r_groove - FL["seal_width"] / 2).extrude(FL["seal_groove_depth"]))
     model = model.cut(groove)
 
-    # Gewindeeinsaetze: Diffusorflansch (von vorn) und Rueckflansch (von hinten)
-    c1 = (cq.Workplane("XY").pushPoints(bolt_circle_positions(FL["n_bolts"], FL["pcd"]))
-          .circle(FAST["insert_hole_d"] / 2.0).extrude(FL["thickness"]))
+    # Vorderflansch: Durchgangsbohrungen (Schrauben von hinten in Ring B) + 2 Stifte Ø3;
+    # Rueckflansch: Gewindeeinsaetze von hinten
+    c1 = (cq.Workplane("XY").workplane(offset=-1)
+          .pushPoints(bolt_circle_positions(FL["n_bolts"], FL["pcd"]))
+          .circle(FAST["clearance_hole_d"] / 2.0).extrude(FL["thickness"] + 2))
+    pp = [bolt_circle_positions(1, FL["pcd"], a)[0] for a in K["pin_deg"]]
+    c1 = c1.union(cq.Workplane("XY").workplane(offset=-1).pushPoints(pp)
+                  .circle(K["pin_d"] / 2.0).extrude(FL["thickness"] + 2))
     c2 = (cq.Workplane("XY").workplane(offset=A["einlauf_rear_face"] - FAST["insert_blind_depth"])
           .pushPoints(bolt_circle_positions(MF["n_bolts"], MF["pcd"]))
           .circle(FAST["insert_hole_d"] / 2.0).extrude(FAST["insert_blind_depth"]))

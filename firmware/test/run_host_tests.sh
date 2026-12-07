@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# =====================================================================
+# Host-Unit-Tests fuer lib/core ohne PlatformIO uebersetzen und laufen
+# lassen. Gedacht fuer Rechner ohne installiertes PlatformIO oder wenn
+# "pio test -e native" am fehlenden Systemcompiler scheitert.
+#
+#   bash firmware/test/run_host_tests.sh
+#
+# Sucht sich einen C++17-Compiler (g++, clang++ oder "python -m ziglang
+# c++") und die ArduinoJson-Kopfdateien (aus .pio/libdeps, dem
+# PlatformIO-Cache oder dem System).
+# =====================================================================
+set -euo pipefail
+
+cd "$(dirname "$0")/.."   # -> firmware/
+OUT="${TMPDIR:-/tmp}/wk_core_tests"
+
+# --- Compiler ---------------------------------------------------------
+if command -v g++ >/dev/null 2>&1; then
+  CXX=(g++)
+elif command -v clang++ >/dev/null 2>&1; then
+  CXX=(clang++)
+elif python3 -c "import ziglang" >/dev/null 2>&1; then
+  CXX=(python3 -m ziglang c++)
+else
+  echo "Kein C++-Compiler gefunden. Installieren: apt install g++" >&2
+  echo "oder ohne Rootrechte:                     pip install ziglang" >&2
+  exit 1
+fi
+echo "Compiler: ${CXX[*]}"
+
+# --- ArduinoJson ------------------------------------------------------
+AJ=""
+for cand in \
+    .pio/libdeps/esp32s3/ArduinoJson/src \
+    "${HOME}/.platformio/lib/ArduinoJson/src" \
+    /usr/include ; do
+  if [ -f "${cand}/ArduinoJson.h" ]; then AJ="${cand}"; break; fi
+done
+if [ -z "${AJ}" ]; then
+  AJ="$(find . "${HOME}/.platformio" -name ArduinoJson.h -path '*/src/*' \
+        2>/dev/null | head -1 | xargs -r dirname || true)"
+fi
+if [ -z "${AJ}" ]; then
+  echo "ArduinoJson nicht gefunden. Einmal 'pio pkg install -e esp32s3'" >&2
+  echo "ausfuehren oder die Bibliothek nach lib/ legen." >&2
+  exit 1
+fi
+echo "ArduinoJson: ${AJ}"
+
+"${CXX[@]}" -std=gnu++17 -Wall -Wextra -Wno-unused-parameter -O1 -g \
+  -Ilib/core -Itest -I"${AJ}" -DARDUINOJSON_ENABLE_STD_STRING=1 \
+  test/test_core/*.cpp lib/core/*.cpp -o "${OUT}"
+
+"${OUT}"
