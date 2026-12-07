@@ -513,9 +513,9 @@ am gebauten Windkanal gemessen:
 
 ## 14. Pruefergebnisse (aus `scripts/pruefskript.py`, tatsaechlich ausgefuehrt)
 
-Rev. 3, ausgefuehrt mit allen 13 Teilnummern und der Baugruppe inkl.
+Rev. 3 mit Nachtrag (Schwingungsentkopplung, Sensorhalter), ausgefuehrt mit allen 19 Teilnummern und der Baugruppe inkl.
 vereinfachtem Modell des D-Power BULLET 4108-320 (Haendlermasse, Rest
-ANNAHME). **Gesamtergebnis: 37/37 bestanden.** Spiel, Kollisionen und
+ANNAHME). **Gesamtergebnis: 51/51 bestanden.** Spiel, Kollisionen und
 Anlagen sind in der Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 
 | Pruefung | Ergebnis |
@@ -538,23 +538,36 @@ Anlagen sind in der Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 | Gasstellung bei 5500 1/min 70-85 % | OK - 71,6 % |
 | 1,2 n mit 24 V erreichbar | OK - ca. 21,2 V noetig |
 | Flash-Anschluss/Reverse-Schalter im Mittelfenster Ø16 | OK - **fuer die ANNAHME-Lage**, nach Messung erneut pruefen |
-| Kabelkanal-Fuellgrad ≤ 45 % / Wand der Strebe ≥ 1,6 mm | OK - 40 % / 1,90 mm |
+| Kabelkanal-Fuellgrad ≤ 45 % / Wand der Strebe ≥ 1,6 mm | OK - 42 % (Hall + DS18B20 in einem Kabel) / 1,90 mm |
+| Anlagen Ring B/Einlauf, Staender/Anschraubaugen, Daempferfuss/Staender | OK - Abstand 0,000 mm, ohne Durchdringung |
+| Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Abschnitt 16) | OK - max. 28,1 Hz (Faktor 3,3); obere Schaetzung 35,8 Hz (Faktor 2,6, Pruefung ≥ 2,5) |
+| Kanalwand-Stufen 0 … 0,3 mm, nur nach aussen | OK - +0,20 / +0,10 / +0,15 / +0,20 mm (± 0,10) |
+| Freier Spalt 5-10 mm / Balg-Beulsicherheit bei 300 Pa ≥ 3 | OK - 10 mm / 7,6 |
+| Faltengrund zum Zapfen ≥ 1,0 mm nach statischer Verlagerung | OK - 2,00 − 0,57 mm |
+| Fuesse: Einfederung ≤ 2 mm, Last 40-60 %, symmetrisch zum Schwerpunkt | OK - 0,79 mm, 52 % vorn, Δz 2,4 mm |
+| Staender ohne Verbindung zur Kanalseite | OK - 130 mm Abstand |
+| ADXL345-Sockel ueber dem Leitrad / DS18B20-Bohrung Wand ≥ 1,5 mm | OK / OK - 2,3 mm |
 
 Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
 (Rev. 2: 170,7 g), Schwerpunkt z = 78,0 mm.
 
 | Nr | Bauteil | Verfahren | Begrenzungsquader [mm] | Masse |
 |---|---|---|---|---|
-| 1 | Einlaufmodul | FDM | 190 × 190 × 148,9 | 509,3 g |
+| 1 | Einlaufmodul | FDM | 190 × 190 × 148,9 | 505,1 g |
 | 2 | Spinner | FDM | 60 × 60 × 54 | 17,5 g |
 | 3 | Nabe | SLS | 60 × 60 × 39 | 50,3 g |
 | 4 | Schaufel_Rotor (je Stk., 9 Stk.) | SLS | 49,3 × 31,9 × 28,8 | 4,88 g |
 | 5 | Rotoradapter | SLS | 60 × 60 × 52,4 | 29,2 g |
-| 6 | Stator_Heckmodul | FDM | 180 × 180 × 189 | 777,4 g |
-| 7 | Motoradapter | FDM | 48 × 48 × 9 | 12,0 g |
+| 6 | Stator_Heckmodul | FDM | 190 × 189 × 180 (mit Anschraubaugen) | 828,1 g |
+| 7 | Motoradapter | FDM | 48 × 48 × 9 | 11,8 g |
 | 8 | Heckkegel | FDM | 60 × 60 × 74,8 | 22,9 g |
 | 9 | Schutzgitter | FDM | 180 × 180 × 4 | 64,5 g |
 | 10-13 | Pruefkoerper | FDM/SLS | — | 1,4-36,8 g |
+| 14 / 15 | Kupplungsring Diffusor / Ventilator | FDM | 184 × 184 × 60,4 | 241,0 / 232,7 g |
+| 16 | Kupplung Faltenbalg | FDM TPU 95A | 199,1 × 199,1 × 113,6 | 108,6 g |
+| 17 | Ventilatorstaender | FDM | 200,9 × 130 × 8 | 182,7 g |
+| 18 | Daempferfuss (je Stk., 4 Stk.) | FDM TPU 95A | 28,8 × 24 × 14 | 4,2 g |
+| 19 | Zentrierlehre | FDM | 150,3 × 150,3 × 35 | 60,6 g |
 
 **Ausdruecklich NICHT geprueft:** die tatsaechlichen Motormasse
 (Lochbilder, Reglerteil, Lage Flash/Reverse - ANNAHME bis zur Messung);
