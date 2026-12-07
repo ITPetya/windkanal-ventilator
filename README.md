@@ -11,9 +11,12 @@ Drehrichtung von der Einlaufseite gesehen im Uhrzeigersinn.
 Motor: D-Power BULLET 4108-320 mit integriertem Regler (Rev. 3),
 angesteuert per Servo-PWM vom ESP32, Drehzahlregelung (PID) ueber einen
 Hall-Sensor, Leistungsmessung mit INA226, Netzteil 24 V / 15 A.
-Der Ventilator steht auf eigenen TPU-Daempferfuessen und ist mit dem
-Diffusor nur ueber eine Kupplung verbunden: aussen ein TPU-Faltenbalg,
-innen ein Gummiband als glatte Kanalwand (Bericht Abschnitt 16).
+Rev. 4: Der Ventilator steht auf vier Daempferelementen aus TPU for AMS
+(68D) auf einem gemeinsamen Grundgestell aus Alu-Profil, das auch Netzteil,
+Elektronikgehaeuse, Not-Aus und Kabelkanaele traegt. Mit dem Diffusor ist
+er nur ueber eine kurze Kupplung verbunden: eine 0,25-mm-Gummihaut als
+glatte Kanalwand, gestuetzt von verzweigten 68D-Adern (Bericht Abschnitt
+16/17, Schaltplan `docs/Elektroschema.md`).
 Details siehe `docs/Auslegungsbericht.md`; das Design-Review mit
 Vorher/Nachher-Vergleich (Rev. 1 -> Rev. 2) steht in `docs/Design-Review.md`.
 
@@ -32,6 +35,8 @@ docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergle
                    Stueckliste.md            - Bauteile + Kaufteile
                    Druckempfehlungen.md      - P2S-Druckparameter je FDM-Teil
                    Montageanleitung.md       - Schritt-fuer-Schritt-Montage
+                   Elektroschema.md          - Grundgestell: Netzteil, Not-Aus-Relais,
+                                               Sicherungen, Querschnitte (Rev. 4)
                    Steuerung-Hardware.md     - Schaltplan, Pinbelegung, Not-Aus, BOM
                    Steuerung-Inbetriebnahme.md - Inbetriebnahme, Reglerabstimmung,
                                                Resonanzlauf, Fehlersuche
@@ -41,7 +46,10 @@ scripts/           ein Python-Skript pro Bauteil + Baugruppe + Pruefskript
                    + design_review.py (misst Schaufelwerte, Spitzenspiel,
                    Rundheit STEP/STL/GLB an der Geometrie), festigkeit.py
                    (Fliehkraft), schwingung.py (Eigenfrequenzen auf den
-                   Fuessen, Kupplung), abstaende.py (rotierend/stehend)
+                   Daempfern, Kupplung, Kippen), _haut_fe.py (FE der Haut
+                   mit Adern), _explosion.py / _explosion_check.py
+                   (gestaffelte Explosion, Netzkollision), _gestell.py
+                   (Lage Grundgestell), abstaende.py (rotierend/stehend)
 out/               generierte STEP/STL-Dateien (Ergebnis von generate_all.py)
 web/               mobiler 3D-Viewer (statische Seite, three.js, Port 8080)
 deploy/            systemd-Unit + Installationsskript fuer den 3D-Viewer
@@ -187,7 +195,9 @@ Resonanzlauf gefahrlos ueben laesst.
 
 **Sicherheitsregeln, die in der Firmware fest verdrahtet sind:**
 
-- Der Not-Aus wirkt netzseitig und vollkommen unabhaengig vom ESP32.
+- Der Not-Aus schaltet ueber ein Leistungsrelais die 24-V-Motorleitung ab und wirkt
+  unabhaengig vom ESP32 (Oeffner im Spulenkreis); im Geraet gibt es keine 230-V-Verdrahtung
+  (Rev. 4, `docs/Elektroschema.md`).
 - Nach jedem Neustart ist der Motor gesperrt; Start nur nach
   ausdruecklicher Freigabe.
 - Kommt laenger als 2 s kein Lebenszeichen von der Oberflaeche oder
@@ -221,6 +231,12 @@ Resonanzlauf gefahrlos ueben laesst.
 - [x] Etappe F5: Weboberflaeche fuer das Handy (LittleFS, 72 kB)
 - [x] Etappe F6: Schnittstellenbeschreibung und Inbetriebnahmeanleitung
       (`docs/Steuerung-API.md`, `docs/Steuerung-Inbetriebnahme.md`)
+- [x] Rev. 4: gestaffelte Explosionsansicht (Wege aus der Geometrie,
+      Netzkollision geprueft), Kupplung aus Gummihaut + TPU-for-AMS-68D-
+      Adern (127 g statt 585 g, 41 mm statt 131 mm), Grundgestell mit
+      Daempferelementen, Netzteil, Elektronikgehaeuse, Not-Aus-Relais und
+      Kabelkanaelen (`docs/Elektroschema.md`); Firmware-Aenderungen dafuer
+      sind in `docs/Elektroschema.md` Abschnitt 7 beschrieben, nicht umgesetzt
 - [x] Rev. 3, Nachtrag: Schwingungsentkopplung (Kupplung, Staender,
       Daempferfuesse, alle Eigenfrequenzen < 30 Hz nominal), Sensorhalter
       ADXL345 und DS18B20, TPU-Druckempfehlungen

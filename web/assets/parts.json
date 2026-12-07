@@ -22,11 +22,8 @@
         "z": 189.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        0.0
-      ]
+      "explode_segments": [],
+      "group": null
     },
     {
       "id": "07_motoradapter",
@@ -41,11 +38,18 @@
         "z": 9.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -60.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.5,
+          "t1": 0.5333333333333333,
+          "v": [
+            -0.0,
+            -0.0,
+            -25.0
+          ]
+        }
+      ],
+      "group": null
     },
     {
       "id": "00_motor_glocke",
@@ -60,11 +64,18 @@
         "z": 50.4
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -120.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.4666666666666667,
+          "t1": 0.5,
+          "v": [
+            -0.0,
+            -0.0,
+            -40.5
+          ]
+        }
+      ],
+      "group": "motor"
     },
     {
       "id": "00_motor_grundplatte",
@@ -79,11 +90,18 @@
         "z": 12.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -120.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.4666666666666667,
+          "t1": 0.5,
+          "v": [
+            -0.0,
+            -0.0,
+            -40.5
+          ]
+        }
+      ],
+      "group": "motor"
     },
     {
       "id": "08_heckkegel",
@@ -98,11 +116,18 @@
         "z": 74.8
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        120.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.2,
+          "t1": 0.23333333333333334,
+          "v": [
+            0.0,
+            0.0,
+            95.5
+          ]
+        }
+      ],
+      "group": null
     },
     {
       "id": "03_nabe",
@@ -117,11 +142,18 @@
         "z": 39.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -240.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.3333333333333333,
+          "t1": 0.36666666666666664,
+          "v": [
+            -0.0,
+            -0.0,
+            -135.71
+          ]
+        }
+      ],
+      "group": null
     },
     {
       "id": "04_schaufel_rotor_1",
@@ -136,11 +168,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        70.0,
-        0.0,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            24.997,
+            -0.408,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 0.0
     },
     {
@@ -156,11 +204,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        53.62,
-        45.0,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            18.948,
+            16.309,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 40.0
     },
     {
@@ -176,11 +240,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        12.16,
-        68.94,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            6.121,
+            24.239,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 80.0
     },
     {
@@ -196,11 +276,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        -35.0,
-        60.62,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            -13.507,
+            21.037,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 120.0
     },
     {
@@ -216,11 +312,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        -65.78,
-        23.94,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            -22.78,
+            10.299,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 160.0
     },
     {
@@ -236,11 +348,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        -65.78,
-        -23.94,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            -22.837,
+            -10.173,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 200.0
     },
     {
@@ -256,11 +384,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        -35.0,
-        -60.62,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            -13.575,
+            -20.993,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 240.0
     },
     {
@@ -276,11 +420,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        12.16,
-        -68.94,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            5.43,
+            -24.403,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 280.0
     },
     {
@@ -296,11 +456,27 @@
         "z": 28.8
       },
       "is_blade": true,
-      "explode": [
-        53.62,
-        -45.0,
-        -240.0
+      "explode_segments": [
+        {
+          "t0": 0.36666666666666664,
+          "t1": 0.4,
+          "v": [
+            -0.0,
+            -0.0,
+            -91.4
+          ]
+        },
+        {
+          "t0": 0.4,
+          "t1": 0.43333333333333335,
+          "v": [
+            18.824,
+            -16.452,
+            0.0
+          ]
+        }
       ],
+      "group": null,
       "angle_deg": 320.0
     },
     {
@@ -316,11 +492,18 @@
         "z": 52.4
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -180.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.43333333333333335,
+          "t1": 0.4666666666666667,
+          "v": [
+            -0.0,
+            -0.0,
+            -108.4
+          ]
+        }
+      ],
+      "group": null
     },
     {
       "id": "02_spinner",
@@ -335,11 +518,18 @@
         "z": 54.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -330.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.3,
+          "t1": 0.3333333333333333,
+          "v": [
+            -0.0,
+            -0.0,
+            -157.21
+          ]
+        }
+      ],
+      "group": null
     },
     {
       "id": "00_containment_blech",
@@ -351,14 +541,46 @@
       "bbox_mm": {
         "x": 159.5,
         "y": 159.5,
-        "z": 110.0
+        "z": 109.5
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -540.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.23333333333333334,
+          "t1": 0.26666666666666666,
+          "v": [
+            -0.0,
+            -0.0,
+            -313.583
+          ]
+        },
+        {
+          "t0": 0.26666666666666666,
+          "t1": 0.275,
+          "sxy": [
+            1.0,
+            1.240506329113924
+          ]
+        },
+        {
+          "t0": 0.275,
+          "t1": 0.29166666666666663,
+          "v": [
+            -0.0,
+            -0.0,
+            -144.519
+          ]
+        },
+        {
+          "t0": 0.29166666666666663,
+          "t1": 0.3,
+          "sxy": [
+            1.240506329113924,
+            1.0
+          ]
+        }
+      ],
+      "group": null
     },
     {
       "id": "01_einlaufmodul",
@@ -373,11 +595,18 @@
         "z": 148.9
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -540.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.23333333333333334,
+          "t1": 0.26666666666666666,
+          "v": [
+            -0.0,
+            -0.0,
+            -313.583
+          ]
+        }
+      ],
+      "group": null
     },
     {
       "id": "09_schutzgitter",
@@ -392,182 +621,1359 @@
         "z": 4.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        210.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.16666666666666666,
+          "t1": 0.2,
+          "v": [
+            0.0,
+            0.0,
+            105.823
+          ]
+        }
+      ],
+      "group": null
     },
     {
-      "id": "14_kupplungsring_diffusor",
-      "name": "Kupplungsring_Diffusor",
-      "file": "assets/glb/14_kupplungsring_diffusor.glb",
+      "id": "14_klemmring_diffusor",
+      "name": "Klemmring_Diffusor",
+      "file": "assets/glb/14_klemmring_diffusor.glb",
       "process": "FDM",
       "material": "PETG",
       "montage_order": 12,
       "bbox_mm": {
-        "x": 184.0,
-        "y": 184.0,
-        "z": 60.4
+        "x": 182.0,
+        "y": 182.0,
+        "z": 8.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -840.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.03333333333333333,
+          "t1": 0.06666666666666667,
+          "v": [
+            -0.0,
+            -0.0,
+            -537.149
+          ]
+        }
+      ],
+      "group": null
     },
     {
-      "id": "15_kupplungsring_ventilator",
-      "name": "Kupplungsring_Ventilator",
-      "file": "assets/glb/15_kupplungsring_ventilator.glb",
+      "id": "15_klemmring_ventilator",
+      "name": "Klemmring_Ventilator",
+      "file": "assets/glb/15_klemmring_ventilator.glb",
       "process": "FDM",
       "material": "PETG",
       "montage_order": 12,
       "bbox_mm": {
-        "x": 184.0,
-        "y": 184.0,
-        "z": 60.4
+        "x": 182.0,
+        "y": 182.0,
+        "z": 8.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -630.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.1,
+          "t1": 0.13333333333333333,
+          "v": [
+            -0.0,
+            -0.0,
+            -494.149
+          ]
+        }
+      ],
+      "group": null
     },
     {
-      "id": "00_gummiband",
-      "name": "Gummiband",
-      "file": "assets/glb/00_gummiband.glb",
+      "id": "16_aderkrone_diffusor",
+      "name": "Aderkrone_Diffusor",
+      "file": "assets/glb/16_aderkrone_diffusor.glb",
+      "process": "FDM",
+      "material": "TPU68D",
+      "montage_order": 12,
+      "bbox_mm": {
+        "x": 183.0,
+        "y": 183.0,
+        "z": 27.1
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.0,
+          "t1": 0.03333333333333333,
+          "v": [
+            -0.0,
+            -0.0,
+            -577.215
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "17_aderkrone_ventilator",
+      "name": "Aderkrone_Ventilator",
+      "file": "assets/glb/17_aderkrone_ventilator.glb",
+      "process": "FDM",
+      "material": "TPU68D",
+      "montage_order": 12,
+      "bbox_mm": {
+        "x": 183.0,
+        "y": 183.0,
+        "z": 27.1
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.13333333333333333,
+          "t1": 0.16666666666666666,
+          "v": [
+            -0.0,
+            -0.0,
+            -454.083
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "00_gummihaut",
+      "name": "Gummihaut",
+      "file": "assets/glb/00_gummihaut.glb",
       "process": "Kaufteil",
       "material": "GUMMI",
       "montage_order": 13,
       "bbox_mm": {
-        "x": 151.2,
-        "y": 151.2,
-        "z": 22.0
+        "x": 151.1,
+        "y": 151.1,
+        "z": 32.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -690.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.06666666666666667,
+          "t1": 0.1,
+          "v": [
+            -0.0,
+            -0.0,
+            -515.649
+          ]
+        }
+      ],
+      "group": null
     },
     {
-      "id": "16_kupplung_faltenbalg",
-      "name": "Kupplung_Faltenbalg",
-      "file": "assets/glb/16_kupplung_faltenbalg.glb",
-      "process": "FDM",
-      "material": "TPU95A",
-      "montage_order": 13,
-      "bbox_mm": {
-        "x": 199.1,
-        "y": 199.1,
-        "z": 113.6
-      },
-      "is_blade": false,
-      "explode": [
-        0.0,
-        0.0,
-        -750.0
-      ]
-    },
-    {
-      "id": "17_ventilatorstaender",
-      "name": "Ventilatorstaender",
-      "file": "assets/glb/17_ventilatorstaender.glb",
+      "id": "20_ventilatortraeger",
+      "name": "Ventilatortraeger",
+      "file": "assets/glb/20_ventilatortraeger.glb",
       "process": "FDM",
       "material": "PETG",
       "montage_order": 14,
       "bbox_mm": {
         "x": 130.0,
         "y": 8.0,
-        "z": 200.9
+        "z": 197.9
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        -72.0,
-        0.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.6333333333333333,
+          "t1": 0.6666666666666666,
+          "v": [
+            -0.0,
+            -25.0,
+            -0.0
+          ]
+        }
+      ],
+      "group": null
     },
     {
-      "id": "18_daempferfuss_1",
-      "name": "Daempferfuss_1",
-      "file": "assets/glb/18_daempferfuss_1.glb",
+      "id": "18_daempferelement_1",
+      "name": "Daempferelement_1",
+      "file": "assets/glb/18_daempferelement_1.glb",
       "process": "FDM",
-      "material": "TPU95A",
+      "material": "TPU68D",
       "montage_order": 15,
       "bbox_mm": {
-        "x": 24.0,
-        "y": 28.8,
-        "z": 14.0
+        "x": 53.6,
+        "y": 50.0,
+        "z": 24.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        -120.0,
-        0.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.6,
+          "t1": 0.6333333333333333,
+          "v": [
+            -0.0,
+            -40.5,
+            -0.0
+          ]
+        }
+      ],
+      "group": null
     },
     {
-      "id": "18_daempferfuss_2",
-      "name": "Daempferfuss_2",
-      "file": "assets/glb/18_daempferfuss_2.glb",
+      "id": "18_daempferelement_2",
+      "name": "Daempferelement_2",
+      "file": "assets/glb/18_daempferelement_2.glb",
       "process": "FDM",
-      "material": "TPU95A",
+      "material": "TPU68D",
       "montage_order": 15,
       "bbox_mm": {
-        "x": 24.0,
-        "y": 28.8,
-        "z": 14.0
+        "x": 53.6,
+        "y": 50.0,
+        "z": 24.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        -120.0,
-        0.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.6,
+          "t1": 0.6333333333333333,
+          "v": [
+            -0.0,
+            -40.5,
+            -0.0
+          ]
+        }
+      ],
+      "group": null
     },
     {
-      "id": "18_daempferfuss_3",
-      "name": "Daempferfuss_3",
-      "file": "assets/glb/18_daempferfuss_3.glb",
+      "id": "18_daempferelement_3",
+      "name": "Daempferelement_3",
+      "file": "assets/glb/18_daempferelement_3.glb",
       "process": "FDM",
-      "material": "TPU95A",
+      "material": "TPU68D",
       "montage_order": 15,
       "bbox_mm": {
-        "x": 24.0,
-        "y": 28.8,
-        "z": 14.0
+        "x": 53.6,
+        "y": 50.0,
+        "z": 24.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        -120.0,
-        0.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.6,
+          "t1": 0.6333333333333333,
+          "v": [
+            -0.0,
+            -40.5,
+            -0.0
+          ]
+        }
+      ],
+      "group": null
     },
     {
-      "id": "18_daempferfuss_4",
-      "name": "Daempferfuss_4",
-      "file": "assets/glb/18_daempferfuss_4.glb",
+      "id": "18_daempferelement_4",
+      "name": "Daempferelement_4",
+      "file": "assets/glb/18_daempferelement_4.glb",
       "process": "FDM",
-      "material": "TPU95A",
+      "material": "TPU68D",
       "montage_order": 15,
       "bbox_mm": {
-        "x": 24.0,
-        "y": 28.8,
-        "z": 14.0
+        "x": 53.6,
+        "y": 50.0,
+        "z": 24.0
       },
       "is_blade": false,
-      "explode": [
-        0.0,
-        -120.0,
-        0.0
-      ]
+      "explode_segments": [
+        {
+          "t0": 0.6,
+          "t1": 0.6333333333333333,
+          "v": [
+            -0.0,
+            -40.5,
+            -0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "00_grundgestell",
+      "name": "Grundgestell",
+      "file": "assets/glb/00_grundgestell.glb",
+      "process": "Kaufteil",
+      "material": "ALU",
+      "montage_order": 16,
+      "bbox_mm": {
+        "x": 450.0,
+        "y": 35.0,
+        "z": 380.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "27_zugentlastung_2",
+      "name": "Zugentlastung_Ventilator_1",
+      "file": "assets/glb/27_zugentlastung_2.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 16,
+      "bbox_mm": {
+        "x": 12.0,
+        "y": 11.9,
+        "z": 32.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5333333333333333,
+          "t1": 0.5666666666666667,
+          "v": [
+            -0.0,
+            -0.0,
+            -193.4
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "27_zugentlastung_3",
+      "name": "Zugentlastung_Ventilator_2",
+      "file": "assets/glb/27_zugentlastung_3.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 16,
+      "bbox_mm": {
+        "x": 12.0,
+        "y": 11.9,
+        "z": 32.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5333333333333333,
+          "t1": 0.5666666666666667,
+          "v": [
+            -0.0,
+            -0.0,
+            -193.4
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "00_netzteil",
+      "name": "Netzteil_GST360A24",
+      "file": "assets/glb/00_netzteil.glb",
+      "process": "Kaufteil",
+      "material": "KAUFTEIL",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 95.0,
+        "y": 46.0,
+        "z": 228.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.9333333333333333,
+          "t1": 0.9666666666666667,
+          "v": [
+            0.0,
+            25.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "22_elektronikgehaeuse",
+      "name": "Elektronikgehaeuse",
+      "file": "assets/glb/22_elektronikgehaeuse.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 100.0,
+        "y": 62.0,
+        "z": 150.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.8666666666666667,
+          "t1": 0.9,
+          "v": [
+            0.0,
+            25.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "24_notaus_gehaeuse",
+      "name": "NotAus_Gehaeuse",
+      "file": "assets/glb/24_notaus_gehaeuse.glb",
+      "process": "FDM",
+      "material": "PETG_GELB",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 62.0,
+        "y": 50.0,
+        "z": 91.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.7666666666666667,
+          "t1": 0.8,
+          "v": [
+            0.0,
+            25.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "25_kabelkanal_1",
+      "name": "Kabelkanal_1",
+      "file": "assets/glb/25_kabelkanal_1.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 104.0,
+        "y": 16.0,
+        "z": 31.6
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.9666666666666667,
+          "t1": 1.0,
+          "v": [
+            0.0,
+            25.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "25_kabelkanal_2",
+      "name": "Kabelkanal_2",
+      "file": "assets/glb/25_kabelkanal_2.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 104.0,
+        "y": 16.0,
+        "z": 31.6
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.9666666666666667,
+          "t1": 1.0,
+          "v": [
+            0.0,
+            53.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "25_kabelkanal_3",
+      "name": "Kabelkanal_3",
+      "file": "assets/glb/25_kabelkanal_3.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 104.0,
+        "y": 16.0,
+        "z": 31.6
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.9666666666666667,
+          "t1": 1.0,
+          "v": [
+            0.0,
+            25.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "25_kabelkanal_4",
+      "name": "Kabelkanal_4",
+      "file": "assets/glb/25_kabelkanal_4.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 31.6,
+        "y": 16.0,
+        "z": 104.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.9666666666666667,
+          "t1": 1.0,
+          "v": [
+            0.0,
+            53.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "25_kabelkanal_5",
+      "name": "Kabelkanal_5",
+      "file": "assets/glb/25_kabelkanal_5.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 31.6,
+        "y": 16.0,
+        "z": 104.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.9666666666666667,
+          "t1": 1.0,
+          "v": [
+            0.0,
+            25.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "27_zugentlastung_1",
+      "name": "Zugentlastung_Netzteil",
+      "file": "assets/glb/27_zugentlastung_1.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 17,
+      "bbox_mm": {
+        "x": 32.0,
+        "y": 11.9,
+        "z": 12.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.7,
+          "t1": 0.7333333333333333,
+          "v": [
+            0.0,
+            56.5,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "00_notaus_taster",
+      "name": "NotAus_Pilztaster",
+      "file": "assets/glb/00_notaus_taster.glb",
+      "process": "Kaufteil",
+      "material": "NOTAUS",
+      "montage_order": 18,
+      "bbox_mm": {
+        "x": 40.0,
+        "y": 58.0,
+        "z": 40.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.7333333333333333,
+          "t1": 0.7666666666666667,
+          "v": [
+            0.0,
+            72.5,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "00_platine",
+      "name": "Steuerplatine_ESP32_INA226",
+      "file": "assets/glb/00_platine.glb",
+      "process": "Kaufteil",
+      "material": "ELEKTRONIK",
+      "montage_order": 18,
+      "bbox_mm": {
+        "x": 70.0,
+        "y": 18.0,
+        "z": 100.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.8333333333333334,
+          "t1": 0.8666666666666667,
+          "v": [
+            0.0,
+            100.1,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "00_relais",
+      "name": "Leistungsrelais",
+      "file": "assets/glb/00_relais.glb",
+      "process": "Kaufteil",
+      "material": "ELEKTRONIK",
+      "montage_order": 18,
+      "bbox_mm": {
+        "x": 30.0,
+        "y": 30.0,
+        "z": 30.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.8333333333333334,
+          "t1": 0.8666666666666667,
+          "v": [
+            0.0,
+            100.1,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "00_wandler",
+      "name": "Wandler_24V_5V",
+      "file": "assets/glb/00_wandler.glb",
+      "process": "Kaufteil",
+      "material": "ELEKTRONIK",
+      "montage_order": 18,
+      "bbox_mm": {
+        "x": 33.0,
+        "y": 14.0,
+        "z": 22.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.8333333333333334,
+          "t1": 0.8666666666666667,
+          "v": [
+            0.0,
+            100.1,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "21_netzteilhalter_1",
+      "name": "Netzteilhalter_1",
+      "file": "assets/glb/21_netzteilhalter_1.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 18,
+      "bbox_mm": {
+        "x": 128.0,
+        "y": 49.5,
+        "z": 20.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.9,
+          "t1": 0.9333333333333333,
+          "v": [
+            0.0,
+            86.5,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "21_netzteilhalter_2",
+      "name": "Netzteilhalter_2",
+      "file": "assets/glb/21_netzteilhalter_2.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 18,
+      "bbox_mm": {
+        "x": 128.0,
+        "y": 49.5,
+        "z": 20.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.9,
+          "t1": 0.9333333333333333,
+          "v": [
+            0.0,
+            86.5,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "23_elektronikdeckel",
+      "name": "Elektronikdeckel",
+      "file": "assets/glb/23_elektronikdeckel.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 19,
+      "bbox_mm": {
+        "x": 100.0,
+        "y": 5.4,
+        "z": 150.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.8,
+          "t1": 0.8333333333333334,
+          "v": [
+            0.0,
+            89.0,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "26_kabelkanal_deckel_1",
+      "name": "Kabelkanal_Deckel_1",
+      "file": "assets/glb/26_kabelkanal_deckel_1.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 19,
+      "bbox_mm": {
+        "x": 104.0,
+        "y": 5.2,
+        "z": 34.3
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.6666666666666666,
+          "t1": 0.7,
+          "v": [
+            0.0,
+            72.5,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "26_kabelkanal_deckel_2",
+      "name": "Kabelkanal_Deckel_2",
+      "file": "assets/glb/26_kabelkanal_deckel_2.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 19,
+      "bbox_mm": {
+        "x": 104.0,
+        "y": 5.2,
+        "z": 34.3
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.6666666666666666,
+          "t1": 0.7,
+          "v": [
+            0.0,
+            89.7,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "26_kabelkanal_deckel_3",
+      "name": "Kabelkanal_Deckel_3",
+      "file": "assets/glb/26_kabelkanal_deckel_3.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 19,
+      "bbox_mm": {
+        "x": 104.0,
+        "y": 5.2,
+        "z": 34.3
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.6666666666666666,
+          "t1": 0.7,
+          "v": [
+            0.0,
+            72.5,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "26_kabelkanal_deckel_4",
+      "name": "Kabelkanal_Deckel_4",
+      "file": "assets/glb/26_kabelkanal_deckel_4.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 19,
+      "bbox_mm": {
+        "x": 34.3,
+        "y": 5.2,
+        "z": 104.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.6666666666666666,
+          "t1": 0.7,
+          "v": [
+            0.0,
+            89.7,
+            0.0
+          ]
+        }
+      ],
+      "group": null
+    },
+    {
+      "id": "26_kabelkanal_deckel_5",
+      "name": "Kabelkanal_Deckel_5",
+      "file": "assets/glb/26_kabelkanal_deckel_5.glb",
+      "process": "FDM",
+      "material": "PETG",
+      "montage_order": 19,
+      "bbox_mm": {
+        "x": 34.3,
+        "y": 5.2,
+        "z": 104.0
+      },
+      "is_blade": false,
+      "explode_segments": [
+        {
+          "t0": 0.5666666666666667,
+          "t1": 0.6,
+          "v": [
+            -0.0,
+            -192.0,
+            -0.0
+          ]
+        },
+        {
+          "t0": 0.6666666666666666,
+          "t1": 0.7,
+          "v": [
+            0.0,
+            72.5,
+            0.0
+          ]
+        }
+      ],
+      "group": null
     }
-  ]
+  ],
+  "explosion": {
+    "stages": [
+      {
+        "name": "Aderkrone A",
+        "keys": [
+          "16_aderkrone_diffusor"
+        ],
+        "s": 577.2
+      },
+      {
+        "name": "Klemmring A",
+        "keys": [
+          "14_klemmring_diffusor"
+        ],
+        "s": 537.1
+      },
+      {
+        "name": "Gummihaut",
+        "keys": [
+          "00_gummihaut"
+        ],
+        "s": 515.6
+      },
+      {
+        "name": "Klemmring B",
+        "keys": [
+          "15_klemmring_ventilator"
+        ],
+        "s": 494.1
+      },
+      {
+        "name": "Aderkrone B",
+        "keys": [
+          "17_aderkrone_ventilator"
+        ],
+        "s": 454.1
+      },
+      {
+        "name": "Schutzgitter",
+        "keys": [
+          "09_schutzgitter"
+        ],
+        "s": 105.8
+      },
+      {
+        "name": "Heckkegel",
+        "keys": [
+          "08_heckkegel"
+        ],
+        "s": 95.5
+      },
+      {
+        "name": "Einlaufmodul",
+        "keys": [
+          "01_einlaufmodul",
+          "00_containment_blech"
+        ],
+        "s": 313.6
+      },
+      {
+        "name": "Containment-Blech",
+        "keys": [
+          "00_containment_blech"
+        ],
+        "s": 144.5
+      },
+      {
+        "name": "Spinner",
+        "keys": [
+          "02_spinner"
+        ],
+        "s": 157.2
+      },
+      {
+        "name": "Nabe",
+        "keys": [
+          "03_nabe"
+        ],
+        "s": 135.7
+      },
+      {
+        "name": "Rotorschaufeln abheben",
+        "keys": [
+          "04_schaufel_rotor_1",
+          "04_schaufel_rotor_2",
+          "04_schaufel_rotor_3",
+          "04_schaufel_rotor_4",
+          "04_schaufel_rotor_5",
+          "04_schaufel_rotor_6",
+          "04_schaufel_rotor_7",
+          "04_schaufel_rotor_8",
+          "04_schaufel_rotor_9"
+        ],
+        "s": 91.4
+      },
+      {
+        "name": "Rotorschaufeln auffaechern",
+        "keys": [
+          "04_schaufel_rotor_1",
+          "04_schaufel_rotor_2",
+          "04_schaufel_rotor_3",
+          "04_schaufel_rotor_4",
+          "04_schaufel_rotor_5",
+          "04_schaufel_rotor_6",
+          "04_schaufel_rotor_7",
+          "04_schaufel_rotor_8",
+          "04_schaufel_rotor_9"
+        ],
+        "s": 25.0
+      },
+      {
+        "name": "Rotoradapter",
+        "keys": [
+          "05_rotoradapter"
+        ],
+        "s": 108.4
+      },
+      {
+        "name": "Motor",
+        "keys": [
+          "00_motor_glocke",
+          "00_motor_grundplatte"
+        ],
+        "s": 40.5
+      },
+      {
+        "name": "Motoradapter",
+        "keys": [
+          "07_motoradapter"
+        ],
+        "s": 25.0
+      },
+      {
+        "name": "Zugentlastungen Ventilator",
+        "keys": [
+          "27_zugentlastung_2",
+          "27_zugentlastung_3"
+        ],
+        "s": 193.4
+      },
+      {
+        "name": "Grundgestell",
+        "keys": [
+          "00_grundgestell",
+          "00_netzteil",
+          "22_elektronikgehaeuse",
+          "00_platine",
+          "00_relais",
+          "00_wandler",
+          "23_elektronikdeckel",
+          "24_notaus_gehaeuse",
+          "00_notaus_taster",
+          "21_netzteilhalter_1",
+          "21_netzteilhalter_2",
+          "25_kabelkanal_1",
+          "26_kabelkanal_deckel_1",
+          "25_kabelkanal_2",
+          "26_kabelkanal_deckel_2",
+          "25_kabelkanal_3",
+          "26_kabelkanal_deckel_3",
+          "25_kabelkanal_4",
+          "26_kabelkanal_deckel_4",
+          "25_kabelkanal_5",
+          "26_kabelkanal_deckel_5",
+          "27_zugentlastung_1"
+        ],
+        "s": 192.0
+      },
+      {
+        "name": "Daempferelemente",
+        "keys": [
+          "18_daempferelement_1",
+          "18_daempferelement_2",
+          "18_daempferelement_3",
+          "18_daempferelement_4"
+        ],
+        "s": 40.5
+      },
+      {
+        "name": "Ventilatortraeger",
+        "keys": [
+          "20_ventilatortraeger"
+        ],
+        "s": 25.0
+      },
+      {
+        "name": "Kabelkanal-Deckel",
+        "keys": [
+          "26_kabelkanal_deckel_1",
+          "26_kabelkanal_deckel_2",
+          "26_kabelkanal_deckel_3",
+          "26_kabelkanal_deckel_4",
+          "26_kabelkanal_deckel_5"
+        ],
+        "s": 72.5
+      },
+      {
+        "name": "Zugentlastung Netzteil",
+        "keys": [
+          "27_zugentlastung_1"
+        ],
+        "s": 56.5
+      },
+      {
+        "name": "Not-Aus-Taster",
+        "keys": [
+          "00_notaus_taster"
+        ],
+        "s": 72.5
+      },
+      {
+        "name": "Not-Aus-Gehaeuse",
+        "keys": [
+          "24_notaus_gehaeuse"
+        ],
+        "s": 25.0
+      },
+      {
+        "name": "Elektronikdeckel",
+        "keys": [
+          "23_elektronikdeckel"
+        ],
+        "s": 89.0
+      },
+      {
+        "name": "Elektronik",
+        "keys": [
+          "00_platine",
+          "00_relais",
+          "00_wandler"
+        ],
+        "s": 100.1
+      },
+      {
+        "name": "Elektronikgehaeuse",
+        "keys": [
+          "22_elektronikgehaeuse"
+        ],
+        "s": 25.0
+      },
+      {
+        "name": "Netzteilhalter",
+        "keys": [
+          "21_netzteilhalter_1",
+          "21_netzteilhalter_2"
+        ],
+        "s": 86.5
+      },
+      {
+        "name": "Netzteil",
+        "keys": [
+          "00_netzteil"
+        ],
+        "s": 25.0
+      },
+      {
+        "name": "Kabelkanaele",
+        "keys": [
+          "25_kabelkanal_1",
+          "25_kabelkanal_2",
+          "25_kabelkanal_3",
+          "25_kabelkanal_4",
+          "25_kabelkanal_5"
+        ],
+        "s": 25.0
+      }
+    ]
+  }
 }

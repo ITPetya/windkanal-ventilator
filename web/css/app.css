@@ -171,3 +171,5 @@ input[type="range"] {
   .tool-btn { font-size: 11px; }
   .tool-icon { font-size: 20px; }
 }
+
+.sheet .hint { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.75; }

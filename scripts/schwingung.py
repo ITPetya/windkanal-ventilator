@@ -1,27 +1,26 @@
-"""Schwingungsentkopplung (Rev. 3, Nachtrag): Steifigkeiten von Kupplung und
-Daempferfuessen, Starrkoerper-Eigenfrequenzen des Ventilators auf seinen
-Fuessen, statische Lasten, Unterdruckfestigkeit des Faltenbalgs, Stufen
-der Kanalwand. Ergebnisse im Bericht Abschnitt 16 und im Pruefskript.
+"""Schwingungsentkopplung und Standsicherheit (Rev. 4): Steifigkeiten der
+Kupplung (Gummihaut + 68D-Adern) und der Daempferelemente,
+Starrkoerper-Eigenfrequenzen des Ventilators auf seinem Traeger, statische
+Lasten, Unterdruck, Stufen der Kanalwand, Kippen/Rutschen des Grundgestells.
+Ergebnisse im Bericht Abschnitt 16/17 und im Pruefskript.
 
 Modell
 ------
-- Der Ventilator samt Staender, Kupplungsring B, halbem Balg und halbem Band
-  ist ein Starrkoerper (6 Freiheitsgrade). Masse, Schwerpunkt und
-  Traegheitstensor kommen aus den CAD-Volumen x Dichte (Motor auf 196 g
-  skaliert, Containment-Blech als Stahlrohr).
-- Kanal und Boden sind starr (Kanal auf eigenem Staender).
+- Der Ventilator samt Traeger, Aderkrone B, Klemmring B, halber Haut und
+  halben Daempfern ist ein Starrkoerper (6 Freiheitsgrade). Masse,
+  Schwerpunkt und Traegheitstensor aus CAD-Volumen x Dichte (Motor auf
+  196 g skaliert).
+- Kanal und Grundgestell sind starr.
 - Federn:
-  * 4 TPU-Ringfuesse: Steifigkeit je Richtung aus einem 3D-Stabwerk
-    (Euler-Bernoulli, 60 Elemente je Ring, Platten oben/unten starr und
-    nicht verdrehbar angebunden).
-  * Faltenbalg als Kragbalken zwischen Ring A (Kanal) und Ring B
-    (Ventilator); Ersatzsteifigkeiten nach EJMA (U-Falte, C_f = 1) - die
-    45-Grad-V-Falte ist weicher, die Werte sind also eine obere Schaetzung.
-    Schubsteifigkeit der Faltenflanken (Scheibe) und Torsion (Schub der
-    Schalen, integriert ueber 1/r^3) exakt fuer duenne Schalen.
-  * Gummiband als duenne Zylinderschale ueber den freien Spalt.
-- TPU 95A: E = 26 MPa (ANNAHME, quasistatisch) und x1,7 als obere
-  Abschaetzung der dynamischen Steifigkeit. Gummi: E = 1,5 MPa.
+  * 4 Daempferelemente (3 elliptische Ringe, TPU for AMS 68D): 3D-Stabwerk
+    (Euler-Bernoulli, 80 Elemente je Ringhaelfte, Platten starr und nicht
+    verdrehbar). Gedruckt stehend: die Biegespannung an den Ringflanken
+    laeuft quer zu den Schichten -> nominal E_Z = 600 MPa, Rm_Z = 11,2 MPa;
+    obere Abschaetzung E_XY x 1,2 (dynamisch).
+  * Kupplung: ebenes FE-Modell der Haut mit den Adern (scripts/_haut_fe.py)
+    -> k_axial, k_umfang; daraus quer = k_umfang/2, Kippen = k_ax R^2/2,
+    Torsion = k_umfang R^2, als Punktfeder in der Mitte der freien Haut.
+    Obere Abschaetzung: Haut x1,3, Adern x1,2.
 """
 import sys
 import math
@@ -30,245 +29,266 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import numpy as np
 from params import parameters as P
+from scripts import _haut_fe as HF
 
 K = P.COUPLING
 KA = P.COUPLING_AX
 ST = P.STAND
-FT = P.FOOT
+D = P.DAMPER
+FR = P.FRAME
+EL = P.ELECTRICS
 G_ACC = 9.81
 F_ROT = P.N_RPM_DESIGN / 60.0          # Hz, Drehfrequenz
 F_TARGET = 30.0                         # Hz, Vorgabe (Faktor >= 3 zur Drehfrequenz)
+MU_FLOOR = 0.3                          # Reibbeiwert Geraetefuss/Tisch (ANNAHME, Gummi auf Holz >= 0,5)
+THRUST_N = 4.4                          # N, Schub bei Nenndrehzahl (Bericht Abschnitt 3)
+R_SKIN = K["r_skin"] + K["skin_t"] / 2.0
+
+# Kaufteile mit bekannter Masse [kg] (Huellkoerper werden darauf skaliert)
+PURCHASED_KG = {
+    "00_netzteil": FR["psu_kg"],                       # Datenblatt 1,4 kg
+    "00_platine": 0.045, "00_relais": 0.060, "00_wandler": 0.020,   # ANNAHME
+    "00_notaus_taster": 0.110,                         # ANNAHME (Pilztaster + 2 Kontakte)
+}
 
 
 # ---------------------------------------------------------------------------
-# Daempferfuss: 3D-Stabwerk
+# 3D-Balken
 # ---------------------------------------------------------------------------
 
 def _beam_k(xi, xj, E, G, A, Iy, Iz, J, ref):
-    """12x12 Steifigkeitsmatrix eines 3D-Balkens im globalen System.
-    Lokale z-Achse ~ ref (senkrecht zur Balkenachse)."""
+    """12x12 Steifigkeitsmatrix eines 3D-Balkens: (global, Transformation,
+    lokal). Lokale z-Achse ~ ref (senkrecht zur Balkenachse)."""
     d = np.asarray(xj, float) - np.asarray(xi, float)
     L = np.linalg.norm(d)
     ex = d / L
     ez = np.asarray(ref, float) - np.dot(ref, ex) * ex
     ez /= np.linalg.norm(ez)
-    ey = np.cross(ez, ex)
+    R = np.vstack([ex, np.cross(ez, ex), ez])
     k = np.zeros((12, 12))
     a = E * A / L
     t = G * J / L
     k[0, 0] = k[6, 6] = a; k[0, 6] = k[6, 0] = -a
     k[3, 3] = k[9, 9] = t; k[3, 9] = k[9, 3] = -t
-    # Biegung in der lokalen x-y-Ebene (um z): Iz
     c1, c2, c3, c4 = 12 * E * Iz / L**3, 6 * E * Iz / L**2, 4 * E * Iz / L, 2 * E * Iz / L
     for (i, j, v) in [(1, 1, c1), (1, 5, c2), (1, 7, -c1), (1, 11, c2), (5, 5, c3), (5, 7, -c2),
                       (5, 11, c4), (7, 7, c1), (7, 11, -c2), (11, 11, c3)]:
         k[i, j] = k[j, i] = v
-    # Biegung in der lokalen x-z-Ebene (um y): Iy
     c1, c2, c3, c4 = 12 * E * Iy / L**3, 6 * E * Iy / L**2, 4 * E * Iy / L, 2 * E * Iy / L
     for (i, j, v) in [(2, 2, c1), (2, 4, -c2), (2, 8, -c1), (2, 10, -c2), (4, 4, c3), (4, 8, c2),
                       (4, 10, c4), (8, 8, c1), (8, 10, c2), (10, 10, c3)]:
         k[i, j] = k[j, i] = v
-    R = np.vstack([ex, ey, ez])
     T = np.zeros((12, 12))
     for b in range(4):
         T[3 * b:3 * b + 3, 3 * b:3 * b + 3] = R
-    return T.T @ k @ T
+    return T.T @ k @ T, T, k
 
 
-def foot_stiffness(e_mpa=None, n=60):
-    """Steifigkeit eines Ringfusses [N/mm] in x (Ringachse, quer),
-    y (vertikal) und z (axial, in Ringebene). Ring in der y-z-Ebene."""
-    E = e_mpa if e_mpa is not None else K["tpu_e_mpa"]
-    G = E / (2 * (1 + K["tpu_nu"]))
-    R, t, b = FT["r_mid"], FT["t"], FT["b"]
+# ---------------------------------------------------------------------------
+# Daempferelement: 3 elliptische Ringe (Ringebene x-y, Achse z)
+# ---------------------------------------------------------------------------
+
+def damper(E=None, n=80):
+    """Steifigkeit eines Daempferelements [N/mm] in x (quer), y (vertikal),
+    z (axial, aus der Ringebene) und Vergleichsspannung [MPa] je 1 N Last
+    in x, y, z an der oberen Platte (die Ringe teilen die Last)."""
+    E = K["tpu68_e_z"] if E is None else E
+    G = E / (2 * (1 + K["tpu68_nu"]))
+    a, c, t, b = D["a"], D["c"], D["t"], D["b"]
+    loops = D["n_rings"]
     A = b * t
-    I_in = b * t**3 / 12.0            # Biegung in der Ringebene (um x)
-    I_out = t * b**3 / 12.0           # Biegung aus der Ebene
+    I_in, I_out = b * t**3 / 12.0, t * b**3 / 12.0
     J = b * t**3 / 3.0 * (1 - 0.63 * t / b)
-    pa = math.radians(FT["pad_arc_deg"])
-    # Knoten: 0 = Platte oben (Master), 1 = Platte unten (fest), dann Ring
-    nodes = [np.array([0, R, 0.0]), np.array([0, -R, 0.0])]
+    pa = math.radians(D["pad_arc_deg"])
+    nodes = [np.array([0, c, 0.0]), np.array([0, -c, 0.0])]
     sides = []
-    for sgn in (+1, -1):
+    for sgn in (1, -1):
         ids = []
         for i in range(n + 1):
             phi = pa + (math.pi - 2 * pa) * i / n
-            nodes.append(np.array([0.0, R * math.cos(phi), sgn * R * math.sin(phi)]))
+            nodes.append(np.array([sgn * a * math.sin(phi), c * math.cos(phi), 0.0]))
             ids.append(len(nodes) - 1)
         sides.append(ids)
-    ndof = 6 * len(nodes)
-    Kg = np.zeros((ndof, ndof))
+    nd = 6 * len(nodes)
+    Kg = np.zeros((nd, nd))
+    elems = []
 
-    def add(i, j, E_, G_, A_, Iy, Iz, J_):
-        # lokale z = globale x (Ringachse): Iy -> Biegung aus der Ebene, Iz -> in der Ebene
-        ke = _beam_k(nodes[i], nodes[j], E_, G_, A_, Iy, Iz, J_, ref=[1.0, 0, 0])
+    def add(i, j, EE, GG, rig=False):
+        ke, T, kl = _beam_k(nodes[i], nodes[j], EE, GG, A, I_out, I_in, J, ref=[0, 0, 1.0])
         idx = list(range(6 * i, 6 * i + 6)) + list(range(6 * j, 6 * j + 6))
         Kg[np.ix_(idx, idx)] += ke
+        if not rig:
+            elems.append((idx, T, kl))
 
     for ids in sides:
-        for a_, b_ in zip(ids[:-1], ids[1:]):
-            add(a_, b_, E, G, A, I_out, I_in, J)
-        rig = 1e4
-        add(0, ids[0], E * rig, G * rig, A, I_out, I_in, J)      # starre Anbindung Platte
-        add(ids[-1], 1, E * rig, G * rig, A, I_out, I_in, J)
-    fixed = list(range(6, 12)) + [3, 4, 5]        # Platte unten fest, Platte oben nicht verdrehbar
-    free = [d for d in range(ndof) if d not in fixed]
+        for p_, q_ in zip(ids[:-1], ids[1:]):
+            add(p_, q_, E, G)
+        add(0, ids[0], E * 1e4, G * 1e4, True)
+        add(ids[-1], 1, E * 1e4, G * 1e4, True)
+    fixed = list(range(6, 12)) + [3, 4, 5]      # Platte unten fest, oben nicht verdrehbar
+    free = [d for d in range(nd) if d not in fixed]
     Kf = Kg[np.ix_(free, free)]
+    W_in, W_out = b * t**2 / 6.0, t * b**2 / 6.0
+    W_t = b * t**2 / 3.0 * (1 - 0.63 * t / b)
     res = {}
     for name, d in (("x", 0), ("y", 1), ("z", 2)):
-        f = np.zeros(ndof); f[d] = 1.0
-        u = np.linalg.solve(Kf, f[free])
-        res[name] = 1.0 / u[free.index(d)]
+        f = np.zeros(nd)
+        f[d] = 1.0 / loops                      # 1 N je Element, auf die Ringe verteilt
+        u = np.zeros(nd)
+        u[free] = np.linalg.solve(Kf, f[free])
+        res["k_" + name] = 1.0 / u[d]
+        smax = 0.0
+        for idx, T, kl in elems:
+            fl = kl @ (T @ u[idx])              # lokale Schnittgroessen
+            for off in (0, 6):
+                sig = abs(fl[off + 5]) / W_in + abs(fl[off + 4]) / W_out + abs(fl[off]) / A
+                tau = abs(fl[off + 3]) / W_t
+                smax = max(smax, math.sqrt(sig**2 + 3 * tau**2))
+        res["s_" + name] = smax
     return res
 
 
+def damper_points():
+    y_c = ST["lug_y"] - ST["plate_t"] - D["height"] / 2.0
+    zc, d = ST["damper_z_center"], ST["damper_span_half"]
+    return [(sx * ST["damper_x"], y_c, zc + sz * d) for sz in (-1, 1) for sx in (-1, 1)]
+
+
 # ---------------------------------------------------------------------------
-# Kupplung
+# Kupplung: Haut + Adern
 # ---------------------------------------------------------------------------
 
-def bellows_props(e_mpa=None):
-    E = e_mpa if e_mpa is not None else K["tpu_e_mpa"]
-    G = E / (2 * (1 + K["tpu_nu"]))
-    t, h, n = K["bellows_t"], K["bellows_h"], K["bellows_n"]
-    a, b = KA["r_valley_m"], KA["r_peak_m"]
-    Dm = a + b
-    f_iu = 1.7 * Dm * E * t**3 / h**3              # N/mm je Falte (EJMA, U-Form)
-    k_ax = f_iu / n
-    k_th = f_iu * Dm**2 / (8.0 * n)                 # N*mm/rad
-    k_s_leg = math.pi * (a + b) / 2.0 * t * (E + G) / h
-    k_s = k_s_leg / (2 * n)
-    leg = math.sqrt(2.0) * 0.5 * (1 / a**2 - 1 / b**2)
-    tr = math.sqrt(2.0) * 0.5 * (1 / KA["r_cuff_m"]**2 - 1 / a**2)
-    C = 2 * n * leg + 2 * tr
-    k_t = 2 * math.pi * G * t / C                   # N*mm/rad
-    L = KA["bellows_active"]
-    return dict(L=L, EA=k_ax * L, EI=k_th * L, GAs=k_s * L, GJ=k_t * L,
-                k_ax=k_ax, k_th=k_th, k_s=k_s, k_t=k_t, Dm=Dm,
-                k_lat_guided=1.0 / (L**3 / (12 * k_th * L) + 1 / k_s))
+def vein_geometry():
+    return dict(trunk_len=K["vein_trunk"], tip_clear=K["vein_tip_clear"], branch_deg=K["vein_branch_deg"],
+                twig_frac=K["vein_twig_frac"], w=K["vein_w"], h=K["vein_h"])
 
 
-def band_props():
-    E = K["band_e_mpa"]
-    G = E / 3.0
-    R = K["r_band"] + K["band_t"] / 2.0
-    t, L = K["band_t"], K["gap"]
-    return dict(L=L, EA=E * 2 * math.pi * R * t, EI=E * math.pi * R**3 * t,
-                GAs=G * math.pi * R * t, GJ=G * 2 * math.pi * R**3 * t,
-                k_ax=E * 2 * math.pi * R * t / L, k_t=G * 2 * math.pi * R**3 * t / L)
+def skin(upper=False):
+    """Haut-FE. Vorspannung aus der Vordehnung (Membrankraft = E * eps * t)."""
+    f_s = K["skin_dyn_factor"] if upper else 1.0
+    f_v = K["tpu68_dyn_factor"] if upper else 1.0
+    t, E = K["skin_t"], K["skin_e_mpa"]
+    r = HF.solve(R_SKIN, K["n_veins"], K["free_len"], vein_geometry(), t, E * f_s, K["skin_nu"],
+                 K["tpu68_e_z"] * f_v, p=K["p_design_pa"] * 1e-6,
+                 T_hoop=E * K["skin_prestretch"] * t, T_ax=E * K["skin_prestretch_ax"] * t)
+    r["k_tors"] = r["k_umf"] * R_SKIN**2
+    r["k_tilt"] = r["k_ax"] * R_SKIN**2 / 2.0
+    return r
 
 
-def cantilever_end_k(p):
-    """6x6-Steifigkeit am freien Ende (Achse z) eines am anderen Ende
-    eingespannten Balkens: Reihenfolge ux, uy, uz, rx, ry, rz."""
-    L, EI, GAs = p["L"], p["EI"], p["GAs"]
-    fl = np.array([[L**3 / (3 * EI) + L / GAs, L**2 / (2 * EI)],
-                   [L**2 / (2 * EI), L / EI]])
-    kb = np.linalg.inv(fl)
-    Ke = np.zeros((6, 6))
-    Ke[np.ix_([0, 4], [0, 4])] = kb                         # ux mit ry (+)
-    kb2 = kb.copy(); kb2[0, 1] = kb2[1, 0] = -kb[0, 1]
-    Ke[np.ix_([1, 3], [1, 3])] = kb2                        # uy mit rx (-)
-    Ke[2, 2] = p["EA"] / L
-    Ke[5, 5] = p["GJ"] / L
-    return Ke
+def skin_point():
+    return (0.0, 0.0, (KA["free"][0] + KA["free"][1]) / 2.0)
 
+
+def skin_k6(r):
+    return np.diag([r["k_umf"] / 2, r["k_umf"] / 2, r["k_ax"], r["k_tilt"], r["k_tilt"], r["k_tors"]])
+
+
+def vein_vacuum():
+    """Laengste Ader (Stamm + Ast) als Kragbalken radial unter dem
+    Unterdruck der halben Hautflaeche bis zur Nachbarader."""
+    pitch = 2 * math.pi * R_SKIN / K["n_veins"]
+    q = K["p_design_pa"] * 1e-6 * pitch / 2.0                 # N/mm
+    reach = K["free_len"] - K["vein_tip_clear"]
+    Lb = (reach - K["vein_trunk"]) / math.cos(math.radians(K["vein_branch_deg"])) + K["vein_trunk"]
+    I = K["vein_w"] * K["vein_h"]**3 / 12.0
+    w = q * Lb**4 / (8 * K["tpu68_e_z"] * I)
+    s = q * Lb**2 / 2.0 / (K["vein_w"] * K["vein_h"]**2 / 6.0)
+    return dict(L=Lb, q=q, w=w, sigma=s)
+
+
+# ---------------------------------------------------------------------------
+# Massen
+# ---------------------------------------------------------------------------
 
 def _skew(r):
     return np.array([[0, -r[2], r[1]], [r[2], 0, -r[0]], [-r[1], r[0], 0]])
 
 
 def to_body(Ke, point, cg):
-    """Feder am Punkt 'point' auf die Starrkoerper-Freiheitsgrade im
-    Schwerpunkt transformieren (u_p = u + theta x r)."""
+    """Feder am Punkt auf die Starrkoerper-Freiheitsgrade im Schwerpunkt."""
     r = np.asarray(point, float) - np.asarray(cg, float)
     T = np.eye(6)
     T[0:3, 3:6] = -_skew(r)
     return T.T @ Ke @ T
 
 
-# ---------------------------------------------------------------------------
-# Lage der Federn
-# ---------------------------------------------------------------------------
-
-def foot_points():
-    y_c = ST["lug_y"] - ST["plate_t"] - FT["height"] / 2.0
-    zc = ST["foot_z_center"]
-    d = ST["foot_span_half"]
-    return [(sx * ST["foot_x"], y_c, zc + sz * d) for sx in (-1, 1) for sz in (-1, 1)]
-
-
-def floor_y():
-    return ST["lug_y"] - ST["plate_t"] - FT["height"]
-
-
-# ---------------------------------------------------------------------------
-# Masse des abgestuetzten Ventilators aus dem CAD
-# ---------------------------------------------------------------------------
-
 DENS = {k: v["density_kg_m3"] for k, v in P.MATERIALS.items()}
 
 
-def mass_properties(parts, placed):
-    """Masse [kg], Schwerpunkt [mm], Traegheitstensor um den Schwerpunkt
-    [kg*mm^2] aller am Ventilator haengenden Teile."""
+def _vol_props(shape):
     from OCP.GProp import GProp_GProps
     from OCP.BRepGProp import BRepGProp
-    items = []
-    motor_vol = 0.0
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(shape.val().wrapped, props)
+    c = props.CentreOfMass()
+    m = props.MatrixOfInertia()
+    I = np.array([[m.Value(i, j) for j in (1, 2, 3)] for i in (1, 2, 3)])
+    return props.Mass(), np.array([c.X(), c.Y(), c.Z()]), I
+
+
+def frame_kg():
+    from scripts import _gestell as G
+    L = sum(z1 - z0 for _, z0, z1 in G.rails()) + sum(x1 - x0 for _, x0, x1 in G.crossbars())
+    return FR["profile_kg_m"] * L * 1e-3 + 4 * 0.015 + 8 * 0.025   # Fuesse, Eckwinkel (ANNAHME)
+
+
+def part_masses(parts, placed):
+    """Je Teil (key, m [kg], Schwerpunkt [mm], I um den Schwerpunkt
+    [kg mm^2], frame, duct_side, Anteil am Ventilator)."""
+    raw = {p["key"]: _vol_props(placed[p["key"]]) for p in parts}
+    motor_vol = sum(raw[p["key"]][0] for p in parts if p.get("group") == "motor")
+    out = []
     for p in parts:
-        if p.get("duct_side"):
-            continue
-        frac = p.get("mass_fraction", 1.0)
-        props = GProp_GProps()
-        BRepGProp.VolumeProperties_s(placed[p["key"]].val().wrapped, props)
-        vol = props.Mass()
-        c = props.CentreOfMass()
-        m = props.MatrixOfInertia()
-        I = np.array([[m.Value(i, j) for j in (1, 2, 3)] for i in (1, 2, 3)])
-        if p["material"] == "KAUFTEIL":
-            motor_vol += vol
-            rho = None
+        vol, c, I = raw[p["key"]]
+        if p.get("group") == "motor":
+            m = P.MOTOR["gewicht_g"] * 1e-3 * vol / motor_vol
+        elif p["key"] in PURCHASED_KG:
+            m = PURCHASED_KG[p["key"]]
+        elif p["key"] == "00_grundgestell":
+            m = frame_kg()
         else:
-            rho = DENS[p["material"]] * 1e-9
-        items.append([p["key"], vol, np.array([c.X(), c.Y(), c.Z()]), I, rho, frac])
-    rho_motor = P.MOTOR["gewicht_g"] * 1e-3 / motor_vol
-    mt, mom = 0.0, np.zeros(3)
-    for it in items:
-        if it[4] is None:
-            it[4] = rho_motor
-        mm = it[1] * it[4] * it[5]
-        mt += mm
-        mom += mm * it[2]
-    cg = mom / mt
+            m = vol * 1e-9 * DENS[p["material"]]
+        out.append((p["key"], m, c, I * m / vol, bool(p.get("frame")), bool(p.get("duct_side")),
+                    p.get("mass_fraction", 1.0)))
+    return out
+
+
+def combine(items):
+    mt = sum(m for _, m, _, _ in items)
+    cg = sum(m * c for _, m, c, _ in items) / mt
     It = np.zeros((3, 3))
-    for key, vol, c, I, rho, frac in items:
-        mm = vol * rho * frac
+    for _, m, c, I in items:
         d = c - cg
-        It += I * rho * frac + mm * (np.dot(d, d) * np.eye(3) - np.outer(d, d))
-    return mt, cg, It, items
+        It += I + m * (np.dot(d, d) * np.eye(3) - np.outer(d, d))
+    return mt, cg, It
+
+
+def fan_body(pm):
+    """Abgestuetzter Ventilator (ohne Kanal- und Gestellseite)."""
+    return combine([(k, m * f, c, I * f) for k, m, c, I, fr, du, f in pm if not fr and not du])
+
+
+def system_body(pm):
+    """Ganzes Geraet auf dem Tisch (ohne Kanalseite, Haut zur Haelfte)."""
+    return combine([(k, m * (f if k == "00_gummihaut" else 1.0), c, I)
+                    for k, m, c, I, fr, du, f in pm if not du])
 
 
 # ---------------------------------------------------------------------------
-# Eigenfrequenzen
+# Eigenfrequenzen, Statik, Standsicherheit
 # ---------------------------------------------------------------------------
 
-def modal(mt, cg, It, e_mpa):
-    kf = foot_stiffness(e_mpa)
+def stiffness(cg, dmp, sk):
     Kb = np.zeros((6, 6))
-    for pt in foot_points():
-        Ke = np.zeros((6, 6))
-        if FT.get("axis", "x") == "z":      # Ringachse laengs: quer weich, axial steifer
-            Ke[0, 0], Ke[1, 1], Ke[2, 2] = kf["z"], kf["y"], kf["x"]
-        else:
-            Ke[0, 0], Ke[1, 1], Ke[2, 2] = kf["x"], kf["y"], kf["z"]
-        Kb += to_body(Ke, pt, cg)
-    bel = bellows_props(e_mpa)
-    z_bel_end = KA["bellows_start"] + K["cuff_len"] + bel["L"]
-    Kb += to_body(cantilever_end_k(bel), (0, 0, z_bel_end), cg)
-    bd = band_props()
-    Kb += to_body(cantilever_end_k(bd), (0, 0, KA["gap_end"]), cg)
-    # SI: Translation N/mm -> N/m (x1e3), Kopplung N/rad bzw. N bleibt,
-    # Rotation N*mm/rad -> N*m/rad (x1e-3); Traegheit kg*mm^2 -> kg*m^2.
+    for pt in damper_points():
+        Kb += to_body(np.diag([dmp["k_x"], dmp["k_y"], dmp["k_z"], 0, 0, 0]), pt, cg)
+    Kb += to_body(skin_k6(sk), skin_point(), cg)
+    return Kb
+
+
+def modal(mt, cg, It, Kb):
+    # SI: Translation N/mm -> N/m, Rotation N*mm/rad -> N*m/rad, kg*mm^2 -> kg*m^2
     Ks = Kb.copy()
     Ks[0:3, 0:3] *= 1e3
     Ks[3:6, 3:6] *= 1e-3
@@ -279,51 +299,65 @@ def modal(mt, cg, It, e_mpa):
     order = np.argsort(w2.real)
     f = np.sqrt(np.abs(w2.real[order])) / (2 * math.pi)
     vec = vec[:, order].real
-    names = []
     lbl = ["x quer", "y vertikal", "z axial", "Nicken um x", "Gieren um y", "Rollen um z (Achse)"]
-    for i in range(6):
-        v = vec[:, i] * np.array([1, 1, 1, 0.1, 0.1, 0.1])  # 0,1 rad ~ 100 mm Hebel
-        names.append(lbl[int(np.argmax(np.abs(v)))])
-    return dict(f=f, names=names, Kb=Kb, feet=kf, bellows=bel, band=bd)
+    names = [lbl[int(np.argmax(np.abs(vec[:, i] * np.array([1, 1, 1, 0.1, 0.1, 0.1]))))] for i in range(6)]
+    return dict(f=f, names=names)
 
 
-def static(mt, cg, Kb):
-    """Statische Verschiebung unter Gewicht + Unterdruckzug (Balg) am
-    Kupplungspunkt (Ring B). Rueckgabe in mm."""
-    bel = bellows_props()
-    f_vac = K["p_design_pa"] * 1e-6 * math.pi * bel["Dm"]**2 / 4.0     # N
+def static(mt, cg, Kb, dmp):
+    """Betrieb: Gewicht, Unterdruckzug der Haut, Schub, mit/ohne Anlaufmoment
+    (Reaktion am Stator). Verschiebung am Kupplungspunkt, Spannung in den
+    Daempfern (Lastfaelle superponiert, Betraege addiert = konservativ)."""
+    f_vac = K["p_design_pa"] * 1e-6 * math.pi * R_SKIN**2
+    torque = EL["motor_kt"] * EL["i_peak_a"] * 1e3            # N*mm
     F = np.zeros(6)
     F[1] = -mt * G_ACC
-    F[2] = -f_vac
-    r = np.array([0, 0, KA["gap_end"]]) - cg
-    F[3:6] += np.cross(r, np.array([0, 0, -f_vac]))
-    u = np.linalg.solve(Kb, F)
-    up = u[0:3] + np.cross(u[3:6], r)
-    return dict(f_vac=f_vac, u_coupling=up, u_cg=u)
+    F[2] = -(f_vac + THRUST_N)
+    r_sk = np.array(skin_point()) - cg
+    F[3:6] += np.cross(r_sk, np.array([0, 0, -f_vac]))
+    F[3:6] += np.cross(-cg, np.array([0, 0, -THRUST_N]))     # Schub greift auf der Achse an
+    out = dict(f_vac=f_vac, torque_nmm=torque)
+    for name, M in (("ohne Moment", 0.0), ("Anlaufmoment", torque)):
+        Fm = F.copy()
+        Fm[5] += M
+        u = np.linalg.solve(Kb, Fm)
+        up = u[0:3] + np.cross(u[3:6], r_sk)
+        sig = 0.0
+        for pt in damper_points():
+            ud = u[0:3] + np.cross(u[3:6], np.array(pt) - cg)
+            fd = np.array([dmp["k_x"], dmp["k_y"], dmp["k_z"]]) * ud
+            sig = max(sig, abs(fd[0]) * dmp["s_x"] + abs(fd[1]) * dmp["s_y"] + abs(fd[2]) * dmp["s_z"])
+        out[name] = dict(u=u, u_coupling=up, sigma=sig, roll_deg=math.degrees(u[5]),
+                         u_circ=abs(u[5]) * R_SKIN)
+    return out
 
 
 def steps():
-    """Kanalwand-Stufen in Stroemungsrichtung: nominal und Grenzen mit
-    Exzentrizitaet/Toleranz step_tol."""
-    seq = [("Diffusor -> Ring A", K["r_diffusor"], K["r_ring_a"]),
-           ("Ring A -> Band", K["r_ring_a"], K["r_band"]),
-           ("Band -> Ring B", K["r_band"], K["r_ring_b"]),
-           ("Ring B -> Einlauf", K["r_ring_b"], K["r_einlauf_entry"])]
+    seq = [("Diffusor -> Krone A", K["r_diffusor"], K["r_crown_a"]),
+           ("Krone A -> Haut", K["r_crown_a"], K["r_skin"]),
+           ("Haut -> Krone B", K["r_skin"], K["r_crown_b"]),
+           ("Krone B -> Einlauf", K["r_crown_b"], K["r_einlauf_entry"])]
     return [dict(name=n, nom=b - a, lo=b - a - K["step_tol"], hi=b - a + K["step_tol"])
             for n, a, b in seq]
 
 
-def vacuum():
-    """Faltenbalg unter Unterdruck: Ringbeulen der gewellten Schale (Falten
-    als Ringsteifen) und Durchbiegung der Flanken."""
-    E, t, h = K["tpu_e_mpa"], K["bellows_t"], K["bellows_h"]
-    I_c = t * math.sqrt(2.0) * h**2 / 12.0                     # mm^4/mm
-    R = (KA["r_valley_m"] + KA["r_peak_m"]) / 2.0
-    p_cr = 3 * E * I_c / R**3 * 1e6                             # Pa
-    D = E * t**3 / (12 * (1 - K["tpu_nu"]**2))
-    l = h * math.sqrt(2.0)
-    w = K["p_design_pa"] * 1e-6 * l**4 / (384 * D)              # beidseitig eingespannt
-    return dict(p_cr=p_cr, sf=p_cr / K["p_design_pa"], w_flank=w)
+def stability(pm):
+    """Kippen und Rutschen des ganzen Geraets (Grundgestell auf 4 Fuessen)."""
+    from scripts import _gestell as G
+    m, cg, _ = system_body(pm)
+    W = m * G_ACC
+    xs = [f[0] for f in G.feet()]
+    zs = [f[1] for f in G.feet()]
+    h = cg[1] - FR["floor_y"]
+    torque = EL["motor_kt"] * EL["i_peak_a"]                    # N*m
+    h_axis = -FR["floor_y"] * 1e-3                              # Schub auf der Achse
+    lever_z = (cg[2] - min(zs)) * 1e-3                          # Kippkante vordere Fuesse
+    lever_x = min(max(xs) - cg[0], cg[0] - min(xs)) * 1e-3      # Kippkante seitlich
+    return dict(m=m, cg=cg, h=h, torque=torque, lever_x=lever_x, lever_z=lever_z,
+                sf_thrust=W * lever_z / (THRUST_N * h_axis),
+                sf_torque=W * lever_x / torque,
+                sf_both=W * min(lever_x, lever_z) / (torque + THRUST_N * h_axis),
+                sf_slide=MU_FLOOR * W / THRUST_N)
 
 
 def nachweis(parts=None, placed=None):
@@ -332,49 +366,58 @@ def nachweis(parts=None, placed=None):
         _, info = asm_mod.main()
         parts = info["parts"]
         placed = {p["key"]: asm_mod.place(p["raw_shape"], p["z"], rot_z=p["rot_z"]) for p in parts}
-    mt, cg, It, items = mass_properties(parts, placed)
-    nom = modal(mt, cg, It, K["tpu_e_mpa"])
-    up = modal(mt, cg, It, K["tpu_e_mpa"] * K["tpu_e_dyn_factor"])
-    st = static(mt, cg, nom["Kb"])
-    kf = nom["feet"]
-    w_foot = mt * G_ACC / 4.0
-    pts = foot_points()
-    # Lastverteilung vorn/hinten (Hebel um den Schwerpunkt)
-    zf = [p[2] for p in pts]
-    share_front = (max(zf) - cg[2]) / (max(zf) - min(zf))
-    return dict(m=mt, cg=cg, I=It, nom=nom, up=up, static=st, steps=steps(), vac=vacuum(),
-                foot_sag=w_foot / kf["y"], share_front=share_front, floor_y=floor_y(),
-                items=items)
+    pm = part_masses(parts, placed)
+    mt, cg, It = fan_body(pm)
+    d_nom = damper()
+    d_up = damper(K["tpu68_e_xy"] * K["tpu68_dyn_factor"])
+    s_nom, s_up = skin(), skin(upper=True)
+    Kn, Ku = stiffness(cg, d_nom, s_nom), stiffness(cg, d_up, s_up)
+    zs = [p[2] for p in damper_points()]
+    cpl = {k: m for k, m, *_ in pm if k.startswith(("14_", "15_", "16_", "17_", "00_gummihaut"))}
+    return dict(m=mt, cg=cg, I=It, nom=modal(mt, cg, It, Kn), up=modal(mt, cg, It, Ku),
+                damper=d_nom, damper_up=d_up, skin=s_nom, skin_up=s_up,
+                static=static(mt, cg, Kn, d_nom), steps=steps(), vein=vein_vacuum(),
+                sag=mt * G_ACC / 4.0 / d_nom["k_y"],
+                share_front=(max(zs) - cg[2]) / (max(zs) - min(zs)),
+                floor_y=FR["floor_y"], stab=stability(pm), coupling_mass=cpl, masses=pm)
 
 
 def report(r):
     print(f"  Abgestuetzte Masse {r['m']:.2f} kg, Schwerpunkt x={r['cg'][0]:.1f} "
-          f"y={r['cg'][1]:.1f} z={r['cg'][2]:.1f} mm")
-    fk = r["nom"]["feet"]
-    print(f"  Daempferfuss (je): k_x {fk['x']:.1f}, k_y {fk['y']:.1f}, k_z {fk['z']:.1f} N/mm; "
-          f"Einfederung {r['foot_sag']:.2f} mm; Lastanteil vorn {r['share_front']*100:.0f} %")
-    b = r["nom"]["bellows"]
-    print(f"  Faltenbalg: k_ax {b['k_ax']:.2f} N/mm, k_lat {b['k_lat_guided']:.1f} N/mm, "
-          f"k_kipp {b['k_th']/1e3:.1f} N*m/rad, k_tors {b['k_t']/1e3:.0f} N*m/rad")
-    bd = r["nom"]["band"]
-    print(f"  Gummiband: k_ax {bd['k_ax']:.1f} N/mm, k_tors {bd['k_t']/1e3:.0f} N*m/rad")
-    print(f"  Eigenfrequenzen (E_TPU {K['tpu_e_mpa']:.0f} MPa / obere Abschaetzung "
-          f"{K['tpu_e_mpa']*K['tpu_e_dyn_factor']:.0f} MPa), Drehfrequenz {F_ROT:.1f} Hz:")
+          f"y={r['cg'][1]:.1f} z={r['cg'][2]:.1f} mm (Daempfermitte z={ST['damper_z_center']:.1f})")
+    d = r["damper"]
+    print(f"  Daempferelement (je, E_Z {K['tpu68_e_z']:.0f} MPa): k_x {d['k_x']:.2f}, k_y {d['k_y']:.2f}, "
+          f"k_z {d['k_z']:.2f} N/mm; Einfederung {r['sag']:.2f} mm; Last vorn {r['share_front']*100:.0f} %")
+    s = r["skin"]
+    print(f"  Kupplung (Haut-FE): k_ax {s['k_ax']:.1f} N/mm, k_umf {s['k_umf']:.1f} N/mm, "
+          f"k_tors {s['k_tors']/1e3:.0f} N*m/rad, k_kipp {s['k_tilt']/1e3:.0f} N*m/rad")
+    print(f"    Unterdruck 300 Pa: w {s['w_max']:.3f} mm, groesster freier Fleck {s['span_max']:.1f} mm, "
+          f"Abstand Adern A/B {s['gap_ab']:.1f} mm")
+    v = r["vein"]
+    print(f"  Ader unter 300 Pa: L {v['L']:.1f} mm, w {v['w']:.3f} mm, sigma {v['sigma']:.2f} MPa")
+    print(f"  Eigenfrequenzen (nominal / obere Abschaetzung), Drehfrequenz {F_ROT:.1f} Hz:")
     for f1, f2, n in zip(r["nom"]["f"], r["up"]["f"], r["nom"]["names"]):
         print(f"    {n:22s} {f1:6.1f} Hz   {f2:6.1f} Hz   Faktor {F_ROT/f1:4.1f} / {F_ROT/f2:4.1f}")
-    s = r["static"]
-    print(f"  Unterdruckzug {s['f_vac']:.1f} N; statische Verschiebung Kupplung "
-          f"(Gewicht + Zug, ohne Ausrichten): x {s['u_coupling'][0]:.2f} y {s['u_coupling'][1]:.2f} "
-          f"z {s['u_coupling'][2]:.2f} mm")
-    v = r["vac"]
-    print(f"  Balg 300 Pa: Beuldruck {v['p_cr']:.0f} Pa (SF {v['sf']:.1f}), Flankendurchbiegung "
-          f"{v['w_flank']:.2f} mm")
+    st = r["static"]
+    print(f"  Unterdruckzug {st['f_vac']:.1f} N, Schub {THRUST_N:.1f} N, Anlaufmoment "
+          f"{st['torque_nmm']/1e3:.2f} N*m")
+    for name in ("ohne Moment", "Anlaufmoment"):
+        x = st[name]
+        print(f"    {name:12s}: Kupplung x {x['u_coupling'][0]:+.2f} y {x['u_coupling'][1]:+.2f} "
+              f"z {x['u_coupling'][2]:+.2f} mm, Rollen {x['roll_deg']:+.2f} Grad "
+              f"({x['u_circ']:.2f} mm am Umfang), Daempferspannung {x['sigma']:.2f} MPa")
     for x in r["steps"]:
         print(f"  Stufe {x['name']:20s} {x['nom']:+.2f} mm (Toleranzband {x['lo']:+.2f} .. {x['hi']:+.2f})")
+    sb = r["stab"]
+    print(f"  Geraet: {sb['m']:.2f} kg, Schwerpunkt {sb['h']:.0f} mm ueber Boden; Kippen: Schub SF "
+          f"{sb['sf_thrust']:.0f}, Anlaufmoment {sb['torque']:.2f} N*m SF {sb['sf_torque']:.1f}, "
+          f"beides SF {sb['sf_both']:.1f}; Rutschen SF {sb['sf_slide']:.1f}")
+    print("  Kupplung: " + ", ".join(f"{k} {m*1000:.1f} g" for k, m in r["coupling_mass"].items())
+          + f" = {sum(r['coupling_mass'].values())*1000:.0f} g")
 
 
 if __name__ == "__main__":
-    print("Daempferfuss:", {k: round(v, 2) for k, v in foot_stiffness().items()})
-    print("Balg:", {k: round(v, 2) for k, v in bellows_props().items()})
-    print("Band:", {k: round(v, 2) for k, v in band_props().items()})
-    report(nachweis())
+    print("Daempfer E_Z:", {k: round(v, 3) for k, v in damper().items()})
+    print("Daempfer E_XY:", {k: round(v, 3) for k, v in damper(K["tpu68_e_xy"]).items()})
+    print("Haut:", {k: round(v, 3) for k, v in skin().items()})
+    print("Ader:", {k: round(v, 3) for k, v in vein_vacuum().items()})

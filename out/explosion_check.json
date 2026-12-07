@@ -1,0 +1,10 @@
+{
+  "n_samples": 7390,
+  "n_parts": 54,
+  "n_bool": 7317,
+  "collisions": 0,
+  "snap_pairs": 5,
+  "snap_max_mm3": 115.4,
+  "min_gap_mm": 6.16,
+  "min_gap_part": "00_platine"
+}

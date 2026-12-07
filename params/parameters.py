@@ -467,89 +467,168 @@ MODULE_FLANGE = dict(
 )
 
 # ---------------------------------------------------------------------------
-# 7a. Schwingungsentkopplung (Rev. 3, Nachtrag): Kupplung Diffusor/Ventilator,
-#     Ventilatorstaender mit TPU-Daempferfuessen, Sensorhalter.
-#     Bericht Abschnitt 16, Rechnung scripts/schwingung.py.
+# 7a. Schwingungsentkopplung (Rev. 4): Kupplung Diffusor/Ventilator,
+#     Ventilatortraeger auf TPU-68D-Daempferelementen, Grundgestell,
+#     Sensorhalter. Bericht Abschnitt 16-17, Rechnung scripts/schwingung.py
+#     und scripts/_haut_fe.py.
 #
-# Aufbau in Stroemungsrichtung: Diffusorflansch | Kupplungsring A (PETG,
-# Einsaetze, Zapfen) ... freier Spalt ... Kupplungsring B (PETG, Einsaetze,
-# Zapfen) | Einlaufmodul. Den Spalt ueberbruecken nur
-#   - aussen ein TPU-95A-Faltenbalg (V-Falten, stuetzfrei druckbar), dessen
-#     Manschetten mit Schlauchschellen auf den Zapfen der Ringe geklemmt
-#     sind (TPU haelt keine Einsaetze; ein einteiliger Balg mit flachen
-#     Flanschen liesse sich nicht um starre Gegenringe herum montieren), und
-#   - innen ein 0,3-mm-Naturkautschukband, buendig in Ansenkungen der beiden
-#     Zapfen eingeklebt: glatte Kanalwand ohne Falte/Spalt. Der Raum zwischen
-#     Band und Balg ist ueber kleine Bohrungen zum Kanal belueftet, das Band
-#     ist dadurch drucklos (der Balg traegt den Unterdruck).
-# Radien der Kanalwand steigen in Stroemungsrichtung in Stufen <= 0,3 mm
-# (nur nach aussen): Diffusor -> Ring A -> Band -> Ring B -> Einlauf; der
-# Einlauf verengt sich danach mit einer flachen Kegelflaeche auf Ø150.
+# Kupplung (Rev. 4, ersetzt Ringe/Faltenbalg/Gummiband aus Rev. 3), in
+# Stroemungsrichtung:
+#   Diffusorflansch | Aderkrone A (TPU for AMS 68D: Flansch + Bund + Adern)
+#   geklemmt von Klemmring A (PETG, 8 mm, Einsaetze) ... freie Haut ...
+#   Aderkrone B, geklemmt von Klemmring B | Einlaufmodul.
+# Die glatte Kanalwand bildet eine 0,25-mm-Naturkautschukhaut, buendig in
+# Sitzen der beiden Bunde verklebt und auf den Adern verklebt. Die Adern
+# (0,8 mm breit in Umfangsrichtung, 3 mm hoch radial) halten die Haut gegen
+# den Unterdruck (radial steif), sind in der Hautebene aber biegeweich
+# (45-Grad-Aeste): die Weichheit der Kupplung kommt aus der Geometrie.
+# Die Adern von A und B greifen ineinander, beruehren sich aber nicht;
+# zwischen den starren Teilen gibt es keinen steifen Weg.
+# TPU for AMS ist mit E = 1190 MPa zu steif fuer eine weiche geschlossene
+# Huelle (Bericht 16.1) - es traegt hier Flansch, Bund und Adern.
 # ---------------------------------------------------------------------------
 
 COUPLING = dict(
+    # Kanalwand: Radien steigen in Stroemungsrichtung in Stufen <= 0,3 mm
     r_diffusor=75.0,          # mm, Diffusoraustritt (ANNAHME = Kanal-ID/2)
-    r_ring_a=75.2,            # Bohrung Kupplungsring A (+0,20 gegen Diffusor)
-    r_band=75.3,              # Innenflaeche Gummiband (+0,10)
-    r_ring_b=75.45,           # Bohrung Kupplungsring B (+0,15)
+    r_crown_a=75.2,           # Bohrung Aderkrone A (+0,20 gegen Diffusor)
+    r_skin=75.3,              # Innenflaeche Haut (+0,10)
+    r_crown_b=75.45,          # Bohrung Aderkrone B (+0,15)
     r_einlauf_entry=75.65,    # Einlauf-Eintritt (+0,20), zylindrischer Absatz ...
-    einlauf_land=4.0,         # ... 4 mm lang (Zentrierlehre/Messung), dann Kegel
+    einlauf_land=4.0,         # ... 4 mm lang, dann Kegel
     einlauf_taper_end=18.0,   # mm, auf r = 75,0 (Halbwinkel ca. 2,7 Grad)
     step_tol=0.10,            # mm, Exzentrizitaet/Fertigungstoleranz je Uebergang (ANNAHME)
-    band_t=0.3,               # mm, Naturkautschuk-/Latexfolie (Kaufteil)
-    band_e_mpa=1.5,           # ANNAHME Naturkautschuk ca. 40 Shore A
-    band_seat_len=6.0,        # mm, Klebesitz je Zapfen
-    gap=10.0,                 # mm, freier Spalt zwischen den starren Zapfenenden
-    flange_t_a=8.0,           # mm, Ring A (Einsaetze von der Diffusorseite)
-    flange_t_b=8.0,           # mm, Ring B (Einsaetze von der Einlaufseite)
-    flange_od=184.0,          # mm (Lochkreis 172, Einsatz Ø4 -> Rand 4 mm)
-    spigot_od=160.0,          # mm, Zapfen (Manschettensitz)
-    vent_d=1.2,               # mm, Belueftung Bandraum (2x in Ring A)
-    seal_groove=True,         # Moosgummi-Dichtnut in beiden Ringstirnflaechen
-    pin_d=3.0,                # mm, 2 Zylinderstifte Ring B / Einlauf (Zentrierung)
+    # Haut (Kaufteil Naturkautschuk-/Latexfolie)
+    skin_t=0.25,              # mm
+    skin_e_mpa=1.5,           # ANNAHME Naturkautschuk ca. 40 Shore A
+    skin_nu=0.49,
+    skin_dyn_factor=1.3,      # ANNAHME dynamische Versteifung bei 20-30 Hz
+    skin_prestretch=0.08,     # Umfangsvorspannung: Zuschnitt 8 % kuerzer als der Umfang
+    skin_prestretch_ax=0.04,  # axial beim Einkleben 4 % gedehnt (Markierungen auf der Haut)
+    skin_seat_len=6.0,        # mm, Klebesitz je Bund
+    free_len=20.0,            # mm, freie Hautlaenge zwischen den Bunden (= freier Spalt)
+    # Aderkronen (TPU for AMS, Shore 68D) - Datenblatt Bambu Lab V1.0
+    tpu68_e_xy=1190.0,        # MPa, ISO 527, X-Y
+    tpu68_e_z=600.0,          # MPa, Z (quer zu den Schichten)
+    tpu68_rm_xy=22.4,         # MPa
+    tpu68_rm_z=11.2,          # MPa
+    tpu68_nu=0.45,            # ANNAHME (nicht im Datenblatt)
+    tpu68_dyn_factor=1.2,     # ANNAHME dynamische Versteifung -> obere Abschaetzung
+    crown_flange_t=2.5,       # mm, Flansch (zwischen Gegenflansch und Klemmring)
+    crown_web_r=83.0,         # mm, durchgehender Ring des Flansches (Dichtung bei r 80,5)
+    crown_lobe_w=11.0,        # mm, Lappen um die 8 Schrauben
+    crown_flange_r=91.5,      # mm, Aussenradius der Lappen (Lochkreis 172)
+    crown_collar_ro=78.55,    # mm, Bund aussen = Aderhoehe (Adern laufen buendig weiter)
+    n_veins=10,               # Adern je Krone
+    vein_w=0.8,               # mm, Breite in Umfangsrichtung (2 Bahnen)
+    vein_h=3.0,               # mm, Hoehe radial (r_skin + skin_t .. crown_collar_ro)
+    vein_trunk=5.0,           # mm, Stamm axial ab Bundende
+    vein_tip_clear=4.0,       # mm, Aderende bis zum gegenueberliegenden Bund
+    vein_branch_deg=45.0,     # Aeste <= 45 Grad zur Achse: stuetzfrei druckbar
+    vein_twig_frac=0.5,       # Seitenzweig ab halber Astlaenge, axial
+    seal_groove=True,         # Moosgummi-Dichtnut in Krone A (zum Diffusor)
+    # Klemmringe (PETG)
+    ring_h=8.0,               # mm (Vorgabe <= 10)
+    ring_ri=80.0,             # mm, innen (1,45 mm Luft zu Bund/Adern)
+    ring_web_ro=85.5,         # mm, Steg aussen zwischen den Augen
+    ring_boss_d=10.0,         # mm, Augen um die Einsaetze (Lochkreis 172)
+    pin_d=3.0,                # mm, 2 Zylinderstifte Einlauf / Krone B / Ring B
     pin_deg=(22.5, 202.5),
-    # Faltenbalg (TPU 95A)
-    tpu_e_mpa=26.0,           # ANNAHME, quasistatisch (Datenblaetter TPU 95A: 10-30 MPa)
-    tpu_e_dyn_factor=1.7,     # ANNAHME, dynamische Versteifung -> obere Abschaetzung
-    tpu_nu=0.48,
-    bellows_n=3,              # Anzahl V-Falten (4 Falten: -0,4 Hz, aber 30 mm laenger)
-    bellows_h=15.0,           # mm, Faltenhoehe radial (45 Grad -> Teilung 30 mm)
-    bellows_t=0.8,            # mm, Wand (2 Bahnen a 0,4 mm)
-    valley_clearance=2.0,     # mm, Faltengrund (innen) zum Zapfen, radial
-    cuff_t=1.6,               # mm, Manschette
-    cuff_len=10.0,            # mm, Schlauchschelle 9 mm breit
-    cuff_interference=0.2,    # mm radial Uebermass auf dem Zapfen
-    cuff_face_clear=0.6,      # mm, Manschette zur Ringstirn
-    rib_h=1.6,                # mm, Stuetzringe auf den Faltenkaemmen (aussen)
     p_design_pa=300.0,        # Unterdruck-Auslegung (Vorgabe)
 )
 
-STAND = dict(
-    axis_height=None,         # wird unten berechnet (Achse ueber Boden)
+STAND = dict(                 # Ventilatortraeger (PETG) unter den Anschraubaugen
     lug_x=35.0,               # mm, Anschraubaugen am Stator-Heckmodul, seitlich
     lug_w=12.0,               # mm, Augenbreite (x) und -laenge (z)
-    lug_front_zl=17.0,        # mm ab Stator-Heckmodul-Stirn (hinter dem Stuetzkegel)
+    lug_front_zl=17.0,        # mm ab Stator-Heckmodul-Stirn
     lug_rear_zl=95.0,
-    lug_y=-100.0,             # Unterkante der Augen = Oberseite Staender
-    plate_t=8.0,              # mm, Staenderplatte PETG
+    lug_y=-100.0,             # Unterkante der Augen = Oberseite Traeger
+    plate_t=8.0,              # mm
     plate_w=130.0,            # mm (x)
-    foot_x=45.0,              # mm, Fuesse seitlich
-    foot_span_half=65.0,      # mm, Fuesse axial +- um den Gesamtschwerpunkt
-    foot_z_center=139.0,      # mm, = Schwerpunkt z des abgestuetzten Ventilators (schwingung.py)
+    damper_x=45.0,            # mm, Daempfer seitlich
+    damper_span_half=65.0,    # mm, Daempfer axial +- um den Schwerpunkt
+    damper_z_center=144.0,    # mm, = Schwerpunkt z des abgestuetzten Ventilators (schwingung.py: 144,4)
 )
 
-FOOT = dict(                  # TPU-95A-Ringfeder, radial belastet
-    axis="z",                 # Ringachse laengs zur Ventilatorachse: quer weich (Rollen um
-                              # die Achse), axial steifer (Unterdruckzug, Anfahrstoss)
-    r_mid=11.0,               # mm, mittlerer Ringradius
-    t=2.0,                    # mm, Wand (5 Bahnen)
-    b=14.0,                   # mm, Breite (Ringachse)
+DAMPER = dict(                # TPU-for-AMS-68D-Federpaket: 3 elliptische Ringe nebeneinander
+    axis="z",                 # Ringachse laengs zur Ventilatorachse (quer weich: Rollen)
+    a=26.0,                   # mm, Halbachse waagerecht (Ringmitte der Wand)
+    c=22.0,                   # mm, Halbachse senkrecht
+    t=1.6,                    # mm, Wand (4 Bahnen)
+    b=6.0,                    # mm, Breite eines Rings
+    n_rings=3,
+    ring_gap=3.0,             # mm, Luft zwischen den Ringen
     pad_t=3.0,                # mm, Anschraub-/Standplatte
-    pad_l=20.0,               # mm, Plattenlaenge (z)
-    pad_arc_deg=30.0,         # Ringbereich +- um die Platte gilt als starr angebunden
-    pad_sink=0.6,             # mm, Platte taucht in den Ring ein (Verbindung)
+    pad_l=24.0,               # mm, Plattenlaenge (x)
+    pad_arc_deg=25.0,         # Ringbereich +- um die Platte gilt als starr angebunden
+    pad_sink=0.8,             # mm
+    sigma_allow=5.0,          # MPa, Dauerlast (0,45 Rm_Z = 11,2 MPa, Kriechen)
+    sigma_peak=7.8,           # MPa, kurzzeitig beim Anlauf/Bremsen (0,7 Rm_Z)
 )
-FOOT["height"] = 2 * (FOOT["r_mid"] + FOOT["t"] / 2.0 + FOOT["pad_t"] - FOOT["pad_sink"])
+DAMPER["width"] = DAMPER["n_rings"] * DAMPER["b"] + (DAMPER["n_rings"] - 1) * DAMPER["ring_gap"]
+DAMPER["height"] = 2 * (DAMPER["c"] + DAMPER["t"] / 2.0 + DAMPER["pad_t"] - DAMPER["pad_sink"])
+
+FRAME = dict(                 # Grundgestell: Alu-Profil 20 x 20 Nut 6 (Kaufteil)
+    profile=20.0,
+    profile_kg_m=0.45,        # ANNAHME, 2020 B-Typ ca. 0,4-0,5 kg/m
+    rail_x=210.0,             # mm, Laengsprofile (Mitte), laufen in z
+    z_front=-25.0,            # mm, Gestell vorn (Kupplungsseite)
+    z_rear=355.0,             # mm, Gestell hinten
+    foot_h=15.0,              # mm, Geraetefuesse (Kaufteil)
+    foot_d=30.0,
+    # Querprofile (Mitte z): vorn, unter den Daempferreihen, hinten - die
+    # mittleren werden aus STAND["damper_*"] gesetzt (unten)
+    # Netzteil Mean Well GST360A24-C6P (Datenblatt: 220 x 95 x 46 mm, 1,4 kg,
+    # Eingang IEC C14, Ausgang 1 m UL2464 4 x 16 AWG, Stecker C6P = Molex
+    # 39-01-2060 aeq., Pin 1-3 +V, 4-6 -V; Standard: -V an Schutzleiter)
+    psu=(220.0, 95.0, 46.0), psu_kg=1.4,
+    psu_x=(-185.0, -90.0),    # liegt flach auf den beiden Daempfer-Querprofilen
+    # Elektronikgehaeuse (ESP32-S3, INA226 + Shunt, 24->5 V, Relais, Sicherung)
+    box=(100.0, 62.0, 150.0), # mm aussen (x, y, z)
+    box_x0=76.0,
+    box_wall=2.4,
+    # Not-Aus-Gehaeuse (gelb), auf dem Laengsprofil der Bedienseite (+x)
+    estop=(62.0, 50.0, 62.0), estop_z0=238.0,
+    # Kabelkanal 2-Kammer (Leistung | Signal), Clip-Deckel
+    duct=(30.0, 16.0), duct_wall=1.6,
+)
+FRAME["crossbars_z"] = [FRAME["z_front"] + 10.0,
+                        STAND["damper_z_center"] - STAND["damper_span_half"],
+                        STAND["damper_z_center"] + STAND["damper_span_half"],
+                        FRAME["z_rear"] - 10.0]
+FRAME["top_y"] = STAND["lug_y"] - STAND["plate_t"] - DAMPER["height"]   # Oberkante Profile
+FRAME["floor_y"] = FRAME["top_y"] - FRAME["profile"] - FRAME["foot_h"]
+# Kabelkanal-Abschnitte auf den Profilen: (Achse, fest, von, bis) - Achse x:
+# auf einem Querprofil bei z = fest; Achse z: auf einem Laengsprofil bei x = fest
+FRAME["duct_len"] = 104.0     # alle Abschnitte gleich lang (ein Druckteil)
+FRAME["relief_psu_x"] = -138.5  # Zugentlastung Netzteilleitung auf dem vorderen Querprofil
+# vorn: 3 Abschnitte bis kurz vor den Kanal auf dem Laengsprofil (Deckel 1 mm frei),
+# Laengsprofil Bedienseite: 2 Abschnitte, dahinter das Not-Aus-Gehaeuse
+_x_end = FRAME["rail_x"] - 17.15 - 1.0 - 0.35
+_z_beg = FRAME["crossbars_z"][0] + 17.15 + 1.35
+FRAME["ducts"] = [("x", FRAME["crossbars_z"][0], _x_end - (3 - i) * 104.0, _x_end - (2 - i) * 104.0)
+                  for i in range(3)] + \
+                 [("z", FRAME["rail_x"], _z_beg + i * 104.0, _z_beg + (i + 1) * 104.0) for i in range(2)]
+
+# Elektrik im Grundgestell (Rev. 4, Schaltplan docs/Elektroschema.md)
+ELECTRICS = dict(
+    psu="Mean Well GST360A24-C6P", psu_a=15.0, psu_v=24.0,
+    psu_plug="Molex Mini-Fit Jr. 39-01-2066 (Stecker 6-polig, male) + Crimpkontakte 16 AWG",
+    psu_wire_awg=16, psu_wire_per_pole=3,         # Netzteilleitung UL2464 4 x 16 AWG ... je Pol 3 Kontakte
+    awg16_a=10.0,                 # A je Ader 1,3 mm2 im Buendel (ANNAHME, konservativ)
+    main_mm2=2.5,                 # Hauptstrompfad Sicherung -> Relais -> Shunt -> XT60
+    main_a=24.0,                  # A, Strombelastbarkeit 2,5 mm2 PVC, Verlegeart B2 (DIN VDE 0298-4)
+    motor_mm2=2.5,                # Motorleitung (12 AWG Silikon am Motor, 600 mm)
+    fuse_main_a=20.0,             # Flachsicherung (ATO), direkt nach dem Netzteilstecker
+    fuse_ctrl_a=2.0,              # Steuerkreis (Spule, Wandler)
+    relay_a=40.0,                 # Leistungsrelais 24 V DC Spule, Kontakt >= 30 A bei 24 V DC
+    relay_inrush_a=100.0,         # Einschaltstrom (Elkos im Regler), Relais muss ihn vertragen
+    signal_mm2=0.25,
+    estop_contacts="1 Oeffner (Spulenkreis) + 1 Schliesser (Meldung ESP32 GPIO17)",
+    relay_gpio=6,                 # ESP32-S3 GPIO -> Logik-MOSFET -> Relaisspule (zweiter Abschaltweg)
+    motor_kt=60.0 / (2 * math.pi * 320.0),   # N*m/A aus Kv (= 0,0298)
+    i_peak_a=40.0,                # A, Anlauf/Bremsen (Dauerstrom Motor; Netzteil begrenzt auf ~15 A)
+)
 
 SENSORS = dict(
     # ADXL345-Modul (GY-291, 20,3 x 15,4 mm; Lochbild ANNAHME, nachmessen)
@@ -748,30 +827,19 @@ CONTAINMENT["length"] = AXIAL["containment_len"]
 
 
 def coupling_layout():
-    """Axiale Lage der Kupplung (z < 0, stromauf der Einlauf-Stirn z = 0)."""
+    """Axiale Lage der Kupplung (Rev. 4), z < 0 stromauf der Einlauf-Stirn z = 0."""
     K = COUPLING
-    r_spig = K["spigot_od"] / 2.0
-    r_cuff_i = r_spig - K["cuff_interference"]
-    r_cuff_m = r_cuff_i + K["cuff_t"] / 2.0
-    r_valley_m = r_spig + K["valley_clearance"] + K["bellows_t"] / 2.0
-    trans = r_valley_m - r_cuff_m                      # 45-Grad-Uebergang
-    pitch = 2.0 * K["bellows_h"]
-    bel_len = 2 * K["cuff_len"] + 2 * trans + K["bellows_n"] * pitch
-    faces = bel_len + 2 * K["cuff_face_clear"]         # Abstand der Ringstirnen
-    spigot = (faces - K["gap"]) / 2.0
-    zb = -K["flange_t_b"]                              # Ring B Stirn (Zapfenseite)
-    za = zb - faces                                    # Ring A Stirn (Zapfenseite)
+    tf, h, L, seat = K["crown_flange_t"], K["ring_h"], K["free_len"], K["skin_seat_len"]
+    b_end = -(tf + h)                  # Bundende Krone B (= Beginn freie Haut, stromab)
+    a_end = b_end - L                  # Bundende Krone A
     return dict(
-        ring_b_face=zb, ring_a_face=za,
-        diffusor_face=za - K["flange_t_a"],
-        spigot_len=spigot,
-        bellows_start=za + K["cuff_face_clear"],
-        bellows_len=bel_len,
-        bellows_active=K["bellows_n"] * pitch + 2 * trans,
-        gap_start=za + spigot, gap_end=zb - spigot,
-        r_cuff_m=r_cuff_m, r_valley_m=r_valley_m, r_peak_m=r_valley_m + K["bellows_h"],
-        transition=trans, pitch=pitch,
-        length=K["flange_t_a"] + faces + K["flange_t_b"],
+        crown_b_flange=(-tf, 0.0), ring_b=(b_end, -tf), b_end=b_end,
+        free=(a_end, b_end), a_end=a_end,
+        ring_a=(a_end - h, a_end), crown_a_flange=(a_end - h - tf, a_end - h),
+        diffusor_face=a_end - h - tf,
+        skin=(a_end - seat, b_end + seat),
+        length=tf + h + L + h + tf,
+        r_skin_o=K["r_skin"] + K["skin_t"],
     )
 
 
@@ -850,8 +918,12 @@ PRINT_SLA = dict(
 MATERIALS = dict(
     PA12=dict(density_kg_m3=1010.0, rm_mpa=48.0, e_mpa=1650.0, process="SLS"),
     PETG=dict(density_kg_m3=1270.0, process="FDM"),
-    TPU95A=dict(density_kg_m3=1210.0, process="FDM"),
-    GUMMI=dict(density_kg_m3=930.0, process="Kaufteil (Naturkautschuk-Band)"),
+    TPU68D=dict(density_kg_m3=1260.0, process="FDM"),      # Bambu TPU for AMS, Datenblatt
+    GUMMI=dict(density_kg_m3=930.0, process="Kaufteil (Naturkautschuk-/Latexfolie)"),
+    ALU=dict(density_kg_m3=2700.0, process="Kaufteil (Alu-Profil 20x20)"),
+    PETG_GELB=dict(density_kg_m3=1270.0, process="FDM"),   # Not-Aus-Gehaeuse (gelbes PETG)
+    ELEKTRONIK=dict(density_kg_m3=400.0, process="Kaufteil"),   # Ersatzdichte Huellquader (ANNAHME)
+    NOTAUS=dict(density_kg_m3=900.0, process="Kaufteil"),
     TOUGH_RESIN=dict(density_kg_m3=1100.0, process="SLA"),
     STAHLBLECH_VERZINKT=dict(density_kg_m3=7850.0, rm_mpa=300.0, process="Blech, gerollt"),
 )
@@ -877,12 +949,20 @@ PARTS = [
     dict(nr=11, name="Pruefstueck_Flansch", process="FDM", material="PETG", qty=1),
     dict(nr=12, name="Pruefstueck_Schaufelfuss", process="SLS", material="PA12", qty=1),
     dict(nr=13, name="Pruefstueck_Nabensegment", process="SLS", material="PA12", qty=1),
-    dict(nr=14, name="Kupplungsring_Diffusor", process="FDM", material="PETG", qty=1),
-    dict(nr=15, name="Kupplungsring_Ventilator", process="FDM", material="PETG", qty=1),
-    dict(nr=16, name="Kupplung_Faltenbalg", process="FDM", material="TPU95A", qty=1),
-    dict(nr=17, name="Ventilatorstaender", process="FDM", material="PETG", qty=1),
-    dict(nr=18, name="Daempferfuss", process="FDM", material="TPU95A", qty=4),
+    dict(nr=14, name="Klemmring_Diffusor", process="FDM", material="PETG", qty=1),
+    dict(nr=15, name="Klemmring_Ventilator", process="FDM", material="PETG", qty=1),
+    dict(nr=16, name="Aderkrone_Diffusor", process="FDM", material="TPU68D", qty=1),
+    dict(nr=17, name="Aderkrone_Ventilator", process="FDM", material="TPU68D", qty=1),
+    dict(nr=18, name="Daempferelement", process="FDM", material="TPU68D", qty=4),
     dict(nr=19, name="Zentrierlehre", process="FDM", material="PETG", qty=1),
+    dict(nr=20, name="Ventilatortraeger", process="FDM", material="PETG", qty=1),
+    dict(nr=21, name="Netzteilhalter", process="FDM", material="PETG", qty=2),
+    dict(nr=22, name="Elektronikgehaeuse", process="FDM", material="PETG", qty=1),
+    dict(nr=23, name="Elektronikdeckel", process="FDM", material="PETG", qty=1),
+    dict(nr=24, name="NotAus_Gehaeuse", process="FDM", material="PETG", qty=1),
+    dict(nr=25, name="Kabelkanal", process="FDM", material="PETG", qty=5),
+    dict(nr=26, name="Kabelkanal_Deckel", process="FDM", material="PETG", qty=5),
+    dict(nr=27, name="Zugentlastung", process="FDM", material="PETG", qty=3),
 ]
 
 

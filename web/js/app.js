@@ -101,10 +101,11 @@ function applySectionState() {
  * ------------------------------------------------------------------- */
 
 const parts = []; // { meta, group, meshes:[], capMesh, visible }
-// Explosionsvektoren kommen je Bauteil aus assets/parts.json (berechnet in
-// scripts/assembly.py): Gehaeuse- und Nabenteile wandern entlang der Achse
-// in der Reihenfolge ihrer axialen Lage, das Stator-Heckmodul bleibt stehen,
-// die Rotorschaufeln wandern zusaetzlich gleichmaessig radial nach aussen.
+// Explosion (Rev. 4): je Bauteil Segmente aus assets/parts.json (berechnet in
+// scripts/_explosion.py). Die Teile fahren in umgekehrter Montagereihenfolge
+// nacheinander heraus; der Regler steuert den Gesamtablauf. Segment
+// {t0, t1, v}: Verschiebung, {t0, t1, sxy}: Radiusfaktor (Containment-Blech
+// wird zum Herausziehen enger gerollt).
 
 const loader = new GLTFLoader();
 
@@ -148,7 +149,10 @@ function loadPart(meta) {
   });
 }
 
+let explosionStages = [];
+
 async function loadAll(manifest) {
+  explosionStages = (manifest.explosion && manifest.explosion.stages) || [];
   const ordered = [...manifest.parts].sort((a, b) => a.montage_order - b.montage_order);
   for (const meta of ordered) {
     try {
@@ -193,11 +197,26 @@ function frameCamera() {
  * Explosionsansicht
  * ------------------------------------------------------------------- */
 
+function ease(p) {
+  p = Math.min(Math.max(p, 0), 1);
+  return p * p * (3 - 2 * p);
+}
+
 function applyExplosion(factorPercent) {
   const f = factorPercent / 100;
   for (const p of parts) {
-    const e = p.meta.explode || [0, 0, 0];
-    p.group.position.set(e[0] * f, e[1] * f, e[2] * f);
+    const segs = p.meta.explode_segments || [];
+    let x = 0, y = 0, z = 0, sxy = 1;
+    for (const s of segs) {
+      const q = ease((f - s.t0) / (s.t1 - s.t0));
+      if (s.v) {
+        x += s.v[0] * q; y += s.v[1] * q; z += s.v[2] * q;
+      } else if (s.sxy && f >= s.t0) {
+        sxy = f <= s.t1 ? s.sxy[0] + (s.sxy[1] - s.sxy[0]) * q : s.sxy[1];
+      }
+    }
+    p.group.position.set(x, y, z);
+    p.group.scale.set(sxy, sxy, 1);
   }
 }
 
@@ -208,7 +227,8 @@ function applyExplosion(factorPercent) {
 const MATERIAL_SWATCH = {
   PETG: "#9a9ea6", PA12: "#eeece4", TOUGH_RESIN: "#3a56c7",
   STAHLBLECH_VERZINKT: "#c3cad0", KAUFTEIL: "#2a2c30",
-  TPU95A: "#2f6f8f", GUMMI: "#b5834a",
+  TPU68D: "#2f6f8f", GUMMI: "#b5834a", ALU: "#c7ccd3",
+  PETG_GELB: "#f4cc1a", NOTAUS: "#cc1414", ELEKTRONIK: "#1a7338",
 };
 
 function buildPartsList(ordered) {
@@ -336,9 +356,18 @@ document.getElementById("btnReset").addEventListener("click", () => {
 /* ---- Explosion ---- */
 const explodeSlider = document.getElementById("explodeSlider");
 const explodeValue = document.getElementById("explodeValue");
+const explodeStage = document.getElementById("explodeStage");
 explodeSlider.addEventListener("input", () => {
-  explodeValue.textContent = `${explodeSlider.value} %`;
-  applyExplosion(Number(explodeSlider.value));
+  const v = Number(explodeSlider.value);
+  explodeValue.textContent = `${Math.round(v)} %`;
+  applyExplosion(v);
+  const n = explosionStages.length;
+  if (n && v > 0) {
+    const k = Math.min(n - 1, Math.floor((v / 100) * n));
+    explodeStage.textContent = v >= 100 ? "Alle Teile frei" : `Stufe ${k + 1}/${n}: ${explosionStages[k].name}`;
+  } else {
+    explodeStage.textContent = "Teile fahren in umgekehrter Montagereihenfolge nacheinander heraus.";
+  }
 });
 
 /* ---- Schnittansicht ---- */

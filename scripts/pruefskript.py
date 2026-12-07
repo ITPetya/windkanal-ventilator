@@ -1,10 +1,14 @@
-"""Pruefskript (Rev. 2): Bauraumgrenzen, Massen, Spitzenspiel (gemessen),
+"""Pruefskript (Rev. 4): Bauraumgrenzen, Massen, Spitzenspiel (gemessen),
 Kollisionen/Freigaengigkeit rotierend gegen stehend, Anlage der Flansche
 und der Laufradverschraubung, Containment-Abdeckung, aerodynamische
 Auslegungskriterien, Schwerpunkt des Laufrads.
 
+Rev. 4: Kupplung (Haut + 68D-Adern), Daempferelemente, Explosionsansicht
+mit echter Netzkollision, Grundgestell (Kippen, Rutschen), Elektrik.
+
 Gibt eine Pass/Fail/NICHT GEPRUEFT-Tabelle aus (dokumentiert im
-Auslegungsbericht Abschnitt 14).
+Auslegungsbericht Abschnitt 14) und schreibt das Ergebnis der Explosions-
+pruefung nach out/explosion_check.json (Bericht Abschnitt 17).
 """
 import sys
 import math
@@ -144,9 +148,15 @@ def main():
                        ("02_spinner", "03_nabe", "Spinner/Nabe"),
                        ("08_heckkegel", "06_stator_heckmodul", "Heckkegel/Statornabe"),
                        ("09_schutzgitter", "06_stator_heckmodul", "Schutzgitter/Gitterflansch"),
-                       ("15_kupplungsring_ventilator", "01_einlaufmodul", "Kupplungsring B/Einlauf"),
-                       ("17_ventilatorstaender", "06_stator_heckmodul", "Staender/Anschraubaugen"),
-                       ("18_daempferfuss_1", "17_ventilatorstaender", "Daempferfuss/Staender")]:
+                       ("17_aderkrone_ventilator", "01_einlaufmodul", "Aderkrone B/Einlauf"),
+                       ("15_klemmring_ventilator", "17_aderkrone_ventilator", "Klemmring B/Aderkrone B"),
+                       ("14_klemmring_diffusor", "16_aderkrone_diffusor", "Klemmring A/Aderkrone A"),
+                       ("20_ventilatortraeger", "06_stator_heckmodul", "Traeger/Anschraubaugen"),
+                       ("18_daempferelement_1", "20_ventilatortraeger", "Daempfer/Traeger"),
+                       ("18_daempferelement_1", "00_grundgestell", "Daempfer/Grundgestell"),
+                       ("00_netzteil", "00_grundgestell", "Netzteil/Querprofile"),
+                       ("22_elektronikgehaeuse", "00_grundgestell", "Elektronikgehaeuse/Querprofile"),
+                       ("24_notaus_gehaeuse", "00_grundgestell", "Not-Aus-Gehaeuse/Laengsprofil")]:
         dd, _, _ = DR.min_distance(placed[a], placed[b])
         vv = overlap_volume(placed[a], placed[b])
         check(f"{name}: liegt an, ohne Durchdringung", dd < 1e-3 and vv < 1e-2,
@@ -285,7 +295,7 @@ def main():
           f"(Restwand min {(t_min - w) / 2.0:.2f} mm)")
 
     print("\n" + "=" * 78)
-    print("11) SCHWINGUNGSENTKOPPLUNG, KUPPLUNG, SENSORHALTER (scripts/schwingung.py)")
+    print("11) KUPPLUNG UND SCHWINGUNGSENTKOPPLUNG (Rev. 4, scripts/schwingung.py)")
     print("=" * 78)
     from scripts import schwingung as SW
     K, KA = P.COUPLING, P.COUPLING_AX
@@ -295,28 +305,47 @@ def main():
     check("Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
           max(fn) < SW.F_TARGET and SW.F_ROT / max(fn) >= 3.0,
           f"(max {max(fn):.1f} Hz, Faktor {SW.F_ROT / max(fn):.2f})")
-    check("Obere Abschaetzung (E_TPU x1,7): Faktor >= 2,5 (Isolation weiter wirksam)",
+    check("Obere Abschaetzung (Haut x1,3, 68D E_XY x1,2): Faktor >= 2,5 (Isolation wirksam)",
           SW.F_ROT / max(fu) >= 2.5, f"(max {max(fu):.1f} Hz, Faktor {SW.F_ROT / max(fu):.2f})")
     check("Kanalwand: alle Stufen 0..0,3 mm und nur nach aussen (inkl. Toleranz)",
           all(x["lo"] >= -1e-9 and x["hi"] <= 0.3 + 1e-9 for x in sw["steps"]),
           "(" + ", ".join(f"{x['nom']:+.2f}" for x in sw["steps"]) + " mm)")
-    check("Freier Spalt zwischen den starren Teilen 5-10 mm", 5.0 <= K["gap"] <= 10.0,
-          f"({K['gap']:.1f} mm)")
-    check("Faltenbalg gegen 300 Pa Unterdruck: Beulsicherheit >= 3", sw["vac"]["sf"] >= 3.0,
-          f"(SF {sw['vac']['sf']:.1f}, Flanke {sw['vac']['w_flank']:.2f} mm)")
-    clr = KA["r_valley_m"] - K["bellows_t"] / 2.0 - K["spigot_od"] / 2.0
-    off = float(np.hypot(*sw["static"]["u_coupling"][0:2]))
-    check("Faltengrund zum Zapfen >= 1,0 mm (abzueglich statischer Verlagerung)",
-          clr - off >= 1.0, f"({clr:.2f} - {off:.2f} mm)")
-    check("Daempferfuesse: Einfederung <= 2 mm, Last vorn/hinten 40-60 %",
-          sw["foot_sag"] <= 2.0 and 0.4 <= sw["share_front"] <= 0.6,
-          f"({sw['foot_sag']:.2f} mm, vorn {sw['share_front']*100:.0f} %)")
-    check("Fuesse axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
-          abs(sw["cg"][2] - P.STAND["foot_z_center"]) <= 5.0,
-          f"(Schwerpunkt z {sw['cg'][2]:.1f}, Fussmitte {P.STAND['foot_z_center']:.1f})")
-    d_duct = min(dist(placed["14_kupplungsring_diffusor"], placed[k]) for k in placed
-                 if k.startswith("17_") or k.startswith("18_"))
-    check("Staender/Fuesse ohne Verbindung zur Kanalseite (Abstand > 5 mm)", d_duct > 5.0,
+    sk = sw["skin"]
+    check("Haut gegen 300 Pa Unterdruck: Einbeulung <= 0,15 mm (glatte Wand)", sk["w_max"] <= 0.15,
+          f"({sk['w_max']:.3f} mm, freier Fleck {sk['span_max']:.1f} mm)")
+    vn = sw["vein"]
+    check("Adern gegen 300 Pa: Durchbiegung <= 0,2 mm, Spannung <= 0,2 Rm_Z",
+          vn["w"] <= 0.2 and vn["sigma"] <= 0.2 * K["tpu68_rm_z"],
+          f"({vn['w']:.3f} mm, {vn['sigma']:.2f} MPa)")
+    op = sw["static"]["Anlaufmoment"]
+    check("Adern A/B beruehren sich nicht (lichter Abstand - Verdrehung beim Anlauf >= 3 mm)",
+          sk["gap_ab"] - op["u_circ"] >= 3.0, f"({sk['gap_ab']:.1f} - {op['u_circ']:.2f} mm)")
+    check("Aderspitzen zum Gegenbund: Luft - axiale Verschiebung >= 2 mm",
+          K["vein_tip_clear"] - abs(op["u_coupling"][2]) >= 2.0,
+          f"({K['vein_tip_clear']:.1f} - {abs(op['u_coupling'][2]):.2f} mm)")
+    m_c = sum(sw["coupling_mass"].values())
+    check("Kupplung: Masse <= 1/3 von Rev. 3 (585 g)", m_c <= 585.0e-3 / 3.0,
+          f"({m_c*1000:.0f} g = {m_c/0.585*100:.0f} %)")
+    check("Klemmringe PETG <= 10 mm hoch", K["ring_h"] <= 10.0, f"({K['ring_h']:.0f} mm)")
+    check("Kupplung kurz: Baulaenge Diffusor -> Einlauf <= 50 mm (Rev. 3: 130,8 mm)",
+          KA["length"] <= 50.0, f"({KA['length']:.1f} mm)")
+    dm = sw["damper"]
+    check("Daempfer: Einfederung <= 2 mm, Last vorn/hinten 40-60 %",
+          sw["sag"] <= 2.0 and 0.4 <= sw["share_front"] <= 0.6,
+          f"({sw['sag']:.2f} mm, vorn {sw['share_front']*100:.0f} %)")
+    check("Daempfer axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
+          abs(sw["cg"][2] - P.STAND["damper_z_center"]) <= 5.0,
+          f"(Schwerpunkt z {sw['cg'][2]:.1f}, Daempfermitte {P.STAND['damper_z_center']:.1f})")
+    st0 = sw["static"]["ohne Moment"]
+    check("Daempfer-Dauerspannung (Gewicht + Schub + Unterdruckzug) <= 5 MPa (0,45 Rm_Z, Kriechen)",
+          st0["sigma"] <= P.DAMPER["sigma_allow"], f"({st0['sigma']:.2f} MPa)")
+    check("Daempfer-Spannung kurzzeitig mit Anlaufmoment (40 A) <= 7,8 MPa (0,7 Rm_Z)",
+          op["sigma"] <= P.DAMPER["sigma_peak"], f"({op['sigma']:.2f} MPa)")
+    duct_keys = [k for k in placed if k.startswith(("14_", "16_"))]
+    fan_side = [k for k in placed if k.startswith(("18_", "20_", "27_", "21_", "22_", "24_", "25_", "26_"))
+                or k in ("00_grundgestell", "00_netzteil")]
+    d_duct = min(dist(placed[a], placed[b]) for a in duct_keys for b in fan_side)
+    check("Gestell/Traeger ohne Verbindung zur Kanalseite (Abstand > 5 mm)", d_duct > 5.0,
           f"({d_duct:.1f} mm)")
     SE = P.SENSORS
     vz = (P.AXIAL["vane_zone_start"] - P.AXIAL["stator_offset"],
@@ -326,20 +355,63 @@ def main():
           pad[0] < vz[1] and pad[1] > vz[0],
           f"(Sockel z {pad[0]:.0f}-{pad[1]:.0f}, Leitrad z {vz[0]:.0f}-{vz[1]:.0f} ab Statorstirn)")
     import math as _m
+    from scripts._geom_utils import bolt_circle_positions as _bcp
     MA_ = P.MOTOR_ADAPTER
     tx, ty = (SE["temp_r"] * _m.cos(_m.radians(SE["temp_deg"])),
               SE["temp_r"] * _m.sin(_m.radians(SE["temp_deg"])))
-    walls = [_m.hypot(tx - x, ty - y) - SE["temp_hole_d"] / 2 - P.MOTOR_ADAPTER["standoff_d"] / 2
-             for x, y in __import__("scripts._geom_utils", fromlist=["x"]).bolt_circle_positions(
-                 P.MOTOR["base_mount_count"], P.MOTOR["base_mount_pcd"])]
+    walls = [_m.hypot(tx - x, ty - y) - SE["temp_hole_d"] / 2 - MA_["standoff_d"] / 2
+             for x, y in _bcp(P.MOTOR["base_mount_count"], P.MOTOR["base_mount_pcd"])]
     walls += [_m.hypot(tx - x, ty - y) - SE["temp_hole_d"] / 2 - MA_["counterbore_d"] / 2
-              for x, y in __import__("scripts._geom_utils", fromlist=["x"]).bolt_circle_positions(
-                  MA_["stator_bolt_count"], MA_["stator_bolt_pcd"], 45.0)]
+              for x, y in _bcp(MA_["stator_bolt_count"], MA_["stator_bolt_pcd"], 45.0)]
     check("DS18B20-Bohrung im Motoradapter: Wand >= 1,5 mm zu Augen/Kopfsenkungen, von der "
           "Statornabe erreichbar", min(walls) >= 1.5 and SE["temp_r"] + SE["temp_hole_d"] / 2
           < P.STATOR["hub_bore"] / 2, f"(Wand min {min(walls):.1f} mm)")
-    print(f"  Abgestuetzte Masse {sw['m']:.2f} kg, Boden bei y = {sw['floor_y']:.1f} mm "
-          f"(Achshoehe {-sw['floor_y']:.0f} mm ueber Boden)")
+
+    print("\n" + "=" * 78)
+    print("12) EXPLOSIONSANSICHT: NETZKOLLISION (scripts/_explosion_check.py)")
+    print("=" * 78)
+    from scripts import _explosion_check as XC
+    xr = XC.run()
+    check("Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
+          xr["n_samples"] >= 50, f"({xr['n_samples']} Stellungen, {xr['n_bool']} Schnitttests)")
+    check("Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
+          not xr["collisions"],
+          f"({len(xr['collisions'])} Treffer)" if xr["collisions"] else
+          f"(Rastverbindungen Kanal/Deckel {xr['n_snap']}x elastisch, max {xr['snap_max']:.0f} mm3)")
+    check("Explosion bei 100 %: jedes Teil steht frei (Abstand >= 3 mm)", xr["min_gap"] >= XC.FREE_MIN,
+          f"(min {xr['min_gap']:.1f} mm, {xr['min_gap_part']})")
+    explosion_result = xr
+
+    print("\n" + "=" * 78)
+    print("13) GRUNDGESTELL, STANDSICHERHEIT, ELEKTRIK")
+    print("=" * 78)
+    sb = sw["stab"]
+    check("Kippen durch Schub (4,4 N auf Achshoehe): Sicherheit >= 3", sb["sf_thrust"] >= 3.0,
+          f"(SF {sb['sf_thrust']:.0f})")
+    check(f"Kippen durch Anlauf-/Bremsmoment ({sb['torque']:.2f} N*m) + Schub: Sicherheit >= 3",
+          sb["sf_both"] >= 3.0, f"(SF {sb['sf_both']:.1f})")
+    check("Rutschen (mu = 0,3) unter Schub: Sicherheit >= 2", sb["sf_slide"] >= 2.0,
+          f"(SF {sb['sf_slide']:.1f})")
+    EL = P.ELECTRICS
+    i_cable = EL["awg16_a"] * EL["psu_wire_per_pole"]
+    check("Sicherung 20 A schuetzt Netzteilleitung (3 x 16 AWG je Pol) und 2,5 mm2",
+          EL["fuse_main_a"] <= min(i_cable, EL["main_a"]) and EL["fuse_main_a"] >= EL["psu_a"],
+          f"({EL['psu_a']:.0f} A <= {EL['fuse_main_a']:.0f} A <= {min(i_cable, EL['main_a']):.0f} A)")
+    check("Leistungsrelais >= 30 A bei 24 V DC, Einschaltstrom >= 100 A", EL["relay_a"] >= 30.0
+          and EL["relay_inrush_a"] >= 100.0, f"({EL['relay_a']:.0f} A / {EL['relay_inrush_a']:.0f} A)")
+    from scripts import _gestell as GS
+    bx = GS.elec_box()
+    check("Elektronikgehaeuse: Antenne ueber Kunststoff (>= 30 mm ueber Profil), USB von aussen",
+          bx[3] - GS.TOP >= 30.0, f"(Gehaeuse {bx[3] - GS.TOP:.0f} mm hoch, USB in der Stirnwand)")
+    ex = GS.estop_box()
+    check("Not-Aus auf der Bedienseite (+x) und frei zugaenglich (Oberkante ueber allem im Umkreis 100 mm)",
+          ex[0] > 0 and all(placed[k].val().BoundingBox().ymax < placed["00_notaus_taster"].val().BoundingBox().ymax
+                            for k in placed if k != "00_notaus_taster"
+                            and abs(placed[k].val().BoundingBox().center.x - (ex[0] + ex[1]) / 2) < 100
+                            and abs(placed[k].val().BoundingBox().center.z - (ex[4] + ex[5]) / 2) < 100),
+          f"(x {ex[0]:.0f}..{ex[1]:.0f}, z {ex[4]:.0f}..{ex[5]:.0f})")
+    print(f"  Abgestuetzte Masse {sw['m']:.2f} kg; Geraet {sb['m']:.2f} kg, Achshoehe "
+          f"{-sw['floor_y']:.0f} mm ueber Boden")
 
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")
@@ -348,9 +420,19 @@ def main():
         print(f"  [{'OK  ' if ok else 'FAIL'}]  {name} {detail}")
     print("  [NICHT GEPRUEFT]  Rundheit/Koaxialitaet der gedruckten Bohrung (Fertigung)")
     print("  [NICHT GEPRUEFT]  Festigkeit (nur Handrechnung, Bericht Abschnitt 12)")
-    print("  [NICHT GEPRUEFT]  Schwingungen nur Starrkoerpermodell + Ersatzsteifigkeiten; E-Modul TPU")
-    print("                    messen (Klopftest mit dem ADXL345, Bericht Abschnitt 16)")
+    print("  [NICHT GEPRUEFT]  Schwingungen nur Starrkoerpermodell + Ersatzsteifigkeiten; E-Modul der")
+    print("                    Haut (Naturkautschuk) und Daempfer (68D, Z-Richtung) messen")
+    print("                    (Klopftest mit dem ADXL345, Bericht Abschnitt 16)")
+    print("  [NICHT GEPRUEFT]  Elektrik nur Bemessung (Querschnitte, Sicherungen); Funktion des")
+    print("                    Not-Aus-Kreises bei der Inbetriebnahme pruefen (Elektroschema Abschnitt 6)")
     print("  [NICHT GEPRUEFT]  Masse/Lochbild Diffusorflansch und ADXL345-Platine (ANNAHME)")
+    import json as _json
+    (pathlib.Path(__file__).resolve().parent.parent / "out" / "explosion_check.json").write_text(
+        _json.dumps(dict(n_samples=explosion_result["n_samples"], n_parts=explosion_result["n_parts"],
+                         n_bool=explosion_result["n_bool"], collisions=len(explosion_result["collisions"]),
+                         snap_pairs=explosion_result["n_snap"], snap_max_mm3=round(explosion_result["snap_max"], 1),
+                         min_gap_mm=round(explosion_result["min_gap"], 2),
+                         min_gap_part=explosion_result["min_gap_part"]), indent=2))
     all_ok = all(ok for _, ok, _ in summary)
     print(f"\nGesamtergebnis: {'ALLE BESTANDEN' if all_ok else 'FEHLER VORHANDEN'} "
           f"({sum(ok for _, ok, _ in summary)}/{len(summary)})")

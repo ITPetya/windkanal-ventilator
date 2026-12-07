@@ -1,7 +1,7 @@
-# Montageanleitung (Rev. 3)
+# Montageanleitung (Rev. 4)
 
 Sicherheitshinweis vorab: Sicherheit hat in diesem Projekt Vorrang vor
-Wirkungsgrad. Den Probelauf (Schritt 29) nicht ohne Abdeckung und
+Wirkungsgrad. Den Probelauf (Schritt 35) nicht ohne Abdeckung und
 Sicherheitsabstand durchfuehren - siehe Bericht Abschnitt 9 (Containment
 ist eine Abschaetzung, kein normativer Nachweis).
 
@@ -11,10 +11,12 @@ Statorschaufeln sind fuer diese Richtung ausgelegt; in Gegenrichtung
 foerdert der Ventilator praktisch nichts. Die Richtung wird mit dem
 Reverse-Schalter am Motor eingestellt - **vor dem Einbau** (Schritt 5).
 
-Die Teilenummern beziehen sich auf die Stueckliste (19 Teilnummern; der
-Nachtrag zu Rev. 3 brachte Kupplung 14-16, Staender 17, Daempferfuesse 18
-und Zentrierlehre 19).
-Im 3D-Viewer zeigt die Explosionsansicht dieselbe Reihenfolge.
+Die Teilenummern beziehen sich auf die Stueckliste (27 Teilnummern). Rev. 4
+brachte die neue Kupplung (Klemmringe 14/15, Aderkronen 16/17 aus TPU for
+AMS 68D, Gummihaut), die Daempferelemente 18, den Ventilatortraeger 20
+und das Grundgestell mit Elektronik (21-27).
+Im 3D-Viewer faehrt die Explosionsansicht die Teile in umgekehrter
+Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
 
 ## 1. Pruefkoerper vor dem Hauptdruck
 
@@ -144,63 +146,124 @@ gilt nur der Weg ueber Schritt 5.
     0,75 mm).
 22. Schutzgitter (09) auf den Gitterflansch, 6x M3 x 8.
 
-## 8. Staender, Kupplung zum Diffusor, Inbetriebnahme
+## 8. Grundgestell, Elektronik, Kupplung, Inbetriebnahme
 
-Ventilator und Kanal stehen auf **getrennten** Fuessen. Die einzige
-Verbindung ist die Kupplung (Ringe 14/15, Faltenbalg 16, Gummiband).
-Nichts darf den Ventilatorstaender mit dem Kanalstaender verbinden
-(auch keine Kabelbinder, Leitungen locker in einer Schlaufe fuehren).
+Ventilator und Kanal haben **getrennte** Unterbauten. Der Ventilator
+steht auf vier Daempferelementen auf dem Grundgestell; die einzige
+Verbindung zum Kanal ist die Kupplung (Aderkronen 16/17, Gummihaut).
+Nichts darf Ventilator oder Grundgestell mit dem Kanal verbinden, und
+auch die Ventilatorleitungen haengen in einer losen Schlaufe (kein
+Kabelkanal zwischen Traeger und Gestell), damit sie die Daempfer nicht
+ueberbruecken.
 
-23. **Staender:** 4 Einsaetze von unten in den Staender (17). Die vier
-    Daempferfuesse (18) mit der **Ringachse laengs zur Ventilatorachse**
-    je mit 1x M3 x 8 anschrauben (Schraube von innen durch den Ring,
-    kurzer Winkelschluessel). Ventilator auf den Staender setzen, 4x
+### 8.1 Grundgestell
+
+23. **Profile:** Alu-Profil 20 x 20 Nut 6: 2 Laengsprofile 380 mm, 4
+    Querprofile 400 mm, mit 8 Eckwinkeln 2020 verbinden. Lage der
+    Querprofile (Mitte, ab Gestell-Vorderkante): 10 / 104 / 234 / 370 mm
+    (Daempferreihen auf 104 und 234 mm, siehe `params.FRAME`). **Vor dem
+    Verschrauben** Nutensteine in die obere Nut schieben: vorderes
+    Querprofil 6x M5 + 2x M3, die beiden Daempfer-Querprofile je 8x M5,
+    Laengsprofil Bedienseite (+x) 6x M5. 4 Geraetefuesse unter die
+    Laengsprofile (25 mm von den Enden). Gestell auf einer ebenen
+    Platte ausrichten, alle Fuesse muessen tragen.
+24. **Netzteil:** Mean Well GST360A24-C6P flach auf die beiden Daempfer-
+    Querprofile der linken Seite (-x) legen, **Ausgangsleitung nach vorn,
+    Kaltgeraetebuchse nach hinten** (frei zugaenglich). Die beiden
+    Netzteilhalter (21) ueber das Netzteil, je 2x M5 x 10 in die
+    Nutensteine. Ober- und Unterseite bleiben bis auf die 20-mm-Buegel
+    frei (Konvektion).
+25. **Not-Aus-Gehaeuse (24, gelb):** Pilztaster 22 mm mit der
+    Verdrehsicherung nach vorn einsetzen, Kontaktbloecke (1 Oeffner, 1
+    Schliesser) aufrasten. Leitung (4 x 0,5 mm2) durch die Bohrung an der
+    Stirnseite. Gehaeuse mit 2x M5 x 10 auf das Laengsprofil der
+    Bedienseite, hinten.
+26. **Elektronikgehaeuse (22):** Verdrahtung nach `docs/Elektroschema.md`
+    (Relais, Sicherungen, Wandler, Steuerplatine, Shunt, XT60 und GX16 an
+    der Rueckwand, zwei Kabelverschraubungen M16 an der Bedienseite).
+    Gehaeuse mit 4x M5 x 10 durch den Boden auf die Daempfer-Querprofile
+    der rechten Seite. USB-C des ESP32 zeigt in die Oeffnung der Stirnwand.
+    Deckel (23) mit 4x M3 x 8 erst nach der Pruefung in Schritt 33.
+27. **Kabelkanaele (25):** drei Abschnitte auf dem vorderen Querprofil,
+    zwei auf dem Laengsprofil der Bedienseite, je 2x M5 x 8. Die breite
+    Kammer (ueber dem Profilschlitz) fuer die 24-V-Netzteilleitung, die
+    schmale fuer die Not-Aus-Leitung. Netzteilleitung vorn mit der
+    Zugentlastung (27) auf dem vorderen Querprofil sichern (2x M3 x 8 in
+    M3-Nutensteine, Kabelbinder durch den Schlitz). Deckel (26)
+    aufclipsen.
+
+### 8.2 Ventilator auf den Traeger
+
+28. **Traeger und Daempfer:** 4 Einsaetze von unten in den Traeger (20),
+    4 von oben (Zugentlastungen). Die vier Daempferelemente (18) **mit
+    den Ringen quer zur Ventilatorachse** (Ringachse = Ventilatorachse)
+    oben je mit 1x M3 x 8 an den Traeger schrauben (Schraube von innen
+    durch die offenen Ringe). Ventilator auf den Traeger setzen, 4x
     M3 x 10 von unten in die Anschraubaugen des Stator-Heckmoduls.
-24. **Kupplung vormontieren (am Tisch):**
-    a) Je 8 Einsaetze in die Stirnflaechen von Ring A (14) und Ring B
-       (15), in Ring B zusaetzlich 2 Zylinderstifte Ø3 x 10 einpressen.
-       Moosgummi-Dichtband in beide Dichtnuten.
-    b) Gummiband aus 0,3-mm-Naturkautschukfolie zuschneiden: 22 x 474 mm
-       (Laenge = Umfang Mitte Band, nachmessen), Enden stumpf mit
-       Sekundenkleber zu einem Ring stossen - Naht ohne Ueberlappung.
-    c) Band in den Sitz am Zapfenende von Ring B kleben (flexibler Kleber
-       mit Offenzeit, z. B. MS-Polymer; Band stumpf an die Schulter,
-       Fuge mit Kleber verfuellen).
-    d) Zapfen von Ring B von aussen in die eine Manschette des
-       Faltenbalgs schieben (bis 0,6 mm vor die Ringstirn), Schlauch-
-       schelle anziehen (Schellenschloss zwischen zwei Schrauben).
-    e) Kleber in den Bandsitz von Ring A, Zapfen von Ring A in die andere
-       Manschette schieben. Durch die offene Bohrung von Ring A das freie
-       Bandende in den Sitz fuehren. Abstand der Zapfenenden 10 mm
-       (Messschieber durch die Bohrung), Schelle anziehen, aushaerten
-       lassen. **Die beiden Belueftungsbohrungen Ø1,2 an der Zapfenstirn
-       von Ring A nicht zukleben** (sonst traegt das Band den Unterdruck).
-25. **Ring A an den Diffusor:** Zentrierlehre (19) durch Ring B und das
-    Band in Ring A schieben, bis ihr duenner Teil im Diffusoraustritt
-    sitzt. Ring A mit 8x M3 von der Diffusorseite anschrauben (Laenge =
-    Diffusorflanschdicke + 6 mm, bei 6 mm Flansch M3 x 12), ueber Kreuz
+    Ventilator samt Traeger auf das Gestell stellen: die Daempfer unten je
+    mit 1x M5 x 10 in die Nutensteine der Daempfer-Querprofile.
+29. **Ventilatorleitungen:** Motorleitung (XT60) und Sensorleitung (GX16)
+    je mit einer Zugentlastung (27) am Traeger sichern, dann in einer
+    **losen Schlaufe** (ca. 80 mm Durchhang) zur Rueckwand des
+    Elektronikgehaeuses. Stecken - fertig; zum Abnehmen des Ventilators
+    nur diese beiden Stecker ziehen.
+
+### 8.3 Kupplung (Aderkronen + Gummihaut)
+
+30. **Kupplung vormontieren (am Tisch):**
+    a) Je 8 Einsaetze in die Klemmringe 14 und 15, in Ring 15 zusaetzlich
+       2 Zylinderstifte Ø3 x 12 einpressen. Moosgummi-Dichtband in die
+       Dichtnut von Krone A (16).
+    b) Klemmring 14 von der Aderseite ueber Bund und Adern auf den
+       Flansch von Krone 16 schieben, Ring 15 ebenso auf Krone 17 (die
+       Stifte durch die Stiftbohrungen der Krone).
+    c) **Haut zuschneiden:** Naturkautschuk-/Latexfolie 0,25 mm, Streifen
+       **31,2 x 438 mm** (438 mm = Sitzumfang 474,7 mm / 1,08: 8 %
+       Umfangsvordehnung). Quer zwei Linien 6 mm von den Laengskanten
+       anzeichnen (Sitzende). Enden stumpf mit Sekundenkleber zu einem
+       Ring stossen, Naht ohne Ueberlappung.
+    d) Flexiblen Kleber mit Offenzeit (MS-Polymer) duenn in den Sitz von
+       Krone 17 und auf die Innenkanten ihrer Adern. Haut von innen in
+       den Sitz druecken, bis die Linie an der Sitzkante liegt; die
+       Vordehnung zieht sie glatt.
+    e) Krone 16 ebenso vorbereiten und von der anderen Seite aufschieben,
+       dabei die Adern **auf Luecke** zwischen die Adern von 17 drehen
+       (sie greifen ineinander, ohne sich zu beruehren). Haut auf die
+       zweite Linie ziehen (4 % axiale Vordehnung), Abstand der
+       Bundenden 20 mm (Messschieber). Aushaerten lassen, Haut innen
+       faltenfrei und buendig.
+31. **Krone A an den Diffusor:** Zentrierlehre (19) durch Krone B und die
+    Haut in Krone A schieben, bis ihr duenner Teil im Diffusoraustritt
+    sitzt. 8x M3 von der Diffusorseite durch Diffusorflansch und Kronen-
+    flansch in die Einsaetze von Klemmring 14 (Laenge = Diffusor-
+    flanschdicke + 8 mm, bei 6 mm Flansch M3 x 14), ueber Kreuz
     anziehen, Lehre zurueck herausziehen.
-26. **Ventilator an Ring B:** Ventilator auf seinen Fuessen heranschieben.
-    Hoehe und Seite mit Unterlegplatten unter den Fuessen so einstellen,
-    dass die Stifte von Ring B ohne Anheben in die Stiftbohrungen des
-    Einlaufmoduls gleiten (Kupplung haengt dabei frei). 8x M3 x 12 von
-    hinten durch den Einlauf-Vorderflansch in Ring B. Kontrolle: der
-    Faltenbalg ist ringsum gleichmaessig, der Ventilator laesst sich mit
-    dem Finger leicht seitlich bewegen und federt zurueck.
-27. Netzteil 24 V (≥ 15 A) ueber den INA226 (Shunt 2 mΩ, High-Side) an
-    die beiden Versorgungsleitungen, Signalkabel an den ESP32 (PWM 50 Hz,
-    gemeinsame Masse), ADXL345 (SPI) und DS18B20 (1-Wire) an den ESP32. Bei niedriger
-    Drehzahl kontrollieren, dass die Luft zum Gitter hin austritt.
+32. **Ventilator an Krone B:** Das Grundgestell so vor den Kanal stellen,
+    dass die Stifte von Ring 15 ohne Anheben in die Stiftbohrungen des
+    Einlaufmoduls gleiten (Hoehe mit Unterlegscheiben unter den Gestell-
+    fuessen). 8x M3 x 14 von hinten durch den Einlauf-Vorderflansch und
+    den Flansch von Krone 17 in Ring 15. Kontrolle: die Haut ist innen
+    glatt, die Adern beruehren sich nirgends, der Ventilator laesst sich
+    mit dem Finger leicht seitlich bewegen und federt zurueck.
+
+### 8.4 Pruefung und Inbetriebnahme
+
+33. **Elektrik pruefen** nach `docs/Elektroschema.md` Abschnitt 6
+    (Relais nur nach Freigabe, Not-Aus laesst es abfallen, ESP32-Reset
+    ebenso), dann Deckel (23) aufschrauben. Signalseite: ADXL345 (SPI),
+    DS18B20, Hall und ESC-Signal am GX16. Bei niedriger Drehzahl
+    kontrollieren, dass die Luft zum Gitter hin austritt.
     Drehzahlregler nach Bericht Abschnitt 13 einstellen.
-28. **Klopftest (ohne Motorlauf):** ADXL345 mit 800-3200 Hz auslesen,
+34. **Klopftest (ohne Motorlauf):** ADXL345 mit 800-3200 Hz auslesen,
     gegen das Stator-Heckmodul klopfen (quer, senkrecht, axial) und das
     Spektrum ansehen. Die Starrkoerper-Eigenfrequenzen des Ventilators auf
-    seinen Fuessen muessen unter 30 Hz liegen (Bericht Abschnitt 16).
-    Liegen sie hoeher, ist das TPU steifer als angenommen: Fuesse mit
-    duennerer Wand (params.FOOT["t"]) nachdrucken.
-29. **Temperatur messen:** DS18B20 im Motoradapter (Schritt 8a). Erster Dauerlauf 10 min bei 5500 1/min, alle
-    10 s ablesen; **bei mehr als 60 °C am Motoradapter abschalten** (der
-    Regler sitzt im eingeschlossenen Nabenraum, s. Bericht Abschnitt 8).
+    den Daempfern muessen unter 30 Hz liegen (Bericht Abschnitt 16).
+    Liegen sie hoeher, ist das 68D-Material steifer als angenommen:
+    Daempfer mit duennerer Wand (`params.DAMPER["t"]`) nachdrucken.
+35. **Temperatur messen:** DS18B20 im Motoradapter (Schritt 8a). Erster
+    Dauerlauf 10 min bei 5500 1/min, alle 10 s ablesen; **bei mehr als
+    60 °C am Motoradapter abschalten** (der Regler sitzt im
+    eingeschlossenen Nabenraum, s. Bericht Abschnitt 8).
     **Probelauf bei 1,2-facher Nenndrehzahl (6600 1/min) ausschliesslich
     hinter einer zusaetzlichen, provisorischen Schutzabdeckung und mit
     Sicherheitsabstand.** Niemand haelt sich waehrend des Laufs axial vor
@@ -208,5 +271,5 @@ Nichts darf den Ventilatorstaender mit dem Kanalstaender verbinden
     Waehrend des Hochlaufs die Schwingbeschleunigung (ADXL345) ueber der
     Drehzahl aufzeichnen; ein Maximum beim Durchfahren einer Eigenfrequenz
     darf es nur unterhalb von ca. 1800 1/min (30 Hz) geben.
-30. Erst nach erfolgreichem, vibrationsarmem Probelauf fuer den
+36. Erst nach erfolgreichem, vibrationsarmem Probelauf fuer den
     Schulbetrieb freigeben; Kennlinienmessung nach Bericht Abschnitt 13.

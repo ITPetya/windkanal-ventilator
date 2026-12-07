@@ -5,8 +5,10 @@
 - web/assets/parts.json: Name, Datei, Werkstoff, Verfahren,
   Montagereihenfolge, Begrenzungsquader, Explosions-/Spitzenspiel-Hinweise
 
-- je Bauteil ein Explosionsvektor (aus scripts/assembly.py): Gehaeuse- und
-  Nabenteile entlang der Achse, Rotorschaufeln zusaetzlich radial
+- je Bauteil die Explosions-Segmente (Rev. 4, scripts/_explosion.py):
+  gestaffelter Ablauf in umgekehrter Montagereihenfolge, Wege aus der
+  Geometrie; Segment = {t0, t1, v} (Verschiebung) oder {t0, t1, sxy}
+  (Radiusfaktor, Containment-Blech enger rollen)
 
 Vernetzung mit ABSOLUTER Sehnenabweichung P.MESH_VIEWER (Rev. 1 nutzte
 unbeabsichtigt eine relative Toleranz -> 24- bis 30-Ecke statt Kreisen).
@@ -22,7 +24,7 @@ import cadquery as cq
 import trimesh
 from params import parameters as P
 from scripts import assembly as asm_mod
-from scripts._geom_utils import tube, export_stl
+from scripts._geom_utils import export_stl
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB_ASSETS = ROOT / "web" / "assets"
@@ -42,8 +44,12 @@ MATERIAL_STYLE = {
     "TOUGH_RESIN": dict(color=[0.20, 0.33, 0.78, 1.0], metallic=0.1, roughness=0.35),
     "STAHLBLECH_VERZINKT": dict(color=[0.75, 0.78, 0.80, 0.35], metallic=0.7, roughness=0.35),
     "KAUFTEIL": dict(color=[0.16, 0.17, 0.19, 1.0], metallic=0.6, roughness=0.4),
-    "TPU95A": dict(color=[0.18, 0.44, 0.56, 1.0], metallic=0.0, roughness=0.8),
+    "TPU68D": dict(color=[0.18, 0.44, 0.56, 1.0], metallic=0.0, roughness=0.7),
     "GUMMI": dict(color=[0.71, 0.51, 0.29, 1.0], metallic=0.0, roughness=0.9),
+    "ALU": dict(color=[0.78, 0.80, 0.83, 1.0], metallic=0.8, roughness=0.35),
+    "PETG_GELB": dict(color=[0.96, 0.80, 0.10, 1.0], metallic=0.0, roughness=0.5),
+    "NOTAUS": dict(color=[0.80, 0.08, 0.08, 1.0], metallic=0.0, roughness=0.4),
+    "ELEKTRONIK": dict(color=[0.10, 0.45, 0.22, 1.0], metallic=0.1, roughness=0.6),
 }
 
 
@@ -93,30 +99,12 @@ def main():
             montage_order=part["montage_order"],
             bbox_mm=bbox_of(part["raw_shape"]),
             is_blade=part.get("is_blade", False),
-            explode=[round(v, 2) for v in part["explode"]],
+            explode_segments=part["explode_segments"],
+            group=part.get("group"),
         )
         if part.get("is_blade"):
             entry["angle_deg"] = round(part["angle_deg"], 2)
         parts_meta.append(entry)
-
-    # Containment-Blech: eigenes, nicht gedrucktes Bauteil (Kaufteil Blech),
-    # als halbtransparenter Zylinder zwischen den Anschlagschultern.
-    t_sheet = P.CONTAINMENT["sheet_thickness"]
-    od_casing = P.CONTAINMENT_BLANK["od_casing"]
-    blech = tube(od_casing + 2 * t_sheet, od_casing, P.CONTAINMENT_BLANK["blank_height"],
-                 origin_z=info["containment_start"])
-    glb_name = "00_containment_blech.glb"
-    shape_to_glb(blech, "STAHLBLECH_VERZINKT", GLB_DIR / glb_name)
-    parts_meta.append(dict(
-        id="00_containment_blech", name="Containment_Blech",
-        file=f"assets/glb/{glb_name}", process="Blech, gerollt",
-        material="STAHLBLECH_VERZINKT", montage_order=9,
-        bbox_mm=dict(x=round(od_casing + 2 * t_sheet, 1),
-                     y=round(od_casing + 2 * t_sheet, 1),
-                     z=round(P.CONTAINMENT["length"], 1)),
-        is_blade=False,
-        explode=next(p["explode"] for p in info["parts"] if p["key"] == "01_einlaufmodul"),
-    ))
 
     parts_meta.sort(key=lambda p: (p["montage_order"], p["id"]))
 
@@ -128,6 +116,7 @@ def main():
         else "gegen den Uhrzeigersinn, von der Einlaufseite gesehen",
         axis="z",
         parts=parts_meta,
+        explosion=info["explosion"],
     )
     WEB_ASSETS.mkdir(parents=True, exist_ok=True)
     with open(WEB_ASSETS / "parts.json", "w") as f:

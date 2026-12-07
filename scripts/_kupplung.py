@@ -1,18 +1,27 @@
-"""Gemeinsamer Aufbau der beiden Kupplungsringe (Teile 14 und 15).
+"""Kupplung Rev. 4: gemeinsamer Aufbau der Aderkronen (16/17, TPU for AMS
+68D) und der Klemmringe (14/15, PETG).
 
-Ring = Flansch (Stirnflaeche mit Moosgummi-Dichtnut und 8 Gewindeeinsaetzen
-auf Lochkreis 172 wie der Diffusorflansch) + Zapfen Ø160, auf dem die
-Manschette des TPU-Faltenbalgs mit einer Schlauchschelle geklemmt wird.
-Am Zapfenende sitzt die Ansenkung fuer das Gummiband (Klebesitz), so dass
-dessen Innenflaeche um r_band in der Kanalwand liegt.
+Aderkrone (lokal: z = 0 Flanschflaeche am Gegenflansch, alles in +z):
+- Flansch (crown_flange_t): durchgehender Ring bis r = crown_web_r (traegt
+  die Dichtung) und 8 Lappen um die Schrauben (Lochkreis 172). Der Flansch
+  liegt zwischen Gegenflansch (Diffusor bzw. Einlaufmodul) und Klemmring.
+- Bund: Kanalwand mit Bohrung r_bore bis z = tf + ring_h, am Ende der Sitz
+  fuer die Gummihaut (r_skin .. r_skin + skin_t, skin_seat_len lang).
+- Adern: n_veins Stuecke, je Stamm (axial) + zwei Aeste unter 45 Grad +
+  zwei axiale Seitenzweige; Innenflaeche genau auf dem Hautaussenradius,
+  aussen buendig mit dem Bund. Geometrie wie im FE-Modell
+  (scripts/_haut_fe.vein_polylines), abgewickelt auf r = r_skin + skin_t.
+Gedruckt mit dem Flansch auf dem Bett, Adern wachsen nach oben (<= 45 Grad,
+stuetzfrei).
 
-Lokale Koordinaten: z = 0 Stirnflaeche (liegt am Diffusor bzw. am
-Einlaufmodul an), Zapfen in +z. Gedruckt mit der Stirnflaeche auf dem Bett
-(Flansch unten, Zapfen oben, stuetzfrei).
+Klemmring (lokal: z = 0 Flaeche am Kronenflansch, Ring in +z): Steg r
+ring_ri .. ring_web_ro, 8 Augen mit Gewindeeinsaetzen von z = 0.
 """
+import math
 import cadquery as cq
 from params import parameters as P
 from scripts._geom_utils import revolve_profile, bolt_circle_positions, add_base_chamfer
+from scripts._haut_fe import vein_polylines
 
 K = P.COUPLING
 KA = P.COUPLING_AX
@@ -20,36 +29,101 @@ FL = P.FLANGE_DIFFUSOR
 FAST = P.FASTENER_M3
 
 
-def ring(r_bore, flange_t, vents=False, pins=False):
-    S = KA["spigot_len"]
-    r_fl = K["flange_od"] / 2.0
-    r_sp = K["spigot_od"] / 2.0
-    r_seat = K["r_band"] + K["band_t"]
-    z_end = flange_t + S
-    z_seat = z_end - K["band_seat_len"]
-    pts = [(r_bore, 0.0), (r_fl, 0.0), (r_fl, flange_t), (r_sp, flange_t), (r_sp, z_end),
-           (r_seat, z_end), (r_seat, z_seat), (r_bore, z_seat)]
+def vein_params():
+    return dict(trunk_len=K["vein_trunk"], tip_clear=K["vein_tip_clear"],
+                branch_deg=K["vein_branch_deg"], twig_frac=K["vein_twig_frac"],
+                w=K["vein_w"], h=K["vein_h"])
+
+
+def _segment(p0, p1, z0, r_mid, w, H):
+    """Gerader Steg zwischen zwei Punkten (u, z) der Abwicklung (u auf
+    r_skin_o), radial um r_mid zentriert, Breite w, radiale Hoehe H."""
+    rs = KA["r_skin_o"]
+    pts = []
+    for (u, z) in (p0, p1):
+        ph = u / rs
+        pts.append(cq.Vector(r_mid * math.cos(ph), r_mid * math.sin(ph), z0 + z))
+    d = pts[1] - pts[0]
+    L = d.Length
+    d = d.normalized()
+    phm = (p0[0] + p1[0]) / 2.0 / rs
+    nr = cq.Vector(math.cos(phm), math.sin(phm), 0.0)
+    n = (nr - d * nr.dot(d)).normalized()
+    plane = cq.Plane(origin=pts[0], xDir=d, normal=n)
+    ext = w / 2.0
+    return (cq.Workplane(plane).center(L / 2.0, 0).rect(L + 2 * ext, w)
+            .extrude(H / 2.0, both=True))
+
+
+def veins(z0, phase_deg=0.0):
+    rs, ro = KA["r_skin_o"], K["crown_collar_ro"]
+    P_ = 2 * math.pi * rs / K["n_veins"]
+    la, _ = vein_polylines(P_, K["free_len"], vein_params())
+    r_mid = (rs + ro) / 2.0
+    H = (ro - rs) + 2.0
+    one = None
+    for ln in la:
+        for a, b in zip(ln[:-1], ln[1:]):
+            s = _segment(a, b, z0, r_mid, K["vein_w"], H)
+            one = s if one is None else one.union(s)
+    shell = (cq.Workplane("XY").workplane(offset=z0 - 1).circle(ro).circle(rs)
+             .extrude(K["free_len"] + 2))
+    one = one.intersect(shell)
+    out = None
+    for i in range(K["n_veins"]):
+        v = one.rotate((0, 0, 0), (0, 0, 1), phase_deg + 360.0 * i / K["n_veins"])
+        out = v if out is None else out.union(v)
+    return out
+
+
+def crown(r_bore, phase_deg=0.0, seal=False, pins=False):
+    tf, h, seat = K["crown_flange_t"], K["ring_h"], K["skin_seat_len"]
+    z_end = tf + h
+    rs_o = KA["r_skin_o"]
+    pts = [(r_bore, 0.0), (K["crown_web_r"], 0.0), (K["crown_web_r"], tf),
+           (K["crown_collar_ro"], tf), (K["crown_collar_ro"], z_end),
+           (rs_o, z_end), (rs_o, z_end - seat), (r_bore, z_end - seat)]
     model = revolve_profile(pts)
-    # Dichtnut (Moosgummi 3 mm) wie im Einlaufmodul
-    r_g = (FL["inner_d"] / 2 + FL["pcd"] / 2) / 2.0
-    model = model.cut(cq.Workplane("XY").circle(r_g + FL["seal_width"] / 2)
-                      .circle(r_g - FL["seal_width"] / 2).extrude(FL["seal_groove_depth"]))
-    # 8 Gewindeeinsaetze M3 von der Stirnflaeche
-    model = model.cut(cq.Workplane("XY").pushPoints(bolt_circle_positions(FL["n_bolts"], FL["pcd"]))
-                      .circle(FAST["insert_hole_d"] / 2.0).extrude(FAST["insert_blind_depth"]))
-    if pins:      # Zylinderstifte Ø3 (Zentrierung zum Einlaufmodul)
+    # Lappen um die Schrauben (und die Stifte)
+    angs = [360.0 * i / FL["n_bolts"] for i in range(FL["n_bolts"])]
+    if pins:
+        angs += list(K["pin_deg"])
+    lw = K["crown_lobe_w"]
+    r_pcd = FL["pcd"] / 2.0
+    for a in angs:
+        lobe = (cq.Workplane("XY").center(r_pcd, 0).circle(K["crown_flange_r"] - r_pcd)
+                .extrude(tf)
+                .union(cq.Workplane("XY").center((K["crown_web_r"] - 1 + r_pcd) / 2.0, 0)
+                       .rect(r_pcd - K["crown_web_r"] + 2, lw).extrude(tf)))
+        model = model.union(lobe.rotate((0, 0, 0), (0, 0, 1), a))
+    holes = (cq.Workplane("XY").workplane(offset=-1)
+             .pushPoints(bolt_circle_positions(FL["n_bolts"], FL["pcd"]))
+             .circle(FAST["clearance_hole_d"] / 2.0).extrude(tf + 2))
+    model = model.cut(holes)
+    if pins:
         pp = [bolt_circle_positions(1, FL["pcd"], a)[0] for a in K["pin_deg"]]
+        model = model.cut(cq.Workplane("XY").workplane(offset=-1).pushPoints(pp)
+                          .circle(K["pin_d"] / 2.0).extrude(tf + 2))
+    if seal:      # Moosgummi 3 mm zum Diffusorflansch
+        r_g = (FL["inner_d"] / 2 + FL["pcd"] / 2) / 2.0
+        model = model.cut(cq.Workplane("XY").circle(r_g + FL["seal_width"] / 2)
+                          .circle(r_g - FL["seal_width"] / 2).extrude(FL["seal_groove_depth"]))
+    model = model.union(veins(z_end, phase_deg), clean=False)   # clean() zerstoert die Adern-Kanten
+    return model
+
+
+def clamp_ring(pins=False):
+    h = K["ring_h"]
+    model = (cq.Workplane("XY").circle(K["ring_web_ro"]).circle(K["ring_ri"]).extrude(h))
+    pts = bolt_circle_positions(FL["n_bolts"], FL["pcd"])
+    bosses = cq.Workplane("XY").pushPoints(pts).circle(K["ring_boss_d"] / 2.0).extrude(h)
+    model = model.union(bosses)
+    model = model.cut(cq.Workplane("XY").pushPoints(pts).circle(FAST["insert_hole_d"] / 2.0)
+                      .extrude(FAST["insert_blind_depth"]))
+    if pins:      # Stifte Ø3 von der Einlaufseite durch Krone B in den Ring
+        pp = [bolt_circle_positions(1, FL["pcd"], a)[0] for a in K["pin_deg"]]
+        model = model.union(cq.Workplane("XY").pushPoints(pp).circle(K["ring_boss_d"] / 2.0)
+                            .extrude(h))
         model = model.cut(cq.Workplane("XY").pushPoints(pp).circle(K["pin_d"] / 2.0)
-                          .extrude(flange_t - 1.0))
-    if vents:     # Belueftung des Bandraums: radial ab Bohrung, dann axial zur Zapfenstirn
-        r_ax = (r_seat + r_sp) / 2.0
-        z_v = z_seat - 3.0
-        for ang in (90.0, 270.0):
-            wp = cq.Workplane("XY").transformed(rotate=(0, 0, ang))
-            rad = (cq.Workplane("YZ").workplane(offset=r_bore - 0.5).center(0, z_v)
-                   .circle(K["vent_d"] / 2.0).extrude(r_ax - r_bore + 0.5))
-            ax = (cq.Workplane("XY").workplane(offset=z_v).moveTo(r_ax, 0)
-                  .circle(K["vent_d"] / 2.0).extrude(z_end - z_v + 1.0))
-            model = model.cut(rad.union(ax).rotate((0, 0, 0), (0, 0, 1), ang))
-            del wp
+                          .extrude(h - 2.0))
     return add_base_chamfer(model, P.PRINT_FDM["base_chamfer"])

@@ -1,4 +1,4 @@
-# Design-Review Axialventilator (Rev. 1 → Rev. 2 → Rev. 3)
+# Design-Review Axialventilator (Rev. 1 → Rev. 2 → Rev. 3 → Rev. 4)
 
 Gegenstand: Stand Rev. 1 (Commit `97842db`). Alle Ist-Werte in Schritt 1
 sind **an der erzeugten Geometrie gemessen** (`scripts/design_review.py`:
@@ -467,3 +467,57 @@ Unterdruck und Bewegung.
 Offene Punkte: E-Modul des gedruckten TPU per Klopftest bestaetigen;
 Diffusorflansch und ADXL345-Lochbild nachmessen; die Achshoehe des
 Kanals (137 mm ueber Boden) mit Unterlegplatten abgleichen.
+
+---
+
+## Rev. 4: Viewer, Kupplung, Grundgestell mit Elektronik
+
+Details: Bericht Abschnitt 14, 16 und 17, `docs/Elektroschema.md`.
+Pruefskript: **73/73 bestanden** (Rev. 3: 51/51).
+
+**Kupplung.** Vorgegeben war TPU for AMS 68D statt 95A. Mit
+E = 1190/600 MPa (Datenblatt) waere eine geschlossene 68D-Huelle
+in Torsion 10- bis 30-mal zu steif. Entschieden (Rueckfrage an den
+Nutzer): **Gummihaut + 68D-Adern.** Die 0,25-mm-Haut bildet die glatte
+Kanalwand, die schmalen, hohen, verzweigten Adern stuetzen sie radial und
+geben in der Ebene nach.
+
+**Explosion.** Statt fester linearer Vektoren gibt es 30 Stufen in
+umgekehrter Montagereihenfolge. Die Wege werden aus der Geometrie
+berechnet und mit echter Netzkollision geprueft: 7390 Stellungen, 0
+Durchdringungen, bei 100 % alle Teile ≥ 6,2 mm frei.
+
+### Vergleich Rev. 3 → Rev. 4
+
+| Groesse | Rev. 3 | Rev. 4 |
+|---|---|---|
+| Kupplung | Ringe 14/15 (PETG, 60,4 mm hoch), Faltenbalg 16 (TPU 95A), Gummiband 0,3 mm | Klemmringe 14/15 (PETG, 8 mm), Aderkronen 16/17 (TPU for AMS 68D), Gummihaut 0,25 mm |
+| **Masse Kupplung** | **585 g** (241 + 232,7 + 108,6 + 2,9) | **127 g** (31,9 + 32,7 + 28,6 + 30,3 + 3,5) = **22 %** |
+| Baulaenge Diffusor → Einlauf | 130,8 mm | **41,0 mm** |
+| Stufen der Kanalwand | +0,20 / +0,10 / +0,15 / +0,20 mm | unveraendert (≤ 0,3 mm inkl. Toleranz) |
+| Unterdruck 300 Pa | Balg SF 7,6, Band belueftet | Haut 0,138 mm Einbeulung, Adern 0,147 mm / 1,25 MPa |
+| Unterbau Ventilator | Staender 182,7 g + 4 Fuesse TPU 95A je 4,2 g = 199,5 g, stand auf dem Tisch | Traeger 179,9 g + 4 Daempfer 68D je 9,3 g = 217,2 g, auf dem Grundgestell |
+| Abgestuetzte Masse | 2,26 kg | 2,36 kg |
+| Hoechste Eigenfrequenz nominal / obere Schaetzung | 28,1 / 35,8 Hz (Faktor 3,3 / 2,6) | **25,0** / 35,3 Hz (Faktor **3,7** / 2,6) |
+| Achshoehe ueber Boden | 137 mm | 193 mm |
+| Grundgestell | - | Alu-Profil 2020, ca. 1,32 kg mit Winkeln und Fuessen |
+| Netzteil | lose, 24 V / ≥ 15 A | Mean Well GST360A24-C6P (1,4 kg) in 2 Haltern |
+| Elektronik, Not-Aus | lose, Not-Aus netzseitig (230 V) | Gehaeuse 22/23, Not-Aus 24 mit 40-A-Relais in der 24-V-Leitung, keine 230-V-Verdrahtung |
+| Druckteile Gestell/Elektronik (21-27) | - | 383,5 g |
+| Geraet gesamt (ohne Kanalseite) | ca. 2,3 kg + loses Netzteil | 5,71 kg, Schwerpunkt 102 mm ueber Boden, Kippen SF ≥ 4,1 |
+| **Teilenummern** | **19** | **27** |
+| **Druckteile (Stueck)** | **30** | **49** |
+| Druckmasse gesamt (alle Teile x Anzahl) | 2482 g | 2407 g |
+| Kaufteile neu | - | Gummihaut, Profile, Netzteil mit Mini-Fit-Gegenstecker, Relais, Sicherungen, XT60, GX16, Not-Aus-Pilztaster |
+| Kaufteile entfallen | - | 2 Schlauchschellen, Gummiband 0,3 mm |
+
+Die gemeinsamen Teile 01-13 (1639 g) sind unveraendert. Gegenueber
+Rev. 3 sinkt die Druckmasse um 75 g, obwohl das ganze Gestell mit
+Elektronik dazukommt: Die Kupplung spart 458 g.
+
+Offene Punkte: E-Modul der Daempfer (zwischen E_Z und E_XY) und der Haut
+per Klopftest bestaetigen. Firmware-Aenderungen fuer Relais und Not-Aus
+(`docs/Elektroschema.md` Abschnitt 7) sind beschrieben, aber nicht
+umgesetzt. Die Teilenummer des 16-AWG-Crimpkontakts zum Mini-Fit-Gehaeuse
+beim Haendler waehlen.
+

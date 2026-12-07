@@ -513,9 +513,11 @@ am gebauten Windkanal gemessen:
 
 ## 14. Pruefergebnisse (aus `scripts/pruefskript.py`, tatsaechlich ausgefuehrt)
 
-Rev. 3 mit Nachtrag (Schwingungsentkopplung, Sensorhalter), ausgefuehrt mit allen 19 Teilnummern und der Baugruppe inkl.
+Rev. 4 (neue Kupplung, Daempferelemente, Grundgestell mit Elektronik,
+gestaffelte Explosion), ausgefuehrt mit allen 27 Teilnummern und der Baugruppe inkl.
 vereinfachtem Modell des D-Power BULLET 4108-320 (Haendlermasse, Rest
-ANNAHME). **Gesamtergebnis: 51/51 bestanden.** Spiel, Kollisionen und
+ANNAHME) und vereinfachten Kaufteilen (Profile, Netzteil, Elektronik,
+Not-Aus). **Gesamtergebnis: 73/73 bestanden.** Spiel, Kollisionen und
 Anlagen sind in der Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 
 | Pruefung | Ergebnis |
@@ -539,14 +541,19 @@ Anlagen sind in der Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 | 1,2 n mit 24 V erreichbar | OK - ca. 21,2 V noetig |
 | Flash-Anschluss/Reverse-Schalter im Mittelfenster Ø16 | OK - **fuer die ANNAHME-Lage**, nach Messung erneut pruefen |
 | Kabelkanal-Fuellgrad ≤ 45 % / Wand der Strebe ≥ 1,6 mm | OK - 42 % (Hall + DS18B20 in einem Kabel) / 1,90 mm |
-| Anlagen Ring B/Einlauf, Staender/Anschraubaugen, Daempferfuss/Staender | OK - Abstand 0,000 mm, ohne Durchdringung |
-| Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Abschnitt 16) | OK - max. 28,1 Hz (Faktor 3,3); obere Schaetzung 35,8 Hz (Faktor 2,6, Pruefung ≥ 2,5) |
+| Anlagen Krone B/Einlauf, Klemmringe/Kronen, Traeger/Anschraubaugen, Daempfer/Traeger und Gestell, Netzteil, Elektronik- und Not-Aus-Gehaeuse/Profile | OK - Abstand 0,000 mm, ohne Durchdringung |
+| Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Abschnitt 16) | OK - max. 25,0 Hz (Faktor 3,7); obere Schaetzung 35,3 Hz (Faktor 2,6, Pruefung ≥ 2,5) |
 | Kanalwand-Stufen 0 … 0,3 mm, nur nach aussen | OK - +0,20 / +0,10 / +0,15 / +0,20 mm (± 0,10) |
-| Freier Spalt 5-10 mm / Balg-Beulsicherheit bei 300 Pa ≥ 3 | OK - 10 mm / 7,6 |
-| Faltengrund zum Zapfen ≥ 1,0 mm nach statischer Verlagerung | OK - 2,00 − 0,57 mm |
-| Fuesse: Einfederung ≤ 2 mm, Last 40-60 %, symmetrisch zum Schwerpunkt | OK - 0,79 mm, 52 % vorn, Δz 2,4 mm |
-| Staender ohne Verbindung zur Kanalseite | OK - 130 mm Abstand |
+| Haut bei 300 Pa ≤ 0,15 mm / Adern ≤ 0,2 mm und ≤ 0,2 Rm_Z | OK - 0,138 mm / 0,147 mm, 1,25 MPa |
+| Adern A/B beruehren sich nicht (−Verdrehung beim Anlauf) / Aderspitzen zum Gegenbund | OK - 9,0 − 0,69 mm / 4,0 − 0,23 mm |
+| Kupplung ≤ 1/3 der Rev.-3-Masse / Klemmringe ≤ 10 mm / Baulaenge ≤ 50 mm | OK - 127 g (22 %) / 8 mm / 41 mm |
+| Daempfer: Einfederung, Lastteilung, symmetrisch zum Schwerpunkt | OK - 0,88 mm, 49 % vorn, Δz 1,0 mm |
+| Daempferspannung dauernd ≤ 5 MPa / kurzzeitig mit 1,19 N·m ≤ 7,8 MPa | OK - 4,07 / 6,57 MPa |
+| Gestell/Traeger ohne Verbindung zur Kanalseite | OK - 39,9 mm |
 | ADXL345-Sockel ueber dem Leitrad / DS18B20-Bohrung Wand ≥ 1,5 mm | OK / OK - 2,3 mm |
+| Explosion: ≥ 50 Stellungen, Netzkollision, alle frei bei 100 % (Abschnitt 17.4) | OK - 7390 Stellungen, 0 Durchdringungen, min. 6,2 mm |
+| Kippen Schub / Moment + Schub / Rutschen | OK - SF 10 / 4,1 / 3,8 |
+| Sicherung 20 A, Relais ≥ 30 A, Antenne/USB, Not-Aus auf der Bedienseite | OK |
 
 Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
 (Rev. 2: 170,7 g), Schwerpunkt z = 78,0 mm.
@@ -563,17 +570,24 @@ Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
 | 8 | Heckkegel | FDM | 60 × 60 × 74,8 | 22,9 g |
 | 9 | Schutzgitter | FDM | 180 × 180 × 4 | 64,5 g |
 | 10-13 | Pruefkoerper | FDM/SLS | — | 1,4-36,8 g |
-| 14 / 15 | Kupplungsring Diffusor / Ventilator | FDM | 184 × 184 × 60,4 | 241,0 / 232,7 g |
-| 16 | Kupplung Faltenbalg | FDM TPU 95A | 199,1 × 199,1 × 113,6 | 108,6 g |
-| 17 | Ventilatorstaender | FDM | 200,9 × 130 × 8 | 182,7 g |
-| 18 | Daempferfuss (je Stk., 4 Stk.) | FDM TPU 95A | 28,8 × 24 × 14 | 4,2 g |
-| 19 | Zentrierlehre | FDM | 150,3 × 150,3 × 35 | 60,6 g |
+| 14 / 15 | Klemmring Diffusor / Ventilator | FDM | 182 × 182 × 8 | 31,9 / 32,7 g |
+| 16 / 17 | Aderkrone Diffusor / Ventilator | FDM TPU for AMS 68D | 183 × 183 × 27,1 | 28,6 / 30,3 g |
+| 18 | Daempferelement (je Stk., 4 Stk.) | FDM TPU for AMS 68D | 53,6 × 50 × 24 | 9,3 g |
+| 19 | Zentrierlehre | FDM | 150,3 × 150,3 × 23 | 43,6 g |
+| 20 | Ventilatortraeger | FDM | 197,9 × 130 × 8 | 179,9 g |
+| 21 | Netzteilhalter (je Stk., 2 Stk.) | FDM | 128 × 49,5 × 20 | 17,2 g |
+| 22 / 23 | Elektronikgehaeuse / -deckel | FDM | 150 × 100 × 62 / 5,4 | 143,9 / 45,4 g |
+| 24 | Not-Aus-Gehaeuse | FDM PETG gelb | 91 × 62 × 50 | 47,4 g |
+| 25 / 26 | Kabelkanal / Deckel (je 5 Stk.) | FDM | 104 × 31,6 × 16 / 5,2 | 14,7 / 6,7 g |
+| 27 | Zugentlastung (3 Stk.) | FDM | 32 × 12 × 11,9 | 1,7 g |
 
 **Ausdruecklich NICHT geprueft:** die tatsaechlichen Motormasse
 (Lochbilder, Reglerteil, Lage Flash/Reverse - ANNAHME bis zur Messung);
 Rundheit/Koaxialitaet der gedruckten Bohrung; Festigkeit nur als
 Handrechnung; Kuehlluftstrom und Temperaturen nur abgeschaetzt (Messung
-beim Probelauf); keine CFD, keine FEM, keine Schwingungsanalyse.
+beim Probelauf); keine CFD, keine Festigkeits-FEM; Schwingungen nur als
+Starrkoerpermodell mit Ersatzfedern (Haut aus einem ebenen FE-Modell,
+Daempfer aus einem Stabwerk); Elektrik nur Bemessung.
 
 ## 15. Zusammenfassung aller Annahmen
 
@@ -598,144 +612,145 @@ beim Probelauf); keine CFD, keine FEM, keine Schwingungsanalyse.
 | 17 | Versorgungsleitungen AWG 12 (3,3 mm², Ø4,4), Signal Ø3,2, Hall Ø3,0 | fuer 40 A Dauerstrom; Kanal 5,5 x 22 mm, Fuellgrad 40 % |
 | 18 | Regelstrecke PT1: K ≈ 77 (1/min)/%, τ ≈ 0,27 s; PI-Startwerte Kp 0,007, Ki 0,026 | aus J ≈ 1,9·10⁻⁴ kg·m² und M ~ ω² (Abschnitt 13), beim ersten Lauf nachstellen |
 | 19 | 24-V-Netzteil am 6S-Regler | 24 V ≤ 25,2 V (6S voll); Zulaessigkeit fuer Dauerbetrieb beim Haendler bestaetigen lassen |
-| 20 | TPU 95A gedruckt: E = 26 MPa, ν = 0,48; dynamisch bis x1,7 | Datenblaetter TPU 95A (10-30 MPa); obere Schaetzung fuer Frequenzen, Klopftest beim Aufbau (Abschnitt 16) |
-| 21 | Naturkautschukfolie 0,3 mm: E = 1,5 MPa | ca. 40 Shore A |
-| 22 | Faltenbalg-Steifigkeiten nach EJMA (U-Falte, C_f = 1) | die 45-Grad-V-Falte ist weicher: Werte sind eine obere Schaetzung |
+| 20 | TPU for AMS 68D: Datenblatt E 1190/600 MPa (X-Y/Z), Rm 22,4/11,2 MPa; ν = 0,45 und dynamisch x1,2 **ANNAHME**; Daempfer nominal mit E_Z | Datenblatt Bambu Lab V1.0; stehend gedruckt laeuft die Biegespannung an den Ringflanken quer zu den Schichten |
+| 21 | Naturkautschukfolie 0,25 mm: E = 1,5 MPa, ν = 0,49, dynamisch x1,3; Vordehnung 8 % (Umfang) / 4 % (axial) | ca. 40 Shore A |
+| 22 | Haut-FE: Scheibe + Balken (Adern), Unterdruck als vorgespannte Membran auf Ringbettung | Abschnitt 16.3; Adernanbindung an die Haut als starr verklebt |
 | 23 | Diffusoraustritt Ø150,0, Flansch Ø190, 8x M3 auf Lk 172, Dicke 6 mm | Vorgabe/ANNAHME; Zentrierung von Ring A mit der Zentrierlehre |
-| 24 | Exzentrizitaet/Toleranz je Wandstufe ± 0,10 mm | Zentrierlehre (Ring A), Stifte (Ring B), Folienstaerke ± 0,05 |
+| 24 | Exzentrizitaet/Toleranz je Wandstufe ± 0,10 mm | Zentrierlehre (Krone A), Stifte (Krone B), Folienstaerke ± 0,05 |
 | 25 | ADXL345-Platine GY-291: 20,3 x 15,4 mm, 2 Loecher Abstand 15 mm | ANNAHME, an der Platine pruefen (`params.SENSORS`) |
+| 26 | Schub 4,4 N, Anlauf-/Bremsmoment 1,19 N·m (Kt = 0,0298 N·m/A aus Kv, 40 A), Reibbeiwert Fuss/Tisch 0,3 | konservativ: das Netzteil liefert nur ca. 15-22 A |
+| 27 | Massen Kaufteile: Profil 0,45 kg/m, Netzteil 1,4 kg (Datenblatt), Elektronik 125 g, Not-Aus 110 g | Herstellerangaben/Schaetzung |
+| 28 | Strombelastbarkeit 16 AWG im Buendel 10 A je Ader; 2,5 mm² 24 A | DIN VDE 0298-4, Verlegeart B2; konservativ |
 
-## 16. Schwingungsentkopplung und Sensorhalter (Rev. 3, Nachtrag)
+## 16. Schwingungsentkopplung und Kupplung (Rev. 4)
 
-Ziel: Der Ventilator steht auf eigenen Fuessen und ist mit dem Kanal nur
-ueber eine weiche Kupplung verbunden. Alle Starrkoerper-Eigenfrequenzen
-des Ventilators sollen unter 30 Hz liegen, also mindestens Faktor 3 unter
-der Drehfrequenz von 91,7 Hz bei 5500 1/min. Dann werden Unwuchtkraefte
-nur mit 1/(r²−1) ≤ 1/8 in Kanal und Boden uebertragen. Die Rechnung steht
-in `scripts/schwingung.py`, die Ergebnisse im Pruefskript, Abschnitt 11.
+Ziel: Der Ventilator steht auf Daempferelementen und ist mit dem Kanal
+nur ueber eine weiche Kupplung verbunden. Alle Starrkoerper-
+Eigenfrequenzen sollen unter 30 Hz liegen, also mindestens Faktor 3
+unter der Drehfrequenz von 91,7 Hz bei 5500 1/min. Dann werden
+Unwuchtkraefte nur mit 1/(r²−1) ≤ 1/8 uebertragen. Rechnung:
+`scripts/schwingung.py` und `scripts/_haut_fe.py`, Pruefung im
+Pruefskript Abschnitt 11. Rev. 3 (Ringe, Faltenbalg TPU 95A, Gummiband)
+ist ersetzt: 585 g und 130,8 mm Baulaenge werden zu **127 g und 41 mm**.
 
-### 16.1 Warum ein Gummiband innen und ein Faltenbalg aussen
+### 16.1 Werkstoff TPU for AMS (68D) und das Konzept Haut + Adern
 
-Eine glatte TPU-Huelle Ø150 kann axiale Bewegung nur durch Dehnen oder
-Stauchen ihrer Wand aufnehmen. Dafuer ist k = E·2πRt/L. Mit 0,8 mm Wand,
-10 mm freier Laenge und E = 26 MPa ergibt das **985 N/mm**, bei 2,24 kg
-also eine axiale Eigenfrequenz von rund 91 Hz, genau die Drehfrequenz.
-Weich ist TPU 95A nur, wenn es auf Biegung beansprucht wird, also in
-Falten. Eine Falte zur Stroemung hin waere aber ein Spalt in der
-Kanalwand. Deshalb sind die Aufgaben getrennt:
+Vorgegeben ist Bambu Lab TPU for AMS (Shore 68D). Laut Datenblatt hat es
+E = 1190 MPa in der Druckebene und 600 MPa quer dazu, ist also
+fast so steif wie PETG. Eine geschlossene duennwandige 68D-Huelle Ø150 waere
+in Torsion und Querschub viel zu steif: schon 0,4 mm Wand ergeben
+3000-9000 N·m/rad Torsion. Fuer Rollen < 30 Hz sind ≤ ca. 280 N·m/rad
+zulaessig. Die Weichheit muss deshalb aus der Geometrie kommen:
 
-- **Faltenbalg (Teil 16, TPU 95A) aussen:** traegt den Unterdruck und ist
-  weich. 3 V-Falten unter 45° (stuetzfrei druckbar), Faltenhoehe 15 mm,
-  Wand 0,8 mm, Stuetzringe auf den Kaemmen. Die Manschetten Ø160 (0,2 mm
-  Uebermass, 1,6 mm Wand) sind mit Schlauchschellen auf den Zapfen der
-  Kupplungsringe geklemmt. TPU haelt keine Gewindeeinsaetze, und ein
-  einteiliger Balg mit flachen Flanschen liesse sich nicht um die starren
-  Gegenringe herum montieren.
-- **Gummiband innen:** 0,3 mm Naturkautschukfolie, buendig in Ansenkungen
-  an den Zapfenenden eingeklebt. Es bildet die glatte, spaltfreie
-  Kanalwand ueber den freien Spalt. Zwei Bohrungen Ø1,2 in Ring A
-  belueften den Raum zwischen Band und Balg zum Kanal. Das Band ist damit
-  drucklos und kann sich nicht nach innen woelben; den Unterdruck traegt
-  der Balg.
-- **Kupplungsringe (14/15, PETG):** Bohrbild 8x M3 auf Lk 172 wie der
-  Diffusorflansch, Einsaetze in beiden Ringen. Ring A wird von der
-  Diffusorseite verschraubt und mit der **Zentrierlehre (19)** zentriert.
-  Ring B wird von hinten durch den Einlauf-Vorderflansch verschraubt und
-  mit 2 Zylinderstiften Ø3 zentriert. Die Einsaetze des Einlaufmoduls im
-  Vorderflansch entfallen.
+- **Gummihaut** (Kaufteil, 0,25 mm Naturkautschuk): bildet die glatte
+  Kanalwand und dichtet. Sie ist in je einen 6-mm-Sitz der beiden
+  Kronen buendig eingeklebt und mit 8 % Umfangs- und 4 % Axialvordehnung
+  faltenfrei gespannt.
+- **Aderkronen 16/17** (68D): Flansch mit Lappen fuer 8x M3 (Lk 172),
+  Bund 78,55 mm und je 10 Adern. Die Adern sind 0,8 mm breit
+  (Umfangsrichtung) und 3 mm hoch (radial). Sie verzweigen sich nach 5 mm
+  Stamm in zwei Aeste unter 45° mit je einem Seitenzweig und enden 4 mm
+  vor dem Gegenbund. Die Adern von A und B greifen auf Luecke ineinander,
+  lichter Abstand 9,0 mm. Radial sind sie steif, in der Hautebene
+  biegeweich. Die Haut ist auf ihnen verklebt, sie halten sie gegen den
+  Unterdruck. Die 45°-Aeste drucken ohne Stuetzen.
+- **Klemmringe 14/15** (PETG, 8 mm hoch): klemmen die Kronenflansche,
+  tragen die Gewindeeinsaetze. Krone A wird mit der Zentrierlehre
+  zentriert, Krone B mit zwei Stiften.
 
-**Freier Spalt:** 10 mm zwischen den starren Zapfenenden, nur vom Band
-(innen) und vom Balg (aussen) ueberbrueckt. Er liegt an der Obergrenze
-des Richtwerts: so bleibt das Band schubweich (3,6 N/mm quer), und die
-Folie kann noch ohne Durchhang gespannt werden. Die Zapfen (52,4 mm) tragen
-den Balg radial ausserhalb: Faltengrund 2,0 mm ueber dem Zapfen, nach
-der statischen Verlagerung (0,57 mm) bleiben 1,43 mm. Die Kupplung ist
-**130,8 mm** lang (Diffusorstirn bis Einlaufstirn). Der Ventilator steht
-damit 130,8 mm weiter stromab als in Rev. 3 ohne Kupplung.
+Zwischen Kanal und Ventilator gibt es keinen steifen Weg: Haut und
+Adern von A enden frei vor B und umgekehrt.
 
 ### 16.2 Kanalwand: Stufen und Einfluss auf die Stroemung
 
-Die Wandradien steigen in Stroemungsrichtung nur nach aussen. Eine Stufe
-nach aussen (rueckspringend) ist bei duenner Grenzschicht verlustarm, eine
-vorspringende waere es nicht:
+Die Wandradien steigen in Stroemungsrichtung nur nach aussen. Eine
+rueckspringende Stufe ist bei duenner Grenzschicht verlustarm:
 
 | Uebergang | Radius vorher → nachher | Stufe nominal | mit ± 0,10 mm |
 |---|---|---|---|
-| Diffusor → Ring A | 75,00 → 75,20 | +0,20 | +0,10 … +0,30 |
-| Ring A → Band | 75,20 → 75,30 | +0,10 | 0 … +0,20 |
-| Band → Ring B | 75,30 → 75,45 | +0,15 | +0,05 … +0,25 |
-| Ring B → Einlauf | 75,45 → 75,65 | +0,20 | +0,10 … +0,30 |
+| Diffusor → Krone A | 75,00 → 75,20 | +0,20 | +0,10 … +0,30 |
+| Krone A → Haut | 75,20 → 75,30 | +0,10 | 0 … +0,20 |
+| Haut → Krone B | 75,30 → 75,45 | +0,15 | +0,05 … +0,25 |
+| Krone B → Einlauf | 75,45 → 75,65 | +0,20 | +0,10 … +0,30 |
 
-Danach verengt sich der Einlauf nach einem 4 mm langen zylindrischen
-Absatz mit einem Kegel (Halbwinkel ca. 2,7°) bis z = 18 mm auf Ø150,0, noch
-vor dem Containment und 38 mm vor dem Laufrad. Die Kontraktion
-beschleunigt die Stroemung leicht und ist unkritisch. Die Stufen sind
-mit ≤ 0,3 mm um zwei Groessenordnungen kleiner als die Grenzschichtdicke
-am Diffusoraustritt (einige 10 mm). Der Querschnitt aendert sich um
-ΔA/A ≤ 0,8 %; als Erweiterungsverlust (Borda-Carnot) sind das
-(ΔA/A)²·q < 0,01 Pa. Der Einfluss auf die Stroemung ist damit
-vernachlaessigbar.
+Danach verengt sich der Einlauf mit einem flachen Kegel auf Ø150,0
+(unveraendert gegen Rev. 3). Stufen ≤ 0,3 mm sind um zwei
+Groessenordnungen kleiner als die Grenzschichtdicke; der
+Erweiterungsverlust liegt unter 0,01 Pa. Die Haut beult bei 300 Pa
+zwischen den Adern hoechstens 0,14 mm ein (16.4).
 
-### 16.3 Steifigkeiten (Annahmen TPU 95A: E = 26 MPa, ν = 0,48)
+### 16.3 Steifigkeiten
 
-| Element | axial | quer | Kippen | Torsion | Grundlage |
-|---|---|---|---|---|---|
-| Faltenbalg (3 Falten) | 0,40 N/mm | 2,2 N/mm | 1,6 N·m/rad | 236 N·m/rad | EJMA, U-Falte (obere Schaetzung); Schub der Flanken als Scheibe, Torsion ∫ds/r³ |
-| Gummiband (10 mm frei) | 21,3 N/mm | 3,6 N/mm | — | 40 N·m/rad | duenne Zylinderschale |
-| Daempferfuss je Stueck | 5,1 N/mm (Ringachse) | 0,6 N/mm (quer) | — | — | 3D-Stabwerk (60 Balken), senkrecht 7,0 N/mm |
+**Kupplung (Haut-FE, `scripts/_haut_fe.py`):** abgewickelter Sektor mit
+je einer Ader von A und B (periodisch). Haut als Scheibe (Q4-Elemente,
+0,33 mm), Adern als ebene Balken (E_Z = 600 MPa), knotengleich verklebt,
+Aderwurzeln eingespannt. Ergebnis fuer die ganze Kupplung:
 
-TPU 95A ist in den Datenblaettern mit 10-30 MPa angegeben. Bei 20-90 Hz
-ist das Material steifer, das bildet der Faktor 1,7 als obere Schaetzung
-ab. Die Ringfedern liegen laengs: quer und beim Rollen um die Achse sind
-sie weich, axial steifer, damit der Unterdruckzug (7,6 N bei 300 Pa) und
-der Anfahrstoss keine grossen Wege erzeugen.
+| Richtung | nominal | obere Schaetzung (Haut x1,3, Adern x1,2) |
+|---|---|---|
+| axial | 26,5 N/mm | 34,3 N/mm |
+| Umfang (Schub) | 9,2 N/mm | 11,9 N/mm |
+| quer (= Umfang/2) | 4,6 N/mm | 5,9 N/mm |
+| Torsion (= k_Umfang·R²) | 53 N·m/rad | 68 N·m/rad |
+| Kippen (= k_ax·R²/2) | 75 N·m/rad | 98 N·m/rad |
 
-Reaktionsmoment des Motors: 0,21 N·m im Nennpunkt, beim Anfahren mit
-Rampe < 0,5 N·m. Die Verdrehung betraegt damit < 0,002 rad (0,15 mm am
-Umfang). Die Kupplung nimmt Anlauf- und Bremsstoesse also weich auf.
+**Daempferelement** (3 elliptische Ringe 52 x 44 mm, Wand 1,6 mm, je
+6 mm breit, 3 mm Luft; Stabwerk mit 160 Balken je Ring):
 
-### 16.4 Eigenfrequenzen (Starrkoerper, 6 Freiheitsgrade)
+| Richtung | E_Z = 600 MPa (nominal) | E_XY x 1,2 (obere Schaetzung) |
+|---|---|---|
+| quer x (in der Ringebene) | 0,84 N/mm | 2,0 N/mm |
+| senkrecht y | 6,55 N/mm | 15,6 N/mm |
+| axial z (aus der Ringebene) | 3,40 N/mm | 8,1 N/mm |
 
-Abgestuetzte Masse 2,26 kg (Ventilator mit Motor, Containment-Blech,
-Ring B, halber Balg und halbes Band, Staender, Fuesse). Schwerpunkt
-z = 136,6 mm, 11,4 mm unter der Achse. Masse und Traegheitstensor kommen
-aus dem CAD.
+Die Ringe liegen quer zur Achse: seitlich und beim Rollen sind sie
+weich, axial steifer (Unterdruckzug + Schub). Schmale Ringe statt eines
+breiten halten auch die Steifigkeit aus der Ebene klein (∝ b³).
 
-| Mode | E = 26 MPa | E x 1,7 | Abstand zu 91,7 Hz |
+### 16.4 Eigenfrequenzen, Lasten, Unterdruck
+
+Abgestuetzte Masse **2,36 kg** (Ventilator mit Motor, Containment,
+Krone B, Klemmring B, halbe Haut, Traeger, halbe Daempfer). Schwerpunkt
+z = 145,0 mm, 11,1 mm unter der Achse. Masse und Traegheitstensor kommen
+aus dem CAD. Die Daempfer liegen axial ± 65 mm um z = 144 mm,
+seitlich ± 45 mm.
+
+| Mode | nominal | obere Schaetzung | Faktor zu 91,7 Hz |
 |---|---|---|---|
-| quer (x) | 6,3 Hz | 7,7 Hz | 14,6 / 11,9 |
-| axial (z) | 16,3 Hz | 18,5 Hz | 5,6 / 5,0 |
-| Gieren | 18,6 Hz | 21,1 Hz | 4,9 / 4,3 |
-| senkrecht (y) | 20,1 Hz | 24,9 Hz | 4,6 / 3,7 |
-| Nicken | 26,8 Hz | 33,0 Hz | 3,4 / 2,8 |
-| Rollen um die Achse | 28,1 Hz | 35,8 Hz | 3,3 / 2,6 |
+| quer (x) | 6,5 Hz | 8,8 Hz | 14,0 / 10,4 |
+| senkrecht (y) | 16,5 Hz | 20,2 Hz | 5,6 / 4,5 |
+| Gieren | 16,8 Hz | 21,1 Hz | 5,5 / 4,3 |
+| Rollen um die Achse | 18,4 Hz | 26,1 Hz | 5,0 / 3,5 |
+| axial (z) | 19,2 Hz | 27,1 Hz | 4,8 / 3,4 |
+| Nicken | 25,0 Hz | 35,3 Hz | 3,7 / 2,6 |
 
-**Mit den Nennwerten ist die Vorgabe erfuellt: hoechste Eigenfrequenz
-28,1 Hz, Faktor 3,3.** Wird das TPU bei 20-40 Hz so steif wie in der
-oberen Schaetzung, steigen Nicken und Rollen auf 33-36 Hz (Faktor 2,6).
-Die Isolation wirkt dann noch (Uebertragung ≤ 18 %), die Vorgabe
-Faktor 3 ist aber verfehlt. Gegenmassnahme, falls der Klopftest das zeigt:
-Fusswand von 2,0 auf 1,6 mm (`FOOT["t"]`) und eine 4. Falte
-(`bellows_n`, +30 mm Laenge, −0,4 Hz). Der Parameterscan ergab, dass Nicken
-und Rollen vom Faltenbalg (Torsion) und von den Fuessen unter dem
-Schwerpunkt bestimmt werden.
+**Hoechste Eigenfrequenz nominal 25,0 Hz (Faktor 3,7), Vorgabe erfuellt.**
+In der oberen Schaetzung steigt Nicken auf 35,3 Hz (Faktor 2,6; die
+Uebertragung bleibt ≤ 18 %). Ob die Daempfer nahe E_Z oder E_XY liegen,
+zeigt der Klopftest (16.7); bei Bedarf die Wand `DAMPER["t"]` von 1,6 auf
+1,2 mm reduzieren.
 
-Statische Einfederung der Fuesse 0,79 mm, Last vorn/hinten 52/48 %. Die
-Fuesse liegen axial ± 65 mm um den Schwerpunkt, seitlich ± 45 mm. Die
-Ventilatorachse liegt 137 mm ueber dem Boden. Der Kanal ist mit
-Unterlegplatten unter den Fuessen auf diese Hoehe auszurichten, damit
-die Kupplung im Stand keine Last traegt.
+Lasten (Superposition, Betraege addiert):
 
-### 16.5 Unterdruck (Auslegung 300 Pa)
+- Gewicht: Einfederung 0,88 mm, Last vorn/hinten 49/51 %.
+- Unterdruckzug der Haut p·πR² = 5,4 N plus Schub 4,4 N: axial 0,23 mm.
+- Anlauf-/Bremsmoment 1,19 N·m (40 A, konservativ): Rollen 0,52°,
+  0,69 mm am Umfang - weit unter dem Aderabstand von 9 mm.
+- Daempferspannung dauernd 4,07 MPa (≤ 5 MPa = 0,45 Rm_Z, Kriechen),
+  kurzzeitig mit Moment 6,57 MPa (≤ 7,8 MPa = 0,7 Rm_Z).
 
-- Ringbeulen des Faltenbalgs (Falten als Ringsteifen, I ≈ t·√2·h²/12):
-  p_cr = 3EI/R³ = **2280 Pa, Sicherheit 7,6**. Bei Kriechen unter
-  Dauerlast (E etwa halbiert) bleibt sie ≈ 3,8.
-- Durchbiegung einer Faltenflanke zwischen Kamm und Grund: 0,11 mm.
-- Das Band ist belueftet und daher drucklos; es kann weder einbeulen
-  noch flattern.
-- Unterdruckzug auf den Ventilator: p·πD_m²/4 = 7,6 N zum Diffusor hin.
-  Ihn tragen Fuesse und Band, Weg 0,15 mm.
+Unterdruck 300 Pa: Die Haut ist vorgespannt und auf den Adern sowie in
+den Sitzen verklebt. Der groesste freie Fleck hat 10,2 mm Durchmesser,
+die Einbeulung betraegt **0,138 mm**. Die laengste Ader (20,6 mm) biegt
+sich unter der Last der halben Hautflaeche um 0,147 mm durch, bei 1,25 MPa.
+
+### 16.5 Kupplung ausrichten
+
+Die Ventilatorachse liegt 193 mm ueber dem Boden. Der Kanal ist auf
+diese Hoehe auszurichten (Unterlegscheiben unter den Gestellfuessen),
+damit die Kupplung im Stand keine Last traegt. Die statische
+Verschiebung unter Gewicht (0,70 mm senkrecht) stellt sich beim
+Aufsetzen ein und wird mit dem Ausrichten ausgeglichen.
 
 ### 16.6 Sensorhalter
 
@@ -759,8 +774,8 @@ die Kupplung im Stand keine Last traegt.
 
 1. Klopftest ohne Motor: ADXL345 mit 3200 Hz abtasten und in drei
    Richtungen gegen das Stator-Heckmodul klopfen. Die Spitzen im Spektrum
-   muessen unter 30 Hz liegen. Liegen sie hoeher, Fuesse duenner
-   nachdrucken (siehe 16.4).
+   muessen unter 30 Hz liegen. Liegen sie hoeher, Daempfer mit duennerer
+   Wand nachdrucken (siehe 16.4).
 2. Hochlauf 0 → 6600 1/min mit Rampe, Schwingbeschleunigung ueber der
    Drehzahl aufzeichnen. Resonanzen duerfen nur unter ca. 1800 1/min
    auftreten. Die Firmware kann solche Bereiche als Sperrbereiche
@@ -768,3 +783,73 @@ die Kupplung im Stand keine Last traegt.
 3. Im Betrieb: 1x-Ordnung (91,7 Hz) am Ventilator und, mit dem Sensor kurz
    am Diffusor angeklebt, am Kanal messen. Das Verhaeltnis ist die
    erreichte Isolation (Erwartung ≤ 0,15).
+
+## 17. Grundgestell, Elektrik und Explosionsansicht (Rev. 4)
+
+### 17.1 Aufbau
+
+Gemeinsames Grundgestell aus Alu-Profil 20 x 20 (2 Laengsprofile
+380 mm bei x = ± 210 mm, 4 Querprofile 400 mm), vier Geraetefuesse
+(Achse 193 mm ueber dem Boden). Auf den beiden Daempfer-Querprofilen
+stehen der Ventilator (4 Daempfer), links das Netzteil Mean Well
+GST360A24-C6P (flach, 2 Halter 21, Kaltgeraetebuchse hinten frei) und
+rechts das Elektronikgehaeuse 22/23. Hinten auf dem Laengsprofil der
+Bedienseite sitzt der Not-Aus (Gehaeuse 24, gelb). Kabelkanaele (25/26)
+fuehren Leistung und Signal in zwei Kammern; die Ventilatorleitungen
+haengen in einer losen Schlaufe (Zugentlastungen 27 am Traeger).
+Lagen: `scripts/_gestell.py`, Parameter `params.FRAME`.
+
+### 17.2 Standsicherheit
+
+Geraet ohne Kanalseite 5,71 kg, Schwerpunkt 102 mm ueber dem Boden
+(Netzteil und Profile liegen tief).
+
+| Fall | Kippmoment | Rueckstellmoment | Sicherheit |
+|---|---|---|---|
+| Schub 4,4 N auf Achshoehe 193 mm, um die vorderen Fuesse | 0,85 N·m | m·g·Hebel z | 10 |
+| Anlauf-/Bremsmoment 1,19 N·m + Schub, kleinster Hebel | 2,04 N·m | m·g·Hebel | 4,1 |
+| Rutschen unter Schub (µ = 0,3) | 4,4 N | 16,8 N | 3,8 |
+
+### 17.3 Elektrik
+
+Schaltplan, Querschnitte, Sicherungen und Pruefung: `docs/Elektroschema.md`.
+Im Geraet gibt es keine 230-V-Verdrahtung. Der Not-Aus (Oeffner) liegt
+im Spulenkreis eines 40-A-Leistungsrelais in der 24-V-Motorleitung. Der
+ESP32 kann das Relais ueber GPIO6 zusaetzlich abschalten und bleibt selbst
+versorgt. 20-A-Flachsicherung direkt nach dem Netzteilstecker, XT60 zum
+Ventilator.
+
+### 17.4 Explosionsansicht
+
+Bis Rev. 3 hatte jedes Teil einen festen, linearen Explosionsvektor. Dabei
+teilten sich Containment-Blech und Einlauf einen Vektor, Band und
+Balg ueberlappten auch bei 100 %, und in Zwischenstellungen liefen
+Teile durcheinander (Heckkegel/Stator, Spinner/Einlauf). Rev. 4
+(`scripts/_explosion.py`):
+
+- 30 Stufen in umgekehrter Montagereihenfolge, aeussere und
+  umschliessende Teile zuerst; der Regler steuert den Gesamtablauf, im
+  Viewer steht der Name der laufenden Stufe.
+- Wege aus der Geometrie: fuer jedes Paar wird exakt berechnet, in welchem
+  Wegintervall die Huellquader sich schneiden oder seitlich naeher als
+  3,5 mm kommen (Slab-Verfahren). Umschlossene Teile fahren ganz heraus;
+  steht ein frueher bewegtes Teil im Weg, wird dessen Stufe verlaengert.
+- Motor (Glocke + Grundplatte) ist eine Gruppe. Die Schaufeln heben erst
+  aus den Taschen ab und faechern dann radial auf. Das Containment-Blech
+  wird wie beim Ausbau aufgeweitet (Radius x 1,24 aus der Geometrie),
+  nach vorn abgezogen und wieder geschlossen. Stumpf gestossene Kanal-
+  abschnitte fahren abwechselnd verschieden weit.
+
+**Pruefung mit echter Netzkollision** (`scripts/_explosion_check.py`,
+Pruefskript Abschnitt 12, Ergebnis in `out/explosion_check.json`):
+Viewer-Netze (Toleranz 0,03 mm) als geschlossene manifold3d-Koerper,
+0,05 mm nach innen versetzt (anliegende Flaechen zaehlen nicht). Die
+Abtastung ist so fein, dass sich kein Teil zwischen zwei Stellungen mehr
+als 1 mm bewegt: **7390 Stellungen**, 7317 exakte Schnitttests.
+
+| Ergebnis | Wert |
+|---|---|
+| Durchdringungen > 0,5 mm³ | **0** |
+| Rastverbindungen Kanal/Clip-Deckel (Haken federn ueber den Wulst, gewollt) | 5 Paare, max. 115 mm³ ≤ 158 mm³ Hakenvolumen |
+| kleinster Abstand bei 100 % | **6,2 mm** (Steuerplatine), alle Teile frei |
+

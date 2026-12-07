@@ -1,10 +1,15 @@
-# Druckempfehlungen (Bambu Lab P2S, PETG und TPU 95A) - Rev. 3
+# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 4
 
 Allgemein: Duese 0,4 mm, Wandlinien/Infill als Vielfache von 0,4 mm bzw.
 gaengige Slicer-Prozentwerte. Die Bauteile haben an der Druckbett-Seite
 eine 0,4-mm-Fase (Elefantenfuss, im CAD modelliert). Ueberhaenge sind aus
 der Geometrie abgeschaetzt, **nicht** mit einem Slicer simuliert - vor dem
 Druck grosser Teile die Slicer-Vorschau pruefen.
+
+Rev. 4: TPU 95A entfaellt; alle TPU-Teile sind aus **Bambu Lab TPU for
+AMS (68D)** und laufen ueber das AMS. Die Kupplung besteht aus den
+Aderkronen 16/17, den PETG-Klemmringen 14/15 und einer gekauften
+Gummihaut; neu sind die Teile des Grundgestells 20-27.
 
 Die STL-Dateien sind mit absolutem Sehnenfehler 0,01 mm vernetzt
 (Rev. 1: relativ zur Kantenlaenge, bis 0,6 mm Fehler, Bohrungen als
@@ -21,12 +26,20 @@ Segmenten.
 | 09 | Schutzgitter | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein |
 | 10 | Pruefring Gehaeusebohrung | stehend | 0,20 mm | 3 (1,2 mm) | 15 % | Nein |
 | 11 | Pruefstueck Flansch | liegend | 0,20 mm | 3 (1,2 mm) | 20 % | Nein |
-| 14 | Kupplungsring Diffusor | stehend, **Stirnflaeche (Dichtnut) unten**, Zapfen oben | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - Bandsitz oben offen, Belueftungskanaele Ø1,2 senkrecht/waagerecht |
-| 15 | Kupplungsring Ventilator | wie 14 | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - Stiftbohrungen Ø3 nach dem Druck mit 3-mm-Bohrer nachbohren |
-| 16 | Kupplung Faltenbalg (**TPU 95A**) | stehend, Manschette unten | 0,20 mm | 2 (Falten 0,8 mm), Manschetten 4 | 100 % (nur Waende) | **Nein** - alle Flanken 45°, Stuetzringe als 45°-Fortsetzung der unteren Flanke; Rand (Brim) 5 mm |
-| 17 | Ventilatorstaender | liegend | 0,20 mm | 4 (1,6 mm) | 40 % | Nein |
-| 18 | Daempferfuss x 4 (**TPU 95A**) | **Ringachse senkrecht** (Platten stehen senkrecht) | 0,20 mm | Ring 5 Bahnen (2,0 mm), massiv | 100 % | Nein |
+| 14 | Klemmring Diffusor | liegend, Fase unten | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - 8 mm hoch, 8 Augen fuer Einsaetze |
+| 15 | Klemmring Ventilator | wie 14 | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - Stiftbohrungen Ø3 nach dem Druck mit 3-mm-Bohrer nachbohren |
+| 16 | Aderkrone Diffusor (**TPU for AMS 68D**) | stehend, **Flansch unten**, Adern oben | 0,16 mm | 2 (Adern 0,8 mm = 2 Bahnen), Bund/Flansch 4 | 100 % | **Nein** - Adern stehen senkrecht, Aeste unter 45° (Datenblatt: Ueberhang bis ca. 70°); Hautsitz oben offen |
+| 17 | Aderkrone Ventilator (**TPU for AMS 68D**) | wie 16 | 0,16 mm | wie 16 | 100 % | Nein - Stiftbohrungen Ø3 nachbohren |
+| 18 | Daempferelement x 4 (**TPU for AMS 68D**) | **stehend**: Standplatte (M5) unten, Ringebenen senkrecht | 0,16 mm | Ring 4 Bahnen (1,6 mm), massiv | 100 % | **Ja, nur innen oben**: Baumstuetze "nur auf der Bauplatte" unter dem flachen Scheitel der Ringe (ca. 22 mm, mehr als die 20-mm-Bruecke des Datenblatts) |
 | 19 | Zentrierlehre | stehend, Griffsteg unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein |
+| 20 | Ventilatortraeger | liegend | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - 4 Einsaetze Daempfer (unten), 4 Einsaetze Zugentlastungen (oben) |
+| 21 | Netzteilhalter x 2 | liegend (Buegelprofil auf dem Bett, 20 mm hoch) | 0,20 mm | 4 (1,6 mm) | 40 % | Nein |
+| 22 | Elektronikgehaeuse | Boden unten | 0,20 mm | 3 (1,2 mm) | 20 % | Nein - USB-Ausschnitt 13 mm und XT60-Ausschnitt 16,5 mm werden ueberbrueckt, Rundloecher Ø16,2 drucken als Kreis |
+| 23 | Elektronikdeckel | Oberseite unten | 0,20 mm | 3 (1,2 mm) | 20 % | Nein |
+| 24 | Not-Aus-Gehaeuse (**PETG gelb**) | Oberseite (Tasterbohrung) unten | 0,20 mm | 4 (1,6 mm) | 30 % | Nein - Laschen liegen dann oben |
+| 25 | Kabelkanal x 5 | Boden unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Wulst 0,8 mm aussen ist ein kleiner Ueberhang |
+| 26 | Kabelkanal-Deckel x 5 | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben |
+| 27 | Zugentlastung x 3 | Grundplatte unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Buegel Ø9 wird ueberbrueckt |
 
 Das Stator-Heckmodul hat seit dem Nachtrag zu Rev. 3 unten vier
 Anschraubaugen und aussen den ADXL345-Sockel mit Kabelrinne. Alle drei
@@ -43,26 +56,58 @@ Nabe und Rotoradapter haben Erleichterungstaschen, die zur Rueckseite
 offen sind: beim Dienstleister "Entpulvern mit Druckluft" angeben.
 Tragende Waende ≥ 1,5 mm, Nabenring unter den Nuten 2,0 mm.
 
-## TPU 95A auf dem P2S (Faltenbalg 16, Daempferfuesse 18)
+## TPU for AMS (Shore 68D) auf dem P2S mit AMS (Kronen 16/17, Daempfer 18)
 
-TPU ist weich und wird vom Extruder leicht gestaucht. Die Werte sind
-Erfahrungswerte fuer TPU 95A mit 0,4-mm-Duese (Bambu-Profil "TPU 95A"
-als Ausgang) und vor dem ersten Druck an einem Testturm zu pruefen:
+Werte aus dem Datenblatt **Bambu Lab TPU for AMS, V1.0** (Quelle: Bambu
+Lab, Technical Data Sheet); was dort fehlt, ist als ANNAHME markiert.
 
-- **Spule:** ueber den externen Spulenhalter, **nicht durch das AMS**
-  (weiches Filament). Vorher trocknen: 70 °C, 8 h. Waehrend des Drucks
-  in einer Trockenbox.
-- **Temperatur:** Duese 225-235 °C, Bett 35 °C (strukturierte PEI-Platte).
-  Kammer/Tuer offen, Teilkuehlung 40-60 %.
-- **Geschwindigkeit:** Aussenwand 25 mm/s, Innenwand 35 mm/s, erste Schicht
-  15 mm/s. Max. Volumenstrom 3,5 mm³/s. Beschleunigung max. 1000 mm/s².
-- **Rueckzug:** 0,4-0,8 mm, 20-30 mm/s. Kein "Wipe", kein "Z-Hop"
-  (Stringing an den Falten vermeiden: Naht ausgerichtet hinten).
-- **Fluss:** 1,03-1,05 - der Balg muss luftdicht sein (Unterdruck).
-  Pruefen: Balg mit den Ringen verschliessen und mit dem Mund ansaugen,
-  er muss sich zusammenziehen und langsam wieder entspannen.
-- **Ausrichtung ohne Stuetzen:** Faltenbalg stehend (alle Flanken 45°,
-  Manschetten senkrecht), Daempferfuesse mit senkrechter Ringachse.
-- Die Faltenwand 0,8 mm = 2 Bahnen 0,4 mm: Linienbreite 0,4 mm fest
-  einstellen, damit der Slicer keine Luecke oder Einzelbahn erzeugt
-  (Vorschau: geschlossene Doppelbahn ueber die ganze Faltenhoehe).
+| Eigenschaft | Datenblatt | Verwendung hier |
+|---|---|---|
+| Haerte | 68D | - |
+| Zug-E-Modul X-Y / Z | 1190 / 600 MPa | Adern, Daempfer (Spannung quer zu den Schichten: Z) |
+| Zugfestigkeit X-Y / Z | 22,4 / 11,2 MPa | zulaessig 5 MPa Dauerlast (0,45 Rm_Z, Kriechen) |
+| Bruchdehnung X-Y / Z | > 650 % / 31 % | - |
+| Kerbschlag X-Y / Z | 124,3 / 9,6 kJ/m2 | - |
+| Dichte | 1,26 g/cm3 | Massen |
+| Schmelztemperatur | 183 °C | - |
+| Wasseraufnahme | 1,20 % | Trocknen! |
+| Querkontraktion | - (fehlt) | **ANNAHME** 0,45 |
+| Dynamische Versteifung 20-30 Hz | - (fehlt) | **ANNAHME** x 1,2 als obere Abschaetzung |
+
+**Trocknen (Datenblatt):** Umluftofen 70 °C, 8 h; alternativ auf dem
+Heizbett 80-90 °C, 12 h (Datenblatt nennt den X1; auf dem P2S genauso,
+Spule mit Karton abdecken - ANNAHME). Lagern unter 20 % rel. Feuchte;
+im AMS mit frischem Trockenmittel. Feucht gedrucktes TPU schaeumt, die
+Adern werden porös und weich - bei Knistern/Faeden sofort nachtrocknen.
+
+**Druckeinstellungen (Datenblatt, Bambu-Profil "Bambu TPU for AMS"):**
+
+- **Zufuehrung durch das AMS** ist bei diesem Material vorgesehen (68D
+  ist steif genug); keine weichen TPU-Sorten ins AMS einlegen.
+- **Duese:** 0,4 mm (Datenblatt: 0,4/0,6/0,8), **230 °C** (Bereich
+  220-240 °C).
+- **Platte:** strukturierte oder glatte PEI-Platte **mit Klebestift**
+  (Datenblatt: Kleber noetig), **Bett 30-35 °C**.
+- **Kammer:** 25-45 °C, Tuer zu; **Teilkuehlung an**.
+- **Geschwindigkeit:** unter 250 mm/s (Datenblatt). Fuer die 0,8-mm-
+  Adern: Aussenwand 60 mm/s, Innenwand 100 mm/s, erste Schicht 30 mm/s
+  (ANNAHME, ruhigere Bahnen an den duennen Waenden).
+- **Rueckzug:** 0,8-1,4 mm bei 20-40 mm/s (Datenblatt) - Profilwert
+  lassen; Naht "ausgerichtet hinten".
+- **Ueberhang/Bruecke:** bis ca. 70° Ueberhang, Bruecken bis 20 mm
+  (Datenblatt). Die Adern haben 45-Grad-Aeste, die Kronen brauchen keine
+  Stuetzen; nur im Daempfer ist der Ringscheitel breiter als 20 mm.
+- **Nicht tempern** (Datenblatt: Tempern nicht empfohlen).
+- **Ader = 2 Bahnen:** Linienbreite 0,4 mm fest einstellen; in der
+  Vorschau muessen die Adern als geschlossene Doppelbahn bis oben laufen.
+
+**Pruefkoerper zuerst:** einen Daempfer (18) drucken, mit 0,5 kg
+belasten - er soll ca. 0,8 mm einfedern (Rechnung: 0,6 kg je Daempfer, 0,88 mm mit E_Z). Wenn
+er deutlich weniger einfedert (Material steifer als E_Z), steigt die
+obere Eigenfrequenz; dann mit dem ADXL345-Klopftest messen (Bericht
+Abschnitt 16.7).
+
+## Gummihaut (Kaufteil, nicht gedruckt)
+
+Naturkautschuk-/Latexfolie 0,25 mm (ca. 40 Shore A). Zuschnitt und
+Einkleben: Montageanleitung Abschnitt 8.

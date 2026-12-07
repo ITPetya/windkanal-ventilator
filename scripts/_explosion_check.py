@@ -1,0 +1,144 @@
+"""Kollisionspruefung der gestaffelten Explosionsansicht mit echten Netzen.
+
+- Netze: die Viewer-GLBs (web/assets/glb, Toleranz 0,03 mm), Ecken
+  verschweisst, als geschlossene manifold3d-Koerper.
+- Jedes Netz wird um SHRINK entlang der Eckennormalen nach innen versetzt:
+  in Einbaulage anliegende Flaechen (verschieden tesselliert, Abweichung
+  <= 0,03 mm) zaehlen so nicht als Durchdringung, echte Durchdringungen
+  > 0,1 mm schon.
+- Abtastung: je Stufe so fein, dass sich kein Teil zwischen zwei
+  Stellungen um mehr als STEP_MM bewegt (Ease-Kurve beruecksichtigt), dazu
+  Anfang und Ende jeder Stufe und N_UNIFORM gleichmaessige Stellungen.
+- Je Stellung: Grobtest der Begrenzungsquader, dann exaktes Schnittvolumen
+  (manifold3d) fuer jedes Paar, dessen Quader sich schneiden. Ein Paar mit
+  unveraenderter Relativlage wird nicht erneut gerechnet.
+- Rastverbindung Kabelkanal/Clip-Deckel: die Rasthaken federn beim
+  Abziehen ueber den Wulst (gewollt). Fuer genau diese Paare ist ein
+  Schnittvolumen bis zum Volumen der beiden Rasthaken zulaessig (V_SNAP);
+  es wird getrennt ausgewiesen.
+- Bei 100 %: kleinster Abstand jedes Teils zu allen anderen (min_gap).
+"""
+import json
+import pathlib
+import numpy as np
+import trimesh
+import manifold3d as mf
+
+from scripts import _explosion as EX
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SHRINK = 0.05          # mm
+V_TOL = 0.5            # mm^3, Schnittvolumen, ab dem ein Paar als Durchdringung gilt
+N_UNIFORM = 120
+STEP_MM = 1.0          # mm, groesster Weg eines Teils zwischen zwei Stellungen
+FREE_MIN = 3.0         # mm, Mindestabstand jedes Teils bei 100 %
+
+
+def _snap_volume():
+    from params import parameters as P
+    # 2 Haken je Deckel: Laenge x 0,8 mm x (Wulst 0,8 + Spiel 0,15)
+    return 2 * P.FRAME["duct_len"] * 0.8 * (0.8 + 0.15)
+
+
+def _is_snap(a, b):
+    na, nb = sorted((a, b))
+    return (na.startswith("25_kabelkanal_") and nb.startswith("26_kabelkanal_deckel_")
+            and na.rsplit("_", 1)[1] == nb.rsplit("_", 1)[1])
+
+
+def load_meshes(manifest):
+    out = {}
+    for p in manifest["parts"]:
+        m = trimesh.load(str(ROOT / "web" / p["file"]), force="mesh")
+        m.merge_vertices()
+        m.update_faces(m.unique_faces())
+        m.remove_unreferenced_vertices()
+        v = m.vertices - m.vertex_normals * SHRINK
+        man = mf.Manifold(mf.Mesh(vert_properties=np.asarray(v, np.float32),
+                                  tri_verts=np.asarray(m.faces, np.uint32)))
+        if man.status() != mf.Error.NoError:
+            raise RuntimeError(f"{p['id']}: kein geschlossenes Netz ({man.status()})")
+        out[p["id"]] = man
+    return out
+
+
+def samples(manifest):
+    st = manifest["explosion"]["stages"]
+    n = len(st)
+    s = set(np.round(np.linspace(0.0, 1.0, N_UNIFORM + 1), 6))
+    for k, stg in enumerate(st):
+        travel = max(stg["s"], 6.0)                        # Rollen des Blechs: ca. 6 mm radial
+        m = max(4, int(np.ceil(1.5 * travel / STEP_MM)))   # Ease: Hoechstgeschwindigkeit x1,5
+        for i in range(m + 1):
+            s.add(round((k + i / m) / n, 7))
+    return sorted(s)
+
+
+def _aabb(man, off, sc):
+    lo, hi = np.array(man.bounding_box()[:3]), np.array(man.bounding_box()[3:])
+    lo = lo * [sc, sc, 1] + off
+    hi = hi * [sc, sc, 1] + off
+    return np.minimum(lo, hi), np.maximum(lo, hi)
+
+
+def run(manifest=None, verbose=True):
+    if manifest is None:
+        manifest = json.loads((ROOT / "web" / "assets" / "parts.json").read_text())
+    meshes = load_meshes(manifest)
+    segs = {p["id"]: p.get("explode_segments", []) for p in manifest["parts"]}
+    keys = list(meshes)
+    fs = samples(manifest)
+    done = {}
+    worst = []
+    snap = {}
+    v_snap = _snap_volume()
+    n_bool = 0
+    for f in fs:
+        st = {k: EX.state(segs[k], f) for k in keys}
+        boxes = {k: _aabb(meshes[k], *st[k]) for k in keys}
+        for i, a in enumerate(keys):
+            la, ha = boxes[a]
+            for b in keys[i + 1:]:
+                lb, hb = boxes[b]
+                if np.any(la >= hb) or np.any(lb >= ha):
+                    continue
+                rel = (tuple(np.round(st[b][0] - st[a][0], 3)), round(st[a][1], 4), round(st[b][1], 4))
+                if done.get((a, b)) == rel:
+                    continue
+                done[(a, b)] = rel
+                ma = meshes[a].scale([st[a][1], st[a][1], 1.0]).translate(st[a][0].tolist())
+                mb = meshes[b].scale([st[b][1], st[b][1], 1.0]).translate(st[b][0].tolist())
+                v = (ma ^ mb).volume()
+                n_bool += 1
+                if _is_snap(a, b) and v <= v_snap:
+                    snap[(a, b)] = max(snap.get((a, b), 0.0), v)
+                elif v > V_TOL:
+                    worst.append((v, f, a, b))
+    # 100 %: jedes Teil frei
+    st = {k: EX.state(segs[k], 1.0) for k in keys}
+    placed = {k: meshes[k].scale([st[k][1], st[k][1], 1.0]).translate(st[k][0].tolist()) for k in keys}
+    group = {p["id"]: p.get("group") or p["id"] for p in manifest["parts"]}
+    gaps = {}
+    for a in keys:
+        # Gruppen (Motor: Glocke + Grundplatte) bleiben beisammen
+        g = min(placed[a].min_gap(placed[b], FREE_MIN * 4) for b in keys if group[b] != group[a])
+        gaps[a] = g + 2 * SHRINK
+    worst.sort(reverse=True)
+    res = dict(n_samples=len(fs), n_parts=len(keys), n_bool=n_bool, collisions=worst,
+               snap_max=max(snap.values(), default=0.0), snap_allowed=v_snap, n_snap=len(snap),
+               min_gap=min(gaps.values()), min_gap_part=min(gaps, key=gaps.get), gaps=gaps)
+    if verbose:
+        print(f"  Explosion: {len(fs)} Stellungen, {len(keys)} Teile, {n_bool} exakte Schnitttests")
+        for v, f, a, b in worst[:15]:
+            print(f"    DURCHDRINGUNG {v:8.1f} mm3 bei {f*100:5.1f} %: {a} / {b}")
+        if snap:
+            print(f"  Rastverbindungen Kanal/Deckel: {len(snap)} Paare, Haken federn ueber den Wulst "
+                  f"(max {res['snap_max']:.0f} mm3 <= {v_snap:.0f} mm3 Hakenvolumen)")
+        print(f"  Bei 100 %: kleinster Abstand {res['min_gap']:.1f} mm ({res['min_gap_part']})")
+    return res
+
+
+if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, str(ROOT))
+    run()
