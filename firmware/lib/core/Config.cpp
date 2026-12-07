@@ -92,6 +92,7 @@ void Config::validate(std::vector<std::string>* notes) {
   clampNote(resonance.detect_factor, 1.1f, 10.0f, "res.detect_factor", notes);
   clampNote(resonance.detect_abs_g, 0.005f, 2.0f, "res.detect_abs", notes);
   clampNote(resonance.band_margin_rpm, 25.0f, 600.0f, "res.band_margin", notes);
+  clampNote(resonance.baseline_window_steps, 2, 40, "res.baseline_window", notes);
   clampNote(resonance.abort_vib_g, 0.05f, L.vib_rms_trip_g, "res.abort_vib", notes);
 
   // --- Messkette -----------------------------------------------------

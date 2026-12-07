@@ -81,6 +81,44 @@ VibrationResult analyseWindow(const float* ax, const float* ay, const float* az,
                               std::size_t n, float fs_hz, float f_rot_hz,
                               int blade_count);
 
+/// Sammelt Abtastwerte zu einem Analysefenster.
+///
+/// Der Beschleunigungssensor liefert in Blöcken von 25 Werten (FIFO-
+/// Watermark); die Analyse braucht ein Fenster von 1024 Werten
+/// (= 320 ms bei 3200 Hz). Diese Klasse puffert die Blöcke, bis das
+/// Fenster voll ist, und wertet es dann aus. Hardwarefrei, damit die
+/// Fensterlogik im Host-Test geprueft werden kann.
+class VibrationAccumulator {
+ public:
+  void configure(std::size_t window, float fs_hz, int blade_count);
+
+  /// Einen Block anhaengen. Rueckgabe: true, wenn dadurch ein Fenster
+  /// voll geworden und ausgewertet wurde.
+  bool push(const float* ax, const float* ay, const float* az,
+            std::size_t n, float f_rot_hz);
+
+  /// Letztes vollstaendig ausgewertetes Fenster.
+  const VibrationResult& result() const { return result_; }
+  bool hasResult() const { return has_result_; }
+  std::size_t filled() const { return filled_; }
+  std::size_t window() const { return window_; }
+  void reset();
+
+  /// Spektrum des letzten vollen Fensters (radiale Achse x), fuer die
+  /// Anzeige. Gibt false zurueck, wenn noch kein Fenster vorliegt.
+  bool spectrum(std::vector<float>* out, float* bin_hz) const;
+
+ private:
+  std::size_t window_ = 1024;
+  float fs_hz_ = 3200.0f;
+  int blade_count_ = 9;
+  std::vector<float> bx_, by_, bz_;
+  std::vector<float> last_x_;   ///< Kopie des letzten vollen Fensters
+  std::size_t filled_ = 0;
+  bool has_result_ = false;
+  VibrationResult result_{};
+};
+
 /// Median einer Kopie der Werte (fuer die Grundlinie des Resonanzlaufs).
 float median(std::vector<float> values);
 

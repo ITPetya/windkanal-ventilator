@@ -249,18 +249,72 @@ void run_resonance_tests() {
     CHECK(a.bands.empty());
   }
 
-  WK_CASE("Median als Grundlinie ist robust gegen breite Resonanzen") {
-    // Ein Drittel der Stufen liegt hoch; der Median bleibt trotzdem auf
-    // der Grundlinie, ein Mittelwert waere deutlich hochgezogen.
+  WK_CASE("Median als Grundlinie ist robust gegen den Ausschlag selbst") {
+    // Die Resonanz ist 5 von 30 Stufen breit, das Grundlinienfenster
+    // +-7 Stufen. Der Median bleibt dadurch auf der Grundlinie, ein
+    // Mittelwert waere deutlich hochgezogen und die Resonanz damit
+    // unterbewertet.
     std::vector<ResonanceStep> steps;
     for (int i = 0; i < 30; ++i) {
       const float n = 1500.0f + 100.0f * static_cast<float>(i);
-      steps.push_back(mk(n, (i < 10) ? 0.60f : 0.10f));
+      steps.push_back(mk(n, (i >= 10 && i < 15) ? 0.60f : 0.10f));
     }
     ResonanceConfig c;
     const ResonanceAnalysis a = analyseResonance(steps, c);
     CHECK_NEAR(a.baseline_rms_g, 0.10f, 0.001);
     CHECK(a.bands.size() == 1);
+    for (const ResonanceStep& s : a.steps) {
+      if (s.flagged) CHECK_NEAR(s.baseline_g, 0.10f, 0.001);
+    }
+  }
+
+  WK_CASE("steigender Grundpegel (Unwucht ~ n^2) sperrt nichts") {
+    // Ohne jede Resonanz, aber mit dem physikalisch unvermeidlichen
+    // Anstieg: die Unwuchtkraft waechst mit n^2, bei 6000 1/min also
+    // auf das Neunfache des Werts bei 2000 1/min. Eine einzige
+    // Grundlinie ueber den ganzen Lauf wuerde hier den oberen
+    // Drehzahlbereich sperren.
+    std::vector<ResonanceStep> steps;
+    for (float n = 2000.0f; n <= 6000.0f; n += 100.0f) {
+      const float f = n / 5500.0f;
+      steps.push_back(mk(n, 0.04f + 0.12f * f * f));
+    }
+    ResonanceConfig c;
+    const ResonanceAnalysis a = analyseResonance(steps, c);
+    CHECK(a.bands.empty());
+  }
+
+  WK_CASE("Resonanz am unteren Ende eines steigenden Pegels wird gefunden") {
+    std::vector<ResonanceStep> steps;
+    for (float n = 2000.0f; n <= 6000.0f; n += 100.0f) {
+      const float f = n / 5500.0f;
+      float rms = 0.04f + 0.12f * f * f;          // Trend
+      if (n >= 2800.0f && n <= 3000.0f) rms += 0.18f;  // Resonanz
+      steps.push_back(mk(n, rms));
+    }
+    ResonanceConfig c;
+    const ResonanceAnalysis a = analyseResonance(steps, c);
+    CHECK(a.bands.size() == 1);
+    CHECK(a.bands.at(0).contains(2900.0f));
+    CHECK(!a.bands.at(0).contains(5500.0f));
+  }
+
+  WK_CASE("Bereich breiter als das Grundlinienfenster gilt als Trend") {
+    // Dokumentierte Grenze des Verfahrens: ein 2000 1/min breiter
+    // erhoehter Bereich ist von einem Trend nicht zu unterscheiden.
+    // Er wird nicht gesperrt - dafuer greift die absolute
+    // Vibrationsabschaltung, und der Bediener sieht die Kurve.
+    std::vector<ResonanceStep> steps;
+    for (float n = 2000.0f; n <= 6000.0f; n += 100.0f) {
+      steps.push_back(mk(n, (n >= 3000.0f && n <= 5000.0f) ? 0.50f : 0.10f));
+    }
+    ResonanceConfig c;
+    const ResonanceAnalysis a = analyseResonance(steps, c);
+    // Die Flanken koennen auffallen, die Mitte nicht - der Bereich
+    // wird jedenfalls nicht vollstaendig gesperrt.
+    float width = 0.0f;
+    for (const BlockedRange& b : a.bands.all()) width += b.width();
+    CHECK(width < 2000.0f);
   }
 
   WK_CASE("leere Messreihe stuerzt nicht ab") {

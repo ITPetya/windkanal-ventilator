@@ -80,6 +80,10 @@ struct ResonanceConfig {
   float detect_factor = 1.8f;   ///< Ausschlag > Faktor * Grundlinie
   float detect_abs_g = 0.08f;   ///< ... und mindestens so viel ueber der Grundlinie
   float band_margin_rpm = 150.0f;  ///< Sicherheitsabstand je Bandseite
+  /// Halbe Fensterbreite des gleitenden Medians, der als Grundlinie
+  /// dient (in Stufen). 7 heisst: +-7 Nachbarstufen, bei 100 1/min
+  /// Schrittweite also 1500 1/min. Begruendung in Resonance.h.
+  int baseline_window_steps = 7;
   float abort_vib_g = 1.00f;    ///< Abbruch des Laufs (nicht der Anlage)
   bool include_order_criterion = true;  ///< auch Ordnung 1 und 9 bewerten
 };

@@ -26,6 +26,7 @@ std::string resonanceToJson(const ResonanceAnalysis& a, SweepPhase phase,
     o["p"] = s.power_w;
     o["t"] = s.temp_c;
     o["u"] = s.throttle_pct;
+    o["base"] = s.baseline_g;
     o["flag"] = s.flagged;
     if (!s.reason.empty()) o["why"] = s.reason;
   }

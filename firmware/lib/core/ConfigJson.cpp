@@ -98,6 +98,7 @@ std::string Config::toJson(bool include_secrets) const {
   s["detect_factor"] = resonance.detect_factor;
   s["detect_abs_g"] = resonance.detect_abs_g;
   s["band_margin_rpm"] = resonance.band_margin_rpm;
+  s["baseline_window_steps"] = resonance.baseline_window_steps;
   s["abort_vib_g"] = resonance.abort_vib_g;
   s["include_order_criterion"] = resonance.include_order_criterion;
 
@@ -187,6 +188,8 @@ bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) 
     resonance.detect_factor = s["detect_factor"] | resonance.detect_factor;
     resonance.detect_abs_g = s["detect_abs_g"] | resonance.detect_abs_g;
     resonance.band_margin_rpm = s["band_margin_rpm"] | resonance.band_margin_rpm;
+    resonance.baseline_window_steps =
+        s["baseline_window_steps"] | resonance.baseline_window_steps;
     resonance.abort_vib_g = s["abort_vib_g"] | resonance.abort_vib_g;
     resonance.include_order_criterion =
         s["include_order_criterion"] | resonance.include_order_criterion;

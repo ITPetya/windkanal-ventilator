@@ -12,10 +12,29 @@
 //             9. Ordnung (Schaufelpassierfrequenz), Strom, Temperatur
 //   WEITER    naechste Stufe
 //
-// Auswertung: Grundlinie = MEDIAN ueber alle Stufen (robust gegen die
-// Ausschlaege, die ja gerade gesucht werden - ein Mittelwert wuerde von
-// den Resonanzspitzen selbst hochgezogen). Eine Stufe gilt als
-// auffaellig, wenn sie BEIDE Kriterien erfuellt:
+// Auswertung: Grundlinie = GLEITENDER MEDIAN ueber die Nachbarstufen
+// (Fenster +-baseline_window_steps, Standard +-7, bei 100 1/min
+// Schrittweite also 1500 1/min breit).
+//
+// Warum nicht ein Median ueber den ganzen Lauf: Der Vibrationspegel
+// steigt auch ohne jede Resonanz mit der Drehzahl, weil die
+// Unwuchtkraft mit n^2 waechst - bei 6000 1/min ist sie neunmal so
+// gross wie bei 2000 1/min. Eine einzige Grundlinie ueber den ganzen
+// Bereich liegt deshalb am unteren Ende zu hoch und am oberen zu
+// niedrig: niederfrequente Resonanzen werden uebersehen und der
+// Hochdrehzahlbereich wird grundlos gesperrt. (Genau das ist beim
+// Durchlauf des Simulationsmodells passiert - die Resonanz bei
+// 2900 1/min blieb unentdeckt, siehe test_integration.cpp.)
+// Der Median ist auch lokal die richtige Wahl: er laesst sich von den
+// Ausschlaegen, die gesucht werden, nicht hochziehen.
+//
+// Normieren auf n^2 waere die physikalisch naechstliegende Alternative,
+// scheitert aber am Rauschboden des Sensors: der ist drehzahlunabhaengig
+// und wuerde nach der Normierung den unteren Drehzahlbereich als eine
+// riesige Resonanz erscheinen lassen.
+//
+// Eine Stufe gilt als auffaellig, wenn sie BEIDE Kriterien gegen ihre
+// lokale Grundlinie erfuellt:
 //     rms > detect_factor * Grundlinie      (relativ, Standard 1,8)
 //     rms > Grundlinie + detect_abs_g       (absolut, Standard 0,08 g)
 // Das "und" verhindert Fehlalarme bei sehr glatter Grundlinie (relativ
@@ -24,6 +43,14 @@
 //
 // Benachbarte auffaellige Stufen werden zu einem Band zusammengefasst
 // und je Seite um band_margin_rpm (Standard 150 1/min) erweitert.
+//
+// GRENZE DES VERFAHRENS: Ein erhoehter Bereich, der BREITER ist als das
+// Grundlinienfenster, ist von einem Trend nicht zu unterscheiden und
+// wird nicht als Band gemeldet. Dagegen wirken zwei andere Dinge: die
+// absolute Vibrationsabschaltung greift ohnehin, und die Messreihe wird
+// in der Oberflaeche als Kurve angezeigt - ein solcher Bereich ist dort
+// sofort zu sehen und kann als Sperrbereich von Hand eingetragen
+// werden.
 // =====================================================================
 #pragma once
 
@@ -47,6 +74,7 @@ struct ResonanceStep {
   float power_w = 0.0f;
   float temp_c = 0.0f;
   float throttle_pct = 0.0f;
+  float baseline_g = 0.0f;    ///< lokale Grundlinie an dieser Stufe
   bool flagged = false;
   std::string reason;
 };
@@ -123,6 +151,8 @@ class ResonanceSweep {
 // ---------------------------------------------------------------------
 
 struct ResonanceAnalysis {
+  /// Median ueber den ganzen Lauf - nur zur Anzeige. Bewertet wird
+  /// gegen die lokale Grundlinie in ResonanceStep::baseline_g.
   float baseline_rms_g = 0.0f;
   float baseline_order1_g = 0.0f;
   float baseline_blade_g = 0.0f;

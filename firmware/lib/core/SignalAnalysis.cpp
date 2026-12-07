@@ -191,6 +191,55 @@ VibrationResult analyseWindow(const float* ax, const float* ay, const float* az,
   return r;
 }
 
+void VibrationAccumulator::configure(std::size_t window, float fs_hz,
+                                     int blade_count) {
+  // Fenster auf eine Zweierpotenz bringen, damit die FFT fuer die
+  // Spektrumsanzeige direkt darauf arbeiten kann.
+  std::size_t w = 256;
+  while (w < window && w < 8192) w <<= 1;
+  window_ = w;
+  fs_hz_ = (fs_hz > 0.0f) ? fs_hz : 3200.0f;
+  blade_count_ = (blade_count >= 2) ? blade_count : 2;
+  bx_.assign(window_, 0.0f);
+  by_.assign(window_, 0.0f);
+  bz_.assign(window_, 0.0f);
+  reset();
+}
+
+void VibrationAccumulator::reset() {
+  filled_ = 0;
+  has_result_ = false;
+  result_ = VibrationResult{};
+}
+
+bool VibrationAccumulator::push(const float* ax, const float* ay,
+                                const float* az, std::size_t n,
+                                float f_rot_hz) {
+  if (bx_.size() != window_) configure(window_, fs_hz_, blade_count_);
+  bool completed = false;
+  for (std::size_t i = 0; i < n; ++i) {
+    bx_[filled_] = (ax != nullptr) ? ax[i] : 0.0f;
+    by_[filled_] = (ay != nullptr) ? ay[i] : 0.0f;
+    bz_[filled_] = (az != nullptr) ? az[i] : 0.0f;
+    ++filled_;
+    if (filled_ >= window_) {
+      result_ = analyseWindow(bx_.data(), by_.data(), bz_.data(), window_,
+                              fs_hz_, f_rot_hz, blade_count_);
+      has_result_ = true;
+      last_x_ = bx_;
+      filled_ = 0;
+      completed = true;
+    }
+  }
+  return completed;
+}
+
+bool VibrationAccumulator::spectrum(std::vector<float>* out,
+                                    float* bin_hz) const {
+  if (!has_result_ || last_x_.size() != window_) return false;
+  return amplitudeSpectrum(last_x_.data(), window_, fs_hz_, out, bin_hz);
+}
+
 float median(std::vector<float> values) {
   if (values.empty()) return 0.0f;
   const std::size_t mid = values.size() / 2;

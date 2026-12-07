@@ -142,6 +142,23 @@ bool exceeds(float value, float baseline, float factor, float absolute) {
   return (value > factor * baseline) && (value > baseline + absolute);
 }
 
+/// Gleitender Median ueber +-`half` Nachbarn. An den Raendern wird das
+/// Fenster einseitig beschnitten - fuer einen Median unkritisch.
+std::vector<float> movingMedian(const std::vector<float>& x, int half) {
+  std::vector<float> out(x.size(), 0.0f);
+  if (x.empty()) return out;
+  if (half < 1) half = 1;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    const std::size_t lo =
+        (i > static_cast<std::size_t>(half)) ? i - static_cast<std::size_t>(half) : 0;
+    const std::size_t hi =
+        std::min(x.size() - 1, i + static_cast<std::size_t>(half));
+    out[i] = median(std::vector<float>(x.begin() + static_cast<long>(lo),
+                                       x.begin() + static_cast<long>(hi) + 1));
+  }
+  return out;
+}
+
 }  // namespace
 
 ResonanceAnalysis analyseResonance(const std::vector<ResonanceStep>& steps,
@@ -150,38 +167,48 @@ ResonanceAnalysis analyseResonance(const std::vector<ResonanceStep>& steps,
   a.steps = steps;
   if (steps.empty()) return a;
 
+  // Uebersprungene Stufen (nicht erreichbar) bleiben aussen vor: sie
+  // haetten als Nullwerte die Grundlinie verfaelscht.
+  std::vector<std::size_t> idx;
   std::vector<float> rms, o1, ob;
-  rms.reserve(steps.size());
-  for (const ResonanceStep& s : steps) {
-    if (!s.reason.empty() && s.vib_rms_g <= 0.0f) continue;  // uebersprungen
+  for (std::size_t i = 0; i < steps.size(); ++i) {
+    const ResonanceStep& s = steps[i];
+    if (!s.reason.empty() && s.vib_rms_g <= 0.0f) continue;
+    idx.push_back(i);
     rms.push_back(s.vib_rms_g);
     o1.push_back(s.order1_g);
     ob.push_back(s.order_blade_g);
   }
   if (rms.empty()) return a;
 
+  // Median ueber den ganzen Lauf - nur fuer die Anzeige.
   a.baseline_rms_g = median(rms);
   a.baseline_order1_g = median(o1);
   a.baseline_blade_g = median(ob);
 
-  for (ResonanceStep& s : a.steps) {
-    if (!s.reason.empty() && s.vib_rms_g <= 0.0f) continue;
+  // Bewertungsgrundlage: gleitender Median (s. Erlaeuterung im Header).
+  const int win = cfg.baseline_window_steps;
+  const std::vector<float> base_rms = movingMedian(rms, win);
+  const std::vector<float> base_o1 = movingMedian(o1, win);
+  const std::vector<float> base_ob = movingMedian(ob, win);
+
+  for (std::size_t k = 0; k < idx.size(); ++k) {
+    ResonanceStep& s = a.steps[idx[k]];
     s.flagged = false;
     s.reason.clear();
-    if (exceeds(s.vib_rms_g, a.baseline_rms_g, cfg.detect_factor,
-                cfg.detect_abs_g)) {
+    s.baseline_g = base_rms[k];
+    if (exceeds(s.vib_rms_g, base_rms[k], cfg.detect_factor, cfg.detect_abs_g)) {
       s.flagged = true;
       s.reason = "RMS " + f2(s.vib_rms_g) + " g (Grundlinie " +
-                 f2(a.baseline_rms_g) + " g)";
+                 f2(base_rms[k]) + " g)";
     }
     if (cfg.include_order_criterion) {
-      if (exceeds(s.order1_g, a.baseline_order1_g, cfg.detect_factor,
-                  cfg.detect_abs_g)) {
+      if (exceeds(s.order1_g, base_o1[k], cfg.detect_factor, cfg.detect_abs_g)) {
         s.flagged = true;
         s.reason += (s.reason.empty() ? "" : ", ");
         s.reason += "1. Ordnung " + f2(s.order1_g) + " g";
       }
-      if (exceeds(s.order_blade_g, a.baseline_blade_g, cfg.detect_factor,
+      if (exceeds(s.order_blade_g, base_ob[k], cfg.detect_factor,
                   cfg.detect_abs_g)) {
         s.flagged = true;
         s.reason += (s.reason.empty() ? "" : ", ");
@@ -191,7 +218,7 @@ ResonanceAnalysis analyseResonance(const std::vector<ResonanceStep>& steps,
   }
 
   // --- benachbarte auffaellige Stufen zu Baendern zusammenfassen ------
-  const float half = 0.5f * cfg.n_step_rpm;
+  const float half_step = 0.5f * cfg.n_step_rpm;
   std::size_t i = 0;
   while (i < a.steps.size()) {
     if (!a.steps[i].flagged) {
@@ -204,9 +231,9 @@ ResonanceAnalysis analyseResonance(const std::vector<ResonanceStep>& steps,
       ++j;
       worst = std::max(worst, a.steps[j].vib_rms_g);
     }
-    const float lo = std::max(0.0f, a.steps[i].n_set_rpm - half -
+    const float lo = std::max(0.0f, a.steps[i].n_set_rpm - half_step -
                                         cfg.band_margin_rpm);
-    const float hi = a.steps[j].n_set_rpm + half + cfg.band_margin_rpm;
+    const float hi = a.steps[j].n_set_rpm + half_step + cfg.band_margin_rpm;
     a.bands.add(lo, hi, true,
                 "Resonanz " + f0(a.steps[i].n_set_rpm) + "-" +
                     f0(a.steps[j].n_set_rpm) + " 1/min, max " + f2(worst) + " g");
