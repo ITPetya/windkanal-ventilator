@@ -60,6 +60,10 @@ damit die Bohrung rund wird. Das Stator-Heckmodul ist 189 mm hoch
 
 SLS-Teile (03 Nabe, 04 Schaufeln x 9, 05 Rotoradapter, 12, 13) werden beim
 Dienstleister ohne Stuetzstruktur gedruckt, Ausrichtung beliebig.
+Die Schaufeln (04) und die Schaufelwurzel (12) werden **ohne Vapor
+Smoothing** bestellt; 12 und 13 im selben Auftrag und in derselben
+Oberflaechenausfuehrung wie Schaufeln bzw. Nabe, sonst stimmt das
+gemessene Spiel nicht.
 Schaufel-Hinterkante 1,0 mm (SLS-Mindestwand), runde Profilnase.
 Nabe und Rotoradapter haben Erleichterungstaschen, die zur Rueckseite
 offen sind: beim Dienstleister "Entpulvern mit Druckluft" angeben.

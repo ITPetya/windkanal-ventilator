@@ -47,8 +47,8 @@ GX12-8 statt GX12-3 und GX16-8. Neu: Einlaufduese 31 und Einlaufgitter 32.
 | 09 | Schutzgitter | 1 | FDM (P2S) | PETG | ISO 2768-m | 180 x 180 x 4 | 64,5 g | liegend | Entgraten |
 | 10 | Pruefring_Gehaeusebohrung | 1 | FDM (P2S) | PETG | ISO 2768-m | 158 x 158 x 15 | 36,8 g | stehend | nur Messung |
 | 11 | Pruefstueck_Flansch | 1 | FDM (P2S) | PETG | ISO 2768-m | 94,4 x 63,3 x 6 | 15,6 g | liegend | Einsatz probeweise einschmelzen |
-| 12 | Pruefstueck_Schaufelfuss | 1 | SLS | PA12 | ISO 2768-f | 28,8 x 12,7 x 5 | 1,4 g | beliebig | mit Nabe/Schaufeln bestellen |
-| 13 | Pruefstueck_Nabensegment | 1 | SLS | PA12 | ISO 2768-f | 39 x 38,5 x 15,2 | 12,2 g | beliebig | mit Nabe/Schaufeln bestellen |
+| 12 | Pruefstueck_Schaufelfuss | 1 | SLS | PA12 | ISO 2768-f | 28,8 x 12,7 x 5 | 1,4 g | beliebig | mit Nabe/Schaufeln bestellen; wie die Schaufeln **ohne Vapor Smoothing** |
+| 13 | Pruefstueck_Nabensegment | 1 | SLS | PA12 | ISO 2768-f | 59,1 x 39 x 26,6 | 22,3 g | beliebig | mit Nabe/Schaufeln bestellen; 3 Nuten, Spiel 0,08 / 0,125 / 0,18 mm je Seite (1/2/3 Punkte) |
 | 14 | Klemmring_Diffusor | 1 | FDM (P2S) | PETG | ISO 2768-m | 182 x 182 x 8 | 31,9 g | liegend | 8 Einsaetze |
 | 15 | Klemmring_Ventilator | 1 | FDM (P2S) | PETG | ISO 2768-m | 182 x 182 x 8 | 32,7 g | liegend | 8 Einsaetze; 2 Stiftbohrungen Ø3 nachbohren, Stifte einpressen |
 | 16 | Aderkrone_Diffusor | 1 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | 183 x 183 x 35,1 | 23,0 g | stehend, Flansch unten | Dichtnut pruefen |

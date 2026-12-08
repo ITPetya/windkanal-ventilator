@@ -137,7 +137,8 @@ BLADE_ROOT = dict(
     neck_height=3.0,             # mm
     base_width=9.0,              # mm, Fussbreite
     dovetail_angle_deg=60.0,
-    clearance_per_side=0.125,    # mm, Spielpassung 0,10-0,15 mm/Seite (Mittelwert)
+    clearance_per_side=0.125,    # mm, Spielpassung je Seite; per Pruefstueck 13
+                                 # (0,08 / 0,125 / 0,18) bestimmen, README "Schaufelnut-Spiel"
     platform_t=2.0,              # mm, Plattformdicke (Aussenflaeche = Nabenzylinder)
     platform_margin=1.5,         # mm, Plattform-Ueberstand um den Profilfussabdruck
     front_wall=4.0,              # mm, geschlossene Nutstirn an der Nabenvorderseite
@@ -1146,7 +1147,13 @@ STATOR_HECK = dict(
 TESTPIECES = dict(
     ring_bore_test_height=15.0,
     flansch_test_arc_deg=70.0,
-    nabensegment_test_arc_deg=80.0,
+    nabensegment_test_arc_deg=80.0,   # Grad, Bogen um eine Nut (Pruefstueck 13: + 2 Teilungen)
+    # Pruefstueck 13: drei Schaufelnuten nebeneinander, Spiel je Seite in mm,
+    # Kennzeichnung 1 / 2 / 3 Punkte (Reihenfolge wie hier)
+    nabensegment_clearances=(0.08, 0.125, 0.18),
+    mark_dot_d=1.4,                   # mm, eingepraegte Kennpunkte (SLS)
+    mark_dot_depth=0.6,
+    mark_dot_pitch=2.4,
 )
 
 # ---------------------------------------------------------------------------

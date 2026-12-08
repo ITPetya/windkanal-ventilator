@@ -135,6 +135,61 @@ ausserhalb des Mittelfensters im Motoradapter oder ein zu voller
 Kabelkanal. Geaendert werden dann automatisch nur Rotoradapter (05),
 Motoradapter (07) und gegebenenfalls die Achslage (01, 06).
 
+## Schaufelnut-Spiel bestimmen (vor der Bestellung von Nabe und Schaufeln)
+
+Die Spielpassung zwischen Schaufelfuss und Nabennut haengt vom
+SLS-Dienstleister ab. Deshalb zuerst nur die beiden Pruefstuecke
+bestellen:
+
+- **12 Pruefstueck Schaufelfuss**: Plattform + Schwalbenschwanz in
+  Originalgeometrie, **ohne Vapor Smoothing** (wie die Schaufeln).
+- **13 Pruefstueck Nabensegment**: Nabenausschnitt in voller Laenge mit
+  drei Nuten aus demselben Schneidkoerper wie die Nabe, nur mit
+  anderem Spiel je Seite (`TESTPIECES.nabensegment_clearances`):
+
+  | Punkte auf der Vorderseite | Spiel je Seite |
+  |---|---|
+  | 1 | 0,08 mm |
+  | 2 | 0,125 mm (aktueller Standard) |
+  | 3 | 0,18 mm |
+
+  Die Nuten liegen im echten Teilungsabstand der Nabe (40°), die Stege
+  dazwischen sind so breit wie an der Nabe.
+
+Pruefen (Teile entgratet, pulverfrei, Raumtemperatur):
+
+1. Fuss von der offenen Rueckseite in jede Nut schieben, bis er an der
+   geschlossenen Stirn anliegt. Nicht drücken oder klopfen.
+2. Bewerten:
+   - **zu eng**: nur mit Kraft oder gar nicht hinein, oder er bleibt
+     stecken.
+   - **passt**: laesst sich ueber die ganze Laenge von Hand mit
+     leichtem, gleichmaessigem Widerstand schieben, faellt nicht von
+     selbst heraus, wenn man das Segment mit der offenen Seite nach
+     unten haelt, und kippelt quer zur Nut hoechstens fuehlbar, aber
+     nicht sichtbar. Die Plattform schliesst buendig mit dem
+     Nabenzylinder ab (Fingernagel oder Lineal ueber die Fuge).
+   - **zu weit**: faellt heraus oder klappert sichtbar quer zur Nut.
+3. Die **engste Nut, die "passt"**, nehmen. Liegt die Grenze zwischen
+   zwei Nuten (die eine knapp zu eng, die naechste schon locker), den
+   Mittelwert nehmen, z. B. 0,10 oder 0,15 mm.
+4. Den Wert in `params/parameters.py` eintragen:
+
+   ```python
+   BLADE_ROOT = dict(
+       ...
+       clearance_per_side=0.125,    # <- gemessener Wert, z. B. 0.08 oder 0.18
+   ```
+
+   und `python scripts/generate_all.py` laufen lassen. Neu erzeugt
+   werden die Nabe (03) und Pruefstueck 13; die Schaufeln (04) bleiben
+   gleich, denn das Spiel sitzt nur in der Nut. Das Pruefskript prueft,
+   dass der Wert im Bereich 0,08-0,18 mm liegt, und rechnet den
+   Festigkeitsnachweis der Nabenstege mit dem neuen Wert.
+5. Passt **keine** Nut (alle zu eng oder alle zu weit), die drei Werte in
+   `TESTPIECES["nabensegment_clearances"]` um 0,05-0,1 mm verschieben und
+   Pruefstueck 13 neu bestellen.
+
 ## Mobiler 3D-Viewer
 
 `web/` ist eine statische Seite (three.js, keine Build-Tools, three.js

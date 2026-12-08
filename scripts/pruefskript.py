@@ -272,8 +272,13 @@ def main():
     print("\n" + "=" * 78)
     print("7) SPIELPASSUNGEN (deklarativ)")
     print("=" * 78)
-    check("Schaufelfuss/-nut Spiel pro Seite 0,10-0,15 mm",
-          0.10 <= P.BLADE_ROOT["clearance_per_side"] <= 0.15)
+    _cl = P.TESTPIECES["nabensegment_clearances"]
+    check("Pruefstueck 13: drei Nuten, Spiel je Seite aufsteigend (1/2/3 Punkte)",
+          len(_cl) == 3 and list(_cl) == sorted(_cl),
+          "(" + " / ".join(f"{c:.3f}" for c in _cl) + " mm)")
+    check("Schaufelfuss/-nut Spiel pro Seite im Bereich von Pruefstueck 13",
+          min(_cl) <= P.BLADE_ROOT["clearance_per_side"] <= max(_cl),
+          f"({P.BLADE_ROOT['clearance_per_side']:.3f} mm)")
     check("Zentrierbund-Spiel im Durchmesser 0,10-0,20 mm",
           0.10 <= P.MODULE_FLANGE["spigot_clearance_dia"] <= 0.20)
 

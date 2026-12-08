@@ -30,13 +30,14 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
 
 1. FDM-Pruefring (10) und Pruefstueck Flansch (11) drucken, Bohrungs-
    durchmesser 150,0 mm messen, Gewindeeinsaetze probeweise einschmelzen.
-2. SLS-Schaufelwurzel (12) und Nabensegment (13) mitbestellen. Die
-   Wurzel (Plattform + Schwalbenschwanz) von hinten in die Nut schieben:
-   sie muss sich mit leichtem Widerstand von Hand schieben lassen, ohne
-   zu klemmen oder zu klappern (0,10-0,15 mm/Seite), und die Plattform
-   muss buendig mit dem Nabenzylinder abschliessen. Bei Klemmen
-   `BLADE_ROOT.clearance_per_side` in `params/parameters.py` um 0,05 mm
-   erhoehen und neu erzeugen.
+2. SLS-Schaufelwurzel (12, ohne Vapor Smoothing wie die Schaufeln) und
+   Nabensegment (13) **vor** Nabe und Schaufeln bestellen. Das Segment
+   hat drei Nuten mit 0,08 / 0,125 / 0,18 mm Spiel je Seite (1 / 2 / 3
+   Punkte auf der Vorderseite). Die Wurzel von hinten in jede Nut
+   schieben und die passende Nut nach README, Abschnitt "Schaufelnut-Spiel
+   bestimmen", waehlen; den Wert in `BLADE_ROOT.clearance_per_side`
+   eintragen und neu erzeugen. Erst dann Nabe (03) und Schaufeln (04)
+   bestellen.
 3. **C14-Pruefteil (30)** zuerst drucken: den Einbaustecker in die drei
    Felder (1,5 / 2,0 / 2,5 mm, 1/2/3 Punkte) einrasten. Die Dicke, in der
    er fest sitzt, ohne zu klemmen, und deren Sicherungslade sich noch

@@ -34,10 +34,12 @@ R_HUB = P.D_HUB / 2.0
 R_SPIGOT = R_HUB - P.SPINNER["wall"] - SC["clearance_dia"] / 2.0
 
 
-def slot_cutter():
+def slot_cutter(clearance=None):
     """Negativform einer Schaufelnut (Schaufel auf +X), Nabenkoordinaten
-    z = 0 (Vorderseite) .. NB.length (Rueckseite)."""
-    c = BR["clearance_per_side"]
+    z = 0 (Vorderseite) .. NB.length (Rueckseite). clearance: Spiel je
+    Seite in mm, Standard BLADE_ROOT.clearance_per_side (Pruefstueck 13
+    schneidet damit drei Nuten mit verschiedenem Spiel)."""
+    c = BR["clearance_per_side"] if clearance is None else clearance
     z0 = NB["z_stack"] + PF["z_min"] - c
     z1 = NB["length"] + 1.0
     r_pl = R_HUB - BR["platform_t"]
