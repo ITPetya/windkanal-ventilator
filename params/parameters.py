@@ -37,6 +37,23 @@ N_OVERSPEED_FACTOR = 1.2         # Probelauf-/Containment-Faktor (Vorgabe)
 DUCT_ID = 150.0                  # mm, Kanal-Innendurchmesser (Vorgabe)
 TIP_CLEARANCE = 0.75             # mm, radiales Spitzenspiel (Vorgabe)
 
+# Rev. 5 Nachtrag: Schrumpfkompensation der Kanalbohrung (FDM). Pruefring 10
+# (PETG, P2S, stehend, 4 Wandlinien): Ø149,70 / 149,70 / 150,15 / 149,85 /
+# 149,95 / 149,65, Mittel 149,83 (-0,17). Alle Bohrungen, die den
+# Stroemungskanal bilden (01, 06, 09, 10, 16, 17, 31, 32), werden im CAD um
+# FDM_BORE_COMP im Durchmesser groesser gezeichnet; gedruckt ergeben sie das
+# Nennmass. Nicht auf Bohrungen fuer Einsaetze/Schrauben/Stifte. Alle
+# Rechnungen (Spitzenspiel, Stufen, Druckverluste) laufen mit Nennmassen.
+FDM_BORE_COMP = 0.15             # mm im Durchmesser (gemessen -0,17, gerundet)
+# Aussendurchmesser (Wellen) gedruckter Lehren: ANNAHME 0 - Aussendurchmesser
+# des Pruefrings (Soll 158,0) messen; ist er um x zu klein, x eintragen (Teil 19).
+FDM_SHAFT_COMP = 0.0
+
+
+def bore_r_cad(r_nominal):
+    """CAD-Radius einer Kanalbohrung (FDM) fuer den gedruckten Nennradius."""
+    return r_nominal + FDM_BORE_COMP / 2.0
+
 D_HUB = 60.0                     # mm, ANNAHME (Rev. 2: 60 statt 56 mm, obere Grenze
                                  # der Vorgabe 45-60 mm, Bericht Abschnitt 2)
 D_TIP_BLADE = DUCT_ID - 2 * TIP_CLEARANCE   # mm, Rotor-Blattspitzendurchmesser
@@ -88,7 +105,11 @@ AUSLASSGITTER = dict(
     slat_t=1.2,               # mm, Lamellendicke (3 Bahnen)
     depth=10.0,               # mm, Lamellentiefe in Stroemungsrichtung (Steifigkeit)
     spokes=6, spoke_t=1.6,    # Speichen, ebenfalls profiliert
-    profiled=True,            # runde Vorderkante, spitz auslaufende Hinterkante
+    profiled=True,            # profiliert: spitz auslaufende Hinterkante (4 mm, 0,4 mm Kante)
+    # Rev. 5 Nachtrag: Bettseite (= stromauf) flach in voller Lamellendicke, keine
+    # 45-Grad-Nase mehr (stand mit Breite 0 auf dem Bett). Stumpfe Vorderkante.
+    le_flat=True,
+    foot_h=0.6,               # mm, mindestens so hoch volle Dicke ab dem Bett (Pruefskript)
     safety_distance=100.0,    # mm, ISO 13857 Tab. 4, Schlitz 10 < e <= 12
 )
 
@@ -104,7 +125,11 @@ DRUCKBUDGET = dict(
     heck_faktor=0.5,          # Heckkegel: Anteil des Borda-Carnot-Verlusts (ANNAHME)
     kirschmer_beta_profil=1.035,   # Kirschmer: runde Nase, spitzes Ende
     kirschmer_beta_rechteck=2.42,  # Kirschmer: Rechteckstab
+    # Rev. 5 Nachtrag: stumpfe (flache) Vorderkante, spitzes Ende - ANNAHME zwischen
+    # Rechteck (2,42) und Rechteck mit runder Nase (1,83), das spitze Ende nur teilweise angerechnet
+    kirschmer_beta_stumpf=2.0,
     cd_speiche_profil=0.6, cd_speiche_rechteck=2.0,
+    cd_speiche_stumpf=1.2,    # ANNAHME: Rechteckstab L/t ~ 6 mit spitzem Ende
     p_radseite_w=0.5,         # W, Reibung der rotierenden Innenflaechen (ANNAHME, klein)
 )
 
@@ -130,6 +155,15 @@ STATOR_T_TE = 0.8                # mm, Hinterkantendicke (2 FDM-Bahnen a 0,4 mm)
 
 INCIDENCE_ROTOR = 0.0            # Grad, Auslegungsinzidenz (Kreisbogenprofil)
 INCIDENCE_STATOR = 0.0
+# Grenzen der Schaufelbelastung. Rotor: de Haller W2/W1 >= 0,72. Leitrad:
+# massgebend ist die Diffusionszahl nach Lieblein D < 0,45; de Haller C3/C2
+# >= 0,70 (Rev. 5 Nachtrag: mit den stumpfen, druckbaren Gittern steigen die
+# Einbauverluste auf 38,9 Pa, am Leitradfuss sinkt C3/C2 auf 0,711 bei
+# D = 0,434. Ein duenneres oder leichter gestuetztes Auslassgitter wuerde den
+# Fingerschutz schwaechen - Sicherheit vor Wirkungsgrad, Bericht Abschnitt 7.)
+DE_HALLER_ROTOR_MIN = 0.72
+DE_HALLER_STATOR_MIN = 0.70
+DIFFUSION_MAX = 0.45
 
 # Schaufelfuss: Schwalbenschwanz + Plattform (Rev. 2), axial einschiebbar
 BLADE_ROOT = dict(
@@ -267,8 +301,12 @@ def grille_loss_pa(q_pa, g=None):
     g = g or AUSLASSGITTER
     B = DRUCKBUDGET
     phi, a_sp = grille_phi(g)
-    beta = B["kirschmer_beta_profil"] if g["profiled"] else B["kirschmer_beta_rechteck"]
-    cd = B["cd_speiche_profil"] if g["profiled"] else B["cd_speiche_rechteck"]
+    if g["profiled"] and g.get("le_flat"):
+        beta, cd = B["kirschmer_beta_stumpf"], B["cd_speiche_stumpf"]
+    elif g["profiled"]:
+        beta, cd = B["kirschmer_beta_profil"], B["cd_speiche_profil"]
+    else:
+        beta, cd = B["kirschmer_beta_rechteck"], B["cd_speiche_rechteck"]
     gap, _ = grille_gap(g)
     zeta = beta * (g["slat_t"] / gap) ** (4.0 / 3.0) + cd * a_sp / phi ** 2
     return zeta * q_pa, zeta, phi
@@ -799,7 +837,7 @@ EINLAUFSCHUTZ = dict(
     flange_t=5.0,             # mm
     rim_w=12.5,               # mm, Stirnring fuer das Gitter (Einsaetze)
     opening=8.0,              # mm, Schlitz zwischen den Ringen
-    slat_t=1.2, depth=8.0, spokes=6, spoke_t=1.6, profiled=True,
+    slat_t=1.2, depth=8.0, spokes=6, spoke_t=1.6, profiled=True, le_flat=True, foot_h=0.6,
     grid_bolts=6,
     safety_distance=20.0,     # mm, ISO 13857 Tab. 4, Schlitz 6 < e <= 8
     zeta_duese=0.03,          # elliptische Einlaufduese r/D ~ 0,13 (Idelchik; ANNAHME)
@@ -988,7 +1026,11 @@ CTRL["usb_v"] = (KASTEN["in_floor"] + CTRL["standoff_h"] + 1.6 + CTRL["header_h"
 # Steckverbinder in der Rueckwand (Bedienseite, hinter dem Steuerraum):
 # Motorleistung nur ueber XT60, Signale nur ueber GX12-8
 CONN = dict(
-    xt60=dict(u=204.0, v=62.0, cut=(16.2, 8.4), holes=23.0, hole_d=2.6),   # XT60 Einbaubuchse (ANNAHME Flanschmass)
+    # Rev. 5 Nachtrag: Amass XT60BE-F bzw. XT60E-F (Typ nach Lieferung), befestigt mit den
+    # mitgelieferten M3-Senkschrauben + Muttern (innen) statt Blechschrauben. Senkung aussen.
+    # Ausschnitt, Lochabstand, Wanddicke: ANNAHME (Zeichnung), nach Lieferung messen (README).
+    xt60=dict(u=204.0, v=62.0, cut=(16.2, 8.4), holes=23.0, hole_d=3.1, csk_d=6.7,
+              csk_deg=90.0, wall_t=2.5, nut_af=5.5),
     gx12=dict(u=218.0, v=30.0, d=12.2, pins=8, wall_max=4.0),              # ANNAHME Loch 12,2, Wand <= 4 mm (messen)
 )
 
@@ -1146,6 +1188,7 @@ STATOR_HECK = dict(
 
 TESTPIECES = dict(
     ring_bore_test_height=15.0,
+    ring_mark_w=1.6, ring_mark_d=0.8,   # mm, Kerbe aussen bei 0 Grad = Naht- und Messbezug
     flansch_test_arc_deg=70.0,
     nabensegment_test_arc_deg=80.0,   # Grad, Bogen um eine Nut (Pruefstueck 13: + 2 Teilungen)
     # Pruefstueck 13: drei Schaufelnuten nebeneinander, Spiel je Seite in mm,
@@ -1260,6 +1303,48 @@ def containment_blank_size() -> dict:
 
 CONTAINMENT_BLANK = containment_blank_size()
 
+# Rev. 5 Nachtrag: Messung Pruefring 10 und Toleranzbudget Spitzenspiel
+PRUEFRING_MESSUNG = dict(
+    d=(149.70, 149.70, 150.15, 149.85, 149.95, 149.65),   # mm, Innen-Ø, 6 Messungen
+    h=15.0, wall=(3.95, 4.00), seam_wall_in=4.15, seam_wall_out=4.25,
+    walls=4,                  # Wandlinien
+)
+SPITZENSPIEL_TOL = dict(
+    axis_pos_dia=0.30,        # mm, Positionstoleranz Bohrungsachse zur Motorachse (Bericht 11)
+    comp_scatter=0.05,        # mm im Ø, Streuung des Mittelwerts von Druck zu Druck (ANNAHME)
+    probe_force_n=2.0,        # N, Messkraft Messschieber innen (ANNAHME 1-3 N)
+)
+
+
+def spitzenspiel_budget():
+    """Toleranzbudget des Spitzenspiels aus der Pruefring-Messung.
+    Rundheit: Spanne Dmax-Dmin; bei Ovalitaet ist der kleinste Radius um
+    Spanne/4 kleiner als der mittlere. Biegeweichheit: duenner Ring unter
+    zwei gegenueberliegenden Kraeften F, Durchmesseraenderung
+    0,149 F R^3 / (E I) (Roark, Fall Ring unter Diametral-Last)."""
+    M, T = PRUEFRING_MESSUNG, SPITZENSPIEL_TOL
+    d = M["d"]
+    mean = sum(d) / len(d)
+    span = max(d) - min(d)
+    t = sum(M["wall"]) / 2.0
+    R = DUCT_ID / 2.0 + t / 2.0
+    E = MATERIALS["PETG"]["e_mpa"]
+    def flex(h):                          # mm Durchmesseraenderung je N
+        return 0.149 * R ** 3 / (E * h * t ** 3 / 12.0)
+    L01 = AXIAL["einlauf_rear_face"]
+    f_ring, f_mod = flex(M["h"]), flex(L01)
+    rest_comp = (mean + FDM_BORE_COMP - DUCT_ID) / 2.0     # radial, nach Kompensation
+    seam = M["seam_wall_in"] - t                              # Nahtwulst innen
+    ov = span / 4.0                                           # Radius-Abweichung bei Ovalitaet
+    e_axis = T["axis_pos_dia"] / 2.0
+    sc = T["comp_scatter"] / 2.0
+    worst = TIP_CLEARANCE - ov - e_axis - sc + min(0.0, rest_comp)
+    rss = TIP_CLEARANCE + min(0.0, rest_comp) - (ov ** 2 + e_axis ** 2 + sc ** 2) ** 0.5
+    return dict(mean=mean, span=span, wall=t, R=R, flex_ring=f_ring, flex_module=f_mod,
+                probe_ring=f_ring * T["probe_force_n"], probe_module=f_mod * T["probe_force_n"],
+                L01=L01, rest_comp=rest_comp, seam=seam, ov=ov, e_axis=e_axis, sc=sc,
+                worst=worst, rss=rss, worst_seam=worst - seam)
+
 # ---------------------------------------------------------------------------
 # 8. Verbindungselemente / Toleranzen
 # ---------------------------------------------------------------------------
@@ -1303,7 +1388,19 @@ PRINT_FDM = dict(
     wall_multiple=0.4,
     max_overhang_deg=45.0,
     base_chamfer=0.4,
+    # Rev. 5 Nachtrag: Auflage in der ersten Schicht (Pruefskript, scripts/_erste_schicht.py)
+    first_layer_h=0.2,         # mm, Schnitt in halber Hoehe der ersten Schicht
+    min_bed_width=0.8,         # mm, jeder Bereich der ersten Schicht mindestens so breit
 )
+
+# Druckausrichtung der FDM-Teile (Druckempfehlungen): Richtung im
+# Bauteil-Koordinatensystem, die auf dem Bett liegt ("-Z" = kleinstes z unten).
+PRINT_ORIENT = {
+    1: "-Z", 2: "+Z", 6: "+Z", 7: "+Z", 8: "-Z", 9: "-Z", 10: "-Z", 11: "-Z",
+    14: "-Z", 15: "-Z", 16: "-Z", 17: "-Z", 18: "-Y", 19: "-Z", 20: "-Y",
+    21: "-Y", 22: "-Y", 23: "+Y", 25: "-Y", 26: "+Y", 27: "-Y", 28: "+Y",
+    29: "-Y", 30: "-Y", 31: "-Z", 32: "-Z",
+}
 
 PRINT_SLS = dict(
     bbox_max=(100.0, 100.0, 100.0),
@@ -1321,7 +1418,7 @@ PRINT_SLA = dict(
 
 MATERIALS = dict(
     PA12=dict(density_kg_m3=1010.0, rm_mpa=48.0, e_mpa=1650.0, process="SLS"),
-    PETG=dict(density_kg_m3=1270.0, process="FDM"),
+    PETG=dict(density_kg_m3=1270.0, process="FDM", e_mpa=1800.0),   # E: ANNAHME (gedruckt, XY)
     TPU68D=dict(density_kg_m3=1260.0, process="FDM"),      # Bambu TPU for AMS, Datenblatt
     GUMMI=dict(density_kg_m3=1150.0, process="Kaufteil (Silikonplatte 1,0 mm, 40 Shore A)"),
     ALU=dict(density_kg_m3=2700.0, process="Kaufteil (Alu-Profil 20x20)"),
@@ -1379,8 +1476,8 @@ if __name__ == "__main__":
           f"Einbauten {ml.dp_einbauten:.1f} = {ml.dp_vent:.1f} Pa, Nabenmarge {ml.hub_margin*100:.1f} %")
     assert ml.hub_margin > 0, "Drall an der Nabe groesser als U"
     for s in ml.stations:
-        assert s.de_haller >= 0.72, f"de-Haller-Kriterium verletzt an Schnitt {s.index}"
-        assert s.de_haller_stator >= 0.72, f"Stator de-Haller verletzt an Schnitt {s.index}"
+        assert s.de_haller >= DE_HALLER_ROTOR_MIN, f"de-Haller-Kriterium verletzt an Schnitt {s.index}"
+        assert s.de_haller_stator >= DE_HALLER_STATOR_MIN, f"Stator de-Haller verletzt an Schnitt {s.index}"
         assert s.diffusion_rotor < 0.45, f"Rotor-Diffusionszahl >= 0,45 an Schnitt {s.index}"
         assert s.diffusion_stator < 0.45, f"Stator-Diffusionszahl >= 0,45 an Schnitt {s.index}"
         print(f"  {s.index}: r={s.r_mm:5.1f}  R: c={s.chord_rotor:4.1f} sig={s.solidity_rotor:.2f} "

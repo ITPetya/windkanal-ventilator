@@ -28,11 +28,13 @@ K = P.COUPLING
 FAST = P.FASTENER_M3
 
 
-def inner_r(u):
-    """Innenradius der Duese in der Hoehe u ueber der Flanschflaeche."""
+def inner_r(u, cad=True):
+    """Innenradius der Duese in der Hoehe u ueber der Flanschflaeche; cad=True
+    mit Schrumpfkompensation (Rev. 5 Nachtrag), sonst Nennmass."""
     L, a = E["nozzle_len"], E["lip_a"]
     x = min(1.0, u / L)
-    return K["r_einlauf_entry"] + a * (1.0 - math.sqrt(max(0.0, 1.0 - x * x)))
+    r = K["r_einlauf_entry"] + a * (1.0 - math.sqrt(max(0.0, 1.0 - x * x)))
+    return P.bore_r_cad(r) if cad else r
 
 
 def build():
@@ -44,8 +46,7 @@ def build():
     r_c = r_top_o - (L - tf)
     n = 24
     inner = [(inner_r(L * i / n), L * i / n) for i in range(n + 1)]
-    pts = inner[::-1] + [(K["r_einlauf_entry"], 0.0)]
-    pts = [(r_top_o, L)] + [(E["r"], L)] + [p for p in inner[::-1][1:]] + [(rfo, 0.0), (rfo, tf), (r_c, tf)]
+    pts = [(r_top_o, L)] + [(P.bore_r_cad(E["r"]), L)] + [p for p in inner[::-1][1:]] + [(rfo, 0.0), (rfo, tf), (r_c, tf)]
     model = revolve_profile(pts)
     # Gewindeeinsaetze von der Flanschseite (Schrauben durch den Einlaufflansch)
     model = model.cut(cq.Workplane("XY").workplane(offset=-0.01)

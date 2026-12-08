@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "../vendor/three/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "../vendor/three/jsm/controls/OrbitControls.js";
+import { initSimulation } from "./sim.js";
 
 /* ---------------------------------------------------------------------
  * Grundgeruest
@@ -45,8 +46,10 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+const frameHooks = [];
 (function animate() {
   requestAnimationFrame(animate);
+  for (const f of frameHooks) f();
   controls.update();
   renderer.render(scene, camera);
 })();
@@ -329,7 +332,7 @@ canvas.addEventListener("pointerup", (ev) => {
  * Bottom-Sheets / Toolbar
  * ------------------------------------------------------------------- */
 
-const SHEETS = ["infoCard", "partsSheet", "sectionSheet", "explodeSheet"];
+const SHEETS = ["infoCard", "partsSheet", "sectionSheet", "explodeSheet", "simSheet"];
 function openSheet(id) {
   const target = document.getElementById(id);
   const wasOpen = target && !target.hidden;
@@ -342,11 +345,17 @@ function syncToolbarActive() {
   document.getElementById("btnParts").classList.toggle("active", !document.getElementById("partsSheet").hidden);
   document.getElementById("btnSection").classList.toggle("active", !document.getElementById("sectionSheet").hidden);
   document.getElementById("btnExplode").classList.toggle("active", !document.getElementById("explodeSheet").hidden);
+  document.getElementById("btnSim").classList.toggle("active", !document.getElementById("simSheet").hidden);
 }
 
 document.getElementById("btnParts").addEventListener("click", () => openSheet("partsSheet"));
 document.getElementById("btnSection").addEventListener("click", () => openSheet("sectionSheet"));
 document.getElementById("btnExplode").addEventListener("click", () => openSheet("explodeSheet"));
+const sim = initSimulation({ THREE, scene, getParts: () => parts, onFrame: (f) => frameHooks.push(f) });
+document.getElementById("btnSim").addEventListener("click", () => {
+  openSheet("simSheet");
+  if (!document.getElementById("simSheet").hidden) sim.activate();
+});
 document.getElementById("infoClose").addEventListener("click", () => { document.getElementById("infoCard").hidden = true; });
 
 document.getElementById("btnReset").addEventListener("click", () => {

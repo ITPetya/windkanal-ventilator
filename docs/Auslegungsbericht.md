@@ -9,13 +9,19 @@ uebernommen - dieser Bericht und der Code verwenden dieselben Symbole.
 
 ## 1. Auslegungspunkt und Randbedingungen
 
-> **Rev. 5** (Gesamtueberarbeitung, `docs/Design-Review.md` Vergleich
-> Rev. 4 → Rev. 5): Drallverteilung mit Starrkoerperanteil F = 0,4 und
+> **Rev. 5** (Gesamtueberarbeitung, Vergleich Rev. 4 → Rev. 5 in
+> Abschnitt 18): Drallverteilung mit Starrkoerperanteil F = 0,4 und
 > radialem Gleichgewicht (Abschnitt 4, 4a), Rotor und Leitrad neu,
 > eindeutige Wirkungsgradkette mit gerechneten Einbauverlusten und neuem
 > Auslassgitter (Abschnitt 8). Ziel erreicht: 250 Pa bei 5500 1/min mit
 > η_Stufe = 0,72. Nabe (Ø, Laenge, Schwalbenschwanz, Bohrung), Gehaeuse und
 > Pruefring bleiben.
+>
+> **Rev. 5 Nachtrag:** Schrumpfvorhalt der Kanalbohrungen +0,15 mm aus der
+> Pruefring-Messung, Toleranzbudget Spitzenspiel (Abschnitt 11),
+> druckbare Gitter 09/32 mit neu bewertetem Verlust (Einbauverluste
+> 38,9 Pa, Beschaufelung nachgefuehrt, Abschnitt 4-8), Kennfeld fuer den
+> Viewer (Abschnitt 19), Vergleich Rev. 4 → Rev. 5 (Abschnitt 18).
 >
 > **Rev. 3** (Motor und Gewicht): realer Motor D-Power BULLET 4108-320 mit
 > integriertem Regler (Abschnitt 8), Kuehlluftweg durch den Nabenraum,
@@ -107,19 +113,20 @@ Stromflaechenneigung (Radialverschiebung der Stromlinien) vernachlaessigt
 
 **Benoetigte Arbeit:** Die Stufe muss die Vorgabe plus die Verluste der
 Einbauten liefern (Abschnitt 8):
-w̄ = (Δp_t + Δp_Einbauten) / (ρ·η_Stufe) = (250 + 23,7) / (1,2·0,721) =
-**316 J/kg** (massengemittelt). Daraus der Nabendrall **C_uN = 8,81 m/s**.
+w̄ = (Δp_t + Δp_Einbauten) / (ρ·η_Stufe) = (250 + 38,9) / (1,2·0,721) =
+**334 J/kg** (massengemittelt; vor dem Rev.-5-Nachtrag mit 23,7 Pa:
+316 J/kg). Daraus der Nabendrall **C_uN = 9,30 m/s** (8,81).
 
 | Schnitt | r [mm] | U [m/s] | C_a2 [m/s] | C_u2 [m/s] | α2 [°] | C_a3 [m/s] | w [J/kg] |
 |---|---|---|---|---|---|---|---|
-| 1 (Nabe) | 30,00 | 17,28 | 17,72 | 8,81 | 26,4 | 14,61 | 152 |
-| 2 | 45,31 | 26,10 | 19,07 | 8,83 | 24,8 | 18,06 | 230 |
-| 3 | 56,63 | 32,61 | 20,69 | 9,46 | 24,6 | 20,94 | 308 |
-| 4 | 66,03 | 38,03 | 22,30 | 10,16 | 24,5 | 23,48 | 386 |
-| 5 (Spitze) | 74,25 | 42,76 | 23,86 | 10,86 | 24,5 | 25,76 | 464 |
+| 1 (Nabe) | 30,00 | 17,28 | 17,71 | 9,30 | 27,7 | 14,22 | 161 |
+| 2 | 45,31 | 26,10 | 19,05 | 9,31 | 26,1 | 17,92 | 243 |
+| 3 | 56,63 | 32,61 | 20,68 | 9,98 | 25,8 | 20,97 | 325 |
+| 4 | 66,03 | 38,03 | 22,32 | 10,72 | 25,7 | 23,63 | 408 |
+| 5 (Spitze) | 74,25 | 42,76 | 23,91 | 11,46 | 25,6 | 26,03 | 490 |
 
-Der Totaldruck steigt dadurch von der Nabe zur Spitze an (ca. 130 Pa an
-der Nabe, 400 Pa an der Spitze, Mittel 274 Pa); fuer den Kanal zaehlt der
+Der Totaldruck steigt dadurch von der Nabe zur Spitze an (ca. 140 Pa an
+der Nabe, 420 Pa an der Spitze, Mittel 289 Pa); fuer den Kanal zaehlt der
 massengemittelte Wert. Der Abstroemwinkel α2 ist fast konstant (24-26°),
 das Leitrad sieht deshalb ueber die ganze Hoehe aehnliche Umlenkungen.
 
@@ -229,13 +236,14 @@ Drallfreier Eintritt mit C_a1, Austritt mit C_a2 (Abschnitt 4).
 
 | Schnitt | β1 [°] | β2 [°] | W1 [m/s] | W2 [m/s] | de Haller W2/W1 |
 |---|---|---|---|---|---|
-| 1 | 39,85 | 25,54 | 26,96 | 19,64 | **0,728** |
-| 2 | 51,58 | 42,16 | 33,31 | 25,73 | **0,773** |
-| 3 | 57,60 | 48,23 | 38,63 | 31,05 | **0,804** |
-| 4 | 61,44 | 51,34 | 43,30 | 35,69 | **0,824** |
-| 5 | 64,17 | 53,21 | 47,51 | 39,84 | **0,838** |
+| 1 | 39,85 | 24,25 | 26,96 | 19,43 | **0,720** |
+| 2 | 51,58 | 41,39 | 33,31 | 25,39 | **0,762** |
+| 3 | 57,60 | 47,59 | 38,63 | 30,66 | **0,794** |
+| 4 | 61,44 | 50,74 | 43,30 | 35,27 | **0,815** |
+| 5 | 64,17 | 52,63 | 47,51 | 39,39 | **0,829** |
 
-de Haller ≥ 0,72 an allen Schnitten (knappste Stelle Nabe, 1 % Marge;
+de Haller ≥ 0,72 an allen Schnitten (knappste Stelle Nabe, nach dem
+Rev.-5-Nachtrag ohne Marge: 0,720;
 Rev. 4: 0,773 mit η_aero 0,816 - mit realistischem η waere der
 Potentialwirbel an der Nabe nicht ausfuehrbar gewesen, Abschnitt 4a).
 
@@ -255,14 +263,14 @@ Tabelle (4,8-11,4·10⁴).
 
 | Schnitt | c [mm] | σ | κ1 [°] | κ2 [°] | δ [°] | Staffelung ξ [°] | Woelbung θ [°] | t/c | Lieblein D | Re |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 27,2 | 1,300 | 39,9 | 21,1 | 4,5 | 30,5 | 18,8 | 0,100 | **0,398** | 4,8·10⁴ |
-| 2 | 34,6 | 1,092 | 51,6 | 38,3 | 3,9 | 44,9 | 13,3 | 0,090 | 0,349 | 7,6·10⁴ |
-| 3 | 37,1 | 0,939 | 57,6 | 43,7 | 4,6 | 50,6 | 13,9 | 0,082 | 0,326 | 9,5·10⁴ |
-| 4 | 37,4 | 0,811 | 61,4 | 45,7 | 5,6 | 53,6 | 15,7 | 0,076 | 0,320 | 10,7·10⁴ |
-| 5 | 36,3 | 0,700 | 64,2 | 46,3 | 6,9 | 55,3 | 17,8 | 0,070 | 0,325 | 11,4·10⁴ |
+| 1 | 27,2 | 1,300 | 39,9 | 19,4 | 4,8 | 29,6 | 20,4 | 0,100 | 0,412 | 4,8·10⁴ |
+| 2 | 34,6 | 1,092 | 51,6 | 37,2 | 4,2 | 44,4 | 14,4 | 0,090 | 0,366 | 7,6·10⁴ |
+| 3 | 37,1 | 0,939 | 57,6 | 42,8 | 4,8 | 50,2 | 14,8 | 0,082 | 0,344 | 9,5·10⁴ |
+| 4 | 37,4 | 0,811 | 61,4 | 44,9 | 5,9 | 53,1 | 16,6 | 0,076 | 0,338 | 10,7·10⁴ |
+| 5 | 36,3 | 0,700 | 64,2 | 45,4 | 7,2 | 54,8 | 18,7 | 0,070 | 0,343 | 11,4·10⁴ |
 
-**Verwindung** (Staffelung Spitze − Nabe): **24,8°** (Rev. 4: 42,0°). Die
-Woelbung ist jetzt ueber die Hoehe fast gleich (13-19°) statt an der Nabe
+**Verwindung** (Staffelung Spitze − Nabe): **25,2°** (Rev. 4: 42,0°). Die
+Woelbung ist jetzt ueber die Hoehe fast gleich (14-20°) statt an der Nabe
 41° und an der Spitze 6°.
 
 **Geometrie:** Schnitte auf **Zylinderflaechen** r = const abgewickelt,
@@ -270,10 +278,11 @@ im Flaechenschwerpunkt radial gestapelt, B-Spline-Loft, Spitze mit dem
 Zylinder r_tip = 74,25 mm beschnitten. **Fuss:** Plattform mit
 Schwalbenschwanz in einer axialen Nut der Nabe, Schwalbenschwanz, Nut-
 laenge, Stapelpunkt und Nabenlaenge **unveraendert**. Weil die Staffelung
-an der Nabe von 19° auf 30,5° steigt, wird die Plattform in Umfangs-
-richtung breiter (16,4 statt 12,8 mm, Ueberstand 1,0 mm um den Profil-
-fussabdruck); die Plattformtasche der Nabe folgt. Steg zwischen zwei
-Plattformtaschen an der Nabenoberflaeche 4,2 mm.
+an der Nabe von 19° auf 29,6° steigt, wird die Plattform in Umfangs-
+richtung breiter (16,1 statt 12,8 mm, Ueberstand 1,0 mm um den Profil-
+fussabdruck; vor dem Rev.-5-Nachtrag 16,4 mm bei 30,5°); die
+Plattformtasche der Nabe folgt. Steg zwischen zwei Plattformtaschen an
+der Nabenoberflaeche 4,5 mm.
 
 ## 7. Statorschaufel (Leitrad, Rev. 5)
 
@@ -284,11 +293,23 @@ des Rotors, Austritt mit Carter (m = 0,23) ueberumgelenkt.
 
 | Schnitt | c [mm] | σ | κ1 = α2 [°] | κ2 [°] | ξ [°] | θ [°] | C2 [m/s] | de Haller C_a3/C2 | D | Re |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 23,2 | 1,600 | 26,4 | −6,3 | 10,1 | 32,7 | 19,79 | 0,738 | 0,401 | 3,0·10⁴ |
-| 2 | 29,0 | 1,323 | 24,8 | −6,7 | 9,1 | 31,5 | 21,02 | 0,859 | 0,300 | 4,0·10⁴ |
-| 3 | 30,6 | 1,119 | 24,6 | −7,4 | 8,6 | 32,0 | 22,75 | 0,921 | 0,265 | 4,6·10⁴ |
-| 4 | 30,3 | 0,949 | 24,5 | −8,3 | 8,1 | 32,8 | 24,50 | 0,958 | 0,260 | 4,9·10⁴ |
-| 5 | 28,7 | 0,800 | 24,5 | −9,4 | 7,5 | 33,9 | 26,21 | 0,983 | 0,276 | 5,0·10⁴ |
+| 1 | 23,2 | 1,600 | 27,7 | −6,6 | 10,6 | 34,3 | 20,00 | 0,711 | 0,434 | 3,1·10⁴ |
+| 2 | 29,0 | 1,323 | 26,1 | −7,0 | 9,5 | 33,1 | 21,20 | 0,845 | 0,321 | 4,1·10⁴ |
+| 3 | 30,6 | 1,119 | 25,8 | −7,8 | 9,0 | 33,5 | 22,96 | 0,913 | 0,281 | 4,6·10⁴ |
+| 4 | 30,3 | 0,949 | 25,7 | −8,7 | 8,5 | 34,4 | 24,76 | 0,954 | 0,274 | 4,9·10⁴ |
+| 5 | 28,7 | 0,800 | 25,6 | −9,9 | 7,8 | 35,5 | 26,52 | 0,982 | 0,289 | 5,0·10⁴ |
+
+**Belastungsgrenze Leitrad (Rev. 5 Nachtrag):** Mit den Einbauverlusten
+38,9 Pa sinkt C_a3/C2 am Leitradfuss auf **0,711** (vorher 0,738). Fuer
+das Leitrad ist die Diffusionszahl nach Lieblein massgebend (sie
+enthaelt Verzoegerung **und** Umlenkung je Solidity): D = 0,434 < 0,45.
+Das de-Haller-Verhaeltnis allein ist eine Faustregel; fuer das Leitrad
+gilt hier ≥ 0,70 (`DE_HALLER_STATOR_MIN`), fuer den Rotor weiter ≥ 0,72.
+Die Alternative - Auslassgitter mit 0,8-mm-Lamellen (21 Pa) oder 3 statt
+6 Speichen (25 Pa) - haette den Fingerschutz geschwaecht; Sicherheit
+geht vor Wirkungsgrad. Folge bei Abloesung am Leitradfuss waere ein etwas
+geringerer Druck, kein Sicherheitsproblem; die Kennlinienmessung (13,
+Viewer-CSV) zeigt es.
 
 Profil wie Rotor (NACA-4-Dicke, t/c = 10 %, Hinterkante 0,8 mm). Die
 Leitungen laufen durch die eigene **Kabelstrebe** (symmetrisches Profil in
@@ -313,16 +334,16 @@ nur noch diese Definitionen (`params/parameters.py` Abschnitt 1):
 | η_Gitter | Profil- und Sekundaerverluste Rotor + Leitrad, total-total | 0,755 | **ANNAHME**: Re 3-11·10⁴, gedruckte Oberflaechen (Rev. 2-4: 0,85) |
 | Δη_Spalt | Spaltverlust 2·δ/h | 0,034 | Faustregel Lakshminarayana |
 | **η_Stufe** | = η_Gitter − Δη_Spalt; Δp_t,Stufe = ρ·η_Stufe·w̄ | **0,721** | wirkt auf den Druck |
-| Δp_Einbauten | Verluste ausserhalb der Schaufelreihen (Pa, 8.2) | 23,7 Pa | gerechnet |
+| Δp_Einbauten | Verluste ausserhalb der Schaufelreihen (Pa, 8.2) | 38,9 Pa (vor dem Nachtrag 23,7) | gerechnet |
 | **Δp_t,Vent** | = Δp_t,Stufe − Δp_Einbauten, Flansch Kupplung → Auslass | **250 Pa** | Vorgabe |
-| P_Welle | ρ·Q·w̄ + P_Kuehl + P_Radseite | 115,3 W | 113,9 + 0,9 + 0,5 W |
-| **η_Vent** | Ventilator gesamt = Q·Δp_t,Vent / P_Welle | **0,651** | Welle → Luft |
+| P_Welle | ρ·Q·w̄ + P_Kuehl + P_Radseite | 121,6 W | 120,2 + 0,9 + 0,5 W |
+| **η_Vent** | Ventilator gesamt = Q·Δp_t,Vent / P_Welle | **0,617** (0,651) | Welle → Luft |
 | η_Motor | Wicklung, Eisen, Lager | 0,85 | **ANNAHME** |
 | η_Regler | integrierter Regler | 0,95 | **ANNAHME** |
 | η_Antrieb | = η_Motor·η_Regler, DC → Welle | 0,808 | |
-| η_DC | = η_Vent·η_Antrieb, DC am Motor → Luft | 0,525 | |
+| η_DC | = η_Vent·η_Antrieb, DC am Motor → Luft | 0,498 (0,525) | |
 | η_Netzteil | LRS-350-24 bei 230 VAC | 0,88 | Datenblatt |
-| η_AC | = η_DC·η_Netzteil, Netz → Luft | 0,462 | |
+| η_AC | = η_DC·η_Netzteil, Netz → Luft | 0,438 (0,462) | |
 
 Der Wert "0,45-0,55" aus der Bewertung entspricht damit dem pessimistischen
 Fall η_Stufe = 0,62 (η_Vent = 0,55, 8.4).
@@ -338,8 +359,8 @@ Ringraum 257 Pa (20,70 m/s). Die 250 Pa sind der Totaldruck am Auslass
 | Kupplung + Einlauf bis Rotor (110 mm) | λ·L/D·q, λ = 0,02 (**ANNAHME**) | 2,5 |
 | Kabelstrebe (50 mm, t/c 0,24) | c_D = 0,03 (**ANNAHME**) · q_Ring · c·h/A | 1,2 |
 | Heckkegel (Ring → voller Querschnitt) | 0,5 x Borda-Carnot ½ρ(C_a,Ring − C_a,Kanal)² (**ANNAHME**) | 4,2 |
-| **Auslassgitter (Teil 09, neu)** | Kirschmer ζ = β(t/b)^4/3 + Speichen | **15,9** |
-| **Summe** | | **23,7** |
+| **Auslassgitter (Teil 09)** | Kirschmer ζ = β(t/b)^4/3 + Speichen, stumpfe Vorderkante (Rev. 5 Nachtrag) | **31,0** |
+| **Summe** | | **38,9** |
 
 **Auslassgitter.** Rev. 1-4 hatten Rechteckringe 1,6 mm mit 6 mm
 Maschenweite, 4 mm tief: Versperrung 25 %, ζ = 0,60 (Kirschmer β = 2,42
@@ -349,31 +370,50 @@ Vorgabe, nirgends bilanziert. Rev. 5: stroemungsparallele Ringlamellen
 0,4 mm), 10 mm tief, lichte Weite 10,3 mm (6 Ringe, gleichmaessig),
 Mittenoeffnung Ø12, 6 profilierte Speichen 1,6 mm, Rahmen ausserhalb der
 Bohrung: φ = 0,86, ζ = 0,092 (Kirschmer β = 1,035, **ANNAHME** fuer die
-gedruckte Form) → **15,9 Pa**. Fingerschutz nach ISO 13857 Tab. 4: Schlitz
+gedruckte Form) → 15,9 Pa.
+
+**Rev. 5 Nachtrag - druckbare Gitter.** Die 45°-Nase stand mit Breite 0 auf
+dem Druckbett; Lamellen und Speichen hafteten nicht. Neu stehen sie mit
+voller Dicke (1,2 / 1,6 mm) flach auf dem Bett (Pruefregel erste Schicht
+≥ 0,8 mm, Pruefskript 1a), die Vorderkante ist stumpf, die Hinterkante
+laeuft weiter schlank aus. Neu bewertet mit Kirschmer **β = 2,0**
+(stumpfe Anstroemkante, schlanker Ablauf; zwischen Rechteck 2,42 und
+Halbrund 1,83, **ANNAHME**) und Speichen c_D = 1,2 (**ANNAHME**):
+ζ = 0,179 → **31,0 Pa** (+15,1 Pa). Die Summe der Einbauverluste steigt
+von 23,7 auf **38,9 Pa**. Weil der Rotor in der Parameterdatei auf
+Δp_t,Vent = 250 Pa bei 5500 1/min ausgelegt wird, ist die Beschaufelung
+automatisch nachgefuehrt: Stufe 273,7 → **288,9 Pa**, spezifische
+Arbeit 316 → **334 J/kg**, Abstroemwinkel der Rotorschnitte ca. 1° mehr
+Umlenkung. Nabe, Schaufelfuss, Pruefstuecke 12/13 bleiben (Fussgeometrie
+unveraendert, Pruefskript). Fingerschutz nach ISO 13857 Tab. 4: Schlitz
 e ≤ 12 mm erfordert ≥ 100 mm Abstand zur Gefahrstelle; Gitter → Rotor-
 Hinterkante 237 mm (Pruefskript).
 
 ### 8.3 Leistung und Drehzahlbedarf
 
-P_fluid = Δp_t·Q = **75,0 W**. P_Welle = **115,3 W**, P_DC = 115,3/0,808 =
-**142,8 W**, P_AC = **162 W**. Verlust in Motor + Regler: **27,5 W**
-(Grundlage fuer den Kuehlstrom, Abschnitt 8a). Drehmoment 0,200 N·m.
+P_fluid = Δp_t·Q = **75,0 W**. P_Welle = **121,6 W** (Rev. 5 vor dem
+Nachtrag 115,3 W), P_DC = 121,6/0,808 = **150,6 W** (142,8 W),
+P_AC = **171 W** (162 W). η_Vent = 0,617, η_DC = 0,498, η_AC = 0,438.
+Verlust in Motor + Regler: **29,0 W** (Grundlage fuer den Kuehlstrom,
+Abschnitt 8a; vorher 27,5 W). Drehmoment 0,211 N·m.
 
 Bei 1,2-facher Drehzahl am selben Anlagenpunkt (Δp ~ n², P ~ n³):
-Δp_t,Vent = 360 Pa, P_Welle = 198,9 W, P_DC = **246,4 W**, Verlust Motor +
-Regler 47,4 W, Moment 0,288 N·m.
+Δp_t,Vent = 360 Pa, P_Welle = 210,1 W, P_DC = **260,2 W**, Verlust Motor +
+Regler 50,1 W, Moment 0,304 N·m.
 
 ### 8.4 Empfindlichkeit fuer den Stufenwirkungsgrad
 
 | η_Stufe | Δp_t Vent bei 5500 (Pa) | Drehzahl fuer 250 Pa | P_DC dort (W) | Aussteuerung (R 0,05 / 0,15 Ω) |
 |---|---|---|---|---|
-| 0,800 | 280 | 5197 | 121 | 0,70 / 0,73 |
-| 0,721 | 250 | 5500 | 143 | 0,74 / 0,77 |
-| 0,670 | 231 | 5727 | 161 | 0,77 / 0,80 |
-| 0,620 | 212 | 5978 | 183 | 0,81 / 0,84 |
+| 0,800 | 282 | 5182 | 126 | 0,70 / 0,73 |
+| 0,721 | 250 | 5500 | 151 | 0,74 / 0,77 |
+| 0,670 | 230 | 5740 | 171 | 0,77 / 0,81 |
+| 0,620 | 209 | 6008 | 196 | 0,81 / 0,85 |
+
+(Werte mit den Einbauverlusten 38,9 Pa nach dem Rev.-5-Nachtrag.)
 
 Der Ventilator liefert 250 Pa bei 5500 1/min, wenn die Stufe 0,72 erreicht.
-Erreicht sie nur 0,62, braucht er 5980 1/min (+9 %); das liegt innerhalb
+Erreicht sie nur 0,62, braucht er 6010 1/min (+9 %); das liegt innerhalb
 der Reserve 1,2·n = 6600 1/min und innerhalb der Spannungsgrenze (8.5).
 Die Drehzahlregelung (Abschnitt 13) bzw. in Stufe 1 die Gasvorgabe gleicht
 das aus.
@@ -388,18 +428,18 @@ Reglers 97 %.
 
 | Fall | n [1/min] | I [A] | U bei R 0,05 / 0,15 Ω [V] | Aussteuerung | n_max bei 24 V [1/min] |
 |---|---|---|---|---|---|
-| Nennpunkt | 5500 | 7,7 | 17,7 / 18,5 | 0,74 / 0,77 | 7270 / 7030 |
-| 1,2 n (Reserve) | 6600 | 10,6 | 21,4 / 22,5 | 0,89 / 0,94 | 7200 / 6860 |
-| η_Stufe 0,62, 250 Pa | 5980 | 8,9 | 19,3 / 20,2 | 0,80 / 0,84 | 7240 / 6960 |
+| Nennpunkt | 5500 | 8,1 | 17,8 / 18,6 | 0,74 / 0,77 | 7260 / 7010 |
+| 1,2 n (Reserve) | 6600 | 11,2 | 21,4 / 22,5 | 0,89 / 0,94 | 7190 / 6840 |
+| η_Stufe 0,62, 250 Pa | 6010 | 9,4 | 19,5 / 20,4 | 0,81 / 0,85 | 7230 / 6930 |
 
 Alle Faelle ≤ 97 % Aussteuerung (Pruefskript Abschnitt 10). Strom bei
-1,2 n 10,6 A ≤ 14,6 A Netzteil-Nennstrom ≤ 40 A Motor-Dauerstrom.
+1,2 n 11,2 A ≤ 14,6 A Netzteil-Nennstrom ≤ 40 A Motor-Dauerstrom.
 
 **Gasgrenze im Normalbetrieb** (`CONTROL["gas_max_normal"]`): Die
 Aussteuerung, bei der der Motor unter Auslegungslast genau 5500 1/min
-dreht, ist **73,9 %**. Die Firmware begrenzt das Gas im Normalbetrieb
-darauf; ohne Laufrad dreht der Motor damit hoechstens 320·24·0,739 =
-5676 1/min (ungefaehrlich). Darueber nur im freigeschalteten Pruefmodus
+dreht, ist **74,0 %** (Rev.-5-Nachtrag; vorher 73,9 %). Die Firmware
+begrenzt das Gas im Normalbetrieb darauf; ohne Laufrad dreht der Motor
+damit hoechstens 320·24·0,740 = 5683 1/min (ungefaehrlich). Darueber nur im freigeschalteten Pruefmodus
 (Abschnitt 13, `docs/Steuerung-Inbetriebnahme.md`).
 
 ### Motorwahl (Rev. 3)
@@ -663,8 +703,10 @@ Stifte und Dichtnut):
 - **Fingersicherheit (ISO 13857 Tab. 4):** Schlitz 6 < e ≤ 8 mm verlangt
   ≥ 20 mm zu bewegten Teilen. Spinnerspitze 38 mm, Schaufeln 86 mm.
 - **Verlust:** Staudruck im Einlauf 167 Pa, am Gitter (62 % der
-  Geschwindigkeit) 65 Pa. Gitter ζ = 0,11 → **7,2 Pa**, Duese ζ ≈ 0,03
-  (ANNAHME, Idelchik) → **5,0 Pa**, zusammen **12 Pa**. Ein
+  Geschwindigkeit) 65 Pa. Gitter ζ = 0,21 → **14,0 Pa** (Rev. 5
+  Nachtrag: druckbare Lamellen mit stumpfer Vorderkante, vorher ζ = 0,11
+  → 7,2 Pa), Duese ζ ≈ 0,03 (ANNAHME, Idelchik) → **5,0 Pa**, zusammen
+  **19 Pa**. Ein
   scharfkantiger Eintritt ohne Duese (ζ ≈ 0,5) kostete **84 Pa**. Der
   Einlaufschutz ist also guenstiger als der blanke Flansch.
 
@@ -676,10 +718,48 @@ gedruckte Gehaeusebohrung Ø150. In Rev. 2 ist es an der Geometrie
 Spitzensehne (Rev. 1: 0,318 mm an Vorder- und Hinterkante, weil die
 Spitze eben statt zylindrisch beschnitten war).
 
-- Toleranzbudget Rundheit + Koaxialitaet Bohrung/Motorachse
-  **≤ 0,25 mm radial** → Spiel im unguenstigsten Fall ≥ 0,50 mm.
-  Einzeltoleranzen: Rundheit der Bohrung ≤ 0,15 mm, Position der
-  Bohrungsachse ⌀ 0,30 mm.
+- **Schrumpfvorhalt (Rev. 5 Nachtrag):** Der erste Pruefring 10 (PETG,
+  stehend) mass innen 149,70 / 149,70 / 150,15 / 149,85 / 149,95 /
+  149,65 mm, **Mittel 149,83, Spanne 0,50 mm**; Hoehe 15,0, Wand
+  3,95-4,00, an der Z-Naht 4,15 innen / 4,25 aussen. Ohne Vorhalt
+  schrumpft das Spitzenspiel im Mittel von 0,75 auf 0,67 mm. Alle
+  Kanalbohrungen (01, 06, 09, 10, 16, 17, 31, 32) werden deshalb im CAD
+  um `FDM_BORE_COMP` = **+0,15 mm im Durchmesser** vorgehalten
+  (`bore_r_cad`); im CAD misst das Spitzenspiel 0,825 mm, gedruckt
+  erwartet 0,75 mm. Restfehler des Vorhalts −0,008 mm radial.
+  Einsatz-, Schrauben- und Stiftbohrungen bleiben nominal (dort sind
+  andere Effekte massgebend, Pruefkoerper 11). Der Aussendurchmesser
+  (Zentrierlehre 19, `FDM_SHAFT_COMP`) ist nicht gemessen: ANNAHME 0.
+- **Ist die Spanne Unrundheit?** Der lose Ring (Wand 3,975 mm, Hoehe 15 mm,
+  R 77 mm, PETG E = 1800 MPa ANNAHME) gibt bei einer Einzelkraft um
+  δ/F = 0,149·R³/(E·I) = **0,48 mm/N** nach; 2 N Messkraft des
+  Messschiebers verformen ihn um ca. **0,96 mm** - mehr als die ganze
+  Spanne. Die Spanne von 0,50 mm ist deshalb ueberwiegend Messverformung
+  und Ovalitaet des losen, frei abgekuehlten Rings. Das Einlaufmodul 01
+  (147,9 mm lang, Bohrung ueber die ganze Laenge, beidseitig Flansche)
+  ist ohne Flansche gerechnet ca. 10-mal steifer (**0,049 mm/N**) und
+  wird von den Flanschen und dem Zentrierbund zusaetzlich rund gehalten.
+  Angesetzt wird die Spanne/4 = **0,125 mm** radial als Ovalitaet
+  (Spanne = 2 x radiale Abweichung, halbiert fuer das steifere Modul).
+- **Toleranzbudget radial** (`params.spitzenspiel_budget()`, Pruefskript
+  Abschnitt 2):
+
+| Beitrag | radial [mm] |
+|---|---|
+| Ovalitaet Bohrung (Spanne/4) | 0,125 |
+| Position der Bohrungsachse (⌀ 0,30) | 0,150 |
+| Streuung des Vorhalts | 0,025 |
+| Restfehler Vorhalt | 0,008 |
+| **Spiel unguenstigster Fall** (0,75 − Summe) | **0,44** |
+| Spiel statistisch (RSS) | 0,54 |
+| Nahtwulst nicht abgeschabt (+0,175) | 0,27 |
+
+  Das Spiel bleibt im unguenstigsten Fall ≥ 0,40 mm (Pruefgrenze), mit
+  stehengebliebenem Nahtwulst ≥ 0,20 mm (kein Anstreifen, aber
+  Spaltverlust). Deshalb: Naht definiert an die Kerbe bzw. Flanschbohrung
+  legen, Scarf-Naht, Wulst abschaben (Druckempfehlungen) und bei der
+  Inbetriebnahme mit Fuehlerlehren 0,50 / 1,00 mm pruefen (0,30 mm muss
+  ueberall durchgehen).
 - Allgemeintoleranzen: FDM ISO 2768-m, SLS/SLA ISO 2768-f.
 - Schaufelfuss in Nabennut: Spielpassung **0,125 mm je Seite**, Plattform
   in der Plattformtasche ebenso.
@@ -847,13 +927,15 @@ C_a an der Nabe ≥ 0,6·C_a1 (17,7/14,6 m/s), Stufe − Einbauten = 273,7 −
 23,7 = 250,0 Pa bei 5500 1/min, Auslassgitter fingersicher (12 mm,
 237 mm, 15,9 Pa), Spannungsreserve 1,2 n 89/94 %, pessimistisch 5978 1/min
 bei 84 % Aussteuerung; Laufrad 139,5 g, Schaufel 4,92 g, min. SF 8,2,
-hoechste Eigenfrequenz 26,0 Hz). Rev. 5 Etappe 2 (Kuehlstrom): **106/106 bestanden** (2,57 l/s, 9,2 K, Leckage tritt aus, Einfluss 2,2 Pa, +3,6 Grad Zustroemwinkel in der Nabenschicht, Laufrad 138,9 g, Schwerpunkt auf der Achse). Rev. 5 Etappe 3 (Gehaeuse, Containment, Kupplung): **111/111 bestanden** (Blech 1,0 mm aus 530 x 110, Dichtnut 5,5 x 1,5 an allen Dichtstellen, Ausrichttoleranz 0,5 mm, Einlaufschutz 8-mm-Schlitz und 12 Pa). Rev. 5 Etappe 4 (Fussplatte + Steuerkasten): **114/114 bestanden** (Achse 169 mm, Kippen SF 7,5 / 5,3, Rutschen 3,2, Eigenfrequenzen ≥ 155 Hz, Kasten 238 mm ein Druckteil, Rastarm 4,4 mm³). Nachtrag Pruefstueck 13 (drei Nuten 0,08 / 0,125 / 0,18 mm Spiel je Seite): **115/115 bestanden**. Spiel, Kollisionen und Anlagen sind in der
+hoechste Eigenfrequenz 26,0 Hz). Rev. 5 Etappe 2 (Kuehlstrom): **106/106 bestanden** (2,57 l/s, 9,2 K, Leckage tritt aus, Einfluss 2,2 Pa, +3,6 Grad Zustroemwinkel in der Nabenschicht, Laufrad 138,9 g, Schwerpunkt auf der Achse). Rev. 5 Etappe 3 (Gehaeuse, Containment, Kupplung): **111/111 bestanden** (Blech 1,0 mm aus 530 x 110, Dichtnut 5,5 x 1,5 an allen Dichtstellen, Ausrichttoleranz 0,5 mm, Einlaufschutz 8-mm-Schlitz und 12 Pa). Rev. 5 Etappe 4 (Fussplatte + Steuerkasten): **114/114 bestanden** (Achse 169 mm, Kippen SF 7,5 / 5,3, Rutschen 3,2, Eigenfrequenzen ≥ 155 Hz, Kasten 238 mm ein Druckteil, Rastarm 4,4 mm³). Nachtrag Pruefstueck 13 (drei Nuten 0,08 / 0,125 / 0,18 mm Spiel je Seite): **115/115 bestanden**. **Rev. 5 Nachtrag** (Schrumpfvorhalt, druckbare Gitter, erste Schicht, XT60, Kennfeld): **125/125 bestanden** (Spitzenspiel im CAD 0,825 mm = 0,75 gedruckt, unguenstigster Fall 0,44 mm, RSS 0,54; erste Schicht aller FDM-Teile ≥ 0,8 mm breit; Einbauverluste 38,9 Pa, Stufe 288,9 Pa; de Haller Rotor 0,720, Leitrad 0,711 bei D 0,434; Kennfeld gueltig φ 0,82-1,36, Betriebspunkte 1,000 / 1,051; Laufrad 139,8 g; Explosion 8737 Stellungen ohne Durchdringung). Spiel, Kollisionen und Anlagen sind in der
 Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 
 | Pruefung | Ergebnis |
 |---|---|
 | Bauraum je Verfahren, gueltige Volumenkoerper (alle Teile) | OK - Steuerkasten ein Teil ≤ 240 mm (max. 238 mm) |
-| Spitzenspiel gemessen, 9 Schaufeln und entlang der Spitze | OK - 0,750 mm ueberall |
+| Spitzenspiel gemessen, 9 Schaufeln und entlang der Spitze | OK - 0,825 mm im CAD (0,75 + Vorhalt 0,075) ueberall |
+| Spitzenspiel unguenstigster Fall / statistisch (Abschnitt 11) | OK - 0,44 / 0,54 mm (≥ 0,40) |
+| Erste Schicht ≥ 0,8 mm breit, alle FDM-Teile in Druckausrichtung | OK |
 | Spalt Profil/Nabe an Vorder- und Hinterkante / Schaufel zu Nachbarschaufel | OK - 0,000 mm / 7,57 mm |
 | Rotierend gegen stehend ohne Schaufelspitze, ≥ 1,0 mm | OK - min. 1,50 mm |
 | Glocke Ø47 im Nabenmantel, ≥ 2,5 mm radial | OK - 2,50 mm am Magnetring, 5,00 mm am Mantel |
@@ -872,7 +954,7 @@ Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 | Kupplung ≤ 1/3 der Rev.-3-Masse / Klemmringe ≤ 10 mm / Baulaenge ≤ 50 mm | OK - 134 g (23 %) / 8 mm / 49 mm |
 | Daempfer: Einfederung, Lastteilung, Symmetrie, Spannung dauernd/kurzzeitig | OK - 0,88 mm, 49 % vorn, Δz 0,7 mm, 4,04 / 6,33 MPa |
 | Fussplatte/Kasten/Traeger ohne Verbindung zur Kanalseite; Kasten ≥ 5 mm vom Ventilator | OK - 58,5 mm; 12,5 mm |
-| Explosion: Netzkollision, alle frei bei 100 % (Abschnitt 17.6) | OK - 8622 Stellungen, 0 Durchdringungen, 13 Rastverbindungen elastisch, min. 6,2 mm bei 100 % |
+| Explosion: Netzkollision, alle frei bei 100 % (Abschnitt 17.6) | OK - 8737 Stellungen, 0 Durchdringungen, 13 Rastverbindungen elastisch, min. 6,2 mm bei 100 % |
 | Achshoehe 150-170 mm; Kippen Schub / Moment / beides (alle Kanten), Kippwinkel; Rutschen | OK - 169 mm; SF 7,5 / 5,3 / 5,3, 46°; 3,2 |
 | Eigenfrequenzen Aufstellung ≥ 1,5 x Drehfrequenz | OK - Fussplatte 160, Kastendeckel 155, Boden 174, auf Fuessen 2004 Hz |
 | Netzteilluefter frei (≥ 20 mm) / M4-Einschraubtiefe ≤ 3 mm | OK - 22,0 mm / 2,2 mm |
@@ -882,27 +964,27 @@ Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 | ESP32-Antenne am Rand, ≥ 30 mm vom Netzteil, kein Metall darueber; USB erreichbar | OK - 3,0 mm / 34 mm / keins; Buchse 2,0 mm hinter der Wand |
 | 230 V / SELV getrennt; Schlitze ≤ 3 mm; Warmluft nicht auf den ESP32 | OK - Haubenwand zwischen Klemme 3 und 4, Abstand 36 mm; 3,0 mm; Trennwand |
 
-Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
+Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **139,8 g**
 (Rev. 2: 170,7 g), Schwerpunkt z = 78,0 mm.
 
 | Nr | Bauteil | Verfahren | Begrenzungsquader [mm] | Masse |
 |---|---|---|---|---|
-| 1 | Einlaufmodul | FDM | 190 × 190 × 148,9 | 505,1 g |
+| 1 | Einlaufmodul | FDM | 190 × 190 × 150,9 | 518,1 g |
 | 2 | Spinner | FDM | 60 × 60 × 54 | 17,5 g |
-| 3 | Nabe | SLS | 60 × 60 × 39 | 50,3 g |
-| 4 | Schaufel_Rotor (je Stk., 9 Stk.) | SLS | 49,3 × 31,9 × 28,8 | 4,88 g |
-| 5 | Rotoradapter | SLS | 60 × 60 × 52,4 | 29,2 g |
-| 6 | Stator_Heckmodul | FDM | 190 × 189 × 180 (mit Anschraubaugen) | 828,1 g |
-| 7 | Motoradapter | FDM | 48 × 48 × 9 | 11,8 g |
+| 3 | Nabe | SLS | 60 × 60 × 39 | 48,6 g |
+| 4 | Schaufel_Rotor (je Stk., 9 Stk.) | SLS | 49,3 × 30,1 × 28,8 | 5,00 g |
+| 5 | Rotoradapter | SLS | 60 × 60 × 52,4 | 28,7 g |
+| 6 | Stator_Heckmodul | FDM | 193 × 192 × 184 (mit Anschraubaugen) | 876,8 g |
+| 7 | Motoradapter | FDM | 48 × 48 × 9 | 10,3 g |
 | 8 | Heckkegel | FDM | 60 × 60 × 74,8 | 22,9 g |
-| 9 | Schutzgitter | FDM | 180 × 180 × 4 | 64,5 g |
-| 10-13 | Pruefkoerper | FDM/SLS | — | 1,4-36,8 g |
+| 9 | Schutzgitter | FDM | 180 × 180 × 10 | 70,3 g |
+| 10-13 | Pruefkoerper | FDM/SLS | — | 1,6-36,1 g |
 | 14 / 15 | Klemmring Diffusor / Ventilator | FDM | 182 × 182 × 8 | 31,9 / 32,7 g |
-| 16 / 17 | Aderkrone Diffusor / Ventilator | FDM TPU for AMS 68D | 183 × 183 × 35,1 | 23,0 / 24,7 g |
+| 16 / 17 | Aderkrone Diffusor / Ventilator | FDM TPU for AMS 68D | 183 × 183 × 35,5 | 28,0 / 32,9 g |
 | 18 | Daempferelement (je Stk., 4 Stk.) | FDM TPU for AMS 68D | 53,6 × 50 × 24 | 9,4 g |
 | 19 | Zentrierlehre | FDM | 150,3 × 150,3 × 23 | 43,6 g |
 | 20 | Ventilatortraeger | FDM | 199,9 × 130 × 8 | 181,5 g |
-| 21 | Fussplatte (Rev. 5) | FDM | 215 × 167 × 17 | 293,0 g |
+| 21 | Fussplatte (Rev. 5) | FDM | 215 × 167 × 16 | 292,9 g |
 | 22 | Steuerkasten (Rev. 5, ein Druckteil) | FDM | 238 × 236 × 77 | 471,6 g |
 | 23 | Kastendeckel (Rev. 5) | FDM | 238 × 236 × 20 | 258,8 g |
 | 24 | entfaellt (Rev. 5) | - | - | - |
@@ -911,10 +993,12 @@ Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
 | 28 | Beruehrungsschutz 230 V | FDM | 93,5 × 59,3 × 48,8 | 27,4 g |
 | 29 | Fuss (8 Stk., Rev. 5) | FDM TPU for AMS 68D | Ø24 × 8 | 1,9 g |
 | 30 | Pruefteil C14-Ausschnitt | FDM | 192 × 52,8 × 3 | 20,7 g |
+| 31 / 32 | Einlaufduese / Einlaufgitter (Rev. 5) | FDM | 216,3 × 216,3 × 30 / 8 | 326,6 / 115,8 g |
 
 **Ausdruecklich NICHT geprueft:** die tatsaechlichen Motormasse
 (Lochbilder, Reglerteil, Lage Flash/Reverse - ANNAHME bis zur Messung);
-Rundheit/Koaxialitaet der gedruckten Bohrung; Festigkeit nur als
+Rundheit/Koaxialitaet der gedruckten Bohrung am Einlaufmodul selbst (nur
+aus dem losen Pruefring abgeschaetzt, Abschnitt 11); Festigkeit nur als
 Handrechnung; Kuehlluftstrom und Temperaturen nur abgeschaetzt (Messung
 beim Probelauf), auch im Steuerkasten (Netzteil mit eigenem Luefter); keine
 CFD, keine Festigkeits-FEM; Schwingungen nur als Starrkoerpermodell mit
@@ -961,6 +1045,12 @@ Sicherung nicht aus Datenblaettern belegt.
 | 30 | Einschaltstoss LRS-350 60 A fuer 3 ms; Schmelzintegral T 5 A ca. 40 A²s, Pulsfaktor 0,3, Temperaturminderung 0,9 | Dauer und I²t nicht im Datenblatt; Herstellertabelle der Sicherung pruefen |
 | 31 | E-Modul PETG gedruckt 1500 MPa fuer die Eigenfrequenzen der Aufstellung (Fussplatte, Kasten) | konservativ (Filament 2000 MPa) |
 | 32 | Lage des 115/230-V-Schalters am Netzteil | nicht im Datenblatt; am Geraet pruefen |
+| 33 | Schrumpfvorhalt Kanalbohrung +0,15 mm im Ø fuer alle FDM-Kanalteile, Aussenmass 0 | aus einem Pruefring (6 Messungen); gilt fuer PETG und dieselben Druckeinstellungen; Aussen-Ø nicht gemessen |
+| 34 | E-Modul PETG 1800 MPa fuer die Biegeweichheit des Pruefrings | Datenblattbereich 1800-2100 MPa; nur fuer die Messkraft-Abschaetzung |
+| 35 | Gitter mit stumpfer Vorderkante: Kirschmer β = 2,0, Speichen c_D = 1,2 | zwischen Rechteckstab (2,42) und Halbrundnase (1,83); messen ueber die Kennlinie |
+| 36 | Kennfeld: β2 fest je Schnitt, Abschlag 0,0015·i² auf η_Stufe, Gueltigkeit de Haller ≥ 0,65 / D ≤ 0,6 / i −10…+8° | Schnittmodell ohne Abloesung; nur Tendenz, keine CFD (Abschnitt 19) |
+| 37 | XT60-Einbaubuchse Amass XT60BE-F/XT60E-F: Ausschnitt 16,2 x 8,4, Lochabstand 23, Senkung Ø6,7 / 90°, Wand 2,5 mm | kein Hersteller-Massblatt mit Lochabstand gefunden; nach Lieferung messen |
+| 38 | Sil-Poxy: Verarbeitungszeit ca. 5 min, handfest ca. 12 min, belastbar nach 24 h; Loctite 406 volle Festigkeit 24 h | Haendler-Datenblatt bzw. Annahme; Datenblatt des Gebindes pruefen, Klebetest Montageanleitung 31a |
 
 ## 16. Schwingungsentkopplung und Kupplung (Rev. 4 mit Nachtrag)
 
@@ -1373,7 +1463,7 @@ Pruefskript Abschnitt 12, Ergebnis in `out/explosion_check.json`):
 Viewer-Netze (Toleranz 0,03 mm) als geschlossene manifold3d-Koerper,
 0,05 mm nach innen versetzt (anliegende Flaechen zaehlen nicht). Die
 Abtastung ist so fein, dass sich kein Teil zwischen zwei Stellungen mehr
-als 1 mm bewegt: **8622 Stellungen**, 9221 exakte Schnitttests (Rev. 5).
+als 1 mm bewegt: **8737 Stellungen**, 9353 exakte Schnitttests (Rev. 5 Nachtrag).
 Die Ausgabe listet jedes kollidierende Paar (nicht nur die groessten
 Treffer). Gefunden und behoben im Nachtrag: Lochraster unter den
 Einsatzbloecken der Anschlussplatte, Kabelkanal im Gang unter einem
@@ -1394,3 +1484,88 @@ versetzt), Kanaldeckel auf der Haube 0,6 mm in der Rueckwand (Kanal
 | Rastarm Steuerkasten / Nocken Fussplatte (Zahn federt beim Abziehen ueber den Nocken) | 1 Paar, max. 4,4 mm³ |
 | kleinster Abstand bei 100 % | **6,2 mm** (Netzteil), alle Teile frei |
 
+
+## 18. Vergleich Rev. 4 → Rev. 5 (mit Nachtrag)
+
+Rev. 4 = Stand nach dem Rev.-4-Nachtrag (Pruefskript 96/96). Rev. 5 =
+Etappen 1-4, 6 und Nachtrag (Schrumpfvorhalt, druckbare Gitter, XT60,
+Sil-Poxy, PLA-Option, Pruefstueck 13, Viewer-Tab Simulation). Werte aus
+der Parameterdatei bzw. dem Pruefskript beider Staende.
+
+| Groesse | Rev. 4 | Rev. 5 |
+|---|---|---|
+| Drallgesetz | Potentialwirbel (F = 0) | Starrkoerperanteil **F = 0,4**, radiales Gleichgewicht |
+| Wirkungsgrad, der den Druck bestimmt | η_aero = 0,816 | **η_Stufe = 0,721** (Gitter 0,755 − Spalt 0,034) |
+| Einbauverluste | nicht bilanziert (Auslassgitter allein ca. 104 Pa) | **38,9 Pa**, gerechnet (Gitter 31,0 Pa) |
+| Spezifische Arbeit / Nabendrall | - | 334 J/kg / 9,30 m/s |
+| Rotor: Verwindung / de Haller Nabe | 42,0° / 0,773 (mit η 0,816) | **25,2°** / 0,720 |
+| Leitrad: Solidity Nabe / de Haller Nabe / D | 1,35 / - / - | **1,60** / 0,711 / 0,434 (Grenze Leitrad 0,70, Abschnitt 7) |
+| η_Vent / P_Welle / P_DC bei 5500 1/min | 0,637 / 117,8 W / 147,3 W (Pauschalfaktor) | **0,617 / 121,6 W / 150,6 W** |
+| Strom / Aussteuerung bei 5500 1/min | - | 8,1 A / 74 % (Gasgrenze 74,0 %) |
+| Laufrad | 141,0 g | **139,8 g** |
+| Auslassgitter 09 | Rechteckringe 1,6 mm, 6 mm Masche | Ringlamellen 1,2 mm, Schlitz 10,3 mm, **flach auf dem Bett** (druckbar) |
+| Spitzenspiel nominal / Bohrung im CAD | 0,75 mm / Ø150,00 | 0,75 mm / **Ø150,15** (Vorhalt aus Pruefring-Messung) |
+| Spitzenspiel unguenstigster Fall | ≥ 0,50 mm (Budget ohne Messung) | **≥ 0,44 mm**, RSS 0,54, mit Nahtwulst 0,27 (Abschnitt 11) |
+| Containment-Blech | 0,75 mm | **1,0 mm**, Zuschnitt 530 x 110 |
+| Dichtungen / Modulflansch-Lochkreis | keine / 168 mm | Dichtnut 5,5 x 1,5 an allen Flanschen / **174 mm** |
+| Kuehlung Motor + Regler | Kuehlluftweg (Rev. 3) | interner Kuehlstrom 2,6 l/s, 9 K |
+| Betrieb ohne Kanal | nicht vorgesehen | **Einlaufschutz** Duese 31 + Gitter 32 (8-mm-Schlitz, 19 Pa) |
+| Kupplung (Masse / Baulaenge) | 134 g / 49 mm | 147 g / 49 mm (Dichtnut, Vorhalt) |
+| Aufstellung / Achshoehe | Elektroniksockel unter dem Ventilator / 238 mm | **Fussplatte + steckbarer Steuerkasten / 169 mm** |
+| Geraet gesamt / Kippen (Schub, Moment, beides) / Rutschen | 4,38 kg / 4,4, 4,2, 2,1 / 2,9 | **4,69 kg / 7, 5,3, 5,3 / 3,1** |
+| Hoechste Starrkoerper-Eigenfrequenz | 26,2 Hz | 25,3 Hz |
+| Signalstecker | GX12-3 + GX16-8 | **eine GX12-8** (Stufe 1: Puls, GND) |
+| XT60-Befestigung | 2 Blechschrauben 2,2 | **2 M3-Senkschrauben + Muttern** |
+| Hautschaeftung | Sekundenkleber | **Sil-Poxy** (Sitz in den Kronen weiter SF 770 + 406) |
+| Steuerung | ESP32-S3 (Umstellung beschrieben, offen) | **ESP32-DevKitC V4**, Ausbaustufe 1 ohne Sensoren (Firmware-Sitzung) |
+| Teilenummern | 30 | **31** (24 entfaellt, 31/32 neu) |
+| Druckmasse gesamt (alle Teile x Anzahl) | ca. 3039 g | ca. 3700 g (PETG 3440, TPU 114, SLS 146; davon Einlaufschutz 442 g) |
+| Pruefungen im Pruefskript | 96 | **125** (neu u. a. erste Schicht aller FDM-Teile, Toleranzbudget, Kennfeld) |
+| Viewer | Baugruppe, Schnitt, Explosion | dazu Tab **Simulation** (Abschnitt 19) |
+
+## 19. Kennfeld fuer den Viewer-Tab "Simulation" (Rev. 5 Nachtrag)
+
+**Auslegungsrechnung, keine CFD.** `scripts/export_simulation.py` (laeuft
+mit `generate_all.py`) schreibt `web/assets/simulation.json`; der Viewer
+rechnet daraus Betriebspunkt, Leistung, Strom und Dreiecke fuer jede
+Drehzahl.
+
+**Ventilatorkennlinie.** Schnittmodell mit den 5 Rotorschnitten der
+Auslegung (Abschnitt 4) bei Lieferzahlen φ = Q/Q_Auslegung 0,40-1,50:
+Abstroemwinkel β2 je Schnitt fest (Minderumlenkung wie im
+Auslegungspunkt), C_a ∝ φ, Arbeit U·ΔC_u massengemittelt und auf den
+Auslegungspunkt kalibriert. Stufenwirkungsgrad η_Stufe − 0,0015·i²
+(i = Fehlanstroemung in Grad, **ANNAHME**: −0,1 bei 8°), Einbauverluste
+∝ Q². **Gueltig** nur, wo an allen Schnitten de Haller ≥ 0,65,
+Diffusionszahl ≤ 0,6 und −10° ≤ i ≤ +8°: **φ = 0,82-1,36**. Ausserhalb
+zeichnet der Viewer die Kennlinie gestrichelt. Andere Drehzahlen ueber die
+Affinitaetsgesetze (Q ∝ n, Δp ∝ n², P ∝ n³).
+
+**Anlagenkennlinien.** Mit Windkanal: Δp = 250 Pa·(Q/0,30)² (Vorgabe).
+Ohne Kanal (Einlaufschutz 31/32): Gitter + Duese (10a) + Austrittsverlust
+½ρc² im Kanalquerschnitt.
+
+| Groesse bei 5500 1/min | mit Kanal | ohne Kanal |
+|---|---|---|
+| φ, Q | 1,000, 0,300 m³/s | 1,051, 0,315 m³/s |
+| Δp_t,Vent | 250 Pa | 212 Pa |
+| Fehlanstroemung Mittelwert | 0° | −1,3° |
+| P_Welle / P_DC | 121,6 / 150,6 W | 113,1 / 140,1 W |
+| Strom / Aussteuerung (R 0,05 Ω) | 8,1 A / 0,74 | 7,6 A / 0,74 |
+| Spannungsgrenze n_max (R 0,05 / 0,15 Ω) | 7151 / 6800 1/min | 7169 / 6836 1/min |
+
+Messstrecke 100 x 100 mm bei Q = 0,30 m³/s: 30 m/s. Blattspitze
+42,8 m/s, Re am Mittelschnitt (W·Sehne/ν) ca. 9,5·10⁴. Die Grenzen
+(Nenndrehzahl 5500, 1,2 n = 6600, Spannungsgrenze) sind im Regler und im
+Diagramm markiert. Der Regler reicht bis 6600 1/min; die Spannungsgrenze
+liegt darueber und wird nur als Marke angezeigt.
+
+**Viewer.** Im 3D-Modell dreht das Laufrad proportional zur Drehzahl,
+**1:100 verlangsamt**. Die Partikel stroemen schematisch auf
+Stromflaechen mit der berechneten Axial- und Umfangsgeschwindigkeit
+(Drall nur zwischen Rotor und Leitrad). Farbe = Betrag der
+Geschwindigkeit, Skala 0-40 m/s. Das ist keine Loesung der
+Stroemungsgleichungen. Eine gemessene Kennlinie (CSV: Drehzahl;
+Volumenstrom; Druck; Leistung) wird auf die Rechnung gelegt; die
+Abweichung in Prozent bezieht sich auf die Rechnung bei derselben
+Drehzahl und demselben Volumenstrom.

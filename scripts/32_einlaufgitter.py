@@ -6,8 +6,9 @@ spitze 38 mm, Rotorschaufeln > 60 mm). Das Gitter sitzt im weiten
 Duesenquerschnitt (Ø191), dort ist die Geschwindigkeit 62 % der
 Kanalgeschwindigkeit -> geringer Verlust (Bericht 10a).
 
-Druck: stromauf (Nasen) auf dem Bett, Rahmen ueber die ganze Tiefe -
-stuetzfrei. Koordinaten: z = 0 = Stirn stromauf, z = depth = Auflage auf
+Druck: stromauf auf dem Bett, Rahmen ueber die ganze Tiefe - stuetzfrei.
+Rev. 5 Nachtrag: Lamellen/Speichen mit voller Dicke auf dem Bett (stumpfe
+Vorderkante, vorher 45-Grad-Nase mit Breite 0). Koordinaten: z = 0 = Stirn stromauf, z = depth = Auflage auf
 der Duese. FDM/PETG."""
 import sys
 import pathlib
@@ -27,15 +28,17 @@ _spec.loader.exec_module(G)
 
 def build():
     r, d = E["r"], E["depth"]
-    model = cq.Workplane("XY").circle(E["frame_ro"]).circle(r).extrude(d)
+    model = cq.Workplane("XY").circle(E["frame_ro"]).circle(P.bore_r_cad(r)).extrude(d)
+    model = model.cut(cq.Workplane("XY").workplane(offset=-1)
+                      .pushPoints(bolt_circle_positions(E["grid_bolts"], E["grid_pcd"], 30.0))
+                      .circle(FAST["clearance_hole_d"] / 2.0).extrude(d + 2))
+    # Fase nur am Rahmen, Lamellen/Speichen stehen mit voller Dicke auf dem Bett
+    model = add_base_chamfer(model, P.PRINT_FDM["base_chamfer"])
     for rr in G.ring_radii(r, E["opening"], E["slat_t"]):
         model = model.union(G.ring(rr, E["slat_t"], d))
     for i in range(E["spokes"]):
         model = model.union(G.spoke(360.0 * i / E["spokes"], E["opening"] / 2.0, r + 1.0, E["spoke_t"], d))
-    model = model.cut(cq.Workplane("XY").workplane(offset=-1)
-                      .pushPoints(bolt_circle_positions(E["grid_bolts"], E["grid_pcd"], 30.0))
-                      .circle(FAST["clearance_hole_d"] / 2.0).extrude(d + 2))
-    return add_base_chamfer(model, P.PRINT_FDM["base_chamfer"])
+    return model
 
 
 def gaps():

@@ -5,8 +5,11 @@ Ringen <= AUSLASSGITTER.opening (Schlitz 12 mm, Fingerschutz nach ISO 13857
 Tab. 4 mit >= 100 mm Abstand zum Rotor). Rev. 1-4: Ringe 1,6 mm rechteckig,
 6 mm Maschenweite -> ca. 97 Pa Verlust; Rev. 5 ca. 14 Pa (Bericht 8).
 
-Druck: Flansch auf dem Bett (stromauf), Lamellen stehen senkrecht; die
-45-Grad-Nase und die auslaufende Hinterkante sind stuetzfrei. FDM/PETG."""
+Druck: Flansch auf dem Bett (stromauf), Lamellen stehen senkrecht.
+Rev. 5 Nachtrag: Lamellen und Speichen stehen mit voller Dicke (1,2 /
+1,6 mm) auf dem Bett, stumpfe Vorderkante statt 45-Grad-Nase; die
+Elefantenfuss-Fase nur an Flansch und Rahmen, nicht an den Lamellen
+(sonst 0,4 mm Auflage). FDM/PETG."""
 import sys
 import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
@@ -34,9 +37,15 @@ def ring_radii(frame_r, opening, ring_w):
     return [a + ring_w / 2.0 + i * (ring_w + g) for i in range(k)]
 
 
-def _lamella_profile(t, depth):
-    """Querschnitt (Dicke-Richtung u, Tiefe z) einer Lamelle, z = 0 stromauf."""
+def _lamella_profile(t, depth, le_flat=True):
+    """Querschnitt (Dicke-Richtung u, Tiefe z) einer Lamelle, z = 0 stromauf
+    = Bettseite. Rev. 5 Nachtrag: flache Auflage in voller Dicke t ab z = 0
+    (vorher 45-Grad-Nase mit Breite 0 auf dem Bett - erste Schichten hafteten
+    nicht); nur die Hinterkante laeuft spitz aus."""
     h = t / 2.0
+    if le_flat:
+        return [(-h, 0.0), (h, 0.0), (h, depth - TE_LEN), (TE_T / 2.0, depth),
+                (-TE_T / 2.0, depth), (-h, depth - TE_LEN)]
     return [(0.0, 0.0), (h, h), (h, depth - TE_LEN), (TE_T / 2.0, depth),
             (-TE_T / 2.0, depth), (-h, depth - TE_LEN), (-h, h)]
 
@@ -54,20 +63,19 @@ def spoke(angle, r0, r1, t, depth):
 
 
 def build():
-    bore_r = P.DUCT_ID / 2.0
+    bore_r = P.bore_r_cad(P.DUCT_ID / 2.0)     # Rev. 5 Nachtrag: Schrumpfkompensation
     depth = AG["depth"]
-    model = flange_disk(GM["outer_d"], P.DUCT_ID, GM["thickness"],
+    model = flange_disk(GM["outer_d"], 2.0 * bore_r, GM["thickness"],
                         GM["n_bolts"], GM["pcd"], FAST["clearance_hole_d"], origin_z=0.0)
     # Rahmen ausserhalb der Bohrung (keine Wandstufe) ueber die ganze Lamellentiefe
     frame = cq.Workplane("XY").circle(bore_r + 2.0).circle(bore_r).extrude(depth)
-    model = model.union(frame)
+    model = add_base_chamfer(model.union(frame), P.PRINT_FDM["base_chamfer"])
     for r in ring_radii(bore_r, AG["opening"], AG["slat_t"]):
         model = model.union(ring(r, AG["slat_t"], depth))
     r0 = AG["opening"] / 2.0
     for i in range(AG["spokes"]):
         model = model.union(spoke(360.0 * i / AG["spokes"] + 30.0, r0, bore_r + 1.0,
                                   AG["spoke_t"], depth))
-    model = add_base_chamfer(model, P.PRINT_FDM["base_chamfer"])
     return model
 
 

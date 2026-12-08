@@ -16,35 +16,72 @@ Rev. 5: Fussplatte 21 und Steuerkasten 22 (ein Druckteil 236 x 238 x
 77 mm) mit Kastendeckel 23 ersetzen den Sockel; Teil 24 entfaellt; acht
 Fuesse 29.
 
+**Rev. 5 Nachtrag:**
+
+- **Schrumpfvorhalt Kanalbohrung:** Pruefring 10 (PETG, stehend, 4
+  Wandlinien) mass im Mittel Ø149,83 statt 150,00 (6 Messungen 149,65 bis
+  150,15). Alle Bohrungen, die den Stroemungskanal bilden (01, 06, 09, 10,
+  16, 17, 31, 32), sind deshalb im CAD um **+0,15 mm im Durchmesser**
+  vorgehalten (`FDM_BORE_COMP`), Ø150 also als Ø150,15 gezeichnet.
+  **Im Slicer keine zusaetzliche Loch-/XY-Kompensation einstellen**
+  (Bambu Studio: "X-Y-Lochkompensation" = 0), sonst wird doppelt
+  korrigiert. Bohrungen fuer Einsaetze, Schrauben und Stifte sind nicht
+  vorgehalten.
+- **Naht (Z-Naht) definiert legen:** In Bambu Studio "Naht malen" an der
+  vorgesehenen Stelle (Tabelle unten), Nahtposition "ausgerichtet";
+  **Scarf-Naht** (Schraegnaht) fuer "Konturen und Loecher" einschalten -
+  sie verteilt den Nahtwulst auf eine Rampe statt auf eine Kante. Nach
+  dem Druck den verbliebenen Wulst in der Bohrung mit einer Ziehklinge
+  oder einem scharfen Entgrater **flach abschaben** (bis die Wand dort
+  so dick ist wie daneben, Messschieber). Am Pruefring war die Wand an
+  der Naht 4,15 statt 3,97 mm: unbearbeitet kostet der Wulst 0,18 mm
+  Spitzenspiel (Bericht Abschnitt 11).
+- **Erste Schicht:** Jeder Bereich, der auf dem Bett beginnt, liegt
+  mindestens 0,8 mm breit auf (Pruefskript Abschnitt 1a). Die Lamellen
+  und Speichen der Gitter 09 und 32 standen bis Rev. 5 mit der spitzen
+  45-Grad-Nase auf dem Bett (Breite 0) und hafteten nicht; sie stehen
+  jetzt mit voller Dicke (1,2 / 1,6 mm) auf dem Bett, die Vorderkante ist
+  stumpf. Die 0,4-mm-Elefantenfuss-Fase sitzt bei den Gittern nur an
+  Rahmen und Flansch.
+- **PLA als Alternative:** Teile 09, 19, 25, 26, 31 und 32 duerfen auch
+  aus PLA gedruckt werden (keine Waerme, keine Dauerlast). Die
+  Rasthaken der Kabelkanal-Deckel (26) sind in PLA **bruchempfindlich**:
+  Deckel nicht oefter als noetig abnehmen, Haken beim Aufsetzen nicht
+  ueberbiegen, Ersatzdeckel drucken. Alle anderen PETG-Teile bleiben
+  PETG (Motor- und Netzteilwaerme, Dauerlast an Flanschen und
+  Einsaetzen). Der Schrumpfvorhalt gilt fuer PETG; PLA schrumpft
+  weniger - fuer 09/31/32 aus PLA ist die Bohrung dann bis ca. 0,1 mm
+  zu gross (unkritisch: Gitter und Duese liegen nicht am Rotor).
+
 Die STL-Dateien sind mit absolutem Sehnenfehler 0,01 mm vernetzt
 (Rev. 1: relativ zur Kantenlaenge, bis 0,6 mm Fehler, Bohrungen als
 30-Ecke). Die Bohrung Ø150 ist damit im STL ein Kreis mit ca. 200
 Segmenten.
 
-| Nr | Bauteil | Lage auf dem Bett | Schichthoehe | Wandlinien | Infill | Stuetzen |
+| Nr | Bauteil | Lage auf dem Bett | Schichthoehe | Wandlinien | Infill | Stuetzen / Naht |
 |---|---|---|---|---|---|---|
-| 01 | Einlaufmodul | stehend, Diffusorflansch unten | 0,20 mm | 4 (1,6 mm) | 15 % | Nein - Rueckflansch auf 45°-Stuetzkegel, untere Blechschulter mit 45°-Unterseite |
+| 01 | Einlaufmodul | stehend, Diffusorflansch unten | 0,20 mm | 4 (1,6 mm) | 15 % | Nein - Rueckflansch auf 45°-Stuetzkegel, untere Blechschulter mit 45°-Unterseite. **Naht** in der Bohrung auf die Linie der oberen Flanschbohrung (Einbaulage oben) malen, Scarf-Naht, Wulst abschaben |
 | 02 | Spinner | stehend, Spitze oben | 0,12 mm | 3 (1,2 mm) | massiv (Wand 1,6 mm) | Innen: Baumstuetzen nur in der Kuppel (oberste ca. 30 %, Innenseite nicht sichtbar); alternativ SLA Tough-Resin |
-| 06 | Stator-Heckmodul | stehend, **Gitterflansch unten** | 0,20 mm | 4 (1,6 mm) | 20 %, Leit­schaufeln/Strebe massiv | Nein - Vorderflansch auf 45°-Stuetzkegel; Leitschaufelflaechen max. ca. 40° gegen die Senkrechte (Nabe, Vorderkante); Kabel-Langloch 5,5 x 22 mm steht senkrecht (nur 5,5 mm Bruecke oben); Rev. 5: 6 Kuehlluft-Hutzen - Rampe aussen 45°-Ueberhang, Kanaldecke parallel, Durchtritt 45° geneigt (stuetzfrei) |
+| 06 | Stator-Heckmodul | stehend, **Gitterflansch unten** | 0,20 mm | 4 (1,6 mm) | 20 %, Leit­schaufeln/Strebe massiv | **Naht** an die Kabelstrebe malen (dort ist die Bohrung ohnehin unterbrochen), Scarf-Naht. Stuetzen: Nein - Vorderflansch auf 45°-Stuetzkegel; Leitschaufelflaechen max. ca. 40° gegen die Senkrechte (Nabe, Vorderkante); Kabel-Langloch 5,5 x 22 mm steht senkrecht (nur 5,5 mm Bruecke oben); Rev. 5: 6 Kuehlluft-Hutzen - Rampe aussen 45°-Ueberhang, Kanaldecke parallel, Durchtritt 45° geneigt (stuetzfrei) |
 | 07 | Motoradapter | liegend, Scheibe unten (Augen oben) | 0,20 mm | 5 (2,0 mm) | 60 % | Nein. **Waermebelastung:** sitzt direkt unter dem Regler im Motor; bei > 60 °C im Probelauf aus ASA oder als SLS-PA12 nachfertigen |
 | 08 | Heckkegel | stehend, Spitze oben | 0,16 mm | 3 (1,2 mm) | massiv (Wand 1,6 mm) | Nein - Parabelkontur, Innenseite erst auf den letzten mm steiler als 45° |
-| 09 | Schutzgitter | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein |
-| 31 | Einlaufduese | stehend, Flansch unten | 0,20 mm | 4 (1,6 mm) | 15 % | Nein - die Ellipse oeffnet sich nach oben, aussen 45°-Kegel |
-| 32 | Einlaufgitter | liegend, Lamellennasen unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - wie Teil 09 |
-| 10 | Pruefring Gehaeusebohrung | stehend | 0,20 mm | 3 (1,2 mm) | 15 % | Nein |
+| 09 | Schutzgitter (PETG **oder PLA**) | liegend, Flansch unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Lamellen 1,2 / Speichen 1,6 mm stehen mit voller Dicke auf dem Bett (Rev. 5 Nachtrag); erste Schicht langsam (30 mm/s), Bett sauber |
+| 31 | Einlaufduese (PETG **oder PLA**) | stehend, Flansch unten | 0,20 mm | 4 (1,6 mm) | 15 % | Nein - die Ellipse oeffnet sich nach oben, aussen 45°-Kegel |
+| 32 | Einlaufgitter (PETG **oder PLA**) | liegend, Stirn (stromauf) unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - wie Teil 09, Lamellen mit voller Dicke auf dem Bett |
+| 10 | Pruefring Gehaeusebohrung | stehend | 0,20 mm | **4 (1,6 mm), wie die Gehaeusemodule** | 15 % | Nein. **Naht** innen und aussen an die Kerbe (0 Grad) malen, Scarf-Naht; Messanleitung README "Gehaeusebohrung messen" |
 | 11 | Pruefstueck Flansch | liegend | 0,20 mm | 3 (1,2 mm) | 20 % | Nein |
 | 14 | Klemmring Diffusor | liegend, Fase unten | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - 8 mm hoch, 8 Augen fuer Einsaetze |
 | 15 | Klemmring Ventilator | wie 14 | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - Stiftbohrungen Ø3 nach dem Druck mit 3-mm-Bohrer nachbohren |
 | 16 | Aderkrone Diffusor (**TPU for AMS 68D**) | stehend, **Flansch unten**, Adern oben | 0,16 mm | 2 (Adern 0,8 mm = 2 Bahnen), Bund/Flansch 4 | 100 % | **Nein** - Adern stehen senkrecht, Aeste unter 45° (Datenblatt: Ueberhang bis ca. 70°); Hautsitz oben offen |
 | 17 | Aderkrone Ventilator (**TPU for AMS 68D**) | wie 16 | 0,16 mm | wie 16 | 100 % | Nein - Stiftbohrungen Ø3 nachbohren |
 | 18 | Daempferelement x 4 (**TPU for AMS 68D**) | **stehend**: Standplatte (M3) unten, Ringebenen senkrecht | 0,16 mm | Ring 4 Bahnen (1,6 mm), massiv | 100 % | **Ja, nur innen oben**: Baumstuetze "nur auf der Bauplatte" unter dem flachen Scheitel der Ringe (ca. 22 mm, mehr als die 20-mm-Bruecke des Datenblatts) |
-| 19 | Zentrierlehre | stehend, Griffsteg unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein |
+| 19 | Zentrierlehre (PETG **oder PLA**) | stehend, Griffsteg unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein |
 | 20 | Ventilatortraeger | liegend | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - 4 Einsaetze Daempfer (unten), 4 Einsaetze Zugentlastungen (oben) |
 | 21 | Fussplatte | **Unterseite unten** | 0,20 mm | 4 (1,6 mm) | 30 % gyroid | Nein - Schiene am Randbalken ist ein 45°-Parallelogramm mit flachem Ruecken; Fusssockel liegen auf dem Bett; 4 Einsaetze M3 (Daempfer) von oben |
 | 22 | Steuerkasten (236 x 238 x 77, Bett 256) | **Boden unten** | 0,20 mm | 4 (1,6 mm) | 20 % gyroid | **Nur im C14-Ausschnitt pruefen**: Oberkante 47 mm als Bruecke (Slicer-Vorschau; sonst Stuetze "nur auf der Bauplatte"). Die Schwalbenschwanz-Nut hat eine 45°-Decke, der Rastarm ist durch Schlitze freigeschnitten (0,7/1,6 mm - Schlitze nicht schliessen, "Loecher fuellen" aus). USB-Fenster 12 mm wird ueberbrueckt. Wanddicke am C14-Ausschnitt vorher mit Pruefteil 30 bestaetigen. Brim 5 mm empfohlen (grosse Grundflaeche, PETG verzieht an den Ecken) |
 | 23 | Kastendeckel | **Oberseite unten** (Rippen oben) | 0,20 mm | 4 (1,6 mm) | 30 % gyroid | Nein - Rippen 17 x 2 stehen senkrecht |
-| 25 | Kabelkanal x 4 | Boden unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Wulst 0,8 mm aussen ist ein kleiner Ueberhang |
-| 26 | Kabelkanal-Deckel x 4 | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben |
+| 25 | Kabelkanal x 4 (PETG **oder PLA**) | Boden unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Wulst 0,8 mm aussen ist ein kleiner Ueberhang |
+| 26 | Kabelkanal-Deckel x 4 (PETG **oder PLA**) | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben. In PLA sind die Rasthaken bruchempfindlich (Ersatz drucken) |
 | 27 | Zugentlastung x 2 | Grundplatte unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Buegel Ø9 wird ueberbrueckt |
 | 28 | Beruehrungsschutz 230 V (PETG rot oder Aufkleber) | Oberseite unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Schlitze 3 mm (IP2X: Pruefsonde Ø12 kommt nicht durch) |
 | 29 | Fuss x 8 (**TPU for AMS 68D**, Ø24 x 3 + Zapfen) | **Kontaktflaeche unten** (Riffelung auf dem Bett), Zapfen oben | 0,16 mm | massiv | **100 %** | Nein - Widerhaken am Zapfen 45° angefast; Einstellungen wie Daempfer 18 |

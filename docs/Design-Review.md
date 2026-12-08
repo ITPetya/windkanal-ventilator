@@ -582,3 +582,13 @@ Offene Punkte: Wanddicke am C14-Ausschnitt mit Pruefteil 30 festlegen;
 Lage des 115/230-V-Schalters und Schmelzintegral der T5A am Bauteil
 pruefen; Firmware auf den klassischen ESP32 umstellen (`docs/Elektroschema.md`
 Abschnitt 7, nicht umgesetzt); Temperaturen im Dauerlauf messen.
+
+
+## Rev. 5 (mit Nachtrag)
+
+Vergleichstabelle Rev. 4 → Rev. 5: Bericht Abschnitt 18. Kurz: realistischer
+Stufenwirkungsgrad mit gerechneten Einbauverlusten und neu ausgelegter
+Beschaufelung (F = 0,4), Fussplatte + Steuerkasten (Achse 169 mm),
+Einlaufschutz, Dichtungen, Containment 1,0 mm; im Nachtrag Schrumpfvorhalt
+aus der Pruefring-Messung mit Toleranzbudget, druckbare Gitter und die
+Pruefregel "erste Schicht" fuer alle FDM-Teile.

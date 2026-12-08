@@ -78,10 +78,66 @@
   <p id="explodeStage" class="hint">Teile fahren in umgekehrter Montagereihenfolge nacheinander heraus.</p>
 </div>
 
+<div id="simSheet" class="sheet sim" hidden>
+  <div class="sheet-handle"></div>
+  <h2>Simulation</h2>
+  <p id="simBanner" class="banner">Auslegungsrechnung, keine CFD – Mittelschnitt-/Schnittmodell mit Affinitätsgesetzen (Bericht Abschnitt 4–8)</p>
+
+  <div class="row seg-group" id="simSysGroup">
+    <button class="seg active" data-sys="kanal">mit Kanal</button>
+    <button class="seg" data-sys="frei">ohne Kanal (Einlaufschutz)</button>
+  </div>
+  <div class="row slider-row">
+    <label for="simN">Drehzahl</label>
+    <div class="slider-wrap">
+      <input type="range" id="simN" min="0" max="6600" step="50" value="5500">
+      <div id="simMarks" class="marks"></div>
+    </div>
+    <span id="simNVal" class="value-badge wide">5.500 1/min</span>
+  </div>
+  <p id="simState" class="state"></p>
+
+  <canvas id="simChart" class="chart"></canvas>
+  <p class="hint">Blau: Ventilator bei gewählter Drehzahl (gestrichelt außerhalb des Gültigkeitsbereichs), grau Nenn-, rot 1,2-fache Drehzahl, orange dünn Spannungsgrenze; orange dick Anlagenkennlinie; Punkt: Betriebspunkt.</p>
+
+  <div id="simKpis" class="kpis"></div>
+
+  <h3>Geschwindigkeitsdreiecke Rotor</h3>
+  <div class="row seg-group" id="simStationGroup">
+    <button class="seg" data-st="0">Nabe</button>
+    <button class="seg active" data-st="1">Mitte</button>
+    <button class="seg" data-st="2">Spitze</button>
+  </div>
+  <canvas id="simTri" class="tri"></canvas>
+  <p id="simTriInfo" class="hint"></p>
+
+  <h3>3D-Modell</h3>
+  <div class="row">
+    <label class="switch-label"><input type="checkbox" id="simSpin" checked> Laufrad dreht (<span id="simSlow">1:100</span> verlangsamt)</label>
+  </div>
+  <div class="row">
+    <label class="switch-label"><input type="checkbox" id="simParticles"> Partikelströmung (schematisch, Gehäuse transparent)</label>
+  </div>
+  <div id="simLegend" class="legend" hidden>
+    <span>0</span><span id="simScale" class="scale"></span><span id="simScaleMax">40 m/s</span>
+    <p class="hint">Farbe = Betrag der Absolutgeschwindigkeit; Drall nur zwischen Rotor und Leitrad. Partikel 1:100 verlangsamt.</p>
+  </div>
+
+  <h3>Messung vergleichen (CSV)</h3>
+  <p class="hint">Spalten: Drehzahl (1/min); Volumenstrom (m³/s, oder l/s im Kopf angeben); Druck (Pa); Leistung (W, elektrisch DC). Trennzeichen ; oder , – Dezimalkomma erlaubt.</p>
+  <div class="row">
+    <input type="file" id="simCsv" accept=".csv,text/csv,text/plain">
+    <button id="simCsvClear" class="chip">Entfernen</button>
+  </div>
+  <p id="simCsvInfo" class="hint"></p>
+  <div id="simCsvOut" class="csvout"></div>
+</div>
+
 <nav id="toolbar">
   <button class="tool-btn" id="btnParts"><span class="tool-icon">▤</span><span>Teile</span></button>
   <button class="tool-btn" id="btnExplode"><span class="tool-icon">⇕</span><span>Explosion</span></button>
   <button class="tool-btn" id="btnSection"><span class="tool-icon">◐</span><span>Schnitt</span></button>
+  <button class="tool-btn" id="btnSim"><span class="tool-icon">≋</span><span>Simulation</span></button>
   <button class="tool-btn" id="btnReset"><span class="tool-icon">⟲</span><span>Zurücksetzen</span></button>
 </nav>
 

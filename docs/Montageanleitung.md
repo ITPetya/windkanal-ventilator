@@ -1,7 +1,7 @@
 # Montageanleitung (Rev. 5)
 
 Sicherheitshinweis vorab: Sicherheit hat in diesem Projekt Vorrang vor
-Wirkungsgrad. Den Probelauf (Schritt 37) nicht ohne Abdeckung und
+Wirkungsgrad. Den Probelauf (Schritt 36, Stufe 6) nicht ohne Abdeckung und
 Sicherheitsabstand durchfuehren - siehe Bericht Abschnitt 9 (Containment
 ist eine Abschaetzung, kein normativer Nachweis).
 
@@ -28,8 +28,15 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
 
 ## 1. Pruefkoerper vor dem Hauptdruck
 
-1. FDM-Pruefring (10) und Pruefstueck Flansch (11) drucken, Bohrungs-
-   durchmesser 150,0 mm messen, Gewindeeinsaetze probeweise einschmelzen.
+1. FDM-Pruefring (10) und Pruefstueck Flansch (11) drucken, Gewinde-
+   einsaetze probeweise einschmelzen. Pruefring mit **4 Wandlinien** wie
+   die Gehaeusemodule, Naht an die Kerbe malen, Scarf-Naht
+   (Druckempfehlungen). Nahtwulst innen flach abschaben, dann den
+   Innendurchmesser nach README "Gehaeusebohrung messen" bestimmen
+   (6 Messungen im 30-Grad-Raster ab der Kerbe, ohne Druck). Die
+   Bohrung ist um +0,15 mm vorgehalten; Soll-Mittelwert **150,00 ±
+   0,05 mm**. Weicht er ab, `FDM_BORE_COMP` korrigieren (README) und alle
+   Gehaeuseteile neu erzeugen.
 2. SLS-Schaufelwurzel (12, ohne Vapor Smoothing wie die Schaufeln) und
    Nabensegment (13) **vor** Nabe und Schaufeln bestellen. Das Segment
    hat drei Nuten mit 0,08 / 0,125 / 0,18 mm Spiel je Seite (1 / 2 / 3
@@ -219,8 +226,15 @@ und Kaltgeraetekabel. Ein Relais gibt es nicht.
 25. **Kleinspannung (SELV):**
     a) AWG 12 rot/schwarz mit Gabelkabelschuh M3,5 (4-6 mm²) an Klemme 9
        (+V) und Klemme 4 (-V). Die Leitungen laufen im Kabelkanal oben auf
-       der Haube (25/26 Nr. 2) zur **XT60-Einbaubuchse** in der Rueckwand
-       und werden dort angeloetet (Schrumpfschlauch).
+       der Haube (25/26 Nr. 2) zur **XT60-Einbaubuchse** (Amass XT60BE-F
+       bzw. XT60E-F, Buchse = Netzteilseite) in der Rueckwand und werden
+       dort angeloetet (Schrumpfschlauch), **bevor** die Buchse
+       eingebaut wird. Einbau: Buchse von innen in den Ausschnitt, die
+       beiden **mitgelieferten M3-Senkschrauben** von aussen durch die
+       Senkungen (Ø3,1 / Ø6,7), **Muttern innen** am Flansch, handfest
+       anziehen (PETG nicht zerdruecken). Keine Blechschrauben. Vorher
+       Ausschnitt, Lochabstand und Flanschdicke an der gelieferten
+       Buchse messen (README "Kaufteile vermessen", `CONN["xt60"]`).
     b) 0,5 mm² von Klemme 8 (+V) ueber die 2-A-Sicherung und von Klemme 5
        (-V) zum **DC/DC-Wandler** in der Mulde (Kabelbinder). Den Ausgang
        auf 5,0 V einstellen, **bevor** der ESP32 aufgesteckt wird.
@@ -275,6 +289,27 @@ und Kaltgeraetekabel. Ein Relais gibt es nicht.
 
 ### 8.3 Kupplung (Aderkronen + Silikonhaut)
 
+31a. **Klebetest mit Reststreifen (vor dem Einbau, einen Tag vorher):**
+    Aus der Silikonplatte (500 x 500 x 1 mm, reicht fuer ca. 10 Streifen)
+    zwei Probestreifen 20 x 80 mm schneiden.
+    a) **Schaeftung:** Enden auf 5 mm schaeften, mit **Smooth-On
+       Sil-Poxy** (elastischer Silikonkleber) duenn bestreichen,
+       zusammenlegen, mit Folie abdecken und leicht beschweren.
+       Verarbeitungszeit ca. 5 min, handfest nach ca. 12 min (Angabe des
+       Haendler-Datenblatts, ANNAHME bis zum Datenblatt des gelieferten
+       Gebindes); **belasten erst nach 24 h** (ANNAHME, Raumtemperatur).
+    b) **Sitz in der Krone:** ein TPU-Reststueck (z. B. Fehldruck oder
+       Pruefkoerper aus TPU 68D) mit **Loctite SF 770** (Primer)
+       bestreichen und **ablueften lassen** (Datenblatt: ca. 10-30 s;
+       innerhalb von 8 h kleben), ebenso den Silikonstreifen; dann
+       **Loctite 406** duenn auftragen und 10 s andruecken. Handfest nach
+       Sekunden, volle Festigkeit nach 24 h (Datenblatt 406, nachpruefen).
+    c) **Pruefung nach 24 h:** Schaeftung von Hand auf die doppelte Laenge
+       dehnen, zehnmal; Streifen vom TPU abziehen. Gut: die Schaeftung
+       haelt, das Silikon reisst eher neben der Klebung als in ihr
+       (Kohaesionsbruch), am TPU bleibt Silikon haften. Schlecht: Klebung
+       loest sich glatt ab - Flaechen entfetten (Isopropanol), Primer
+       erneuern, Test wiederholen.
 32. **Kupplung vormontieren (am Tisch):**
     a) Je 8 Einsaetze in die Klemmringe 14 und 15, in Ring 15 zusaetzlich
        2 Zylinderstifte Ø3 x 12 einpressen. Schaumstoffband 5 x 3 mm in die
@@ -288,13 +323,16 @@ und Kaltgeraetekabel. Ein Relais gibt es nicht.
        6 mm Sitz + 28 mm / 1,07 (7 % axiale Vordehnung der freien Laenge).
        Quer zwei Linien 6 mm von den Laengskanten anzeichnen (Sitzende).
        Beide Enden auf 5 mm Laenge **schaeften** (keilfoermig auf 0
-       auslaufend, Cutter mit Lineal), Klebeflaechen mit Primer fuer
-       Silikon (z. B. Loctite SF 770) vorbehandeln, mit Sekundenkleber
-       (Loctite 406) zum Ring fuegen. Die Naht ist dann nicht dicker als
-       die Haut: Stufe innen ≤ 0,3 mm.
-    d) Sitz von Krone 17 und Haut am Rand (6 mm) mit Primer vorbehandeln,
-       Sekundenkleber duenn in den Sitz, Haut von innen einlegen, bis die
-       Linie an der Sitzkante liegt. **Die Haut wird nicht auf die Adern
+       auslaufend, Cutter mit Lineal) und mit **Sil-Poxy** (elastischer
+       Silikonkleber, Rev. 5 Nachtrag; vorher Sekundenkleber - der wird
+       hart und bricht in der gedehnten Haut) zum Ring fuegen, mit Folie
+       abdecken, **24 h aushaerten lassen**, bevor die Haut gedehnt wird.
+       Die Naht ist dann nicht dicker als die Haut: Stufe innen ≤ 0,3 mm.
+    d) Sitz von Krone 17 und Haut am Rand (6 mm) mit Primer **Loctite SF
+       770** vorbehandeln (ablueften), **Loctite 406** duenn in den Sitz,
+       Haut von innen einlegen, bis die Linie an der Sitzkante liegt.
+       Im Sitz ist die Haut nicht gedehnt, dort bleibt der Sekundenkleber
+       (Klebetest 31a). **Die Haut wird nicht auf die Adern
        geklebt** - die Adern sind nur Schutz (Bericht 16.1).
     e) Krone 16 ebenso vorbereiten und von der anderen Seite aufschieben,
        dabei die Adern **auf Luecke** zwischen die Adern von 17 drehen
@@ -335,8 +373,8 @@ laufen. Er ersetzt die Kupplung am Einlauf-Vorderflansch:
   8x M3 x 12 von hinten durch den Einlauf-Vorderflansch in die Duese.
   Das Dichtband am Einlaufflansch bleibt drin.
 - Schlitz 8 mm, Abstand zur Spinnerspitze 38 mm (ISO 13857: >= 20 mm).
-  Verlust Gitter + Duese ca. 12 Pa (scharfkantiger Eintritt ohne Duese
-  ca. 84 Pa).
+  Verlust Gitter + Duese ca. 19 Pa (Rev. 5 Nachtrag: stumpfe, druckbare
+  Lamellen; scharfkantiger Eintritt ohne Duese ca. 84 Pa).
 - Zum Anschluss an den Kanal: Duese abschrauben, Kupplung montieren
   (Schritt 34).
 
@@ -344,26 +382,69 @@ laufen. Er ersetzt die Kupplung am Einlauf-Vorderflansch:
 
 35. **Elektrik pruefen** nach `docs/Elektroschema.md` Abschnitt 6
     (Netzteil auf 230 V, Not-Aus-Zwischenstecker trennt, nach dem
-    Wiedereinschalten bleibt der Motor gesperrt). Stufe 1: nur das
-    ESC-Signal am GX12; Sensoren (Stufe 2) ueber GX16. Bei niedriger Drehzahl
-    kontrollieren, dass die Luft zum Gitter hin austritt.
-    Drehzahlregler nach Bericht Abschnitt 13 einstellen.
-36. **Klopftest (ohne Motorlauf):** ADXL345 (Stufe 2; in Stufe 1 ein Handy mit Beschleunigungs-App auf dem Stator-Heckmodul) auslesen,
+    Wiedereinschalten bleibt der Motor gesperrt). Stufe 1: nur Puls und
+    GND am GX12-8; Stufe 2 (Hall, DS18B20, ADXL345 ueber I2C) nutzt die
+    uebrigen Pins derselben Buchse (Elektroschema 4.1). Bedienung der
+    Weboberflaeche: `firmware/README.md`, "Inbetriebnahme Stufe 1".
+
+> **Den Ventilator nie ohne Einlaufschutz (31/32) oder angeschlossenen
+> Kanal betreiben.** Auslassgitter (09) immer montiert.
+
+36. **Inbetriebnahme Stufe 1** (ohne Sensoren; Drehzahl nur aus der
+    Gasvorgabe, Bericht 8.5):
+    1. **Ohne Laufrad** (Rotoradapter 05 ohne Nabe, oder Motor allein im
+       Motoradapter): Not-Aus-Zwischenstecker einschalten, Kasten
+       einschalten. Der Motor bleibt still (Wiederanlaufschutz), der
+       Regler piept die Armierung. In der Oberflaeche freigeben, Start,
+       **wenig Gas (5-10 %)** kurz drehen lassen: Drehrichtung von der
+       Einlaufseite im Uhrzeigersinn? Stopp, dann **Not-Aus testen**:
+       Pilztaster druecken - alles stromlos; entriegeln - der Motor
+       bleibt gesperrt, bis er in der Oberflaeche wieder freigegeben ist.
+       Totmann: Handy-Browser schliessen - der Motor faehrt nach 2 s
+       herunter.
+    2. **Spitzenspiel** mit schmaler Fuehlerlehre an allen 9 Schaufeln,
+       Laufrad montiert, Gehaeuse geschlossen, Einlaufschutz ab: **0,50 mm
+       geht ueberall durch, 1,00 mm nicht** (Soll 0,75 mm). Laufrad von
+       Hand mehrmals drehen: nichts schleift, kein Kratzen. Geht 0,50 an
+       einer Stelle nicht durch: Nahtwulst in der Bohrung nachschaben,
+       Sitz der Schaufeln und Rundlauf pruefen. Die 0,30-mm-Lehre muss
+       ueberall durchgehen (Untergrenze aus dem Toleranzbudget, Bericht
+       11), sonst nicht in Betrieb nehmen.
+    3. **Mit Laufrad, Einlaufschutz (31/32) und Auslassgitter (09):**
+       Geraet hinter eine Abdeckung (Plexiglas/Holzplatte seitlich der
+       Rotorebene), **niemand in der Rotorebene**, alle Anwesenden mit
+       **Schutzbrille**.
+    4. **Drehzahl in Stufen steigern** (Gas 20 / 35 / 50 / 60 / 70 %, je
+       1 min). Drehzahl ueber die Tonfrequenz der Schaufeln bestimmen:
+       Handy-App (Spektrum), Spitze f ablesen, **n = f / 9 * 60** (9
+       Rotorschaufeln), z. B. 825 Hz -> 5500 1/min; oder optischer
+       Drehzahlmesser mit Reflexmarke auf dem Spinner. Bei 5500 1/min
+       ist das Gas auf `gas_max_normal` begrenzt; Wert aus der Messung
+       mit der Rechnung vergleichen (Viewer, Tab "Simulation").
+       Ungewoehnliche Geraeusche oder Vibrationen: sofort Stopp.
+    5. **Temperatur:** nach 10 min bei Nenndrehzahl abschalten und
+       **sofort** mit IR-Thermometer am Motoradapter (07) messen (bei
+       PETG schwarz/matt messen oder Klebeband als Messfleck). **Ueber
+       60 °C: Motoradapter aus ASA oder SLS-PA12 nachfertigen**
+       (Druckempfehlungen, Teil 07). Auch Netzteilgehaeuse und Luft am
+       ESP32 pruefen.
+    6. **Einmal kurz 1,2-fache Nenndrehzahl** (6600 1/min, Pruefmodus mit
+       zweiter Bestaetigung in der Oberflaeche), nur hinter der Abdeckung
+       und mit Sicherheitsabstand, ca. 30 s. Danach alles kontrollieren:
+       Schaufeln und Nabe (Risse, Sitz), Spitzenspiel (Schritt 2),
+       Schrauben, Kupplung/Einlaufschutz, Daempfer.
+37. **Klopftest (ohne Motorlauf):** ADXL345 (Stufe 2; in Stufe 1 ein Handy mit Beschleunigungs-App auf dem Stator-Heckmodul) auslesen,
     gegen das Stator-Heckmodul klopfen (quer, senkrecht, axial) und das
     Spektrum ansehen. Die Starrkoerper-Eigenfrequenzen des Ventilators auf
     den Daempfern muessen unter 30 Hz liegen (Bericht Abschnitt 16).
     Liegen sie hoeher, ist das 68D-Material steifer als angenommen:
     Daempfer mit duennerer Wand (`params.DAMPER["t"]`) nachdrucken.
-37. **Temperatur messen:** DS18B20 im Motoradapter (Schritt 8a; in Stufe 1 Kontaktthermometer am Motoradapter, Netzteilgehaeuse und an der Luft beim ESP32). Erster
-    Dauerlauf 10 min bei 5500 1/min, alle 10 s ablesen; **bei mehr als
-    60 °C am Motoradapter abschalten** (der Regler sitzt im
-    eingeschlossenen Nabenraum, s. Bericht Abschnitt 8).
-    **Probelauf bei 1,2-facher Nenndrehzahl (6600 1/min) ausschliesslich
-    hinter einer zusaetzlichen, provisorischen Schutzabdeckung und mit
-    Sicherheitsabstand.** Niemand haelt sich waehrend des Laufs axial vor
-    oder hinter der Oeffnung auf.
-    Waehrend des Hochlaufs die Schwingbeschleunigung (ADXL345) ueber der
-    Drehzahl aufzeichnen; ein Maximum beim Durchfahren einer Eigenfrequenz
-    darf es nur unterhalb von ca. 1800 1/min (30 Hz) geben.
-38. Erst nach erfolgreichem, vibrationsarmem Probelauf fuer den
-    Schulbetrieb freigeben; Kennlinienmessung nach Bericht Abschnitt 13.
+38. **Stufe 2 (Messtechnik, spaeter):** DS18B20 im Motoradapter
+    (Schritt 8a) dauernd mitschreiben, Abschaltung bei 60 °C; beim
+    Hochlauf die Schwingbeschleunigung (ADXL345) ueber der Drehzahl
+    aufzeichnen - ein Maximum beim Durchfahren einer Eigenfrequenz darf es
+    nur unterhalb von ca. 1800 1/min (30 Hz) geben
+    (`docs/Steuerung-Inbetriebnahme.md`).
+39. Erst nach erfolgreichem, vibrationsarmem Probelauf fuer den
+    Schulbetrieb freigeben; Kennlinienmessung nach Bericht Abschnitt 13,
+    Vergleich mit der Rechnung im Viewer (Tab "Simulation", CSV-Import).

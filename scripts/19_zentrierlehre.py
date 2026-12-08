@@ -19,8 +19,10 @@ WALL = 2.4
 
 
 def build():
-    d_ring = 2 * K["r_crown_a"] - 0.1
-    d_dif = 2 * K["r_diffusor"] - 0.1
+    # Aussendurchmesser (Welle): passt in die gedruckte Krone A (Nennmass, die
+    # CAD-Bohrung ist um FDM_BORE_COMP vorgehalten) und in den Diffusor (Kaufteil).
+    d_ring = 2 * K["r_crown_a"] - 0.1 + P.FDM_SHAFT_COMP
+    d_dif = 2 * K["r_diffusor"] - 0.1 + P.FDM_SHAFT_COMP
     model = tube(d_ring, d_ring - 2 * WALL, 8.0).union(tube(d_dif, d_dif - 2 * WALL, 15.0, origin_z=8.0))
     bar = cq.Workplane("XY").box(d_ring - 2 * WALL + 1.0, 12.0, 5.0, centered=(True, True, False))
     return model.union(bar)

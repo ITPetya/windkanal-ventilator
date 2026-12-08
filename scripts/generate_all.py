@@ -1,5 +1,5 @@
-"""Erzeugt alle Einzelteile, die Baugruppe, die Viewer-Daten und fuehrt das
-Pruefskript aus.
+"""Erzeugt alle Einzelteile, die Baugruppe, die Viewer-Daten (inkl.
+Simulationsdaten) und fuehrt das Pruefskript aus.
 
 Aufruf: python scripts/generate_all.py (venv muss aktiviert sein)
 """
@@ -38,6 +38,7 @@ def main():
 
     run(SCRIPTS / "assembly.py")
     run(SCRIPTS / "export_viewer_assets.py")
+    run(SCRIPTS / "export_simulation.py")       # Viewer-Tab "Simulation" (web/assets/simulation.json)
     run(SCRIPTS / "pruefskript.py")
     print("\nAlle Bauteile, die Baugruppe, die Viewer-Daten und das Pruefskript wurden erzeugt.")
 

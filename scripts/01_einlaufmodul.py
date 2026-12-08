@@ -35,7 +35,7 @@ FAST = P.FASTENER_M3
 
 
 def build():
-    ri = P.DUCT_ID / 2.0
+    ri = P.bore_r_cad(P.DUCT_ID / 2.0)          # Rev. 5 Nachtrag: Schrumpfkompensation
     rc = P.CONTAINMENT_BLANK["od_casing"] / 2.0         # 79 mm
     rs = rc + C["shoulder_height"]
     rfo = MF["outer_d"] / 2.0
@@ -45,14 +45,15 @@ def build():
     assert cone0 >= ce - 1e-6, "Stuetzkegel ragt in den Containment-Bereich"
     zs = A["einlauf_rear_face"] + MF["spigot_depth"]
     K = P.COUPLING
+    r_entry = P.bore_r_cad(K["r_einlauf_entry"])
     pts = [
-        (K["r_einlauf_entry"], 0.0), (FL["outer_d"] / 2.0, 0.0), (FL["outer_d"] / 2.0, FL["thickness"]),
+        (r_entry, 0.0), (FL["outer_d"] / 2.0, 0.0), (FL["outer_d"] / 2.0, FL["thickness"]),
         (rc, FL["thickness"]),
         (rc, cs - C["shoulder_height"] - C["shoulder_width"]),
         (rs, cs - C["shoulder_width"]), (rs, cs), (rc, cs),
         (rc, cone0), (rfo, rf), (rfo, A["einlauf_rear_face"]),
         (MF["spigot_d"] / 2.0, A["einlauf_rear_face"]), (MF["spigot_d"] / 2.0, zs), (ri, zs),
-        (ri, K["einlauf_taper_end"]), (K["r_einlauf_entry"], K["einlauf_land"]),
+        (ri, K["einlauf_taper_end"]), (r_entry, K["einlauf_land"]),
     ]
     assert K["einlauf_taper_end"] < A["containment_start"]
     model = revolve_profile(pts)

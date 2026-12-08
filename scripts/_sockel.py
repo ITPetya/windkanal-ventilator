@@ -93,7 +93,11 @@ def rail_profile(off=0.0):
     yb = FP["y0"] + FP["rail_bottom"]
     d, h, fl = FP["rail_depth"], FP["rail_h"], FP["rail_flat"]
     yt = yb + h
-    pts = [(x0 - 2.0, yb - 2.0 - off), (x0, yb - off), (x0 + d + off, yb + d - off),
+    if off == 0.0:   # Rev. 5 Nachtrag: nicht unter die Plattenunterseite (1-mm-Grat auf dem Bett)
+        start = [(x0 - 2.0, FP["y0"]), (x0 - FP["rail_bottom"], FP["y0"])]
+    else:
+        start = [(x0 - 2.0, yb - 2.0 - off)]
+    pts = start + [(x0, yb - off), (x0 + d + off, yb + d - off),
            (x0 + d + off, yt + (d - fl) + off), (x0 + d - fl, yt + (d - fl) + off),
            (x0, yt + off), (x0 - 2.0, yt + off)]
     return pts
@@ -374,8 +378,18 @@ def kasten():
     xt = CN["xt60"]
     m = m.cut(lbox(xt["u"] - xt["cut"][0] / 2, xt["u"] + xt["cut"][0] / 2, xt["v"] - xt["cut"][1] / 2,
                    xt["v"] + xt["cut"][1] / 2, SW - W - 1, SW + 1))
+    assert xt["wall_t"] <= W + 1e-9, "XT60: Wand duenner als verlangt - Parameter pruefen"
+    if xt["wall_t"] < W - 1e-9:          # Wand lokal von innen auf wall_t (wie C14)
+        fw = xt["holes"] + xt["csk_d"] + 2.0
+        m = m.cut(lbox(xt["u"] - fw / 2, xt["u"] + fw / 2, xt["v"] - 7.0, xt["v"] + 7.0,
+                       SW - W - 0.01, SW - xt["wall_t"]))
+    csk_h = (xt["csk_d"] - xt["hole_d"]) / 2.0 / math.tan(math.radians(xt["csk_deg"] / 2.0))
     for du in (-xt["holes"] / 2, xt["holes"] / 2):
         m = m.cut(lzcyl(xt["u"] + du, xt["v"], xt["hole_d"], SW - W - 1, W + 2))
+        # Senkung von aussen (Rueckwand-Aussenflaeche w = SW), Kegel nach innen
+        cone = cq.Solid.makeCone(xt["csk_d"] / 2.0 + 0.5, xt["hole_d"] / 2.0, csk_h + 0.5,
+                                 cq.Vector(X(xt["u"] + du), Y(xt["v"]), Z(SW + 0.5)), cq.Vector(0, 0, -1))
+        m = m.cut(cq.Workplane("XY").add(cone))
     # USB (Vorderwand)
     uw, uh = CT["usb_opening"]
     m = m.cut(lbox(CT["esp_u"] - uw / 2, CT["esp_u"] + uw / 2, CT["usb_v"] - uh / 2, CT["usb_v"] + uh / 2,

@@ -191,6 +191,10 @@ def plan(aabbs, keys=None, sheet_t=1.0):
                 if not js:
                     js = [j for j in range(k) if m in st[j]["keys"] and q not in st[j]["keys"]
                           and np.allclose(_dir(st[j], m, centers), -d)]
+                if not js and st[k]["dir"] == "radial":
+                    # Rev. 5 Nachtrag: radial auffaechernde Schaufeln - eine fruehere Querstufe
+                    # (Abheben in -Z) aendert den radialen Abstand nicht; sonst Endlosschleife.
+                    return None
                 if not js:      # fruehere Stufe des Teils quer dazu (z. B. Sockel seitlich heraus)
                     js = [j for j in range(k) if m in st[j]["keys"] and q not in st[j]["keys"]
                           and abs(float(np.dot(_dir(st[j], m, centers), d))) < 1e-6]

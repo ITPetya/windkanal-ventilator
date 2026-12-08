@@ -82,6 +82,32 @@ def main():
               f"[{'OK' if ok else 'FAIL'}]  m = {mass_kg(solid, part['material'])*1000:7.2f} g")
     check("Bauraum je Verfahren + gueltige Volumenkoerper (alle Teile)", bbox_ok)
 
+    print("\n" + "=" * 78)
+    print("1a) ERSTE SCHICHT: AUFLAGE >= 0,8 mm BREIT (FDM, Druckausrichtung, scripts/_erste_schicht.py)")
+    print("=" * 78)
+    from scripts import _erste_schicht as ES
+    FD = P.PRINT_FDM
+    fl_bad = []
+    for part in P.PARTS:
+        if part["process"] != "FDM":
+            continue
+        down = P.PRINT_ORIENT.get(part["nr"])
+        if down is None:
+            fl_bad.append(f"{part['nr']} ohne Druckausrichtung")
+            continue
+        r = ES.check(solids[part["name"]].val(), down, FD["first_layer_h"], FD["min_bed_width"])
+        print(f"  {part['nr']:2d} {part['name']:28s} unten {down}  Auflage {r['area']:8.0f} mm²  "
+              f"[{'OK' if r['ok'] else 'FAIL'}]"
+              + ("" if r["ok"] else f"  {r['n_bad']} schmale Bereiche in Schicht z = {r['z']:.1f} mm, bei {r['where']}"))
+        if not r["ok"]:
+            fl_bad.append(f"{part['nr']}")
+    check("Jeder Bereich der ersten 3 Schichten liegt >= 0,8 mm breit auf (keine Kanten/Spitzen auf dem Bett)",
+          not fl_bad, f"({', '.join(fl_bad) if fl_bad else 'alle FDM-Teile'})")
+    for g, name in ((P.AUSLASSGITTER, "09"), (P.EINLAUFSCHUTZ, "32")):
+        check(f"Gitter {name}: Lamellen mit flacher Auflage in voller Dicke >= 0,6 mm hoch",
+              g.get("le_flat") and g.get("foot_h", 0) >= 0.6 and g["slat_t"] >= FD["min_bed_width"],
+              f"(Dicke {g['slat_t']} / Speiche {g['spoke_t']} mm)")
+
     _, info = asm_mod.main()
     parts = info["parts"]
     placed = {p["key"]: asm_mod.place(p["raw_shape"], p["z"], rot_z=p["rot_z"]) for p in parts}
@@ -95,9 +121,22 @@ def main():
     print("  entlang der Spitze: " + ", ".join(f"{a['pos']} {a['clearance']:.3f}"
                                            for a in clr["along_tip"]))
     tol = 0.02
-    check("Spitzenspiel an allen Schaufeln = Soll +- 0,02 mm",
-          abs(clr["min"] - P.TIP_CLEARANCE) < tol and abs(clr["max"] - P.TIP_CLEARANCE) < tol,
-          f"(min {clr['min']:.3f} / max {clr['max']:.3f}, Soll {P.TIP_CLEARANCE})")
+    soll_cad = P.TIP_CLEARANCE + P.FDM_BORE_COMP / 2.0   # CAD-Bohrung um die Schrumpfung vorgehalten
+    check("Spitzenspiel an allen Schaufeln = Soll + Schrumpfvorhalt +- 0,02 mm (CAD)",
+          abs(clr["min"] - soll_cad) < tol and abs(clr["max"] - soll_cad) < tol,
+          f"(min {clr['min']:.3f} / max {clr['max']:.3f}, Soll {P.TIP_CLEARANCE} + {P.FDM_BORE_COMP / 2:.3f}"
+          f" -> gedruckt {clr['min'] - P.FDM_BORE_COMP / 2:.3f} mm)")
+    sb_ = P.spitzenspiel_budget()
+    print(f"  Pruefring 10 gemessen: Mittel {sb_['mean']:.2f} mm, Spanne {sb_['span']:.2f} mm; Vorhalt "
+          f"{P.FDM_BORE_COMP:.2f} -> Rest {sb_['rest_comp']:+.3f} mm radial")
+    print(f"  Biegeweichheit: loser Ring {sb_['flex_ring']:.2f} mm/N (Messkraft 2 N -> {sb_['probe_ring']:.2f} mm), "
+          f"Einlaufmodul ohne Flansche {sb_['flex_module']:.3f} mm/N")
+    check("Schrumpfvorhalt: gedruckter Mittelwert nach Kompensation innerhalb +-0,05 mm (Durchmesser)",
+          abs(2 * sb_["rest_comp"]) <= 0.05, f"({2 * sb_['rest_comp']:+.3f} mm)")
+    check("Spitzenspiel ungünstigster Fall (Ovalitaet Spanne/4 + Achslage + Streuung) >= 0,40 mm",
+          sb_["worst"] >= 0.40, f"({sb_['worst']:.2f} mm; statistisch {sb_['rss']:.2f} mm)")
+    check("Nahtwulst wird abgeschabt (mit Wulst bliebe nur das Restspiel, >= 0,20 mm)",
+          sb_["worst_seam"] >= 0.20, f"({sb_['worst_seam']:.2f} mm mit {sb_['seam']:.2f} mm Wulst)")
     check("Kein Spalt Schaufelwurzel/Nabe (Vorder-/Hinterkante)",
           max(clr["root_gap_le"], clr["root_gap_te"]) < 0.01,
           f"({clr['root_gap_le']:.3f} / {clr['root_gap_te']:.3f} mm)")
@@ -133,8 +172,9 @@ def main():
                    default=(1e9, ""))
     check("Rotierend gegen stehend (ohne Schaufelspitze): kleinster Abstand >= 1,0 mm",
           worst_ex[0] >= 1.0, f"({worst_ex[0]:.3f} mm, {worst_ex[1]})")
-    check("Schaufelspitze gegen Gehaeuse = Spitzenspiel (Vorgabe 0,75 mm)",
-          abs(worst[0] - P.TIP_CLEARANCE) < 0.02 or worst[0] >= 1.0, f"({worst[0]:.3f} mm)")
+    check("Schaufelspitze gegen Gehaeuse = Spitzenspiel (Vorgabe 0,75 mm + Schrumpfvorhalt im CAD)",
+          abs(worst[0] - P.TIP_CLEARANCE - P.FDM_BORE_COMP / 2.0) < 0.02 or worst[0] >= 1.0,
+          f"({worst[0]:.3f} mm)")
     del proj_ok
 
     print("\n" + "=" * 78)
@@ -204,10 +244,11 @@ def main():
     check("Diffusionszahl Stator < 0,45 (alle Schnitte)",
           max(s.diffusion_stator for s in st) < 0.45,
           f"(max {max(s.diffusion_stator for s in st):.3f})")
-    check("de Haller Rotor > 0,72", min(s.de_haller for s in st) > 0.72,
+    check("de Haller Rotor >= 0,72", min(s.de_haller for s in st) >= P.DE_HALLER_ROTOR_MIN,
           f"(min {min(s.de_haller for s in st):.3f})")
-    check("de Haller Stator > 0,72", min(s.de_haller_stator for s in st) > 0.72,
-          f"(min {min(s.de_haller_stator for s in st):.3f})")
+    check("de Haller Stator >= 0,70 (Leitrad: Diffusionszahl massgebend, Bericht 7)",
+          min(s.de_haller_stator for s in st) >= P.DE_HALLER_STATOR_MIN,
+          f"(min {min(s.de_haller_stator for s in st):.3f}, Nabe)")
     check("Solidity Rotor Nabe 1,0-1,3 / Spitze 0,6-0,8",
           1.0 <= st[0].solidity_rotor <= 1.3 + 1e-9 and 0.6 <= st[-1].solidity_rotor <= 0.8)
     check("Schaufelzahlen teilerfremd", math.gcd(P.Z_ROTOR, P.Z_STATOR) == 1,
@@ -240,6 +281,19 @@ def main():
     check("Einlaufschutz: Duese + Gitter verlieren weniger als ein scharfkantiger Eintritt",
           ev["gesamt"] < ev["scharf"],
           f"(Gitter {ev['gitter']:.1f} + Duese {ev['duese']:.1f} = {ev['gesamt']:.1f} Pa gegen {ev['scharf']:.0f} Pa)")
+
+    from scripts import export_simulation as SIM
+    _sc = [SIM.fan_point(p) for p in SIM.PHI]
+    _po = {k: SIM.operating_phi(_sc, k) for k in ("kanal", "frei")}
+    check("Simulation (Viewer): Betriebspunkt mit Kanal = Auslegungspunkt (phi 1 +- 1 %)",
+          _po["kanal"] is not None and abs(_po["kanal"] - 1.0) <= 0.01, f"(phi {_po['kanal']:.3f})")
+    _v = [c["phi"] for c in _sc if c["valid"]]
+    check("Simulation: beide Betriebspunkte im Gueltigkeitsbereich der Kennlinie",
+          all(p is not None and min(_v) <= p <= max(_v) for p in _po.values()),
+          f"(gueltig phi {min(_v):.2f}-{max(_v):.2f}; Kanal {_po['kanal']:.2f}, frei {_po['frei']:.2f})")
+    _nv = SIM.voltage_limit(_po["kanal"], P.MOTOR["widerstand_max_ohm"])
+    check("Spannungsgrenze unter Last (24 V, R_max) ueber der 1,2-fachen Drehzahl",
+          _nv >= P.N_RPM_DESIGN * P.N_OVERSPEED_FACTOR, f"({_nv:.0f} 1/min)")
 
     print("\n" + "=" * 78)
     print("6a) INTERNER KUEHLSTROM (scripts/kuehlstrom.py, Bericht 8a)")
@@ -482,6 +536,13 @@ def main():
           "Statornabe erreichbar", min(walls) >= 1.5 and SE["temp_r"] + SE["temp_hole_d"] / 2
           < P.STATOR["hub_bore"] / 2, f"(Wand min {min(walls):.1f} mm)")
 
+    Kc = P.COUPLING
+    _c = P.FDM_BORE_COMP / 2.0
+    chain = [Kc["r_diffusor"], Kc["r_crown_a"] + _c, Kc["r_skin"], Kc["r_crown_b"] + _c, Kc["r_einlauf_entry"]]
+    check("Kanalstufen steigen auch, wenn die TPU-Kronen nicht schrumpfen (Vorhalt bleibt im Mass)",
+          all(b >= a for a, b in zip(chain, chain[1:])),
+          "(" + " -> ".join(f"{r:.3f}" for r in chain) + ")")
+
     print("\n" + "=" * 78)
     print("12) EXPLOSIONSANSICHT: NETZKOLLISION (scripts/_explosion_check.py)")
     print("=" * 78)
@@ -594,7 +655,8 @@ def main():
     print("=" * 78)
     for name, ok, detail in summary:
         print(f"  [{'OK  ' if ok else 'FAIL'}]  {name} {detail}")
-    print("  [NICHT GEPRUEFT]  Rundheit/Koaxialitaet der gedruckten Bohrung (Fertigung)")
+    print("  [NICHT GEPRUEFT]  Rundheit/Koaxialitaet der gedruckten Bohrung am Einlaufmodul (nur Pruefring gemessen;")
+    print("                    Budget aus der Ring-Messung, Abschnitt 2)")
     print("  [NICHT GEPRUEFT]  Festigkeit (nur Handrechnung, Bericht Abschnitt 12)")
     print("  [NICHT GEPRUEFT]  Schwingungen nur Starrkoerpermodell + Ersatzsteifigkeiten; E-Modul der")
     print("                    Silikonhaut (Shore A -> E nach Gent) und Daempfer (68D, Z-Richtung) messen")

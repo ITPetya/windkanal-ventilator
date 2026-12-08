@@ -12,7 +12,7 @@ from scripts._geom_utils import export_part, find_part, part_filename_stem
 
 
 def build():
-    return crown(P.COUPLING['r_crown_b'], 180.0 / P.COUPLING['n_veins'], pins=True)
+    return crown(P.bore_r_cad(P.COUPLING['r_crown_b']), 180.0 / P.COUPLING['n_veins'], pins=True)
 
 
 if __name__ == "__main__":
