@@ -39,8 +39,11 @@ def main():
     run(SCRIPTS / "assembly.py")
     run(SCRIPTS / "export_viewer_assets.py")
     run(SCRIPTS / "export_simulation.py")       # Viewer-Tab "Simulation" (web/assets/simulation.json)
-    run(SCRIPTS / "pruefskript.py")
-    print("\nAlle Bauteile, die Baugruppe, die Viewer-Daten und das Pruefskript wurden erzeugt.")
+    run(SCRIPTS / "pruefskript.py")             # schreibt out/pruefergebnis.json
+    run(SCRIPTS / "berechnungen.py")            # docs/pdf/Berechnungen_Rev<N>.pdf + _aktuell.pdf (Typst)
+    run(SCRIPTS / "pruefe_berechnungen.py")     # PDF passt zur aktuellen Parameterdatei?
+    print("\nAlle Bauteile, die Baugruppe, die Viewer-Daten, das Pruefskript und die "
+          "Berechnungsdokumentation wurden erzeugt.")
 
 
 if __name__ == "__main__":

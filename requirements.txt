@@ -4,3 +4,6 @@
 cadquery==2.8.0
 numpy==2.5.5
 trimesh==5.2.2
+# Berechnungsdokumentation (PDF): Typst-Compiler als Python-Paket (Wheels auch fuer aarch64)
+typst==0.15.2
+pypdf==7.3.0

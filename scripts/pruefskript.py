@@ -57,6 +57,34 @@ def dist(a, b):
     return g if g > 15.0 else DR.min_distance(a, b)[0]
 
 
+def params_hash():
+    """Kennung der Parameterdatei (scripts/_params_hash.py)."""
+    from scripts._params_hash import params_hash as _ph
+    return _ph()
+
+
+def _jsonable(x):
+    if isinstance(x, dict):
+        return {str(k): _jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_jsonable(v) for v in x]
+    if hasattr(x, "tolist"):
+        return _jsonable(x.tolist())
+    if isinstance(x, (bool, int, float, str)) or x is None:
+        return x
+    if hasattr(x, "x") and hasattr(x, "y") and hasattr(x, "z"):
+        return [x.x, x.y, x.z]
+    return str(x)
+
+
+def _write_results(res):
+    """out/pruefergebnis.json: Pruefungen und Ergebnisse fuer die Berechnungsdokumentation."""
+    import json
+    res["params_hash"] = params_hash()
+    out = pathlib.Path(__file__).resolve().parent.parent / "out" / "pruefergebnis.json"
+    out.write_text(json.dumps(_jsonable(res), indent=1, ensure_ascii=False))
+
+
 def main():
     summary = []
 
@@ -68,6 +96,7 @@ def main():
     print("1) BAURAUMGRENZEN UND MASSEN")
     print("=" * 78)
     solids = {}
+    masses = {}
     bbox_ok = True
     for part in P.PARTS:
         solid = load_part_module(script_for(part)).build()
@@ -80,6 +109,8 @@ def main():
         print(f"  {part['nr']:2d} {part['name']:28s} {part['process']:4s} "
               f"{dims[0]:6.1f} x {dims[1]:6.1f} x {dims[2]:6.1f} mm <= {limit[0]:.0f}  "
               f"[{'OK' if ok else 'FAIL'}]  m = {mass_kg(solid, part['material'])*1000:7.2f} g")
+        masses[part["nr"]] = dict(name=part["name"], process=part["process"], material=part["material"],
+                                  qty=part["qty"], dims=dims, m_g=mass_kg(solid, part["material"]) * 1000)
     check("Bauraum je Verfahren + gueltige Volumenkoerper (alle Teile)", bbox_ok)
 
     print("\n" + "=" * 78)
@@ -348,6 +379,7 @@ def main():
         total += mm
         mom = mom + s.val().Center() * mm
     cg = mom * (1.0 / total)
+    laufrad = dict(m_g=total * 1000, cg=(cg.x, cg.y, cg.z))
     print(f"  Gesamtmasse Laufrad: {total*1000:.2f} g, Schwerpunkt x={cg.x:.3f} y={cg.y:.3f} z={cg.z:.3f}")
     check("Schwerpunkt Laufrad auf der Achse (|x|,|y| < 0,05 mm)",
           abs(cg.x) < 0.05 and abs(cg.y) < 0.05)
@@ -666,6 +698,16 @@ def main():
     print("  [NICHT GEPRUEFT]  Temperaturen im Steuerkasten (Netzteil kuehlt mit eigenem Luefter; Messung im Dauerlauf)")
     print("  [NICHT GEPRUEFT]  Masse/Lochbild Diffusorflansch und ADXL345-Platine (ANNAHME)")
     import json as _json
+    _write_results(dict(summary=[dict(name=n, ok=bool(o), detail=d) for n, o, d in summary],
+                        masses=masses, laufrad=laufrad, festigkeit=fe, kuehlstrom=kn,
+                        schwingung={k: sw[k] for k in ("m", "cg", "nom", "up", "damper", "damper_up", "skin",
+                                                       "static", "steps", "sag", "share_front", "stab",
+                                                       "coupling_mass", "sockel")},
+                        schwingung_konst=dict(f_rot=SW.F_ROT, f_target=SW.F_TARGET, mu=SW.MU_FLOOR,
+                                              thrust_n=SW.THRUST_N),
+                        explosion=dict(n_samples=explosion_result["n_samples"], n_bool=explosion_result["n_bool"],
+                                       collisions=len(explosion_result["collisions"]),
+                                       min_gap=explosion_result["min_gap"])))
     (pathlib.Path(__file__).resolve().parent.parent / "out" / "explosion_check.json").write_text(
         _json.dumps(dict(n_samples=explosion_result["n_samples"], n_parts=explosion_result["n_parts"],
                          n_bool=explosion_result["n_bool"], collisions=len(explosion_result["collisions"]),

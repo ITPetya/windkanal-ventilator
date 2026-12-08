@@ -158,7 +158,7 @@ def main():
         hinweis="Auslegungsrechnung (Mittelschnitt-/Schnittmodell, Affinitaetsgesetze), keine CFD",
         design=dict(n=N_D, q=Q_D, dp=P.DP_T_DESIGN, rho=RHO, nu=AERO.NU_LUFT,
                     duct_d_mm=P.DUCT_ID, hub_d_mm=P.D_HUB, tip_d_mm=P.D_TIP_BLADE,
-                    z_rotor=P.Z_ROTOR, z_stator=P.Z_STATOR, test_section_m2=0.1 * 0.1),
+                    z_rotor=P.Z_ROTOR, z_stator=P.Z_STATOR, test_section_m2=P.WINDKANAL["mess_b"] * P.WINDKANAL["mess_h"]),
         curve=[dict(phi=c["phi"], q=round(c["q"], 5), dp=round(c["dp"], 2), w=round(c["w"], 2),
                     eta_stufe=round(c["eta_stufe"], 4), dp_ein=round(c["dp_ein"], 2),
                     inc=round(c["inc"], 2), dh_min=round(c["dh_min"], 3), D_max=round(c["D_max"], 3),

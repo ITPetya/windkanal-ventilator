@@ -1,0 +1,6144 @@
+{
+ "revision": 5,
+ "revision_label": "Rev. 5 mit Nachtrag",
+ "commit": "f8a5a50",
+ "commit_text": "f8a5a50 + Aenderungen",
+ "datum": "09.12.2026",
+ "params_hash": "d12acaddb11383ad",
+ "kapitel": [
+  {
+   "nr": 1,
+   "titel": "Anforderungen und Auslegungspunkt",
+   "einleitung": "Der Ventilator saugt am Ende eines Eiffel-Windkanals (offener Kreislauf) die Luft durch Einlauf, Gleichrichter, Duese, Messstrecke und Diffusor und blaest sie ins Freie. Vorgaben aus dem Auftrag; die Messstrecke bestimmt den Volumenstrom.",
+   "bloecke": [
+    {
+     "typ": "tabelle",
+     "titel": "Vorgaben und Hauptgroessen",
+     "kopf": [
+      "Groesse",
+      "Zeichen",
+      "Wert",
+      "Herkunft"
+     ],
+     "zeilen": [
+      [
+       "Volumenstrom",
+       "Q",
+       "0,300 m³/s",
+       "Vorgabe (params.Q_DESIGN)"
+      ],
+      [
+       "Totaldruckerhoehung Ventilator",
+       "Δp_t",
+       "250 Pa",
+       "Vorgabe (params.DP_T_DESIGN)"
+      ],
+      [
+       "Luftdichte (20 °C)",
+       "ρ",
+       "1,20 kg/m³",
+       "Vorgabe"
+      ],
+      [
+       "kinematische Viskositaet (20 °C)",
+       "ν",
+       "15,16·10⁻⁶ m²/s",
+       "params/aero.py"
+      ],
+      [
+       "Kanal-Innendurchmesser",
+       "D",
+       "150 mm",
+       "Vorgabe"
+      ],
+      [
+       "Messstrecke",
+       "b x h",
+       "100 x 100 mm",
+       "Vorgabe"
+      ],
+      [
+       "Nenndrehzahl",
+       "n",
+       "5500 1/min",
+       "gewaehlt, Kap. 3.3"
+      ],
+      [
+       "Ueberdrehzahl (Probelauf, Containment)",
+       "1,2·n",
+       "6600 1/min",
+       "Vorgabe"
+      ],
+      [
+       "Spitzenspiel radial",
+       "δ",
+       "0,75 mm",
+       "Vorgabe"
+      ],
+      [
+       "Nabendurchmesser",
+       "D_N",
+       "60 mm",
+       "gewaehlt, Kap. 3.1"
+      ],
+      [
+       "Schaufelzahlen Rotor / Leitrad",
+       "Z",
+       "9 / 13",
+       "gewaehlt (teilerfremd)"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "nachweis",
+     "nr": "1.1",
+     "titel": "Geschwindigkeit in der Messstrecke",
+     "aufgabe": "Welche Geschwindigkeit stellt sich beim Auslegungs-volumenstrom in der Messstrecke ein?",
+     "gegeben": [
+      [
+       "Q",
+       "0,300",
+       "m³/s",
+       "Vorgabe"
+      ],
+      [
+       "b",
+       "0,100",
+       "m",
+       "Vorgabe"
+      ],
+      [
+       "h",
+       "0,100",
+       "m",
+       "Vorgabe"
+      ]
+     ],
+     "gesucht": "Geschwindigkeit c_M in der Messstrecke",
+     "formel": [
+      "c_\"M\" = Q / A_\"M\" = Q / (b dot h)"
+     ],
+     "quelle": "[Bohl]",
+     "einsetzen": [
+      "c_\"M\" = \"0,300 m³/s\" / (\"0,100 m\" dot \"0,100 m\")"
+     ],
+     "ergebnis": "c_\"M\" = \"30,0 m/s\"",
+     "grenzwert": "Schulwindkanal: 20-30 m/s ueblich",
+     "ok": true,
+     "bewertung": "Im ueblichen Bereich fuer Schulversuche (Tragfluegel, Fahrzeugmodelle).",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "1.2",
+     "titel": "Geschwindigkeit und Staudruck im Kanal Ø150",
+     "aufgabe": "Wie schnell stroemt die Luft im Kanal am Ventilator, und welcher Staudruck geht am Austritt verloren?",
+     "gegeben": [
+      [
+       "Q",
+       "0,300",
+       "m³/s",
+       "Vorgabe"
+      ],
+      [
+       "D",
+       "0,150",
+       "m",
+       "Vorgabe"
+      ],
+      [
+       "rho",
+       "1,20",
+       "kg/m³",
+       "Vorgabe"
+      ]
+     ],
+     "gesucht": "c_K, q_K",
+     "formel": [
+      "c_\"K\" = (4 Q)/(pi D^2) , quad q_\"K\" = rho/2 c_\"K\"^2"
+     ],
+     "quelle": "[Bohl]",
+     "einsetzen": [
+      "c_\"K\" = (4 dot \"0,300 m³/s\")/(pi dot (\"0,150 m\")^2)",
+      "q_\"K\" = \"1,20 kg/m³\" / 2 dot (\"16,98 m/s\")^2"
+     ],
+     "ergebnis": "c_\"K\" = \"16,98 m/s\" , quad q_\"K\" = \"172,9 Pa\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "Der Staudruck am Austritt ist ein grosser Teil des Druckbudgets (Kap. 2).",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "1.3",
+     "titel": "Reynoldszahl der Messstrecke",
+     "aufgabe": "Ist die Stroemung in der Messstrecke turbulent (Gueltigkeit des Reibungsgesetzes)?",
+     "gegeben": [
+      [
+       "c_\"M\"",
+       "30,0",
+       "m/s",
+       "Nachweis 1.1"
+      ],
+      [
+       "d_\"h\"",
+       "0,100",
+       "m",
+       "2bh/(b+h)"
+      ],
+      [
+       "nu",
+       "15,16",
+       "·10⁻⁶ m²/s",
+       "params/aero.py"
+      ]
+     ],
+     "gesucht": "Re_M",
+     "formel": [
+      "\"Re\"_\"M\" = (c_\"M\" d_\"h\")/nu"
+     ],
+     "quelle": "[Schlichting]",
+     "einsetzen": [
+      "\"Re\"_\"M\" = (\"30,0 m/s\" dot \"0,100 m\")/(\"15,160\" dot 10^(-6) \"m\"^2\"/s\")"
+     ],
+     "ergebnis": "\"Re\"_\"M\" = \"1,98\" dot 10^5",
+     "grenzwert": "Re > 2300 (turbulent)",
+     "ok": true,
+     "bewertung": "Turbulent; Blasius-Gesetz gueltig bis ca. 10⁵-10⁶.",
+     "annahmen": []
+    }
+   ]
+  },
+  {
+   "nr": 2,
+   "titel": "Druckbudget und Anlagenkennlinie",
+   "einleitung": "Der Ventilator muss alle Totaldruckverluste des Kanals vor ihm und den Austrittsverlust hinter ihm decken. Die Verluste im Ventilator selbst (Kupplung, Strebe, Heckkegel, Auslassgitter) zieht die Stufe intern ab (Kap. 4). Jeder Verlust Δp = ζ·q mit dem Staudruck q am Bezugsquerschnitt.",
+   "bloecke": [
+    {
+     "typ": "annahme",
+     "text": "Windkanal: Messstrecke 300 mm lang, Kontraktion 9 (Beruhigungskammer 300 x 300 mm), Duese 300 mm",
+     "grund": "Kanal nicht vermessen; typische Proportionen kleiner Lehrkanaele (Barlow Kap. 3)"
+    },
+    {
+     "typ": "annahme",
+     "text": "Einlauf ζ 0,05, Waben ζ 0,5, 2 Siebe mit Porositaet 0,60, Modell c_D 1,0 bei 5 % Versperrung, Diffusorwirkungsgrad 0,85",
+     "grund": "Literaturwerte Barlow/Idelchik; Modell konservativ als stumpfer Koerper"
+    },
+    {
+     "typ": "nachweis",
+     "nr": "2.1",
+     "titel": "Staudruecke an den Bezugsquerschnitten",
+     "aufgabe": "Wie gross sind die Staudruecke in Beruhigungskammer und Messstrecke?",
+     "gegeben": [
+      [
+       "A_\"M\"",
+       "0,0100",
+       "m²",
+       "Kap. 1"
+      ],
+      [
+       "K",
+       "9,0",
+       "",
+       "Kontraktionsverhaeltnis - ANNAHME"
+      ]
+     ],
+     "gesucht": "q_Kammer, q_M",
+     "formel": [
+      "q = rho/2 (Q/A)^2 , quad A_\"Kammer\" = K dot A_\"M\""
+     ],
+     "quelle": "[Barlow]",
+     "einsetzen": [
+      "q_\"Kammer\" = \"1,20 kg/m³\"/2 dot (\"0,300 m³/s\" / \"0,090 m²\")^2",
+      "q_\"M\" = \"1,20 kg/m³\"/2 dot (\"30,0 m/s\")^2"
+     ],
+     "ergebnis": "q_\"Kammer\" = \"6,67 Pa\" , quad q_\"M\" = \"540,0 Pa\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "Gleichrichter und Siebe stehen im langsamen Querschnitt: ihre Verluste sind klein.",
+     "annahmen": [
+      {
+       "text": "Kontraktionsverhaeltnis 9",
+       "grund": "typisch 6-10 (Barlow)"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "2.2",
+     "titel": "Siebe (Turbulenzsiebe)",
+     "aufgabe": "Welchen Druckverlust verursachen die Siebe?",
+     "gegeben": [
+      [
+       "beta",
+       "0,60",
+       "",
+       "offene Flaeche - ANNAHME"
+      ],
+      [
+       "K_\"mesh\"",
+       "1,0",
+       "",
+       "Metalldraht, Re_Draht > 400 (Barlow)"
+      ],
+      [
+       "n_\"S\"",
+       "2",
+       "",
+       "Anzahl"
+      ],
+      [
+       "q_\"Kammer\"",
+       "6,67",
+       "Pa",
+       "Nachweis 2.1"
+      ]
+     ],
+     "gesucht": "Δp_Siebe",
+     "formel": [
+      "K_\"S\" = K_\"mesh\" (1 - beta) + ((1 - beta)/beta)^2 , quad Delta p = n_\"S\" K_\"S\" q_\"Kammer\""
+     ],
+     "quelle": "[Barlow]",
+     "einsetzen": [
+      "K_\"S\" = \"1,0\" dot (1 - \"0,60\") + ((1 - \"0,60\")/\"0,60\")^2 = \"0,844\"",
+      "Delta p = 2 dot \"0,844\" dot \"6,67 Pa\""
+     ],
+     "ergebnis": "Delta p_\"Siebe\" = \"11,3 Pa\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "",
+     "annahmen": [
+      {
+       "text": "Sieb-Porositaet 0,60",
+       "grund": "typisch 0,57-0,64 (Barlow)"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "2.3",
+     "titel": "Duese und Messstrecke (Wandreibung)",
+     "aufgabe": "Welche Reibungsverluste entstehen in Duese und Messstrecke?",
+     "gegeben": [
+      [
+       "\"Re\"_\"M\"",
+       "197 889",
+       "",
+       "Nachweis 1.3"
+      ],
+      [
+       "L_\"D\"",
+       "0,300",
+       "m",
+       "Duesenlaenge - ANNAHME"
+      ],
+      [
+       "L_\"M\"",
+       "0,300",
+       "m",
+       "Messstreckenlaenge - ANNAHME"
+      ],
+      [
+       "d_\"h\"",
+       "0,100",
+       "m",
+       "Kap. 1"
+      ],
+      [
+       "q_\"M\"",
+       "540,0",
+       "Pa",
+       "Nachweis 2.1"
+      ]
+     ],
+     "gesucht": "λ, Δp_Duese, Δp_M",
+     "formel": [
+      "lambda = \"0,3164\" / \"Re\"^(1\\/4) , quad Delta p_\"D\" = \"0,32\" lambda L_\"D\"/d_\"h\" q_\"M\" , quad Delta p_\"M\" = lambda L_\"M\"/d_\"h\" q_\"M\""
+     ],
+     "quelle": "[Schlichting], [Barlow]",
+     "einsetzen": [
+      "lambda = \"0,3164\" / (\"197 889\")^(1\\/4) = \"0,0150\"",
+      "Delta p_\"D\" = \"0,32\" dot \"0,0150\" dot \"0,30\"/\"0,10\" dot \"540,0 Pa\"",
+      "Delta p_\"M\" = \"0,0150\" dot \"0,30\"/\"0,10\" dot \"540,0 Pa\""
+     ],
+     "ergebnis": "Delta p_\"D\" = \"7,8 Pa\" , quad Delta p_\"M\" = \"24,3 Pa\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "Glatte Wand angenommen (Holz lackiert / Acryl).",
+     "annahmen": [
+      {
+       "text": "Duesenlaenge 300 mm",
+       "grund": "ca. 1-1,5 x Eintrittshoehe"
+      },
+      {
+       "text": "Messstreckenlaenge 300 mm",
+       "grund": "3 x hydraulischer Durchmesser"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "2.4",
+     "titel": "Modell in der Messstrecke",
+     "aufgabe": "Welchen Druckverlust verursacht ein Modell?",
+     "gegeben": [
+      [
+       "c_\"D\"",
+       "1,0",
+       "",
+       "Widerstandsbeiwert - ANNAHME"
+      ],
+      [
+       "A_\"Mod\"/A_\"M\"",
+       "0,05",
+       "",
+       "Versperrung - ANNAHME"
+      ],
+      [
+       "q_\"M\"",
+       "540,0",
+       "Pa",
+       "Nachweis 2.1"
+      ]
+     ],
+     "gesucht": "Δp_Modell (Impulssatz: Widerstand / Querschnitt)",
+     "formel": [
+      "Delta p_\"Mod\" = F_\"W\" / A_\"M\" = c_\"D\" (A_\"Mod\")/(A_\"M\") q_\"M\""
+     ],
+     "quelle": "[Barlow]",
+     "einsetzen": [
+      "Delta p_\"Mod\" = \"1,0\" dot \"0,05\" dot \"540,0 Pa\""
+     ],
+     "ergebnis": "Delta p_\"Mod\" = \"27,0 Pa\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "Ohne Modell entfaellt dieser Anteil.",
+     "annahmen": [
+      {
+       "text": "Modell: c_D 1,0",
+       "grund": "stumpfer Koerper, konservativ (Tragfluegel deutlich weniger)"
+      },
+      {
+       "text": "Modell-Versperrung 5 %",
+       "grund": "ueblich <= 5-7,5 % (Barlow)"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "2.5",
+     "titel": "Diffusor Messstrecke -> Ø150",
+     "aufgabe": "Wie viel Totaldruck verliert der Diffusor?",
+     "gegeben": [
+      [
+       "eta_\"Diff\"",
+       "0,85",
+       "",
+       "Diffusorwirkungsgrad - ANNAHME"
+      ],
+      [
+       "A_\"M\"/A_\"K\"",
+       "0,566",
+       "",
+       "Flaechenverhaeltnis"
+      ],
+      [
+       "q_\"M\"",
+       "540,0",
+       "Pa",
+       "Nachweis 2.1"
+      ]
+     ],
+     "gesucht": "Δp_Diff",
+     "formel": [
+      "Delta p_\"Diff\" = (1 - eta_\"Diff\") (1 - (A_\"M\"/A_\"K\")^2) q_\"M\""
+     ],
+     "quelle": "[Barlow], [Idelchik]",
+     "einsetzen": [
+      "Delta p_\"Diff\" = (1 - \"0,85\") dot (1 - \"0,566\"^2) dot \"540,0 Pa\""
+     ],
+     "ergebnis": "Delta p_\"Diff\" = \"55,1 Pa\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "",
+     "annahmen": [
+      {
+       "text": "Diffusorwirkungsgrad 0,85",
+       "grund": "gut ausgefuehrter Diffusor 0,8-0,9 (Barlow)"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "2.6",
+     "titel": "Auslassgitter 09 (im Ventilator)",
+     "aufgabe": "Welchen Verlust verursacht das fingersichere Auslassgitter mit flach aufliegenden Ringlamellen?",
+     "gegeben": [
+      [
+       "t",
+       "1,2",
+       "mm",
+       "Lamellendicke"
+      ],
+      [
+       "b",
+       "10,30",
+       "mm",
+       "lichte Weite (6 Ringe)"
+      ],
+      [
+       "beta_K",
+       "2,00",
+       "",
+       "Formbeiwert stumpfe Vorderkante - ANNAHME"
+      ],
+      [
+       "c_\"D,Sp\"",
+       "1,2",
+       "",
+       "Speichen - ANNAHME"
+      ],
+      [
+       "a_\"Sp\"",
+       "0,0407",
+       "",
+       "Speichen-Flaechenanteil"
+      ],
+      [
+       "phi_G",
+       "0,863",
+       "",
+       "offene Flaeche"
+      ],
+      [
+       "q_\"K\"",
+       "172,9",
+       "Pa",
+       "Nachweis 1.2"
+      ]
+     ],
+     "gesucht": "ζ_G, Δp_G",
+     "formel": [
+      "zeta_\"G\" = beta_K (t/b)^(4\\/3) + c_\"D,Sp\" a_\"Sp\"/phi_G^2 , quad Delta p_\"G\" = zeta_\"G\" q_\"K\""
+     ],
+     "quelle": "[Kirschmer], [Idelchik]",
+     "einsetzen": [
+      "zeta_\"G\" = \"2,0\" dot (\"1,2\"/\"10,30\")^(4\\/3) + \"1,2\" dot \"0,0407\"/\"0,863\"^2 = \"0,179\""
+     ],
+     "ergebnis": "Delta p_\"G\" = \"0,179\" dot \"172,9 Pa\" = \"31,0 Pa\"",
+     "grenzwert": "Fingerschutz [ISO13857]: Schlitz <= 12 mm bei >= 100 mm Abstand",
+     "ok": true,
+     "bewertung": "Lichte Weite 10,3 mm. Duennere Lamellen oder weniger Speichen senkten den Verlust, schwaechten aber den Schutz.",
+     "annahmen": [
+      {
+       "text": "Kirschmer β = 2,0 fuer stumpfe Vorderkante mit schlankem Ablauf",
+       "grund": "zwischen Rechteckstab 2,42 und Halbrundnase 1,83"
+      },
+      {
+       "text": "Speichen c_D 1,2",
+       "grund": "stumpfe Stege"
+      }
+     ]
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Druckverluste im Ventilator (zieht die Stufe ab, Kap. 4)",
+     "kopf": [
+      "Stelle",
+      "Modell",
+      "Δp [Pa]"
+     ],
+     "zeilen": [
+      [
+       "Kupplung + Einlauf bis Rotor",
+       "λ·L/D·q, λ = 0,020 (ANNAHME)",
+       "2,5"
+      ],
+      [
+       "Kabelstrebe",
+       "c_D = 0,03 (ANNAHME) · q_Ring",
+       "1,2"
+      ],
+      [
+       "Heckkegel",
+       "0,5 x Borda-Carnot (ANNAHME)",
+       "4,2"
+      ],
+      [
+       "Auslassgitter 09",
+       "Nachweis 2.6",
+       "31,0"
+      ],
+      [
+       "Summe Δp_Einbauten",
+       "",
+       "38,9"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Druckbudget der Anlage bei Q = 0,30 m³/s (ANNAHMEN Kap. 2)",
+     "kopf": [
+      "Abschnitt",
+      "Herkunft",
+      "Δp [Pa]"
+     ],
+     "zeilen": [
+      [
+       "Einlauf",
+       "ζ·q_Kammer",
+       "0,3"
+      ],
+      [
+       "Waben",
+       "ζ·q_Kammer",
+       "3,3"
+      ],
+      [
+       "Siebe",
+       "Nachweis 2.2",
+       "11,3"
+      ],
+      [
+       "Duese",
+       "Nachweis 2.3",
+       "7,8"
+      ],
+      [
+       "Messstrecke",
+       "Nachweis 2.3",
+       "24,3"
+      ],
+      [
+       "Modell",
+       "Nachweis 2.4",
+       "27,0"
+      ],
+      [
+       "Diffusor",
+       "Nachweis 2.5",
+       "55,1"
+      ],
+      [
+       "Summe Kanal",
+       "",
+       "129,1"
+      ],
+      [
+       "Austritt (Staudruck im Kanal geht im Freistrahl verloren)",
+       "q_K, Nachweis 1.2",
+       "172,9"
+      ],
+      [
+       "Bedarf der Anlage bei Q",
+       "",
+       "302,0"
+      ],
+      [
+       "Vorgabe Ventilator Δp_t",
+       "",
+       "250"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "nachweis",
+     "nr": "2.7",
+     "titel": "Anlagenkennlinie und Betriebspunkt im abgeschaetzten Kanal",
+     "aufgabe": "Welcher Volumenstrom stellt sich bei Nenndrehzahl ein, wenn der Kanal so viel Druck verlangt wie abgeschaetzt, und welche Drehzahl braucht es fuer Q = 0,30 m³/s?",
+     "gegeben": [
+      [
+       "Delta p_\"A\"",
+       "302,0",
+       "Pa",
+       "Druckbudget bei Q"
+      ],
+      [
+       "Q",
+       "0,300",
+       "m³/s",
+       "Vorgabe"
+      ],
+      [
+       "n",
+       "5500",
+       "1/min",
+       "Nenndrehzahl"
+      ]
+     ],
+     "gesucht": "Kennlinienbeiwert k_A, Betriebspunkt Q_B, Drehzahl n_0,30",
+     "formel": [
+      "Delta p_\"A\" (Q) = k_\"A\" Q^2 , quad Delta p_\"Vent\" (phi) = k_\"A\" (phi Q_\"0\")^2 , quad n_\"0,30\" = n / phi_\"B\""
+     ],
+     "quelle": "[Bohl]",
+     "einsetzen": [
+      "k_\"A\" = \"302,0 Pa\" / (\"0,30 m³/s\")^2 = \"3355 Pa s²/m⁶\"",
+      "\"Schnittpunkt mit der Ventilatorkennlinie (Kap. 5):\" quad phi_\"B\" = \"0,960\""
+     ],
+     "ergebnis": "Q_\"B\" = \"0,288 m³/s\" , quad c_\"M\" = \"28,8 m/s\" , quad n_\"0,30\" = \"5728 1/min\"",
+     "grenzwert": "n_0,30 <= 1,2·n = 6600 1/min (Drehzahlreserve)",
+     "ok": true,
+     "bewertung": "Mit diesen ANNAHMEN verlangt der Kanal mehr als die Vorgabe 250 Pa; die Drehzahlreserve deckt das. Die Rechnung im Viewer verwendet weiter die Vorgabe-Kennlinie 250 Pa·(Q/0,3)².",
+     "annahmen": []
+    }
+   ]
+  },
+  {
+   "nr": 3,
+   "titel": "Aerodynamische Auslegung",
+   "einleitung": "Mittelschnitt- und Schnittauslegung mit radialem Gleichgewicht (params/aero.py, params.compute_meanline). Winkel von der Achse gemessen.",
+   "bloecke": [
+    {
+     "typ": "nachweis",
+     "nr": "3.1",
+     "titel": "Hauptabmessungen und Axialgeschwindigkeit",
+     "aufgabe": "Wie gross ist der Ringquerschnitt am Rotor und die Axialgeschwindigkeit?",
+     "gegeben": [
+      [
+       "D_\"Sp\"",
+       "148,5",
+       "mm",
+       "D - 2δ"
+      ],
+      [
+       "D_\"N\"",
+       "60",
+       "mm",
+       "gewaehlt"
+      ],
+      [
+       "Q",
+       "0,300",
+       "m³/s",
+       "Vorgabe"
+      ]
+     ],
+     "gesucht": "ν = D_N/D_Sp, A_Ring, c_a1",
+     "formel": [
+      "nu_\"N\" = D_\"N\"/D_\"Sp\" , quad A = pi/4 (D_\"Sp\"^2 - D_\"N\"^2) , quad c_\"a1\" = Q/A"
+     ],
+     "quelle": "[Bohl], [Eck]",
+     "einsetzen": [
+      "nu_\"N\" = \"60 mm\"/\"148,5 mm\" = \"0,404\"",
+      "A = pi/4 dot ((\"0,1485 m\")^2 - (\"0,060 m\")^2) = \"144,92 cm²\""
+     ],
+     "ergebnis": "c_\"a1\" = \"0,300 m³/s\" / \"0,01449 m²\" = \"20,70 m/s\"",
+     "grenzwert": "Nabenverhaeltnis 0,35-0,5 fuer Axialventilatoren mit Leitrad (Eck)",
+     "ok": true,
+     "bewertung": "Groessere Nabe nimmt Motor und Regler auf (Ø47), kleinere entlastet den Nabenschnitt.",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "3.2",
+     "titel": "Kennzahlen: Lieferzahl, Druckzahl, Schnelllaufzahl",
+     "aufgabe": "Passt der Ventilator nach seinen Kennzahlen zur Bauart Axialventilator?",
+     "gegeben": [
+      [
+       "n",
+       "5500",
+       "1/min",
+       "Nenndrehzahl"
+      ],
+      [
+       "U_\"Sp\"",
+       "42,76",
+       "m/s",
+       "ω·r_Sp"
+      ],
+      [
+       "Y",
+       "208,3",
+       "J/kg",
+       "Δp_t/ρ"
+      ]
+     ],
+     "gesucht": "φ, ψ, σ (Schnelllaufzahl), δ (Durchmesserzahl)",
+     "formel": [
+      "phi = Q/(pi/4 D_\"Sp\"^2 U_\"Sp\") , quad psi = (2 Y)/U_\"Sp\"^2 , quad sigma = phi^(1\\/2)/psi^(3\\/4) , quad delta = psi^(1\\/4)/phi^(1\\/2)"
+     ],
+     "quelle": "[Bohl]",
+     "einsetzen": [
+      "phi = \"0,300 m³/s\" / (\"0,01732 m²\" dot \"42,76 m/s\") = \"0,405\"",
+      "psi = (2 dot \"208,3 J/kg\")/(\"42,76 m/s\")^2 = \"0,228\""
+     ],
+     "ergebnis": "sigma = \"1,93\" , quad delta = \"1,09\"",
+     "grenzwert": "Cordier-Diagramm: Axialmaschinen bei σ ≳ 1",
+     "ok": true,
+     "bewertung": "Hohe Schnelllaufzahl bei kleiner Druckzahl: einstufiger Axialventilator mit Leitrad.",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Drehzahlwahl: dieselbe Aufgabe bei anderen Drehzahlen (compute_meanline)",
+     "kopf": [
+      "n [1/min]",
+      "U_Sp [m/s]",
+      "de Haller Rotor min",
+      "D Rotor max",
+      "C3/C2 Leitrad min",
+      "β2 Nabe [°]",
+      "Aussteuerung [%]"
+     ],
+     "zeilen": [
+      [
+       "4500",
+       "35,0",
+       "0,739",
+       "0,488",
+       "0,630",
+       "7,8",
+       "61"
+      ],
+      [
+       "5000",
+       "38,9",
+       "0,738",
+       "0,414",
+       "0,674",
+       "16,5",
+       "68"
+      ],
+      [
+       "5500",
+       "42,8",
+       "0,720",
+       "0,412",
+       "0,711",
+       "24,3",
+       "74"
+      ],
+      [
+       "6000",
+       "46,7",
+       "0,717",
+       "0,400",
+       "0,743",
+       "31,1",
+       "80"
+      ],
+      [
+       "6500",
+       "50,5",
+       "0,722",
+       "0,382",
+       "0,770",
+       "36,9",
+       "87"
+      ]
+     ],
+     "fuss": "Unter ca. 5000 1/min wird die Diffusionszahl am Rotor zu gross (D > 0,45), der Nabendrall naehert sich U (β2 Nabe -> 0). Darueber steigt die Aussteuerung des Motors (Spannungsreserve) und das Geraeusch. 5500 1/min: alle Grenzen eingehalten, Aussteuerung im Bereich 70-85 %.",
+     "breiten": null
+    },
+    {
+     "typ": "nachweis",
+     "nr": "3.3",
+     "titel": "Drallverteilung mit Starrkoerperanteil",
+     "aufgabe": "Welcher Drall C_u2(r) entsteht, und bleibt die Nabe entlastet (Drall kleiner als die Umfangsgeschwindigkeit)?",
+     "gegeben": [
+      [
+       "F",
+       "0,40",
+       "",
+       "Starrkoerperanteil (params.VORTEX_SHARE)"
+      ],
+      [
+       "Delta p_\"Ein\"",
+       "38,9",
+       "Pa",
+       "Kap. 2"
+      ],
+      [
+       "eta_\"St\"",
+       "0,721",
+       "",
+       "Kap. 4"
+      ],
+      [
+       "omega",
+       "576,0",
+       "1/s",
+       "2πn/60"
+      ],
+      [
+       "r_\"N\"",
+       "30,0",
+       "mm",
+       ""
+      ]
+     ],
+     "gesucht": "massengemittelte Arbeit w̄, Nabendrall C_uN, Nabenmarge",
+     "formel": [
+      "overline(w) = (Delta p_t + Delta p_\"Ein\")/(rho eta_\"St\") , quad C_\"u2\" (r) = C_\"uN\" [F r/r_\"N\" + (1-F) r_\"N\"/r] , quad w(r) = omega r C_\"u2\" (r)"
+     ],
+     "quelle": "[Dixon]",
+     "einsetzen": [
+      "overline(w) = (\"250 Pa\" + \"38,9 Pa\")/(\"1,20 kg/m³\" dot \"0,721\") = \"333,9 J/kg\"",
+      "\"radiales Gleichgewicht + Kontinuitaet (iterativ, params/aero.py):\" quad C_\"uN\" = \"9,30 m/s\""
+     ],
+     "ergebnis": "(U_\"N\" - C_\"uN\")/U_\"N\" = (\"17,28 m/s\" - \"9,30 m/s\")/\"17,28 m/s\" = \"46,2 %\"",
+     "grenzwert": "Marge > 0 (β2 an der Nabe > 0)",
+     "ok": true,
+     "bewertung": "F = 0,4: der Potentialwirbel (F = 0) belastete die Nabe so stark, dass de Haller dort nicht einzuhalten war; mit F > 0 steigt die Arbeit nach aussen, wo mehr Umfangsgeschwindigkeit zur Verfuegung steht.",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Geschwindigkeitsdreiecke Rotor je Schnitt",
+     "kopf": [
+      "Schnitt",
+      "r [mm]",
+      "U",
+      "C_a1",
+      "C_a2",
+      "C_u2",
+      "C_a3",
+      "w [J/kg]",
+      "β1 [°]",
+      "β2 [°]",
+      "W1",
+      "W2",
+      "W2/W1"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "30,0",
+       "17,28",
+       "20,70",
+       "17,71",
+       "9,30",
+       "14,22",
+       "161",
+       "39,9",
+       "24,3",
+       "26,96",
+       "19,43",
+       "0,720"
+      ],
+      [
+       "2",
+       "45,3",
+       "26,10",
+       "20,70",
+       "19,05",
+       "9,31",
+       "17,92",
+       "243",
+       "51,6",
+       "41,4",
+       "33,31",
+       "25,39",
+       "0,762"
+      ],
+      [
+       "3",
+       "56,6",
+       "32,61",
+       "20,70",
+       "20,68",
+       "9,98",
+       "20,97",
+       "325",
+       "57,6",
+       "47,6",
+       "38,63",
+       "30,66",
+       "0,794"
+      ],
+      [
+       "4",
+       "66,0",
+       "38,03",
+       "20,70",
+       "22,32",
+       "10,72",
+       "23,63",
+       "408",
+       "61,4",
+       "50,7",
+       "43,30",
+       "35,27",
+       "0,815"
+      ],
+      [
+       "5",
+       "74,2",
+       "42,76",
+       "20,70",
+       "23,91",
+       "11,46",
+       "26,03",
+       "490",
+       "64,2",
+       "52,6",
+       "47,51",
+       "39,39",
+       "0,829"
+      ]
+     ],
+     "fuss": "Geschwindigkeiten in m/s. β = atan(U/C_a1) bzw. atan((U - C_u2)/C_a2), von der Achse gemessen.",
+     "breiten": null
+    },
+    {
+     "typ": "nachweis",
+     "nr": "3.4",
+     "titel": "de Haller und Diffusionszahl am Rotor-Nabenschnitt",
+     "aufgabe": "Ist die Verzoegerung im kritischen Nabenschnitt zulaessig (keine Abloesung)?",
+     "gegeben": [
+      [
+       "U",
+       "17,28",
+       "m/s",
+       ""
+      ],
+      [
+       "C_\"a1\"",
+       "20,70",
+       "m/s",
+       ""
+      ],
+      [
+       "C_\"a2\"",
+       "17,71",
+       "m/s",
+       ""
+      ],
+      [
+       "C_\"u2\"",
+       "9,30",
+       "m/s",
+       ""
+      ],
+      [
+       "sigma",
+       "1,300",
+       "",
+       "Solidity c/t"
+      ]
+     ],
+     "gesucht": "W1, W2, de Haller W2/W1, Diffusionszahl D",
+     "formel": [
+      "W_1 = sqrt(C_\"a1\"^2 + U^2) , quad W_2 = sqrt(C_\"a2\"^2 + (U - C_\"u2\")^2) , quad D = 1 - W_2/W_1 + C_\"u2\"/(2 sigma W_1)"
+     ],
+     "quelle": "[Dixon], [Lieblein]",
+     "einsetzen": [
+      "W_1 = sqrt((\"20,70\")^2 + (\"17,28\")^2) = \"26,96 m/s\" , quad W_2 = sqrt((\"17,71\")^2 + (\"7,98\")^2) = \"19,43 m/s\"",
+      "D = 1 - \"0,720\" + \"9,30\"/(2 dot \"1,30\" dot \"26,96\")"
+     ],
+     "ergebnis": "W_2/W_1 = \"0,720\" , quad D = \"0,412\"",
+     "grenzwert": "W2/W1 >= 0,72, D < 0,45",
+     "ok": true,
+     "bewertung": "Grenze eingehalten, an der Nabe ohne Marge (die druckbaren Gitter erhoehen die noetige Arbeit).",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "3.5",
+     "titel": "Reynoldszahl am Mittelschnitt",
+     "aufgabe": "In welchem Reynoldsbereich arbeiten die Profile?",
+     "gegeben": [
+      [
+       "W_1",
+       "38,63",
+       "m/s",
+       "Mittelschnitt"
+      ],
+      [
+       "c",
+       "37,1",
+       "mm",
+       "Sehne"
+      ],
+      [
+       "nu",
+       "15,160",
+       "·10⁻⁶ m²/s",
+       ""
+      ]
+     ],
+     "gesucht": "Re",
+     "formel": [
+      "\"Re\" = (W_1 c)/nu"
+     ],
+     "quelle": "[Dixon]",
+     "einsetzen": [
+      "\"Re\" = (\"38,63 m/s\" dot \"0,0371 m\")/(\"15,160\" dot 10^(-6) \"m\"^2\"/s\")"
+     ],
+     "ergebnis": "\"Re\" = \"9,5\" dot 10^4",
+     "grenzwert": "Re > 3·10⁴ (darunter steigen die Profilverluste stark)",
+     "ok": true,
+     "bewertung": "Niedriger Re-Bereich: η_Gitter deshalb nur 0,755 (ANNAHME, Kap. 4).",
+     "annahmen": []
+    },
+    {
+     "typ": "text",
+     "titel": "Profilwahl",
+     "text": "Profil: Kreisbogen-Skelettlinie mit NACA-4-Ziffern-Dickenverteilung (runde Nase, gutmuetig bei Fehlanstroemung), t/c 0,10 an der Nabe (Festigkeit Wurzel) bis 0,07 an der Spitze, Hinterkante 1,0 mm (SLS-Mindestwand). Solidity linear 1,30 -> 0,70, Sehne c = σ·2πr/Z. Metallwinkel mit Minderumlenkung nach Carter δ = m·θ/√σ, m = 0,23 + κ2/500 (Dixon), Inzidenz 0."
+    },
+    {
+     "typ": "annahme",
+     "text": "Profilverluste: η_Gitter = 0,755 fuer Rotor + Leitrad",
+     "grund": "Re 3-11·10⁴, gedruckte Oberflaechen (Rev. 2-4: 0,85)"
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Rotorschaufel: Sehne, Solidity, Winkel (Verwindung 25,2°)",
+     "kopf": [
+      "Schnitt",
+      "c [mm]",
+      "σ",
+      "κ1 [°]",
+      "κ2 [°]",
+      "δ [°]",
+      "ξ [°]",
+      "θ [°]",
+      "t/c",
+      "D",
+      "Re/10⁴"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "27,2",
+       "1,300",
+       "39,9",
+       "19,4",
+       "4,8",
+       "29,6",
+       "20,4",
+       "0,100",
+       "0,412",
+       "4,8"
+      ],
+      [
+       "2",
+       "34,6",
+       "1,092",
+       "51,6",
+       "37,2",
+       "4,2",
+       "44,4",
+       "14,4",
+       "0,090",
+       "0,366",
+       "7,6"
+      ],
+      [
+       "3",
+       "37,1",
+       "0,939",
+       "57,6",
+       "42,8",
+       "4,8",
+       "50,2",
+       "14,8",
+       "0,082",
+       "0,344",
+       "9,5"
+      ],
+      [
+       "4",
+       "37,4",
+       "0,811",
+       "61,4",
+       "44,9",
+       "5,9",
+       "53,1",
+       "16,6",
+       "0,076",
+       "0,338",
+       "10,7"
+      ],
+      [
+       "5",
+       "36,3",
+       "0,700",
+       "64,2",
+       "45,4",
+       "7,2",
+       "54,8",
+       "18,7",
+       "0,070",
+       "0,343",
+       "11,4"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Leitrad (Z = 13, Drall vollstaendig heraus, α3 = 0)",
+     "kopf": [
+      "Schnitt",
+      "c [mm]",
+      "σ",
+      "κ1 = α2 [°]",
+      "κ2 [°]",
+      "ξ [°]",
+      "θ [°]",
+      "C2 [m/s]",
+      "C3/C2",
+      "D",
+      "Re/10⁴"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "23,2",
+       "1,600",
+       "27,7",
+       "−6,6",
+       "10,6",
+       "34,3",
+       "20,00",
+       "0,711",
+       "0,434",
+       "3,1"
+      ],
+      [
+       "2",
+       "29,0",
+       "1,323",
+       "26,1",
+       "−7,0",
+       "9,5",
+       "33,1",
+       "21,20",
+       "0,845",
+       "0,321",
+       "4,1"
+      ],
+      [
+       "3",
+       "30,6",
+       "1,119",
+       "25,8",
+       "−7,8",
+       "9,0",
+       "33,5",
+       "22,96",
+       "0,913",
+       "0,281",
+       "4,6"
+      ],
+      [
+       "4",
+       "30,3",
+       "0,949",
+       "25,7",
+       "−8,7",
+       "8,5",
+       "34,4",
+       "24,76",
+       "0,954",
+       "0,274",
+       "4,9"
+      ],
+      [
+       "5",
+       "28,7",
+       "0,800",
+       "25,6",
+       "−9,9",
+       "7,8",
+       "35,5",
+       "26,52",
+       "0,982",
+       "0,289",
+       "5,0"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "nachweis",
+     "nr": "3.6",
+     "titel": "Leitrad-Nabenschnitt",
+     "aufgabe": "Ist die Verzoegerung im Leitrad an der Nabe zulaessig?",
+     "gegeben": [
+      [
+       "C_\"a2\"",
+       "17,71",
+       "m/s",
+       ""
+      ],
+      [
+       "C_\"u2\"",
+       "9,30",
+       "m/s",
+       ""
+      ],
+      [
+       "C_\"a3\"",
+       "14,22",
+       "m/s",
+       "radiales Gleichgewicht"
+      ],
+      [
+       "sigma",
+       "1,600",
+       "",
+       ""
+      ]
+     ],
+     "gesucht": "C3/C2, D",
+     "formel": [
+      "C_2 = sqrt(C_\"a2\"^2 + C_\"u2\"^2) , quad D = 1 - C_3/C_2 + C_\"u2\"/(2 sigma C_2)"
+     ],
+     "quelle": "[Lieblein]",
+     "einsetzen": [
+      "C_2 = \"20,00 m/s\" , quad C_3/C_2 = \"14,22\"/\"20,00\" = \"0,711\""
+     ],
+     "ergebnis": "D = \"0,434\"",
+     "grenzwert": "D < 0,45 (massgebend), C3/C2 >= 0,70",
+     "ok": true,
+     "bewertung": "C3/C2 liegt unter der Rotor-Faustregel 0,72; die Diffusionszahl (Verzoegerung und Umlenkung) ist eingehalten.",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Vergleich der Revisionen (Parameterdatei der jeweiligen Revision aus git, gleiche Rechenfunktionen)",
+     "kopf": [
+      "Groesse",
+      "Rev. 1",
+      "Rev. 2",
+      "Rev. 3",
+      "Rev. 4",
+      "Rev. 5"
+     ],
+     "zeilen": [
+      [
+       "Drehzahl [1/min]",
+       "5500",
+       "5500",
+       "5500",
+       "5500",
+       "5500"
+      ],
+      [
+       "Nabe Ø [mm]",
+       "56",
+       "60",
+       "60",
+       "60",
+       "60"
+      ],
+      [
+       "Starrkoerperanteil F",
+       "0,00",
+       "0,00",
+       "0,00",
+       "0,00",
+       "0,40"
+      ],
+      [
+       "η fuer den Druck",
+       "0,850",
+       "0,816",
+       "0,816",
+       "0,816",
+       "0,721"
+      ],
+      [
+       "w̄ [J/kg]",
+       "-",
+       "255",
+       "255",
+       "255",
+       "334"
+      ],
+      [
+       "Einbauverluste [Pa]",
+       "-",
+       "-",
+       "-",
+       "-",
+       "38,9"
+      ],
+      [
+       "Solidity Rotor Nabe",
+       "1,03",
+       "1,30",
+       "1,30",
+       "1,30",
+       "1,30"
+      ],
+      [
+       "Solidity Leitrad Nabe",
+       "1,38",
+       "1,35",
+       "1,35",
+       "1,35",
+       "1,60"
+      ],
+      [
+       "de Haller Rotor min",
+       "0,782",
+       "0,773",
+       "0,773",
+       "0,773",
+       "0,720"
+      ],
+      [
+       "D Rotor max",
+       "0,502",
+       "0,437",
+       "0,437",
+       "0,437",
+       "0,412"
+      ],
+      [
+       "C3/C2 Leitrad min",
+       "0,799",
+       "0,814",
+       "0,814",
+       "0,814",
+       "0,711"
+      ],
+      [
+       "D Leitrad max",
+       "0,420",
+       "0,401",
+       "0,401",
+       "0,401",
+       "0,434"
+      ],
+      [
+       "Verwindung [°]",
+       "42,4",
+       "42,0",
+       "42,0",
+       "42,0",
+       "25,2"
+      ],
+      [
+       "Wellenleistung [W]",
+       "117,6",
+       "117,8",
+       "117,8",
+       "117,8",
+       "121,6"
+      ],
+      [
+       "Containment-Blech [mm]",
+       "0,50",
+       "0,75",
+       "0,75",
+       "0,75",
+       "1,00"
+      ]
+     ],
+     "fuss": "Rev. 1: erste Auslegung (Etappe 5, η_hydraulisch). Rev. 2-4 aerodynamisch gleich (Rev. 3/4 aenderten Motor, Leichtbau, Entkopplung, Gestell). Rev. 2-4: Potentialwirbel, η_aero = 0,85 - Spalt fuer den Druck, Einbauverluste nicht bilanziert. Rev. 5: η_Stufe 0,721 mit gerechneten Einbauverlusten.",
+     "breiten": null
+    }
+   ]
+  },
+  {
+   "nr": 4,
+   "titel": "Wirkungsgradkette, Leistung, Strom, Spannungsgrenze",
+   "einleitung": "",
+   "bloecke": [
+    {
+     "typ": "tabelle",
+     "titel": "Definitionen (params/parameters.py, eindeutig)",
+     "kopf": [
+      "Symbol",
+      "Bedeutung",
+      "Wert",
+      "Herkunft"
+     ],
+     "zeilen": [
+      [
+       "η_Gitter",
+       "Profil- und Sekundaerverluste Rotor + Leitrad",
+       "0,755",
+       "ANNAHME"
+      ],
+      [
+       "Δη_Spalt",
+       "Spaltverlust 2δ/h",
+       "0,034",
+       "Lakshminarayana"
+      ],
+      [
+       "η_Stufe",
+       "η_Gitter − Δη_Spalt; Δp_t,Stufe = ρ·η_Stufe·w̄",
+       "0,721",
+       "wirkt auf den Druck"
+      ],
+      [
+       "η_Vent",
+       "Q·Δp_t,Vent / P_Welle",
+       "0,617",
+       "Welle -> Luft"
+      ],
+      [
+       "η_Motor · η_Regler",
+       "DC -> Welle",
+       "0,85 · 0,95 = 0,807",
+       "ANNAHME"
+      ],
+      [
+       "η_DC",
+       "η_Vent·η_Antrieb (DC -> Luft)",
+       "0,498",
+       ""
+      ],
+      [
+       "η_Netzteil",
+       "LRS-350-24 bei 230 V",
+       "0,88",
+       "Datenblatt"
+      ],
+      [
+       "η_AC",
+       "η_DC·η_Netzteil (Netz -> Luft)",
+       "0,438",
+       ""
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "annahme",
+     "text": "η_Motor 0,85, η_Regler 0,95",
+     "grund": "Aussenlaeufer bei ca. 20-40 % Last; keine Herstellerangabe"
+    },
+    {
+     "typ": "nachweis",
+     "nr": "4.1",
+     "titel": "Spaltverlust und Stufenwirkungsgrad",
+     "aufgabe": "Wie viel Wirkungsgrad kostet das Spitzenspiel?",
+     "gegeben": [
+      [
+       "delta",
+       "0,75",
+       "mm",
+       "Vorgabe"
+      ],
+      [
+       "h",
+       "44,25",
+       "mm",
+       "Schaufelhoehe"
+      ],
+      [
+       "eta_\"Gitter\"",
+       "0,755",
+       "",
+       ""
+      ]
+     ],
+     "gesucht": "Δη_Spalt, η_Stufe",
+     "formel": [
+      "Delta eta_\"Sp\" = 2 delta/h , quad eta_\"St\" = eta_\"Gitter\" - Delta eta_\"Sp\""
+     ],
+     "quelle": "[Lakshminarayana]",
+     "einsetzen": [
+      "Delta eta_\"Sp\" = 2 dot \"0,75 mm\"/\"44,25 mm\" = \"0,034\""
+     ],
+     "ergebnis": "eta_\"St\" = \"0,755\" - \"0,034\" = \"0,721\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "4.2",
+     "titel": "Druck und Wellenleistung im Auslegungspunkt",
+     "aufgabe": "Liefert die Stufe den geforderten Druck, und welche Wellenleistung braucht sie?",
+     "gegeben": [
+      [
+       "overline(w)",
+       "333,9",
+       "J/kg",
+       "Kap. 3"
+      ],
+      [
+       "P_\"Kuehl\"",
+       "0,90",
+       "W",
+       "Kap. 8"
+      ],
+      [
+       "P_\"Rad\"",
+       "0,5",
+       "W",
+       "Radseitenreibung - ANNAHME"
+      ]
+     ],
+     "gesucht": "Δp_t,Stufe, Δp_t,Vent, P_Welle, η_Vent",
+     "formel": [
+      "Delta p_\"St\" = rho eta_\"St\" overline(w) , quad Delta p_\"Vent\" = Delta p_\"St\" - Delta p_\"Ein\" , quad P_\"W\" = rho Q overline(w) + P_\"Kuehl\" + P_\"Rad\""
+     ],
+     "quelle": "[Dixon]",
+     "einsetzen": [
+      "Delta p_\"St\" = \"1,20\" dot \"0,721\" dot \"333,9\" = \"288,9 Pa\"",
+      "Delta p_\"Vent\" = \"288,9\" - \"38,9\" = \"250,0 Pa\"",
+      "P_\"W\" = \"120,2 W\" + \"0,90 W\" + \"0,5 W\""
+     ],
+     "ergebnis": "P_\"W\" = \"121,6 W\" , quad eta_\"Vent\" = (Q Delta p_\"Vent\")/P_\"W\" = \"0,617\"",
+     "grenzwert": "Δp_t,Vent = 250 Pa",
+     "ok": true,
+     "bewertung": "",
+     "annahmen": [
+      {
+       "text": "Radseitenreibung 0,5 W",
+       "grund": "Abschaetzung Scheibenreibung"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "4.3",
+     "titel": "Elektrische Leistung, Strom und Klemmenspannung",
+     "aufgabe": "Welche Leistung, welchen Strom und welche Spannung braucht der Motor bei Nenndrehzahl?",
+     "gegeben": [
+      [
+       "P_\"W\"",
+       "121,6",
+       "W",
+       "Nachweis 4.2"
+      ],
+      [
+       "K_\"V\"",
+       "320",
+       "1/(min V)",
+       "Haendler"
+      ],
+      [
+       "I_0",
+       "1,0",
+       "A",
+       "Leerlaufstrom - ANNAHME"
+      ],
+      [
+       "R",
+       "0,072",
+       "Ω",
+       "Motor 0,05 + Regler 0,010 + Leitung 0,012 - ANNAHME"
+      ]
+     ],
+     "gesucht": "P_DC, M, I, U, Aussteuerung",
+     "formel": [
+      "P_\"DC\" = P_\"W\"/(eta_\"M\" eta_\"R\") , quad K_t = 60/(2 pi K_V) , quad I = M/K_t + I_0 , quad U = n/K_V + I R"
+     ],
+     "quelle": "[DPower], [Dixon]",
+     "einsetzen": [
+      "P_\"DC\" = \"121,6 W\"/\"0,807\" = \"150,6 W\" , quad M = \"0,211 N m\"",
+      "I = \"0,211\"/\"0,0298\" + \"1,0\" = \"8,07 A\"",
+      "U = \"5500\"/\"320\" + \"8,07\" dot \"0,072\" = \"17,77 V\""
+     ],
+     "ergebnis": "\"Aussteuerung\" = U/\"24 V\" = \"74,0 %\" quad (R_\"max\": \"77,4 %\")",
+     "grenzwert": "Aussteuerung <= 97 %; I <= 40 A",
+     "ok": true,
+     "bewertung": "Gasgrenze im Normalbetrieb 74,0 %.",
+     "annahmen": [
+      {
+       "text": "Leerlaufstrom 1,0 A",
+       "grund": "typisch fuer 4108-Aussenlaeufer"
+      },
+      {
+       "text": "Innenwiderstand Motor 0,05 Ω (obere Grenze 0,15 Ω)",
+       "grund": "nicht angegeben"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "4.4",
+     "titel": "Spannungsgrenze bei 24 V unter Last",
+     "aufgabe": "Erreicht der Motor bei 24 V unter Last die 1,2-fache Drehzahl?",
+     "gegeben": [
+      [
+       "n",
+       "6600",
+       "1/min",
+       "1,2·n"
+      ],
+      [
+       "P_\"W\"",
+       "209,8",
+       "W",
+       "P ~ n³"
+      ],
+      [
+       "a_\"max\"",
+       "0,97",
+       "",
+       "groesste Aussteuerung - ANNAHME"
+      ]
+     ],
+     "gesucht": "U, Aussteuerung, n_max",
+     "formel": [
+      "n_\"max\" = K_V (a_\"max\" U_\"N\" - I R)"
+     ],
+     "quelle": "[DPower]",
+     "einsetzen": [
+      "I = \"11,17 A\" , quad U = \"21,43 V\" quad (R_\"max\": \"22,55 V\")",
+      "n_\"max\" = \"320\" dot (\"0,97\" dot \"24 V\" - \"11,17\" dot \"0,172\")"
+     ],
+     "ergebnis": "\"Aussteuerung\" = \"89 %\" \\/ \"94 %\" , quad n_\"max\" (R_\"max\") = \"6835 1/min\"",
+     "grenzwert": "Aussteuerung <= 97 % auch bei R_max",
+     "ok": true,
+     "bewertung": "",
+     "annahmen": [
+      {
+       "text": "Reglerausssteuerung max. 97 %",
+       "grund": "Totzeit der Endstufe"
+      }
+     ]
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Empfindlichkeit fuer den Stufenwirkungsgrad",
+     "kopf": [
+      "η_Stufe",
+      "Δp_Vent bei 5500 [Pa]",
+      "n fuer 250 Pa",
+      "P_DC [W]",
+      "Aussteuerung R 0,05/0,15 [%]"
+     ],
+     "zeilen": [
+      [
+       "0,800",
+       "282",
+       "5182",
+       "126",
+       "70 / 73"
+      ],
+      [
+       "0,721",
+       "250",
+       "5500",
+       "151",
+       "74 / 77"
+      ],
+      [
+       "0,670",
+       "230",
+       "5740",
+       "171",
+       "77 / 81"
+      ],
+      [
+       "0,620",
+       "209",
+       "6008",
+       "196",
+       "81 / 85"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    }
+   ]
+  },
+  {
+   "nr": 5,
+   "titel": "Kennlinie und Betriebspunkt",
+   "einleitung": "Schnittmodell der Auslegung bei anderen Lieferzahlen φ = Q/Q_Auslegung (scripts/export_simulation.py): Abstroemwinkel β2 je Schnitt fest, C_a ~ φ, Arbeit U·ΔC_u massengemittelt, Wirkungsgradabschlag bei Fehlanstroemung. Keine CFD.",
+   "bloecke": [
+    {
+     "typ": "annahme",
+     "text": "Kennlinie: Abschlag 0,0015·i² auf η_Stufe (i in Grad)",
+     "grund": "ohne Abloesungsmodell; nur Tendenz"
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Ventilatorkennlinie bei 5500 1/min (jede 4. Stuetzstelle)",
+     "kopf": [
+      "φ",
+      "Q [m³/s]",
+      "Δp_t,Vent [Pa]",
+      "η_Stufe",
+      "i [°]",
+      "de Haller min",
+      "D max",
+      "gueltig"
+     ],
+     "zeilen": [
+      [
+       "0,40",
+       "0,120",
+       "178",
+       "0,194",
+       "18,7",
+       "0,362",
+       "1,134",
+       "nein"
+      ],
+      [
+       "0,48",
+       "0,144",
+       "291",
+       "0,344",
+       "15,9",
+       "0,431",
+       "1,021",
+       "nein"
+      ],
+      [
+       "0,56",
+       "0,168",
+       "359",
+       "0,464",
+       "13,1",
+       "0,496",
+       "0,909",
+       "nein"
+      ],
+      [
+       "0,64",
+       "0,192",
+       "390",
+       "0,557",
+       "10,4",
+       "0,555",
+       "0,800",
+       "nein"
+      ],
+      [
+       "0,72",
+       "0,216",
+       "391",
+       "0,627",
+       "7,9",
+       "0,608",
+       "0,693",
+       "nein"
+      ],
+      [
+       "0,80",
+       "0,240",
+       "369",
+       "0,676",
+       "5,5",
+       "0,649",
+       "0,589",
+       "nein"
+      ],
+      [
+       "0,88",
+       "0,264",
+       "330",
+       "0,706",
+       "3,2",
+       "0,681",
+       "0,488",
+       "ja"
+      ],
+      [
+       "0,96",
+       "0,288",
+       "279",
+       "0,719",
+       "1,0",
+       "0,708",
+       "0,432",
+       "ja"
+      ],
+      [
+       "1,04",
+       "0,312",
+       "220",
+       "0,720",
+       "−1,0",
+       "0,732",
+       "0,393",
+       "ja"
+      ],
+      [
+       "1,12",
+       "0,336",
+       "158",
+       "0,708",
+       "−3,0",
+       "0,752",
+       "0,358",
+       "ja"
+      ],
+      [
+       "1,20",
+       "0,360",
+       "94",
+       "0,686",
+       "−4,8",
+       "0,770",
+       "0,328",
+       "ja"
+      ],
+      [
+       "1,28",
+       "0,384",
+       "32",
+       "0,656",
+       "−6,6",
+       "0,786",
+       "0,300",
+       "ja"
+      ],
+      [
+       "1,36",
+       "0,408",
+       "−27",
+       "0,619",
+       "−8,3",
+       "0,800",
+       "0,275",
+       "ja"
+      ],
+      [
+       "1,44",
+       "0,432",
+       "−80",
+       "0,576",
+       "−9,8",
+       "0,812",
+       "0,253",
+       "nein"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "diagramm"
+    },
+    {
+     "typ": "nachweis",
+     "nr": "5.1",
+     "titel": "Gueltigkeitsbereich der Kennlinie",
+     "aufgabe": "In welchem Bereich ist das Schnittmodell aussagekraeftig?",
+     "gegeben": [
+      [
+       "\"dH\"_\"min\"",
+       "0,65",
+       "",
+       "Abloesegrenze Kennfeld"
+      ],
+      [
+       "D_\"max\"",
+       "0,60",
+       "",
+       ""
+      ],
+      [
+       "i",
+       "−10 … +8",
+       "°",
+       "Fehlanstroemung"
+      ]
+     ],
+     "gesucht": "φ-Bereich, in dem alle Schnitte die Grenzen einhalten",
+     "formel": [
+      "W_2/W_1 >= \"dH\"_\"min\" , quad D <= D_\"max\" , quad i_\"min\" <= i <= i_\"max\" quad \"an allen Schnitten\""
+     ],
+     "quelle": "[Dixon], [Lieblein]",
+     "einsetzen": [
+      "\"Auswertung je Stuetzstelle (Tabelle)\""
+     ],
+     "ergebnis": "phi = \"0,82\" … \"1,36\"",
+     "grenzwert": "Auslegungspunkt φ = 1 im Bereich",
+     "ok": true,
+     "bewertung": "",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "5.2",
+     "titel": "Betriebspunkte (Vorgabe-Kennlinie Kanal / ohne Kanal)",
+     "aufgabe": "Wo schneiden sich Ventilator- und Anlagenkennlinie?",
+     "gegeben": [
+      [
+       "Delta p_\"Kanal\"",
+       "250",
+       "Pa",
+       "Vorgabe·(Q/Q_0)²"
+      ],
+      [
+       "Delta p_\"frei\"",
+       "191,9",
+       "Pa",
+       "Einlaufschutz + Austritt bei Q_0"
+      ]
+     ],
+     "gesucht": "φ_B, Q_B, Δp_B",
+     "formel": [
+      "Delta p_\"Vent\" (phi) = Delta p_\"A\" (phi Q_0)"
+     ],
+     "quelle": "[Bohl]",
+     "einsetzen": [
+      "\"Nullstelle der Differenz, lineare Interpolation zwischen Stuetzstellen\""
+     ],
+     "ergebnis": "\"Kanal:\" phi = \"1,000\" quad \"ohne Kanal:\" phi = \"1,051\" , Q = \"0,315 m³/s\" , Delta p = \"212 Pa\"",
+     "grenzwert": "beide im Gueltigkeitsbereich",
+     "ok": true,
+     "bewertung": "",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "5.3",
+     "titel": "Affinitaetsgesetze (andere Drehzahl)",
+     "aufgabe": "Wie aendern sich Volumenstrom, Druck und Leistung mit der Drehzahl am selben Anlagenpunkt?",
+     "gegeben": [
+      [
+       "n_1",
+       "5500",
+       "1/min",
+       ""
+      ],
+      [
+       "n_2",
+       "4400",
+       "1/min",
+       "Beispiel"
+      ]
+     ],
+     "gesucht": "Q_2, Δp_2, P_2",
+     "formel": [
+      "Q_2/Q_1 = n_2/n_1 , quad (Delta p_2)/(Delta p_1) = (n_2/n_1)^2 , quad P_2/P_1 = (n_2/n_1)^3"
+     ],
+     "quelle": "[Bohl]",
+     "einsetzen": [
+      "n_2/n_1 = \"0,80\""
+     ],
+     "ergebnis": "Q_2 = \"0,240 m³/s\" , quad Delta p_2 = \"160 Pa\" , quad P_\"W,2\" = \"62,3 W\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "Gilt fuer gleiche Reynolds-Bereiche; die Kuehlstromleistung skaliert ebenso.",
+     "annahmen": []
+    }
+   ]
+  },
+  {
+   "nr": 6,
+   "titel": "Festigkeit des Laufrads",
+   "einleitung": "Handrechnung (keine FEM) mit Masse und Schwerpunktradius der Schaufel aus dem CAD-Modell (scripts/festigkeit.py). Gefordert: Sicherheit >= 4 bei 1,2-facher Nenndrehzahl gegen R_m bzw. R_m/√3 (Schub, Gestaltaenderungshypothese).",
+   "bloecke": [
+    {
+     "typ": "tabelle",
+     "titel": "Werkstoffkennwerte",
+     "kopf": [
+      "Werkstoff",
+      "Dichte [kg/m³]",
+      "R_m [MPa]",
+      "E [MPa]",
+      "Quelle"
+     ],
+     "zeilen": [
+      [
+       "SLS-PA12 (Nabe, Schaufeln, Rotoradapter)",
+       "1010",
+       "48",
+       "1650",
+       "[PA2200]"
+      ],
+      [
+       "PETG (FDM)",
+       "1270",
+       "-",
+       "1800 (ANNAHME)",
+       "[PETG]"
+      ],
+      [
+       "TPU for AMS 68D",
+       "1260",
+       "Z 11,2",
+       "E_Z 600 / E_XY 1190",
+       "[TPU68D]"
+      ],
+      [
+       "Stahlblech verzinkt (Containment)",
+       "7850",
+       "300",
+       "-",
+       "ANNAHME DX51D+Z"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "annahme",
+     "text": "SLS-PA12 in allen Richtungen mit R_m 48 MPa",
+     "grund": "Datenblattwert XY; Z-Richtung etwas geringer -> durch SF 4 abgedeckt"
+    },
+    {
+     "typ": "nachweis",
+     "nr": "6.1",
+     "titel": "Fliehkraft einer Schaufel bei 1,2 n",
+     "aufgabe": "Welche Fliehkraft zieht eine Schaufel aus der Nut?",
+     "gegeben": [
+      [
+       "m_\"S\"",
+       "5,00",
+       "g",
+       "CAD-Volumen x Dichte"
+      ],
+      [
+       "r_\"S\"",
+       "44,9",
+       "mm",
+       "Schwerpunktradius (CAD)"
+      ],
+      [
+       "omega",
+       "691,2",
+       "1/s",
+       "2π·1,2·n/60"
+      ]
+     ],
+     "gesucht": "F_S",
+     "formel": [
+      "F_\"S\" = m_\"S\" omega^2 r_\"S\""
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "F_\"S\" = \"0,00500 kg\" dot (\"691,2 1/s\")^2 dot \"0,0449 m\""
+     ],
+     "ergebnis": "F_\"S\" = \"107,3 N\" quad (\"bei n:\" \"74,5 N\")",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "Das 2188-fache des Schaufelgewichts.",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "6.2",
+     "titel": "Schaufelhals (Schwalbenschwanz) auf Zug",
+     "aufgabe": "Haelt der engste Querschnitt des Schaufelfusses?",
+     "gegeben": [
+      [
+       "F_\"S\"",
+       "107,3",
+       "N",
+       "Nachweis 6.1"
+      ],
+      [
+       "b_\"H\"",
+       "6,0",
+       "mm",
+       "Halsbreite"
+      ],
+      [
+       "L",
+       "28,8",
+       "mm",
+       "Nutlaenge"
+      ],
+      [
+       "R_m",
+       "48",
+       "MPa",
+       "PA 2200"
+      ]
+     ],
+     "gesucht": "σ, Sicherheit S",
+     "formel": [
+      "sigma = F_\"S\"/(b_\"H\" L) , quad S = R_m/sigma"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "sigma = \"107,3 N\"/(\"6,0 mm\" dot \"28,8 mm\")"
+     ],
+     "ergebnis": "sigma = \"0,62 MPa\" , quad S = \"77,3\"",
+     "grenzwert": ">= 4",
+     "ok": true,
+     "bewertung": "",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "6.3",
+     "titel": "Massgebende Stelle: Schaufelhals Zug (konservativ 6 x 3 mm)",
+     "aufgabe": "Welche Stelle des Laufrads hat die kleinste Sicherheit, und reicht sie bei 1,2-facher Drehzahl?",
+     "gegeben": [
+      [
+       "sigma",
+       "5,96",
+       "MPa",
+       "1,2 n; Querschnitt wie Rev. 1/2 angesetzt"
+      ],
+      [
+       "R_\"zul\"",
+       "48,0",
+       "MPa",
+       "R_m bzw. R_m/√3 (Schub), mit Kerbfaktor"
+      ]
+     ],
+     "gesucht": "S bei 1,2 n und bei n",
+     "formel": [
+      "S = R_\"zul\"/sigma , quad S(n) = S(1\",\"2 n) dot 1\",\"2^2"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "S = \"48,0 MPa\"/\"5,96 MPa\""
+     ],
+     "ergebnis": "S(1\",\"2 n) = \"8,1\" , quad S(n) = \"11,6\"",
+     "grenzwert": ">= 4 bei 1,2 n",
+     "ok": true,
+     "bewertung": "Alle uebrigen Stellen in der Tabelle haben mehr Reserve.",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Alle Nachweisstellen (Spannungen ~ n²)",
+     "kopf": [
+      "Stelle",
+      "σ bei n [MPa]",
+      "σ bei 1,2 n [MPa]",
+      "S bei n",
+      "S bei 1,2 n",
+      "Ansatz"
+     ],
+     "zeilen": [
+      [
+       "Schaufelhals Zug",
+       "0,43",
+       "0,62",
+       "111,3",
+       "77,3",
+       "F = 107.3 N, A = 6 x 28.8 mm"
+      ],
+      [
+       "Schaufelhals Zug (konservativ 6 x 3 mm)",
+       "4,14",
+       "5,96",
+       "11,6",
+       "8,1",
+       "Querschnitt wie Rev. 1/2 angesetzt"
+      ],
+      [
+       "Nabensteg Abscheren",
+       "0,43",
+       "0,62",
+       "64,3",
+       "44,6",
+       "A = 2 x 3 x 28.8 mm"
+      ],
+      [
+       "Nabenring unter der Nut (Zug + Biegung + Eigenfliehkraft)",
+       "3,72",
+       "5,35",
+       "12,9",
+       "9,0",
+       "Restwand 2.0 mm x 31 mm, T = 154 N, M = 76 N mm"
+      ],
+      [
+       "Stegfuss zwischen den Nuten (Zug)",
+       "0,30",
+       "0,43",
+       "162,0",
+       "112,5",
+       "Breite 8.1 mm"
+      ],
+      [
+       "Rotoradapter Rand an den Kuehlluft-Austritten (Kt = 3)",
+       "0,86",
+       "1,24",
+       "55,8",
+       "38,8",
+       "Wand 1.5 mm, 9 x 10 x 5 mm"
+      ],
+      [
+       "Rotoradapter Deckplatte (rotierende Scheibe)",
+       "0,13",
+       "0,18",
+       "374,5",
+       "260,1",
+       "Restwand vorn 1.5 mm"
+      ]
+     ],
+     "fuss": "Formeln: Zug σ = F/A; Abscheren τ = F/A gegen R_m/√3; Nabenring unter radialen Einzellasten (Ringzug T = Z·F/2π, Biegemoment M = F·R/2·(1/sin(π/Z) − Z/π)) [Roark]; rotierende Scheibe σ = (3+ν)/8·ρω²r² [Roark]; Kerbfaktor 3 an den Kuehlluft-Austritten. Kleinste Sicherheit 8,1 >= 4.",
+     "breiten": null
+    }
+   ]
+  },
+  {
+   "nr": 7,
+   "titel": "Containment (Bruchstueck-Energie, Stahlblech 1,0 mm)",
+   "einleitung": "Grobe Energieabschaetzung, kein Nachweis nach einer Containment-Norm.",
+   "bloecke": [
+    {
+     "typ": "nachweis",
+     "nr": "7.1",
+     "titel": "Energie einer abgerissenen Schaufel",
+     "aufgabe": "Welche Bewegungsenergie hat eine bei 1,2 n abreissende Schaufel?",
+     "gegeben": [
+      [
+       "m_\"S\"",
+       "5,00",
+       "g",
+       "CAD"
+      ],
+      [
+       "r_\"S\"",
+       "44,9",
+       "mm",
+       "CAD"
+      ],
+      [
+       "omega",
+       "691,2",
+       "1/s",
+       "1,2 n"
+      ]
+     ],
+     "gesucht": "v, E",
+     "formel": [
+      "v = omega r_\"S\" , quad E = 1/2 m_\"S\" v^2"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "v = \"691,2 1/s\" dot \"0,0449 m\" = \"31,0 m/s\""
+     ],
+     "ergebnis": "E_\"S\" = 1/2 dot \"0,00500 kg\" dot (\"31,0 m/s\")^2 = \"2,41 J\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "Translationsenergie des Schwerpunkts; Rotation des Bruchstuecks vernachlaessigt.",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "7.2",
+     "titel": "Energie eines Nabensegments",
+     "aufgabe": "Welche Energie hat ein abgerissenes Nabensegment (1/Z der Nabe)?",
+     "gegeben": [
+      [
+       "m_\"N\"",
+       "48,6",
+       "g",
+       "Pruefskript (CAD)"
+      ],
+      [
+       "Z",
+       "9",
+       "",
+       ""
+      ],
+      [
+       "r",
+       "30,0",
+       "mm",
+       "konservativ Aussenradius"
+      ]
+     ],
+     "gesucht": "E_Seg",
+     "formel": [
+      "E = 1/2 (m_\"N\"/Z) (omega r)^2"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "E = 1/2 dot \"0,00540 kg\" dot (\"691,2\" dot \"0,030 m\")^2"
+     ],
+     "ergebnis": "E_\"Seg\" = \"1,16 J\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "7.3",
+     "titel": "Arbeitsvermoegen des Stahlblechs",
+     "aufgabe": "Haelt das 1,0-mm-Blech das energiereichste Bruchstueck auf?",
+     "gegeben": [
+      [
+       "t",
+       "1,00",
+       "mm",
+       "params.CONTAINMENT"
+      ],
+      [
+       "tau",
+       "180",
+       "MPa",
+       "Scherfestigkeit - ANNAHME"
+      ],
+      [
+       "d",
+       "10",
+       "mm",
+       "Kontaktdurchmesser - ANNAHME"
+      ],
+      [
+       "E_\"max\"",
+       "2,41",
+       "J",
+       "Nachweise 7.1/7.2"
+      ]
+     ],
+     "gesucht": "Scherkraft F, aufnehmbare Arbeit E_Blech, Faktor",
+     "formel": [
+      "F = tau pi d t , quad E_\"Blech\" approx F dot 2 t"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "F = \"180 N/mm²\" dot pi dot \"10 mm\" dot \"1,00 mm\" = \"5655 N\"",
+      "E_\"Blech\" = \"5655 N\" dot 2 dot \"0,0010 m\" = \"11,3 J\""
+     ],
+     "ergebnis": "E_\"Blech\"/E_\"max\" = \"4,7\"",
+     "grenzwert": ">= 2",
+     "ok": true,
+     "bewertung": "Membran-/Beuldehnung (guenstig) und Aufreissen am Ueberlapp (unguenstig) nicht erfasst. Betrieb nur mit Blech, Probelauf 1,2 n hinter zusaetzlicher Abdeckung.",
+     "annahmen": [
+      {
+       "text": "Blech DX51D+Z-aehnlich, R_m 300, τ 180 MPa",
+       "grund": "verzinktes Stahlband, typische Werte"
+      },
+      {
+       "text": "Kontaktdurchmesser 10 mm",
+       "grund": "Schaufelplattform/Nabensegment trifft mit Kante"
+      }
+     ]
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Containment-Geometrie",
+     "kopf": [
+      "Groesse",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Blechzuschnitt (nach dem Rollen)",
+       "519,5 x 109,5 mm aus 530 x 110 mm"
+      ],
+      [
+       "Schulter",
+       "2,0 mm (>= t + 1 mm)"
+      ],
+      [
+       "Abdeckung Laufrad + je eine mittlere Sehne",
+       "Pruefskript: OK"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    }
+   ]
+  },
+  {
+   "nr": 8,
+   "titel": "Waerme: Kuehlung von Motor und Regler",
+   "einleitung": "Motor und integrierter Regler sitzen im geschlossenen Nabenraum. Ein Nebenstrom wird hinter dem Leitrad aus der Nabengrenzschicht entnommen, stroemt ueber Regler und Wicklungen und tritt am Rotoradapter wieder aus (scripts/kuehlstrom.py). Druecke relativ zum statischen Druck an der Nabe zwischen Rotor und Leitrad.",
+   "bloecke": [
+    {
+     "typ": "nachweis",
+     "nr": "8.1",
+     "titel": "Verluste in Motor und Regler",
+     "aufgabe": "Wie viel Waerme entsteht im Nabenraum?",
+     "gegeben": [
+      [
+       "P_\"DC\"",
+       "150,6",
+       "W",
+       "Kap. 4"
+      ],
+      [
+       "P_\"W\"",
+       "121,6",
+       "W",
+       "Kap. 4"
+      ],
+      [
+       "eta_\"R\"",
+       "0,95",
+       "",
+       "ANNAHME"
+      ]
+     ],
+     "gesucht": "P_V,Regler, P_V,Motor",
+     "formel": [
+      "P_\"V,R\" = P_\"DC\" (1 - eta_\"R\") , quad P_\"V,M\" = P_\"DC\" eta_\"R\" - P_\"W\""
+     ],
+     "quelle": "[Dixon]",
+     "einsetzen": [
+      "P_\"V,R\" = \"150,6 W\" dot (1 - \"0,95\") = \"7,5 W\"",
+      "P_\"V,M\" = \"150,6\" dot \"0,95\" - \"121,6\" = \"21,5 W\""
+     ],
+     "ergebnis": "P_V = \"29,0 W\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "8.2",
+     "titel": "Treibende Druecke des Kuehlstroms",
+     "aufgabe": "Welche Druecke treiben den Kuehlstrom an?",
+     "gegeben": [
+      [
+       "C_2, C_\"a3\"",
+       "20,00 / 14,22",
+       "m/s",
+       "Nabenschnitt"
+      ],
+      [
+       "eta_\"L\"",
+       "0,85",
+       "",
+       "Umsetzung im Leitrad - ANNAHME"
+      ],
+      [
+       "k_\"H\"",
+       "0,60",
+       "",
+       "Staudruckanteil Hutze - ANNAHME"
+      ],
+      [
+       "s",
+       "0,80",
+       "",
+       "Mitdrehen in den Taschen - ANNAHME"
+      ]
+     ],
+     "gesucht": "Δp_Leitrad, Δp_Hutze, Δp_Pumpe",
+     "formel": [
+      "Delta p_\"L\" = eta_\"L\" rho/2 (C_2^2 - C_\"a3\"^2) , quad Delta p_\"H\" = k_\"H\" rho/2 C_\"a3\"^2 , quad Delta p_\"P\" = s rho/2 omega^2 (r_2^2 - r_1^2)"
+     ],
+     "quelle": "[Dixon]",
+     "einsetzen": [
+      "Delta p_\"L\" = \"100,9 Pa\" , quad Delta p_\"H\" = \"72,8 Pa\" , quad Delta p_\"P\" = \"79,6 Pa\""
+     ],
+     "ergebnis": "Delta p_\"Antrieb\" = \"253,4 Pa\"",
+     "grenzwert": "-",
+     "ok": null,
+     "bewertung": "Druckbilanz ueber die Kanalwiderstaende Δp = ζ·ρ/2·(Q/A)² je Abschnitt (iterativ).",
+     "annahmen": [
+      {
+       "text": "Leitrad setzt 85 % von (C2²−C3²)/2 in Druck um",
+       "grund": "Nabenschnitt, Verluste"
+      },
+      {
+       "text": "Hutze nutzt 60 % des Staudrucks",
+       "grund": "Grenzschicht an der Nabe"
+      },
+      {
+       "text": "Mitdrehfaktor Pumpe 0,8",
+       "grund": "Taschen mit Waenden"
+      }
+     ]
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Kuehlweg: Querschnitte und Beiwerte (params.KUEHLUNG, ANNAHMEN)",
+     "kopf": [
+      "Abschnitt",
+      "A [mm²]",
+      "ζ"
+     ],
+     "zeilen": [
+      [
+       "Hutzen",
+       "336",
+       "1,0"
+      ],
+      [
+       "Durchtritte Statornabe",
+       "360",
+       "0,5"
+      ],
+      [
+       "Statornabe (ohne Kabel)",
+       "756",
+       "0,5"
+      ],
+      [
+       "Fenster Motoradapter",
+       "354",
+       "1,5"
+      ],
+      [
+       "Spalt unter dem Motor",
+       "206",
+       "0,7"
+      ],
+      [
+       "durch die Glocke",
+       "80",
+       "3,0"
+      ],
+      [
+       "Bypassring",
+       "260",
+       "1,5"
+      ],
+      [
+       "Austritte",
+       "450",
+       "1,5"
+      ],
+      [
+       "Leckage Mantelende",
+       "245",
+       "1,5"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "annahme",
+     "text": "Querschnitt und ζ des Wegs durch die Motorglocke (80 mm², ζ 3)",
+     "grund": "Glocke nicht vermessen"
+    },
+    {
+     "typ": "nachweis",
+     "nr": "8.3",
+     "titel": "Kuehlluftmenge und Erwaermung",
+     "aufgabe": "Reicht der Kuehlstrom, um die Verluste mit hoechstens 10 K Erwaermung abzufuehren?",
+     "gegeben": [
+      [
+       "Q_\"K\"",
+       "2,62",
+       "l/s",
+       "Druckbilanz, ueber den Regler"
+      ],
+      [
+       "Q_\"G\"",
+       "2,44",
+       "l/s",
+       "an der Glocke"
+      ],
+      [
+       "P_V",
+       "29,0",
+       "W",
+       "Nachweis 8.1"
+      ],
+      [
+       "c_p",
+       "1005",
+       "J/(kg K)",
+       "Luft"
+      ]
+     ],
+     "gesucht": "ΔT Kuehlluft",
+     "formel": [
+      "Delta T = P_V/(rho c_p Q)"
+     ],
+     "quelle": "[Dixon]",
+     "einsetzen": [
+      "Delta T_\"R\" = \"7,5 W\"/(\"1,20\" dot \"1005\" dot \"0,00262 m³/s\") = \"2,4 K\""
+     ],
+     "ergebnis": "Delta T_\"Austritt\" = \"9,7 K\" quad (\"bei 1,2 n:\" \"13,9 K\")",
+     "grenzwert": "<= 10 K; Ziel 2-3 l/s",
+     "ok": true,
+     "bewertung": "",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Temperaturgrenzen der Werkstoffe",
+     "kopf": [
+      "Werkstoff",
+      "HDT [°C] (Datenblattwert, pruefen)",
+      "Grenze im Betrieb [°C]",
+      "Kuehlluft am Austritt [°C]",
+      "OK",
+      "Quelle"
+     ],
+     "zeilen": [
+      [
+       "PETG",
+       "69",
+       "60",
+       "34,7",
+       "ja",
+       "Bambu Lab PETG HF TDS (HDT 0,45 MPa)"
+      ],
+      [
+       "PA12",
+       "86",
+       "70",
+       "34,7",
+       "ja",
+       "EOS PA 2200 Datenblatt (HDT/A 1,8 MPa)"
+      ],
+      [
+       "TPU68D",
+       "-",
+       "60",
+       "34,7",
+       "ja",
+       "Bambu TPU for AMS TDS"
+      ]
+     ],
+     "fuss": "Raumtemperatur 25 °C (ANNAHME). Der Motoradapter (PETG) liegt an der Motorunterseite: Grenze 60 °C, darueber ASA oder SLS-PA12 (Inbetriebnahme Schritt 5).",
+     "breiten": null
+    },
+    {
+     "typ": "annahme",
+     "text": "Raumtemperatur 25 °C",
+     "grund": "Schulraum im Sommer"
+    },
+    {
+     "typ": "annahme",
+     "text": "Waermeformbestaendigkeit (HDT) aus den Datenblaettern, Betriebsgrenze ca. 10-15 K darunter",
+     "grund": "HDT gilt fuer Kurzzeit unter Biegelast; Dauerbetrieb unbelasteter Teile"
+    }
+   ]
+  },
+  {
+   "nr": 9,
+   "titel": "Toleranzen und Spaltmasse",
+   "einleitung": "",
+   "bloecke": [
+    {
+     "typ": "nachweis",
+     "nr": "9.1",
+     "titel": "Schrumpfvorhalt aus dem Pruefring",
+     "aufgabe": "Um wie viel muss die gedruckte Kanalbohrung im CAD groesser gezeichnet werden?",
+     "gegeben": [
+      [
+       "D_i",
+       "149,70; 149,70; 150,15; 149,85; 149,95; 149,65",
+       "mm",
+       "Messung Pruefring 10"
+      ],
+      [
+       "D_\"soll\"",
+       "150,00",
+       "mm",
+       ""
+      ],
+      [
+       "Delta D_\"CAD\"",
+       "0,15",
+       "mm",
+       "params.FDM_BORE_COMP"
+      ]
+     ],
+     "gesucht": "Mittelwert, Spanne, Restfehler",
+     "formel": [
+      "overline(D) = 1/n sum D_i , quad Delta_\"Rest\" = (overline(D) + Delta D_\"CAD\" - D_\"soll\")/2"
+     ],
+     "quelle": "[Pruefring]",
+     "einsetzen": [
+      "overline(D) = \"149,833 mm\" , quad \"Spanne\" = \"0,50 mm\""
+     ],
+     "ergebnis": "Delta_\"Rest\" = (\"149,833\" + \"0,15\" - \"150\")/2 = \"−0,008 mm\" \"radial\"",
+     "grenzwert": "|Restfehler| <= 0,025 mm radial",
+     "ok": true,
+     "bewertung": "",
+     "annahmen": []
+    },
+    {
+     "typ": "annahme",
+     "text": "Vorhalt gilt fuer PETG mit denselben Druckeinstellungen; Aussendurchmesser nicht gemessen (FDM_SHAFT_COMP = 0)",
+     "grund": "ein Pruefring, 6 Messungen"
+    },
+    {
+     "typ": "nachweis",
+     "nr": "9.2",
+     "titel": "Biegeweichheit des losen Pruefrings",
+     "aufgabe": "Ist die gemessene Spanne Unrundheit oder Messverformung?",
+     "gegeben": [
+      [
+       "R",
+       "76,99",
+       "mm",
+       "mittlerer Radius"
+      ],
+      [
+       "t",
+       "3,975",
+       "mm",
+       "Wand"
+      ],
+      [
+       "h",
+       "15,0",
+       "mm",
+       ""
+      ],
+      [
+       "E",
+       "1800",
+       "MPa",
+       "PETG - ANNAHME"
+      ],
+      [
+       "F",
+       "2,0",
+       "N",
+       "Messkraft Messschieber"
+      ]
+     ],
+     "gesucht": "δ/F, Verformung bei Messkraft",
+     "formel": [
+      "delta/F = \"0,149\" R^3/(E I) , quad I = h t^3/12"
+     ],
+     "quelle": "[Roark]",
+     "einsetzen": [
+      "delta/F = \"0,481 mm/N\" quad (\"Modul 01:\" \"0,049 mm/N\")"
+     ],
+     "ergebnis": "delta = \"0,96 mm\" quad \"bei\" \"2 N\"",
+     "grenzwert": "Verformung > Spanne -> Spanne ueberwiegend Messverformung",
+     "ok": true,
+     "bewertung": "Ovalitaet deshalb als Spanne/4 angesetzt (Modul 01 ca. 10-mal steifer).",
+     "annahmen": [
+      {
+       "text": "E-Modul PETG gedruckt 1800 MPa",
+       "grund": "Datenblattbereich"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "9.3",
+     "titel": "Toleranzbudget Spitzenspiel",
+     "aufgabe": "Wie gross ist das Spitzenspiel im unguenstigsten Fall?",
+     "gegeben": [
+      [
+       "delta_0",
+       "0,75",
+       "mm",
+       "Vorgabe"
+      ],
+      [
+       "e_\"oval\"",
+       "0,125",
+       "mm",
+       "Spanne/4"
+      ],
+      [
+       "e_\"Achse\"",
+       "0,150",
+       "mm",
+       "Position ⌀0,30/2"
+      ],
+      [
+       "e_\"Vorhalt\"",
+       "0,025",
+       "mm",
+       "Streuung"
+      ],
+      [
+       "e_\"Rest\"",
+       "0,008",
+       "mm",
+       "Nachweis 9.1"
+      ],
+      [
+       "e_\"Naht\"",
+       "0,175",
+       "mm",
+       "Nahtwulst (nicht abgeschabt)"
+      ]
+     ],
+     "gesucht": "δ_min (arithmetisch), δ_RSS, δ mit Nahtwulst",
+     "formel": [
+      "delta_\"min\" = delta_0 - sum e_i , quad delta_\"RSS\" = delta_0 - sqrt(sum e_i^2)"
+     ],
+     "quelle": "[ISO2768]",
+     "einsetzen": [
+      "delta_\"min\" = \"0,75\" - (\"0,125\" + \"0,150\" + \"0,025\" + \"0,008\")"
+     ],
+     "ergebnis": "delta_\"min\" = \"0,44 mm\" , quad delta_\"RSS\" = \"0,54 mm\" , quad \"mit Naht\" \"0,27 mm\"",
+     "grenzwert": ">= 0,40 mm (ohne Naht), >= 0,20 mm (mit Naht)",
+     "ok": true,
+     "bewertung": "Inbetriebnahme: Fuehlerlehre 0,50 mm geht ueberall durch, 1,00 mm nicht.",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Spalte rotierend gegen stehend (gemessen an der Geometrie, Pruefskript)",
+     "kopf": [
+      "Pruefung",
+      "Ergebnis",
+      "OK"
+     ],
+     "zeilen": [
+      [
+       "Spitzenspiel an allen Schaufeln = Soll + Schrumpfvorhalt +- 0,02 mm (CAD)",
+       "(min 0.825 / max 0.825, Soll 0.75 + 0.075 -> gedruckt 0.750 mm)",
+       "ja"
+      ],
+      [
+       "Spitzenspiel ungünstigster Fall (Ovalitaet Spanne/4 + Achslage + Streuung) >= 0,40 mm",
+       "(0.44 mm; statistisch 0.54 mm)",
+       "ja"
+      ],
+      [
+       "Nahtwulst wird abgeschabt (mit Wulst bliebe nur das Restspiel, >= 0,20 mm)",
+       "(0.27 mm mit 0.18 mm Wulst)",
+       "ja"
+      ],
+      [
+       "Kein Spalt Schaufelwurzel/Nabe (Vorder-/Hinterkante)",
+       "(0.000 / 0.000 mm)",
+       "ja"
+      ],
+      [
+       "Schaufel/Nachbarschaufel",
+       "(Abstand 4.54 mm)",
+       "ja"
+      ],
+      [
+       "Rotierend gegen stehend (ohne Schaufelspitze): kleinster Abstand >= 1,0 mm",
+       "(1.500 mm, 05_rotoradapter / 06_stator_heckmodul)",
+       "ja"
+      ],
+      [
+       "Schaufelspitze gegen Gehaeuse = Spitzenspiel (Vorgabe 0,75 mm + Schrumpfvorhalt im CAD)",
+       "(0.825 mm)",
+       "ja"
+      ],
+      [
+       "Glocke im Nabenmantel: radial >= 2,5 mm (auch am Magnetring)",
+       "(2.50 mm am Ring, 5.00 mm am Mantel)",
+       "ja"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Passungen",
+     "kopf": [
+      "Stelle",
+      "Spiel / Mass",
+      "Begruendung"
+     ],
+     "zeilen": [
+      [
+       "Schaufelfuss in der Nabennut (SLS)",
+       "0,125 mm je Seite",
+       "Pruefstueck 13 mit 0,08 / 0,125 / 0,18 mm"
+      ],
+      [
+       "Zentrierbund Einlauf -> Stator-Heckmodul (FDM)",
+       "0,15 mm im Ø, Bund 3,0 in 3,3 mm Tasche",
+       "Flansche liegen satt an"
+      ],
+      [
+       "Rotoradapter-Zapfen in der Nabe",
+       "0,10 mm im Ø",
+       "SLS-Toleranz ISO 2768-f"
+      ],
+      [
+       "Rotoradapter auf der Motorwelle Ø4",
+       "Bohrung Ø4,05, aufreiben",
+       "Zentrierung; Moment ueber 4 Schrauben"
+      ],
+      [
+       "Gewindeeinsatz M3 x 5,7",
+       "Bohrung Ø4,0, Sackloch 6,2 mm",
+       "Herstellerangabe Heatset-Einsatz"
+      ],
+      [
+       "Durchgangsbohrung M3",
+       "Ø3,4",
+       "mittel nach ISO 273"
+      ],
+      [
+       "Kanalbohrungen FDM",
+       "+0,15 mm im Ø vorgehalten",
+       "Nachweis 9.1"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    }
+   ]
+  },
+  {
+   "nr": 10,
+   "titel": "Schwingungen und Standsicherheit",
+   "einleitung": "",
+   "bloecke": [
+    {
+     "typ": "nachweis",
+     "nr": "10.1",
+     "titel": "Zulaessige Unwucht und Auswuchtbedarf",
+     "aufgabe": "Wie gross darf die Restunwucht sein, und genuegt die Fertigungsgenauigkeit der Schaufeln ohne Auswuchten?",
+     "gegeben": [
+      [
+       "G",
+       "6,3",
+       "mm/s",
+       "Auswuchtguete - ANNAHME"
+      ],
+      [
+       "m_\"rot\"",
+       "0,230",
+       "kg",
+       "Laufrad (Pruefskript) + mitdrehender Motor - ANNAHME"
+      ],
+      [
+       "s_m",
+       "0,01",
+       "",
+       "Massenstreuung je Schaufel - ANNAHME"
+      ]
+     ],
+     "gesucht": "U_zul, Unwucht aus Schaufelstreuung U_S, Fliehkraft der Restunwucht",
+     "formel": [
+      "U_\"zul\" = 9549 G m_\"rot\"/n quad [\"g mm\"] , quad U_\"S\" = sqrt(Z) s_m m_\"S\" r_\"S\" , quad F = U omega^2"
+     ],
+     "quelle": "[ISO21940], [ISO14694]",
+     "einsetzen": [
+      "U_\"zul\" = 9549 dot \"6,3\" dot \"0,230\"/\"5500\" = \"2,51 g mm\"",
+      "U_\"S\" = sqrt(9) dot \"0,01\" dot \"5,00 g\" dot \"44,9 mm\" = \"6,7 g mm\""
+     ],
+     "ergebnis": "U_\"S\"/U_\"zul\" = \"2,7\" , quad F(U_\"zul\") = \"0,83 N\"",
+     "grenzwert": "U_zul (Restunwucht nach dem Auswuchten)",
+     "ok": null,
+     "bewertung": "Ohne Auswuchten waere die Unwucht 2,7-mal zu gross: statisches Auswuchten vor jedem Erstlauf ist Pflicht (Montageanleitung Abschnitt 5). Danach Restunwucht <= U_zul, Fliehkraft <= 0,83 N.",
+     "annahmen": [
+      {
+       "text": "Auswuchtguete G 6.3 (Ventilator BV-3)",
+       "grund": "ISO 14694 fuer kleine Ventilatoren"
+      },
+      {
+       "text": "Mitdrehende Motormasse 90 g",
+       "grund": "Glocke mit Magneten, ca. 46 % der Motormasse"
+      },
+      {
+       "text": "Massenstreuung SLS-Schaufeln 1 %",
+       "grund": "ein Baujob, gleiche Ausrichtung"
+      }
+     ]
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Steifigkeiten der Entkopplung (scripts/schwingung.py, Silikon-E-Modul nach [Gent])",
+     "kopf": [
+      "Element",
+      "Steifigkeit"
+     ],
+     "zeilen": [
+      [
+       "Daempferelement (je), E_Z nominal",
+       "k_x 0,84, k_y 6,55, k_z 3,40 N/mm"
+      ],
+      [
+       "Kupplung (Haut-FE)",
+       "axial 38,1 N/mm, Umfang 9,7 N/mm, Torsion 56 N·m/rad, Kippen 109 N·m/rad"
+      ],
+      [
+       "Abgestuetzte Masse",
+       "2,54 kg, Einfederung 0,95 mm, Last vorn 50 %"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "annahme",
+     "text": "TPU 68D gedruckt: E_Z 600 MPa (nominal), E_XY x 1,2 dynamisch; Silikon 40 Shore A -> E nach Gent",
+     "grund": "Datenblatt TPU for AMS; Gent-Formel"
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Starrkoerper-Eigenfrequenzen auf Daempfern und Kupplung (Drehfrequenz 91,7 Hz)",
+     "kopf": [
+      "Mode",
+      "f nominal [Hz]",
+      "f obere Abschaetzung [Hz]",
+      "Abstand f_rot/f"
+     ],
+     "zeilen": [
+      [
+       "x quer",
+       "6,6",
+       "8,8",
+       "13,90"
+      ],
+      [
+       "y vertikal",
+       "16,6",
+       "20,7",
+       "5,53"
+      ],
+      [
+       "Rollen um z (Achse)",
+       "17,1",
+       "23,0",
+       "5,37"
+      ],
+      [
+       "Rollen um z (Achse)",
+       "18,0",
+       "25,3",
+       "5,10"
+      ],
+      [
+       "z axial",
+       "20,4",
+       "26,4",
+       "4,50"
+      ],
+      [
+       "z axial",
+       "25,3",
+       "35,1",
+       "3,63"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "nachweis",
+     "nr": "10.2",
+     "titel": "Schwingungsisolation",
+     "aufgabe": "Liegen alle Eigenfrequenzen weit genug unter der Drehfrequenz?",
+     "gegeben": [
+      [
+       "f_\"rot\"",
+       "91,7",
+       "Hz",
+       "n/60"
+      ],
+      [
+       "f_\"max\"",
+       "25,3",
+       "Hz",
+       "nominal"
+      ],
+      [
+       "f_\"max,o\"",
+       "35,1",
+       "Hz",
+       "obere Abschaetzung"
+      ]
+     ],
+     "gesucht": "Abstimmungsverhaeltnis η = f_rot/f_max",
+     "formel": [
+      "eta = f_\"rot\"/f_\"max\" , quad \"Isolation ab\" eta > sqrt(2)"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "eta = \"91,7\"/\"25,3\" = \"3,63\" , quad eta_\"o\" = \"2,61\""
+     ],
+     "ergebnis": "eta = \"3,63\"",
+     "grenzwert": ">= 3 nominal, >= 2,5 obere Abschaetzung",
+     "ok": true,
+     "bewertung": "Beim Hochlauf wird der Resonanzbereich unter ca. 1800 1/min schnell durchfahren.",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "10.3",
+     "titel": "Standsicherheit (Kippen, Rutschen)",
+     "aufgabe": "Kippt oder rutscht das Geraet durch Schub oder Anlaufmoment?",
+     "gegeben": [
+      [
+       "m",
+       "4,69",
+       "kg",
+       "Geraet mit Kasten (CAD + Kaufteile)"
+      ],
+      [
+       "h",
+       "100",
+       "mm",
+       "Schwerpunkthoehe"
+      ],
+      [
+       "a_\"min\"",
+       "106",
+       "mm",
+       "kleinster Hebel zur Kippkante"
+      ],
+      [
+       "F_\"S\"",
+       "4,4",
+       "N",
+       "Schub"
+      ],
+      [
+       "M_\"A\"",
+       "1,19",
+       "N m",
+       "Anlaufmoment (40 A)"
+      ],
+      [
+       "mu",
+       "0,30",
+       "",
+       "Reibbeiwert Fuss/Tisch - ANNAHME"
+      ]
+     ],
+     "gesucht": "Sicherheiten S_Kipp, S_Rutsch",
+     "formel": [
+      "S_\"Kipp\" = (m g a)/(F_\"S\" h_\"Achse\") , quad S_\"Rutsch\" = (mu m g)/F_\"S\""
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "\"alle Kippkanten der Fussplatten-/Kastenkontur, Schub auf Achshoehe\" \"169 mm\""
+     ],
+     "ergebnis": "S_\"Schub\" = \"7,4\" , quad S_\"Moment\" = \"5,3\" , quad S_\"beides\" = \"5,3\" , quad S_\"Rutsch\" = \"3,1\"",
+     "grenzwert": ">= 3 / 3 / 2 / 2",
+     "ok": true,
+     "bewertung": "Ventilator allein (Kasten abgezogen): Moment-Sicherheit 1,5 -> nur mit angestecktem Kasten betreiben.",
+     "annahmen": [
+      {
+       "text": "Reibbeiwert TPU-Fuss/Tisch 0,3",
+       "grund": "konservativ"
+      }
+     ]
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Eigenfrequenzen der Aufstellung (Plattenmodelle)",
+     "kopf": [
+      "Bauteil",
+      "f [Hz]",
+      "Grenze"
+     ],
+     "zeilen": [
+      [
+       "Fussplatte",
+       "160",
+       ">= 1,5·f_rot = 138 Hz"
+      ],
+      [
+       "Kastendeckel",
+       "155",
+       "dto."
+      ],
+      [
+       "Bodenfeld Kasten",
+       "174",
+       "dto."
+      ],
+      [
+       "Kasten auf den Fuessen",
+       "2004",
+       "dto."
+      ]
+     ],
+     "fuss": "Kleinste Plattenfrequenz 155 Hz liegt ueber 1,5·f_rot: keine Resonanz der Aufstellung im Betrieb.",
+     "breiten": null
+    }
+   ]
+  },
+  {
+   "nr": 11,
+   "titel": "Elektrik",
+   "einleitung": "",
+   "bloecke": [
+    {
+     "typ": "nachweis",
+     "nr": "11.1",
+     "titel": "Leistungsbilanz Netzteil",
+     "aufgabe": "Reicht das Netzteil auch bei 1,2-facher Drehzahl?",
+     "gegeben": [
+      [
+       "P_\"DC,1,2n\"",
+       "259,9",
+       "W",
+       "Kap. 4"
+      ],
+      [
+       "P_\"St\"",
+       "2,0",
+       "W",
+       "ESP32 + DC/DC - ANNAHME"
+      ],
+      [
+       "P_\"N\"",
+       "350",
+       "W",
+       "LRS-350-24"
+      ],
+      [
+       "eta_\"NT\"",
+       "0,88",
+       "",
+       "Datenblatt"
+      ]
+     ],
+     "gesucht": "Auslastung, Netzleistung, Netzstrom",
+     "formel": [
+      "P_\"AC\" = (P_\"DC\" + P_\"St\")/eta_\"NT\" , quad lambda = P_\"N\"/(eta U I_\"in,N\") , quad I_\"AC\" = P_\"AC\"/(U lambda)"
+     ],
+     "quelle": "[MeanWell]",
+     "einsetzen": [
+      "P_\"AC\" = (\"259,9\" + \"2,0\")/\"0,88\" = \"298 W\" , quad lambda = \"0,51\""
+     ],
+     "ergebnis": "P_\"DC\"/P_\"N\" = \"75 %\" , quad I_\"AC\" = \"2,54 A\"",
+     "grenzwert": "Auslastung <= 100 %",
+     "ok": true,
+     "bewertung": "Leistungsfaktor aus Datenblatt (Volllast 3,4 A bei 230 V, ohne PFC).",
+     "annahmen": [
+      {
+       "text": "Steuerung 2 W",
+       "grund": "ESP32 mit WLAN 0,5-1 W, Wandler-Verluste"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "11.2",
+     "titel": "Geraetesicherung F1 (T 5 A H)",
+     "aufgabe": "Ist die Sicherung im Einbaustecker richtig bemessen?",
+     "gegeben": [
+      [
+       "I_\"in\"",
+       "3,4",
+       "A",
+       "Eingangsstrom Volllast"
+      ],
+      [
+       "I_\"N\"",
+       "5,0",
+       "A",
+       "Sicherung"
+      ],
+      [
+       "k_T",
+       "0,90",
+       "",
+       "Temperaturminderung - ANNAHME"
+      ],
+      [
+       "hat(I)",
+       "60",
+       "A",
+       "Einschaltstrom"
+      ],
+      [
+       "t",
+       "3,0",
+       "ms",
+       "Dauer - ANNAHME"
+      ],
+      [
+       "I^2 t_\"S\"",
+       "40",
+       "A²s",
+       "Schmelzintegral - ANNAHME"
+      ]
+     ],
+     "gesucht": "Nennstrombedingung, Einschaltstossbedingung",
+     "formel": [
+      "k_T I_\"N\" >= \"1,25\" I_\"in\" , quad (hat(I)^2 t)/2 <= \"0,3\" I^2 t_\"S\""
+     ],
+     "quelle": "[VDE], [MeanWell]",
+     "einsetzen": [
+      "\"0,9\" dot \"5 A\" = \"4,50 A\" >= \"4,25 A\"",
+      "(\"60 A\")^2 dot \"0,003 s\"/2 = \"5,4 A²s\" <= \"12 A²s\""
+     ],
+     "ergebnis": "\"beide Bedingungen erfuellt\"",
+     "grenzwert": "beide Bedingungen",
+     "ok": true,
+     "bewertung": "",
+     "annahmen": [
+      {
+       "text": "Temperaturminderung 0,9 bei 40 °C",
+       "grund": "Herstellertabellen"
+      },
+      {
+       "text": "Einschaltstoss 3 ms",
+       "grund": "nicht im Datenblatt"
+      },
+      {
+       "text": "Schmelzintegral T 5 A: 40 A²s, Pulsfaktor 0,3",
+       "grund": "Herstellertabelle pruefen"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "11.3",
+     "titel": "Leitungsquerschnitt 24-V-Hauptleitung",
+     "aufgabe": "Traegt AWG 12 die Strombegrenzung des Netzteils, und wie gross ist der Spannungsfall?",
+     "gegeben": [
+      [
+       "I_\"OLP\"",
+       "20,4",
+       "A",
+       "140 % Strombegrenzung"
+      ],
+      [
+       "I_\"zul\"",
+       "25",
+       "A",
+       "AWG 12 (Mean Well)"
+      ],
+      [
+       "I",
+       "8,07",
+       "A",
+       "Nennpunkt"
+      ],
+      [
+       "R_\"L\"",
+       "0,012",
+       "Ω",
+       "2 x 1,2 m AWG 12"
+      ]
+     ],
+     "gesucht": "Auslastung, Spannungsfall",
+     "formel": [
+      "I_\"OLP\" <= I_\"zul\" , quad Delta U = I R_\"L\""
+     ],
+     "quelle": "[MeanWell]",
+     "einsetzen": [
+      "\"20,4 A\" <= \"25 A\" , quad Delta U = \"8,07 A\" dot \"0,012 Ω\""
+     ],
+     "ergebnis": "Delta U = \"0,10 V\" = \"0,4 %\"",
+     "grenzwert": "I_OLP <= I_zul, ΔU <= 3 %",
+     "ok": true,
+     "bewertung": "XT60 30 A.",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Leitungen und Sicherungen (Elektroschema)",
+     "kopf": [
+      "Strecke",
+      "Strom",
+      "Querschnitt",
+      "Schutz"
+     ],
+     "zeilen": [
+      [
+       "Netz -> Einbaustecker -> Netzteil",
+       "<= 3,4 A",
+       "1,0 mm²",
+       "T 5 A (F1)"
+      ],
+      [
+       "Netzteil -> XT60 -> Motor",
+       "8,1 A (max. 20,4 A)",
+       "AWG 12 (3,3 mm²)",
+       "Strombegrenzung Netzteil"
+      ],
+      [
+       "Netzteil -> DC/DC",
+       "< 0,25 A",
+       "0,5 mm²",
+       "2 A (F2)"
+      ],
+      [
+       "Signal ESP32 -> Regler",
+       "mA",
+       "0,25 mm²",
+       "330 Ω in Reihe"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "text",
+     "titel": null,
+     "text": "230-V-Verdrahtung nur durch oder unter Abnahme einer Elektrofachkraft; Pruefung nach DIN VDE 0701-0702 (docs/Elektroschema.md Abschnitt 6). Diese Rechnung ist eine Bemessung, keine Pruefung."
+    }
+   ]
+  },
+  {
+   "nr": 12,
+   "titel": "Werkstoffe und Fertigung",
+   "einleitung": "",
+   "bloecke": [
+    {
+     "typ": "tabelle",
+     "titel": "Teile, Werkstoff, Verfahren, Begruendung (Massen aus dem Pruefskript)",
+     "kopf": [
+      "Nr",
+      "Teil",
+      "Verf.",
+      "Werkstoff",
+      "Anz.",
+      "m [g]",
+      "Begruendung"
+     ],
+     "zeilen": [
+      [
+       "01",
+       "Einlaufmodul",
+       "FDM",
+       "PETG",
+       "1",
+       "518,1",
+       "groesser als der SLS-Bauraum (190 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "02",
+       "Spinner",
+       "FDM",
+       "PETG",
+       "1",
+       "17,5",
+       "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "03",
+       "Nabe",
+       "SLS",
+       "PA12",
+       "1",
+       "48,6",
+       "rotiert (Fliehkraft, Kap. 6): SLS-PA12 nahezu isotrop, keine Schichtgrenzen quer zur Fliehkraft, gleichmaessige Masse (Auswuchten Kap. 10), Toleranz ISO 2768-f"
+      ],
+      [
+       "04",
+       "Schaufel Rotor",
+       "SLS",
+       "PA12",
+       "9",
+       "5,0",
+       "rotiert (Fliehkraft, Kap. 6): SLS-PA12 nahezu isotrop, keine Schichtgrenzen quer zur Fliehkraft, gleichmaessige Masse (Auswuchten Kap. 10), Toleranz ISO 2768-f"
+      ],
+      [
+       "05",
+       "Rotoradapter",
+       "SLS",
+       "PA12",
+       "1",
+       "28,7",
+       "rotiert (Fliehkraft, Kap. 6): SLS-PA12 nahezu isotrop, keine Schichtgrenzen quer zur Fliehkraft, gleichmaessige Masse (Auswuchten Kap. 10), Toleranz ISO 2768-f"
+      ],
+      [
+       "06",
+       "Stator Heckmodul",
+       "FDM",
+       "PETG",
+       "1",
+       "876,8",
+       "groesser als der SLS-Bauraum (193 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "07",
+       "Motoradapter",
+       "FDM",
+       "PETG",
+       "1",
+       "10,3",
+       "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "08",
+       "Heckkegel",
+       "FDM",
+       "PETG",
+       "1",
+       "22,9",
+       "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "09",
+       "Schutzgitter",
+       "FDM",
+       "PETG / PLA",
+       "1",
+       "70,3",
+       "groesser als der SLS-Bauraum (180 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar; alternativ PLA (keine Waerme, keine Dauerlast)"
+      ],
+      [
+       "10",
+       "Pruefring Gehaeusebohrung",
+       "FDM",
+       "PETG",
+       "1",
+       "36,1",
+       "Pruefkoerper: gleiches Verfahren und gleicher Werkstoff wie das gepruefte Teil"
+      ],
+      [
+       "11",
+       "Pruefstueck Flansch",
+       "FDM",
+       "PETG",
+       "1",
+       "15,6",
+       "Pruefkoerper: gleiches Verfahren und gleicher Werkstoff wie das gepruefte Teil"
+      ],
+      [
+       "12",
+       "Pruefstueck Schaufelfuss",
+       "SLS",
+       "PA12",
+       "1",
+       "1,6",
+       "Pruefkoerper: gleiches Verfahren und gleicher Werkstoff wie das gepruefte Teil"
+      ],
+      [
+       "13",
+       "Pruefstueck Nabensegment",
+       "SLS",
+       "PA12",
+       "1",
+       "22,4",
+       "Pruefkoerper: gleiches Verfahren und gleicher Werkstoff wie das gepruefte Teil"
+      ],
+      [
+       "14",
+       "Klemmring Diffusor",
+       "FDM",
+       "PETG",
+       "1",
+       "31,9",
+       "groesser als der SLS-Bauraum (182 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "15",
+       "Klemmring Ventilator",
+       "FDM",
+       "PETG",
+       "1",
+       "32,7",
+       "groesser als der SLS-Bauraum (182 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "16",
+       "Aderkrone Diffusor",
+       "FDM",
+       "TPU68D",
+       "1",
+       "28,0",
+       "groesser als der SLS-Bauraum (183 mm); soll federn (Entkopplung Kap. 10): TPU 68D formstabil und doch weich"
+      ],
+      [
+       "17",
+       "Aderkrone Ventilator",
+       "FDM",
+       "TPU68D",
+       "1",
+       "32,9",
+       "groesser als der SLS-Bauraum (183 mm); soll federn (Entkopplung Kap. 10): TPU 68D formstabil und doch weich"
+      ],
+      [
+       "18",
+       "Daempferelement",
+       "FDM",
+       "TPU68D",
+       "4",
+       "9,4",
+       "soll federn (Entkopplung Kap. 10): TPU 68D formstabil und doch weich"
+      ],
+      [
+       "19",
+       "Zentrierlehre",
+       "FDM",
+       "PETG / PLA",
+       "1",
+       "43,6",
+       "groesser als der SLS-Bauraum (150 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar; alternativ PLA (keine Waerme, keine Dauerlast)"
+      ],
+      [
+       "20",
+       "Ventilatortraeger",
+       "FDM",
+       "PETG",
+       "1",
+       "181,5",
+       "groesser als der SLS-Bauraum (200 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "21",
+       "Fussplatte",
+       "FDM",
+       "PETG",
+       "1",
+       "292,9",
+       "groesser als der SLS-Bauraum (215 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "22",
+       "Steuerkasten",
+       "FDM",
+       "PETG",
+       "1",
+       "471,5",
+       "groesser als der SLS-Bauraum (238 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "23",
+       "Kastendeckel",
+       "FDM",
+       "PETG",
+       "1",
+       "258,8",
+       "groesser als der SLS-Bauraum (238 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "25",
+       "Kabelkanal",
+       "FDM",
+       "PETG / PLA",
+       "4",
+       "11,4",
+       "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar; alternativ PLA (keine Waerme, keine Dauerlast)"
+      ],
+      [
+       "26",
+       "Kabelkanal Deckel",
+       "FDM",
+       "PETG / PLA",
+       "4",
+       "5,2",
+       "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar; alternativ PLA (keine Waerme, keine Dauerlast)"
+      ],
+      [
+       "27",
+       "Zugentlastung",
+       "FDM",
+       "PETG",
+       "2",
+       "1,7",
+       "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "28",
+       "Beruehrungsschutz 230V",
+       "FDM",
+       "PETG",
+       "1",
+       "27,4",
+       "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "29",
+       "Fuss",
+       "FDM",
+       "TPU68D",
+       "8",
+       "1,9",
+       "soll federn (Entkopplung Kap. 10): TPU 68D formstabil und doch weich"
+      ],
+      [
+       "30",
+       "Pruefteil C14 Ausschnitt",
+       "FDM",
+       "PETG",
+       "1",
+       "20,7",
+       "Pruefkoerper: gleiches Verfahren und gleicher Werkstoff wie das gepruefte Teil"
+      ],
+      [
+       "31",
+       "Einlaufduese",
+       "FDM",
+       "PETG / PLA",
+       "1",
+       "326,5",
+       "groesser als der SLS-Bauraum (216 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar; alternativ PLA (keine Waerme, keine Dauerlast)"
+      ],
+      [
+       "32",
+       "Einlaufgitter",
+       "FDM",
+       "PETG / PLA",
+       "1",
+       "115,8",
+       "groesser als der SLS-Bauraum (216 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar; alternativ PLA (keine Waerme, keine Dauerlast)"
+      ]
+     ],
+     "fuss": "FDM: Bambu Lab P2S, Bauraum <= 240 mm, Duese 0,4 mm, erste Schicht >= 0,8 mm breit; SLS <= 100 mm, Mindestwand 1,0 mm. Allgemeintoleranzen [ISO2768].",
+     "breiten": "nr"
+    }
+   ]
+  },
+  {
+   "nr": 13,
+   "titel": "Pruefergebnisse",
+   "einleitung": "Ergebnis von scripts/pruefskript.py an den erzeugten Bauteilen und der Baugruppe (out/pruefergebnis.json) und Messwerte am gedruckten Pruefkoerper.",
+   "bloecke": [
+    {
+     "typ": "tabelle",
+     "titel": "Pruefskript [Pruefskript]: 125/125 bestanden",
+     "kopf": [
+      "Nr",
+      "Pruefung",
+      "Ergebnis",
+      "OK"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "Bauraum je Verfahren + gueltige Volumenkoerper (alle Teile)",
+       "",
+       "ja"
+      ],
+      [
+       "2",
+       "Jeder Bereich der ersten 3 Schichten liegt >= 0,8 mm breit auf (keine Kanten/Spitzen auf dem Bett)",
+       "(alle FDM-Teile)",
+       "ja"
+      ],
+      [
+       "3",
+       "Gitter 09: Lamellen mit flacher Auflage in voller Dicke >= 0,6 mm hoch",
+       "(Dicke 1.2 / Speiche 1.6 mm)",
+       "ja"
+      ],
+      [
+       "4",
+       "Gitter 32: Lamellen mit flacher Auflage in voller Dicke >= 0,6 mm hoch",
+       "(Dicke 1.2 / Speiche 1.6 mm)",
+       "ja"
+      ],
+      [
+       "5",
+       "Spitzenspiel an allen Schaufeln = Soll + Schrumpfvorhalt +- 0,02 mm (CAD)",
+       "(min 0.825 / max 0.825, Soll 0.75 + 0.075 -> gedruckt 0.750 mm)",
+       "ja"
+      ],
+      [
+       "6",
+       "Schrumpfvorhalt: gedruckter Mittelwert nach Kompensation innerhalb +-0,05 mm (Durchmesser)",
+       "(-0.017 mm)",
+       "ja"
+      ],
+      [
+       "7",
+       "Spitzenspiel ungünstigster Fall (Ovalitaet Spanne/4 + Achslage + Streuung) >= 0,40 mm",
+       "(0.44 mm; statistisch 0.54 mm)",
+       "ja"
+      ],
+      [
+       "8",
+       "Nahtwulst wird abgeschabt (mit Wulst bliebe nur das Restspiel, >= 0,20 mm)",
+       "(0.27 mm mit 0.18 mm Wulst)",
+       "ja"
+      ],
+      [
+       "9",
+       "Kein Spalt Schaufelwurzel/Nabe (Vorder-/Hinterkante)",
+       "(0.000 / 0.000 mm)",
+       "ja"
+      ],
+      [
+       "10",
+       "Schaufel/Nachbarschaufel",
+       "(Abstand 4.54 mm)",
+       "ja"
+      ],
+      [
+       "11",
+       "Rotierend gegen stehend (ohne Schaufelspitze): kleinster Abstand >= 1,0 mm",
+       "(1.500 mm, 05_rotoradapter / 06_stator_heckmodul)",
+       "ja"
+      ],
+      [
+       "12",
+       "Schaufelspitze gegen Gehaeuse = Spitzenspiel (Vorgabe 0,75 mm + Schrumpfvorhalt im CAD)",
+       "(0.825 mm)",
+       "ja"
+      ],
+      [
+       "13",
+       "Flansch Einlauf/Stator-Heck: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "14",
+       "Nabe/Rotoradapter: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "15",
+       "Rotoradapter/Motorglocke: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "16",
+       "Motoradapter/Motor: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "17",
+       "Motoradapter/Statornabe: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "18",
+       "Spinner/Nabe: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "19",
+       "Heckkegel/Statornabe: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "20",
+       "Schutzgitter/Gitterflansch: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "21",
+       "Aderkrone B/Einlauf: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "22",
+       "Klemmring B/Aderkrone B: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "23",
+       "Klemmring A/Aderkrone A: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "24",
+       "Traeger/Anschraubaugen: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "25",
+       "Daempfer/Traeger: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "26",
+       "Daempfer/Fussplatte: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "27",
+       "Fuss/Fussplatte: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "28",
+       "Fuss/Steuerkasten: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "29",
+       "Netzteil/Augen im Kasten: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "30",
+       "C14-Einbaustecker/Rueckwand: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "31",
+       "Beruehrungsschutz/Augen (Laschen): liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "32",
+       "Kastendeckel/Kasten: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "33",
+       "Kabelkanal/Kastenboden: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "34",
+       "Kabelkanal/Haube: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "35",
+       "Kabelkanal/Kastendeckel: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "36",
+       "Lochraster/Abstandshalter: liegt an, ohne Durchdringung",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "37",
+       "Beruehrungsschutz liegt mit Luft ueber dem Netzteil (0,1 ... 1 mm)",
+       "(0.20 mm)",
+       "ja"
+      ],
+      [
+       "38",
+       "Schaufelfuesse in den Nuten ohne Durchdringung (alle)",
+       "",
+       "ja"
+      ],
+      [
+       "39",
+       "Laufrad +- Zugabe im Containment-Bereich",
+       "",
+       "ja"
+      ],
+      [
+       "40",
+       "Diffusionszahl Rotor < 0,45 (alle Schnitte)",
+       "(max 0.412)",
+       "ja"
+      ],
+      [
+       "41",
+       "Diffusionszahl Stator < 0,45 (alle Schnitte)",
+       "(max 0.434)",
+       "ja"
+      ],
+      [
+       "42",
+       "de Haller Rotor >= 0,72",
+       "(min 0.720)",
+       "ja"
+      ],
+      [
+       "43",
+       "de Haller Stator >= 0,70 (Leitrad: Diffusionszahl massgebend, Bericht 7)",
+       "(min 0.711, Nabe)",
+       "ja"
+      ],
+      [
+       "44",
+       "Solidity Rotor Nabe 1,0-1,3 / Spitze 0,6-0,8",
+       "",
+       "ja"
+      ],
+      [
+       "45",
+       "Schaufelzahlen teilerfremd",
+       "(9/13)",
+       "ja"
+      ],
+      [
+       "46",
+       "Drall an der Nabe kleiner als U (beta2 > 0), Starrkoerperanteil F = VORTEX_SHARE",
+       "(F = 0.40, Marge 46.2 %, beta2 Nabe 24.3 Grad)",
+       "ja"
+      ],
+      [
+       "47",
+       "Axialgeschwindigkeit an der Nabe hinter Rotor/Leitrad >= 0,6 C_a1 (keine Ablösezone)",
+       "(C_a2 17.7, C_a3 14.2 m/s, C_a1 20.7 m/s)",
+       "ja"
+      ],
+      [
+       "48",
+       "Stufe - Einbauverluste = Vorgabe bei Nenndrehzahl (eta_Stufe, Abschnitt 8)",
+       "(288.9 - 38.9 = 250.0 Pa bei 5500 1/min, eta_Stufe 0.721)",
+       "ja"
+      ],
+      [
+       "49",
+       "Auslassgitter fingersicher (ISO 13857: Schlitz <= 12 mm, Abstand zum Rotor >= 100 mm)",
+       "(12 mm, 239 mm; Verlust 31.0 Pa)",
+       "ja"
+      ],
+      [
+       "50",
+       "Einlaufschutz fingersicher (ISO 13857: Schlitz <= 8 mm, Abstand zu bewegten Teilen >= 20 mm)",
+       "(8 mm, Spinnerspitze 38 mm, Schaufeln 86 mm)",
+       "ja"
+      ],
+      [
+       "51",
+       "Einlaufschutz: Duese + Gitter verlieren weniger als ein scharfkantiger Eintritt",
+       "(Gitter 14.0 + Duese 5.0 = 19.0 Pa gegen 84 Pa)",
+       "ja"
+      ],
+      [
+       "52",
+       "Simulation (Viewer): Betriebspunkt mit Kanal = Auslegungspunkt (phi 1 +- 1 %)",
+       "(phi 1.000)",
+       "ja"
+      ],
+      [
+       "53",
+       "Simulation: beide Betriebspunkte im Gueltigkeitsbereich der Kennlinie",
+       "(gueltig phi 0.82-1.36; Kanal 1.00, frei 1.05)",
+       "ja"
+      ],
+      [
+       "54",
+       "Spannungsgrenze unter Last (24 V, R_max) ueber der 1,2-fachen Drehzahl",
+       "(6800 1/min)",
+       "ja"
+      ],
+      [
+       "55",
+       "Kuehlstrom ueber den Regler 2-3 l/s bei Nenndrehzahl",
+       "(2.62 l/s)",
+       "ja"
+      ],
+      [
+       "56",
+       "Erwaermung der Kuehlluft <= 10 K bei Verlust Motor + Regler (Etappe 1)",
+       "(9.7 K bei 29.0 W; 1,2 n: 13.9 K kurzzeitig)",
+       "ja"
+      ],
+      [
+       "57",
+       "Druckbilanz: Kuehlluft tritt am Mantelende aus, nicht ein (Leckage >= 0)",
+       "(Raum hinter der Glocke +0.5 Pa, Leckage 0.18 l/s)",
+       "ja"
+      ],
+      [
+       "58",
+       "Einfluss auf den Ventilator <= 1 % des Drucks (Rueckstrom um das Leitrad + Hutzen)",
+       "(1.52 + 0.74 Pa, Pumpleistung 0.74 W)",
+       "ja"
+      ],
+      [
+       "59",
+       "Austrittsdrall: Zustroemwinkel Leitrad in der Nabenschicht aendert sich <= 5 Grad",
+       "(27.7 -> 30.9 Grad, c_u 14.6 gegen 9.3 m/s)",
+       "ja"
+      ],
+      [
+       "60",
+       "Austritte symmetrisch (Anzahl Vielfaches der Taschen) -> keine Unwucht",
+       "(9 Austritte, 3 Taschen)",
+       "ja"
+      ],
+      [
+       "61",
+       "Pruefstueck 13: drei Nuten, Spiel je Seite aufsteigend (1/2/3 Punkte)",
+       "(0.080 / 0.125 / 0.180 mm)",
+       "ja"
+      ],
+      [
+       "62",
+       "Schaufelfuss/-nut Spiel pro Seite im Bereich von Pruefstueck 13",
+       "(0.125 mm)",
+       "ja"
+      ],
+      [
+       "63",
+       "Zentrierbund-Spiel im Durchmesser 0,10-0,20 mm",
+       "",
+       "ja"
+      ],
+      [
+       "64",
+       "Schwerpunkt Laufrad auf der Achse (|x|,|y| < 0,05 mm)",
+       "",
+       "ja"
+      ],
+      [
+       "65",
+       "Sicherheitsfaktor >= 4 an allen Nachweisstellen",
+       "(min 8.1)",
+       "ja"
+      ],
+      [
+       "66",
+       "SLS-Mindestwand 1,5 mm an tragenden Stellen (Nabe/Rotoradapter-Taschen)",
+       "",
+       "ja"
+      ],
+      [
+       "67",
+       "Netzteilspannung im 6S-Bereich (<= 25,2 V)",
+       "(24.0 V)",
+       "ja"
+      ],
+      [
+       "68",
+       "Strom bei 1,2 n <= Motor-Dauerstrom und <= Netzteil",
+       "(10.8 A)",
+       "ja"
+      ],
+      [
+       "69",
+       "Leistung bei 1,2 n <= halbe Motor-Maximalleistung",
+       "(260 W / 630 W)",
+       "ja"
+      ],
+      [
+       "70",
+       "Aussteuerung bei Nenndrehzahl unter Last 70-85 %",
+       "(74.0 %, 8.1 A)",
+       "ja"
+      ],
+      [
+       "71",
+       "1,2-fache Drehzahl bei 24 V unter Last erreichbar (R bis 0,15 Ohm, Aussteuerung <= 97 %)",
+       "(21.4 / 22.5 V, 89 / 94 %)",
+       "ja"
+      ],
+      [
+       "72",
+       "Pessimistisch (eta_Stufe 0,62): 250 Pa innerhalb der Drehzahlreserve",
+       "(6008 1/min, 196 W, Aussteuerung 85 %)",
+       "ja"
+      ],
+      [
+       "73",
+       "Glocke im Nabenmantel: radial >= 2,5 mm (auch am Magnetring)",
+       "(2.50 mm am Ring, 5.00 mm am Mantel)",
+       "ja"
+      ],
+      [
+       "74",
+       "Flash-Anschluss und Reverse-Schalter im Mittelfenster (durch die Statornabe erreichbar)",
+       "(Fenster r = 8.0 mm, ANNAHME-Lage pruefen)",
+       "ja"
+      ],
+      [
+       "75",
+       "Kabelkanal Fuellgrad <= 45 %",
+       "(48 von 115 mm2 = 42 %)",
+       "ja"
+      ],
+      [
+       "76",
+       "Strebe umschliesst den Kabelkanal (Wand >= 1,6 mm)",
+       "(Restwand min 1.90 mm)",
+       "ja"
+      ],
+      [
+       "77",
+       "Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
+       "(max 25.3 Hz, Faktor 3.63)",
+       "ja"
+      ],
+      [
+       "78",
+       "Obere Abschaetzung (Haut x1,3, 68D E_XY x1,2): Faktor >= 2,5 (Isolation wirksam)",
+       "(max 35.1 Hz, Faktor 2.61)",
+       "ja"
+      ],
+      [
+       "79",
+       "Kanalwand: alle Stufen 0..0,3 mm und nur nach aussen (inkl. Toleranz)",
+       "(+0.20, +0.10, +0.15, +0.20 mm)",
+       "ja"
+      ],
+      [
+       "80",
+       "Silikonhaut ohne Stuetze bei 300 Pa: Einbeulung <= 0,3 mm, Wand bleibt >= Diffusorradius",
+       "(0.205 mm, r min 75.09 >= 75.00 mm, freie Spannweite 28 mm)",
+       "ja"
+      ],
+      [
+       "81",
+       "Haut bleibt umlaufend gespannt: Umfangsvorspannung >= 1,5 x Ringdruck p*R (keine Falten)",
+       "(Faktor 2.24)",
+       "ja"
+      ],
+      [
+       "82",
+       "Adern nicht mit der Haut verbunden: radial frei (Luft - Toleranz >= 0,15 mm), lastfrei, keine Steifigkeit",
+       "(Luft 0.80 mm, Toleranz 0.10 mm)",
+       "ja"
+      ],
+      [
+       "83",
+       "Ausrichttoleranz Kupplung: Adern bleiben bei radialem Versatz frei (Luft - Versatz - Toleranz >= 0,15 mm)",
+       "(0.80 - 0.50 - 0.10 mm; Fuehlerlehre 0.3 mm muss durchgehen)",
+       "ja"
+      ],
+      [
+       "84",
+       "Containment: Blech 1,0 mm, Schulter >= t + 1 mm, Zuschnitt aus dem bestellten Blech",
+       "(t 1.00, Schulter 2.0 mm, Zuschnitt 520 x 109.5 aus 530 x 110 mm)",
+       "ja"
+      ],
+      [
+       "85",
+       "Dichtnut 5,5 x 1,5 an allen Dichtstellen, innerhalb des Lochkreises, >= 1 mm zu den Bohrungen",
+       "(Band 5 x 3, Verpressung 50 %, Modulflansch r 78.5-84.0, Zentrierbund r 78.0)",
+       "ja"
+      ],
+      [
+       "86",
+       "Hautvariante = weichste mit Einbeulung <= 0,3 mm ohne Stuetze (Variantenvergleich, Bericht 16.2)",
+       "(Silikon 1,0 mm 40 A, ohne Stuetze, w 0.206 mm)",
+       "ja"
+      ],
+      [
+       "87",
+       "Adern A/B beruehren sich nicht (lichter Abstand - Verdrehung beim Anlauf >= 3 mm)",
+       "(11.8 - 0.67 mm)",
+       "ja"
+      ],
+      [
+       "88",
+       "Aderkronen A/B axial trennbar (2 x Astspreizung + Aderbreite + 1 mm <= halbe Teilung, keine Verhakung)",
+       "(22.0 <= 24.0 mm)",
+       "ja"
+      ],
+      [
+       "89",
+       "Aderspitzen zum Gegenbund: Luft - axiale Verschiebung >= 2 mm",
+       "(4.0 - 0.17 mm)",
+       "ja"
+      ],
+      [
+       "90",
+       "Kupplung: Masse <= 1/3 von Rev. 3 (585 g)",
+       "(147 g = 25 %)",
+       "ja"
+      ],
+      [
+       "91",
+       "Klemmringe PETG <= 10 mm hoch",
+       "(8 mm)",
+       "ja"
+      ],
+      [
+       "92",
+       "Kupplung kurz: Baulaenge Diffusor -> Einlauf <= 50 mm (Rev. 3: 130,8 mm)",
+       "(50.0 mm)",
+       "ja"
+      ],
+      [
+       "93",
+       "Daempfer: Einfederung <= 2 mm, Last vorn/hinten 40-60 %",
+       "(0.95 mm, vorn 50 %)",
+       "ja"
+      ],
+      [
+       "94",
+       "Daempfer axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
+       "(Schwerpunkt z 143.6, Daempfermitte 144.0)",
+       "ja"
+      ],
+      [
+       "95",
+       "Daempfer-Dauerspannung (Gewicht + Schub + Unterdruckzug) <= 5 MPa (0,45 Rm_Z, Kriechen)",
+       "(4.31 MPa)",
+       "ja"
+      ],
+      [
+       "96",
+       "Daempfer-Spannung kurzzeitig mit Anlaufmoment (40 A) <= 7,8 MPa (0,7 Rm_Z)",
+       "(6.59 MPa)",
+       "ja"
+      ],
+      [
+       "97",
+       "Sockel/Traeger ohne Verbindung zur Kanalseite (Abstand > 5 mm)",
+       "(58.5 mm)",
+       "ja"
+      ],
+      [
+       "98",
+       "ADXL345-Sockel ueber dem Leitrad (steifer Weg zum Motorlager), Platine passt",
+       "(Sockel z 17-43, Leitrad z 5-40 ab Statorstirn)",
+       "ja"
+      ],
+      [
+       "99",
+       "DS18B20-Bohrung im Motoradapter: Wand >= 1,5 mm zu Augen/Kopfsenkungen, von der Statornabe erreichbar",
+       "(Wand min 2.3 mm)",
+       "ja"
+      ],
+      [
+       "100",
+       "Kanalstufen steigen auch, wenn die TPU-Kronen nicht schrumpfen (Vorhalt bleibt im Mass)",
+       "(75.000 -> 75.275 -> 75.300 -> 75.525 -> 75.650)",
+       "ja"
+      ],
+      [
+       "101",
+       "Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
+       "(8737 Stellungen, 9353 Schnitttests)",
+       "ja"
+      ],
+      [
+       "102",
+       "Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
+       "(Rastverbindungen Kanaldeckel, Fuesse, Rastarm Kasten 13x elastisch, max 89 mm3)",
+       "ja"
+      ],
+      [
+       "103",
+       "Explosion bei 100 %: jedes Teil steht frei (Abstand >= 3 mm)",
+       "(min 6.2 mm, 00_netzteil)",
+       "ja"
+      ],
+      [
+       "104",
+       "Achshoehe 150-170 mm ueber dem Tisch (Parameter AXIS_HEIGHT)",
+       "(169 mm)",
+       "ja"
+      ],
+      [
+       "105",
+       "Kippen durch Schub (4,4 N auf Achshoehe), alle Kanten: Sicherheit >= 3",
+       "(SF 7.4)",
+       "ja"
+      ],
+      [
+       "106",
+       "Kippen durch Anlauf-/Bremsmoment (1.19 N*m, 40 A), alle Kanten: Sicherheit >= 3",
+       "(SF 5.3)",
+       "ja"
+      ],
+      [
+       "107",
+       "Kippen Moment + Schub gleichzeitig: Sicherheit >= 2",
+       "(SF 5.3)",
+       "ja"
+      ],
+      [
+       "108",
+       "Kippwinkel (Schwerpunkt ueber die naechste Kante) >= 20 Grad in alle Richtungen",
+       "(47 Grad, Hebel 106 mm)",
+       "ja"
+      ],
+      [
+       "109",
+       "Rutschen (mu = 0,3) unter Schub: Sicherheit >= 2",
+       "(SF 3.1)",
+       "ja"
+      ],
+      [
+       "110",
+       "Eigenfrequenzen Aufstellung >= 1,5 x Drehfrequenz (Fussplatte, Kastendeckel, Boden, Kasten auf Fuessen)",
+       "(min 155 Hz: Platte 160, Deckel 155, Boden 174, Fuesse 2004 Hz)",
+       "ja"
+      ],
+      [
+       "111",
+       "Steuerkasten ein Druckteil, alle Aufstellungsteile <= 240 mm (P2S)",
+       "(max 238.0 mm)",
+       "ja"
+      ],
+      [
+       "112",
+       "Schiene/Nut: Spiel 0,1-0,5 mm, keine Durchdringung, Zahn hinter dem Nocken",
+       "(0.21 mm)",
+       "ja"
+      ],
+      [
+       "113",
+       "Kasten beruehrt den Ventilator nicht (Daempfer werden nicht ueberbrueckt, >= 5 mm)",
+       "(12.5 mm)",
+       "ja"
+      ],
+      [
+       "114",
+       "Netzteilluefter frei: Deckel/Rippen >= 20 mm ueber dem Netzteil, Schlitze darueber",
+       "(22.0 mm)",
+       "ja"
+      ],
+      [
+       "115",
+       "Netzteilschrauben M4 x 8 + Scheibe 0,8 (Kopf 3 mm versenkt): Einschraubtiefe <= 3 mm (Datenblatt L = 3)",
+       "(2.2 mm)",
+       "ja"
+      ],
+      [
+       "116",
+       "C14: >= 15 mm frei hinter dem Einbaustecker, Sicherungslade aussen ziehbar",
+       "(frei)",
+       "ja"
+      ],
+      [
+       "117",
+       "C14-Ausschnitt in der Wanddicke des Pruefteils (1,5/2,0/2,5 mm)",
+       "(2.0 mm, Ausschnitt 47.4 x 27.7 mm)",
+       "ja"
+      ],
+      [
+       "118",
+       "GX12: Wanddicke <= zulaessige Wand (ANNAHME 4 mm, messen)",
+       "(2.5 <= 4.0 mm, Loch Ø12.2)",
+       "ja"
+      ],
+      [
+       "119",
+       "Geraetesicherung T5A: Nennstrom >= 1,25 x Eingangsstrom (230 V), Einschaltstoss <= 0,3 I2t",
+       "(4.5 >= 4.25 A; 5.4 <= 12 A2s)",
+       "ja"
+      ],
+      [
+       "120",
+       "AWG 12 traegt die Netzteil-Strombegrenzung (140 %) dauernd; XT60 30 A",
+       "(20.4 A <= 25 A)",
+       "ja"
+      ],
+      [
+       "121",
+       "ESP32-Antenne am Kastenrand (<= 5 mm zur Wand), >= 30 mm vom Netzteil, kein Metall darueber",
+       "(Rand 2.1 mm, Netzteil 74 mm, Metall darueber: keins)",
+       "ja"
+      ],
+      [
+       "122",
+       "USB von aussen erreichbar: Buchse <= 3 mm hinter der Vorderwand, Oeffnung 12 x 9 mm",
+       "(2.0 mm)",
+       "ja"
+      ],
+      [
+       "123",
+       "230 V und SELV getrennt: Haubenwand zwischen Klemme 3 und 4, Einbaustecker >= 10 mm von SELV",
+       "(Barriere u 95.5, Wand 94.5..96.5; Abstand 18 mm)",
+       "ja"
+      ],
+      [
+       "124",
+       "Lueftungsschlitze <= 3 mm (IP2X: Pruefinger Ø12 kommt nicht hinein)",
+       "(3.0 mm)",
+       "ja"
+      ],
+      [
+       "125",
+       "Warmluft nicht in den Ventilatoreinlass und nicht auf den ESP32: Abluft hinten, Netzteil hinten/innen",
+       "(Abluft Rueckwand z 290, Einlass z -30; Netzteil bis u 130, Lochraster ab u 182)",
+       "ja"
+      ]
+     ],
+     "fuss": null,
+     "breiten": "pruef"
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Messwerte Pruefring 10 (PETG, ohne Vorhalt gedruckt)",
+     "kopf": [
+      "Groesse",
+      "Messung",
+      "Bewertung"
+     ],
+     "zeilen": [
+      [
+       "Innendurchmesser (6 x, 30°-Raster)",
+       "149,70 / 149,70 / 150,15 / 149,85 / 149,95 / 149,65 mm",
+       "Mittel 149,83 mm (−0,17), Spanne 0,50 mm -> Vorhalt +0,15 mm"
+      ],
+      [
+       "Hoehe",
+       "15,0 mm",
+       "Soll 15,0 mm"
+      ],
+      [
+       "Wand",
+       "3,95-4,00 mm",
+       "Soll 4,0 mm (4 Wandlinien)"
+      ],
+      [
+       "Wand an der Naht innen / aussen",
+       "4,15 / 4,25 mm",
+       "Nahtwulst ca. 0,18 mm -> abschaben"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Explosionsansicht",
+     "kopf": [
+      "Groesse",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Stellungen / Schnitttests",
+       "8737 / 9353"
+      ],
+      [
+       "Durchdringungen",
+       "0"
+      ],
+      [
+       "kleinster Abstand bei 100 %",
+       "6,2 mm"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    }
+   ]
+  },
+  {
+   "nr": 14,
+   "titel": "Offene Punkte und Annahmen",
+   "einleitung": "Alle in diesem Dokument verwendeten ANNAHMEN (automatisch gesammelt) und was noch gemessen werden muss.",
+   "bloecke": [
+    {
+     "typ": "tabelle",
+     "titel": "Noch durch Messung zu bestaetigen",
+     "kopf": [
+      "Kap.",
+      "Was / wie"
+     ],
+     "zeilen": [
+      [
+       "2",
+       "Windkanal vermessen (Messstrecke, Duese, Siebe, Diffusor) und Druckabfall Kammer -> Messstrecke -> Ventilator mit Prandtl-Sonde messen"
+      ],
+      [
+       "2",
+       "Kennlinie bei mehreren Drosselstellungen messen (CSV-Import im Viewer) und mit Kap. 5 vergleichen"
+      ],
+      [
+       "4",
+       "Elektrische Leistung (INA226, Stufe 2) und Drehzahl messen, Wirkungsgrad nachrechnen"
+      ],
+      [
+       "4",
+       "Leerlaufstrom ohne Laufrad messen"
+      ],
+      [
+       "4",
+       "Wicklungswiderstand messen (README Motor vermessen)"
+      ],
+      [
+       "4",
+       "Motormasse: Lochbilder, Reglerteil, Flash/Reverse-Lage (README Motor vermessen)"
+      ],
+      [
+       "6",
+       "Probelauf bei 1,2 n hinter zusaetzlicher Abdeckung (Inbetriebnahme)"
+      ],
+      [
+       "8",
+       "Temperatur am Motoradapter nach 10 min bei Nenndrehzahl messen (IR, Inbetriebnahme Schritt 5; > 60 °C: ASA/PA12)"
+      ],
+      [
+       "8",
+       "HDT-Werte der tatsaechlich gekauften Filamentchargen im Datenblatt pruefen"
+      ],
+      [
+       "9",
+       "Pruefring mit Vorhalt erneut drucken und messen; Aussendurchmesser gegen 158,0 mm"
+      ],
+      [
+       "10",
+       "Glocke beim Ersatzmotor wiegen"
+      ],
+      [
+       "10",
+       "Schaufeln wiegen (0,01 g)"
+      ],
+      [
+       "10",
+       "Klopftest mit Handy-App/ADXL345: Eigenfrequenzen < 30 Hz bestaetigen"
+      ],
+      [
+       "11",
+       "Datenblatt der gekauften Sicherung pruefen"
+      ],
+      [
+       "11",
+       "Kaufteile vermessen: XT60-Ausschnitt/Lochabstand, GX12-Wand, ESP32, DC/DC (README)"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Verzeichnis der Annahmen",
+     "kopf": [
+      "Kap.",
+      "Annahme",
+      "Begruendung"
+     ],
+     "zeilen": [
+      [
+       "2",
+       "Windkanal: Messstrecke 300 mm lang, Kontraktion 9 (Beruhigungskammer 300 x 300 mm), Duese 300 mm",
+       "Kanal nicht vermessen; typische Proportionen kleiner Lehrkanaele (Barlow Kap. 3)"
+      ],
+      [
+       "2",
+       "Einlauf ζ 0,05, Waben ζ 0,5, 2 Siebe mit Porositaet 0,60, Modell c_D 1,0 bei 5 % Versperrung, Diffusorwirkungsgrad 0,85",
+       "Literaturwerte Barlow/Idelchik; Modell konservativ als stumpfer Koerper"
+      ],
+      [
+       "2",
+       "Kontraktionsverhaeltnis 9",
+       "typisch 6-10 (Barlow)"
+      ],
+      [
+       "2",
+       "Sieb-Porositaet 0,60",
+       "typisch 0,57-0,64 (Barlow)"
+      ],
+      [
+       "2",
+       "Duesenlaenge 300 mm",
+       "ca. 1-1,5 x Eintrittshoehe"
+      ],
+      [
+       "2",
+       "Messstreckenlaenge 300 mm",
+       "3 x hydraulischer Durchmesser"
+      ],
+      [
+       "2",
+       "Modell: c_D 1,0",
+       "stumpfer Koerper, konservativ (Tragfluegel deutlich weniger)"
+      ],
+      [
+       "2",
+       "Modell-Versperrung 5 %",
+       "ueblich <= 5-7,5 % (Barlow)"
+      ],
+      [
+       "2",
+       "Diffusorwirkungsgrad 0,85",
+       "gut ausgefuehrter Diffusor 0,8-0,9 (Barlow)"
+      ],
+      [
+       "2",
+       "Kirschmer β = 2,0 fuer stumpfe Vorderkante mit schlankem Ablauf",
+       "zwischen Rechteckstab 2,42 und Halbrundnase 1,83"
+      ],
+      [
+       "2",
+       "Speichen c_D 1,2",
+       "stumpfe Stege"
+      ],
+      [
+       "3",
+       "Profilverluste: η_Gitter = 0,755 fuer Rotor + Leitrad",
+       "Re 3-11·10⁴, gedruckte Oberflaechen (Rev. 2-4: 0,85)"
+      ],
+      [
+       "4",
+       "η_Motor 0,85, η_Regler 0,95",
+       "Aussenlaeufer bei ca. 20-40 % Last; keine Herstellerangabe"
+      ],
+      [
+       "4",
+       "Radseitenreibung 0,5 W",
+       "Abschaetzung Scheibenreibung"
+      ],
+      [
+       "4",
+       "Leerlaufstrom 1,0 A",
+       "typisch fuer 4108-Aussenlaeufer"
+      ],
+      [
+       "4",
+       "Innenwiderstand Motor 0,05 Ω (obere Grenze 0,15 Ω)",
+       "nicht angegeben"
+      ],
+      [
+       "4",
+       "Reglerausssteuerung max. 97 %",
+       "Totzeit der Endstufe"
+      ],
+      [
+       "5",
+       "Kennlinie: Abschlag 0,0015·i² auf η_Stufe (i in Grad)",
+       "ohne Abloesungsmodell; nur Tendenz"
+      ],
+      [
+       "6",
+       "SLS-PA12 in allen Richtungen mit R_m 48 MPa",
+       "Datenblattwert XY; Z-Richtung etwas geringer -> durch SF 4 abgedeckt"
+      ],
+      [
+       "7",
+       "Blech DX51D+Z-aehnlich, R_m 300, τ 180 MPa",
+       "verzinktes Stahlband, typische Werte"
+      ],
+      [
+       "7",
+       "Kontaktdurchmesser 10 mm",
+       "Schaufelplattform/Nabensegment trifft mit Kante"
+      ],
+      [
+       "8",
+       "Leitrad setzt 85 % von (C2²−C3²)/2 in Druck um",
+       "Nabenschnitt, Verluste"
+      ],
+      [
+       "8",
+       "Hutze nutzt 60 % des Staudrucks",
+       "Grenzschicht an der Nabe"
+      ],
+      [
+       "8",
+       "Mitdrehfaktor Pumpe 0,8",
+       "Taschen mit Waenden"
+      ],
+      [
+       "8",
+       "Querschnitt und ζ des Wegs durch die Motorglocke (80 mm², ζ 3)",
+       "Glocke nicht vermessen"
+      ],
+      [
+       "8",
+       "Raumtemperatur 25 °C",
+       "Schulraum im Sommer"
+      ],
+      [
+       "8",
+       "Waermeformbestaendigkeit (HDT) aus den Datenblaettern, Betriebsgrenze ca. 10-15 K darunter",
+       "HDT gilt fuer Kurzzeit unter Biegelast; Dauerbetrieb unbelasteter Teile"
+      ],
+      [
+       "9",
+       "Vorhalt gilt fuer PETG mit denselben Druckeinstellungen; Aussendurchmesser nicht gemessen (FDM_SHAFT_COMP = 0)",
+       "ein Pruefring, 6 Messungen"
+      ],
+      [
+       "9",
+       "E-Modul PETG gedruckt 1800 MPa",
+       "Datenblattbereich"
+      ],
+      [
+       "10",
+       "Auswuchtguete G 6.3 (Ventilator BV-3)",
+       "ISO 14694 fuer kleine Ventilatoren"
+      ],
+      [
+       "10",
+       "Mitdrehende Motormasse 90 g",
+       "Glocke mit Magneten, ca. 46 % der Motormasse"
+      ],
+      [
+       "10",
+       "Massenstreuung SLS-Schaufeln 1 %",
+       "ein Baujob, gleiche Ausrichtung"
+      ],
+      [
+       "10",
+       "TPU 68D gedruckt: E_Z 600 MPa (nominal), E_XY x 1,2 dynamisch; Silikon 40 Shore A -> E nach Gent",
+       "Datenblatt TPU for AMS; Gent-Formel"
+      ],
+      [
+       "10",
+       "Reibbeiwert TPU-Fuss/Tisch 0,3",
+       "konservativ"
+      ],
+      [
+       "11",
+       "Steuerung 2 W",
+       "ESP32 mit WLAN 0,5-1 W, Wandler-Verluste"
+      ],
+      [
+       "11",
+       "Temperaturminderung 0,9 bei 40 °C",
+       "Herstellertabellen"
+      ],
+      [
+       "11",
+       "Einschaltstoss 3 ms",
+       "nicht im Datenblatt"
+      ],
+      [
+       "11",
+       "Schmelzintegral T 5 A: 40 A²s, Pulsfaktor 0,3",
+       "Herstellertabelle pruefen"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
+    }
+   ]
+  }
+ ],
+ "symbole": [
+  [
+   "Q",
+   "Volumenstrom",
+   "m³/s"
+  ],
+  [
+   "Δp_t",
+   "Totaldruckerhoehung",
+   "Pa"
+  ],
+  [
+   "q",
+   "Staudruck ρc²/2",
+   "Pa"
+  ],
+  [
+   "ρ",
+   "Luftdichte",
+   "kg/m³"
+  ],
+  [
+   "ν",
+   "kinematische Viskositaet",
+   "m²/s"
+  ],
+  [
+   "ζ",
+   "Verlustbeiwert",
+   "-"
+  ],
+  [
+   "λ",
+   "Rohrreibungszahl",
+   "-"
+  ],
+  [
+   "Re",
+   "Reynoldszahl",
+   "-"
+  ],
+  [
+   "n",
+   "Drehzahl",
+   "1/min"
+  ],
+  [
+   "ω",
+   "Winkelgeschwindigkeit",
+   "1/s"
+  ],
+  [
+   "U",
+   "Umfangsgeschwindigkeit",
+   "m/s"
+  ],
+  [
+   "C_a, C_u",
+   "Axial-, Umfangskomponente absolut",
+   "m/s"
+  ],
+  [
+   "W",
+   "Relativgeschwindigkeit",
+   "m/s"
+  ],
+  [
+   "β, α",
+   "Stroemungswinkel relativ / absolut (zur Achse)",
+   "°"
+  ],
+  [
+   "κ1, κ2",
+   "Metallwinkel Ein-/Austritt",
+   "°"
+  ],
+  [
+   "ξ",
+   "Staffelungswinkel",
+   "°"
+  ],
+  [
+   "θ",
+   "Woelbungswinkel",
+   "°"
+  ],
+  [
+   "δ",
+   "Minderumlenkung bzw. Spitzenspiel",
+   "° / mm"
+  ],
+  [
+   "σ",
+   "Solidity c/t bzw. Schnelllaufzahl",
+   "-"
+  ],
+  [
+   "c",
+   "Sehnenlaenge",
+   "mm"
+  ],
+  [
+   "D",
+   "Diffusionszahl nach Lieblein bzw. Durchmesser",
+   "- / mm"
+  ],
+  [
+   "F",
+   "Starrkoerperanteil des Dralls",
+   "-"
+  ],
+  [
+   "w",
+   "spezifische Stufenarbeit",
+   "J/kg"
+  ],
+  [
+   "φ",
+   "Lieferzahl",
+   "-"
+  ],
+  [
+   "ψ",
+   "Druckzahl",
+   "-"
+  ],
+  [
+   "η",
+   "Wirkungsgrad",
+   "-"
+  ],
+  [
+   "P",
+   "Leistung",
+   "W"
+  ],
+  [
+   "M",
+   "Drehmoment",
+   "N·m"
+  ],
+  [
+   "K_V",
+   "Drehzahlkonstante",
+   "1/(min·V)"
+  ],
+  [
+   "K_t",
+   "Momentkonstante",
+   "N·m/A"
+  ],
+  [
+   "I, U, R",
+   "Strom, Spannung, Widerstand",
+   "A, V, Ω"
+  ],
+  [
+   "F",
+   "Kraft",
+   "N"
+  ],
+  [
+   "σ, τ",
+   "Normal-, Schubspannung",
+   "MPa"
+  ],
+  [
+   "R_m",
+   "Zugfestigkeit",
+   "MPa"
+  ],
+  [
+   "S",
+   "Sicherheitsfaktor",
+   "-"
+  ],
+  [
+   "E",
+   "Elastizitaetsmodul bzw. Energie",
+   "MPa / J"
+  ],
+  [
+   "G",
+   "Auswuchtguete",
+   "mm/s"
+  ],
+  [
+   "U_zul",
+   "zulaessige Restunwucht",
+   "g·mm"
+  ],
+  [
+   "f",
+   "Frequenz",
+   "Hz"
+  ],
+  [
+   "ΔT",
+   "Erwaermung",
+   "K"
+  ],
+  [
+   "c_p",
+   "spez. Waermekapazitaet",
+   "J/(kg·K)"
+  ]
+ ],
+ "quellen": [
+  [
+   "Barlow",
+   "Barlow, J. B.; Rae, W. H.; Pope, A.: Low-Speed Wind Tunnel Testing. 3. Aufl., Wiley, New York 1999, Kap. 3 (Verluste der Kanalabschnitte)."
+  ],
+  [
+   "Idelchik",
+   "Idelchik, I. E.: Handbook of Hydraulic Resistance. 3. Aufl., Begell House 1994 (Einlauf, Gitter, Diffusor)."
+  ],
+  [
+   "Kirschmer",
+   "Kirschmer, O.: Untersuchungen ueber den Gefaellsverlust an Rechen. Mitt. Hydraul. Inst. TH Muenchen 1 (1926); Beiwerte nach Idelchik."
+  ],
+  [
+   "Schlichting",
+   "Schlichting, H.; Gersten, K.: Grenzschicht-Theorie. 10. Aufl., Springer 2006 (Blasius-Gesetz, Rohrreibung)."
+  ],
+  [
+   "Dixon",
+   "Dixon, S. L.; Hall, C. A.: Fluid Mechanics and Thermodynamics of Turbomachinery. 7. Aufl., Butterworth-Heinemann 2014 (Geschwindigkeitsdreiecke, radiales Gleichgewicht, de Haller, Carter-Regel)."
+  ],
+  [
+   "Lieblein",
+   "Lieblein, S.; Schwenk, F. C.; Broderick, R. L.: Diffusion Factor for Estimating Losses and Limiting Blade Loadings in Axial-Flow-Compressor Blade Elements. NACA RM E53D01, 1953."
+  ],
+  [
+   "Lakshminarayana",
+   "Lakshminarayana, B.: Fluid Dynamics and Heat Transfer of Turbomachinery. Wiley 1996 (Spaltverlust)."
+  ],
+  [
+   "Eck",
+   "Eck, B.: Ventilatoren. 5. Aufl., Springer 1972 (Axialventilatoren, Kennlinien)."
+  ],
+  [
+   "Bohl",
+   "Bohl, W.; Elmendorf, W.: Stroemungsmaschinen 1. 11. Aufl., Vogel 2013 (Kennzahlen, Cordier-Diagramm, Affinitaetsgesetze)."
+  ],
+  [
+   "Roark",
+   "Young, W. C.; Budynas, R. G.: Roark's Formulas for Stress and Strain. 7. Aufl., McGraw-Hill 2002 (Ring unter radialen Einzellasten, rotierende Scheibe)."
+  ],
+  [
+   "Gross",
+   "Gross, D.; Hauger, W.; Schroeder, J.; Wall, W. A.: Technische Mechanik 2 - Elastostatik. Springer (Zug, Schub, Biegung, Gestaltaenderungshypothese)."
+  ],
+  [
+   "ISO21940",
+   "ISO 21940-11:2016 Mechanische Schwingungen - Auswuchten von Rotoren - Teil 11: Rotoren mit starrem Verhalten (Auswuchtguete G)."
+  ],
+  [
+   "ISO14694",
+   "ISO 14694:2003 Industrieventilatoren - Anforderungen an Auswuchtguete und Schwingungspegel (Kategorie BV-3: G 6.3)."
+  ],
+  [
+   "ISO13857",
+   "DIN EN ISO 13857:2020 Sicherheit von Maschinen - Sicherheitsabstaende gegen das Erreichen von Gefaehrdungsbereichen (Tab. 4)."
+  ],
+  [
+   "ISO2768",
+   "DIN ISO 2768-1 Allgemeintoleranzen (m: FDM, f: SLS/SLA)."
+  ],
+  [
+   "PA2200",
+   "EOS GmbH: PA 2200 Materialdatenblatt (SLS-PA12): Zugfestigkeit 48 MPa, E 1650 MPa, Dichte gesintert, HDT."
+  ],
+  [
+   "PETG",
+   "Bambu Lab: PETG HF Technical Data Sheet (Dichte, HDT)."
+  ],
+  [
+   "TPU68D",
+   "Bambu Lab: TPU for AMS Technical Data Sheet (68D, E-Modul, Festigkeit je Druckrichtung)."
+  ],
+  [
+   "MeanWell",
+   "Mean Well: LRS-350-24 Datenblatt und Installationsanleitung (Wirkungsgrad, Eingangsstrom, Einschaltstrom, Leitungsquerschnitte)."
+  ],
+  [
+   "DPower",
+   "D-Power / Derkum Modellbau: BULLET 4108-320 Motor & Regler System, Haendlerangaben (KV, Strom, Leistung, Masse)."
+  ],
+  [
+   "Gent",
+   "Gent, A. N.: On the relation between indentation hardness and Young's modulus. Trans. IRI 34 (1958) 46-57 (Shore A -> E)."
+  ],
+  [
+   "Pruefring",
+   "Eigene Messung am gedruckten Pruefring 10 (PETG, Rev. 5), 6 Durchmesser, Wand, Naht (params.PRUEFRING_MESSUNG)."
+  ],
+  [
+   "Pruefskript",
+   "scripts/pruefskript.py: Geometrie-, Kollisions- und Rechennachweise an den erzeugten Bauteilen (out/pruefergebnis.json)."
+  ],
+  [
+   "VDE",
+   "DIN VDE 0100-430 / IEC 60364-4-43 (Schutz bei Ueberstrom), Herstellertabellen der Sicherungen."
+  ]
+ ],
+ "diagramm": {
+  "curve": [
+   {
+    "q": 0.12,
+    "dp": 177.6109109232478,
+    "valid": false
+   },
+   {
+    "q": 0.126,
+    "dp": 210.74510626809598,
+    "valid": false
+   },
+   {
+    "q": 0.132,
+    "dp": 240.62311212514646,
+    "valid": false
+   },
+   {
+    "q": 0.138,
+    "dp": 267.38245403141616,
+    "valid": false
+   },
+   {
+    "q": 0.144,
+    "dp": 291.1594362386206,
+    "valid": false
+   },
+   {
+    "q": 0.15,
+    "dp": 312.08881519394436,
+    "valid": false
+   },
+   {
+    "q": 0.156,
+    "dp": 330.30350457559666,
+    "valid": false
+   },
+   {
+    "q": 0.162,
+    "dp": 345.9343113120053,
+    "valid": false
+   },
+   {
+    "q": 0.168,
+    "dp": 359.1097016977009,
+    "valid": false
+   },
+   {
+    "q": 0.174,
+    "dp": 369.95559646497065,
+    "valid": false
+   },
+   {
+    "q": 0.18,
+    "dp": 378.5951934735393,
+    "valid": false
+   },
+   {
+    "q": 0.186,
+    "dp": 385.1488165356088,
+    "valid": false
+   },
+   {
+    "q": 0.192,
+    "dp": 389.7337887945739,
+    "valid": false
+   },
+   {
+    "q": 0.198,
+    "dp": 392.46432901666185,
+    "valid": false
+   },
+   {
+    "q": 0.20400000000000001,
+    "dp": 393.45146912965026,
+    "valid": false
+   },
+   {
+    "q": 0.21,
+    "dp": 392.80299134606554,
+    "valid": false
+   },
+   {
+    "q": 0.216,
+    "dp": 390.62338323459255,
+    "valid": false
+   },
+   {
+    "q": 0.222,
+    "dp": 387.01380914807936,
+    "valid": false
+   },
+   {
+    "q": 0.22799999999999998,
+    "dp": 382.07209647528566,
+    "valid": false
+   },
+   {
+    "q": 0.23399999999999999,
+    "dp": 375.8927352527143,
+    "valid": false
+   },
+   {
+    "q": 0.24,
+    "dp": 368.5668897493151,
+    "valid": false
+   },
+   {
+    "q": 0.24599999999999997,
+    "dp": 360.18242071793924,
+    "valid": true
+   },
+   {
+    "q": 0.252,
+    "dp": 350.82391709092036,
+    "valid": true
+   },
+   {
+    "q": 0.258,
+    "dp": 340.5727359813204,
+    "valid": true
+   },
+   {
+    "q": 0.264,
+    "dp": 329.50704993476023,
+    "valid": true
+   },
+   {
+    "q": 0.27,
+    "dp": 317.70190045828525,
+    "valid": true
+   },
+   {
+    "q": 0.276,
+    "dp": 305.2292569315458,
+    "valid": true
+   },
+   {
+    "q": 0.282,
+    "dp": 292.15808008110673,
+    "valid": true
+   },
+   {
+    "q": 0.288,
+    "dp": 278.55438927053785,
+    "valid": true
+   },
+   {
+    "q": 0.294,
+    "dp": 264.48133292679086,
+    "valid": true
+   },
+   {
+    "q": 0.3,
+    "dp": 249.9992614871283,
+    "valid": true
+   },
+   {
+    "q": 0.306,
+    "dp": 235.1658023104788,
+    "valid": true
+   },
+   {
+    "q": 0.312,
+    "dp": 220.0359360525929,
+    "valid": true
+   },
+   {
+    "q": 0.318,
+    "dp": 204.6620740558496,
+    "valid": true
+   },
+   {
+    "q": 0.324,
+    "dp": 189.09413635216265,
+    "valid": true
+   },
+   {
+    "q": 0.33,
+    "dp": 173.37962992130312,
+    "valid": true
+   },
+   {
+    "q": 0.336,
+    "dp": 157.56372688728823,
+    "valid": true
+   },
+   {
+    "q": 0.34199999999999997,
+    "dp": 141.68934237247296,
+    "valid": true
+   },
+   {
+    "q": 0.348,
+    "dp": 125.79721176282192,
+    "valid": true
+   },
+   {
+    "q": 0.354,
+    "dp": 109.9259671687377,
+    "valid": true
+   },
+   {
+    "q": 0.36,
+    "dp": 94.11221289397112,
+    "valid": true
+   },
+   {
+    "q": 0.366,
+    "dp": 78.39059975074113,
+    "valid": true
+   },
+   {
+    "q": 0.372,
+    "dp": 62.79389808242359,
+    "valid": true
+   },
+   {
+    "q": 0.378,
+    "dp": 47.35306937621519,
+    "valid": true
+   },
+   {
+    "q": 0.384,
+    "dp": 32.097336367200384,
+    "valid": true
+   },
+   {
+    "q": 0.39,
+    "dp": 17.05425155241865,
+    "valid": true
+   },
+   {
+    "q": 0.396,
+    "dp": 2.2497640489807225,
+    "valid": true
+   },
+   {
+    "q": 0.402,
+    "dp": -12.291715255834383,
+    "valid": true
+   },
+   {
+    "q": 0.40800000000000003,
+    "dp": -26.54725030212486,
+    "valid": true
+   },
+   {
+    "q": 0.414,
+    "dp": -40.495318231055585,
+    "valid": false
+   },
+   {
+    "q": 0.42,
+    "dp": -54.115749553275336,
+    "valid": false
+   },
+   {
+    "q": 0.426,
+    "dp": -67.38967012182795,
+    "valid": false
+   },
+   {
+    "q": 0.432,
+    "dp": -80.29944491151548,
+    "valid": false
+   },
+   {
+    "q": 0.438,
+    "dp": -92.82862359977727,
+    "valid": false
+   },
+   {
+    "q": 0.444,
+    "dp": -104.96188793808669,
+    "valid": false
+   },
+   {
+    "q": 0.44999999999999996,
+    "dp": -116.6850008975672,
+    "valid": false
+   }
+  ],
+  "anlage": {
+   "vorgabe": [
+    [
+     0.12,
+     40.00000000000001
+    ],
+    [
+     0.126,
+     44.10000000000001
+    ],
+    [
+     0.132,
+     48.40000000000001
+    ],
+    [
+     0.138,
+     52.90000000000002
+    ],
+    [
+     0.144,
+     57.6
+    ],
+    [
+     0.15,
+     62.5
+    ],
+    [
+     0.156,
+     67.60000000000001
+    ],
+    [
+     0.162,
+     72.9
+    ],
+    [
+     0.168,
+     78.4
+    ],
+    [
+     0.174,
+     84.1
+    ],
+    [
+     0.18,
+     90.0
+    ],
+    [
+     0.186,
+     96.10000000000001
+    ],
+    [
+     0.192,
+     102.4
+    ],
+    [
+     0.198,
+     108.9
+    ],
+    [
+     0.20400000000000001,
+     115.60000000000002
+    ],
+    [
+     0.21,
+     122.49999999999999
+    ],
+    [
+     0.216,
+     129.6
+    ],
+    [
+     0.222,
+     136.9
+    ],
+    [
+     0.22799999999999998,
+     144.4
+    ],
+    [
+     0.23399999999999999,
+     152.10000000000002
+    ],
+    [
+     0.24,
+     160.00000000000003
+    ],
+    [
+     0.24599999999999997,
+     168.09999999999997
+    ],
+    [
+     0.252,
+     176.40000000000003
+    ],
+    [
+     0.258,
+     184.90000000000003
+    ],
+    [
+     0.264,
+     193.60000000000005
+    ],
+    [
+     0.27,
+     202.50000000000006
+    ],
+    [
+     0.276,
+     211.60000000000008
+    ],
+    [
+     0.282,
+     220.89999999999998
+    ],
+    [
+     0.288,
+     230.4
+    ],
+    [
+     0.294,
+     240.09999999999997
+    ],
+    [
+     0.3,
+     250.0
+    ],
+    [
+     0.306,
+     260.1
+    ],
+    [
+     0.312,
+     270.40000000000003
+    ],
+    [
+     0.318,
+     280.90000000000003
+    ],
+    [
+     0.324,
+     291.6
+    ],
+    [
+     0.33,
+     302.50000000000006
+    ],
+    [
+     0.336,
+     313.6
+    ],
+    [
+     0.34199999999999997,
+     324.9
+    ],
+    [
+     0.348,
+     336.4
+    ],
+    [
+     0.354,
+     348.09999999999997
+    ],
+    [
+     0.36,
+     360.0
+    ],
+    [
+     0.366,
+     372.09999999999997
+    ],
+    [
+     0.372,
+     384.40000000000003
+    ],
+    [
+     0.378,
+     396.90000000000003
+    ],
+    [
+     0.384,
+     409.6
+    ],
+    [
+     0.39,
+     422.50000000000006
+    ],
+    [
+     0.396,
+     435.6
+    ],
+    [
+     0.402,
+     448.9000000000001
+    ],
+    [
+     0.40800000000000003,
+     462.4000000000001
+    ],
+    [
+     0.414,
+     476.0999999999999
+    ],
+    [
+     0.42,
+     489.99999999999994
+    ],
+    [
+     0.426,
+     504.09999999999997
+    ],
+    [
+     0.432,
+     518.4
+    ],
+    [
+     0.438,
+     532.9
+    ],
+    [
+     0.444,
+     547.6
+    ],
+    [
+     0.44999999999999996,
+     562.5
+    ]
+   ],
+   "kanal": [
+    [
+     0.12,
+     48.31809954029976
+    ],
+    [
+     0.126,
+     53.270704743180495
+    ],
+    [
+     0.132,
+     58.464900443762716
+    ],
+    [
+     0.138,
+     63.900686642046445
+    ],
+    [
+     0.144,
+     69.57806333803165
+    ],
+    [
+     0.15,
+     75.49703053171838
+    ],
+    [
+     0.156,
+     81.6575882231066
+    ],
+    [
+     0.162,
+     88.05973641219632
+    ],
+    [
+     0.168,
+     94.70347509898754
+    ],
+    [
+     0.174,
+     101.58880428348024
+    ],
+    [
+     0.18,
+     108.71572396567446
+    ],
+    [
+     0.186,
+     116.08423414557018
+    ],
+    [
+     0.192,
+     123.6943348231674
+    ],
+    [
+     0.198,
+     131.54602599846612
+    ],
+    [
+     0.20400000000000001,
+     139.63930767146633
+    ],
+    [
+     0.21,
+     147.974179842168
+    ],
+    [
+     0.216,
+     156.5506425105712
+    ],
+    [
+     0.222,
+     165.36869567667594
+    ],
+    [
+     0.22799999999999998,
+     174.4283393404821
+    ],
+    [
+     0.23399999999999999,
+     183.72957350198982
+    ],
+    [
+     0.24,
+     193.27239816119905
+    ],
+    [
+     0.24599999999999997,
+     203.0568133181097
+    ],
+    [
+     0.252,
+     213.08281897272198
+    ],
+    [
+     0.258,
+     223.35041512503565
+    ],
+    [
+     0.264,
+     233.85960177505086
+    ],
+    [
+     0.27,
+     244.61037892276758
+    ],
+    [
+     0.276,
+     255.60274656818578
+    ],
+    [
+     0.282,
+     266.8367047113054
+    ],
+    [
+     0.288,
+     278.3122533521266
+    ],
+    [
+     0.294,
+     290.0293924906493
+    ],
+    [
+     0.3,
+     301.9881221268735
+    ],
+    [
+     0.306,
+     314.1884422607992
+    ],
+    [
+     0.312,
+     326.6303528924264
+    ],
+    [
+     0.318,
+     339.3138540217551
+    ],
+    [
+     0.324,
+     352.23894564878526
+    ],
+    [
+     0.33,
+     365.405627773517
+    ],
+    [
+     0.336,
+     378.81390039595016
+    ],
+    [
+     0.34199999999999997,
+     392.4637635160848
+    ],
+    [
+     0.348,
+     406.355217133921
+    ],
+    [
+     0.354,
+     420.4882612494586
+    ],
+    [
+     0.36,
+     434.8628958626978
+    ],
+    [
+     0.366,
+     449.4791209736385
+    ],
+    [
+     0.372,
+     464.3369365822807
+    ],
+    [
+     0.378,
+     479.43634268862445
+    ],
+    [
+     0.384,
+     494.7773392926696
+    ],
+    [
+     0.39,
+     510.3599263944163
+    ],
+    [
+     0.396,
+     526.1841039938645
+    ],
+    [
+     0.402,
+     542.2498720910141
+    ],
+    [
+     0.40800000000000003,
+     558.5572306858653
+    ],
+    [
+     0.414,
+     575.1061797784179
+    ],
+    [
+     0.42,
+     591.896719368672
+    ],
+    [
+     0.426,
+     608.9288494566277
+    ],
+    [
+     0.432,
+     626.2025700422848
+    ],
+    [
+     0.438,
+     643.7178811256435
+    ],
+    [
+     0.444,
+     661.4747827067038
+    ],
+    [
+     0.44999999999999996,
+     679.4732747854653
+    ]
+   ],
+   "frei": [
+    [
+     0.12,
+     30.710911351749054
+    ],
+    [
+     0.126,
+     33.85877976530333
+    ],
+    [
+     0.132,
+     37.16020273561636
+    ],
+    [
+     0.138,
+     40.615180262688135
+    ],
+    [
+     0.144,
+     44.223712346518646
+    ],
+    [
+     0.15,
+     47.9857989871079
+    ],
+    [
+     0.156,
+     51.9014401844559
+    ],
+    [
+     0.162,
+     55.97063593856266
+    ],
+    [
+     0.168,
+     60.19338624942815
+    ],
+    [
+     0.174,
+     64.56969111705239
+    ],
+    [
+     0.18,
+     69.09955054143536
+    ],
+    [
+     0.186,
+     73.78296452257712
+    ],
+    [
+     0.192,
+     78.61993306047758
+    ],
+    [
+     0.198,
+     83.61045615513682
+    ],
+    [
+     0.20400000000000001,
+     88.75453380655479
+    ],
+    [
+     0.21,
+     94.05216601473148
+    ],
+    [
+     0.216,
+     99.50335277966694
+    ],
+    [
+     0.222,
+     105.10809410136115
+    ],
+    [
+     0.22799999999999998,
+     110.86638997981407
+    ],
+    [
+     0.23399999999999999,
+     116.77824041502578
+    ],
+    [
+     0.24,
+     122.84364540699622
+    ],
+    [
+     0.24599999999999997,
+     129.0626049557254
+    ],
+    [
+     0.252,
+     135.43511906121333
+    ],
+    [
+     0.258,
+     141.96118772346006
+    ],
+    [
+     0.264,
+     148.64081094246544
+    ],
+    [
+     0.27,
+     155.47398871822963
+    ],
+    [
+     0.276,
+     162.46072105075254
+    ],
+    [
+     0.282,
+     169.60100794003412
+    ],
+    [
+     0.288,
+     176.89484938607458
+    ],
+    [
+     0.294,
+     184.3422453888737
+    ],
+    [
+     0.3,
+     191.9431959484316
+    ],
+    [
+     0.306,
+     199.69770106474823
+    ],
+    [
+     0.312,
+     207.6057607378236
+    ],
+    [
+     0.318,
+     215.66737496765774
+    ],
+    [
+     0.324,
+     223.88254375425063
+    ],
+    [
+     0.33,
+     232.2512670976023
+    ],
+    [
+     0.336,
+     240.7735449977126
+    ],
+    [
+     0.34199999999999997,
+     249.44937745458168
+    ],
+    [
+     0.348,
+     258.27876446820954
+    ],
+    [
+     0.354,
+     267.2617060385962
+    ],
+    [
+     0.36,
+     276.39820216574145
+    ],
+    [
+     0.366,
+     285.6882528496456
+    ],
+    [
+     0.372,
+     295.13185809030847
+    ],
+    [
+     0.378,
+     304.7290178877301
+    ],
+    [
+     0.384,
+     314.4797322419103
+    ],
+    [
+     0.39,
+     324.38400115284946
+    ],
+    [
+     0.396,
+     334.44182462054727
+    ],
+    [
+     0.402,
+     344.6532026450039
+    ],
+    [
+     0.40800000000000003,
+     355.01813522621916
+    ],
+    [
+     0.414,
+     365.53662236419314
+    ],
+    [
+     0.42,
+     376.20866405892593
+    ],
+    [
+     0.426,
+     387.0342603104175
+    ],
+    [
+     0.432,
+     398.01341111866776
+    ],
+    [
+     0.438,
+     409.1461164836768
+    ],
+    [
+     0.444,
+     420.4323764054446
+    ],
+    [
+     0.44999999999999996,
+     431.8721908839711
+    ]
+   ]
+  },
+  "ok_n": 125,
+  "n_checks": 125
+ },
+ "ok_n": 125,
+ "n_checks": 125,
+ "auslegung": {
+  "q": 0.3,
+  "dp": 250.0,
+  "n": 5500.0
+ }
+}

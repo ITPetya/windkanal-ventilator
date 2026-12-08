@@ -7,6 +7,13 @@ hergeleiteten Zahlenwerte stehen als benannte Parameter in
 `params/parameters.py` und werden von dort in die Bauteilskripte
 uebernommen - dieser Bericht und der Code verwenden dieselben Symbole.
 
+Die formale Nachweisfuehrung (Aufgabe, gegeben, gesucht, Formel mit Quelle,
+Einsetzen, Ergebnis, Bewertung) mit den jeweils aktuellen Zahlen steht in
+der automatisch erzeugten **Berechnungsdokumentation**
+`docs/pdf/Berechnungen_aktuell.pdf` (je Revision `Berechnungen_Rev<N>.pdf`).
+Bei Abweichungen gilt das PDF: es wird bei jedem Gesamtlauf aus
+`params/` neu gerechnet, dieser Bericht enthaelt die Begruendungen.
+
 ## 1. Auslegungspunkt und Randbedingungen
 
 > **Rev. 5** (Gesamtueberarbeitung, Vergleich Rev. 4 → Rev. 5 in

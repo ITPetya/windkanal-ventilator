@@ -40,6 +40,9 @@ eine dokumentierte Schnittstelle fuer den Messrechner. Einstieg:
 docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergleich Rev. 2
                    review/                   - Messdaten vorher/nachher (JSON) + Vergleich
                    Auslegungsbericht.md      - Rechnung, Annahmen, Pruefergebnisse
+                   pdf/Berechnungen_*.pdf    - Berechnungsdokumentation (Typst, automatisch;
+                                               aeltere Revisionen bleiben liegen)
+                   pdf/src/                  - Typst-Vorlage + Datendatei daten.json
                    Stueckliste.md            - Bauteile + Kaufteile
                    Druckempfehlungen.md      - P2S-Druckparameter je FDM-Teil
                    Montageanleitung.md       - Schritt-fuer-Schritt-Montage
@@ -60,7 +63,8 @@ scripts/           ein Python-Skript pro Bauteil + Baugruppe + Pruefskript
                    (gestaffelte Explosion, Netzkollision), _sockel.py
                    (Fussplatte + Steuerkasten), abstaende.py (rotierend/stehend),
                    _erste_schicht.py (Auflage in der ersten Schicht),
-                   export_simulation.py (Daten fuer den Viewer-Tab Simulation)
+                   export_simulation.py (Daten fuer den Viewer-Tab Simulation),
+                   berechnungen.py + pruefe_berechnungen.py (Berechnungs-PDF)
 out/               generierte STEP/STL-Dateien (Ergebnis von generate_all.py)
 web/               mobiler 3D-Viewer (statische Seite, three.js, Port 8080)
 deploy/            systemd-Unit + Installationsskript fuer den 3D-Viewer
@@ -107,6 +111,46 @@ python scripts/generate_all.py
 Erzeugt alle Einzelteile, die Baugruppe (`out/assembly/Baugruppe.step`),
 die Viewer-Daten (`web/assets/`) und fuehrt das Pruefskript aus. Ergebnis der Pruefungen steht am Ende der
 Konsolenausgabe und in `docs/Auslegungsbericht.md`, Abschnitt "Pruefergebnisse".
+Zum Schluss entsteht die Berechnungsdokumentation als PDF (naechster Abschnitt).
+
+## Berechnungsdokumentation (PDF)
+
+`docs/pdf/Berechnungen_aktuell.pdf` enthaelt alle Nachweise (Anforderungen,
+Druckbudget, Aerodynamik, Wirkungsgrade, Kennlinie, Festigkeit, Containment,
+Waerme, Toleranzen, Schwingungen, Elektrik, Werkstoffe, Pruefergebnisse,
+offene Punkte) jeweils nach dem Schema Aufgabe - gegeben - gesucht - Formel
+mit Quelle - Einsetzen - Ergebnis - Bewertung. Daneben bleibt je Revision
+`docs/pdf/Berechnungen_Rev<N>.pdf` liegen (N = `REVISION` in
+`params/parameters.py`; fuer eine neue Revision dort hochzaehlen und den
+Commit der alten Revision in `REV_COMMITS` eintragen - der Revisionsvergleich
+liest deren Parameterdatei aus git).
+
+Gesetzt wird mit [Typst](https://typst.app). Der Compiler kommt als
+Python-Paket mit fertigen Wheels fuer x86_64 und aarch64 (Raspberry Pi) und
+ist in `requirements.txt` enthalten:
+
+```bash
+pip install typst==0.15.2 pypdf==7.3.0      # schon in requirements.txt
+python scripts/pruefskript.py               # schreibt out/pruefergebnis.json
+python scripts/berechnungen.py              # docs/pdf/src/daten.json -> PDF
+python scripts/pruefe_berechnungen.py       # PDF passt zur Parameterdatei?
+```
+
+Alternativ das eigenstaendige Typst-Programm (Release-Archiv
+`typst-aarch64-unknown-linux-musl.tar.xz` von GitHub, oder `cargo install
+typst-cli`) - dann nach `python scripts/berechnungen.py` auch von Hand:
+`typst compile docs/pdf/src/berechnungen.typ docs/pdf/Berechnungen_aktuell.pdf`.
+
+Alle Zahlen kommen aus `params/`, den Auslegungsfunktionen und
+`out/pruefergebnis.json`; `berechnungen.py` schreibt sie nach
+`docs/pdf/src/daten.json`, die Vorlage `berechnungen.typ` enthaelt nur Text und
+Form. Jede Seite zeigt Revision, Commit, Datum und die Kennung der
+Parameterdatei (SHA-256 ueber `params/*.py`, auch in den PDF-Metadaten).
+`pruefe_berechnungen.py` vergleicht diese Kennung mit der aktuellen
+Parameterdatei und bricht `generate_all.py` bei Abweichung ab. Der Commit im
+PDF ist der Stand, auf dem erzeugt wurde ("+ Aenderungen": params/ oder
+scripts/ waren nicht eingecheckt) - das PDF kann den Commit, mit dem es selbst
+eingecheckt wird, nicht kennen.
 
 ## Motor vermessen (vor dem ersten Druck von Rotor- und Motoradapter)
 

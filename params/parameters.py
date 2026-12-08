@@ -1469,6 +1469,97 @@ PARTS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# 12. Berechnungsdokumentation (docs/pdf, scripts/berechnungen.py)
+# ---------------------------------------------------------------------------
+
+REVISION = 5                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev5.pdf
+REVISION_LABEL = "Rev. 5 mit Nachtrag"
+# Revisionsvergleich: Parameterdatei dieser Commits wird aus git gelesen
+REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e"}
+
+# Saugender Eiffel-Windkanal vor dem Ventilator (Kapitel 1-2 der Berechnungen).
+# Die Vorgabe 250 Pa ist der Totaldruck des Ventilators; hier wird
+# abgeschaetzt, was der Kanal bei Q_DESIGN tatsaechlich verlangt.
+# Beiwerte nach Barlow/Rae/Pope (Low-Speed Wind Tunnel Testing, Kap. 3) und
+# Idelchik; alle Geometrie- und Beiwertangaben ANNAHME (Kanal nicht vermessen).
+WINDKANAL = dict(
+    mess_b=0.100, mess_h=0.100,  # m, Messstrecke 100 x 100 mm (Vorgabe Viewer/Auftrag)
+    mess_l=0.300,                # m, Laenge der Messstrecke (ANNAHME)
+    kontraktion=9.0,             # Flaechenverhaeltnis Beruhigungskammer/Messstrecke (ANNAHME, 300 x 300 mm)
+    duese_l=0.300,               # m, Duesenlaenge (ANNAHME)
+    zeta_einlauf=0.05,           # gerundeter Einlauf aus dem Raum, bez. auf Kammer (ANNAHME, Idelchik)
+    zeta_wabe=0.50,              # Waben (Gleichrichter), bez. auf Kammer (ANNAHME, Barlow 0,2-0,5)
+    siebe=2,                     # Anzahl Siebe (ANNAHME)
+    sieb_porositaet=0.60,        # offene Flaeche beta (ANNAHME, typ. 0,57-0,64)
+    sieb_k_mesh=1.0,             # Barlow: K_mesh = 1,0 fuer Metalldraht, Re_Draht > 400
+    modell_blockage=0.05,        # Stirnflaeche Modell / Messstrecke (ANNAHME, Schulmodell)
+    modell_cd=1.0,               # Widerstandsbeiwert stumpfes Modell (ANNAHME, konservativ)
+    diffusor_eta=0.85,           # Diffusorwirkungsgrad Messstrecke -> Ø150 (ANNAHME, Barlow 0,8-0,9)
+)
+
+
+def windkanal_verluste(q=Q_DESIGN, rho=RHO_LUFT):
+    """Totaldruckverluste des Windkanals vor dem Ventilator und Austrittsverlust
+    hinter dem Ventilator (freier Strahl), alle in Pa bei Volumenstrom q."""
+    W = WINDKANAL
+    nu = 1.516e-5
+    a_mess = W["mess_b"] * W["mess_h"]
+    d_h = 2 * W["mess_b"] * W["mess_h"] / (W["mess_b"] + W["mess_h"])
+    a_kammer = a_mess * W["kontraktion"]
+    a_kanal = math.pi * (DUCT_ID / 2000.0) ** 2
+    v_mess, v_kammer, v_kanal = q / a_mess, q / a_kammer, q / a_kanal
+    q_mess, q_kammer, q_kanal = (rho / 2 * v ** 2 for v in (v_mess, v_kammer, v_kanal))
+    re_mess = v_mess * d_h / nu
+    lam = 0.3164 / re_mess ** 0.25                     # Blasius, glattes Rohr
+    beta = W["sieb_porositaet"]
+    k_sieb = W["sieb_k_mesh"] * (1 - beta) + ((1 - beta) / beta) ** 2
+    k_duese = 0.32 * lam * W["duese_l"] / d_h          # Barlow Gl. 3.x
+    k_mess = lam * W["mess_l"] / d_h
+    k_modell = W["modell_cd"] * W["modell_blockage"]
+    ar = a_mess / a_kanal
+    k_diff = (1 - W["diffusor_eta"]) * (1 - ar ** 2)
+    teile = dict(
+        einlauf=W["zeta_einlauf"] * q_kammer,
+        wabe=W["zeta_wabe"] * q_kammer,
+        siebe=W["siebe"] * k_sieb * q_kammer,
+        duese=k_duese * q_mess,
+        messstrecke=k_mess * q_mess,
+        modell=k_modell * q_mess,
+        diffusor=k_diff * q_mess,
+    )
+    kanal = sum(teile.values())
+    austritt = q_kanal
+    return dict(teile=teile, kanal=kanal, austritt=austritt, gesamt=kanal + austritt,
+                v_mess=v_mess, v_kammer=v_kammer, v_kanal=v_kanal, q_mess=q_mess, q_kammer=q_kammer,
+                q_kanal=q_kanal, re_mess=re_mess, lam=lam, k_sieb=k_sieb, k_duese=k_duese,
+                k_mess=k_mess, k_modell=k_modell, k_diff=k_diff, d_h=d_h, a_mess=a_mess,
+                a_kammer=a_kammer, a_kanal=a_kanal, ar=ar)
+
+
+# Auswuchten (Kapitel 10): Guete nach ISO 21940-11, Ventilatoren ISO 14694
+BALANCING = dict(
+    grade_mm_s=6.3,              # G 6.3: Ventilatoren Kategorie BV-3 (ISO 14694), ANNAHME fuer Schulbetrieb
+    blade_mass_scatter=0.01,     # relative Massenstreuung der SLS-Schaufeln (ANNAHME, 1 %)
+    motor_rotor_kg=0.090,        # mitdrehende Motormasse (Glocke mit Magneten), ANNAHME ca. 46 % von 196 g
+)
+
+# Containment (Kapitel 7): Scherstanz-Modell
+CONTAINMENT["impact_d"] = 10.0   # mm, Kontaktdurchmesser des Bruchstuecks (ANNAHME)
+CONTAINMENT["sf_min"] = 2.0      # geforderter Faktor Blech-Arbeitsvermoegen / Energie (ANNAHME)
+
+# Elektrik (Kapitel 11)
+ELECTRICS["p_steuerung_w"] = 2.0  # W, ESP32 + DC/DC + Signal (ANNAHME, ESP32 mit WLAN ca. 0,5-1 W)
+ELECTRICS["u_netz"] = 230.0
+
+# Temperaturen (Kapitel 8)
+UMGEBUNG_C = 25.0                # Raumtemperatur Schulraum (ANNAHME)
+TEMP_GRENZEN = dict(             # Dauergebrauchsgrenzen (Waermeformbestaendigkeit HDT/A 1,8 MPa bzw. B 0,45 MPa)
+    PETG=dict(hdt_c=69.0, quelle="Bambu Lab PETG HF TDS (HDT 0,45 MPa)", grenze_c=60.0),
+    PA12=dict(hdt_c=86.0, quelle="EOS PA 2200 Datenblatt (HDT/A 1,8 MPa)", grenze_c=70.0),
+    TPU68D=dict(hdt_c=None, quelle="Bambu TPU for AMS TDS", grenze_c=60.0),
+)
+
 if __name__ == "__main__":
     ml = MEANLINE
     print(f"omega = {ml.omega:.2f} rad/s, Ca1 = {ml.ca:.2f} m/s, eta_Stufe = {ETA_STUFE:.3f}, F = {ml.vortex_share}")
