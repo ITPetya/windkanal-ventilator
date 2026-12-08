@@ -170,13 +170,21 @@ VibrationResult analyseWindow(const float* ax, const float* ay, const float* az,
   if (!(f_rot_hz > 0.0f) || !(fs_hz > 0.0f)) return r;
 
   const float nyquist = 0.5f * fs_hz;
-  // Die 1. und die Schaufelordnung muessen unter Nyquist liegen, sonst
-  // ist die Messung durch Aliasing unbrauchbar.
-  if (static_cast<float>(blade_count) * f_rot_hz >= nyquist) return r;
+  // Jede Ordnung wird EINZELN gegen Nyquist geprueft. Frueher brach
+  // diese Funktion ab, sobald die Schaufelordnung darueber lag - das
+  // warf die 1. und 2. Ordnung mit weg, obwohl sie einwandfrei
+  // messbar sind. Mit dem ADXL345 ueber I2C (800 Hz, Nyquist 400 Hz)
+  // ist genau das der Normalfall: 1. Ordnung 92 Hz messbar,
+  // Schaufelordnung 825 Hz nicht.
+  //
+  // Eine nicht messbare Ordnung bleibt 0 und wird durch ihr
+  // Gueltigkeitsmerkmal als "nicht gemessen" gekennzeichnet. Einen
+  // gefalteten Wert zurueckzugeben waere schlimmer als keinen: Er saehe
+  // aus wie eine Messung.
+  if (f_rot_hz >= nyquist) return r;   // nicht einmal die 1. Ordnung
 
-  const std::vector<float> orders = {1.0f, 2.0f, static_cast<float>(blade_count)};
-  // Fuer die radialen Ordnungen die beiden Radialachsen quadratisch
-  // addieren (x radial, y radial, z axial - s. Montagehinweis).
+  // Fuer die Ordnungen alle drei Achsen quadratisch addieren
+  // (x radial, y radial, z axial - s. Montagehinweis).
   auto combo = [&](float order) {
     const float fx = goertzelAmplitude(ax, n, order * f_rot_hz, fs_hz);
     const float fy = goertzelAmplitude(ay, n, order * f_rot_hz, fs_hz);
@@ -184,10 +192,14 @@ VibrationResult analyseWindow(const float* ax, const float* ay, const float* az,
     return std::sqrt(fx * fx + fy * fy + fz * fz);
   };
   r.order1_g = combo(1.0f);
-  r.order2_g = combo(2.0f);
-  r.order_blade_g = combo(static_cast<float>(blade_count));
-  if (f_blade2 < nyquist) r.order_blade2_g = combo(2.0f * blade_count);
   r.orders_valid = true;
+
+  if (2.0f * f_rot_hz < nyquist) r.order2_g = combo(2.0f);
+  if (static_cast<float>(blade_count) * f_rot_hz < nyquist) {
+    r.order_blade_g = combo(static_cast<float>(blade_count));
+    r.blade_order_valid = true;
+    if (f_blade2 < nyquist) r.order_blade2_g = combo(2.0f * blade_count);
+  }
   return r;
 }
 

@@ -70,7 +70,12 @@ struct VibrationResult {
   float order2_g = 0.0f;
   float order_blade_g = 0.0f;  ///< Schaufelpassierfrequenz (Z_Rotor)
   float order_blade2_g = 0.0f; ///< deren zweite Harmonische
-  bool orders_valid = false;   ///< false, wenn Drehzahl 0 oder Aliasing droht
+  /// true, wenn mindestens die 1. Ordnung aliasfrei messbar war.
+  bool orders_valid = false;
+  /// true, wenn auch die Schaufelordnung unter Nyquist lag. Ueber I2C
+  /// (800 Hz) ist das bei Betriebsdrehzahl nie der Fall - dann bleibt
+  /// `order_blade_g` bei 0 und darf nicht als Messwert gelten.
+  bool blade_order_valid = false;
 };
 
 /// Wertet ein Fenster der drei Achsen aus. `n` Samples je Achse.

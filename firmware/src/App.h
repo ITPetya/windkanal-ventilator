@@ -63,6 +63,11 @@ class App {
   FanController& controller() { return ctrl_; }
   ResonanceRunner& runner() { return runner_; }
   SensorHub& sensors() { return sensors_; }
+
+  /// Simulationsbetrieb ein- oder ausschalten. Fasst das Umschalten
+  /// der Messkette und der Ausbaustufe zusammen - deshalb nie
+  /// sensors().setSimulate() direkt aufrufen.
+  void setSimulate(bool on);
   Storage& storage() { return storage_; }
   TelemetryRing& csv() { return csv_; }
   EscOutput& esc() { return esc_; }

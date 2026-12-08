@@ -18,7 +18,6 @@ SensorSnapshot healthy(float n_rpm = 5500.0f) {
   s.vib_valid = true;
   s.temp_c = 35.0f;
   s.temp_valid = true;
-  s.estop_ok = true;
   return s;
 }
 
@@ -31,7 +30,7 @@ void run_safety_tests() {
 
   WK_CASE("gesunder Zustand meldet keinen Fehler") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     const Fault f = s.evaluate(healthy(), 100, true, true, 6000.0f);
@@ -39,22 +38,22 @@ void run_safety_tests() {
     CHECK(s.warnings() == kWarnNone);
   }
 
-  WK_CASE("Not-Aus: sofort, hoechste Prioritaet") {
+  WK_CASE("Ueberdrehzahl hat die hoechste Prioritaet") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
-    SensorSnapshot x = healthy();
-    x.estop_ok = false;
-    x.temp_c = 99.0f;   // auch das waere ein Fehler - Not-Aus gewinnt
+    SensorSnapshot x = healthy(6400.0f);
+    x.temp_c = 99.0f;      // auch das waere ein Fehler
+    x.current_a = 19.0f;   // und das auch
     const Fault f = s.evaluate(x, 100, true, true, 6000.0f);
-    CHECK(f.code == FaultCode::EStop);
+    CHECK(f.code == FaultCode::OverSpeed);
     CHECK(f.severity == FaultSeverity::Hard);
   }
 
   WK_CASE("Ueberdrehzahl bei Grenze + 5 %") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     // Normalbetrieb: Grenze 6000 -> Abschaltung ab 6300
@@ -67,7 +66,7 @@ void run_safety_tests() {
 
   WK_CASE("Ueberdrehzahl im Pruefmodus erst bei 6930") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     CHECK(!s.evaluate(healthy(6600.0f), 100, true, true, 6600.0f).active());
@@ -77,7 +76,7 @@ void run_safety_tests() {
 
   WK_CASE("Vibrationsgrenzwert") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     SensorSnapshot x = healthy();
@@ -89,7 +88,7 @@ void run_safety_tests() {
 
   WK_CASE("Vibrationswarnung ohne Abschaltung") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     SensorSnapshot x = healthy();
@@ -101,7 +100,7 @@ void run_safety_tests() {
 
   WK_CASE("ploetzlicher Vibrationsanstieg") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     // 1,2 s ruhig (Fenster 1 s), dann Sprung um 0,4 g
@@ -124,7 +123,7 @@ void run_safety_tests() {
 
   WK_CASE("langsamer Anstieg loest keinen Sprungfehler aus") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     uint32_t t = 0;
     bool tripped = false;
@@ -144,7 +143,7 @@ void run_safety_tests() {
 
   WK_CASE("Anlauf meldet keinen Sprung (Fenster noch nicht gefuellt)") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     // erster Messwert direkt hoch
@@ -156,7 +155,7 @@ void run_safety_tests() {
 
   WK_CASE("Ueberstrom") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     SensorSnapshot x = healthy();
@@ -168,7 +167,7 @@ void run_safety_tests() {
 
   WK_CASE("fehlendes Drehzahlsignal erst nach 500 ms") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     uint32_t t = 0;
     bool seen = false;
@@ -196,7 +195,7 @@ void run_safety_tests() {
 
   WK_CASE("fehlendes Drehzahlsignal im Stillstand ist kein Fehler") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     uint32_t t = 0;
     for (int i = 0; i < 200; ++i) {  // 4 s
@@ -211,7 +210,7 @@ void run_safety_tests() {
 
   WK_CASE("Uebertemperatur ist ein leichter Fehler (Rampe)") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     SensorSnapshot x = healthy();
@@ -223,7 +222,7 @@ void run_safety_tests() {
 
   WK_CASE("Temperaturwarnung ab 60 Grad") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     SensorSnapshot x = healthy();
@@ -234,7 +233,7 @@ void run_safety_tests() {
 
   WK_CASE("Unter- und Ueberspannung") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     SensorSnapshot x = healthy();
@@ -248,7 +247,7 @@ void run_safety_tests() {
 
   WK_CASE("Spannungsfehler nur bei laufendem Motor") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     SensorSnapshot x = healthy();
@@ -258,7 +257,7 @@ void run_safety_tests() {
 
   WK_CASE("Totmann nach 2 s ohne Lebenszeichen") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     CHECK(!s.heartbeatLost(1900));
@@ -271,7 +270,7 @@ void run_safety_tests() {
 
   WK_CASE("Totmann greift nicht, wenn kein Lauf aktiv ist") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     s.heartbeat(0);
     CHECK(!s.evaluate(healthy(), 10000, false, false, 6000.0f).active());
@@ -279,7 +278,7 @@ void run_safety_tests() {
 
   WK_CASE("Lebenszeichen verlaengert die Frist") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     for (uint32_t t = 0; t < 20000; t += 500) {
       s.heartbeat(t);
@@ -289,7 +288,7 @@ void run_safety_tests() {
 
   WK_CASE("Sensorausfall meldet erst nach 2 s") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     uint32_t t = 0;
     bool seen = false;
@@ -317,7 +316,7 @@ void run_safety_tests() {
 
   WK_CASE("fehlende Sensoren im Stillstand nur als Warnung") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     SensorSnapshot x = healthy();
     x.power_valid = false;
@@ -334,7 +333,7 @@ void run_safety_tests() {
 
   WK_CASE("Grundlinie der Vibration") {
     SafetySupervisor s;
-    s.configure(L);
+    s.configure(L, Features::all());
     s.reset(0);
     uint32_t t = 0;
     for (int i = 0; i < 20; ++i) {

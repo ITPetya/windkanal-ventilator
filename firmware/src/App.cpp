@@ -57,6 +57,10 @@ void App::begin() {
   // --- 3. Dateisystem und Konfiguration -----------------------------
   storage_.begin(log_);
   storage_.loadConfig(cfg_, log_);
+  // Die Ausbaustufe kommt aus der Build-Option, nicht aus der Datei:
+  // Wer keinen Sensor angeschlossen hat, soll ihn nicht per JSON
+  // herbeireden koennen. Nur die Simulation hebt sie (setSimulate).
+  cfg_.features = cfg_.sensors.simulate ? Features::all() : Features::fromBuild();
   cfg_.validate();
   log_.setSink([this](const Event& e) { storage_.appendEvent(e); });
 
@@ -155,7 +159,18 @@ void App::controlStep() {
   stats_.uptime_s = now / 1000;
 }
 
+void App::setSimulate(bool on) {
+  sensors_.setSimulate(on);
+  // Im Simulationsbetrieb liefert das Modell alle Messgroessen, also
+  // sind auch Drehzahlregelung und Resonanzlauf verfuegbar - sonst
+  // liesse sich die Oberflaeche ohne Hardware nicht bedienen.
+  cfg_.features = sensors_.effectiveFeatures();
+  ctrl_.applyConfig();
+}
+
 bool App::applyAndSaveConfig() {
+  // Die Ausbaustufe bleibt, was sie ist: Build-Vorgabe oder Simulation.
+  cfg_.features = sensors_.effectiveFeatures();
   cfg_.validate();
   ctrl_.applyConfig();
   sensors_.applyConfig();

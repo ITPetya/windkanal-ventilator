@@ -9,11 +9,21 @@
 //
 // Schwere Fehler (FaultSeverity::Hard) fuehren sofort zum
 // Leerlaufsignal, weil weiterdrehen die Lage verschlimmert:
-//   Not-Aus, Ueberdrehzahl, Vibrationsgrenzwert, Vibrationssprung,
-//   Ueberstrom, fehlendes Drehzahlsignal.
+//   Ueberdrehzahl, Vibrationsgrenzwert, Vibrationssprung, Ueberstrom,
+//   fehlendes Drehzahlsignal.
 // Leichte Fehler (Soft) werden ueber die Rampe heruntergefahren, weil
 // ein abruptes Abschalten keinen Vorteil bringt:
 //   Uebertemperatur, Spannungsfehler, Totmann, Sensorausfall.
+//
+// AUSBAUSTUFE: Geprueft wird nur, was die Anlage besitzt (Features).
+// Ein nicht vorgesehener Sensor erzeugt weder eine Warnung noch einen
+// Sensorausfall - sonst liesse sich Stufe 1 (nur Motor und Regler)
+// nicht in Betrieb nehmen. Ein vorgesehener Sensor, der schweigt, ist
+// dagegen sehr wohl eine Stoerung.
+//
+// Es gibt keine Not-Aus-Ueberwachung: Der Not-Aus ist ein
+// Zwischenstecker in der Netzzuleitung und nimmt dem ESP32 selbst den
+// Strom. Siehe docs/Elektroschema.md, Abschnitt 1.
 // =====================================================================
 #pragma once
 
@@ -21,14 +31,19 @@
 #include <deque>
 
 #include "Config.h"
+#include "Features.h"
 #include "Types.h"
 
 namespace wk {
 
 class SafetySupervisor {
  public:
-  void configure(const Limits& limits) { limits_ = limits; }
+  void configure(const Limits& limits, const Features& features) {
+    limits_ = limits;
+    features_ = features;
+  }
   const Limits& limits() const { return limits_; }
+  const Features& features() const { return features_; }
 
   /// Setzt alle Verlaufsspeicher zurueck (nach dem Quittieren und vor
   /// jedem Start).
@@ -62,6 +77,7 @@ class SafetySupervisor {
   void pushVibration(float rms_g, uint32_t t_ms);
 
   Limits limits_{};
+  Features features_ = Features::fromBuild();
   uint32_t warnings_ = kWarnNone;
 
   std::deque<VibSample> vib_history_;

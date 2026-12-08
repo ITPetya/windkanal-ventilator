@@ -16,6 +16,7 @@ void run_ramp_tests();
 void run_signal_tests();
 void run_safety_tests();
 void run_controller_tests();
+void run_stufe1_tests();
 void run_resonance_tests();
 void run_config_tests();
 void run_sha256_tests();
@@ -30,6 +31,7 @@ int main() {
   run_signal_tests();
   run_safety_tests();
   run_controller_tests();
+  run_stufe1_tests();
   run_resonance_tests();
   run_config_tests();
   run_sha256_tests();

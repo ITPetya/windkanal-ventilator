@@ -45,7 +45,9 @@ void FanController::begin(uint32_t t_ms) {
   enabled_ = false;
   test_mode_ = false;
   sweep_active_ = false;
-  mode_ = ControlMode::Speed;
+  // Ohne Drehzahlmessung gibt es nichts zu regeln: Stufe 1 startet in
+  // der Gasvorgabe. Die Oberflaeche zeigt dann keine Betriebsartwahl.
+  mode_ = cfg_.features.speedControl() ? ControlMode::Speed : ControlMode::Throttle;
   n_request_ = 0.0f;
   throttle_request_ = 0.0f;
   throttle_out_ = 0.0f;
@@ -59,6 +61,12 @@ void FanController::begin(uint32_t t_ms) {
   safety_.reset(t_ms);
   status_ = ControllerStatus{};
   status_.state = state_;
+  // Der Status muss schon vor dem ersten Regeltakt stimmen - die
+  // Oberflaeche fragt ihn direkt nach dem Hochlaufen ab.
+  status_.mode = mode_;
+  status_.n_limit_rpm = currentSpeedLimit();
+  status_.n_trip_rpm = cfg_.limits.tripSpeed(status_.n_limit_rpm);
+  status_.throttle_limit_pct = currentThrottleLimit();
   log_.info("boot.locked",
             "Steuerung gestartet - Motor gesperrt, Freigabe erforderlich", t_ms);
 }
@@ -67,11 +75,24 @@ void FanController::applyConfig() {
   pid_.configure(cfg_.pid);
   speed_ramp_.configure(cfg_.ramp.up_rpm_s, cfg_.ramp.down_rpm_s);
   throttle_ramp_.configure(cfg_.ramp.up_pct_s, cfg_.ramp.down_pct_s);
-  safety_.configure(cfg_.limits);
+  safety_.configure(cfg_.limits, cfg_.features);
+  // Faellt die Drehzahlmessung durch eine Konfigurationsaenderung weg
+  // (Simulation aus), darf keine Drehzahlregelung stehen bleiben.
+  if (!cfg_.features.speedControl() && mode_ == ControlMode::Speed) {
+    mode_ = ControlMode::Throttle;
+    throttle_request_ = 0.0f;
+  }
+  // Ein schon gesetzter Gaswunsch darf die neue Grenze nicht ueberschreiten.
+  const float max_pct = currentThrottleLimit();
+  if (throttle_request_ > max_pct) throttle_request_ = max_pct;
 }
 
 float FanController::currentSpeedLimit() const {
-  return test_mode_ ? cfg_.limits.n_max_test_rpm : cfg_.limits.n_max_normal_rpm;
+  return cfg_.speedLimitRpm(test_mode_);
+}
+
+float FanController::currentThrottleLimit() const {
+  return cfg_.throttleLimitPct(test_mode_);
 }
 
 bool FanController::motorEnergized(uint32_t t_ms) const {
@@ -238,6 +259,10 @@ CommandResult FanController::setMode(ControlMode mode, uint32_t t_ms) {
   if (state_ == FanState::Running || state_ == FanState::Stopping) {
     return CommandResult::reject("Betriebsart nur im Stillstand umschalten");
   }
+  if (mode == ControlMode::Speed && !cfg_.features.speedControl()) {
+    return CommandResult::reject(
+        "ohne Drehzahlmessung ist nur Gasvorgabe moeglich (Ausbaustufe 1)");
+  }
   mode_ = mode;
   throttle_request_ = 0.0f;
   pid_.reset(0.0f);
@@ -250,6 +275,10 @@ CommandResult FanController::setSpeedSetpoint(float n_rpm, uint32_t t_ms) {
     return CommandResult::reject("ungueltiger Sollwert");
   }
   if (sweep_active_) return CommandResult::reject("Resonanzlauf aktiv");
+  if (!cfg_.features.speedControl()) {
+    return CommandResult::reject(
+        "keine Drehzahlmessung vorhanden - Gasvorgabe benutzen (Ausbaustufe 1)");
+  }
   const float limit = currentSpeedLimit();
   if (n_rpm > limit + 0.5f) {
     return CommandResult::reject("ueber der Hoechstdrehzahl (" +
@@ -279,10 +308,15 @@ CommandResult FanController::setThrottleSetpoint(float pct, uint32_t t_ms) {
   if (mode_ != ControlMode::Throttle) {
     return CommandResult::reject("nur in der Betriebsart Gasvorgabe");
   }
-  const float max_pct = cfg_.limits.throttle_max_pct;
+  const float max_pct = currentThrottleLimit();
   if (pct > max_pct + 0.01f) {
-    return CommandResult::reject("ueber der Stellgrenze (" + fmt("%.0f", max_pct) +
-                                 " %)");
+    return CommandResult::reject("ueber der Gasgrenze (" + fmt("%.1f", max_pct) +
+                                 " %, entspricht " +
+                                 fmt("%.0f", test_mode_
+                                                 ? cfg_.limits.n_nominal_rpm *
+                                                       cfg_.limits.overspeed_factor
+                                                 : cfg_.limits.n_nominal_rpm) +
+                                 " 1/min)");
   }
   throttle_request_ = std::min(std::max(pct, 0.0f), max_pct);
   return CommandResult::accept();
@@ -310,7 +344,13 @@ CommandResult FanController::setTestMode(bool on, const std::string& confirm,
   if (state_ == FanState::Fault) {
     return CommandResult::reject("Stoerung liegt an");
   }
-  if (cfg_.limits.n_max_test_rpm <= cfg_.limits.n_max_normal_rpm) {
+  if (cfg_.features.speedControl()) {
+    if (cfg_.limits.n_max_test_rpm <= cfg_.limits.n_max_normal_rpm) {
+      return CommandResult::reject("kein Pruefbereich konfiguriert");
+    }
+  } else if (cfg_.limits.overspeed_factor <= 1.0f) {
+    // Stufe 1: Der Pruefmodus hebt allein die Gasgrenze. Ohne
+    // Ueberdrehzahlfaktor gaebe es nichts zu heben.
     return CommandResult::reject("kein Pruefbereich konfiguriert");
   }
   test_mode_ = true;
@@ -329,6 +369,10 @@ CommandResult FanController::setTestMode(bool on, const std::string& confirm,
 CommandResult FanController::beginSweep(uint32_t t_ms) {
   if (state_ != FanState::Ready && state_ != FanState::Running) {
     return CommandResult::reject("erst Freigabe erteilen");
+  }
+  if (!cfg_.features.resonance()) {
+    return CommandResult::reject(
+        "Resonanzlauf braucht Drehzahl- und Vibrationsmessung (Ausbaustufe 2)");
   }
   if (mode_ != ControlMode::Speed) {
     return CommandResult::reject("Resonanzlauf nur mit Drehzahlregelung");
@@ -414,11 +458,11 @@ float FanController::update(const SensorSnapshot& sensors, uint32_t t_ms,
   if (status_.setpoint_adjusted) status_.warnings |= kWarnSetpointAdjusted;
 
   if (f.active() && state_ != FanState::Fault) {
-    // Ein Fehler im Stillstand ohne Freigabe (z. B. Not-Aus gedrueckt,
-    // Sensor noch nicht da) soll nicht verriegeln - nur melden.
+    // Ein Fehler im Zustand Locked (z. B. ein Sensor, der beim
+    // Einschalten noch keinen Wert geliefert hat) soll nicht
+    // verriegeln - dort gibt es ohnehin kein Gas.
     const bool relevant = running || state_ == FanState::Stopping ||
-                          state_ == FanState::Arming || state_ == FanState::Ready ||
-                          f.code == FaultCode::EStop;
+                          state_ == FanState::Arming || state_ == FanState::Ready;
     if (relevant) raiseFault(f, t_ms);
   }
 
@@ -478,9 +522,11 @@ float FanController::update(const SensorSnapshot& sensors, uint32_t t_ms,
           throttle_out_ = 0.0f;
           pid_.reset(0.0f);
         } else {
+          // Auch der Regler bekommt die gerechnete Gasgrenze: Sie ist
+          // die letzte Sicherung, wenn die Drehzahlmessung luegt.
           const PidTerms terms =
               pid_.update(n_cmd, sensors.n_valid ? sensors.n_rpm : 0.0f, dt,
-                          cfg_.limits.throttle_min_pct, cfg_.limits.throttle_max_pct);
+                          cfg_.limits.throttle_min_pct, currentThrottleLimit());
           status_.pid = terms;
           throttle_out_ = terms.out;
         }
@@ -507,14 +553,15 @@ float FanController::update(const SensorSnapshot& sensors, uint32_t t_ms,
         } else {
           overspeed_offset_pct_ -= kOverspeedDecay * dt;
         }
-        overspeed_offset_pct_ = std::min(
-            std::max(overspeed_offset_pct_, 0.0f), cfg_.limits.throttle_max_pct);
+        const float max_pct = currentThrottleLimit();
+        overspeed_offset_pct_ =
+            std::min(std::max(overspeed_offset_pct_, 0.0f), max_pct);
         const float p_part = limiting ? kOverspeedKp * over : 0.0f;
 
         throttle_out_ =
             std::min(std::max(u_ramp - overspeed_offset_pct_ - p_part,
                               cfg_.limits.throttle_min_pct),
-                     cfg_.limits.throttle_max_pct);
+                     max_pct);
       }
 
       if (stopping) {
@@ -546,8 +593,12 @@ float FanController::update(const SensorSnapshot& sensors, uint32_t t_ms,
     energized_since_ms_ = 0;
   }
 
-  throttle_out_ = std::min(std::max(throttle_out_, 0.0f),
-                           Limits::kAbsMaxThrottlePct);
+  // Letzte Klammer um alles: Auch wenn oben etwas schiefgeht, verlaesst
+  // kein Stellwert ueber der gerechneten Gasgrenze diese Funktion.
+  const float hard_max =
+      std::min(currentThrottleLimit(), Limits::kAbsMaxThrottlePct);
+  throttle_out_ = std::min(std::max(throttle_out_, 0.0f), hard_max);
+  status_.throttle_limit_pct = hard_max;
   status_.throttle_pct = throttle_out_;
   status_.state = state_;
   return throttle_out_;

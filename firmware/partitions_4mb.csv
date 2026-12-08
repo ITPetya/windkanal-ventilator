@@ -1,0 +1,42 @@
+# Partitionstabelle fuer das klassische ESP32-DevKitC V4 (WROOM-32, 4 MB)
+#
+#   0x009000  nvs        20 kB   WLAN-Zugangsdaten des IDF
+#   0x00e000  otadata     8 kB   welcher App-Slot gilt
+#   0x010000  app0     1792 kB   laufende Firmware
+#   0x1d0000  app1     1792 kB   OTA-Ziel
+#   0x390000  spiffs    384 kB   LittleFS: Weboberflaeche + Konfiguration
+#   0x3f0000  coredump   64 kB   Absturzabbild
+#                      --------
+#                        4096 kB = 4 MB  (0x400000)
+#
+# WARUM ZWEI GLEICH GROSSE APP-SLOTS
+# OTA schreibt immer in den jeweils anderen Slot und schaltet erst am
+# Ende um. Bricht die Uebertragung ab, laeuft die alte Firmware
+# unveraendert weiter. Dafuer muss jeder Slot die ganze Firmware
+# aufnehmen - zwei Slots sind bei 4 MB also nicht Luxus, sondern der
+# Preis fuer Updates ueber WLAN.
+#
+# WARUM 1792 kB JE SLOT
+# Stufe 2 belegt 1,12 MB. Mit 1536 kB waere der Slot zu 71 % voll;
+# 1792 kB druecken das auf 61 % und lassen 670 kB Luft. Bei einer
+# Steuerung, die man nicht aufschrauben will, um sie zu aktualisieren,
+# ist dieser Spielraum wichtiger als ein grosses Dateisystem.
+#
+# WARUM 384 kB DATEISYSTEM REICHEN
+#   Weboberflaeche     72 kB
+#   Ereignisprotokoll 128 kB  (Storage::kEventMaxBytes, rotiert)
+#   Resonanzlauf       32 kB
+#   Konfiguration    2 x 8 kB  (config.json + config.bak)
+#   -----------------------
+#   zusammen          248 kB, dazu LittleFS-Verwaltung
+# Bleiben rund 120 kB Reserve. Ein Dateisystemabbild muss beim Update
+# ausserdem durch den freien App-Slot passen - 384 kB tun das mit
+# grossem Abstand.
+#
+# Name,     Type, SubType, Offset,   Size,     Flags
+nvs,        data, nvs,     0x9000,   0x5000,
+otadata,    data, ota,     0xe000,   0x2000,
+app0,       app,  ota_0,   0x10000,  0x1C0000,
+app1,       app,  ota_1,   0x1D0000, 0x1C0000,
+spiffs,     data, spiffs,  0x390000, 0x60000,
+coredump,   data, coredump,0x3F0000, 0x10000,

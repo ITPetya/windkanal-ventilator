@@ -34,6 +34,14 @@ struct SimRig {
 
   SimRig() {
     cfg.sensors.simulate = true;
+    // Diese Tests pruefen die Auswertekette bei voller Abtastrate,
+    // einschliesslich der Schaufelordnung. Mit der Verdrahtung der
+    // Stufe 2 (I2C, 100 kHz) sind nur 800 Hz moeglich - der Fall wird
+    // weiter unten eigens geprueft. 400 kHz Bustakt lassen 3200 Hz zu
+    // (s. Config::validate).
+    cfg.sensors.i2c_hz = 400000;
+    cfg.sensors.adxl_odr_hz = 3200.0f;
+    cfg.sensors.adxl_window = 1024;
     cfg.validate();
     ctrl.begin(0);
     SimulationConfig sc;
@@ -67,7 +75,6 @@ struct SimRig {
     snap.power_valid = true;
     snap.temp_c = sim.temp_c();
     snap.temp_valid = true;
-    snap.estop_ok = true;
     const VibrationResult& v = accu.result();
     snap.vib_rms_g = v.rms_g;
     snap.vib_peak_g = v.peak_g;
@@ -288,5 +295,51 @@ void run_integration_tests() {
     }
     CHECK(worst_down <= r.cfg.ramp.down_rpm_s * 1.02f);
     CHECK(r.ctrl.status().state == FanState::Ready);
+  }
+
+  // ------------------------------------------------------------------
+  // Stufe 2 wie wirklich verdrahtet: ADXL345 ueber I2C, 100 kHz, also
+  // 800 Hz Abtastrate. Die 1. Ordnung muss messbar bleiben, die
+  // Schaufelordnung ehrlich mit 0 beantwortet werden.
+  // ------------------------------------------------------------------
+  WK_CASE("Stufe 2 ueber I2C: 1. Ordnung ja, Schaufelordnung nein") {
+    Config cfg;
+    cfg.sensors.simulate = true;
+    cfg.sensors.i2c_hz = 100000;
+    cfg.sensors.adxl_odr_hz = 800.0f;
+    cfg.sensors.adxl_window = 512;
+    cfg.validate();
+    CHECK_NEAR(cfg.sensors.adxl_odr_hz, 800.0f, 0.1);
+
+    Simulation sim;
+    SimulationConfig sc;
+    sc.n_nominal_rpm = cfg.limits.n_nominal_rpm;
+    sc.blade_count = cfg.sensors.blade_count;
+    sim.configure(sc);
+    sim.reset();
+
+    VibrationAccumulator accu;
+    accu.configure(cfg.sensors.adxl_window, cfg.sensors.adxl_odr_hz,
+                   cfg.sensors.blade_count);
+
+    // 16 Abtastwerte je 20 ms sind 800 Hz.
+    float ax[16], ay[16], az[16];
+    bool complete = false;
+    for (int i = 0; i < 400; ++i) {
+      sim.step(71.6f, 0.02f);   // Gasgrenze der Stufe 1 -> ~5500 1/min
+      const float f_rot = sim.rpm() / 60.0f;
+      sim.fillVibration(ax, ay, az, 16, cfg.sensors.adxl_odr_hz);
+      if (accu.push(ax, ay, az, 16, f_rot)) complete = true;
+    }
+    CHECK(complete);
+
+    const VibrationResult v = accu.result();
+    CHECK(v.rms_g > 0.0f);
+    // 1. Ordnung bei etwa 91 Hz, weit unter Nyquist (400 Hz)
+    CHECK(v.order1_g > 0.02f);
+    // 9. Ordnung bei 825 Hz: ueber Nyquist. SignalAnalysis liefert
+    // dafuer 0 und setzt orders_valid NICHT - lieber keine Zahl als
+    // eine falsche.
+    CHECK_NEAR(v.order_blade_g, 0.0f, 1e-6);
   }
 }

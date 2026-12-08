@@ -23,6 +23,10 @@
 //      zulaessige Drehzahl verschoben (und das gemeldet); im
 //      Sperrbereich wird nie verweilt, durchfahren wird mit der
 //      hoechsten zulaessigen Rampe.
+//   6. Der Stellwert ueberschreitet nie die gerechnete Gasgrenze
+//      (Config::throttleLimitPct). In Ausbaustufe 1 - ohne
+//      Drehzahlmessung - ist sie die einzige Drehzahlbegrenzung, die
+//      es gibt, und gilt deshalb auch fuer den Reglerausgang.
 // =====================================================================
 #pragma once
 
@@ -66,6 +70,7 @@ struct ControllerStatus {
 
   float throttle_pct = 0.0f;     ///< Stellwert an den Regler
   float throttle_request_pct = 0.0f;  ///< Wunsch in der Betriebsart Gasvorgabe
+  float throttle_limit_pct = 0.0f;    ///< gerechnete Gasgrenze (Config::throttleLimitPct)
 
   Fault fault{};
   uint32_t warnings = kWarnNone;
@@ -134,6 +139,7 @@ class FanController {
   void toState(FanState next, uint32_t t_ms);
   void raiseFault(const Fault& f, uint32_t t_ms);
   float currentSpeedLimit() const;
+  float currentThrottleLimit() const;
   void computeTarget();
   bool motorEnergized(uint32_t t_ms) const;
 

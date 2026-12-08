@@ -70,19 +70,19 @@ Fault SafetySupervisor::evaluate(const SensorSnapshot& s, uint32_t t_ms,
   warnings_ = kWarnNone;
   Fault f;
 
-  // --- 1. Not-Aus (hoechste Prioritaet) ------------------------------
-  if (!s.estop_ok) {
-    return Fault{FaultCode::EStop, FaultSeverity::Hard, 0.0f, 0.0f};
-  }
-
-  // --- 2. Ueberdrehzahl ----------------------------------------------
+  // --- 1. Ueberdrehzahl ----------------------------------------------
+  // Nur mit Drehzahlmessung moeglich. In Stufe 1 tritt an ihre Stelle
+  // die Gasbegrenzung (Config::throttleLimitPct) - die kann eine
+  // Ueberdrehzahl nicht erkennen, sondern nur verhindern.
   const float n_trip = limits_.tripSpeed(n_limit_rpm);
-  if (s.n_valid && s.n_rpm > n_trip) {
+  if (features_.speed && s.n_valid && s.n_rpm > n_trip) {
     return Fault{FaultCode::OverSpeed, FaultSeverity::Hard, s.n_rpm, n_trip};
   }
 
-  // --- 3. Vibration ---------------------------------------------------
-  if (s.vib_valid) {
+  // --- 2. Vibration ---------------------------------------------------
+  if (!features_.vibration) {
+    // nicht vorgesehen: kein Fehler, keine Warnung
+  } else if (s.vib_valid) {
     pushVibration(s.vib_rms_g, t_ms);
     if (s.vib_rms_g > limits_.vib_rms_trip_g) {
       return Fault{FaultCode::VibrationTrip, FaultSeverity::Hard, s.vib_rms_g,
@@ -104,8 +104,10 @@ Fault SafetySupervisor::evaluate(const SensorSnapshot& s, uint32_t t_ms,
     warnings_ |= kWarnNoVibSensor;
   }
 
-  // --- 4. Strom -------------------------------------------------------
-  if (s.power_valid) {
+  // --- 3. Strom -------------------------------------------------------
+  if (!features_.power) {
+    // nicht vorgesehen
+  } else if (s.power_valid) {
     if (s.current_a > limits_.current_trip_a) {
       return Fault{FaultCode::OverCurrent, FaultSeverity::Hard, s.current_a,
                    limits_.current_trip_a};
@@ -115,17 +117,20 @@ Fault SafetySupervisor::evaluate(const SensorSnapshot& s, uint32_t t_ms,
     warnings_ |= kWarnNoPowerSensor;
   }
 
-  // --- 5. Drehzahlsignal fehlt bei laufendem Motor --------------------
-  const uint32_t hall_gone =
-      track(motor_energized && !s.n_valid, hall_missing_since_ms_, t_ms);
+  // --- 4. Drehzahlsignal fehlt bei laufendem Motor --------------------
+  const uint32_t hall_gone = track(
+      features_.speed && motor_energized && !s.n_valid, hall_missing_since_ms_,
+      t_ms);
   if (hall_gone > limits_.hall_timeout_ms) {
     return Fault{FaultCode::HallLost, FaultSeverity::Hard,
                  static_cast<float>(hall_gone),
                  static_cast<float>(limits_.hall_timeout_ms)};
   }
 
-  // --- 6. Temperatur (leichter Fehler: Rampe) -------------------------
-  if (s.temp_valid) {
+  // --- 5. Temperatur (leichter Fehler: Rampe) -------------------------
+  if (!features_.temperature) {
+    // nicht vorgesehen
+  } else if (s.temp_valid) {
     if (s.temp_c > limits_.temp_trip_c) {
       return Fault{FaultCode::OverTemp, FaultSeverity::Soft, s.temp_c,
                    limits_.temp_trip_c};
@@ -135,8 +140,8 @@ Fault SafetySupervisor::evaluate(const SensorSnapshot& s, uint32_t t_ms,
     warnings_ |= kWarnNoTempSensor;
   }
 
-  // --- 7. Spannung ----------------------------------------------------
-  if (s.power_valid && motor_energized) {
+  // --- 6. Spannung ----------------------------------------------------
+  if (features_.power && s.power_valid && motor_energized) {
     if (s.voltage_v < limits_.voltage_min_v) {
       return Fault{FaultCode::UnderVoltage, FaultSeverity::Soft, s.voltage_v,
                    limits_.voltage_min_v};
@@ -147,18 +152,25 @@ Fault SafetySupervisor::evaluate(const SensorSnapshot& s, uint32_t t_ms,
     }
   }
 
-  // --- 8. Totmann -----------------------------------------------------
+  // --- 7. Totmann -----------------------------------------------------
+  // Gilt in jeder Ausbaustufe. Die Totmann-Funktion haengt an keinem
+  // Sensor, sondern am Lebenszeichen der Bedienung.
   if (require_heartbeat && heartbeatLost(t_ms)) {
     return Fault{FaultCode::Watchdog, FaultSeverity::Soft,
                  static_cast<float>(heartbeatAgeMs(t_ms)),
                  static_cast<float>(limits_.watchdog_ms)};
   }
 
-  // --- 9. Messkette ausgefallen (nur bei laufendem Motor) -------------
+  // --- 8. Messkette ausgefallen (nur bei laufendem Motor) -------------
+  // Gezaehlt wird nur, was die Anlage besitzt. Ein nicht vorgesehener
+  // Sensor schweigt zu Recht und darf den Betrieb nicht verhindern.
   if (motor_energized) {
-    const uint32_t p_gone = track(!s.power_valid, power_missing_since_ms_, t_ms);
-    const uint32_t v_gone = track(!s.vib_valid, vib_missing_since_ms_, t_ms);
-    const uint32_t t_gone = track(!s.temp_valid, temp_missing_since_ms_, t_ms);
+    const uint32_t p_gone = track(features_.power && !s.power_valid,
+                                  power_missing_since_ms_, t_ms);
+    const uint32_t v_gone = track(features_.vibration && !s.vib_valid,
+                                  vib_missing_since_ms_, t_ms);
+    const uint32_t t_gone = track(features_.temperature && !s.temp_valid,
+                                  temp_missing_since_ms_, t_ms);
     const uint32_t worst = std::max({p_gone, v_gone, t_gone});
     if (worst > limits_.sensor_timeout_ms) {
       return Fault{FaultCode::SensorFail, FaultSeverity::Soft,

@@ -34,7 +34,11 @@ enum class FaultSeverity : uint8_t {
 /// Fehlerursachen. Reihenfolge = Prioritaet (erste gewinnt).
 enum class FaultCode : uint8_t {
   None = 0,
-  EStop,          ///< Not-Aus-Rueckmeldung offen
+  // Es gibt bewusst keinen Not-Aus-Fehler: Der Not-Aus ist ein
+  // Zwischenstecker in der Netzzuleitung. Loest er aus, ist die ganze
+  // Anlage stromlos - der ESP32 eingeschlossen -, und es gibt niemanden
+  // mehr, der einen Fehler melden koennte. Den Wiederanlaufschutz
+  // uebernimmt der Zustand Locked nach jedem Neustart.
   OverSpeed,      ///< Drehzahl ueber Abschaltgrenze
   VibrationTrip,  ///< Vibrationsgrenzwert ueberschritten
   VibrationJump,  ///< ploetzlicher Vibrationsanstieg
@@ -89,11 +93,13 @@ struct SensorSnapshot {
   float vib_order9_g = 0.0f; ///< Amplitude bei 9-facher Drehfrequenz (Z_Rotor = 9)
   float vib_peak_g = 0.0f;
   bool vib_valid = false;
+  /// false, wenn die Schaufelordnung ueber Nyquist liegt und deshalb
+  /// NICHT gemessen wurde (ADXL345 ueber I2C: immer). `vib_order9_g`
+  /// ist dann 0 und keine Messung.
+  bool vib_blade_valid = false;
 
   float temp_c = 0.0f;
   bool temp_valid = false;
-
-  bool estop_ok = true;      ///< false = Not-Aus ausgeloest/Hilfskontakt offen
 };
 
 const char* toString(FanState s);

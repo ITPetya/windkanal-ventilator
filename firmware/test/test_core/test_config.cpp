@@ -71,26 +71,53 @@ void run_config_tests() {
     CHECK(!notes.empty());
   }
 
-  WK_CASE("Abtastrate wird auf 3200 Hz korrigiert") {
+  WK_CASE("Abtastrate wird auf eine Geraetestufe gerundet") {
     Config c;
-    c.sensors.adxl_odr_hz = 800.0f;
+    c.sensors.adxl_odr_hz = 777.0f;   // keine Stufe des ADXL345
     std::vector<std::string> notes;
     c.validate(&notes);
-    CHECK_NEAR(c.sensors.adxl_odr_hz, 3200.0f, 0.1);
+    CHECK_NEAR(c.sensors.adxl_odr_hz, 800.0f, 0.1);
     CHECK(!notes.empty());
   }
 
-  WK_CASE("1600 Hz wird als Aliasing-Risiko gemeldet") {
+  // Der I2C-Bus und nicht der Sensor setzt die Obergrenze: Ein Messwert
+  // braucht rund 83 Bitzeiten, mehr als 75 % Buslast wird nicht
+  // zugelassen.
+  WK_CASE("Abtastrate wird am I2C-Takt gekappt") {
     Config c;
-    c.sensors.adxl_odr_hz = 1600.0f;   // zulaessig, aber grenzwertig
+    c.sensors.i2c_hz = 100000;
+    c.sensors.adxl_odr_hz = 3200.0f;   // bei 100 kHz unmoeglich
+    std::vector<std::string> notes;
+    c.validate(&notes);
+    CHECK_NEAR(c.sensors.adxl_odr_hz, 800.0f, 0.1);
+    bool warned = false;
+    for (const std::string& n : notes) {
+      if (n.find("I2C-Takt") != std::string::npos) warned = true;
+    }
+    CHECK(warned);
+  }
+
+  WK_CASE("hoeherer I2C-Takt erlaubt eine hoehere Abtastrate") {
+    Config c;
+    c.sensors.i2c_hz = 400000;
+    c.sensors.adxl_odr_hz = 1600.0f;
     std::vector<std::string> notes;
     c.validate(&notes);
     CHECK_NEAR(c.sensors.adxl_odr_hz, 1600.0f, 0.1);
-    bool warned = false;
-    for (const std::string& n : notes) {
-      if (n.find("Abtastrate") != std::string::npos) warned = true;
-    }
-    CHECK(warned);
+  }
+
+  WK_CASE("Standardabtastrate traegt die Ordnungen 1 bis 4") {
+    Config c;
+    c.validate();
+    // Nyquist bei 800 Hz ist 400 Hz; Drehfrequenz bei Nenndrehzahl
+    // 91,7 Hz. 4 * 91,7 = 367 Hz < 400 Hz, 5 * 91,7 = 458 Hz > 400 Hz.
+    const float f_rot = c.limits.n_nominal_rpm / 60.0f;
+    const float nyquist = 0.5f * c.sensors.adxl_odr_hz;
+    CHECK(4.0f * f_rot < nyquist);
+    CHECK(5.0f * f_rot > nyquist);
+    // Die Schaufelordnung ist ueber I2C nicht messbar - bekannt und
+    // dokumentiert (src/hal/Adxl345.h).
+    CHECK(c.sensors.blade_count * f_rot > nyquist);
   }
 
   WK_CASE("vertauschte Spannungsgrenzen werden getauscht") {

@@ -251,6 +251,9 @@ std::string WebServerApp::telemetryJson() {
   doc["n_trip"] = st.n_trip_rpm;
   doc["thr"] = st.throttle_pct;
   doc["thr_req"] = st.throttle_request_pct;
+  // Gasgrenze: in Stufe 1 die einzige Drehzahlbegrenzung, deshalb
+  // immer mitgesendet.
+  doc["thr_limit"] = st.throttle_limit_pct;
   doc["esc_us"] = app_->esc().lastUs();
   doc["u"] = s.voltage_v;
   doc["i"] = s.current_a;
@@ -263,7 +266,7 @@ std::string WebServerApp::telemetryJson() {
   doc["vib_valid"] = s.vib_valid;
   doc["temp"] = s.temp_c;
   doc["temp_valid"] = s.temp_valid;
-  doc["estop_ok"] = s.estop_ok;
+  doc["vib_blade_valid"] = s.vib_blade_valid;
   doc["warn"] = st.warnings;
   doc["adj"] = st.setpoint_adjusted;
   doc["trav"] = st.traversing;
@@ -304,6 +307,7 @@ std::string WebServerApp::statusJson() {
   doc["password_is_default"] = password_is_default_;
   doc["simulate"] = app_->sensors().simulating();
   doc["clients"] = clients();
+  doc["features"] = featuresJson();
 
   JsonArray b = doc["blocked"].to<JsonArray>();
   for (const BlockedRange& r : app_->config().blocked.all()) {
@@ -316,6 +320,25 @@ std::string WebServerApp::statusJson() {
   std::string out;
   serializeJson(doc, out);
   return out;
+}
+
+/// Welche Messgroessen und Funktionen es gerade gibt. Die Oberflaeche
+/// blendet danach aus, was in dieser Ausbaustufe nicht existiert -
+/// besser als Felder mit 0,00 zu zeigen, die keine Messung sind.
+JsonDocument WebServerApp::featuresJson() {
+  const Features& f = app_->config().features;
+  const SensorDiagnostics& d = app_->sensors().diagnostics();
+  JsonDocument doc;
+  doc["stage"] = d.build_stage;
+  doc["speed"] = f.speed;
+  doc["power"] = f.power;
+  doc["vibration"] = f.vibration;
+  doc["temperature"] = f.temperature;
+  doc["speed_control"] = f.speedControl();
+  doc["resonance"] = f.resonance();
+  doc["blade_order"] = f.vibration && d.blade_order_measurable;
+  doc["simulate"] = d.simulating;
+  return doc;
 }
 
 std::string WebServerApp::blockedJson() {
@@ -361,12 +384,26 @@ std::string WebServerApp::infoJson() {
   net["clients"] = clients();
   net["text"] = wifi_->describe();
 
+  doc["stage"] = d.build_stage;
+  doc["features"] = featuresJson();
+  doc["throttle_limit_pct"] = app_->config().throttleLimitPct(false);
+  doc["throttle_limit_test_pct"] = app_->config().throttleLimitPct(true);
+
   JsonObject sen = doc["sensors"].to<JsonObject>();
+  // `*_built` sagt, ob der Treiber ueberhaupt einkompiliert ist. Fehlt
+  // er, ist "nicht erkannt" keine Stoerung, sondern die Ausbaustufe.
+  sen["hall_built"] = d.hall_built;
+  sen["ina_built"] = d.ina_built;
+  sen["adxl_built"] = d.adxl_built;
+  sen["ds18b20_built"] = d.ds18b20_built;
+  sen["i2c_hz"] = d.i2c_hz;
   sen["ina226"] = d.ina_present;
   sen["ina_cal"] = d.ina_calibration;
   sen["adxl345"] = d.adxl_present;
+  sen["adxl_addr"] = d.adxl_address;
   sen["adxl_odr_hz"] = d.adxl_odr_hz;
   sen["adxl_aliasfree_rpm"] = d.adxl_max_aliasfree_rpm;
+  sen["blade_order_measurable"] = d.blade_order_measurable;
   sen["ds18b20"] = d.ds18b20_present;
   sen["ds18b20_rom"] = d.ds18b20_rom;
   sen["hall_pulses"] = d.hall_pulses;
@@ -862,7 +899,7 @@ void WebServerApp::handleCommand(AsyncWebServerRequest* request,
     if (st == FanState::Running || st == FanState::Stopping) {
       res = CommandResult::reject("Simulation nur im Stillstand umschalten");
     } else {
-      app_->sensors().setSimulate(o["value"] | false);
+      app_->setSimulate(o["value"] | false);
       app_->storage().saveConfig(app_->config(), app_->log());
       res = CommandResult::accept();
     }

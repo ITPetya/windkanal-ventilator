@@ -1,35 +1,53 @@
 #include "SensorHub.h"
 
 #include <Arduino.h>
-#include <Wire.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <freertos/task.h>
 
 #include <cmath>
+#include <string>
 
 #include "Pins.h"
+
+#if WK_WITH_ADXL345 || WK_WITH_INA226
+#include <Wire.h>
+#define WK_USE_I2C 1
+#else
+#define WK_USE_I2C 0
+#endif
 
 namespace wk {
 namespace {
 
-SemaphoreHandle_t g_vib_sem = nullptr;
-SemaphoreHandle_t g_vib_mutex = nullptr;
-SensorHub* g_hub = nullptr;
-
-void IRAM_ATTR adxlIsr() {
-  if (g_vib_sem != nullptr) {
-    BaseType_t woken = pdFALSE;
-    xSemaphoreGiveFromISR(g_vib_sem, &woken);
-    if (woken == pdTRUE) portYIELD_FROM_ISR();
-  }
-}
+SemaphoreHandle_t g_vib_mutex = nullptr;   ///< schuetzt den Akkumulator
+SemaphoreHandle_t g_i2c_mutex = nullptr;   ///< schuetzt den I2C-Bus
 
 void vibrationTaskEntry(void* arg) {
   static_cast<SensorHub*>(arg)->vibrationTaskBody();
 }
 
-constexpr std::size_t kBlock = 32;
+/// Werte je Durchlauf. 16 entspricht 20 ms bei 800 Hz.
+constexpr std::size_t kBlock = 16;
+
+std::string i2(int v) { return std::to_string(v); }
+
+/// RAII fuer den Busmutex. Kein Mutex (Stufe 1) heisst: immer frei.
+struct I2cLock {
+  bool held = false;
+  explicit I2cLock(uint32_t wait_ms) {
+    if (g_i2c_mutex == nullptr) {
+      held = true;
+      return;
+    }
+    held = (xSemaphoreTake(g_i2c_mutex, pdMS_TO_TICKS(wait_ms)) == pdTRUE);
+  }
+  ~I2cLock() {
+    if (held && g_i2c_mutex != nullptr) xSemaphoreGive(g_i2c_mutex);
+  }
+  I2cLock(const I2cLock&) = delete;
+  I2cLock& operator=(const I2cLock&) = delete;
+};
 
 }  // namespace
 
@@ -40,55 +58,87 @@ void SensorHub::begin(Config& cfg, EventLog& log) {
 
   const uint32_t t = millis();
 
-  // --- Not-Aus-Rueckmeldung ------------------------------------------
-  if (pins::ESTOP_SENSE_ENABLED) {
-    pinMode(pins::ESTOP_SENSE, INPUT_PULLUP);
-  }
+  diag_.build_stage = Features::buildStage();
+  diag_.hall_built = (WK_WITH_HALL != 0);
+  diag_.ina_built = (WK_WITH_INA226 != 0);
+  diag_.adxl_built = (WK_WITH_ADXL345 != 0);
+  diag_.ds18b20_built = (WK_WITH_DS18B20 != 0);
+
+  log_->info("stage",
+             "Ausbaustufe " + i2(diag_.build_stage) + ": Hall " +
+                 (diag_.hall_built ? "ja" : "nein") + ", INA226 " +
+                 (diag_.ina_built ? "ja" : "nein") + ", ADXL345 " +
+                 (diag_.adxl_built ? "ja" : "nein") + ", DS18B20 " +
+                 (diag_.ds18b20_built ? "ja" : "nein"),
+             t);
+
+#if WK_USE_I2C
+  g_i2c_mutex = xSemaphoreCreateMutex();
+  Wire.begin(pins::I2C_SDA, pins::I2C_SCL, cfg.sensors.i2c_hz);
+  diag_.i2c_hz = cfg.sensors.i2c_hz;
+#endif
 
   // --- Drehzahl -------------------------------------------------------
+#if WK_WITH_HALL
   hall_.begin(pins::HALL, cfg.sensors.hall_pulses_per_rev,
               static_cast<int>(cfg.sensors.hall_average),
               cfg.sensors.hall_min_interval_us, cfg.limits.hall_timeout_ms);
+#endif
 
   // --- Leistung -------------------------------------------------------
-  Wire.begin(pins::I2C_SDA, pins::I2C_SCL, 400000);
-  diag_.ina_present =
-      ina_.begin(Ina226::kDefaultAddress, cfg.sensors.shunt_mohm,
-                 cfg.sensors.ina_max_current_a);
-  diag_.ina_calibration = ina_.calibration();
+#if WK_WITH_INA226
+  {
+    I2cLock lock(50);
+    diag_.ina_present =
+        ina_.begin(Ina226::kDefaultAddress, cfg.sensors.shunt_mohm,
+                   cfg.sensors.ina_max_current_a);
+    diag_.ina_calibration = ina_.calibration();
+  }
   if (diag_.ina_present) {
     log_->info("sensor.ina226",
-               "INA226 erkannt, CAL = " + std::to_string(ina_.calibration()), t);
+               "INA226 erkannt, CAL = " + i2(ina_.calibration()), t);
   } else if (!simulate_) {
     log_->warn("sensor.ina226", "INA226 antwortet nicht (I2C 0x40)", t);
   }
+#endif
 
   // --- Vibration ------------------------------------------------------
-  diag_.adxl_present =
-      adxl_.begin(pins::ADXL_CS, pins::SPI_SCLK, pins::SPI_MISO, pins::SPI_MOSI,
-                  pins::ADXL_INT1, cfg.sensors.adxl_odr_hz);
-  diag_.adxl_odr_hz = adxl_.odrHz();
-  diag_.adxl_max_aliasfree_rpm = adxl_.maxAliasFreeRpm(cfg.sensors.blade_count);
+#if WK_WITH_ADXL345
+  {
+    I2cLock lock(50);
+    diag_.adxl_present = adxl_.begin(cfg.sensors.adxl_odr_hz);
+    diag_.adxl_address = adxl_.address();
+    diag_.adxl_odr_hz = adxl_.odrHz();
+    diag_.adxl_max_aliasfree_rpm =
+        adxl_.maxAliasFreeRpm(cfg.sensors.blade_count);
+  }
+  diag_.blade_order_measurable =
+      diag_.adxl_max_aliasfree_rpm >= cfg.limits.n_max_normal_rpm;
   if (diag_.adxl_present) {
     log_->info("sensor.adxl345",
-               "ADXL345 erkannt, " + std::to_string(static_cast<int>(adxl_.odrHz())) +
-                   " Hz, Ordnung " + std::to_string(cfg.sensors.blade_count) +
-                   " aliasfrei bis " +
-                   std::to_string(static_cast<int>(diag_.adxl_max_aliasfree_rpm)) +
-                   " 1/min",
+               "ADXL345 erkannt auf 0x" +
+                   std::string(diag_.adxl_address == 0x53 ? "53" : "1D") + ", " +
+                   i2(static_cast<int>(adxl_.odrHz())) + " Hz",
                t);
-    if (diag_.adxl_max_aliasfree_rpm < cfg.limits.n_max_test_rpm) {
+    if (!diag_.blade_order_measurable) {
+      // Keine Stoerung, sondern eine Eigenschaft der Verdrahtung: Durch
+      // die 8-polige Buchse passt nur I2C, und I2C traegt bei 100 kHz
+      // keine 3200 Hz. Die 1. bis 4. Ordnung bleiben messbar.
       log_->warn("sensor.adxl345",
-                 "Abtastrate zu niedrig: Schaufelpassierfrequenz oberhalb von " +
-                     std::to_string(static_cast<int>(diag_.adxl_max_aliasfree_rpm)) +
-                     " 1/min nicht mehr eindeutig messbar",
+                 "Schaufelordnung (" + i2(cfg.sensors.blade_count) +
+                     ". Ordnung) nur bis " +
+                     i2(static_cast<int>(diag_.adxl_max_aliasfree_rpm)) +
+                     " 1/min messbar - darueber wird sie NICHT ausgewertet "
+                     "(I2C-Grenze, s. src/hal/Adxl345.h)",
                  t);
     }
   } else if (!simulate_) {
-    log_->warn("sensor.adxl345", "ADXL345 antwortet nicht (SPI)", t);
+    log_->warn("sensor.adxl345", "ADXL345 antwortet nicht (I2C 0x53/0x1D)", t);
   }
+#endif
 
   // --- Temperatur -----------------------------------------------------
+#if WK_WITH_DS18B20
   diag_.ds18b20_present = ds_.begin(pins::ONEWIRE);
   diag_.ds18b20_rom = ds_.romId();
   if (diag_.ds18b20_present) {
@@ -97,6 +147,7 @@ void SensorHub::begin(Config& cfg, EventLog& log) {
   } else if (!simulate_) {
     log_->warn("sensor.ds18b20", "DS18B20 antwortet nicht (1-Wire)", t);
   }
+#endif
 
   // --- Simulation -----------------------------------------------------
   SimulationConfig sc;
@@ -110,16 +161,15 @@ void SensorHub::begin(Config& cfg, EventLog& log) {
                   cfg.sensors.blade_count);
 
   // --- Vibrationstask -------------------------------------------------
-  g_hub = this;
-  g_vib_sem = xSemaphoreCreateBinary();
+  // Wird in jeder Ausbaustufe angelegt: In Stufe 1 fuettert sie im
+  // Simulationsbetrieb das Modell in denselben Akkumulator, und ohne
+  // Simulation kehrt sie sofort zurueck.
   g_vib_mutex = xSemaphoreCreateMutex();
-  if (diag_.adxl_present && pins::ADXL_INT1 >= 0) {
-    attachInterrupt(digitalPinToInterrupt(pins::ADXL_INT1), adxlIsr, RISING);
-  }
   running_ = true;
-  // Prioritaet 6: hoeher als die Regelung (5), weil die Task nur kurz
-  // laeuft (ca. 0,3 ms je 7,8 ms) und der FIFO sonst ueberlaeuft.
-  xTaskCreatePinnedToCore(vibrationTaskEntry, "vib", 4096, this, 6, nullptr, 1);
+  // Prioritaet 4, also UNTER der Regelung (5). Begruendung im Header:
+  // ein Block ueber I2C dauert rund 14 ms und darf den Regeltakt nicht
+  // verdraengen.
+  xTaskCreatePinnedToCore(vibrationTaskEntry, "vib", 4096, this, 4, nullptr, 1);
 
   if (simulate_) {
     log_->warn("sim.on",
@@ -129,10 +179,12 @@ void SensorHub::begin(Config& cfg, EventLog& log) {
 
 void SensorHub::applyConfig() {
   if (cfg_ == nullptr) return;
+#if WK_WITH_HALL
   hall_.configure(cfg_->sensors.hall_pulses_per_rev,
                   static_cast<int>(cfg_->sensors.hall_average),
                   cfg_->sensors.hall_min_interval_us,
                   cfg_->limits.hall_timeout_ms);
+#endif
   accu_.configure(cfg_->sensors.adxl_window, cfg_->sensors.adxl_odr_hz,
                   cfg_->sensors.blade_count);
   SimulationConfig sc = sim_.config();
@@ -147,11 +199,20 @@ void SensorHub::setSimulate(bool on) {
   simulate_ = on;
   if (cfg_ != nullptr) cfg_->sensors.simulate = on;
   sim_.reset();
-  accu_.reset();
+  if (g_vib_mutex != nullptr &&
+      xSemaphoreTake(g_vib_mutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+    accu_.reset();
+    xSemaphoreGive(g_vib_mutex);
+  }
+  // Beim Umschalten sind die alten Werte ungueltig - sonst stehen nach
+  // dem Abschalten der Simulation gerechnete Zahlen in der Anzeige.
+  snapshot_ = SensorSnapshot{};
+  vib_ = VibrationResult{};
   if (log_ != nullptr) {
     if (on) {
       log_->warn("sim.on",
-                 "SIMULATIONSBETRIEB eingeschaltet - keine echten Messwerte",
+                 "SIMULATIONSBETRIEB eingeschaltet - keine echten Messwerte, "
+                 "alle Messgroessen kommen aus dem Modell",
                  millis());
     } else {
       log_->info("sim.off", "Simulationsbetrieb ausgeschaltet", millis());
@@ -172,37 +233,48 @@ void SensorHub::update(uint32_t now_ms, float throttle_pct, float dt_s) {
     snapshot_.power_valid = true;
     snapshot_.temp_c = sim_.temp_c();
     snapshot_.temp_valid = true;
-    snapshot_.estop_ok = true;
   } else {
+#if WK_WITH_HALL
     hall_.update();
     snapshot_.n_rpm = hall_.rpm();
     snapshot_.n_valid = hall_.valid();
+#else
+    snapshot_.n_rpm = 0.0f;
+    snapshot_.n_valid = false;
+#endif
 
+#if WK_WITH_INA226
     // INA226 liefert alle ca. 35 ms einen neuen Wert; haeufigeres Lesen
     // schadet nicht (dann derselbe Wert), kostet aber I2C-Zeit.
-    static uint32_t last_ina_ms = 0;
-    if (now_ms - last_ina_ms >= 30) {
-      last_ina_ms = now_ms;
-      if (ina_.read()) {
-        snapshot_.voltage_v = ina_.voltage_v();
-        snapshot_.current_a = ina_.current_a();
-        snapshot_.power_w = ina_.power_w();
-        snapshot_.power_valid = true;
-      } else {
-        snapshot_.power_valid = false;
+    if (now_ms - last_ina_ms_ >= 30) {
+      // Kurze Wartezeit: Laeuft gerade ein ADXL-Block (bis 14 ms),
+      // wird dieser Takt uebersprungen und im naechsten (20 ms spaeter)
+      // erneut versucht - `last_ina_ms_` bleibt dafuer stehen. Lange
+      // blockieren waere schlimmer: Es wuerde den Regeltakt verzoegern.
+      I2cLock lock(2);
+      if (lock.held) {
+        last_ina_ms_ = now_ms;
+        if (ina_.read()) {
+          snapshot_.voltage_v = ina_.voltage_v();
+          snapshot_.current_a = ina_.current_a();
+          snapshot_.power_w = ina_.power_w();
+          snapshot_.power_valid = true;
+        } else {
+          snapshot_.power_valid = false;
+        }
       }
     }
+#else
+    snapshot_.power_valid = false;
+#endif
 
+#if WK_WITH_DS18B20
     ds_.update(now_ms);
     snapshot_.temp_c = ds_.celsius();
     snapshot_.temp_valid = ds_.valid();
-
-    if (pins::ESTOP_SENSE_ENABLED) {
-      // Ruhestromprinzip: LOW = betriebsbereit
-      snapshot_.estop_ok = (digitalRead(pins::ESTOP_SENSE) == LOW);
-    } else {
-      snapshot_.estop_ok = true;
-    }
+#else
+    snapshot_.temp_valid = false;
+#endif
   }
 
   f_rot_hz_ = snapshot_.n_valid ? snapshot_.n_rpm / 60.0f : 0.0f;
@@ -215,19 +287,27 @@ void SensorHub::update(uint32_t now_ms, float throttle_pct, float dt_s) {
     xSemaphoreGive(g_vib_mutex);
     snapshot_.vib_rms_g = vib_.rms_g;
     snapshot_.vib_peak_g = vib_.peak_g;
-    snapshot_.vib_order1_g = vib_.order1_g;
-    snapshot_.vib_order9_g = vib_.order_blade_g;
+    snapshot_.vib_order1_g = vib_.orders_valid ? vib_.order1_g : 0.0f;
+    snapshot_.vib_order9_g = vib_.blade_order_valid ? vib_.order_blade_g : 0.0f;
+    snapshot_.vib_blade_valid = vib_.blade_order_valid;
     // Gueltig, sobald ein Fenster vorliegt und der Sensor (bzw. die
     // Simulation) laeuft.
-    snapshot_.vib_valid = have && (simulate_ || diag_.adxl_present);
+    const bool sensor_live = simulate_ || diag_.adxl_present;
+    snapshot_.vib_valid = have && sensor_live;
   }
 
   diag_.simulating = simulate_;
+#if WK_WITH_HALL
   diag_.hall_pulses = hall_.pulseCount();
   diag_.hall_glitches = hall_.glitchCount();
   diag_.hall_age_ms = hall_.ageMs();
+#endif
   diag_.vib_windows = vib_windows_;
+#if WK_WITH_ADXL345
+  diag_.vib_overruns = vib_overruns_ + adxl_.overruns();
+#else
   diag_.vib_overruns = vib_overruns_;
+#endif
 }
 
 void SensorHub::readVibrationBlock(float f_rot_hz) {
@@ -250,10 +330,18 @@ void SensorHub::readVibrationBlock(float f_rot_hz) {
     sim_.fillVibration(ax, ay, az, want, fs);
     n = want;
   } else {
+#if WK_WITH_ADXL345
     if (!diag_.adxl_present) return;
-    const uint8_t level = adxl_.fifoLevel();
-    if (level >= Adxl345::kFifoDepth) ++vib_overruns_;
+    // Der Busmutex wird hier EINMAL je Block genommen - innerhalb von
+    // Adxl345::readFifo liegen sonst 16 einzelne Sperrzyklen, und
+    // zwischen zwei Werten muss der FIFO ohnehin nachruecken. 20 ms
+    // Wartezeit: Der INA226 haelt den Bus nie laenger als 1 ms.
+    I2cLock lock(20);
+    if (!lock.held) return;
     n = adxl_.readFifo(ax, ay, az, kBlock);
+#else
+    return;
+#endif
   }
   if (n == 0) return;
 
@@ -267,13 +355,21 @@ void SensorHub::readVibrationBlock(float f_rot_hz) {
 void SensorHub::vibrationTaskBody() {
   last_vib_ms_ = millis();
   while (running_) {
-    // Auf den Watermark-Interrupt warten; ohne INT1-Leitung oder im
-    // Simulationsbetrieb laeuft es ueber den Timeout weiter.
-    if (g_vib_sem != nullptr) {
-      xSemaphoreTake(g_vib_sem, pdMS_TO_TICKS(simulate_ ? 8 : 20));
-    } else {
-      vTaskDelay(pdMS_TO_TICKS(8));
+    // Ohne Vibrationsmessung und ohne Simulation gibt es nichts zu tun;
+    // dann schlaeft die Task lange und kostet nur ihren Stack.
+#if WK_WITH_ADXL345
+    const bool sensor_live = diag_.adxl_present;
+#else
+    const bool sensor_live = false;
+#endif
+    const bool active = simulate_ || sensor_live;
+    if (!active) {
+      vTaskDelay(pdMS_TO_TICKS(200));
+      continue;
     }
+    // Es gibt keine Interruptleitung (kein Pin in der GX12-8), also
+    // wird im Rhythmus eines halben FIFO-Inhalts abgefragt.
+    vTaskDelay(pdMS_TO_TICKS(simulate_ ? 8 : 20));
     readVibrationBlock(f_rot_hz_);
   }
   vTaskDelete(nullptr);

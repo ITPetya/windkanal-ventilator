@@ -5,6 +5,8 @@
 
 #include <algorithm>
 
+#include "Pins.h"
+
 namespace wk {
 namespace {
 
@@ -62,7 +64,12 @@ bool HallTacho::begin(int pin, float pulses_per_rev, int average,
   for (int i = 0; i < kMaxAverage; ++i) g_periods_us[i] = 0;
   portEXIT_CRITICAL(&g_mux);
 
-  pinMode(pin_, INPUT_PULLUP);
+  // GPIO34 bis 39 des klassischen ESP32 haben KEINE internen Pull-ups
+  // und auch keine Pull-downs. pinMode(INPUT_PULLUP) wird dort still
+  // ignoriert - der Pull-up von 10 kOhm sitzt deshalb auf dem
+  // Lochraster (docs/Elektroschema.md 4.1). Pins::HALL_INTERNAL_PULLUP
+  // sagt, was gilt; so faellt es auf, wenn der Pin je wechselt.
+  pinMode(pin_, pins::HALL_INTERNAL_PULLUP ? INPUT_PULLUP : INPUT);
   // Fallende Flanke: der Open-Collector-Hall zieht bei Magnet auf LOW.
   attachInterrupt(digitalPinToInterrupt(pin_), hallIsr, FALLING);
   return true;

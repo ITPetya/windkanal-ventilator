@@ -27,6 +27,29 @@ void orderNote(float& lo, float& hi, const char* name,
 
 }  // namespace
 
+float Config::throttleLimitPct(bool test_mode) const {
+  const float n_ref = limits.n_nominal_rpm;
+  const float n_wanted =
+      test_mode ? n_ref * limits.overspeed_factor : n_ref;
+
+  float pct;
+  if (limits.throttle_at_nominal_pct > 0.0f && n_ref > 1.0f) {
+    // Gemessen: linear mitskalieren, weil n ~ Gas.
+    pct = limits.throttle_at_nominal_pct * (n_wanted / n_ref);
+  } else {
+    const float kv_u = pid.motor_kv * pid.supply_v;
+    // Ohne brauchbare Motordaten bleibt nur die harte Grenze. Das ist
+    // kein stiller Ausfall: validate() haelt KV und Spannung in
+    // sinnvollen Bereichen, dieser Zweig greift also praktisch nie.
+    pct = (kv_u > 1.0f) ? (100.0f * n_wanted / kv_u) : limits.throttle_max_pct;
+  }
+
+  if (pct > limits.throttle_max_pct) pct = limits.throttle_max_pct;
+  if (pct > Limits::kAbsMaxThrottlePct) pct = Limits::kAbsMaxThrottlePct;
+  if (pct < limits.throttle_min_pct) pct = limits.throttle_min_pct;
+  return pct;
+}
+
 void Config::validate(std::vector<std::string>* notes) {
   Limits& L = limits;
 
@@ -35,6 +58,10 @@ void Config::validate(std::vector<std::string>* notes) {
   clampNote(L.n_nominal_rpm, 500.0f, L.n_max_normal_rpm, "n_nominal", notes);
   clampNote(L.n_min_run_rpm, 200.0f, L.n_nominal_rpm, "n_min_run", notes);
   clampNote(L.n_trip_margin_pct, 1.0f, 20.0f, "n_trip_margin", notes);
+  // Der Pruefmodus darf hoechstens so weit gehen, wie die Auslegung
+  // tragt (Containment-Faktor 1,2) - und mindestens bis zur
+  // Nenndrehzahl, sonst waere er sinnlos.
+  clampNote(L.overspeed_factor, 1.0f, 1.2f, "overspeed_factor", notes);
 
   clampNote(L.vib_rms_trip_g, 0.05f, Limits::kAbsMaxVibG, "vib_rms_trip", notes);
   clampNote(L.vib_rms_warn_g, 0.01f, L.vib_rms_trip_g, "vib_rms_warn", notes);
@@ -58,6 +85,11 @@ void Config::validate(std::vector<std::string>* notes) {
   clampNote(L.throttle_max_pct, 10.0f, Limits::kAbsMaxThrottlePct, "throttle_max",
             notes);
   clampNote(L.throttle_min_pct, 0.0f, 20.0f, "throttle_min", notes);
+  // 0 bleibt 0 ("rechnen"); ein eingetragener Wert muss plausibel sein.
+  if (L.throttle_at_nominal_pct != 0.0f) {
+    clampNote(L.throttle_at_nominal_pct, 10.0f, Limits::kAbsMaxThrottlePct,
+              "throttle_at_nominal", notes);
+  }
 
   // --- Regler --------------------------------------------------------
   clampNote(pid.kp, 0.0f, 1.0f, "pid.kp", notes);
@@ -96,26 +128,55 @@ void Config::validate(std::vector<std::string>* notes) {
   clampNote(resonance.abort_vib_g, 0.05f, L.vib_rms_trip_g, "res.abort_vib", notes);
 
   // --- Messkette -----------------------------------------------------
-  // Nur 1600 oder 3200 Hz sind beim ADXL345 fuer die 9. Ordnung
-  // brauchbar; alles andere wird auf 3200 Hz gesetzt.
-  if (sensors.adxl_odr_hz != 1600.0f && sensors.adxl_odr_hz != 3200.0f) {
-    sensors.adxl_odr_hz = 3200.0f;
-    if (notes != nullptr) notes->push_back("adxl_odr auf 3200 Hz gesetzt");
+  // Der I2C-Takt bleibt in dem Rahmen, den die Verdrahtung tragt
+  // (4,7 kOhm Pull-up, 0,6 m Leitung).
+  clampNote(sensors.i2c_hz, 50000u, 400000u, "i2c_hz", notes);
+  // Nur Stufen, die der ADXL345 kann. Hoeher als 800 Hz ist ueber I2C
+  // bei 100 kHz nicht uebertragbar (Adxl345.h): 1600 und 3200 Hz
+  // werden deshalb nur mit entsprechend hoeherem Bustakt zugelassen.
+  {
+    const float allowed[] = {100.0f, 200.0f, 400.0f, 800.0f, 1600.0f, 3200.0f};
+    float best = allowed[0];
+    for (const float a : allowed) {
+      if (std::fabs(a - sensors.adxl_odr_hz) < std::fabs(best - sensors.adxl_odr_hz)) {
+        best = a;
+      }
+    }
+    if (best != sensors.adxl_odr_hz && notes != nullptr) {
+      notes->push_back("adxl_odr auf Geraetestufe gerundet");
+    }
+    sensors.adxl_odr_hz = best;
+    // Buszeit je Messwert: Start, Adresse+W, Registeradresse,
+    // Wiederholstart, Adresse+R, 6 Datenbytes - mit den Quittungsbits
+    // rund 83 Bitzeiten, bei 100 kHz also 0,83 ms. Bei 800 Hz sind das
+    // 66 % Buslast. Die restlichen 25 % der hier erlaubten 75 %
+    // tragen den INA226 (3 Register, 10mal je Sekunde: unter 1 %) und
+    // den Jitter der Abfrage.
+    const float per_sample_bits = 83.0f;
+    const float max_hz = 0.75f * static_cast<float>(sensors.i2c_hz) / per_sample_bits;
+    while (sensors.adxl_odr_hz > max_hz && sensors.adxl_odr_hz > 100.0f) {
+      sensors.adxl_odr_hz /= 2.0f;
+      if (notes != nullptr) {
+        notes->push_back("adxl_odr gesenkt: I2C-Takt zu niedrig");
+      }
+    }
   }
-  clampNote(sensors.adxl_window, 256u, 4096u, "adxl_window", notes);
+  clampNote(sensors.adxl_window, 128u, 4096u, "adxl_window", notes);
   clampNote(sensors.hall_pulses_per_rev, 1.0f, 12.0f, "hall_ppr", notes);
   clampNote(sensors.hall_average, 1u, 32u, "hall_average", notes);
   clampNote(sensors.hall_min_interval_us, 200u, 50000u, "hall_min_interval", notes);
   clampNote(sensors.shunt_mohm, 0.1f, 100.0f, "shunt", notes);
   clampNote(sensors.blade_count, 2, 40, "blade_count", notes);
 
-  // Aliasing-Pruefung: die hoechste zu messende Ordnung muss unter der
-  // Nyquist-Grenze liegen.
-  const float f_order_max =
-      sensors.blade_count * L.n_max_test_rpm / 60.0f;
-  if (f_order_max > 0.5f * sensors.adxl_odr_hz && notes != nullptr) {
-    notes->push_back("Abtastrate zu niedrig fuer die Schaufelpassierfrequenz");
-  }
+  // Aliasing wird hier NICHT als Korrektur gemeldet: Dass die
+  // Schaufelordnung (9., 825 1/min bei Nenndrehzahl) ueber I2C nicht
+  // messbar ist, ist eine bekannte Eigenschaft der Verdrahtung und
+  // keine verpfuschte Einstellung. `notes` bedeutet "die Firmware hat
+  // etwas geaendert" - eine Meldung bei jedem Speichern waere Laerm.
+  // Gemeldet wird es beim Hochlaufen im Ereignisprotokoll
+  // (SensorHub::begin) und in /api/info angezeigt. SignalAnalysis
+  // liefert fuer eine Ordnung oberhalb von Nyquist 0 statt eines
+  // gefalteten Werts.
 
   // --- Netz ----------------------------------------------------------
   clampNote(net.telemetry_hz, 1u, 25u, "telemetry_hz", notes);

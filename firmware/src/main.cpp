@@ -15,6 +15,7 @@
 #include <Arduino.h>
 
 #include "App.h"
+#include "hal/Pins.h"
 #include "net/WebServerApp.h"
 #include "net/WifiManager.h"
 
@@ -40,7 +41,9 @@ void printHelp() {
       "  h        Stopp (Rampe)\n"
       "  x        NOT-HALT (sofort Leerlauf)\n"
       "  q        Stoerung quittieren\n"
-      "  +/-      Solldrehzahl um 100 1/min aendern\n"
+      "  +/-      Gas um 1 % bzw. Solldrehzahl um 100 1/min aendern\n"
+      "           (je nach Betriebsart; Stufe 1 kennt nur Gas)\n"
+      "  y        Simulationsbetrieb an/aus (nur im Stillstand)\n"
       "  i        Netzwerk- und Sensordiagnose\n"
       "  e        letzte Ereignisse\n"
       "  c        Konfiguration als JSON\n"
@@ -53,33 +56,72 @@ void printHelp() {
 void printStatus() {
   const ControllerStatus& st = g_app.controller().status();
   const SensorSnapshot& s = g_app.sensors().snapshot();
-  Serial.printf(
-      "[%6lus] %-8s %-8s n_soll %5.0f  n_fuehr %5.0f  n_ist %5.0f  "
-      "Gas %5.1f%%  %5.2fV %5.2fA %6.1fW  vib %5.3fg (O1 %5.3f O9 %5.3f)  "
-      "%4.1fC  %s%s\n",
-      static_cast<unsigned long>(millis() / 1000), toString(st.state),
-      toString(st.mode), static_cast<double>(st.n_target_rpm),
-      static_cast<double>(st.n_cmd_rpm),
-      static_cast<double>(s.n_valid ? s.n_rpm : 0.0f),
-      static_cast<double>(st.throttle_pct), static_cast<double>(s.voltage_v),
-      static_cast<double>(s.current_a), static_cast<double>(s.power_w),
-      static_cast<double>(s.vib_rms_g), static_cast<double>(s.vib_order1_g),
-      static_cast<double>(s.vib_order9_g), static_cast<double>(s.temp_c),
-      st.fault.active() ? faultText(st.fault.code) : "-",
-      g_app.sensors().simulating() ? "  [SIMULATION]" : "");
+  const Features& f = g_app.config().features;
+  Serial.printf("[%6lus] %-8s %-8s ", static_cast<unsigned long>(millis() / 1000),
+                toString(st.state), toString(st.mode));
+  if (f.speed) {
+    Serial.printf("n_soll %5.0f  n_fuehr %5.0f  n_ist %5.0f  ",
+                  static_cast<double>(st.n_target_rpm),
+                  static_cast<double>(st.n_cmd_rpm),
+                  static_cast<double>(s.n_valid ? s.n_rpm : 0.0f));
+  }
+  // Gas und Gasgrenze stehen in jeder Ausbaustufe: In Stufe 1 sind sie
+  // die einzige Groesse, die den Betriebspunkt beschreibt.
+  Serial.printf("Gas %5.1f/%4.1f%%  ", static_cast<double>(st.throttle_pct),
+                static_cast<double>(st.throttle_limit_pct));
+  if (f.power) {
+    Serial.printf("%5.2fV %5.2fA %6.1fW  ", static_cast<double>(s.voltage_v),
+                  static_cast<double>(s.current_a),
+                  static_cast<double>(s.power_w));
+  }
+  if (f.vibration) {
+    Serial.printf("vib %5.3fg (O1 %5.3f", static_cast<double>(s.vib_rms_g),
+                  static_cast<double>(s.vib_order1_g));
+    // Die Schaufelordnung nur zeigen, wenn sie wirklich gemessen wurde -
+    // sonst stuende dort eine 0, die wie eine Messung aussieht.
+    if (s.vib_blade_valid) {
+      Serial.printf(" O%d %5.3f", g_app.config().sensors.blade_count,
+                    static_cast<double>(s.vib_order9_g));
+    } else {
+      Serial.print(F(" O9 ---"));
+    }
+    Serial.print(F(")  "));
+  }
+  if (f.temperature) Serial.printf("%4.1fC  ", static_cast<double>(s.temp_c));
+  Serial.printf("%s%s\n", st.fault.active() ? faultText(st.fault.code) : "-",
+                g_app.sensors().simulating() ? "  [SIMULATION]" : "");
 }
 
 void printDiagnostics() {
   const SensorDiagnostics& d = g_app.sensors().diagnostics();
   const RuntimeStats& r = g_app.stats();
+  // "nicht bestueckt" heisst: der Treiber ist gar nicht einkompiliert.
+  // Das ist keine Stoerung, sondern die Ausbaustufe.
+  auto state = [](bool built, bool present) {
+    return built ? (present ? "ja" : "NEIN") : "nicht bestueckt";
+  };
+  Serial.printf("\nAusbaustufe %d%s\n", d.build_stage,
+                d.simulating ? "  [SIMULATION: alle Messgroessen aus dem Modell]"
+                             : "");
+  Serial.printf("Sensoren:  Hall %s   INA226 %s (CAL %u)   DS18B20 %s %s\n",
+                state(d.hall_built, d.hall_pulses > 0 || d.hall_age_ms < 2000),
+                state(d.ina_built, d.ina_present), d.ina_calibration,
+                state(d.ds18b20_built, d.ds18b20_present), d.ds18b20_rom);
   Serial.printf(
-      "\nSensoren:  INA226 %s (CAL %u)   ADXL345 %s (%.0f Hz, Ordnung %d "
-      "aliasfrei bis %.0f 1/min)   DS18B20 %s %s\n",
-      d.ina_present ? "ja" : "NEIN", d.ina_calibration,
-      d.adxl_present ? "ja" : "NEIN", static_cast<double>(d.adxl_odr_hz),
+      "ADXL345:   %s (I2C 0x%02X, %.0f Hz, %u kHz Bus); Ordnung %d aliasfrei "
+      "bis %.0f 1/min -> %s\n",
+      state(d.adxl_built, d.adxl_present), d.adxl_address,
+      static_cast<double>(d.adxl_odr_hz), d.i2c_hz / 1000,
       g_app.config().sensors.blade_count,
       static_cast<double>(d.adxl_max_aliasfree_rpm),
-      d.ds18b20_present ? "ja" : "NEIN", d.ds18b20_rom);
+      d.blade_order_measurable ? "messbar" : "NICHT messbar, wird nicht gewertet");
+  Serial.printf("Gasgrenze: %.1f %% normal, %.1f %% im Pruefmodus "
+                "(KV %.0f, %.1f V, Nenndrehzahl %.0f 1/min)\n",
+                static_cast<double>(g_app.config().throttleLimitPct(false)),
+                static_cast<double>(g_app.config().throttleLimitPct(true)),
+                static_cast<double>(g_app.config().pid.motor_kv),
+                static_cast<double>(g_app.config().pid.supply_v),
+                static_cast<double>(g_app.config().limits.n_nominal_rpm));
   Serial.printf(
       "Drehzahl:  %lu Impulse, %lu verworfen, letzter vor %lu ms\n",
       static_cast<unsigned long>(d.hall_pulses),
@@ -151,11 +193,37 @@ void handleConsole() {
     case 'q': res = g_app.controller().clearFault(t); break;
     case '+':
     case '-': {
-      const float step = (ch == '+') ? 100.0f : -100.0f;
-      const float now_rpm = g_app.controller().status().n_request_rpm;
-      res = g_app.controller().setSpeedSetpoint(now_rpm + step, t);
-      if (res.ok) {
-        Serial.printf("Sollwert %.0f 1/min\n", static_cast<double>(now_rpm + step));
+      // Was verstellt wird, haengt an der Betriebsart: In Stufe 1 gibt
+      // es keinen Drehzahlsollwert, dort geht es um Gas - und zwar in
+      // 1-%-Schritten, wie es die Inbetriebnahme ohne Laufrad verlangt.
+      const ControllerStatus& st = g_app.controller().status();
+      if (st.mode == ControlMode::Throttle) {
+        const float step = (ch == '+') ? 1.0f : -1.0f;
+        const float want = st.throttle_request_pct + step;
+        res = g_app.controller().setThrottleSetpoint(want, t);
+        if (res.ok) Serial.printf("Gas %.1f %%\n", static_cast<double>(want));
+      } else {
+        const float step = (ch == '+') ? 100.0f : -100.0f;
+        const float want = st.n_request_rpm + step;
+        res = g_app.controller().setSpeedSetpoint(want, t);
+        if (res.ok) {
+          Serial.printf("Sollwert %.0f 1/min\n", static_cast<double>(want));
+        }
+      }
+      break;
+    }
+
+    case 'y': {
+      // Simulation nur im Stillstand - dieselbe Regel wie in der
+      // Oberflaeche.
+      const FanState state = g_app.controller().status().state;
+      if (state == FanState::Running || state == FanState::Stopping) {
+        res = CommandResult::reject("nur im Stillstand umschaltbar");
+      } else {
+        const bool on = !g_app.sensors().simulating();
+        g_app.setSimulate(on);
+        Serial.printf("Simulation %s\n", on ? "EIN" : "aus");
+        res = CommandResult::accept();
       }
       break;
     }
@@ -178,12 +246,32 @@ void handleConsole() {
 }  // namespace
 
 void setup() {
+  // ---------------------------------------------------------------------
+  // ALLERERSTE ANWEISUNG: Reglereingang auf LOW.
+  //
+  // GPIO25 ist beim Reset ein hochohmiger Eingang. Bis diese Zeile
+  // laeuft, haengt die Leitung zum Regler also in der Luft; ein
+  // externer Pull-down nach GND (Elektroschema, R1) haelt sie
+  // waehrenddessen unten. Hier wird sie aktiv auf LOW gelegt, bevor
+  // irgendetwas anderes passiert - insbesondere vor Serial.begin() und
+  // dem Dateisystem, die beide Zeit brauchen.
+  //
+  // Dauer-LOW ist KEIN gueltiger Servopuls: Der Regler bleibt
+  // unarmiert und laeuft nicht an. Das gueltige Leerlaufsignal
+  // (1000 us) setzt erst App::begin() ueber den LEDC, und zwar
+  // ebenfalls vor allem anderen.
+  // ---------------------------------------------------------------------
+  pinMode(pins::ESC_PWM, OUTPUT);
+  digitalWrite(pins::ESC_PWM, LOW);
+
   Serial.begin(115200);
   delay(200);
   Serial.println(F("\n\n=== Windkanal-Ventilatorsteuerung ==="));
   Serial.printf("Firmware %s %s, Chip %s, %lu kB Flash\n", __DATE__, __TIME__,
                 ESP.getChipModel(),
                 static_cast<unsigned long>(ESP.getFlashChipSize() / 1024));
+
+  Serial.printf("Ausbaustufe %d\n", wk::Features::buildStage());
 
   app = &g_app;
   g_app.begin();          // ESC-Leerlauf, Dateisystem, Konfiguration, Sensoren

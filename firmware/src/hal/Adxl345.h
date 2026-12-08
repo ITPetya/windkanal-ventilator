@@ -1,20 +1,38 @@
 // =====================================================================
-// ADXL345: Vibration, SPI, 3200 Hz ueber den internen FIFO
+// ADXL345: Vibration, I2C
 //
-// Warum 3200 Hz und nicht 1600 Hz (ausfuehrlich in
-// docs/Steuerung-Hardware.md 4.4): Die Schaufelpassierfrequenz ist die
-// 9. Ordnung und erreicht bei 6600 1/min 990 Hz. Bei 1600 Hz Abtastung
-// liegt Nyquist bei 800 Hz - die 9. Ordnung wuerde ab 5333 1/min in das
-// Nutzband zurueckfalten und die Resonanzmessung verfaelschen.
+// WARUM I2C UND NICHT SPI
+// Der Sensor sitzt am Ventilator, die Steuerung im Kasten; dazwischen
+// liegt eine 8-polige GX12-Buchse (docs/Elektroschema.md 4.1). Von
+// deren acht Pins gehen zwei an den Regler, einer ist 3,3 V und einer
+// Masse. Fuer SPI braeuchte man vier Signalleitungen plus Masse - das
+// passt nicht. Mit I2C reichen zwei, und der INA226 im Kasten haengt
+// ohnehin am selben Bus.
 //
-// Datenweg: FIFO im Stream-Modus mit Watermark 25. INT1 meldet sich
-// damit alle 25/3200 s = 7,8 ms; je Interrupt werden 25 x 6 Byte
-// gelesen (bei 5 MHz SPI rund 0,3 ms). Ohne FIFO muesste alle 312 us
-// ein Einzelwert geholt werden - das waere eine unnoetig harte
-// Echtzeitanforderung.
+// WAS DAS KOSTET
+// 1. Keine Interruptleitung. In der GX12-8 ist kein Pin fuer INT1
+//    uebrig, also wird der FIFO abgefragt statt gemeldet.
+// 2. Eine viel niedrigere Abtastrate. Ein Messwert sind 6 Byte; mit
+//    Registeradresse und Quittungsbits sind das rund 83 Bitzeiten,
+//    bei 100 kHz also 0,83 ms. Mehr als etwa 1200 Werte je Sekunde
+//    gibt der Bus nicht her. Mit Reserve bleiben 800 Hz - das ist der
+//    Standardwert (SensorConfig::adxl_odr_hz).
+//
+// FOLGE FUER DIE AUSWERTUNG
+// Bei 800 Hz liegt Nyquist bei 400 Hz. Bei Nenndrehzahl (5500 1/min,
+// Drehfrequenz 91,7 Hz) sind damit die 1. bis 4. Ordnung messbar. Die
+// Schaufelpassierfrequenz - 9. Ordnung, 825 Hz - ist mit I2C ueber
+// diese Buchse grundsaetzlich nicht messbar. SignalAnalysis lehnt eine
+// Ordnung oberhalb von Nyquist von sich aus ab und liefert dafuer 0,
+// statt einen gefalteten Wert zu erfinden.
+//
+// Wer die Schaufelordnung braucht, kommt um eine Aenderung an der
+// Hardware nicht herum (mehr Pins fuer SPI oder ein eigener
+// Mikrocontroller am Sensor).
 //
 // Messbereich +-16 g im FULL_RES-Modus: 3,9 mg/LSB unabhaengig vom
-// Bereich.
+// Bereich. Der FIFO laeuft weiter im Stream-Modus - er fuellt die
+// Luecken zwischen zwei Abfragen, auch ohne Interruptleitung.
 // =====================================================================
 #pragma once
 
@@ -27,38 +45,46 @@ class Adxl345 {
  public:
   static constexpr uint8_t kDeviceId = 0xE5;
   static constexpr float kLsbG = 0.0039f;   // FULL_RES: 3,9 mg/LSB
-  static constexpr uint8_t kWatermark = 25;
   static constexpr std::size_t kFifoDepth = 32;
+  /// Standardadresse (SDO/ALT ADDRESS auf GND, so sind die ueblichen
+  /// Breakout-Platinen beschaltet). 0x1D gilt bei SDO auf 3,3 V;
+  /// begin() probiert beide.
+  static constexpr uint8_t kAddrLow = 0x53;
+  static constexpr uint8_t kAddrHigh = 0x1D;
 
-  /// `odr_hz` 3200 oder 1600 (alles andere wird auf 3200 gesetzt)
-  bool begin(int cs_pin, int sclk, int miso, int mosi, int int1_pin,
-             float odr_hz);
+  /// Erwartet einen bereits gestarteten I2C-Bus (Wire.begin).
+  /// `odr_hz` wird auf den naechsten zulaessigen Wert des Bausteins
+  /// gelegt (100, 200, 400, 800, 1600, 3200 Hz).
+  bool begin(float odr_hz);
 
-  /// Liest alle anstehenden FIFO-Eintraege. Die Beschleunigungen werden
-  /// in g geschrieben. Rueckgabe: Anzahl gelesener Werte.
+  /// Liest alle anstehenden FIFO-Eintraege, hoechstens `max`.
+  /// Beschleunigungen in g. Rueckgabe: Anzahl gelesener Werte.
   std::size_t readFifo(float* ax, float* ay, float* az, std::size_t max);
 
   /// Anzahl der Werte im FIFO (0-32).
   uint8_t fifoLevel();
 
   bool present() const { return present_; }
+  uint8_t address() const { return addr_; }
   float odrHz() const { return odr_hz_; }
   /// Nyquist-Grenze der aktuellen Abtastrate.
   float nyquistHz() const { return 0.5f * odr_hz_; }
   /// Hoechste Drehzahl, bei der die `order`-te Ordnung noch aliasfrei
   /// messbar ist.
   float maxAliasFreeRpm(int order) const;
+  /// Zaehler fuer FIFO-Ueberlaeufe (Bus zu langsam oder Takt zu spaet).
+  uint32_t overruns() const { return overruns_; }
 
   uint8_t readRegister(uint8_t reg);
   void writeRegister(uint8_t reg, uint8_t value);
 
  private:
-  void readBuffer(uint8_t reg, uint8_t* dst, std::size_t len);
+  bool readBuffer(uint8_t reg, uint8_t* dst, std::size_t len);
 
-  int cs_ = -1;
-  int int1_ = -1;
+  uint8_t addr_ = kAddrLow;
   bool present_ = false;
-  float odr_hz_ = 3200.0f;
+  float odr_hz_ = 800.0f;
+  uint32_t overruns_ = 0;
 };
 
 }  // namespace wk

@@ -35,7 +35,6 @@ struct Rig {
   float temp_c = 30.0f;
   float vib_g = 0.08f;
   float current_a = 0.0f;
-  bool estop_ok = true;
   bool hall_ok = true;
   bool power_ok = true;
   bool vib_ok = true;
@@ -56,7 +55,6 @@ struct Rig {
     s.vib_valid = vib_ok;
     s.temp_c = temp_c;
     s.temp_valid = temp_ok;
-    s.estop_ok = estop_ok;
     return s;
   }
 
@@ -268,12 +266,29 @@ void run_controller_tests() {
     CHECK_NEAR(r.throttle, 0.0f, 1e-6);
   }
 
-  WK_CASE("Not-Aus-Rueckmeldung verriegelt auch im Stillstand") {
+  // Der Not-Aus ist ein Zwischenstecker in der Netzzuleitung; loest er
+  // aus, ist auch der ESP32 stromlos. Was danach zaehlt, ist allein der
+  // Wiederanlaufschutz: Nach dem Hochlaufen steht der Motor gesperrt,
+  // und zwar unabhaengig davon, was vorher gesetzt war.
+  WK_CASE("Nach dem Neustart ist der Motor gesperrt (Wiederanlaufschutz)") {
     Rig r;
-    r.estop_ok = false;
-    r.run(0.1);
-    CHECK(r.ctrl.status().state == FanState::Fault);
-    CHECK(r.ctrl.status().fault.code == FaultCode::EStop);
+    r.arm_and_start();
+    r.ctrl.setSpeedSetpoint(3000.0f, r.t);
+    r.run(2.0);
+    CHECK(r.ctrl.status().state == FanState::Running);
+    CHECK(r.throttle > 0.0f);
+
+    // Stromausfall durch den Not-Aus und Wiedereinschalten: Die
+    // Steuerung faengt mit begin() von vorn an.
+    r.ctrl.begin(r.t);
+    CHECK(r.ctrl.status().state == FanState::Locked);
+    CHECK(!r.ctrl.status().enabled);
+    r.run(1.0);
+    CHECK_NEAR(r.throttle, 0.0f, 1e-6);
+
+    // Start ohne Freigabe wird abgewiesen.
+    CHECK(!r.ctrl.start(r.t).ok);
+    CHECK(r.ctrl.status().state == FanState::Locked);
   }
 
   WK_CASE("Sollwert im Sperrbereich wird verschoben") {
@@ -355,7 +370,8 @@ void run_controller_tests() {
   WK_CASE("Gasvorgabe: Rampe auch in Prozent") {
     Rig r;
     r.ctrl.setMode(ControlMode::Throttle, r.t);
-    r.ctrl.setThrottleSetpoint(80.0f, r.t);
+    // 70 % liegt unter der gerechneten Gasgrenze von 71,6 %.
+    r.ctrl.setThrottleSetpoint(70.0f, r.t);
     r.arm_and_start();
     r.run(1.0);
     CHECK_NEAR(r.throttle, r.cfg.ramp.up_pct_s * 1.0f, 0.5);
@@ -363,14 +379,30 @@ void run_controller_tests() {
 
   WK_CASE("Gasvorgabe: Drehzahlbegrenzung greift ein") {
     Rig r;
+    // Gemessene Gasstellung fuer die Nenndrehzahl eintragen: Damit
+    // steigt die Gasgrenze auf 90 % und der Begrenzer bekommt
+    // ueberhaupt etwas zu tun (90 % -> 6912 1/min im Modell).
+    r.cfg.limits.throttle_at_nominal_pct = 90.0f;
+    r.ctrl.applyConfig();
     r.ctrl.setMode(ControlMode::Throttle, r.t);
-    r.ctrl.setThrottleSetpoint(90.0f, r.t);   // 90 % -> 6912 1/min
+    CHECK(r.ctrl.setThrottleSetpoint(90.0f, r.t).ok);
     r.arm_and_start();
     r.run(30.0);
     // Der Begrenzer muss unter die Abschaltdrehzahl (6300) drosseln
     CHECK(r.ctrl.status().state != FanState::Fault);
     CHECK(r.plant.n < 6300.0f);
     CHECK(r.throttle < 90.0f);
+  }
+
+  WK_CASE("Gasvorgabe: ueber der gerechneten Grenze wird abgewiesen") {
+    Rig r;
+    r.ctrl.setMode(ControlMode::Throttle, r.t);
+    // 100 * 5500 / (320 * 24) = 71,6 %
+    CHECK_NEAR(r.cfg.throttleLimitPct(false), 71.615f, 0.01);
+    const CommandResult res = r.ctrl.setThrottleSetpoint(80.0f, r.t);
+    CHECK(!res.ok);
+    CHECK(res.reason.find("Gasgrenze") != std::string::npos);
+    CHECK(r.ctrl.setThrottleSetpoint(71.0f, r.t).ok);
   }
 
   WK_CASE("Betriebsart nur im Stillstand umschaltbar") {

@@ -34,7 +34,6 @@ const char* toString(FaultSeverity s) {
 const char* toString(FaultCode c) {
   switch (c) {
     case FaultCode::None: return "none";
-    case FaultCode::EStop: return "estop";
     case FaultCode::OverSpeed: return "overspeed";
     case FaultCode::VibrationTrip: return "vibration_trip";
     case FaultCode::VibrationJump: return "vibration_jump";
@@ -53,7 +52,6 @@ const char* toString(FaultCode c) {
 const char* faultText(FaultCode c) {
   switch (c) {
     case FaultCode::None: return "kein Fehler";
-    case FaultCode::EStop: return "Not-Aus ausgeloest";
     case FaultCode::OverSpeed: return "Drehzahl ueber Abschaltgrenze";
     case FaultCode::VibrationTrip: return "Vibrationsgrenzwert ueberschritten";
     case FaultCode::VibrationJump: return "ploetzlicher Vibrationsanstieg";

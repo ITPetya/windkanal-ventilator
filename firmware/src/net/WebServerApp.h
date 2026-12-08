@@ -25,6 +25,7 @@
 // =====================================================================
 #pragma once
 
+#include <ArduinoJson.h>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -83,6 +84,7 @@ class WebServerApp {
   std::string statusJson();
   std::string infoJson();
   std::string blockedJson();
+  JsonDocument featuresJson();
   std::string telemetryJson();
 
   // --- Handler --------------------------------------------------------

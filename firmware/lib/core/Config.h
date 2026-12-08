@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "BlockedRanges.h"
+#include "Features.h"
 #include "Pid.h"
 #include "RampLimiter.h"
 
@@ -29,6 +30,10 @@ struct Limits {
   float n_max_test_rpm = 6600.0f;    ///< nur im freigeschalteten Pruefmodus
   float n_min_run_rpm = 1200.0f;     ///< darunter kein geregelter Betrieb
   float n_trip_margin_pct = 5.0f;    ///< Abschaltdrehzahl = Grenze * (1+x/100)
+  /// Pruefmodus: zulaessige Ueberdrehzahl als Faktor der Nenndrehzahl.
+  /// 1,2 ist der Containment-Faktor der Auslegung
+  /// (params/parameters.py: N_OVERSPEED_FACTOR).
+  float overspeed_factor = 1.2f;
 
   // --- Vibration (ADXL345, g) ---------------------------------------
   float vib_rms_warn_g = 0.50f;
@@ -53,8 +58,14 @@ struct Limits {
   unsigned sensor_timeout_ms = 2000; ///< Messkette gilt als ausgefallen
 
   // --- Stellbereich --------------------------------------------------
-  float throttle_max_pct = 90.0f;    ///< Ausgangsbegrenzung des Reglers
+  float throttle_max_pct = 90.0f;    ///< harte Ausgangsbegrenzung des Reglers
   float throttle_min_pct = 0.0f;
+  /// Gemessene Gasstellung, bei der der Ventilator die Nenndrehzahl
+  /// erreicht. 0 heisst "aus KV und Versorgungsspannung rechnen"
+  /// (s. Config::throttleLimitPct). Sobald die Drehzahl einmal
+  /// gemessen wurde, gehoert der wirkliche Wert hierher - er ist
+  /// immer groesser als der gerechnete, weil die Last Drehzahl kostet.
+  float throttle_at_nominal_pct = 0.0f;
 
   // --- Absolute Obergrenzen (nicht ueber die Oberflaeche aenderbar) --
   static constexpr float kAbsMaxRpm = 6600.0f;
@@ -90,8 +101,20 @@ struct ResonanceConfig {
 
 /// Messkette.
 struct SensorConfig {
-  float adxl_odr_hz = 3200.0f;   ///< 3200 Hz: 9. Ordnung bis 6600 1/min aliasfrei
-  unsigned adxl_window = 1024;   ///< Analysefenster (Samples)
+  /// I2C-Takt. 100 kHz passt zu den 4,7-kOhm-Pull-ups und den 0,6 m
+  /// Leitung der GX12-8 (docs/Elektroschema.md 4.1). Mehr braucht
+  /// kleinere Pull-ups - Hardwareaenderung, nicht Konfiguration.
+  unsigned i2c_hz = 100000;
+  /// Abtastrate des ADXL345. Ueber I2C sind bei 100 kHz rund 1200
+  /// Werte je Sekunde moeglich; 800 Hz lassen Reserve fuer den INA226
+  /// am selben Bus. Nyquist 400 Hz heisst: bei Nenndrehzahl sind die
+  /// 1. bis 4. Ordnung messbar, die Schaufelordnung (9., 825 Hz)
+  /// nicht. Begruendung in src/hal/Adxl345.h.
+  float adxl_odr_hz = 800.0f;
+  /// Analysefenster. 512 Werte bei 800 Hz sind 0,64 s Messzeit und
+  /// 1,56 Hz Frequenzaufloesung - fuer die 1. Ordnung (91,7 Hz bei
+  /// Nenndrehzahl) reichlich.
+  unsigned adxl_window = 512;
   float hall_pulses_per_rev = 1.0f;
   unsigned hall_average = 4;     ///< gleitender Mittelwert ueber n Perioden
   unsigned hall_min_interval_us = 2000;  ///< Entprellung (=> max 30000 1/min)
@@ -119,6 +142,12 @@ struct NetConfig {
 };
 
 struct Config {
+  /// Ausbaustufe. Kommt aus der Build-Option und wird nicht aus der
+  /// Konfigurationsdatei gelesen - wer keinen Sensor angeschlossen hat,
+  /// soll ihn nicht per JSON herbeireden koennen. Nur der
+  /// Simulationsbetrieb hebt sie auf Features::all().
+  Features features = Features::fromBuild();
+
   Limits limits{};
   PidConfig pid{};
   RampConfig ramp{};
@@ -126,6 +155,38 @@ struct Config {
   SensorConfig sensors{};
   NetConfig net{};
   BlockedRanges blocked{};
+
+  /// Hoechstdrehzahl der aktuellen Betriebsart.
+  float speedLimitRpm(bool test_mode) const {
+    return test_mode ? limits.n_max_test_rpm : limits.n_max_normal_rpm;
+  }
+
+  /// Gasgrenze in Prozent.
+  ///
+  /// In der offenen Steuerkette (Stufe 1, keine Drehzahlmessung) ist
+  /// das die einzige Drehzahlbegrenzung, die es gibt. Sie wird aus der
+  /// Leerlaufbeziehung des Motors gerechnet:
+  ///
+  ///     n = KV * U * Gas/100        ->    Gas = 100 * n / (KV * U)
+  ///
+  /// Mit KV = 320 1/min/V, U = 24 V und n = 5500 1/min (Nenndrehzahl
+  /// Rev. 5) ergibt das 71,6 % - entsprechend 1716 us Pulsbreite.
+  ///
+  /// Diese Beziehung gilt ohne Last und liefert damit die HOECHSTE
+  /// Drehzahl, die eine Gasstellung ueberhaupt erzeugen kann. Mit
+  /// Laufrad wird es weniger. Die Grenze ist also konservativ: Die
+  /// Nenndrehzahl kann rechnerisch nicht ueberschritten werden, der
+  /// Ventilator erreicht sie bei dieser Gasstellung aber womoeglich
+  /// noch nicht ganz. Das ist die richtige Richtung - ohne Messung
+  /// wird nach unten geirrt, nicht nach oben.
+  ///
+  /// Sobald die Drehzahl einmal gemessen wurde, tragt man die
+  /// gemessene Gasstellung in `limits.throttle_at_nominal_pct` ein;
+  /// dann wird von dort aus linear skaliert.
+  ///
+  /// Im Pruefmodus gilt die `overspeed_factor`-fache Nenndrehzahl.
+  /// Die harte Grenze `throttle_max_pct` wird nie ueberschritten.
+  float throttleLimitPct(bool test_mode) const;
 
   /// Begrenzt alle Werte auf sinnvolle Bereiche. Jede Korrektur wird in
   /// `notes` als Klartext vermerkt (fuer das Ereignisprotokoll).

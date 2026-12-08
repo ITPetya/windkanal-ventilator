@@ -21,6 +21,7 @@ void limitsTo(JsonObject o, const Limits& L) {
   o["n_max_test_rpm"] = L.n_max_test_rpm;
   o["n_min_run_rpm"] = L.n_min_run_rpm;
   o["n_trip_margin_pct"] = L.n_trip_margin_pct;
+  o["overspeed_factor"] = L.overspeed_factor;
   o["vib_rms_warn_g"] = L.vib_rms_warn_g;
   o["vib_rms_trip_g"] = L.vib_rms_trip_g;
   o["vib_jump_g"] = L.vib_jump_g;
@@ -36,6 +37,7 @@ void limitsTo(JsonObject o, const Limits& L) {
   o["arming_hold_ms"] = L.arming_hold_ms;
   o["sensor_timeout_ms"] = L.sensor_timeout_ms;
   o["throttle_max_pct"] = L.throttle_max_pct;
+  o["throttle_at_nominal_pct"] = L.throttle_at_nominal_pct;
   o["throttle_min_pct"] = L.throttle_min_pct;
 }
 
@@ -46,6 +48,7 @@ void limitsFrom(JsonObjectConst o, Limits& L) {
   L.n_max_test_rpm = o["n_max_test_rpm"] | L.n_max_test_rpm;
   L.n_min_run_rpm = o["n_min_run_rpm"] | L.n_min_run_rpm;
   L.n_trip_margin_pct = o["n_trip_margin_pct"] | L.n_trip_margin_pct;
+  L.overspeed_factor = o["overspeed_factor"] | L.overspeed_factor;
   L.vib_rms_warn_g = o["vib_rms_warn_g"] | L.vib_rms_warn_g;
   L.vib_rms_trip_g = o["vib_rms_trip_g"] | L.vib_rms_trip_g;
   L.vib_jump_g = o["vib_jump_g"] | L.vib_jump_g;
@@ -61,6 +64,8 @@ void limitsFrom(JsonObjectConst o, Limits& L) {
   L.arming_hold_ms = o["arming_hold_ms"] | L.arming_hold_ms;
   L.sensor_timeout_ms = o["sensor_timeout_ms"] | L.sensor_timeout_ms;
   L.throttle_max_pct = o["throttle_max_pct"] | L.throttle_max_pct;
+  L.throttle_at_nominal_pct =
+      o["throttle_at_nominal_pct"] | L.throttle_at_nominal_pct;
   L.throttle_min_pct = o["throttle_min_pct"] | L.throttle_min_pct;
 }
 
@@ -103,6 +108,7 @@ std::string Config::toJson(bool include_secrets) const {
   s["include_order_criterion"] = resonance.include_order_criterion;
 
   JsonObject c = doc["sensors"].to<JsonObject>();
+  c["i2c_hz"] = sensors.i2c_hz;
   c["adxl_odr_hz"] = sensors.adxl_odr_hz;
   c["adxl_window"] = sensors.adxl_window;
   c["hall_pulses_per_rev"] = sensors.hall_pulses_per_rev;
@@ -197,6 +203,7 @@ bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) 
 
   JsonObjectConst c = doc["sensors"].as<JsonObjectConst>();
   if (!c.isNull()) {
+    sensors.i2c_hz = c["i2c_hz"] | sensors.i2c_hz;
     sensors.adxl_odr_hz = c["adxl_odr_hz"] | sensors.adxl_odr_hz;
     sensors.adxl_window = c["adxl_window"] | sensors.adxl_window;
     sensors.hall_pulses_per_rev =

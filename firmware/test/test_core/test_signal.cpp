@@ -160,18 +160,56 @@ void run_signal_tests() {
                0.01);
   }
 
-  WK_CASE("analyseWindow erkennt Aliasing der Schaufelordnung") {
-    // 1600 Hz Abtastung, 6000 1/min -> 9. Ordnung 900 Hz > Nyquist 800 Hz
+  // Jede Ordnung wird einzeln gegen Nyquist geprueft: Eine nicht
+  // messbare Schaufelordnung darf die 1. Ordnung nicht mitnehmen.
+  WK_CASE("analyseWindow erkennt Aliasing je Ordnung getrennt") {
     const std::size_t n = 1024;
-    std::vector<float> ax(n, 0.0f), ay(n, 0.0f), az(n, 0.0f);
+    const float fs = 1600.0f;
+    const float f_rot = 100.0f;   // 6000 1/min
+    std::vector<float> ax(n), ay(n, 0.0f), az(n, 0.0f);
+    for (std::size_t i = 0; i < n; ++i) {
+      const double t = static_cast<double>(i) / fs;
+      ax[i] = 0.30f * static_cast<float>(std::sin(2.0 * kPi * f_rot * t));
+    }
+    // 9. Ordnung waere 900 Hz > Nyquist 800 Hz, die 1. nur 100 Hz.
     const VibrationResult r =
-        analyseWindow(ax.data(), ay.data(), az.data(), n, 1600.0f, 100.0f, 9);
-    CHECK(!r.orders_valid);
+        analyseWindow(ax.data(), ay.data(), az.data(), n, fs, f_rot, 9);
+    CHECK(r.orders_valid);            // 1. Ordnung ist messbar
+    CHECK(!r.blade_order_valid);      // Schaufelordnung nicht
+    CHECK_NEAR(r.order1_g, 0.30f, 0.01);
     CHECK_NEAR(r.order_blade_g, 0.0f, 1e-9);
-    // Mit 3200 Hz geht es
+
+    // Mit 3200 Hz geht beides.
     const VibrationResult r2 =
-        analyseWindow(ax.data(), ay.data(), az.data(), n, 3200.0f, 100.0f, 9);
+        analyseWindow(ax.data(), ay.data(), az.data(), n, 3200.0f, f_rot, 9);
     CHECK(r2.orders_valid);
+    CHECK(r2.blade_order_valid);
+
+    // Liegt schon die 1. Ordnung ueber Nyquist, gibt es gar nichts.
+    const VibrationResult r3 =
+        analyseWindow(ax.data(), ay.data(), az.data(), n, 100.0f, f_rot, 9);
+    CHECK(!r3.orders_valid);
+    CHECK(!r3.blade_order_valid);
+  }
+
+  // Der Fall der Stufe 2 wie verdrahtet: 800 Hz ueber I2C.
+  WK_CASE("800 Hz ueber I2C: Ordnungen 1 bis 4 messbar, 9. nicht") {
+    const std::size_t n = 512;
+    const float fs = 800.0f;
+    const float f_rot = 5500.0f / 60.0f;   // 91,67 Hz
+    std::vector<float> ax(n), ay(n, 0.0f), az(n, 0.0f);
+    for (std::size_t i = 0; i < n; ++i) {
+      const double t = static_cast<double>(i) / fs;
+      ax[i] = 0.12f * static_cast<float>(std::sin(2.0 * kPi * f_rot * t)) +
+              0.04f * static_cast<float>(std::sin(2.0 * kPi * 2 * f_rot * t));
+    }
+    const VibrationResult r =
+        analyseWindow(ax.data(), ay.data(), az.data(), n, fs, f_rot, 9);
+    CHECK(r.orders_valid);
+    CHECK(!r.blade_order_valid);
+    CHECK_NEAR(r.order1_g, 0.12f, 0.01);
+    CHECK_NEAR(r.order2_g, 0.04f, 0.01);
+    CHECK_NEAR(r.order_blade_g, 0.0f, 1e-9);
   }
 
   WK_CASE("analyseWindow ohne Drehzahl: nur RMS") {
