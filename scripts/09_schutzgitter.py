@@ -1,61 +1,72 @@
-"""Schutzgitter fuer den Auslass: konzentrische Ringe mit Maschenweite
-<= GRILLE_MOUNT.max_opening (Fingerschutz, ANNAHME nach ISO 13857),
-wenige radiale Speichen fuer Steifigkeit (die Speichen-Zwischenraeume
-muessen die Fingerschutzgrenze nicht einhalten, da der begrenzende
-Spalt in jeder Richtung der radiale Ringabstand ist). FDM/PETG."""
+"""Auslassgitter (Rev. 5): konzentrische, stroemungsparallele Ringlamellen
+mit profiliertem Querschnitt (45-Grad-Nase stromauf, schlank auslaufende
+Hinterkante) und 6 ebenso profilierten Speichen. Lichte Weite zwischen den
+Ringen <= AUSLASSGITTER.opening (Schlitz 12 mm, Fingerschutz nach ISO 13857
+Tab. 4 mit >= 100 mm Abstand zum Rotor). Rev. 1-4: Ringe 1,6 mm rechteckig,
+6 mm Maschenweite -> ca. 97 Pa Verlust; Rev. 5 ca. 14 Pa (Bericht 8).
+
+Druck: Flansch auf dem Bett (stromauf), Lamellen stehen senkrecht; die
+45-Grad-Nase und die auslaufende Hinterkante sind stuetzfrei. FDM/PETG."""
 import sys
 import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-import math
 import cadquery as cq
 from params import parameters as P
 from scripts._geom_utils import (
-    flange_disk, bolt_circle_positions, add_base_chamfer, export_part,
-    find_part, part_filename_stem,
+    flange_disk, add_base_chamfer, export_part, find_part, part_filename_stem,
 )
 
 GM = P.GRILLE_MOUNT
+AG = P.AUSLASSGITTER
 FAST = P.FASTENER_M3
-RING_W = 1.6          # mm, radiale Ringbreite (Vielfaches 0.4)
-N_SPOKES = 6
-SPOKE_W = 1.6
+TE_LEN = 4.0          # mm, auslaufende Hinterkante
+TE_T = 0.4            # mm, Hinterkantendicke (1 Bahn)
 
 
-def ring_radii(bore_r, opening, ring_w):
-    """Ringmittenradien, so dass der (kreisrunde) Mittenhohlraum einen
-    Durchmesser <= `opening` hat und jeder radiale Zwischenraum zwischen
-    benachbarten Ringen (lichte Weite, kein Durchmesser) <= `opening`
-    bleibt - beides nach dem Fingerschutz-Kriterium (ANNAHME, ISO 13857)."""
-    rs = [opening / 2.0 + ring_w / 2.0]
-    while rs[-1] + opening + ring_w < bore_r - ring_w / 2.0:
-        rs.append(rs[-1] + opening + ring_w)
-    rs.append(bore_r - ring_w / 2.0)
-    return rs
+def ring_radii(frame_r, opening, ring_w):
+    """Ringmittenradien, gleichmaessig verteilt: Mittenoeffnung Ø <= opening,
+    alle lichten Weiten (auch zum Rahmen) gleich und <= opening."""
+    import math
+    a = opening / 2.0                       # Innenradius des innersten Rings
+    k = math.ceil((frame_r - a) / (ring_w + opening))
+    g = (frame_r - a) / k - ring_w
+    return [a + ring_w / 2.0 + i * (ring_w + g) for i in range(k)]
+
+
+def _lamella_profile(t, depth):
+    """Querschnitt (Dicke-Richtung u, Tiefe z) einer Lamelle, z = 0 stromauf."""
+    h = t / 2.0
+    return [(0.0, 0.0), (h, h), (h, depth - TE_LEN), (TE_T / 2.0, depth),
+            (-TE_T / 2.0, depth), (-h, depth - TE_LEN), (-h, h)]
+
+
+def ring(r, t, depth):
+    pts = [(r + u, z) for u, z in _lamella_profile(t, depth)]
+    return cq.Workplane("XZ").polyline(pts).close().revolve(360.0, (0, 0, 0), (0, 1, 0))
+
+
+def spoke(angle, r0, r1, t, depth):
+    pts = _lamella_profile(t, depth)
+    sp = (cq.Workplane("YZ").polyline(pts).close().extrude(r1 - r0)
+          .translate((r0, 0, 0)))
+    return sp.rotate((0, 0, 0), (0, 0, 1), angle)
 
 
 def build():
     bore_r = P.DUCT_ID / 2.0
-    thickness = GM["thickness"]
-
-    model = flange_disk(GM["outer_d"], P.DUCT_ID, thickness,
-                         GM["n_bolts"], GM["pcd"], FAST["clearance_hole_d"], origin_z=0.0)
-
-    rings = ring_radii(bore_r, GM["max_opening"], RING_W)
-    for r in rings:
-        ann = (cq.Workplane("XY")
-               .circle(r + RING_W / 2.0).circle(max(r - RING_W / 2.0, 0.1))
-               .extrude(thickness))
-        model = model.union(ann)
-
-    for i in range(N_SPOKES):
-        angle = 360.0 * i / N_SPOKES
-        spoke = (cq.Workplane("XY")
-                 .transformed(rotate=(0, 0, angle))
-                 .center(bore_r / 2.0, 0)
-                 .box(bore_r, SPOKE_W, thickness, centered=(True, True, False)))
-        model = model.union(spoke)
-
+    depth = AG["depth"]
+    model = flange_disk(GM["outer_d"], P.DUCT_ID, GM["thickness"],
+                        GM["n_bolts"], GM["pcd"], FAST["clearance_hole_d"], origin_z=0.0)
+    # Rahmen ausserhalb der Bohrung (keine Wandstufe) ueber die ganze Lamellentiefe
+    frame = cq.Workplane("XY").circle(bore_r + 2.0).circle(bore_r).extrude(depth)
+    model = model.union(frame)
+    for r in ring_radii(bore_r, AG["opening"], AG["slat_t"]):
+        model = model.union(ring(r, AG["slat_t"], depth))
+    r0 = AG["opening"] / 2.0
+    for i in range(AG["spokes"]):
+        model = model.union(spoke(360.0 * i / AG["spokes"] + 30.0, r0, bore_r + 1.0,
+                                  AG["spoke_t"], depth))
     model = add_base_chamfer(model, P.PRINT_FDM["base_chamfer"])
     return model
 
@@ -63,7 +74,12 @@ def build():
 if __name__ == "__main__":
     solid = build()
     bb = solid.val().BoundingBox()
-    print(f"Schutzgitter BBox: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
-    print("Ringradien:", [round(r, 1) for r in ring_radii(P.DUCT_ID / 2.0, GM['max_opening'], RING_W)])
+    print(f"Auslassgitter BBox: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm, "
+          f"gueltig {solid.val().isValid()}")
+    rr = ring_radii(P.DUCT_ID / 2.0, AG["opening"], AG["slat_t"])
+    gaps = [rr[0] - AG["slat_t"] / 2.0] + [b - a - AG["slat_t"] for a, b in zip(rr, rr[1:])] \
+        + [P.DUCT_ID / 2.0 - rr[-1] - AG["slat_t"] / 2.0]
+    print("Ringradien:", [round(r, 1) for r in rr], "lichte Weiten:", [round(g, 1) for g in gaps])
+    assert max(gaps) <= AG["opening"] + 1e-6 and min(gaps) > 3.0, gaps
     part = find_part(P.PARTS, "Schutzgitter")
     export_part(solid, "out/parts", part_filename_stem(part))

@@ -49,12 +49,64 @@ N_STATIONS = 5                   # radiale Auslegungsschnitte, Nabe bis Spitze (
 # geometrie von Rotor UND Stator wird aus diesem Vorzeichen erzeugt.
 ROTATION_SIGN = +1
 
-ETA_HYDRAULISCH = 0.85           # ANNAHME: Profil-/Sekundaerverluste der Schaufelreihen
-# Spaltverlust (Rev. 2 neu): ca. 2 Prozentpunkte Wirkungsgrad je 1 % Spalt/Schaufelhoehe
+# Rev. 5: Drallverteilung mit Starrkoerperanteil (Bericht Abschnitt 4,
+# params/aero.py). C_u2(r) = C_uN [F r/r_N + (1-F) r_N/r]; F = 0 ist der
+# Potentialwirbel von Rev. 2-4. Mit F > 0 wird die Nabe entlastet und die
+# Spitze staerker belastet, die Axialgeschwindigkeit folgt aus dem radialen
+# Gleichgewicht (an der Nabe kleiner, an der Spitze groesser).
+VORTEX_SHARE = 0.40              # Anteil Starrkoerperdrall am Nabendrall (Vorgabe ca. 0,4)
+
+# ---------------------------------------------------------------------------
+# Wirkungsgradkette (Rev. 5, eindeutige Definitionen, Bericht Abschnitt 8):
+#   eta_Gitter  Profil- und Sekundaerverluste von Rotor + Leitrad (total-total)
+#   eta_Stufe   = eta_Gitter - Spaltabschlag; Dp_t,Stufe = rho * eta_Stufe * w_Euler
+#   Dp_t,Vent   = Dp_t,Stufe - Druckverluste der Einbauten (DRUCKBUDGET, in Pa)
+#   P_Welle     = rho Q w_Euler + P_Kuehlstrom + P_Radseite
+#   eta_Vent    = Q Dp_t,Vent / P_Welle               (Ventilator gesamt, Welle -> Luft)
+#   eta_Antrieb = eta_Motor * eta_Regler              (DC-Leistung -> Welle)
+#   eta_DC      = eta_Vent * eta_Antrieb              (Luft / DC-Leistung am Motor)
+#   eta_AC      = eta_DC * eta_Netzteil               (Luft / Netzleistung)
+# Rev. 2-4 rechneten eta_aero = 0,85 - Spalt = 0,816 fuer den Druck und
+# einen pauschalen Faktor eta_Rest = 0,78 nur fuer die Leistung.
+# ---------------------------------------------------------------------------
+ETA_GITTER = 0.755               # ANNAHME: Re 5-11*10^4, gedruckte Oberflaeche (Rev. 2-4: 0,85)
+# Spaltverlust: ca. 2 Prozentpunkte Wirkungsgrad je 1 % Spalt/Schaufelhoehe (Lakshminarayana)
 ETA_SPALT_ABSCHLAG = 2.0 * TIP_CLEARANCE / ((D_TIP_BLADE - D_HUB) / 2.0)
-ETA_AERO = ETA_HYDRAULISCH - ETA_SPALT_ABSCHLAG   # wirkt auf den Druck -> Arbeitszahl
-ETA_REST = 0.78                  # ANNAHME: Radseiten-/Lagerreibung, Rauheit (nur Leistung)
-ETA_MOTOR = 0.80                 # ANNAHME: Motor + integrierter Regler, Teillast
+ETA_STUFE = ETA_GITTER - ETA_SPALT_ABSCHLAG      # = 0,721, wirkt auf den Druck
+ETA_STUFE_PESSIMISTISCH = 0.62   # Empfindlichkeit: damit muss die Drehzahlreserve reichen
+ETA_MOTOR = 0.85                 # ANNAHME: Wicklung, Eisen, Lager bei ca. 20 % Last
+ETA_REGLER = 0.95                # ANNAHME: integrierter Regler
+ETA_ANTRIEB = ETA_MOTOR * ETA_REGLER
+ETA_NETZTEIL = 0.88              # LRS-350-24, Datenblatt (230 VAC)
+
+# Auslassgitter (Teil 09). Rev. 5: stroemungsparallele, profilierte Ringlamellen.
+# Fingerschutz nach ISO 13857 Tab. 4: Schlitz e <= 12 mm -> Sicherheitsabstand
+# >= 100 mm; Gitter bis Rotor ca. 235 mm. Rev. 1-4: Ringe 1,6 mm rechteckig,
+# 6 mm Maschenweite, 4 mm tief.
+AUSLASSGITTER = dict(
+    opening=12.0,             # mm, lichte Weite zwischen den Ringen (Schlitz)
+    slat_t=1.2,               # mm, Lamellendicke (3 Bahnen)
+    depth=10.0,               # mm, Lamellentiefe in Stroemungsrichtung (Steifigkeit)
+    spokes=6, spoke_t=1.6,    # Speichen, ebenfalls profiliert
+    profiled=True,            # runde Vorderkante, spitz auslaufende Hinterkante
+    safety_distance=100.0,    # mm, ISO 13857 Tab. 4, Schlitz 10 < e <= 12
+)
+
+# Kuehlstrom durch Motor und Regler (Etappe 2, Bericht Abschnitt 8a)
+KUEHLSTROM_LS = 2.5              # l/s, Auslegungswert (Ziel 2-3 l/s)
+
+# Druckverluste der Einbauten zwischen Kupplung und Auslass (Pa bei Q_DESIGN)
+# und Zusatzleistungen. Rechnung in einbau_verluste() (Abschnitt 4 unten).
+DRUCKBUDGET = dict(
+    lambda_wand=0.02,         # Rohrreibung Kupplung + Einlauf bis Rotor (gedruckt, ANNAHME)
+    l_zulauf=110.0,           # mm, Kupplung (49) + Einlauf bis Rotor-Vorderkante (ca. 60)
+    cd_strebe=0.03,           # Widerstandsbeiwert Kabelstrebe (t/c 0,24, Re ca. 7*10^4, ANNAHME)
+    heck_faktor=0.5,          # Heckkegel: Anteil des Borda-Carnot-Verlusts (ANNAHME)
+    kirschmer_beta_profil=1.035,   # Kirschmer: runde Nase, spitzes Ende
+    kirschmer_beta_rechteck=2.42,  # Kirschmer: Rechteckstab
+    cd_speiche_profil=0.6, cd_speiche_rechteck=2.0,
+    p_radseite_w=0.5,         # W, Reibung der rotierenden Innenflaechen (ANNAHME, klein)
+)
 
 # ---------------------------------------------------------------------------
 # 2. Schaufelgeometrie-Eingaben
@@ -67,7 +119,7 @@ assert math.gcd(Z_ROTOR, Z_STATOR) == 1, "Rotor/Stator-Schaufelzahl muss teilerf
 # Solidity sigma = Z*c/(2*pi*r), linear ueber der Schaufelhoehe; daraus folgt die Sehne
 ROTOR_SIGMA_HUB = 1.30
 ROTOR_SIGMA_TIP = 0.70
-STATOR_SIGMA_HUB = 1.35
+STATOR_SIGMA_HUB = 1.60              # Rev. 5: 1,35 -> 1,60, Re an der Nabe 26 -> 31*10^3 (Drall an der Nabe bei kleinerem C_a3)
 STATOR_SIGMA_TIP = 0.80
 
 ROTOR_T_OVER_C_HUB = 0.10        # Dicken-Sehnen-Verhaeltnis Nabe (Festigkeit Wurzel)
@@ -132,13 +184,19 @@ class Station:
     r_mm: float
     span_f: float
     U: float            # m/s, Umfangsgeschwindigkeit
-    dCu: float          # m/s, vom Rotor aufgepraegte Zusatzdrallgeschwindigkeit
+    dCu: float          # m/s, Drall hinter dem Rotor (Zulauf drallfrei)
+    ca1: float          # m/s, Axialgeschwindigkeit vor dem Rotor
+    ca2: float          # m/s, hinter dem Rotor (radiales Gleichgewicht)
+    ca3: float          # m/s, hinter dem Leitrad
+    w_euler: float      # J/kg, Eulerarbeit dieser Stromlinie
     beta1_deg: float
     beta2_deg: float
     W1: float
     W2: float
     de_haller: float
     alpha2_deg: float   # absoluter Abstroemwinkel Rotor = Zustroemwinkel Stator
+    re_rotor: float     # W1 * c / nu
+    re_stator: float    # C2 * c / nu
     # Rotor (Betraege; Vorzeichen aus ROTATION_SIGN in den Bauteilskripten)
     chord_rotor: float
     solidity_rotor: float
@@ -166,10 +224,15 @@ class MeanlineResult:
     r_hub_m: float
     r_tip_m: float
     omega: float
-    ca: float
-    w_specific: float
-    k_vortex: float
-    hub_margin: float          # (omega*r_hub^2 - K) / (omega*r_hub^2), muss > 0 sein
+    ca: float                  # m/s, Zulauf (gleichfoermig) = Q / A
+    w_specific: float          # J/kg, massengemittelte Eulerarbeit
+    cu_hub: float              # m/s, Drall an der Nabe
+    vortex_share: float
+    hub_margin: float          # (U - C_u2) / U an der Nabe, muss > 0 sein (beta2 > 0)
+    dp_stufe: float            # Pa, Totaldruckerhoehung der Stufe (eta_Stufe)
+    dp_einbauten: float        # Pa, Verluste der Einbauten
+    dp_vent: float             # Pa, Ventilator gesamt (= Vorgabe)
+    flow: dict = field(default_factory=dict)
     stations: list = field(default_factory=list)
 
 
@@ -177,65 +240,127 @@ def _lerp(a: float, b: float, f: float) -> float:
     return a + (b - a) * f
 
 
+def grille_gap(g=None):
+    """Tatsaechliche lichte Weite: Ringe gleichmaessig zwischen der
+    Mittenoeffnung (Ø = opening) und der Bohrung (s. Teil 09)."""
+    g = g or AUSLASSGITTER
+    r = DUCT_ID / 2.0
+    a = g["opening"] / 2.0
+    k = math.ceil((r - a) / (g["slat_t"] + g["opening"]))
+    return (r - a) / k - g["slat_t"], k
+
+
+def grille_phi(g=None):
+    """Offene Flaeche und Speichenanteil des Auslassgitters."""
+    g = g or AUSLASSGITTER
+    r = DUCT_ID / 2.0
+    gap, k = grille_gap(g)
+    a_sp = g["spokes"] * g["spoke_t"] * r / (math.pi * r * r)
+    phi = 1.0 - k * g["slat_t"] * 2 * math.pi * (r / 2.0) / (math.pi * r * r) - a_sp
+    return phi, a_sp
+
+
+def grille_loss_pa(q_pa, g=None):
+    """Druckverlust des Auslassgitters: Kirschmer fuer die Ringlamellen,
+    Speichen als Einzelwiderstand in der beschleunigten Spaltstroemung."""
+    g = g or AUSLASSGITTER
+    B = DRUCKBUDGET
+    phi, a_sp = grille_phi(g)
+    beta = B["kirschmer_beta_profil"] if g["profiled"] else B["kirschmer_beta_rechteck"]
+    cd = B["cd_speiche_profil"] if g["profiled"] else B["cd_speiche_rechteck"]
+    gap, _ = grille_gap(g)
+    zeta = beta * (g["slat_t"] / gap) ** (4.0 / 3.0) + cd * a_sp / phi ** 2
+    return zeta * q_pa, zeta, phi
+
+
+STRUT_CHORD = 50.0               # mm, Kabelstrebe (s. STATOR)
+STRUT_T_OVER_C = 0.24
+
+
+def einbau_verluste(q=Q_DESIGN, rho=RHO_LUFT, grille=None):
+    """Druckverluste zwischen Kupplung und Auslass ausser den Schaufelreihen (Pa)."""
+    B = DRUCKBUDGET
+    r_h, r_t, r_d = D_HUB / 2000.0, D_TIP_BLADE / 2000.0, DUCT_ID / 2000.0
+    a_duct = math.pi * r_d ** 2
+    a_ann = math.pi * (r_t ** 2 - r_h ** 2)
+    v_duct, v_ann = q / a_duct, q / a_ann
+    q_duct, q_ann = 0.5 * rho * v_duct ** 2, 0.5 * rho * v_ann ** 2
+    zulauf = B["lambda_wand"] * B["l_zulauf"] / DUCT_ID * q_duct
+    strebe = B["cd_strebe"] * q_ann * (STRUT_CHORD / 1000.0) * (r_t - r_h) / a_ann
+    heck = B["heck_faktor"] * 0.5 * rho * (v_ann - v_duct) ** 2
+    gitter, zeta, phi = grille_loss_pa(q_duct, grille)
+    return dict(zulauf=zulauf, strebe=strebe, heckkegel=heck, gitter=gitter,
+                gitter_zeta=zeta, gitter_phi=phi, q_duct=q_duct,
+                summe=zulauf + strebe + heck + gitter)
+
+
 def compute_meanline(
     n_rpm: float = N_RPM_DESIGN,
     q: float = Q_DESIGN,
     dp_t: float = DP_T_DESIGN,
     rho: float = RHO_LUFT,
-    eta_aero: float = ETA_AERO,
+    eta_stufe: float = ETA_STUFE,
+    share: float = None,
+    w_euler: float = None,
     d_hub: float = D_HUB,
     d_tip_blade: float = D_TIP_BLADE,
     n_stations: int = N_STATIONS,
     z_rotor: int = Z_ROTOR,
     z_stator: int = Z_STATOR,
 ) -> MeanlineResult:
-    """Freier-Wirbel-Mittelschnittauslegung, siehe Auslegungsbericht Abschnitt 3-7."""
+    """Auslegung mit Starrkoerperanteil und radialem Gleichgewicht (Bericht 3-7).
+    Die Stufe muss Dp_t + Einbauverluste liefern; w_euler kann vorgegeben
+    werden (Vergleichsrechnungen)."""
+    from params import aero as AERO
+    share = VORTEX_SHARE if share is None else share
     r_hub_m = d_hub / 2.0 / 1000.0
     r_tip_m = d_tip_blade / 2.0 / 1000.0
-
     omega = _omega(n_rpm)
-    area = _annulus_area_m2(r_hub_m, r_tip_m)
-    ca = q / area
+    ca = q / _annulus_area_m2(r_hub_m, r_tip_m)
 
-    w_specific = dp_t / (rho * eta_aero)   # J/kg, erforderliche Euler-Arbeit
-    k_vortex = w_specific / omega          # m^2/s, Potentialwirbel-Konstante
-
-    hub_limit = omega * r_hub_m ** 2
-    hub_margin = (hub_limit - k_vortex) / hub_limit
+    dp_ein = einbau_verluste(q, rho)["summe"]
+    if w_euler is None:
+        w_euler = (dp_t + dp_ein) / (rho * eta_stufe)
+    cu_hub = AERO.solve_hub_swirl(w_euler, share, omega, q, r_hub_m, r_tip_m, eta_stufe)
+    fld = AERO.flow_field(cu_hub, share, omega, q, r_hub_m, r_tip_m, eta_stufe)
+    w_mean = fld["w_mean"]
+    dp_stufe = rho * eta_stufe * w_mean
 
     stations = []
     for i in range(n_stations):
         f = i / (n_stations - 1)
         r_m = math.sqrt(_lerp(r_hub_m ** 2, r_tip_m ** 2, f))   # gleiche Ringflaechen
         span_f = (r_m - r_hub_m) / (r_tip_m - r_hub_m)
+        v = AERO.sample(fld, r_m)
+        ca1, ca2, ca3, dCu = v["ca1"], v["ca2"], v["ca3"], v["cu"]
 
         U = omega * r_m
-        dCu = k_vortex / r_m
-        beta1 = math.degrees(math.atan2(U, ca))
-        beta2 = math.degrees(math.atan2(U - dCu, ca))
-        W1 = math.hypot(ca, U)
-        W2 = math.hypot(ca, U - dCu)
+        beta1 = math.degrees(math.atan2(U, ca1))
+        beta2 = math.degrees(math.atan2(U - dCu, ca2))
+        W1 = math.hypot(ca1, U)
+        W2 = math.hypot(ca2, U - dCu)
         de_haller = W2 / W1
-        alpha2 = math.degrees(math.atan2(dCu, ca))
+        alpha2 = math.degrees(math.atan2(dCu, ca2))
 
-        # Rotor
         sig_r = _lerp(ROTOR_SIGMA_HUB, ROTOR_SIGMA_TIP, span_f)
         chord_r = sig_r * 2 * math.pi * r_m / z_rotor * 1000.0
         k1r, k2r, thr, devr = metal_angles(beta1, beta2, sig_r, INCIDENCE_ROTOR)
         D_r = (1 - de_haller) + dCu / (2 * sig_r * W1)
 
-        # Stator: Zustroemung alpha2, Abstroemung drallfrei (0 Grad)
         sig_s = _lerp(STATOR_SIGMA_HUB, STATOR_SIGMA_TIP, span_f)
         chord_s = sig_s * 2 * math.pi * r_m / z_stator * 1000.0
         k1s, k2s, ths, devs = metal_angles(alpha2, 0.0, sig_s, INCIDENCE_STATOR)
-        c2 = math.hypot(ca, dCu)
-        dh_s = ca / c2
+        c2 = math.hypot(ca2, dCu)
+        dh_s = ca3 / c2
         D_s = (1 - dh_s) + dCu / (2 * sig_s * c2)
 
         stations.append(Station(
             index=i + 1, r_mm=r_m * 1000.0, span_f=span_f,
-            U=U, dCu=dCu, beta1_deg=beta1, beta2_deg=beta2, W1=W1, W2=W2,
+            U=U, dCu=dCu, ca1=ca1, ca2=ca2, ca3=ca3, w_euler=v["w"],
+            beta1_deg=beta1, beta2_deg=beta2, W1=W1, W2=W2,
             de_haller=de_haller, alpha2_deg=alpha2,
+            re_rotor=W1 * chord_r / 1000.0 / AERO.NU_LUFT,
+            re_stator=c2 * chord_s / 1000.0 / AERO.NU_LUFT,
             chord_rotor=chord_r, solidity_rotor=sig_r,
             kappa1_rotor_deg=k1r, kappa2_rotor_deg=k2r,
             stagger_rotor_deg=0.5 * (k1r + k2r), camber_rotor_deg=thr,
@@ -248,9 +373,12 @@ def compute_meanline(
             deviation_stator_deg=devs, diffusion_stator=D_s, de_haller_stator=dh_s,
         ))
 
+    U_hub = omega * r_hub_m
     return MeanlineResult(
-        r_hub_m=r_hub_m, r_tip_m=r_tip_m, omega=omega, ca=ca, w_specific=w_specific,
-        k_vortex=k_vortex, hub_margin=hub_margin, stations=stations,
+        r_hub_m=r_hub_m, r_tip_m=r_tip_m, omega=omega, ca=ca, w_specific=w_mean,
+        cu_hub=cu_hub, vortex_share=share, hub_margin=(U_hub - cu_hub) / U_hub,
+        dp_stufe=dp_stufe, dp_einbauten=dp_ein, dp_vent=dp_stufe - dp_ein,
+        flow=fld, stations=stations,
     )
 
 
@@ -295,23 +423,57 @@ ROTOR_MEAN_CHORD = sum(s.chord_rotor for s in MEANLINE.stations) / N_STATIONS
 # 4. Leistungsbilanz (Bericht Abschnitt 8)
 # ---------------------------------------------------------------------------
 
-def power_balance(
-    q: float = Q_DESIGN, dp_t: float = DP_T_DESIGN,
-    eta_rest: float = ETA_REST, eta_motor: float = ETA_MOTOR,
-) -> dict:
-    p_fluid = dp_t * q
-    eta_vent = ETA_AERO * eta_rest
-    p_shaft = p_fluid / eta_vent
-    p_elec = p_shaft / eta_motor
+def kuehlstrom_leistung_w(q_k_ls=None, omega=None, r_out_m=None, rho=RHO_LUFT):
+    """Wellenleistung fuer den Kuehlstrom: die Luft verlaesst die rotierende
+    Nabe mit der Umfangsgeschwindigkeit omega*r_out (Drall = Pumparbeit).
+    Wird in Etappe 2 aus der Kanalgeometrie verfeinert (KUEHLUNG)."""
+    q_k = (KUEHLSTROM_LS if q_k_ls is None else q_k_ls) / 1000.0
+    om = _omega(N_RPM_DESIGN) if omega is None else omega
+    r2 = D_HUB / 2000.0 if r_out_m is None else r_out_m
+    return rho * q_k * (om * r2) ** 2
+
+
+def power_balance(n_rpm: float = N_RPM_DESIGN, ml: "MeanlineResult" = None,
+                  eta_stufe: float = ETA_STUFE, q: float = Q_DESIGN) -> dict:
+    """Leistungsbilanz nach der Wirkungsgradkette (Abschnitt 1). Fuer eine
+    Drehzahl n am selben Anlagenpunkt (Anlagenkennlinie Dp ~ Q^2, Affinitaet):
+    Q ~ n, Dp ~ n^2, P ~ n^3."""
+    ml = ml or MEANLINE
+    k = n_rpm / N_RPM_DESIGN
+    dp_stufe = RHO_LUFT * eta_stufe * ml.w_specific * k ** 2
+    dp_ein = ml.dp_einbauten * k ** 2
+    dp_vent = dp_stufe - dp_ein
+    qq = q * k
+    p_euler = RHO_LUFT * qq * ml.w_specific * k ** 2
+    p_kuehl = kuehlstrom_leistung_w(omega=_omega(n_rpm))
+    p_shaft = p_euler + p_kuehl + DRUCKBUDGET["p_radseite_w"] * k ** 3
+    p_fluid = dp_vent * qq
+    p_dc = p_shaft / ETA_ANTRIEB
+    p_ac = p_dc / ETA_NETZTEIL
     return dict(
-        p_fluid_w=p_fluid, eta_vent=eta_vent,
-        p_shaft_w=p_shaft, p_elec_w=p_elec,
-        p_shaft_overspeed_w=p_shaft * N_OVERSPEED_FACTOR ** 3,
-        p_elec_overspeed_w=p_elec * N_OVERSPEED_FACTOR ** 3,
+        n=n_rpm, q=qq, dp_stufe=dp_stufe, dp_einbauten=dp_ein, dp_vent=dp_vent,
+        p_fluid_w=p_fluid, p_euler_w=p_euler, p_kuehl_w=p_kuehl,
+        p_shaft_w=p_shaft, p_dc_w=p_dc, p_elec_w=p_dc, p_ac_w=p_ac,
+        eta_stufe=eta_stufe, eta_vent=p_fluid / p_shaft, eta_dc=p_fluid / p_dc,
+        eta_ac=p_fluid / p_ac, p_verlust_antrieb_w=p_dc - p_shaft,
+        torque_nm=p_shaft / _omega(n_rpm),
     )
 
 
+def n_required(dp_target=DP_T_DESIGN, ml=None, eta_stufe=ETA_STUFE):
+    """Drehzahl, bei der der Ventilator am Anlagenpunkt dp_target liefert."""
+    ml = ml or MEANLINE
+    dp = RHO_LUFT * eta_stufe * ml.w_specific - ml.dp_einbauten
+    return N_RPM_DESIGN * math.sqrt(dp_target / dp) if dp > 0 else float("inf")
+
+
 POWER = power_balance()
+POWER_OVERSPEED = power_balance(N_RPM_DESIGN * N_OVERSPEED_FACTOR)
+POWER["p_shaft_overspeed_w"] = POWER_OVERSPEED["p_shaft_w"]
+POWER["p_elec_overspeed_w"] = POWER_OVERSPEED["p_dc_w"]
+# Empfindlichkeit: pessimistische Stufe -> Drehzahl, die 250 Pa liefert
+N_REQ_PESSIMISTISCH = n_required(eta_stufe=ETA_STUFE_PESSIMISTISCH)
+POWER_PESSIMISTISCH = power_balance(N_REQ_PESSIMISTISCH, eta_stufe=ETA_STUFE_PESSIMISTISCH)
 
 
 # ---------------------------------------------------------------------------
@@ -335,6 +497,11 @@ MOTOR = dict(
     dauerstrom_a=40.0,
     max_leistung_w=630.0,
     widerstand_ohm=0.05,      # ANNAHME (nicht angegeben), nur fuer die Drehzahlreserve
+    widerstand_max_ohm=0.15,  # ANNAHME obere Grenze (3 x), Nachweis der Spannungsreserve
+    leerlaufstrom_a=1.0,      # ANNAHME bei 24 V (Eisen-/Lagerverluste), messen
+    r_regler_ohm=0.010,       # ANNAHME, Durchlasswiderstand der Endstufe
+    r_leitung_ohm=0.012,      # 2 x 1,2 m AWG 12 (5,2 mOhm/m)
+    aussteuerung_max=0.97,    # ANNAHME, groesste Aussteuerung des Reglers
     bell_od=47.0,             # mm, Gehaeuse-Ø (Haendler)
     body_length=35.9,         # mm, Gehaeuselaenge (Haendler)
     shaft_d=4.0,              # mm (Haendler)
@@ -359,6 +526,24 @@ MOTOR = dict(
     reverse_switch_r=5.0,     # mm, Lage Reverse-Schalter (Radius, 0 = mittig)
     reverse_switch_deg=180.0,
 )
+
+
+
+def motor_spannung(n_rpm, p_shaft_w, r_motor=None, u_supply=24.0):
+    """Benoetigte Klemmenspannung des Motors unter Last (Bericht Abschnitt 8):
+    U = n / KV + I * (R_Motor + R_Regler + R_Leitung), I = M / Kt + I_0,
+    Kt = 60 / (2 pi KV). Rueckgabe dict mit Aussteuerung und Reserve."""
+    M = MOTOR
+    kt = 60.0 / (2.0 * math.pi * M["kv"])
+    torque = p_shaft_w / _omega(n_rpm)
+    i = torque / kt + M["leerlaufstrom_a"]
+    r = (M["widerstand_ohm"] if r_motor is None else r_motor) + M["r_regler_ohm"] + M["r_leitung_ohm"]
+    u = n_rpm / M["kv"] + i * r
+    duty = u / u_supply
+    n_max = M["kv"] * (M["aussteuerung_max"] * u_supply - i * r)
+    return dict(i=i, u=u, duty=duty, ok=duty <= M["aussteuerung_max"], n_max=n_max, kt=kt,
+                torque=torque)
+
 
 # Leitungen durch die Kabelstrebe (Rev. 3)
 CABLES = dict(
@@ -414,7 +599,7 @@ ROTOR_ADAPTER = dict(
 CONTROL = dict(
     pwm_hz=50.0,              # Servo-Signal vom ESP32
     pwm_min_us=1000.0, pwm_max_us=2000.0,
-    netzteil_v=24.0, netzteil_a_min=15.0,
+    netzteil_v=24.0, netzteil_a_min=14.6,   # LRS-350-24: 14,6 A Nennstrom
     ina="INA226",             # Leistungsmessung zwischen Netzteil und Motor (High-Side)
     shunt_mohm=2.0,           # 81,92 mV / 2 mOhm = 40,96 A Messbereich
     shunt_w=3.0,
@@ -422,6 +607,13 @@ CONTROL = dict(
     pid_ff=True,              # Vorsteuerung Gas = n_soll / (KV * U)
     pid_dt_s=0.02,            # 50 Hz Regeltakt (= PWM-Takt)
 )
+# Rev. 5: groesste Gasstellung im Normalbetrieb = Aussteuerung, bei der der
+# Motor unter Auslegungslast (Wellenleistung bei 5500 1/min, R nominal)
+# die Nenndrehzahl erreicht. Ohne Laufrad dreht der Motor damit hoechstens
+# KV * 24 V * Gas (Leerlauf, ungefaehrlich). Darueber nur im Pruefmodus.
+_gas = motor_spannung(N_RPM_DESIGN, POWER["p_shaft_w"])
+CONTROL["gas_max_normal"] = math.floor(_gas["duty"] * 1000.0) / 1000.0
+CONTROL["n_leerlauf_bei_gas_max"] = MOTOR["kv"] * CONTROL["netzteil_v"] * CONTROL["gas_max_normal"]
 
 # ---------------------------------------------------------------------------
 # 6. Containment (Bericht Abschnitt 9-10)
@@ -740,7 +932,7 @@ GRILLE_MOUNT = dict(
     outer_d=180.0,
     n_bolts=6,
     pcd=168.0,
-    max_opening=6.0,           # mm, Maschenweite (ANNAHME, finger-sicher, ISO 13857)
+    max_opening=AUSLASSGITTER["opening"],   # mm, Rev. 5: 12 mm Schlitz (ISO 13857, Abstand >= 100 mm)
     rim_width=4.0,
     thickness=4.0,             # mm, Rahmendicke
     n_rings=5,
@@ -765,11 +957,16 @@ SPIGOT_COVER = dict(
 
 _BR = BLADE_ROOT
 _fp = ROTOR_HUB_FOOTPRINT
+# Rev. 5: Plattform axial wie Rev. 2-4 (Nabenlaenge, Stapelpunkt und alle
+# axialen Lagen bleiben), in Umfangsrichtung aus dem neuen Fussabdruck (die
+# Nabenstaffelung steigt mit dem Starrkoerperanteil von 19 auf ca. 31 Grad).
+PLATFORM_Z_REV4 = (-13.054, 15.756)   # mm, Rev. 4 (Plattformlaenge 28,8 mm)
+PLATFORM_S_MARGIN = 1.0               # mm, Ueberstand in Umfangsrichtung
 PLATFORM = dict(
-    z_min=_fp[2] - _BR["platform_margin"],        # relativ zum Stapelpunkt
-    z_max=_fp[3] + _BR["platform_margin"],        # = Nabenrueckseite
-    s_min=_fp[0] - _BR["platform_margin"],
-    s_max=_fp[1] + _BR["platform_margin"],
+    z_min=min(PLATFORM_Z_REV4[0], _fp[2] - _BR["platform_margin"]),   # relativ zum Stapelpunkt
+    z_max=max(PLATFORM_Z_REV4[1], _fp[3] + _BR["platform_margin"]),   # = Nabenrueckseite
+    s_min=_fp[0] - PLATFORM_S_MARGIN,
+    s_max=_fp[1] + PLATFORM_S_MARGIN,
 )
 PLATFORM["length"] = PLATFORM["z_max"] - PLATFORM["z_min"]
 
@@ -800,8 +997,8 @@ STATOR = dict(
     hub_od=D_HUB,
     hub_bore=32.0,                # mm, Durchgang zu den Motorschrauben / Kabeln
     vane_margin=2.0,              # mm, axialer Rand vor/nach den Leitschaufeln
-    strut_chord=50.0,             # mm, Kabelstrebe (symmetrisches Profil, drallfreie Zone)
-    strut_t_over_c=0.24,          # Rev. 3: dicker fuer den Langloch-Kanal (Rev. 2: 40 mm / 0,20)
+    strut_chord=STRUT_CHORD,      # mm, Kabelstrebe (symmetrisches Profil, drallfreie Zone)
+    strut_t_over_c=STRUT_T_OVER_C,  # Rev. 3: dicker fuer den Langloch-Kanal (Rev. 2: 40 mm / 0,20)
     strut_channel_w=5.5,          # mm, Langloch-Kabelkanal: Breite (Umfangsrichtung) ...
     strut_channel_l=22.0,         # ... und Laenge (axial); 2 x AWG 12 + Signal + Hall
     vent_zone=10.0,               # mm, Zone zwischen Leitrad und Strebe: Kuehlluft-Eintritt
@@ -1059,10 +1256,10 @@ PARTS = [
 
 if __name__ == "__main__":
     ml = MEANLINE
-    print(f"omega = {ml.omega:.2f} rad/s, Ca = {ml.ca:.2f} m/s, eta_aero = {ETA_AERO:.3f}")
-    print(f"w = {ml.w_specific:.1f} J/kg, K = {ml.k_vortex:.4f} m^2/s, "
-          f"Nabenmarge = {ml.hub_margin*100:.1f} %")
-    assert ml.hub_margin > 0, "Potentialwirbel an der Nabe nicht konsistent (dCu > U)"
+    print(f"omega = {ml.omega:.2f} rad/s, Ca1 = {ml.ca:.2f} m/s, eta_Stufe = {ETA_STUFE:.3f}, F = {ml.vortex_share}")
+    print(f"w = {ml.w_specific:.1f} J/kg, Cu_Nabe = {ml.cu_hub:.2f} m/s, Dp Stufe {ml.dp_stufe:.1f} - "
+          f"Einbauten {ml.dp_einbauten:.1f} = {ml.dp_vent:.1f} Pa, Nabenmarge {ml.hub_margin*100:.1f} %")
+    assert ml.hub_margin > 0, "Drall an der Nabe groesser als U"
     for s in ml.stations:
         assert s.de_haller >= 0.72, f"de-Haller-Kriterium verletzt an Schnitt {s.index}"
         assert s.de_haller_stator >= 0.72, f"Stator de-Haller verletzt an Schnitt {s.index}"

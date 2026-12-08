@@ -200,7 +200,9 @@ def aero_review():
     # Messradien: Auslegungsschnitte, an Nabe/Spitze leicht nach innen
     # versetzt, damit der Zylinder die Wurzel-/Spitzenflaeche nicht tangiert.
     radii = [s.r_mm for s in st]
-    meas = list(radii)
+    # Innere Schnitte um 0,2 mm versetzt: genau auf einer Loft-Schnittkurve
+    # liefert der Zylinderschnitt sonst Teilkanten (Rev. 5: Sehne 20,6 statt 34,6 mm).
+    meas = [r + 0.2 for r in radii]
     meas[0] = r_hub + 1.5
     meas[-1] = r_tip - 0.3
 
@@ -215,47 +217,49 @@ def aero_review():
         rot_sign = -int(np.sign(rot[len(rot) // 2]["kappa1"]))
         rot_sign_source = "nicht festgelegt - aus Rotorgeometrie abgeleitet (guenstigster Fall)"
 
-    eta_h = P.ETA_HYDRAULISCH
+    eta_h = P.ETA_GITTER
     h_span = r_tip - r_hub
     d_eta_gap = 2.0 * P.TIP_CLEARANCE / h_span   # ~2 % Wirkungsgrad je 1 % Spalt/Schaufelhoehe
 
     out_rows = []
     for s, gr, gs in zip(st, rot, sta):
         U, dcu = s.U, s.dCu
+        ca1, ca2, ca3 = s.ca1, s.ca2, s.ca3   # Rev. 5: radiales Gleichgewicht
+        ca = ca1
         # --- Rotor, Betragskonvention (Winkel positiv gegen Drehrichtung) ---
         sg = -rot_sign
         k1, k2, xi = sg * gr["kappa1"], sg * gr["kappa2"], sg * gr["stagger"]
         th = k1 - k2
         beta1 = math.degrees(math.atan(U / ca))
-        beta2_soll = math.degrees(math.atan((U - dcu) / ca))
+        beta2_soll = math.degrees(math.atan((U - dcu) / ca2))
         W1 = math.hypot(U, ca)
-        W2_soll = math.hypot(U - dcu, ca)
+        W2_soll = math.hypot(U - dcu, ca2)
         dh = W2_soll / W1
         D = 1 - dh + dcu / (2 * gr["sigma"] * W1)
         inc_r = beta1 - k1
         dev_r = carter_deviation(th, k2, gr["sigma"])
         beta2_ist = k2 + math.copysign(dev_r, th)
-        dcu_carter = U - ca * math.tan(math.radians(beta2_ist))
+        dcu_carter = U - ca2 * math.tan(math.radians(beta2_ist))
         dcu_iso, cl_iso = isolated_airfoil_dcu(U, ca, xi, th, gr["sigma"])
         # Bewertung: bei kleiner Solidity Einzelprofil, bei grosser Gitter
         wgt = min(max((gr["sigma"] - 0.5) / 0.5, 0.0), 1.0)
         dcu_ist = wgt * dcu_carter + (1 - wgt) * dcu_iso
-        cl_req = 2.0 / gr["sigma"] * (U / ca - (U - dcu) / ca) * math.cos(
-            math.atan(0.5 * (U / ca + (U - dcu) / ca)))
+        cl_req = 2.0 / gr["sigma"] * (U / ca - (U - dcu) / ca2) * math.cos(
+            math.atan(0.5 * (U / ca + (U - dcu) / ca2)))
 
         # --- Stator (Betragskonvention: positiv in Drallrichtung) ---
         k1s, k2s, xis = rot_sign * gs["kappa1"], rot_sign * gs["kappa2"], rot_sign * gs["stagger"]
         ths = k1s - k2s
-        alpha2_ist = math.degrees(math.atan(dcu_ist / ca))
-        alpha2_soll = math.degrees(math.atan(dcu / ca))
-        C2_soll = math.hypot(ca, dcu)
-        dh_s = ca / C2_soll
+        alpha2_ist = math.degrees(math.atan(dcu_ist / ca2))
+        alpha2_soll = math.degrees(math.atan(dcu / ca2))
+        C2_soll = math.hypot(ca2, dcu)
+        dh_s = ca3 / C2_soll
         D_s = 1 - dh_s + dcu / (2 * gs["sigma"] * C2_soll)
         inc_s = alpha2_ist - k1s
         dev_s = carter_deviation(ths, k2s, gs["sigma"])
         alpha3 = k2s + math.copysign(dev_s, ths)
-        cu3 = ca * math.tan(math.radians(alpha3))
-        C2_ist = math.hypot(ca, dcu_ist)
+        cu3 = ca3 * math.tan(math.radians(alpha3))
+        C2_ist = math.hypot(ca2, dcu_ist)
 
         w_ist = U * dcu_ist
         dp_euler = RHO * (eta_h - d_eta_gap) * w_ist

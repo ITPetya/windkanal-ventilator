@@ -213,8 +213,24 @@ def main():
           1.0 <= st[0].solidity_rotor <= 1.3 + 1e-9 and 0.6 <= st[-1].solidity_rotor <= 0.8)
     check("Schaufelzahlen teilerfremd", math.gcd(P.Z_ROTOR, P.Z_STATOR) == 1,
           f"({P.Z_ROTOR}/{P.Z_STATOR})")
-    check("Potentialwirbel an der Nabe konsistent (dCu < U)", P.MEANLINE.hub_margin > 0,
-          f"(Marge {P.MEANLINE.hub_margin*100:.1f} %)")
+    ml = P.MEANLINE
+    check("Drall an der Nabe kleiner als U (beta2 > 0), Starrkoerperanteil F = VORTEX_SHARE",
+          ml.hub_margin > 0, f"(F = {ml.vortex_share:.2f}, Marge {ml.hub_margin*100:.1f} %, "
+          f"beta2 Nabe {st[0].beta2_deg:.1f} Grad)")
+    check("Axialgeschwindigkeit an der Nabe hinter Rotor/Leitrad >= 0,6 C_a1 (keine Ablösezone)",
+          min(min(ml.flow["ca2"]), min(ml.flow["ca3"])) >= 0.6 * ml.ca,
+          f"(C_a2 {min(ml.flow['ca2']):.1f}, C_a3 {min(ml.flow['ca3']):.1f} m/s, C_a1 {ml.ca:.1f} m/s)")
+    check("Stufe - Einbauverluste = Vorgabe bei Nenndrehzahl (eta_Stufe, Abschnitt 8)",
+          abs(ml.dp_vent - P.DP_T_DESIGN) < 0.5,
+          f"({ml.dp_stufe:.1f} - {ml.dp_einbauten:.1f} = {ml.dp_vent:.1f} Pa bei "
+          f"{P.N_RPM_DESIGN:.0f} 1/min, eta_Stufe {P.ETA_STUFE:.3f})")
+    print(f"  Reynoldszahl Rotor {min(x.re_rotor for x in st):.0f} .. {max(x.re_rotor for x in st):.0f}, "
+          f"Leitrad {min(x.re_stator for x in st):.0f} .. {max(x.re_stator for x in st):.0f}")
+    check("Auslassgitter fingersicher (ISO 13857: Schlitz <= 12 mm, Abstand zum Rotor >= 100 mm)",
+          P.AUSLASSGITTER["opening"] <= 12.0
+          and P.AXIAL["grille_offset"] - P.AXIAL["nabe_rear"] >= P.AUSLASSGITTER["safety_distance"],
+          f"({P.AUSLASSGITTER['opening']:.0f} mm, {P.AXIAL['grille_offset'] - P.AXIAL['nabe_rear']:.0f} mm; "
+          f"Verlust {P.einbau_verluste()['gitter']:.1f} Pa)")
 
     print("\n" + "=" * 78)
     print("7) SPIELPASSUNGEN (deklarativ)")
@@ -269,10 +285,20 @@ def main():
     check("Leistung bei 1,2 n <= halbe Motor-Maximalleistung",
           P.POWER["p_elec_overspeed_w"] <= 0.5 * MO["max_leistung_w"],
           f"({P.POWER['p_elec_overspeed_w']:.0f} W / {MO['max_leistung_w']:.0f} W)")
-    gas = P.N_RPM_DESIGN / (MO["kv"] * CT["netzteil_v"])
-    check("Gasstellung bei Nenndrehzahl 70-85 %", 0.70 <= gas <= 0.85, f"({gas*100:.1f} %)")
-    u_need = 1.2 * P.N_RPM_DESIGN / MO["kv"] + MO["widerstand_ohm"] * i_os
-    check("1,2-fache Drehzahl mit 24 V erreichbar", u_need < CT["netzteil_v"], f"(ca. {u_need:.1f} V)")
+    mn = P.motor_spannung(P.N_RPM_DESIGN, P.POWER["p_shaft_w"])
+    check("Aussteuerung bei Nenndrehzahl unter Last 70-85 %", 0.70 <= mn["duty"] <= 0.85,
+          f"({mn['duty']*100:.1f} %, {mn['i']:.1f} A)")
+    mo_n = P.motor_spannung(P.POWER_OVERSPEED["n"], P.POWER_OVERSPEED["p_shaft_w"])
+    mo_x = P.motor_spannung(P.POWER_OVERSPEED["n"], P.POWER_OVERSPEED["p_shaft_w"],
+                            r_motor=MO["widerstand_max_ohm"])
+    check("1,2-fache Drehzahl bei 24 V unter Last erreichbar (R bis 0,15 Ohm, Aussteuerung <= 97 %)",
+          mo_n["ok"] and mo_x["ok"],
+          f"({mo_n['u']:.1f} / {mo_x['u']:.1f} V, {mo_n['duty']*100:.0f} / {mo_x['duty']*100:.0f} %)")
+    pe = P.POWER_PESSIMISTISCH
+    mp = P.motor_spannung(pe["n"], pe["p_shaft_w"], r_motor=MO["widerstand_max_ohm"])
+    check("Pessimistisch (eta_Stufe 0,62): 250 Pa innerhalb der Drehzahlreserve",
+          pe["n"] <= P.N_RPM_DESIGN * P.N_OVERSPEED_FACTOR and mp["ok"],
+          f"({pe['n']:.0f} 1/min, {pe['p_dc_w']:.0f} W, Aussteuerung {mp['duty']*100:.0f} %)")
     gap_b = (P.ROTOR_ADAPTER["lip_id"] - MO["bell_od"]) / 2.0
     check("Glocke im Nabenmantel: radial >= 2,5 mm (auch am Magnetring)", gap_b >= 2.5 - 1e-9,
           f"({gap_b:.2f} mm am Ring, {(P.ROTOR_ADAPTER['skirt_id'] - MO['bell_od']) / 2.0:.2f} mm am Mantel)")
