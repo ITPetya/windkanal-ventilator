@@ -11,20 +11,24 @@ Drehrichtung von der Einlaufseite gesehen im Uhrzeigersinn.
 Motor: D-Power BULLET 4108-320 mit integriertem Regler (Rev. 3),
 angesteuert per Servo-PWM vom ESP32, Drehzahlregelung (PID) ueber einen
 Hall-Sensor, Leistungsmessung mit INA226, Netzteil 24 V / 15 A.
-Rev. 4 mit Nachtrag: Der Ventilator steht auf vier Daempferelementen aus
-TPU for AMS (68D) auf einem gedruckten **Elektroniksockel** mit Netzteil
-Mean Well LRS-350-24, C14-Einbaustecker (Schalter, Sicherung), ESP32 und
-Kabelkanaelen; ins Geraet geht nur ein Kaltgeraetekabel, der Not-Aus ist
-ein Zwischenstecker in der Zuleitung. Mit dem Diffusor ist er nur ueber
-eine kurze Kupplung verbunden: eine 1-mm-Silikonhaut als glatte
-Kanalwand, geschuetzt (nicht gestuetzt) von verzweigten 68D-Adern
-(Bericht Abschnitt 16/17, Schaltplan `docs/Elektroschema.md`).
-**230-V-Verdrahtung im Sockel nur durch oder unter Abnahme einer
+Rev. 5: Der Ventilator steht auf vier Daempferelementen aus TPU for AMS
+(68D) auf einer flachen **Fussplatte** (Achse 169 mm ueber dem Tisch).
+Daneben steckt werkzeuglos der **Steuerkasten** (ein Druckteil) mit
+Netzteil Mean Well LRS-350-24, C14-Einbaustecker (Schalter, Sicherung),
+klassischem ESP32-DevKit, DC/DC-Wandler und Kabelkanaelen; zum Ventilator
+gehen nur GX12-8 (Signale) und XT60 (Motor). Ins Geraet geht nur ein
+Kaltgeraetekabel, der Not-Aus ist ein Zwischenstecker in der Zuleitung.
+Mit dem Diffusor ist der Ventilator nur ueber eine kurze Kupplung
+verbunden: eine 1-mm-Silikonhaut als glatte Kanalwand, geschuetzt (nicht
+gestuetzt) von verzweigten 68D-Adern; ohne Kanal laeuft er nur mit
+Einlaufschutz (Duese 31 + Gitter 32). Bericht Abschnitt 16/17, Schaltplan
+`docs/Elektroschema.md`.
+**230-V-Verdrahtung im Steuerkasten nur durch oder unter Abnahme einer
 Elektrofachkraft.**
 Details siehe `docs/Auslegungsbericht.md`; das Design-Review mit
 Vorher/Nachher-Vergleich (Rev. 1 -> Rev. 2) steht in `docs/Design-Review.md`.
 
-Die **Steuerung** liegt unter `firmware/` (ESP32-S3, PlatformIO): PID-
+Die **Steuerung** liegt unter `firmware/` (ESP32-DevKitC V4, PlatformIO): PID-
 Drehzahlregelung, Rampen, Sperrbereiche aus einem Resonanzlauf,
 Abschaltungen mit Totmann-Funktion, Weboberflaeche fuer das Handy und
 eine dokumentierte Schnittstelle fuer den Messrechner. Einstieg:
@@ -39,9 +43,9 @@ docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergle
                    Stueckliste.md            - Bauteile + Kaufteile
                    Druckempfehlungen.md      - P2S-Druckparameter je FDM-Teil
                    Montageanleitung.md       - Schritt-fuer-Schritt-Montage
-                   Elektroschema.md          - Elektroniksockel Stufe 1: C14, Netzteil,
-                                               Sicherungen, Querschnitte, Firmware-
-                                               Aenderungen (Rev. 4 Nachtrag)
+                   Elektroschema.md          - Steuerkasten Stufe 1: C14, Netzteil,
+                                               Sicherungen, Querschnitte, GX12-8-
+                                               Belegung Stufe 1/2 (Rev. 5)
                    Steuerung-Hardware.md     - Schaltplan, Pinbelegung, Not-Aus, BOM
                    Steuerung-Inbetriebnahme.md - Inbetriebnahme, Reglerabstimmung,
                                                Resonanzlauf, Fehlersuche
@@ -54,11 +58,13 @@ scripts/           ein Python-Skript pro Bauteil + Baugruppe + Pruefskript
                    Daempfern, Kupplung, Kippen), _haut_fe.py (FE der Haut
                    mit Adern), _explosion.py / _explosion_check.py
                    (gestaffelte Explosion, Netzkollision), _sockel.py
-                   (Elektroniksockel), abstaende.py (rotierend/stehend)
+                   (Fussplatte + Steuerkasten), abstaende.py (rotierend/stehend),
+                   _erste_schicht.py (Auflage in der ersten Schicht),
+                   export_simulation.py (Daten fuer den Viewer-Tab Simulation)
 out/               generierte STEP/STL-Dateien (Ergebnis von generate_all.py)
 web/               mobiler 3D-Viewer (statische Seite, three.js, Port 8080)
 deploy/            systemd-Unit + Installationsskript fuer den 3D-Viewer
-firmware/          Steuerung fuer den ESP32-S3 (PlatformIO)
+firmware/          Steuerung fuer das ESP32-DevKit (PlatformIO)
                    lib/core/                 - Regelung, Rampen, Sperrbereiche,
                                                Abschaltungen, Signalanalyse,
                                                Resonanzauswertung, Simulation
@@ -190,6 +196,61 @@ Pruefen (Teile entgratet, pulverfrei, Raumtemperatur):
    `TESTPIECES["nabensegment_clearances"]` um 0,05-0,1 mm verschieben und
    Pruefstueck 13 neu bestellen.
 
+## Gehaeusebohrung messen (Pruefring 10, Schrumpfvorhalt)
+
+Die Bohrung Ø150 bestimmt das Spitzenspiel (0,75 mm). Gedrucktes PETG
+kommt in der Bohrung etwas kleiner heraus; deshalb sind alle Kanal-
+bohrungen (01, 06, 09, 10, 16, 17, 31, 32) im CAD um `FDM_BORE_COMP`
+(`params/parameters.py`, derzeit **+0,15 mm** im Durchmesser) groesser
+gezeichnet. Gemessen am ersten Pruefring (ohne Vorhalt): 149,70 /
+149,70 / 150,15 / 149,85 / 149,95 / 149,65, Mittel 149,83.
+
+1. Pruefring 10 drucken wie die Gehaeusemodule: stehend, **4 Wandlinien**,
+   Naht innen und aussen an die **Kerbe** malen, Scarf-Naht
+   (Druckempfehlungen). Mindestens 2 h abkuehlen lassen.
+2. Nahtwulst in der Bohrung flach abschaben (Wand an der Naht so dick
+   wie daneben).
+3. Ring **flach auf den Tisch legen**, nicht in der Hand halten. Er ist
+   sehr biegeweich: 2 N Messkraft verformen ihn um ca. 1 mm (Bericht 11).
+   Innenmessschenkel des Messschiebers **ohne Druck** anlegen, nur bis
+   sie anliegen.
+4. 6 Durchmesser messen, beginnend **an der Kerbe (0 Grad)**, dann alle
+   30 Grad weiter (0/30/60/90/120/150 Grad), jeweils in halber Hoehe.
+   Zusaetzlich den Aussendurchmesser an zwei Stellen (Soll 158,0) und die
+   Wanddicke an der Naht und daneben.
+5. Mittelwert bilden:
+   - **150,00 ± 0,05 mm:** passt, nichts aendern.
+   - Sonst `FDM_BORE_COMP` um die Abweichung korrigieren:
+     neu = alt + (150,00 - Mittelwert). Beispiel Mittel 149,92 ->
+     0,15 + 0,08 = 0,23.
+   - Ist der Aussendurchmesser um x zu klein, `FDM_SHAFT_COMP = x`
+     eintragen (betrifft nur die Zentrierlehre 19).
+   - Die Spanne (groesster - kleinster Wert) am losen Ring ist kein Mass
+     fuer das Einlaufmodul (das ist ca. 10-mal steifer); Spanne > 0,5 mm
+     trotz vorsichtigen Messens: am gedruckten Einlaufmodul (01) noch
+     einmal messen, bevor Laufrad und Gehaeuse verheiratet werden.
+6. `python scripts/generate_all.py` - das Pruefskript prueft Vorhalt und
+   Toleranzbudget (Abschnitt 2).
+
+## Kaufteile vermessen (vor dem Druck des Steuerkastens)
+
+Alle Masse stehen als Parameter in `params/parameters.py`; ANNAHMEN dort
+und hier markiert. Nach dem Messen nur den Parameter aendern und
+`python scripts/generate_all.py` laufen lassen.
+
+| Kaufteil | Parameter | Was messen | Annahme |
+|---|---|---|---|
+| C14-Einbaustecker | `INLET["panel_t"]` | Pruefteil 30 drucken, Stecker in die Felder 1,5 / 2,0 / 2,5 mm einrasten: dickste Wand, in der er fest sitzt und die Sicherungslade sich ziehen laesst | 2,0 mm |
+| C14-Einbaustecker | `INLET["cutout"]`, `["frame"]`, `["depth"]` | Ausschnitt, Frontrahmen, Bautiefe inkl. Fahnen (Herstellerzeichnung) | 47,2 x 27,5 / 50 x 30,8 / 29,7 mm |
+| XT60-Einbaubuchse (Amass XT60BE-F / XT60E-F) | `CONN["xt60"]`: `cut`, `holes`, `hole_d`, `csk_d`, `wall_t` | Koerperausschnitt (B x H), Lochabstand Mitte-Mitte der beiden Flanschloecher, Senkkopf-Ø der mitgelieferten M3-Senkschrauben, groesste Wanddicke, bei der die Buchse noch einrastet/vorsteht | 16,2 x 8,4 / 23,0 / 3,1 / 6,7 / 2,5 mm |
+| GX12-8-Einbaubuchse | `CONN["gx12"]`: `d`, `wall_max` | Gewinde-Ø des Einbauteils (Loch = Gewinde + 0,2), Gewindelaenge = groesste Wanddicke mit Mutter | 12,2 / 4,0 mm |
+| ESP32-DevKitC V4 | `CTRL["esp_board"]`, `["esp_pin_row"]` | Platinenlaenge und -breite, Reihenabstand der Stiftleisten, Lage der USB-Buchse | 54,4 x 27,9 / 22,86 mm |
+| Lochrasterplatine | `CTRL["perf"]` | Laenge x Breite | 50 x 70 mm |
+| DC/DC-Wandler 24 -> 5 V | `CTRL["dcdc"]` | Laenge, Breite, Hoehe ueber alles (Poti, Spule) | 43 x 21 x 14 mm (LM2596-Modul) |
+| Shunt (Stufe 2) | `CTRL["shunt_holes"]` | Lochabstand der Befestigungsloecher | 70 mm |
+| INA226-Modul (Stufe 2) | `CTRL["ina"]` | Laenge x Breite | 23 x 20 mm |
+| Netzteil LRS-350-24 | `PSU[...]` | nur pruefen: Bohrbild Boden 150 x 50 mm, M4, Einschraubtiefe max. 3 mm | Datenblatt |
+
 ## Mobiler 3D-Viewer
 
 `web/` ist eine statische Seite (three.js, keine Build-Tools, three.js
@@ -198,6 +259,28 @@ Betrachten der Baugruppe auf dem Handy: drehen/zoomen/verschieben per
 Touch, Schnittansicht (Laengs-/Querschnitt mit farbig gefuellter
 Schnittflaeche), Explosionsansicht, Bauteilliste zum Ein-/Ausblenden und
 Antippen fuer Name/Werkstoff/Verfahren/Masse.
+
+**Tab "Simulation"** (Rev. 5 Nachtrag, **Auslegungsrechnung, keine
+CFD**): Drehzahlregler 0-6600 1/min mit Marken fuer Nenndrehzahl,
+1,2-fache Drehzahl und Spannungsgrenze; Umschalter mit Kanal / ohne Kanal
+(Einlaufschutz); Diagramm Druck ueber Volumenstrom mit Ventilator- und
+Anlagenkennlinie und Betriebspunkt; Kennwerte (Volumenstrom, Druck,
+Geschwindigkeit in der Messstrecke 100 x 100 mm, Wellen- und elektrische
+Leistung, Strom, Klemmenspannung, Blattspitzengeschwindigkeit,
+Reynoldszahl am Mittelschnitt, Wirkungsgrade nach Bericht 8.1);
+Geschwindigkeitsdreiecke an Nabe/Mitte/Spitze; im 3D-Modell dreht das
+Laufrad (1:100 verlangsamt), schematische Partikelstroemung mit
+Farbskala (abschaltbar); CSV-Import einer gemessenen Kennlinie (Spalten
+Drehzahl; Volumenstrom m³/s; Druck Pa; Leistung W) mit Abweichung in
+Prozent. Daten: `web/assets/simulation.json` aus
+`scripts/export_simulation.py` (laeuft mit `generate_all.py` mit;
+einzeln: `python scripts/export_simulation.py`). Kennlinie aus dem
+Schnittmodell bei Lieferzahlen 0,40-1,50, gueltig dort, wo de Haller ≥
+0,65, Diffusionszahl ≤ 0,6 und Fehlanstroemung -10..+8 Grad (derzeit
+phi 0,82-1,36); andere Drehzahlen ueber die Affinitaetsgesetze.
+
+`web/` ist rein statisch und laeuft ohne Server-Logik, z. B. auf
+Netlify (Verzeichnis `web/` als Publish-Verzeichnis, kein Build-Befehl).
 
 Die GLB-Dateien und `web/assets/parts.json` (Name, Datei, Werkstoff,
 Verfahren, Montagereihenfolge, Begrenzungsquader je Bauteil) neu
@@ -228,16 +311,35 @@ Viewer unter Port 8080 erreichbar, auch nach einem Reboot. Logs:
 
 ## Steuerung (Firmware)
 
-Eigener Abschnitt mit Begruendung der Plattformwahl und
+Klassisches **ESP32-DevKitC V4** (WROOM-32, 4 MB). Plattformwahl und
 Verzeichnisuebersicht: [firmware/README.md](firmware/README.md).
+Verdrahtung: [docs/Elektroschema.md](docs/Elektroschema.md),
+Pinbelegung: [docs/Steuerung-Hardware.md](docs/Steuerung-Hardware.md).
+
+### Ausbaustufen
+
+| | Stufe 1 (jetzt) | Stufe 2 (vorbereitet) |
+|---|---|---|
+| Hardware | Motor mit Regler, Netzteil, DC/DC, ESP32 | zusaetzlich Hall, INA226, ADXL345 (I2C), DS18B20 |
+| Bedienung | **Gas in Prozent**, begrenzt auf die rechnerische Nenndrehzahl | PID-Drehzahlregelung, Sollwert in 1/min |
+| Messwerte | keine (nur Gasstellung und ESC-Puls) | Drehzahl, Strom, Spannung, Leistung, Vibration, Temperatur |
+| Resonanzlauf | nein | ja |
+| Schutz | Totmann, Wiederanlaufschutz, Gasgrenze, Rampen | zusaetzlich Ueberdrehzahl, Ueberstrom, Vibration, Uebertemperatur |
+
+Der Code ist fuer beide Stufen derselbe. Build-Optionen bestimmen, was
+erwartet wird (`firmware/platformio.ini`); **was nicht bestueckt ist,
+loest keine Meldung aus** - sonst waere Stufe 1 nicht bedienbar. Die
+Oberflaeche blendet aus, was es nicht gibt, statt Felder auf null
+stehen zu lassen.
 
 ```bash
 cd firmware
-pio test -e native                  # Rechnertests, keine Hardware noetig
-pio run  -e esp32s3                 # uebersetzen
-pio run  -e esp32s3 -t upload       # Firmware aufspielen
-pio run  -e esp32s3 -t uploadfs     # Weboberflaeche aufspielen (nicht vergessen)
-pio run  -e esp32s3-ota -t upload   # spaeter: Update ueber WLAN
+pio test -e native                        # Rechnertests, keine Hardware noetig
+pio run -e esp32_stufe1                   # uebersetzen (Standard)
+pio run -e esp32_stufe1 -t upload         # Firmware aufspielen
+pio run -e esp32_stufe1 -t uploadfs       # Weboberflaeche aufspielen (nicht vergessen)
+pio run -e esp32_stufe1-ota -t upload     # spaeter: Update ueber WLAN
+pio run -e esp32_stufe2 -t upload         # wenn die Sensoren bestueckt sind
 ```
 
 Ist kein Systemcompiler fuer `pio test -e native` vorhanden, uebersetzt
@@ -245,33 +347,119 @@ Ist kein Systemcompiler fuer `pio test -e native` vorhanden, uebersetzt
 `python -m ziglang c++`.
 
 Danach `http://windkanal.local/` im Handy oeffnen. Beim ersten Start
-oeffnet der ESP32 einen eigenen Zugangspunkt `Windkanal-Ventilator`.
+oeffnet der ESP32 einen eigenen Zugangspunkt `Windkanal-Ventilator`
+(Passwort `windkanal24`, Oberflaeche `windkanal` - **beides sofort
+aendern**).
 
 **Was die Steuerung ohne Hardware kann:** Im Simulationsbetrieb
-(*System* -> *Simulationsbetrieb*) rechnet sie Drehzahl, Strom,
-Temperatur und Vibration aus einem Modell - mit zwei kuenstlichen
+(*System* -> *Simulationsbetrieb*, oder `y` auf der seriellen Konsole)
+rechnet sie Drehzahl, Strom, Temperatur und Vibration aus einem Modell -
+auch in Stufe 1, und dann mit allen Funktionen einschliesslich
+Drehzahlregelung und Resonanzlauf. Das Modell enthaelt zwei kuenstliche
 Resonanzen bei etwa 2900 und 4700 1/min, an denen sich der
 Resonanzlauf gefahrlos ueben laesst.
 
 **Sicherheitsregeln, die in der Firmware fest verdrahtet sind:**
 
-- Der Not-Aus ist ein Not-Aus-Zwischenstecker mit Wiederanlaufschutz in
-  der Zuleitung und trennt das ganze Geraet vom Netz, unabhaengig vom ESP32
-  (Rev. 4 Nachtrag, `docs/Elektroschema.md`).
 - Nach jedem Neustart ist der Motor gesperrt; Start nur nach
-  ausdruecklicher Freigabe.
+  ausdruecklicher Freigabe. Das ist der Wiederanlaufschutz und deckt
+  auch das Entriegeln des Not-Aus ab.
 - Kommt laenger als 2 s kein Lebenszeichen von der Oberflaeche oder
   einem API-Client, faehrt der Motor herunter (gilt auch fuer den
   Messrechner, s. `docs/Steuerung-API.md`).
-- Jede Drehzahlaenderung laeuft ueber die Rampe; Sperrbereiche werden
-  mit der hoechsten Rampe durchfahren und nie darin verweilt.
+- Der Stellwert ueberschreitet nie die gerechnete Gasgrenze
+  (71,6 % = 1716 µs fuer 5500 1/min bei KV 320 und 24 V). In Stufe 1
+  ist sie die einzige Drehzahlbegrenzung, die es gibt.
+- Jede Aenderung laeuft ueber die Rampe; Sperrbereiche werden mit der
+  hoechsten Rampe durchfahren und nie darin verweilt.
 - Ein Sollwert in einem Sperrbereich wird auf die naechste zulaessige
   Drehzahl verschoben und das angezeigt.
 - Bei einem schweren Fehler geht im selben Regeltakt das
   Leerlaufsignal heraus; eine Stoerung quittiert sich nie von selbst.
-- 6600 1/min nur im Pruefmodus nach Eingabe des Bestaetigungsworts.
+- Die 1,2-fache Nenndrehzahl (6600 1/min, in Stufe 1 85,9 % Gas) nur
+  im Pruefmodus nach Eingabe des Bestaetigungsworts `UEBERDREHZAHL`.
+
+Der **Not-Aus** ist ein Zwischenstecker in der Netzzuleitung mit
+Wiederanlaufschutz und trennt die ganze Anlage vom Netz, den ESP32
+eingeschlossen. Es gibt deshalb keinen Not-Aus-Eingang und kein
+Relais - und auch keine Softwarefunktion, die den Not-Aus ersetzen
+koennte.
+
+### Inbetriebnahme Stufe 1
+
+Ausfuehrlich mit Reglerabstimmung und Fehlersuche:
+[docs/Steuerung-Inbetriebnahme.md](docs/Steuerung-Inbetriebnahme.md).
+Hier die Kurzform fuer Stufe 1, in dieser Reihenfolge - **jeder Schritt
+abgeschlossen, bevor der naechste mehr Energie in den Aufbau steckt.**
+
+Vorher: Die 230-V-Verdrahtung ist von einer Elektrofachkraft
+abgenommen (`docs/Elektroschema.md`, Abschnitt 6), der Wahlschalter am
+Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
+
+1. **Aufspielen, noch ohne 24 V.** ESP32 nur ueber USB versorgen.
+   ```bash
+   pio run -e esp32_stufe1 -t upload
+   pio run -e esp32_stufe1 -t uploadfs
+   pio device monitor -b 115200
+   ```
+   Die Konsole muss `Ausbaustufe 1` und `Motor gesperrt` melden.
+   `i` zeigt die Diagnose: Gasgrenze 71,6 %, alle Sensoren
+   "nicht bestueckt". **Kein Sensor darf als Stoerung erscheinen.**
+
+2. **Trockenlauf in der Simulation.** `y` auf der Konsole oder
+   *System* -> *Simulationsbetrieb*. Freigabe, Start, Gas verstellen.
+   Dann das Handy sperren: Nach 2 s muss `watchdog` abschalten.
+   **Passiert das nicht, nicht weitermachen** - dann ist die
+   Totmann-Funktion nicht wirksam. Danach Simulation aus.
+
+3. **Leerlauf pruefen.** Motor angesteckt, Laufrad noch ab.
+   Not-Aus in Reichweite. 24 V einschalten.
+   * Der Regler muss mit seinem Tonsignal armieren. **Kein Ton heisst:
+     abbrechen**, nicht "nochmal probieren" - dann stimmt die
+     Signalleitung oder der Pull-down an GPIO25 nicht.
+   * `esc_us` in der Oberflaeche muss **1000** sein, das Gas 0 %.
+   * Der Motor darf sich **nicht** drehen. Dreht er, sofort Not-Aus.
+   * Gegenprobe: ESP32 per Reset neu starten, waehrend 24 V anliegen.
+     Der Motor darf dabei nicht anlaufen und nicht zucken.
+
+4. **Kurz drehen.** Freigabe, Start, dann Gas in **1-%-Schritten**
+   (`+` auf der Konsole, oder die +1-Taste in der Oberflaeche), bis der
+   Motor anlaeuft - erwartet bei 4 bis 6 %. Hoechstens **10 %** und
+   hoechstens wenige Sekunden; ohne Laufrad fehlt die Last, der Motor
+   dreht mit wenig Gas sehr hoch.
+   * Drehrichtung pruefen (am Motor mit dem Reverse-Schalter
+     einstellen, nicht in Software).
+   * Keine ungewoehnlichen Geraeusche, kein Taumeln des Adapters.
+   * **STOPP**, dann Freigabe zuruecknehmen.
+
+5. **Not-Aus testen.** Bei etwa 10 % Gas den Pilzkopf druecken.
+   * Die ganze Anlage wird stromlos, der Motor trudelt aus.
+   * Entriegeln: Das Geraet bleibt **aus**, bis am Zwischenstecker
+     wieder eingeschaltet wird.
+   * Danach startet die Firmware **gesperrt**: Der Motor laeuft nicht
+     von selbst an, auch nicht mit der vorherigen Gasvorgabe. Das in
+     der Oberflaeche nachsehen - es ist der Wiederanlaufschutz.
+
+6. Erst danach Laufrad anbauen und nach
+   `docs/Steuerung-Inbetriebnahme.md` weiterarbeiten. Drehzahl messen
+   (Zeitlupenvideo oder Drehzahl-App) und die gemessene Gasstellung
+   fuer die Nenndrehzahl in `limits.throttle_at_nominal_pct`
+   eintragen - danach rechnet die Firmware von einem gemessenen Wert
+   aus statt vom Typenschild.
 
 ## Status
+
+- [x] Rev. 5 (Etappen 1-4, 6): Drallverteilung F = 0,4 und
+      Wirkungsgradkette, interner Kuehlstrom, Containment 1,0 mm,
+      Dichtnuten, Einlaufschutz, Fussplatte + Steuerkasten (Achse 169 mm),
+      Stueckliste Stufe 1/2, Inbetriebnahme Stufe 1, Vergleich Rev. 4 ->
+      Rev. 5 (Bericht Abschnitt 18). Etappe 5 (Firmware Stufe 1, esp32dev)
+      in der Steuerungs-Sitzung.
+- [x] Rev. 5 Nachtrag: Schrumpfvorhalt Kanalbohrung +0,15 mm,
+      Toleranzbudget aus der Pruefring-Messung, druckbare Gitter 09/32
+      (flache Auflage), Pruefregel erste Schicht, XT60 mit M3-Senk-
+      schrauben, Sil-Poxy fuer die Hautschaeftung, PLA-Alternative,
+      Pruefstueck 13 mit drei Spielen, Viewer-Tab "Simulation"
 
 - [x] Etappe 1: Umgebung
 - [x] Etappe 2: Auslegungsrechnung und Bericht
@@ -291,6 +479,11 @@ Resonanzlauf gefahrlos ueben laesst.
 - [x] Etappe F5: Weboberflaeche fuer das Handy (LittleFS, 72 kB)
 - [x] Etappe F6: Schnittstellenbeschreibung und Inbetriebnahmeanleitung
       (`docs/Steuerung-API.md`, `docs/Steuerung-Inbetriebnahme.md`)
+- [x] Ausbaustufe 1 (Rev. 5): klassisches ESP32-DevKit (4 MB, eigene
+      Partitionstabelle mit zwei OTA-Slots), Not-Aus-Eingang entfernt
+      (Zwischenstecker netzseitig), Gasbegrenzung aus KV und
+      Versorgungsspannung, Sensorfunktionen per Build-Option
+      abschaltbar, ADXL345 fuer Stufe 2 auf I2C umgestellt
 - [x] Rev. 4, Nachtrag: Silikonhaut 1 mm ohne Stuetze (Varianten-
       vergleich, Adern nur Schutz, Kupplung 134 g / 49 mm), Elektroniksockel
       mit LRS-350-24, C14, Beruehrungsschutz, ESP32-DevKit, TPU-Fuessen und

@@ -1,16 +1,28 @@
 # Steuerung: Schaltplan, Pinbelegung, Aufbau
 
+> **Stand Rev. 5, Ausbaustufe 1.** Steuerrechner ist das klassische
+> ESP32-DevKitC V4 (WROOM-32, 4 MB). Die Verdrahtung im Steuerkasten
+> und die Belegung der GX12-8 stehen in
+> [Elektroschema.md](Elektroschema.md); diese Datei beschreibt die
+> Pinbelegung des ESP32 und die Sensorbeschaltung. Bei Widerspruch
+> gilt das Elektroschema.
+
 Steuergeraet fuer den Axialventilator des Schul-Windkanals.
-Rechner: **ESP32-S3** (DevKitC-1, N16R8 - 16 MB Flash, 8 MB PSRAM).
+Rechner: **klassisches ESP32-DevKitC V4** (WROOM-32, 4 MB Flash).
 Gehoert zu `firmware/` (PlatformIO). Mechanik und Aerodynamik siehe
 `docs/Auslegungsbericht.md`.
 
 > **ANNAHME** (durchgaengig in diesem Dokument): Verwendet wird das
-> Espressif-Entwicklungsboard *ESP32-S3-DevKitC-1 v1.1* mit dem Modul
-> ESP32-S3-WROOM-1 **N16R8**. Bei anderen Modulen (insbesondere mit
-> Octal-PSRAM, z. B. N8R8 in der *Octal*-Variante) sind GPIO33-37
-> belegt; die hier gewaehlten Pins meiden diesen Bereich trotzdem
-> vollstaendig, damit die Belegung auf allen S3-Modulen gilt.
+> Espressif-Entwicklungsboard *ESP32-DevKitC V4* mit dem Modul
+> ESP32-WROOM-32 (4 MB Flash, ohne PSRAM), PlatformIO-Board
+> `esp32dev`. Die gewaehlten Pins meiden GPIO16/17, damit die Belegung
+> auch auf WROVER-Modulen mit PSRAM gilt.
+
+**Ausbaustufen.** Stufe 1 hat nur Motor und Regler; Stufe 2 bringt
+Hall, INA226, ADXL345 und DS18B20. Die Firmware uebersetzt per
+Build-Option fuer beide (`firmware/platformio.ini`); was nicht
+bestueckt ist, loest keine Meldung aus. Die Abschnitte 2 bis 4
+beschreiben die volle Belegung einschliesslich Stufe 2.
 
 ---
 
@@ -46,52 +58,68 @@ Die Versorgung des ESP32 laeuft ueber einen eigenen Wandler mit eigener
 2-A-Sicherung; ein Kurzschluss im Motorpfad bringt das Netzteil in den
 Hiccup-Betrieb, der ESP32 startet danach neu und bleibt gesperrt.
 
-Stufe 2 (INA226 mit Shunt, Hall, ADXL345, DS18B20) ist im Sockel
-vorbereitet, aber nicht bestueckt. Die Abschnitte 2-4 beschreiben die
-volle Ausstattung mit dem **ESP32-S3** (Firmware-Stand); die Belegung
-fuer den klassischen ESP32 steht in `docs/Elektroschema.md` Abschnitt 7.
+Stufe 2 (INA226 mit Shunt, Hall, ADXL345, DS18B20) ist im Sockel und
+in der GX12-8 vorbereitet, aber nicht bestueckt. Die Firmware dafuer
+ist vorhanden und wird mit `pio run -e esp32_stufe2` uebersetzt.
 
 ---
 
-## 2. Pinbelegung ESP32-S3
+## 2. Pinbelegung ESP32-DevKitC V4 (klassischer ESP32, 4 MB)
 
-| GPIO | Richtung | Funktion | Beschaltung |
-|---|---|---|---|
-| **4** | OUT | **ESC-Servosignal** 50 Hz, 1000-2000 µs (LEDC-Kanal 0) | 330 Ohm in Reihe, direkt an die Signalader des Motorkabels |
-| **5** | IN | **Hall-Sensor** Drehzahl, 1 Impuls/Umdrehung | Open-Collector-Hall (A3144) mit 10 kOhm Pull-up auf 3,3 V; 100 nF nach GND am Pin |
-| **8** | I/O | **I2C SDA** (INA226) | 4,7 kOhm Pull-up auf 3,3 V |
-| **9** | OUT | **I2C SCL** (INA226) | 4,7 kOhm Pull-up auf 3,3 V |
-| **7** | IN | INA226 **ALERT** (optional, Ueberstrom-Latch in Hardware) | Open-Drain, 10 kOhm Pull-up |
-| **11** | OUT | **SPI MOSI** (ADXL345 SDI) | FSPI |
-| **12** | OUT | **SPI SCLK** (ADXL345 SCL) | FSPI, 5 MHz |
-| **13** | IN | **SPI MISO** (ADXL345 SDO) | FSPI |
-| **10** | OUT | **ADXL345 CS** | 10 kOhm Pull-up auf 3,3 V (Ruhepegel high) |
-| **15** | IN | **ADXL345 INT1** (FIFO-Watermark) | direkt |
-| **16** | I/O | **DS18B20 Daten** (1-Wire) | 4,7 kOhm Pull-up auf 3,3 V |
-| **17** | IN | **Not-Aus-Rueckmeldung** (Schliesser 13-14) | Schliesser gegen GND, interner Pull-up; **LOW = Not-Aus gedrueckt** (Rev. 4) |
-| **6** | OUT | **Leistungsrelais K1** (Rev. 4) | 1 kOhm -> Gate Logik-MOSFET, 100 kOhm Pulldown; HIGH = Relais an (Motorleistung frei) |
-| **18** | OUT | Summer (optional, aktiv-high) | Transistor/Treiber |
-| **48** | OUT | Status-LED (RGB WS2812 des DevKitC-1) | onboard |
-| 0, 3, 45, 46 | - | **frei halten** | Strapping-Pins |
-| 19, 20 | - | **frei halten** | USB D-/D+ (nativer USB-Anschluss) |
-| 26-37 | - | **frei halten** | SPI-Flash/PSRAM des Moduls |
-| 43, 44 | - | **frei halten** | UART0 (Serielle Konsole) |
+Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
+(Belegung der GX12-8). Diese Tabelle bildet sie ab.
 
-Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert
-und dort aenderbar.
+| GPIO | Richtung | Funktion | GX12-8 | Beschaltung |
+|---|---|---|---|---|
+| **25** | OUT | **ESC-Servosignal** 50 Hz, 1000-2000 µs (LEDC-Kanal 0) | Pin 1 | 330 Ohm in Reihe; **10 kOhm Pull-down nach GND** (s. unten) |
+| GND | - | Masse Regler | Pin 2 | - |
+| 3V3 | - | Sensorversorgung (Stufe 2) | Pin 3 | max. 50 mA aus dem DevKit |
+| **21** | I/O | **I2C SDA** (ADXL345 ueber GX12, INA226 im Kasten) | Pin 4 | 4,7 kOhm Pull-up auf 3,3 V |
+| **22** | OUT | **I2C SCL** | Pin 5 | 4,7 kOhm Pull-up auf 3,3 V |
+| **34** | IN | **Hall-Sensor** Drehzahl, 1 Impuls/Umdrehung (Stufe 2) | Pin 6 | **nur Eingang, kein interner Pull-up**: 10 kOhm extern auf 3,3 V; 100 nF nach GND am Pin |
+| **27** | I/O | **DS18B20 Daten** (1-Wire, Stufe 2) | Pin 7 | 4,7 kOhm Pull-up auf 3,3 V |
+| GND | - | Masse Sensoren, Schirm | Pin 8 | Schirm nur kastenseitig auflegen |
+| **36** | IN | INA226 **ALERT** (optional) | - | nur Eingang; Open-Drain, 10 kOhm Pull-up |
+| 6-11 | - | **frei halten** | - | SPI-Flash des Moduls |
+| 1, 3 | - | **frei halten** | - | UART0 (serielle Konsole, USB-Bruecke) |
+| 0, 2, 12, 15 | - | **frei halten** | - | Strapping-Pins (Bootmodus) |
+| 16, 17 | - | **frei halten** | - | PSRAM bei WROVER-Modulen |
+
+Nicht bestueckt: Summer und Status-LED (`BUZZER = -1`, `LED_RGB = -1`).
+Der DevKitC V4 hat nur eine Betriebs-LED ohne GPIO. Entfallen sind der
+Not-Aus-Eingang und das Leistungsrelais des Rev.-4-Stands
+(Abschnitt 4.6) sowie die SPI-Pins - der ADXL345 haengt in Stufe 2 am
+I2C-Bus.
+
+Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert.
 
 ### Warum diese Pins
 
-* GPIO4 (ESC) und GPIO5 (Hall) liegen auf dem DevKitC-1 nebeneinander
-  und sind weder Strapping- noch Flash-Pins. Nach dem Reset sind sie
-  hochohmig; der 330-Ohm-Widerstand und der definierte LEDC-Start
-  (Abschnitt 5) verhindern Fehlimpulse.
-* Fuer das Hall-Signal wird **kein** ADC-Pin benoetigt (digitaler
-  Schaltausgang), deshalb ist die Wahl frei.
-* I2C auf 8/9 entspricht der Default-Belegung von `Wire` auf dem S3.
-* SPI auf 11/12/13 entspricht dem FSPI-Default des S3; so laesst sich
-  der Hardware-SPI-Controller ohne GPIO-Matrix-Umweg nutzen - wichtig
-  fuer die 3200-Hz-Abtastung des ADXL345.
+* **GPIO25 fuer das ESC-Signal.** Kein Strapping-Pin, nicht am Flash
+  beteiligt, und beim Reset hochohmiger Eingang - er kann also beim
+  Einschalten keinen Pegel treiben. Genau das ist aber auch das
+  Problem: Eine hochohmige Leitung ist keine definierte Leitung.
+  Deshalb gehoert ein **10-kOhm-Pull-down nach GND** an den Pin
+  (Elektroschema, R1). Dauer-LOW ist kein gueltiger Servopuls, der
+  Regler bleibt unarmiert. Die Firmware legt den Pin zusaetzlich als
+  allererste Anweisung in `setup()` auf LOW, noch vor der seriellen
+  Schnittstelle, und setzt das gueltige Leerlaufsignal erst danach
+  (Abschnitt 5).
+* **GPIO34 fuer den Hall-Sensor.** GPIO34 bis 39 des klassischen ESP32
+  sind reine Eingaenge **ohne interne Pull-ups und Pull-downs**. Das
+  ist hier kein Nachteil - der Open-Collector-Hall braucht ohnehin
+  einen externen Pull-up -, aber es ist eine Falle: `pinMode(pin,
+  INPUT_PULLUP)` wird auf diesen Pins **still ignoriert**. Ohne den
+  10-kOhm-Widerstand auf dem Lochraster gibt es kein Signal, und zwar
+  ohne Fehlermeldung. `pins::HALL_INTERNAL_PULLUP = false` haelt das
+  im Code fest.
+* **I2C auf 21/22** ist die Standardbelegung von `Wire` beim
+  klassischen ESP32.
+* **Kein SPI.** Durch die 8-polige GX12 passen die vier
+  SPI-Signalleitungen nicht; der ADXL345 laeuft deshalb am I2C-Bus.
+  Was das fuer die Messung bedeutet, steht in Abschnitt 4.4.
+* **GPIO36 fuer ALERT**, weil der INA226 im Kasten sitzt und keinen Pin
+  der GX12-8 braucht; ein reiner Eingangspin genuegt.
 
 ---
 
@@ -99,16 +127,16 @@ und dort aenderbar.
 
 | Pos | Teil | Wert / Typ | Bemerkung |
 |---|---|---|---|
-| E1 | Rechner | ESP32-DevKit klassisch (DevKitC V4) - Rev. 4 Nachtrag; Firmware-Stand: ESP32-S3-DevKitC-1 N16R8 | Umstellung siehe Elektroschema Abschnitt 7 |
+| E1 | Rechner | ESP32-DevKitC V4 (WROOM-32, 4 MB Flash) | PlatformIO-Board `esp32dev`; USB ueber CP2102/CH340 |
 | E2 | Netzteil | Mean Well LRS-350-24, 24 V / 14,6 A, im Sockel | C14-Einbaustecker mit Schalter und Sicherung T5A |
 | E3 | Not-Aus | Not-Aus-Zwischenstecker Schuko, rastend, mit Wiederanlaufschutz | trennt das ganze Geraet vom Netz |
 | E4 | (entfaellt) | Leistungsrelais (Rev. 4) | mit dem Zwischenstecker nicht mehr noetig |
 | E5 | Strommessung | INA226-Modul (I2C) | Adresse 0x40 (A0=A1=GND) |
 | E6 | Shunt | 2 mOhm, >= 3 W, Kelvin-Anschluss | 81,92 mV / 2 mOhm = 40,96 A |
-| E7 | Vibration | ADXL345-Breakout | SPI-Betrieb (4-Draht), +-16 g |
+| E7 | Vibration | ADXL345-Breakout | **I2C-Betrieb** (SDO auf GND = 0x53, CS auf 3,3 V), +-16 g |
 | E8 | Drehzahl | Hall-Schalter A3144 oder US5881 | + Magnet Ø2x2 im Rotoradapter |
 | E9 | Temperatur | DS18B20 (wasserdichte Ausfuehrung) | am Motoradapter/Motorunterseite |
-| E10 | Pegelanpassung | 330 Ohm (ESC), 2x 4,7 kOhm (I2C), 4,7 kOhm (1-Wire), 10 kOhm (Hall, CS, ALERT) | |
+| E10 | Pegelanpassung | 330 Ohm (ESC), **10 kOhm Pull-down (ESC-Pin nach GND)**, 2x 4,7 kOhm (I2C), 4,7 kOhm (1-Wire), 10 kOhm (Hall, ALERT) | der ESC-Pull-down haelt die Leitung waehrend des Bootens definiert |
 | E11 | Entstoerung | 470 µF/35 V Elko + 100 nF am Motoranschluss | nahe am Regler |
 | E12 | 24 V -> 5 V | DC/DC-Wandler, >= 1 A, galvanisch nicht getrennt ausreichend | eigene 2-A-Sicherung in der Zuleitung |
 | E13 | Sicherungen | T 5 A H 5 x 20 im Einbaustecker; 2 A Mini-Flachsicherung DC/DC | Hauptleitung AWG 12 durch die Strombegrenzung des Netzteils geschuetzt |
@@ -131,7 +159,7 @@ Netzteil GND --------------------------------- Motor SCHWARZ (-)  --- ESP32 GND
 Motorkabel Servo-Stecker (3-polig):
   braun/schwarz  GND    -----> ESP32 GND            (gemeinsame Masse, Pflicht)
   rot            +5 V   -----> NICHT anschliessen   (BEC, siehe Warnung)
-  orange/weiss   Puls   --[330 Ohm]--> GPIO4
+  orange/weiss   Puls   --[330 Ohm]--> GPIO25  (+ 10 kOhm nach GND)
 ```
 
 > **Warnung:** Die rote Ader (+5 V BEC) des Signalkabels **nicht** mit
@@ -147,7 +175,7 @@ Motorkabel Servo-Stecker (3-polig):
 ```
 3,3 V --+---[10 kOhm]---+
         |               |
-      Hall VCC        Hall OUT ---> GPIO5
+      Hall VCC        Hall OUT ---> GPIO34
         |               |
       Hall GND      [100 nF]
         |               |
@@ -167,12 +195,12 @@ die Pulsbreite haengt von der Magnetbreite ab und liegt typisch bei
 ### 4.3 INA226
 
 ```
-INA226-Modul      ESP32-S3
+INA226-Modul      ESP32-DevKitC V4
   VCC    <------  3,3 V
   GND    <------  GND
-  SDA    <------  GPIO8    (4,7 kOhm Pull-up auf 3,3 V)
-  SCL    <------  GPIO9    (4,7 kOhm Pull-up auf 3,3 V)
-  ALERT  ------>  GPIO7    (optional)
+  SDA    <------  GPIO21   (4,7 kOhm Pull-up auf 3,3 V)
+  SCL    <------  GPIO22   (4,7 kOhm Pull-up auf 3,3 V)
+  ALERT  ------>  GPIO36   (optional)
   IN+    <------  Shunt, netzteilseitig
   IN-    <------  Shunt, motorseitig
   VBUS   <------  +24 V    (zulaessig bis 36 V)
@@ -188,33 +216,66 @@ Power_LSB = 31,25 mW (Herleitung im Auslegungsbericht, Abschnitt 13).
 > Modul ohne Shunt verwendet. Beim ersten Einschalten den Messwert
 > gegen ein Strommesszange/Multimeter pruefen.
 
-### 4.4 ADXL345 (Vibration, SPI)
+### 4.4 ADXL345 (Vibration, I2C)
 
 ```
-ADXL345           ESP32-S3
-  VCC    <------  3,3 V
-  GND    <------  GND
-  CS     <------  GPIO10   (10 kOhm Pull-up auf 3,3 V)
-  SDO    ------>  GPIO13   (MISO)
-  SDA/SDI <-----  GPIO11   (MOSI)
-  SCL    <------  GPIO12   (SCLK, 5 MHz)
-  INT1   ------>  GPIO15   (FIFO-Watermark)
+ADXL345                  ESP32-DevKitC V4
+  VCC    <------  GX12 Pin 3  ------  3,3 V
+  GND    <------  GX12 Pin 8  ------  GND
+  SDA    <-----> GX12 Pin 4  ------  GPIO21   (4,7 kOhm Pull-up)
+  SCL    <------ GX12 Pin 5  ------  GPIO22   (4,7 kOhm Pull-up)
+  SDO    <------ GND am Sensor  (I2C-Adresse 0x53)
+  CS     <------ 3,3 V am Sensor (I2C-Betrieb statt SPI)
+  INT1          nicht verdrahtet - in der GX12-8 ist kein Pin frei
 ```
 
-**Abtastrate: 3200 Hz** (ODR), nicht 1600 Hz. Begruendung:
-Die Schaufelpassierfrequenz ist die **9. Ordnung** (Z_Rotor = 9) und
-betraegt bei 6000 1/min 900 Hz, bei 6600 1/min 990 Hz. Bei 1600 Hz
-Abtastung liegt die Nyquist-Grenze bei 800 Hz - die 9. Ordnung wuerde
-oberhalb von 5333 1/min in das Nutzband zurueckfalten (Aliasing) und die
-Resonanzmessung verfaelschen. Mit 3200 Hz (Nyquist 1600 Hz) ist die
-9. Ordnung im gesamten Betriebsbereich einschliesslich Pruefmodus
-eindeutig messbar. Der ADXL345 begrenzt dabei intern auf 1600 Hz
-Bandbreite. Die Firmware erlaubt 1600 Hz als Notbetrieb, warnt dann aber
-im Ereignisprotokoll.
+**Warum I2C und nicht SPI.** Der Sensor sitzt am Ventilator, die
+Steuerung im Kasten, dazwischen liegt eine 8-polige Buchse. Zwei ihrer
+Pins gehen an den Regler, einer ist 3,3 V, einer Masse - fuer SPI
+braeuchte man vier Signalleitungen plus Masse, das passt nicht. Mit
+I2C reichen zwei, und der INA226 im Kasten haengt ohnehin am selben
+Bus.
 
-Datenweg: FIFO im Stream-Modus, Watermark 25 Werte -> INT1 alle 7,8 ms
--> 25 x 6 Byte per SPI auslesen -> Ringpuffer -> Analyse (RMS,
-Ordnungsanalyse, FFT).
+**Was das kostet.** Ein Messwert sind 6 Byte; mit Registeradresse,
+Wiederholstart und Quittungsbits rund 83 Bitzeiten, bei 100 kHz also
+**0,83 ms**. Der Bus traegt damit etwa 1200 Werte je Sekunde; mit
+Reserve fuer den INA226 bleiben **800 Hz**. Die Firmware rechnet das
+nach (`Config::validate`) und senkt eine zu hoch eingestellte
+Abtastrate von selbst.
+
+**Folge fuer die Auswertung.** Bei 800 Hz liegt Nyquist bei 400 Hz. Bei
+Nenndrehzahl (5500 1/min, Drehfrequenz 91,7 Hz) sind damit die
+**1. bis 4. Ordnung** messbar - also Unwucht und ihre ersten
+Harmonischen, worum es bei einer Resonanzsuche zuerst geht. Die
+**Schaufelpassierfrequenz (9. Ordnung, 825 Hz)** ist ueber diese
+Buchse **grundsaetzlich nicht messbar**, auch nicht mit einem
+schnelleren Bustakt bei dieser Leitungslaenge.
+
+Die Firmware erfindet dafuer keinen Wert: `analyseWindow` prueft jede
+Ordnung einzeln gegen Nyquist, liefert fuer eine nicht messbare 0 und
+setzt `blade_order_valid = false`. Oberflaeche und Konsole zeigen dann
+"-" statt "0,000 g". Ein gefalteter Wert waere schlimmer als keiner -
+er saehe aus wie eine Messung.
+
+Wer die Schaufelordnung braucht, kommt um eine Hardwareaenderung nicht
+herum: mehr Pins fuer SPI (groesserer Steckverbinder) oder ein eigener
+kleiner Mikrocontroller am Sensor, der vorverarbeitet. Fuer Stufe 2
+ist das bewusst nicht vorgesehen.
+
+Datenweg: FIFO im Stream-Modus (32 Werte = 40 ms bei 800 Hz), alle
+20 ms abgefragt. Ohne INT1-Leitung wird gepollt, nicht gemeldet; der
+FIFO fuellt die Luecken. Die Vibrationstask laeuft mit **Prioritaet 4,
+also UNTER der Regelung (5)**: Ein Block von 16 Werten dauert rund
+14 ms und darf den 20-ms-Regeltakt nicht verdraengen.
+
+**Hoeherer Bustakt?** 400 kHz wuerde rund 2900 Werte je Sekunde
+tragen, also 1600 Hz Abtastung und damit die Ordnungen 1 bis 8. Dafuer
+muessten die Pull-ups von 4,7 kOhm auf etwa 2,2 kOhm verkleinert
+werden: Bei 0,6 m Leitung (ca. 60-100 pF) erlaubt die I2C-Spezifikation
+im Fast Mode nur 300 ns Anstiegszeit, und 4,7 kOhm sind dafuer zu
+schwach. Das ist eine Aenderung am Lochraster, keine an der Firmware -
+`sensors.i2c_hz` ist einstellbar, aber ohne die kleineren Pull-ups
+nicht zu empfehlen. Die 9. Ordnung erreicht man auch damit nicht.
 
 **Montage:** Der Sensor muss **steif** am Gehaeuse sitzen, moeglichst
 nahe am Lager und mit der x-Achse radial, der z-Achse axial. Doppel-
@@ -229,7 +290,7 @@ nach DIN ISO 10816.
 ```
 3,3 V ---+---[4,7 kOhm]---+
          |                |
-      DS18B20 VDD     DS18B20 DQ ---> GPIO16
+      DS18B20 VDD     DS18B20 DQ ---> GPIO27
          |                |
       DS18B20 GND -------+--- GND
 ```
@@ -238,11 +299,33 @@ Tasche am Motoradapter (FDM-PETG) bzw. mit Kaptonband an der
 Motorunterseite. Aufloesung 12 bit, Wandlungszeit 750 ms -> Abfrage
 im Sekundentakt, asynchron (kein Blockieren des Regeltakts).
 
-### 4.6 Not-Aus und Relais (Rev. 4) - entfallen
+### 4.6 Not-Aus - kein Eingang, kein Relais
 
-Mit dem Rev.-4-Nachtrag trennt ein Not-Aus-Zwischenstecker das ganze
-Geraet vom Netz. Not-Aus-Rueckmeldung (GPIO17) und Leistungsrelais
-(GPIO6) gibt es nicht mehr; `ESTOP_SENSE_ENABLED` bleibt `false`.
+Der Not-Aus ist ein **Zwischenstecker in der Netzzuleitung** mit
+Wiederanlaufschutz (Elektroschema, S0). Loest er aus, ist die ganze
+Anlage stromlos: Netzteil, Regler **und ESP32**. Der Motor trudelt aus
+(Haltezeit des Netzteils typ. 16 ms).
+
+Daraus folgt, dass es weder eine Not-Aus-Rueckmeldung noch ein
+Leistungsrelais gibt, und auch nicht geben kann: Es ist niemand mehr
+da, der eine Meldung abgeben koennte. Die Firmware hat deshalb keinen
+Fehlercode `estop` mehr und keinen Pin dafuer - beides ist mit Rev. 5
+entfallen.
+
+Was an die Stelle tritt, ist der **Wiederanlaufschutz**, und zwar
+doppelt:
+
+1. **Mechanisch:** Der Zwischenstecker schaltet nach Netzausfall oder
+   Entriegeln erst nach erneutem Druck auf "Ein" wieder ein.
+2. **In der Firmware:** Nach jedem Hochlaufen steht die Steuerung im
+   Zustand GESPERRT. Der Motor laeuft erst nach einer ausdruecklichen
+   Freigabe in der Oberflaeche. Das ist nicht konfigurierbar und durch
+   einen Unit-Test festgehalten
+   ("Nach dem Neustart ist der Motor gesperrt").
+
+Das Entriegeln des Not-Aus kann den Ventilator also nicht anlaufen
+lassen - auch dann nicht, wenn vorher mit Freigabe und Sollwert
+gefahren wurde.
 
 ---
 
@@ -257,8 +340,12 @@ nicht umgangen.
 
 Ablauf, den die Firmware erzwingt (`firmware/src/hal/EscOutput.*`):
 
-1. **Reset/Boot:** GPIO4 wird als Ausgang mit LOW initialisiert, noch
-   bevor der LEDC-Timer laeuft. Es entstehen keine Zufallsimpulse.
+1. **Reset/Boot:** GPIO25 ist beim Reset ein hochohmiger Eingang. Fuer
+   diese Zeit haelt der **externe 10-kOhm-Pull-down** die Leitung auf
+   LOW. Die allererste Anweisung in `setup()` - noch vor der seriellen
+   Schnittstelle und dem Dateisystem - legt den Pin dann aktiv auf LOW.
+   Dauer-LOW ist kein gueltiger Servopuls: Der Regler bleibt unarmiert.
+   Es entstehen keine Zufallsimpulse.
 2. **Sofort nach dem Boot** startet der LEDC-Kanal mit genau
    `pwm_idle_us` = 1000 µs und wird kontinuierlich gehalten.
 3. **24 V einschalten.** Der Regler sieht Leerlauf und armiert.
@@ -270,7 +357,7 @@ Ablauf, den die Firmware erzwingt (`firmware/src/hal/EscOutput.*`):
    (Zustand `ARMING` -> `BEREIT`).
 6. Erst `START` verlaesst den Leerlauf, und zwar immer ueber die Rampe.
 
-**Einschaltreihenfolge am Pruefstand (Rev. 4 Nachtrag):**
+**Einschaltreihenfolge am Pruefstand:**
 Not-Aus-Zwischenstecker entriegelt und eingeschaltet -> Netzschalter am
 Sockel ein (Netzteil, ESP32 und Regler bekommen gleichzeitig Spannung;
 die Firmware gibt sofort nach dem Boot Leerlauf aus, der Regler armiert)

@@ -17,22 +17,53 @@ Vorab lesen: [Steuerung-Hardware.md](Steuerung-Hardware.md)
 > Abschaltungen beschrieben wird, ist eine Ergaenzung, kein Ersatz.
 > Vor jeder Stufe: Not-Aus in Reichweite, Weg dorthin frei.
 
+## Welche Abschnitte fuer welche Ausbaustufe
+
+Diese Anleitung beschreibt den vollen Aufbau (Stufe 2). In **Stufe 1**
+gibt es nur Motor und Regler - keine Drehzahl-, Strom-, Vibrations- und
+Temperaturmessung.
+
+| Abschnitt | Stufe 1 | Stufe 2 |
+|---|---|---|
+| 0 Checkliste | ja, ohne die Sensorzeilen | ja |
+| 1 Aufspielen | ja (`-e esp32_stufe1`) | ja (`-e esp32_stufe2`) |
+| 2 Trockenlauf Simulation | ja - und zwar vollstaendig | ja |
+| 3 Sensoren pruefen | entfaellt | ja |
+| 4 Erster Motorlauf ohne Laufrad | ja, **nach Gas statt nach Drehzahl** | ja |
+| 5 Regler anpassen | entfaellt (kein Regler, nur Gasvorgabe) | ja |
+| 6 Laufrad anbauen | ja, mit Gasvorgabe | ja |
+| 7 Resonanzlauf | entfaellt | ja |
+| 8 Abschaltungen pruefen | nur Totmann, Not-Halt, Not-Aus | ja |
+| 9 Ueberdrehzahl-Test | nur als Gasgrenze, **ohne Ueberwachung** | ja |
+| 10 Messbetrieb | nur Gasstellung protokollierbar | ja |
+
+Die Kurzform fuer Stufe 1 steht im [README](../README.md#inbetriebnahme-stufe-1).
+Der entscheidende Unterschied: In Stufe 1 **weiss niemand, wie schnell
+der Ventilator dreht**. Die Gasgrenze verhindert eine Ueberdrehzahl
+rechnerisch, aber sie erkennt sie nicht. Deshalb gilt dort die Regel,
+bei jeder Aenderung in 1-%-Schritten vorzugehen und auf Geraeusch und
+Lauf zu achten, statt auf eine Zahl.
+
 ---
 
 ## 0. Checkliste vor dem ersten Einschalten
 
-| | Punkt |
-|---|---|
-| ☐ | Not-Aus-Zwischenstecker (mit Wiederanlaufschutz) in der Zuleitung, Funktion geprueft; 230-V-Verdrahtung von einer Elektrofachkraft abgenommen, Netzteil auf 230 V (Elektroschema Abschnitt 6) |
-| ☐ | Netzteil 24 V, Strombegrenzung oder Sicherung 20 A eingebaut |
-| ☐ | Massepunkt sternfoermig, Leistungs- und Signalmasse getrennt gefuehrt |
-| ☐ | INA226-Shunt in der **Minusleitung**, Shuntwert in der Konfiguration eingetragen |
-| ☐ | ESC-Signalleitung mit gemeinsamer Masse, Leitungslaenge < 30 cm |
-| ☐ | ADXL345 fest verschraubt (kein Klebeband - sonst misst man das Klebeband) |
-| ☐ | DS18B20 am Motoradapter, Pull-up 4,7 kΩ vorhanden |
-| ☐ | Hall-Sensor montiert, Abstand zum Magnet 1 bis 2 mm |
-| ☐ | **Laufrad abgenommen**, Welle frei drehbar |
-| ☐ | Schutzbrille auf, nichts Loses im Kanal, Zuschauer hinter dem Kanal |
+| | Punkt | Stufe |
+|---|---|---|
+| ☐ | Not-Aus-Zwischenstecker (mit Wiederanlaufschutz) in der Zuleitung, Funktion geprueft; 230-V-Verdrahtung von einer Elektrofachkraft abgenommen, Netzteil auf 230 V (Elektroschema Abschnitt 6) | 1 + 2 |
+| ☐ | Netzteil 24 V, Strombegrenzung oder Sicherung 20 A eingebaut | 1 + 2 |
+| ☐ | DC/DC-Wandler 24 V -> 5 V mit eigener Sicherung, ESP32 daran | 1 + 2 |
+| ☐ | Massepunkt sternfoermig, Leistungs- und Signalmasse getrennt gefuehrt | 1 + 2 |
+| ☐ | ESC-Signalleitung an GPIO25 mit 330 Ohm und gemeinsamer Masse, Leitungslaenge < 30 cm | 1 + 2 |
+| ☐ | **10-kOhm-Pull-down von GPIO25 nach GND** vorhanden (haelt die Leitung beim Booten definiert) | 1 + 2 |
+| ☐ | Rote Ader (+5 V BEC) des Servosteckers isoliert und **nicht** angeschlossen | 1 + 2 |
+| ☐ | **Laufrad abgenommen**, Welle frei drehbar | 1 + 2 |
+| ☐ | Schutzbrille auf, nichts Loses im Kanal, Zuschauer hinter dem Kanal | 1 + 2 |
+| ☐ | INA226-Shunt in der **Minusleitung**, Shuntwert in der Konfiguration eingetragen | 2 |
+| ☐ | ADXL345 fest verschraubt (kein Klebeband - sonst misst man das Klebeband), SDO auf GND, CS auf 3,3 V (I2C-Betrieb) | 2 |
+| ☐ | I2C-Pull-ups 2x 4,7 kOhm auf 3,3 V vorhanden | 2 |
+| ☐ | DS18B20 an GPIO27, Pull-up 4,7 kΩ vorhanden | 2 |
+| ☐ | Hall-Sensor an GPIO34 montiert, Abstand zum Magnet 1 bis 2 mm, **externer 10-kOhm-Pull-up** (GPIO34 hat keinen internen) | 2 |
 
 ---
 
@@ -40,8 +71,8 @@ Vorab lesen: [Steuerung-Hardware.md](Steuerung-Hardware.md)
 
 ```bash
 cd firmware
-pio run -e esp32s3 -t upload        # Firmware
-pio run -e esp32s3 -t uploadfs      # Weboberflaeche (LittleFS)
+pio run -e esp32_stufe1 -t upload    # Firmware
+pio run -e esp32_stufe1 -t uploadfs  # Weboberflaeche (LittleFS)
 pio device monitor -b 115200        # Diagnoseausgabe
 ```
 
@@ -100,6 +131,11 @@ Erwartet: alle Suiten bestanden (zuletzt 1306 Pruefungen, 0 Fehler).
 
 ## 3. Sensoren einzeln pruefen (Motor stromlos)
 
+> **Stufe 1: entfaellt.** Es sind keine Sensoren bestueckt. Die
+> Diagnose (`d` auf der Konsole) muss sie als "nicht bestueckt"
+> fuehren, nicht als Stoerung. Erscheint dort eine Stoerung, ist die
+> falsche Build-Option geflasht.
+
 24 V **noch nicht** an den Regler. ESP32 nur ueber USB versorgen.
 
 *System* -> *Geraet* zeigt fuer jeden Sensor, ob er erkannt wurde:
@@ -125,6 +161,15 @@ Shuntanschluesse getauscht.
 ---
 
 ## 4. Erster Motorlauf **ohne Laufrad**
+
+> **Stufe 1:** Der Abschnitt gilt, aber es wird **nach Gas statt nach
+> Drehzahl** gefahren, und zwar in 1-%-Schritten (Taste `+` auf der
+> Konsole oder die Schrittknoepfe in der Oberflaeche). Der Motor laeuft
+> erfahrungsgemaess bei 4 bis 6 % an. **Hoechstens 10 % und nur wenige
+> Sekunden:** Ohne Laufrad fehlt die Last, der Motor dreht mit wenig
+> Gas schon sehr hoch, und es gibt keine Drehzahlanzeige, die davor
+> warnt. Statt der Drehzahl beobachtet man `esc_us`, das Geraeusch und
+> den Rundlauf des Adapters.
 
 Ohne Laufrad fehlt die Last - der Motor dreht mit sehr wenig Gas
 sehr hoch. Deshalb hier mit **Gasvorgabe** und kleinen Schritten
@@ -162,6 +207,13 @@ gemessene Wert in `pid.motor_kv` - davon haengt die Vorsteuerung ab.
 ---
 
 ## 5. Regler anpassen (noch ohne Laufrad, dann mit)
+
+> **Stufe 1: entfaellt.** Ohne Drehzahlmessung gibt es keinen Regler,
+> der sich anpassen liesse - das Gas geht direkt an den Steller. Was
+> dort eingestellt wird, ist allein die **Rampe**: in Prozent je
+> Sekunde, wirksam fuer beide Richtungen. Voreingestellt sind 8 %/s
+> hoch und 15 %/s herunter; das ist absichtlich langsam, damit eine
+> falsche Eingabe Zeit laesst, den Not-Aus zu erreichen.
 
 Die Startwerte sind gerechnet, nicht geraten:
 `kp = 0,007 %/(1/min)`, `ki = 0,026 %/(1/min·s)`, `kd = 0`,
@@ -233,6 +285,16 @@ Schritten und sieht sich den Strom an.
 ---
 
 ## 7. Resonanzlauf
+
+> **Stufe 1: entfaellt**, der Resonanzlauf braucht Drehzahl- und
+> Vibrationsmessung. In der Simulation laesst er sich trotzdem
+> vollstaendig ueben (Abschnitt 2) - mit zwei kuenstlichen Resonanzen
+> bei etwa 2900 und 4700 1/min.
+>
+> Das heisst aber auch: **In Stufe 1 sind die Resonanzen des Aufbaus
+> unbekannt.** Wer dort lange bei einer Gasstellung faehrt, sollte auf
+> Geraeusch und Vibration am Gehaeuse achten und bei Auffaelligkeiten
+> die Gasstellung aendern statt sie zu halten.
 
 Jetzt kennt die Steuerung den Aufbau noch nicht - der Resonanzlauf
 sucht die Drehzahlen, bei denen etwas mitschwingt, und macht daraus
@@ -311,6 +373,18 @@ Drehzahl, etwa 2500 1/min:
 | Vibration | `vib_rms_trip_g` kurz auf 0,05 setzen | `vibration_trip`, sofort Leerlauf |
 | Ueberdrehzahl | `n_max_normal_rpm` kurz auf 2000 setzen | `overspeed` bei 2100 |
 
+> **Stufe 1:** Pruefbar sind nur die ersten drei Zeilen - Totmann,
+> Not-Halt und der Not-Aus. Die uebrigen brauchen Sensoren und sind
+> nicht vorgesehen; sie erscheinen deshalb auch nicht als Stoerung.
+>
+> Dazu kommt eine Pruefung, die es nur in Stufe 1 gibt: **die
+> Gasgrenze.** In der Oberflaeche einen Wert ueber der Grenze
+> eintragen (ueber die API `{"cmd":"throttle","value":95}`). Die
+> Antwort muss eine Ablehnung mit Klartext sein, und der Schieber darf
+> gar nicht so weit gehen. Das ist in Stufe 1 die einzige
+> Drehzahlbegrenzung, die es gibt - sie ist es wert, einmal
+> angefasst zu werden.
+
 **Die verstellten Grenzwerte danach alle zurueckstellen** und im Reiter
 *Grenzen* nachsehen, dass wieder die richtigen Werte stehen. Jede
 Abschaltung steht mit Zeitstempel im Ereignisprotokoll - dort laesst
@@ -323,6 +397,19 @@ sich die Pruefung belegen.
 6600 1/min sind 1,2 · 5500 - der Containment-Faktor der Auslegung. Der
 Lauf dient dem Nachweis, dass das Laufrad die Ueberdrehzahl aushaelt,
 und ist **kein Betriebspunkt**.
+
+> **Stufe 1: nicht empfohlen.** Der Pruefmodus hebt dort allein die
+> Gasgrenze von 71,6 auf 85,9 %. Rechnerisch sind das 6600 1/min,
+> **gemessen wird nichts**: Kommt das Laufrad in eine Resonanz oder
+> loest sich eine Schaufel, erfaehrt es die Steuerung nicht und
+> schaltet nicht ab. Ein Ueberdrehzahlnachweis ohne Drehzahlmessung
+> ist kein Nachweis.
+>
+> Wer den Lauf trotzdem braucht, bevor Stufe 2 bestueckt ist, misst
+> die Drehzahl **unabhaengig** mit (Drehzahl-App, Stroboskop oder
+> Zeitlupenvideo), haelt den Lauf auf wenige Sekunden und bleibt mit
+> der Hand am Not-Aus. Der uebrige Abschnitt gilt unveraendert,
+> insbesondere das Containment.
 
 Voraussetzungen, alle zusammen:
 
@@ -342,7 +429,8 @@ der Sollwert ueber 6000 1/min stellen. Kurz auf 6600 1/min fahren
 
 Der Pruefmodus faellt automatisch weg, wenn eine Stoerung quittiert
 wird oder der ESP32 neu startet. Die Abschaltdrehzahl liegt auch im
-Pruefmodus 5 % darueber, also bei 6930 1/min.
+Pruefmodus 5 % darueber, also bei 6930 1/min - in Stufe 1 gibt es sie
+nicht, weil es die Messung nicht gibt.
 
 ---
 
@@ -375,7 +463,11 @@ Pruefmodus 5 % darueber, also bei 6930 1/min.
 | Istwert zappelt, Strom pumpt | `kp` zu hoch oder Messrauschen | Abschnitt 5, Tabelle |
 | Vibration unglaubwuerdig hoch | Sensor nicht fest oder Kabelzug | Verschraubung, Kabel entlasten |
 | 9. Ordnung oberhalb 5300 1/min unglaubwuerdig | Aliasing | `adxl_odr_hz` muss 3200 sein; *System* zeigt die aliasfreie Grenze |
-| Oberflaeche leer, nur Hinweistext | LittleFS nicht beschrieben | `pio run -e esp32s3 -t uploadfs` |
+| Oberflaeche leer, nur Hinweistext | LittleFS nicht beschrieben | `pio run -e esp32_stufe1 -t uploadfs` |
+| Drehzahl-, Strom- oder Vibrationsfelder fehlen ganz | Stufe 1 geflasht - so gewollt | `i` auf der Konsole zeigt die Stufe; Sensoren bestuecken und `-e esp32_stufe2` flashen |
+| Sensor als "nicht bestueckt" statt "NICHT erkannt" | Build-Option ohne diesen Sensor | `pio run -e esp32_stufe2 -t upload` |
+| Gaswunsch wird abgelehnt | Wert ueber der gerechneten Gasgrenze | Grenze steht in `/api/info` als `throttle_limit_pct`; hoeher geht nur im Pruefmodus |
+| Regler piept dauernd und armiert nicht | Gas beim Einschalten nicht null, oder Pull-down an GPIO25 fehlt | 24 V aus, `esc_us` muss 1000 sein, Pull-down pruefen |
 | Verbindung bricht, Motor faellt ab | WLAN-Reichweite | naeher herangehen, `WiFi.setSleep(false)` ist bereits gesetzt |
 | `409` bei einer Einstellung | Motor laeuft | Einstellungen gehen nur im Stillstand |
 | Nach Neustart ist nichts freigegeben | so gewollt | Freigabe ist nach jedem Neustart erforderlich |

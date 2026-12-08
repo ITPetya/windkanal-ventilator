@@ -1,4 +1,4 @@
-# Firmware: Steuerung des Windkanal-Ventilators (ESP32-S3)
+# Firmware: Steuerung des Windkanal-Ventilators (ESP32-DevKitC V4)
 
 PlatformIO-Projekt fuer die Drehzahlregelung, Sicherheitsabschaltung,
 Resonanzmessung und Weboberflaeche des Axialventilators.
@@ -11,11 +11,38 @@ Resonanzmessung und Weboberflaeche des Axialventilators.
 
 ```bash
 cd firmware
-pio run -e esp32s3                    # uebersetzen
-pio run -e esp32s3 -t upload          # per USB flashen
-pio run -e esp32s3 -t uploadfs        # Weboberflaeche (data/) nach LittleFS
+pio run -e esp32_stufe1               # uebersetzen (Standard)
+pio run -e esp32_stufe1 -t upload     # per USB flashen
+pio run -e esp32_stufe1 -t uploadfs   # Weboberflaeche (data/) nach LittleFS
+pio run -e esp32_stufe2               # mit Sensoren (Hall, INA226, ADXL345, DS18B20)
 pio test -e native                    # Unit-Tests auf dem PC
 ```
+
+## Ausbaustufen
+
+**Stufe 1** (`esp32_stufe1`, Standard) hat nur Motor und Regler:
+Gasvorgabe in Prozent, begrenzt auf die rechnerische Nenndrehzahl,
+keine Messwerte. **Stufe 2** (`esp32_stufe2`) bringt Hall, INA226,
+ADXL345 (ueber I2C) und DS18B20 und damit PID-Drehzahlregelung und
+Resonanzlauf.
+
+Der Code beider Stufen ist derselbe. Die Schalter `WK_WITH_HALL`,
+`WK_WITH_INA226`, `WK_WITH_ADXL345` und `WK_WITH_DS18B20` bestimmen
+nur, welche Treiber uebersetzt werden und welche Messgroessen die
+Steuerung **erwartet** (`lib/core/Features.h`).
+
+Der Unterschied zwischen "nicht vorhanden" und "antwortet nicht" ist
+der Kern der Sache: Ein Sensor, der erwartet wird und schweigt, ist
+eine Stoerung und verhindert den Betrieb. Ein Sensor, der gar nicht
+vorgesehen ist, darf weder Warnung noch Stoerung ausloesen - sonst
+waere Stufe 1 nicht bedienbar. Was in Stufe 1 ausfaellt: Drehzahl-
+regelung, Resonanzlauf, Ueberdrehzahl-, Ueberstrom-, Vibrations- und
+Temperaturabschaltung. Was bleibt: Totmann, Wiederanlaufschutz,
+Rampen, Not-Halt, Quittierungszwang und die Gasgrenze.
+
+Der Simulationsbetrieb hebt die Stufe zur Laufzeit auf "alles
+vorhanden", weil das Modell alle Groessen liefert - so laesst sich die
+Oberflaeche auch in Stufe 1 vollstaendig bedienen und pruefen.
 
 ## Warum Arduino-Framework und nicht pures ESP-IDF
 
@@ -53,20 +80,24 @@ dort, wo es auf Zeitverhalten ankommt.
 
 Gegenargument, das geprueft wurde: Der ESP-IDF-eigene HTTP-Server
 (`esp_http_server`) ist sparsamer als `ESPAsyncWebServer`. Das spielt
-hier keine Rolle - der S3 hat 8 MB PSRAM und es ist genau ein Client
-(ein Handy) plus spaeter der Messrechner zu versorgen. Die Regelung
+hier keine Rolle: Von 320 kB RAM sind 16 % belegt, und es ist genau
+ein Client (ein Handy) plus spaeter der Messrechner zu versorgen. Die Regelung
 laeuft ohnehin in einer eigenen Task auf Core 1, das Netzwerk auf
 Core 0.
 
 ## Verzeichnisse
 
 ```
-platformio.ini        Ziele: esp32s3, esp32s3-ota (OTA-Upload), native (Tests)
-partitions_16mb.csv   2 OTA-Slots + LittleFS (8 MB) + Coredump
+platformio.ini        Ziele: esp32_stufe1, esp32_stufe2, je mit -ota,
+                      und native (Rechnertests)
+partitions_4mb.csv    2 OTA-Slots je 1792 kB + LittleFS 384 kB + Coredump
 lib/core/             portable Logik ohne Hardwarebezug (host-getestet)
-src/hal/              Treiber: ESC, Hall, INA226, ADXL345, DS18B20, Simulation
+src/hal/              Treiber: ESC, Hall, INA226, ADXL345 (I2C), DS18B20
 src/net/              WLAN, Webserver, WebSocket, REST, OTA, CSV
-src/main.cpp          Tasks, Verdrahtung der Module
-data/                 Weboberflaeche (wird nach LittleFS geflasht)
+src/main.cpp          Tasks, Verdrahtung der Module, Diagnosekonsole
+data/www/             Weboberflaeche (wird nach LittleFS geflasht)
 test/test_core/       Unit-Tests fuer lib/core (laufen auf dem PC)
 ```
+
+Belegung: Stufe 1 60 %, Stufe 2 61 % eines App-Slots; RAM 16 %;
+Weboberflaeche 84 kB von 384 kB Dateisystem.

@@ -563,7 +563,7 @@ Sockel fuehrt ihm die Luft von oben zu (Bericht 17.4).
 | Achshoehe ueber Tisch | 193 mm | **238 mm** |
 | Netzteil | GST360A24-C6P, 1,4 kg, steckerfertig | **LRS-350-24**, 0,76 kg, im Sockel verdrahtet (Elektrofachkraft) |
 | Not-Aus | Pilztaster + 40-A-Relais in der 24-V-Leitung | Not-Aus-Zwischenstecker in der Schuko-Zuleitung |
-| Steuerung | ESP32-S3-DevKitC-1 | klassisches ESP32-DevKit (Firmware-Umstellung offen) |
+| Steuerung | ESP32-S3-DevKitC-1 | klassisches ESP32-DevKitC V4, Firmware umgestellt (Etappe G1) |
 | Sicherungen | 20 A + 2 A ATO | T 5 A H (C14) + 2 A (DC/DC) |
 | Sockel-Eigenfrequenzen | - | Deckel 182, Platte 181, Boden 223, auf Fuessen 1132 Hz |
 | Geraet gesamt (ohne Kanalseite) | 5,71 kg, Schwerpunkt 102 mm | **4,38 kg**, Schwerpunkt 144 mm |

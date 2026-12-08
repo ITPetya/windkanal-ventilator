@@ -8,6 +8,13 @@ zweiten, bevorzugten Weg.
 Basisadresse: `http://windkanal.local/` bzw. `http://<IP>/`
 (Port 80, unverschluesseltes HTTP).
 
+> **Ausbaustufe zuerst abfragen.** In Stufe 1 hat die Anlage nur Motor
+> und Regler: keine Drehzahlmessung, keine Strom-, Vibrations- und
+> Temperaturmessung. Ein Client, der blind `setpoint` schickt, bekommt
+> dort eine Ablehnung. Welche Groessen es gibt, steht im Block
+> `features` von `GET /api/status` und `GET /api/info` - s.
+> Abschnitt 4a.
+
 ---
 
 ## 1. Lebenszeichen-Pflicht (gilt auch fuer API-Clients)
@@ -145,12 +152,13 @@ Wirkung ist im naechsten Telemetriepaket zu sehen.
 | `n_req` | 1/min | Wunsch des Bedieners |
 | `n_set` | 1/min | nach Begrenzung und Sperrbereichskorrektur |
 | `n_cmd` | 1/min | Ausgang der Rampe = Fuehrungsgroesse des PID |
-| `n_act` | 1/min | Istdrehzahl (0, wenn `n_valid` false) |
+| `n_act` | 1/min | Istdrehzahl (0, wenn `n_valid` false; in Stufe 1 immer 0) |
 | `n_valid` | | Hall-Signal vorhanden |
 | `n_limit` | 1/min | aktuelle Hoechstdrehzahl |
 | `n_trip` | 1/min | Abschaltdrehzahl (= Grenze + 5 %) |
 | `thr` | % | Stellwert an den Regler |
 | `thr_req` | % | gewuenschte Gasvorgabe (Betriebsart `throttle`) |
+| `thr_limit` | % | gerechnete Gasgrenze, s. Abschnitt 4b |
 | `esc_us` | µs | ausgegebene Pulsbreite (1000 = Leerlauf) |
 | `u`, `i`, `p` | V, A, W | INA226 |
 | `pwr_valid` | | INA226 antwortet |
@@ -161,7 +169,7 @@ Wirkung ist im naechsten Telemetriepaket zu sehen.
 | `vib_valid` | | Analysefenster vorhanden |
 | `temp` | °C | DS18B20 |
 | `temp_valid` | | Fuehler antwortet |
-| `estop_ok` | | Not-Aus-Rueckmeldung in Ruhe |
+| `vib_blade_valid` | | Schaufelordnung wurde wirklich gemessen; false heisst, `vib_ob` ist 0 und **keine Messung** (s. Abschnitt 4c) |
 | `warn` | Bitmaske | s. Abschnitt 5 |
 | `adj` | | Sollwert lag in einem Sperrbereich und wurde verschoben |
 | `trav` | | Sperrbereich wird gerade durchfahren |
@@ -171,6 +179,105 @@ Wirkung ist im naechsten Telemetriepaket zu sehen.
 | `fault_text`, `fault_value`, `fault_limit`, `fault_sev` | | nur bei Fehler |
 | `pid` | | `{ff, p, i, d, sat}` - Anteile in % Gas |
 | `sweep_state` | | `{phase, progress, step, steps, n}` |
+
+In Stufe 1 bleiben `n_act`, `u`, `i`, `p`, `vib*` und `temp` bei 0 und
+die zugehoerigen `*_valid` bei `false`. **Diese Nullen sind keine
+Messwerte.** Ein Client stellt sie nicht dar und speichert sie nicht
+als Messung; `features` sagt vorher, was es gibt.
+
+---
+
+## 4a. Ausbaustufe (`features`)
+
+```json
+"features": {
+  "stage": 1, "speed": false, "power": false, "vibration": false,
+  "temperature": false, "speed_control": false, "resonance": false,
+  "blade_order": false, "simulate": false
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `stage` | Nummer der Ausbaustufe aus der Build-Option (1 oder 2) |
+| `speed` | Hall-Sensor vorhanden, also `n_act` ist eine Messung |
+| `power` | INA226 vorhanden (`u`, `i`, `p`) |
+| `vibration` | ADXL345 vorhanden (`vib`, `vib_o1`) |
+| `temperature` | DS18B20 vorhanden (`temp`) |
+| `speed_control` | Betriebsart `speed` und `setpoint` sind moeglich |
+| `resonance` | Resonanzlauf ist moeglich (braucht `speed` und `vibration`) |
+| `blade_order` | Schaufelordnung ist aliasfrei messbar (ueber I2C nie) |
+| `simulate` | Simulationsbetrieb; alle Groessen kommen aus einem Modell |
+
+Im **Simulationsbetrieb** sind alle Felder `true`, weil das Modell
+alles liefert. Das ist beabsichtigt: So laesst sich ein Client ohne
+Hardware vollstaendig entwickeln und pruefen. `simulate` sagt, dass
+die Zahlen gerechnet sind - ein Messprogramm sollte sie nicht als
+Messergebnis ablegen.
+
+Was in Stufe 1 abgelehnt wird (jeweils `409` mit Klartext):
+
+| Befehl | Grund |
+|---|---|
+| `setpoint` | "keine Drehzahlmessung vorhanden - Gasvorgabe benutzen (Ausbaustufe 1)" |
+| `mode` = `speed` | "ohne Drehzahlmessung ist nur Gasvorgabe moeglich (Ausbaustufe 1)" |
+| `POST /api/resonance` | "Resonanzlauf braucht Drehzahl- und Vibrationsmessung (Ausbaustufe 2)" |
+
+Unveraendert wirksam bleiben in **jeder** Stufe: Lebenszeichen-Pflicht,
+Freigabe nach jedem Neustart, Rampen, Not-Halt und Quittierungszwang.
+
+---
+
+## 4b. Gasgrenze und Drehzahl in Stufe 1
+
+Ohne Drehzahlmessung laesst sich eine Ueberdrehzahl nicht **erkennen**,
+nur **verhindern**. Dafuer gibt es die Gasgrenze. Sie wird aus der
+Leerlaufbeziehung des Motors gerechnet:
+
+```
+n = KV * U * Gas/100        ->      Gas = 100 * n / (KV * U)
+```
+
+Mit KV = 320 1/min/V, U = 24 V und der Nenndrehzahl 5500 1/min ergibt
+das **71,6 %** (Pulsbreite 1716 µs). Im Pruefmodus gilt der
+1,2-fache Wert, **85,9 %**.
+
+Diese Beziehung gilt **ohne Last** und liefert damit die hoechste
+Drehzahl, die eine Gasstellung ueberhaupt erzeugen kann. Mit Laufrad
+wird es weniger. Die Grenze irrt also nach unten, nicht nach oben -
+die Nenndrehzahl kann rechnerisch nicht ueberschritten werden, der
+Ventilator erreicht sie bei dieser Gasstellung aber womoeglich noch
+nicht ganz.
+
+Die Werte stehen in `GET /api/info` als `throttle_limit_pct` und
+`throttle_limit_test_pct`, und laufend in der Telemetrie als
+`thr_limit`. Ein Gaswunsch darueber wird mit `409` abgelehnt.
+
+**Eine aus `thr` zurueckgerechnete Drehzahl ist keine Messung.** Wer
+sie trotzdem braucht (etwa fuer die Achsenbeschriftung eines
+Diagramms), rechnet `n ~ KV * U * thr/100` und kennzeichnet sie als
+gerechnet. Sobald die Drehzahl einmal mit einem Handgeraet gemessen
+wurde, gehoert die zugehoerige Gasstellung in
+`limits.throttle_at_nominal_pct`; dann rechnet die Firmware von dort
+aus linear weiter.
+
+---
+
+## 4c. Ordnungen und Nyquist
+
+In Stufe 2 haengt der ADXL345 ueber die 8-polige GX12 am **I2C-Bus**;
+mehr als 800 Hz Abtastung sind damit nicht uebertragbar
+(`docs/Steuerung-Hardware.md`, Abschnitt 4.4). Nyquist liegt also bei
+400 Hz, und bei Nenndrehzahl (Drehfrequenz 91,7 Hz) sind die
+**Ordnungen 1 bis 4** messbar.
+
+Die Schaufelpassierfrequenz - 9. Ordnung, 825 Hz - ist **nicht**
+messbar. Die Firmware liefert dafuer 0 und setzt `vib_blade_valid` auf
+`false`, statt einen gefalteten Wert zurueckzugeben, der wie eine
+Messung aussaehe. `features.blade_order` sagt es vorher.
+
+`GET /api/spectrum` liefert `fs_hz`; alles oberhalb von `fs_hz/2` im
+Spektrum ist Aliasing und nicht auswertbar.
 
 ---
 
@@ -195,8 +302,7 @@ Wirkung ist im naechsten Telemetriepaket zu sehen.
 
 | `fault` | Schwere | Reaktion | Ausloeser |
 |---|---|---|---|
-| `estop` | hart | sofort Leerlauf | Not-Aus-Rueckmeldung offen |
-| `overspeed` | hart | sofort Leerlauf | Drehzahl > Grenze + 5 % |
+| `overspeed` | hart | sofort Leerlauf | Drehzahl > Grenze + 5 % (nur mit Drehzahlmessung) |
 | `vibration_trip` | hart | sofort Leerlauf | RMS > `vib_rms_trip_g` |
 | `vibration_jump` | hart | sofort Leerlauf | Anstieg > `vib_jump_g` im Fenster |
 | `overcurrent` | hart | sofort Leerlauf | Strom > `current_trip_a` |
@@ -207,6 +313,19 @@ Wirkung ist im naechsten Telemetriepaket zu sehen.
 | `overvoltage` | weich | Rampe auf null | Spannung > `voltage_max_v` |
 | `watchdog` | weich | Rampe auf null | kein Lebenszeichen |
 | `sensor_fail` | weich | Rampe auf null | Messkette antwortet nicht mehr |
+
+Es gibt **keinen** Fehlercode fuer den Not-Aus. Der Not-Aus ist ein
+Zwischenstecker in der Netzzuleitung: Loest er aus, ist die ganze
+Anlage stromlos, der ESP32 eingeschlossen - es ist niemand mehr da,
+der eine Meldung abgeben koennte. Ein Client erkennt den Not-Aus
+daran, dass die Verbindung abbricht, und findet die Steuerung danach
+im Zustand `locked` wieder (Wiederanlaufschutz).
+
+In Stufe 1 koennen `overspeed`, `hall_lost`, `vibration_*`,
+`overcurrent`, `overtemp` und die Spannungsfehler nicht auftreten -
+die zugehoerigen Sensoren sind nicht vorgesehen und loesen deshalb
+auch keinen `sensor_fail` aus. Es bleiben `watchdog` und
+`manual_stop`.
 
 **Hart** heisst: im selben Regeltakt 1000 µs, kein Rampenlauf.
 **Weich** heisst: die Rampe faehrt mit `ramp.down_rpm_s` auf null,
@@ -228,7 +347,7 @@ Zustand nicht erlaubt, `429` Anmeldung gesperrt, `503` Steuerung belegt.
 | Endpunkt | Inhalt |
 |---|---|
 | `GET /api/status` | Telemetrie + Sperrbereiche + Hinweise |
-| `GET /api/info` | Firmware, Chip, Netz, Sensordiagnose, Laufzeitzaehler |
+| `GET /api/info` | Firmware, Chip, Netz, Sensordiagnose, Laufzeitzaehler, `stage`, `features`, `throttle_limit_pct`, `throttle_limit_test_pct` |
 | `GET /api/config` | vollstaendige Konfiguration **ohne** Geheimnisse |
 | `GET /api/limits` | nur der Block `limits` |
 | `GET /api/blocked` | Sperrbereiche + `n_min`, `n_max`, `n_max_test`, `snap_margin` |
@@ -260,6 +379,7 @@ Content-Type: application/json
 | `throttle` | `value` % | Gasvorgabe (nur `mode=throttle`) |
 | `mode` | `value` `speed`\|`throttle` | nur im Stillstand |
 | `test_mode` | `value` bool, `confirm` | Ueberdrehzahl, s. unten |
+| | | in Stufe 1 hebt er allein die Gasgrenze; **es wird dabei keine Drehzahl ueberwacht** |
 | `simulate` | `value` bool | Simulationsbetrieb, nur im Stillstand |
 
 **Pruefmodus:** `{"cmd":"test_mode","value":true,"confirm":"UEBERDREHZAHL"}`.
@@ -329,7 +449,7 @@ die Sperrbereiche nie von selbst.
 
 OTA wird abgelehnt, wenn der Motor nicht `locked` oder `fault` ist.
 Vor dem Schreiben wird das Leerlaufsignal gesetzt. Nach Erfolg startet
-das Geraet neu. Alternativ `pio run -e esp32s3-ota -t upload`
+das Geraet neu. Alternativ `pio run -e esp32_stufe1-ota -t upload`
 (ArduinoOTA, Passwort aus `net.ota_pass`).
 
 ---
@@ -394,6 +514,13 @@ def cmd(**kw):
 def status():
     return s.get(f"http://{HOST}/api/status").json()
 
+# Ausbaustufe abfragen, BEVOR irgendetwas gefahren wird.
+FEAT = status()["features"]
+if FEAT["simulate"]:
+    print("ACHTUNG: Simulationsbetrieb - die Werte sind gerechnet.")
+print(f"Stufe {FEAT['stage']}, "
+      f"Drehzahlregelung: {'ja' if FEAT['speed_control'] else 'nein'}")
+
 def warte_auf(bedingung, timeout=60):
     t0 = time.time()
     while time.time() - t0 < timeout:
@@ -405,25 +532,57 @@ def warte_auf(bedingung, timeout=60):
         time.sleep(0.3)
     raise TimeoutError
 
+def fahre_drehzahl(n_soll):
+    """Stufe 2: geregelt, mit Rueckmeldung ueber die Istdrehzahl."""
+    cmd(cmd="setpoint", value=n_soll)
+    st = warte_auf(lambda st: abs(st["n_act"] - st["n_set"]) < 25
+                              and st["n_cmd"] >= st["n_set"] - 1,
+                   timeout=90)
+    if st["adj"]:
+        print(f"  Hinweis: {n_soll} lag im Sperrbereich, "
+              f"gefahren wird {st['n_set']:.0f}")
+
+def fahre_gas(pct):
+    """Stufe 1: offene Steuerkette. Es gibt keine Rueckmeldung, auf die
+    man warten koennte - also wird gewartet, bis die Rampe am Ziel ist,
+    und danach eine feste Beruhigungszeit."""
+    cmd(cmd="throttle", value=pct)
+    warte_auf(lambda st: abs(st["thr"] - pct) < 0.6, timeout=60)
+    time.sleep(5)
+
+def messpunkt():
+    st = status()
+    teile = [f"Gas={st['thr']:5.1f}/{st['thr_limit']:4.1f}%"]
+    # Nur ausgeben, was wirklich gemessen wird. Die Nullen der
+    # fehlenden Groessen sind keine Messwerte.
+    if FEAT["speed"]:       teile.append(f"n={st['n_act']:7.0f} 1/min")
+    if FEAT["power"]:       teile.append(f"P={st['p']:6.1f} W  I={st['i']:5.2f} A")
+    if FEAT["vibration"]:   teile.append(f"vib={st['vib']:.3f} g")
+    if FEAT["blade_order"]: teile.append(f"O9={st['vib_ob']:.3f} g")
+    if FEAT["temperature"]: teile.append(f"T={st['temp']:.1f} C")
+    print("  ".join(teile))
+
 try:
+    if not FEAT["speed_control"]:
+        cmd(cmd="mode", value="throttle")
+
     cmd(cmd="enable")
     warte_auf(lambda st: st["state"] == "ready")      # Arming, etwa 3 s
-    cmd(cmd="setpoint", value=3500)
     cmd(cmd="start")
 
-    for n_soll in (3500, 4500, 5500):
-        cmd(cmd="setpoint", value=n_soll)
-        st = warte_auf(lambda st: abs(st["n_act"] - st["n_set"]) < 25
-                                  and st["n_cmd"] >= st["n_set"] - 1,
-                       timeout=90)
-        if st["adj"]:
-            print(f"  Hinweis: {n_soll} lag im Sperrbereich, "
-                  f"gefahren wird {st['n_set']:.0f}")
-        time.sleep(5)                                  # einschwingen lassen
-        st = status()
-        print(f"n={st['n_act']:7.0f} 1/min  "
-              f"P={st['p']:6.1f} W  I={st['i']:5.2f} A  "
-              f"vib={st['vib']:.3f} g  T={st['temp']:.1f} C")
+    if FEAT["speed_control"]:
+        punkte = (3500, 4500, 5500)
+        fahren = fahre_drehzahl
+    else:
+        # Gasstellungen statt Drehzahlen. Die Grenze liefert der Server;
+        # ihre Anteile sind rechnerisch proportional zur Drehzahl.
+        grenze = status()["thr_limit"]
+        punkte = (0.5 * grenze, 0.75 * grenze, grenze)
+        fahren = fahre_gas
+
+    for punkt in punkte:
+        fahren(punkt)
+        messpunkt()
         # hier die Drosselblende wechseln und erneut messen
 
     cmd(cmd="stop")
@@ -443,6 +602,10 @@ finally:
 
 ### Was ein Client beachten muss
 
+0. **Erst `features` lesen, dann fahren.** In Stufe 1 gibt es keinen
+   Drehzahlsollwert. Ein Client, der das nicht prueft, bekommt eine
+   `409`-Ablehnung und steht; einer, der die Nullen der fehlenden
+   Sensoren als Messwerte ablegt, erzeugt stillschweigend Unsinn.
 1. **Lebenszeichen in einem eigenen Thread oder Timer**, nicht im
    Messablauf. Ein `time.sleep(10)` im Hauptprogramm ohne laufendes
    Lebenszeichen faehrt den Ventilator herunter.
@@ -457,3 +620,8 @@ finally:
 5. **`409` ist kein Fehler des Clients**, sondern bedeutet "im jetzigen
    Zustand nicht erlaubt" (z. B. `start` ohne Freigabe). Der Text in
    `error` sagt, was fehlt.
+6. **Eine abgebrochene Verbindung kann der Not-Aus sein.** Nach dem
+   Wiederverbinden steht die Steuerung in `locked` und braucht eine
+   neue Freigabe. Ein Client, der automatisch wieder freigibt und
+   startet, hebelt den Wiederanlaufschutz aus - das gehoert in die
+   Hand des Bedieners.
