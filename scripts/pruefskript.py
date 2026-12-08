@@ -232,6 +232,16 @@ def main():
           f"({P.AUSLASSGITTER['opening']:.0f} mm, {P.AXIAL['grille_offset'] - P.AXIAL['nabe_rear']:.0f} mm; "
           f"Verlust {P.einbau_verluste()['gitter']:.1f} Pa)")
 
+    E = P.EINLAUFSCHUTZ
+    ev = P.einlaufschutz_verlust()
+    d_spin = E["nozzle_len"] + P.AXIAL["spinner_tip"]
+    check("Einlaufschutz fingersicher (ISO 13857: Schlitz <= 8 mm, Abstand zu bewegten Teilen >= 20 mm)",
+          E["opening"] <= 8.0 and d_spin >= E["safety_distance"],
+          f"({E['opening']:.0f} mm, Spinnerspitze {d_spin:.0f} mm, Schaufeln {E['nozzle_len'] + P.AXIAL['nabe_front']:.0f} mm)")
+    check("Einlaufschutz: Duese + Gitter verlieren weniger als ein scharfkantiger Eintritt",
+          ev["gesamt"] < ev["scharf"],
+          f"(Gitter {ev['gitter']:.1f} + Duese {ev['duese']:.1f} = {ev['gesamt']:.1f} Pa gegen {ev['scharf']:.0f} Pa)")
+
     print("\n" + "=" * 78)
     print("6a) INTERNER KUEHLSTROM (scripts/kuehlstrom.py, Bericht 8a)")
     print("=" * 78)
@@ -386,6 +396,29 @@ def main():
     check("Adern nicht mit der Haut verbunden: radial frei (Luft - Toleranz >= 0,15 mm), lastfrei, "
           "keine Steifigkeit", not vn.get("bonded", True) and K["vein_gap"] - K["step_tol"] >= 0.15,
           f"(Luft {K['vein_gap']:.2f} mm, Toleranz {K['step_tol']:.2f} mm)")
+    check("Ausrichttoleranz Kupplung: Adern bleiben bei radialem Versatz frei (Luft - Versatz - Toleranz >= 0,15 mm)",
+          K["vein_gap"] - K["align_tol_radial"] - K["step_tol"] >= 0.15,
+          f"({K['vein_gap']:.2f} - {K['align_tol_radial']:.2f} - {K['step_tol']:.2f} mm; "
+          f"Fuehlerlehre {K['vein_gap'] - K['align_tol_radial']:.1f} mm muss durchgehen)")
+    check("Containment: Blech 1,0 mm, Schulter >= t + 1 mm, Zuschnitt aus dem bestellten Blech",
+          P.CONTAINMENT["shoulder_height"] >= P.CONTAINMENT["sheet_thickness"] + 1.0 - 1e-9
+          and P.CONTAINMENT_BLANK["blank_width"] <= P.CONTAINMENT["order_size"][0]
+          and P.CONTAINMENT_BLANK["blank_height"] <= P.CONTAINMENT["order_size"][1],
+          f"(t {P.CONTAINMENT['sheet_thickness']:.2f}, Schulter {P.CONTAINMENT['shoulder_height']:.1f} mm, "
+          f"Zuschnitt {P.CONTAINMENT_BLANK['blank_width']:.0f} x {P.CONTAINMENT_BLANK['blank_height']:.1f} "
+          f"aus {P.CONTAINMENT['order_size'][0]:.0f} x {P.CONTAINMENT['order_size'][1]:.0f} mm)")
+    SEc = P.SEAL
+    sg = [("Diffusor/Krone A, Krone B/Einlauf", P.FLANGE_DIFFUSOR["pcd"], P.FASTENER_M3["clearance_hole_d"]),
+          ("Stifte", P.FLANGE_DIFFUSOR["pcd"], P.COUPLING["pin_d"]),
+          ("Einlauf/Stator (Einsaetze)", P.MODULE_FLANGE["pcd"], P.FASTENER_M3["insert_hole_d"])]
+    ok_s = all(P.seal_groove_radii(pcd, d)[1] <= pcd / 2.0 - d / 2.0 - SEc["hole_margin"] + 1e-9 for _, pcd, d in sg)
+    g_mf = P.seal_groove_radii(P.MODULE_FLANGE["pcd"], P.FASTENER_M3["insert_hole_d"])
+    ok_s = ok_s and g_mf[0] >= P.MODULE_FLANGE["spigot_d"] / 2.0 and SEc["groove_w"] > SEc["tape"][0] \
+        and SEc["tape"][1] > SEc["groove_d"]
+    check("Dichtnut 5,5 x 1,5 an allen Dichtstellen, innerhalb des Lochkreises, >= 1 mm zu den Bohrungen",
+          ok_s, f"(Band {SEc['tape'][0]:.0f} x {SEc['tape'][1]:.0f}, Verpressung "
+                f"{(1 - SEc['groove_d'] / SEc['tape'][1]) * 100:.0f} %, Modulflansch r {g_mf[0]:.1f}-{g_mf[1]:.1f}, "
+                f"Zentrierbund r {P.MODULE_FLANGE['spigot_d'] / 2:.1f})")
     vbest = min((v for v in sw["variants"] if v["w"] <= K["skin_w_allow"] and not v["bonded"]), key=lambda v: v["k_tilt"])
     check("Hautvariante = weichste mit Einbeulung <= 0,3 mm ohne Stuetze (Variantenvergleich, Bericht 16.2)",
           abs(vbest["E"] - K["skin_e_mpa"]) < 0.05 and abs(vbest["t"] - K["skin_t"]) < 1e-6,

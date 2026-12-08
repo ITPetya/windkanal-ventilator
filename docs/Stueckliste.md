@@ -60,6 +60,8 @@ Netzteil GST360, Relais, Not-Aus-Taster und -Gehaeuse, Gummifuesse.
 | 28 | Beruehrungsschutz_230V | 1 | FDM (P2S) | PETG (rot oder mit Aufkleber "230 V") | ISO 2768-m | 63,6 x 58,8 x 54 | 19,2 g | Oberseite unten | keine |
 | 29 | Sockelfuss | 4 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | Ø24 x 18 | 6,1 g | Kontaktflaeche unten, 100 % Infill | keine (ersetzt Kaufteil-Gummifuesse) |
 | 30 | Pruefteil_C14_Ausschnitt | 1 | FDM (P2S) | PETG | ISO 2768-m | 192 x 52,8 x 3 | 20,7 g | liegend | Einbaustecker probeweise einrasten (1,5 / 2,0 / 2,5 mm) |
+| 31 | Einlaufduese (Einlaufschutz, Rev. 5) | 1 | FDM (P2S) | PETG | ISO 2768-m | 216 x 216 x 30 | s. Pruefskript | Flansch unten | 8 Einsaetze Flansch + 6 Einsaetze Stirn; nur fuer Betrieb ohne Kanal statt Kupplung |
+| 32 | Einlaufgitter (Einlaufschutz, Rev. 5) | 1 | FDM (P2S) | PETG | ISO 2768-m | 216 x 216 x 8 | s. Pruefskript | Nasen unten | Schlitz 8 mm; 6x M3 x 12 auf die Duese |
 
 ¹ Alternative: SLA Tough-Resin. FDM/PETG als Standard, da auf dem P2S druckbar.
 
@@ -113,8 +115,8 @@ Netzteil GST360, Relais, Not-Aus-Taster und -Gehaeuse, Gummifuesse.
 | ADXL345-Modul (GY-291 o. ae.) + 2 Blechschrauben 2,5 x 8 | 1 | auf dem Sockel am Stator-Heckmodul, SPI (Lochbild ANNAHME, pruefen) |
 | DS18B20 (wasserdichter Fuehler Ø6 oder TO-92) + Waermeleitpaste | 1 | im Motoradapter an der Motorunterseite; mit dem Hall-Sensor in einem 4-adrigen Kabel |
 | Unterlegplatten 0,5-1 mm | nach Bedarf | Hoehenausgleich unter den Sockelfuessen (Ausrichten der Kupplung) |
-| Verzinktes Stahlband, **0,75 mm**, Zuschnitt **519 x 109,5 mm** | 1 | Containment, Bericht Abschnitt 9/10 |
-| Moosgummi-Dichtband 3 mm | ca. 1,1 m | Dichtnuten Krone 16 (zum Diffusor) und Einlaufmodul (zu Krone 17) |
+| Stahlblech **1,0 mm** (vorhanden, bestellt **530 x 110 mm**), nach dem Rollen auf **519,5 x 109,5 mm** (20 mm Ueberlappung) gekuerzt | 1 | Containment, Bericht Abschnitt 9/10 |
+| Schaumstoff-/Moosgummiband **5 x 3 mm, selbstklebend** | ca. 1,6 m | Rev. 5: Dichtnuten 5,5 x 1,5 an Krone 16 (zum Diffusor), Einlaufmodul vorn (zu Krone 17 bzw. Einlaufduese) und Einlaufmodul hinten (zum Stator-Heckmodul) |
 | Dichtmasse (z. B. Silikon) | wenig | Kabel-Langloch aussen abdichten (Kuehlluftweg) |
 
 Schraubenlaengen fuer Motor und Glocke gelten fuer die angenommene

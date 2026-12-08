@@ -26,6 +26,8 @@ Segmenten.
 | 07 | Motoradapter | liegend, Scheibe unten (Augen oben) | 0,20 mm | 5 (2,0 mm) | 60 % | Nein. **Waermebelastung:** sitzt direkt unter dem Regler im Motor; bei > 60 °C im Probelauf aus ASA oder als SLS-PA12 nachfertigen |
 | 08 | Heckkegel | stehend, Spitze oben | 0,16 mm | 3 (1,2 mm) | massiv (Wand 1,6 mm) | Nein - Parabelkontur, Innenseite erst auf den letzten mm steiler als 45° |
 | 09 | Schutzgitter | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein |
+| 31 | Einlaufduese | stehend, Flansch unten | 0,20 mm | 4 (1,6 mm) | 15 % | Nein - die Ellipse oeffnet sich nach oben, aussen 45°-Kegel |
+| 32 | Einlaufgitter | liegend, Lamellennasen unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - wie Teil 09 |
 | 10 | Pruefring Gehaeusebohrung | stehend | 0,20 mm | 3 (1,2 mm) | 15 % | Nein |
 | 11 | Pruefstueck Flansch | liegend | 0,20 mm | 3 (1,2 mm) | 20 % | Nein |
 | 14 | Klemmring Diffusor | liegend, Fase unten | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - 8 mm hoch, 8 Augen fuer Einsaetze |

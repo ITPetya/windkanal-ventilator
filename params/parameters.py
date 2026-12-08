@@ -244,7 +244,7 @@ def grille_gap(g=None):
     """Tatsaechliche lichte Weite: Ringe gleichmaessig zwischen der
     Mittenoeffnung (Ø = opening) und der Bohrung (s. Teil 09)."""
     g = g or AUSLASSGITTER
-    r = DUCT_ID / 2.0
+    r = g.get("r", DUCT_ID / 2.0)
     a = g["opening"] / 2.0
     k = math.ceil((r - a) / (g["slat_t"] + g["opening"]))
     return (r - a) / k - g["slat_t"], k
@@ -253,7 +253,7 @@ def grille_gap(g=None):
 def grille_phi(g=None):
     """Offene Flaeche und Speichenanteil des Auslassgitters."""
     g = g or AUSLASSGITTER
-    r = DUCT_ID / 2.0
+    r = g.get("r", DUCT_ID / 2.0)
     gap, k = grille_gap(g)
     a_sp = g["spokes"] * g["spoke_t"] * r / (math.pi * r * r)
     phi = 1.0 - k * g["slat_t"] * 2 * math.pi * (r / 2.0) / (math.pi * r * r) - a_sp
@@ -658,16 +658,30 @@ CONTROL["n_leerlauf_bei_gas_max"] = MOTOR["kv"] * CONTROL["netzteil_v"] * CONTRO
 # ---------------------------------------------------------------------------
 
 CONTAINMENT = dict(
-    sheet_thickness=0.75,         # mm, Parameterbereich 0.5-1.0 (Rev. 2: schwerere Schaufel, s. Bericht Abschn. 9)
+    sheet_thickness=1.0,          # mm, Rev. 5: Stahlblech 1,0 mm (vorhanden; Rev. 2-4: 0,75)
     wall_min=4.0,                 # mm, Mindestwandstaerke Einlaufmodul im Bereich
-    shoulder_height=2.0,          # mm, >= sheet_thickness + 1 mm
+    shoulder_height=2.0,          # mm, >= sheet_thickness + 1 mm (wird unten erzwungen)
     shoulder_width=3.0,           # mm
-    blank_overlap=20.0,           # mm, Ueberlappung Blechzuschnitt
+    blank_overlap=20.0,           # mm, Ueberlappung Blechzuschnitt (nach dem Rollen gekuerzt)
+    order_size=(530.0, 110.0),    # mm, bestellter Zuschnitt (Laenge x Breite), vorhanden
     material="verzinktes Stahlband, DX51D+Z-aehnlich (ANNAHME)",
     rm_mpa=300.0,
     tau_mpa=180.0,
     # length: wird in Abschnitt 7c aus Nabenlaenge + 2 mittleren Sehnen berechnet
 )
+CONTAINMENT["shoulder_height"] = max(CONTAINMENT["shoulder_height"], CONTAINMENT["sheet_thickness"] + 1.0)
+
+# Rev. 5: einheitliche Dichtnut an allen Dichtstellen fuer selbstklebendes
+# Moosgummi-/Schaumstoffband 5 x 3 mm (Diffusor/Krone A, Krone B/Einlauf,
+# Einlauf/Stator-Heckmodul). Nut innerhalb des Lochkreises, >= 1 mm zu den
+# Bohrungen (auch Einsatzbohrungen und Stifte). Verpressung 3 -> 1,5 mm (50 %).
+SEAL = dict(tape=(5.0, 3.0), groove_w=5.5, groove_d=1.5, hole_margin=1.0)
+
+
+def seal_groove_radii(pcd, hole_d):
+    """(r_innen, r_aussen) der Dichtnut: aussen hole_margin vor der Bohrung."""
+    r_o = pcd / 2.0 - hole_d / 2.0 - SEAL["hole_margin"]
+    return r_o - SEAL["groove_w"], r_o
 
 # ---------------------------------------------------------------------------
 # 7. Flansche
@@ -678,16 +692,15 @@ FLANGE_DIFFUSOR = dict(
     outer_d=190.0,
     n_bolts=8,
     pcd=172.0,
-    seal_width=3.0,            # mm, Moosgummi-Dichtband
-    seal_groove_depth=1.0,     # mm
+    # Dichtnut: SEAL (Rev. 5, 5,5 x 1,5 mm statt 3 x 1)
     thickness=6.0,             # mm, Flanschdicke
 )
 
 MODULE_FLANGE = dict(
     bore_id=150.0,
-    outer_d=180.0,
+    outer_d=184.0,             # Rev. 5: 180 -> 184 (Platz fuer die Dichtnut innerhalb des Lochkreises)
     n_bolts=6,
-    pcd=168.0,
+    pcd=174.0,                 # Rev. 5: 168 -> 174, Nut r 78,5-84 neben dem Zentrierbund (r 78)
     spigot_d=156.0,            # mm, Zentrierbund Aussendurchmesser (Vaterteil)
     spigot_clearance_dia=0.15, # mm Spiel im Durchmesser (Bericht Abschn. 11)
     spigot_depth=3.0,
@@ -729,6 +742,7 @@ COUPLING = dict(
     einlauf_land=4.0,         # ... 4 mm lang, dann Kegel
     einlauf_taper_end=18.0,   # mm, auf r = 75,0 (Halbwinkel ca. 2,7 Grad)
     step_tol=0.10,            # mm, Exzentrizitaet/Fertigungstoleranz je Uebergang (ANNAHME)
+    align_tol_radial=0.5,     # mm, Rev. 5: zulaessiger radialer Versatz Diffusor/Ventilator beim Ausrichten
     # Haut (Kaufteil Silikonplatte 1,0 mm, 40 +- 5 Shore A)
     skin_t=1.0,               # mm
     skin_shore_a=40.0,
@@ -748,15 +762,15 @@ COUPLING = dict(
     tpu68_rm_z=11.2,          # MPa
     tpu68_nu=0.45,            # ANNAHME (nicht im Datenblatt)
     tpu68_dyn_factor=1.2,     # ANNAHME dynamische Versteifung -> obere Abschaetzung
-    crown_flange_t=2.5,       # mm, Flansch (zwischen Gegenflansch und Klemmring)
-    crown_web_r=83.0,         # mm, durchgehender Ring des Flansches (Dichtung bei r 80,5)
+    crown_flange_t=3.0,       # mm, Flansch (Rev. 5: 2,5 -> 3,0, unter der Dichtnut 1,5 mm Rest)
+    crown_web_r=85.0,         # mm, durchgehender Ring des Flansches (Rev. 5: Dichtnut r 77,8-83,3)
     crown_lobe_w=11.0,        # mm, Lappen um die 8 Schrauben
     crown_flange_r=91.5,      # mm, Aussenradius der Lappen (Lochkreis 172)
-    crown_collar_ro=78.1,     # mm, Bund aussen = r_skin + skin_t + vein_gap + vein_h (Adern buendig)
+    crown_collar_ro=None,     # mm, Bund aussen = r_skin + skin_t + vein_gap + vein_h (Adern buendig), unten
     n_veins=10,               # Adern je Krone
     vein_w=0.8,               # mm, Breite in Umfangsrichtung (2 Bahnen)
     vein_h=1.5,               # mm, Hoehe radial (Schutz, nicht tragend)
-    vein_gap=0.3,             # mm, radial frei zur Hautaussenseite (nicht verbunden)
+    vein_gap=0.8,             # mm, radial frei zur Hautaussenseite (Rev. 5: 0,3 -> 0,8, Ausricht-Toleranz)
     vein_trunk=5.0,           # mm, Stamm axial ab Bundende
     vein_tip_clear=4.0,       # mm, Aderende bis zum gegenueberliegenden Bund
     vein_branch_deg=28.0,     # Aeste <= 45 Grad zur Achse (stuetzfrei); <= 30 Grad, damit A und B axial trennbar sind
@@ -764,13 +778,54 @@ COUPLING = dict(
     seal_groove=True,         # Moosgummi-Dichtnut in Krone A (zum Diffusor)
     # Klemmringe (PETG)
     ring_h=8.0,               # mm (Vorgabe <= 10)
-    ring_ri=80.0,             # mm, innen (1,45 mm Luft zu Bund/Adern)
+    ring_ri=80.0,             # mm, innen (Rev. 5: 1,4 mm Luft zu Bund/Adern r 78,6)
     ring_web_ro=85.5,         # mm, Steg aussen zwischen den Augen
     ring_boss_d=10.0,         # mm, Augen um die Einsaetze (Lochkreis 172)
     pin_d=3.0,                # mm, 2 Zylinderstifte Einlauf / Krone B / Ring B
     pin_deg=(22.5, 202.5),
     p_design_pa=300.0,        # Unterdruck-Auslegung (Vorgabe)
 )
+
+# Rev. 5: abnehmbarer Einlaufschutz fuer den Betrieb ohne Kanal, statt der
+# Kupplung an den Einlauf-Vorderflansch geschraubt (8 x M3, 2 Stifte).
+# Einlaufduese (Teil 31, Viertelellipse, stuetzfrei mit dem Flansch unten)
+# + Einlaufgitter (Teil 32, profilierte Ringe, Schlitz <= 8 mm: ISO 13857
+# Tab. 4 -> Abstand >= 20 mm zu bewegten Teilen; vorne an der Duese, wo
+# die Geschwindigkeit nur 62 % der Kanalgeschwindigkeit betraegt).
+EINLAUFSCHUTZ = dict(
+    nozzle_len=30.0,          # mm, axial (Halbachse der Ellipse)
+    lip_a=20.0,               # mm, radial (Halbachse); Eintritt r = r_einlauf_entry + lip_a
+    flange_t=5.0,             # mm
+    rim_w=12.5,               # mm, Stirnring fuer das Gitter (Einsaetze)
+    opening=8.0,              # mm, Schlitz zwischen den Ringen
+    slat_t=1.2, depth=8.0, spokes=6, spoke_t=1.6, profiled=True,
+    grid_bolts=6,
+    safety_distance=20.0,     # mm, ISO 13857 Tab. 4, Schlitz 6 < e <= 8
+    zeta_duese=0.03,          # elliptische Einlaufduese r/D ~ 0,13 (Idelchik; ANNAHME)
+    zeta_scharf=0.5,          # scharfkantiger Eintritt ohne Duese (Vergleich)
+)
+EINLAUFSCHUTZ["r"] = COUPLING["r_einlauf_entry"] + EINLAUFSCHUTZ["lip_a"]
+EINLAUFSCHUTZ["grid_pcd"] = 2.0 * (EINLAUFSCHUTZ["r"] + EINLAUFSCHUTZ["rim_w"] / 2.0)
+EINLAUFSCHUTZ["frame_ro"] = EINLAUFSCHUTZ["r"] + EINLAUFSCHUTZ["rim_w"]
+
+
+
+def einlaufschutz_verlust(q=Q_DESIGN, rho=RHO_LUFT):
+    """Verluste des Einlaufschutzes (Betrieb ohne Kanal) in Pa, bezogen auf
+    den Staudruck im Einlauf (r_einlauf_entry); Vergleich scharfkantig."""
+    E = EINLAUFSCHUTZ
+    a_e = math.pi * (COUPLING["r_einlauf_entry"] / 1000.0) ** 2
+    a_g = math.pi * (E["r"] / 1000.0) ** 2
+    q_e = 0.5 * rho * (q / a_e) ** 2
+    q_g = 0.5 * rho * (q / a_g) ** 2
+    dp_g, zeta_g, phi_g = grille_loss_pa(q_g, E)
+    return dict(q_einlauf=q_e, q_gitter=q_g, gitter=dp_g, zeta_gitter=zeta_g, phi=phi_g,
+                duese=E["zeta_duese"] * q_e, scharf=E["zeta_scharf"] * q_e,
+                gesamt=dp_g + E["zeta_duese"] * q_e)
+
+
+COUPLING["crown_collar_ro"] = (COUPLING["r_skin"] + COUPLING["skin_t"] + COUPLING["vein_gap"]
+                               + COUPLING["vein_h"])
 
 STAND = dict(                 # Ventilatortraeger (PETG) unter den Anschraubaugen
     lug_x=35.0,               # mm, Anschraubaugen am Stator-Heckmodul, seitlich
@@ -1287,6 +1342,8 @@ PARTS = [
     dict(nr=28, name="Beruehrungsschutz_230V", process="FDM", material="PETG", qty=1),
     dict(nr=29, name="Sockelfuss", process="FDM", material="TPU68D", qty=4),
     dict(nr=30, name="Pruefteil_C14_Ausschnitt", process="FDM", material="PETG", qty=1),
+    dict(nr=31, name="Einlaufduese", process="FDM", material="PETG", qty=1),
+    dict(nr=32, name="Einlaufgitter", process="FDM", material="PETG", qty=1),
 ]
 
 

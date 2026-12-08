@@ -104,10 +104,9 @@ def crown(r_bore, phase_deg=0.0, seal=False, pins=False):
         pp = [bolt_circle_positions(1, FL["pcd"], a)[0] for a in K["pin_deg"]]
         model = model.cut(cq.Workplane("XY").workplane(offset=-1).pushPoints(pp)
                           .circle(K["pin_d"] / 2.0).extrude(tf + 2))
-    if seal:      # Moosgummi 3 mm zum Diffusorflansch
-        r_g = (FL["inner_d"] / 2 + FL["pcd"] / 2) / 2.0
-        model = model.cut(cq.Workplane("XY").circle(r_g + FL["seal_width"] / 2)
-                          .circle(r_g - FL["seal_width"] / 2).extrude(FL["seal_groove_depth"]))
+    if seal:      # Rev. 5: Nut 5,5 x 1,5 fuer Schaumstoffband 5 x 3 zum Diffusorflansch
+        g0, g1 = P.seal_groove_radii(FL["pcd"], FAST["clearance_hole_d"])
+        model = model.cut(cq.Workplane("XY").circle(g1).circle(g0).extrude(P.SEAL["groove_d"]))
     model = model.union(veins(z_end, phase_deg), clean=False)   # clean() zerstoert die Adern-Kanten
     return model
 

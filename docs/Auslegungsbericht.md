@@ -583,16 +583,16 @@ Stroemung schon drallfrei ist; der Einfluss ist vernachlaessigbar.
 Ueberdrehzahl fuer die Abschaetzung: n_1,2 = 1,2·5500 = 6600 1/min,
 ω_1,2 = **691,15 rad/s**.
 
-**Abgerissene Schaufel** (Rev. 2, mit Plattform und Fuss, **aus dem
-CAD-Modell**): m = 4,88 g, Schwerpunktradius r_cg = 45,9 mm.
+**Abgerissene Schaufel** (Rev. 5, mit Plattform und Fuss, **aus dem
+CAD-Modell**): m = 4,92 g, Schwerpunktradius r_cg = 44,5 mm (Rev. 2-4:
+4,88 g, 45,9 mm).
 
-v = 691,15 · 0,0459 = 31,7 m/s, E_Schaufel = ½·0,00488·31,7² ≈ **2,45 J**
+v = 691,15 · 0,0445 = 30,8 m/s, E_Schaufel = ½·0,00492·30,8² ≈ **2,33 J**
 
 **Abgerissenes Nabensegment** (1/9 der Nabe 67,23 g = 7,47 g,
 konservativ auf r = r_Nabe = 30 mm): v = 20,7 m/s, E ≈ 1,61 J.
 
-Massgebend: **E_max ≈ 2,45 J** (Rev. 1: 1,76 J; die neue Schaufel ist
-wegen hoeherer Solidity und Plattform 2,5-mal so schwer).
+Massgebend: **E_max ≈ 2,33 J** (Rev. 2-4: 2,45 J; Rev. 1: 1,76 J).
 
 **Grobe Abschaetzung der Durchschlagfestigkeit** des verzinkten
 Stahlblechs (R_m ≈ 300 MPa, τ ≈ 180 MPa, **ANNAHME** DX51D+Z-aehnlich) mit
@@ -601,9 +601,11 @@ Scherstanz-Modell, Kontaktdurchmesser d ≈ 10 mm, Versagensweg 2·t:
 | Blechdicke t | F_scher = τ·π·d·t | E_aufgenommen ≈ F·2t | Faktor zu 2,45 J |
 |---|---|---|---|
 | 0,50 mm (Rev. 1) | 2827 N | 2,8 J | 1,15 - zu knapp |
-| **0,75 mm (Rev. 2)** | **4241 N** | **6,4 J** | **2,6** |
+| 0,75 mm (Rev. 2-4) | 4241 N | 6,4 J | 2,7 |
+| **1,00 mm (Rev. 5)** | **5655 N** | **11,3 J** | **4,9** |
 
-**Rev. 2: Blechdicke 0,75 mm** (innerhalb der Vorgabe 0,5-1,0 mm).
+**Rev. 5: Blechdicke 1,0 mm** (vorhandenes Blech, obere Grenze der
+Vorgabe 0,5-1,0 mm). Die untere Schulter ist 2,0 mm hoch (≥ t + 1 mm).
 
 **Dies ist ausdruecklich eine grobe Abschaetzung, kein Nachweis nach einer
 Containment-Norm** (z. B. UL 507). Das Modell erfasst weder Membran-/
@@ -624,9 +626,47 @@ nur hinter einer zusaetzlichen, provisorischen Schutzabdeckung.
 - Wand Einlaufmodul im Bereich 4 mm, Aussendurchmesser 158 mm
 - Anschlaege: unten eine 2-mm-Schulter (45°-Unterseite, stuetzfrei),
   oben der 45°-Stuetzkegel des Rueckflansches
-- **Blechzuschnitt:** Breite π·(158 + 0,75) + 20 mm Ueberlappung =
-  **519 mm**, Hoehe 110 − 0,5 = **109,5 mm**, Dicke **0,75 mm**, verzinktes
-  Stahlband (z. B. DX51D+Z)
+- **Blechzuschnitt (Rev. 5):** Blech 1,0 mm, **bestellt 530 x 110 mm**.
+  Benoetigt π·(158 + 1,0) + 20 mm Ueberlappung = **519,5 mm** x (110 − 0,5)
+  = **109,5 mm**: nach dem Rollen auf die Ueberlappung kuerzen (ca.
+  10,5 mm) und die Breite um 0,5 mm entgraten/kuerzen.
+
+## 10a. Dichtungen, Modulflansch, Einlaufschutz (Rev. 5)
+
+**Dichtnut einheitlich 5,5 x 1,5 mm** fuer selbstklebendes Schaumstoff-
+band 5 x 3 mm (Verpressung 50 %), an allen Dichtstellen innerhalb des
+Lochkreises mit ≥ 1 mm Abstand zu Schrauben-, Einsatz- und Stiftbohrungen
+(`params.SEAL`, `seal_groove_radii`):
+
+| Dichtstelle | Nut in | Lochkreis, Bohrung | Nut r |
+|---|---|---|---|
+| Diffusor / Aderkrone A | Krone 16 (Flansch 2,5 → 3,0 mm) | 172, Ø3,4 | 77,8-83,3 |
+| Aderkrone B bzw. Einlaufduese / Einlaufmodul | Einlaufmodul vorn | 172, Ø3,4 / Stift Ø3 | 77,8-83,3 |
+| Einlaufmodul / Stator-Heckmodul | Einlaufmodul hinten | 174, Einsatz Ø4 | 78,5-84,0 |
+
+Am Modulflansch war zwischen Zentrierbund (r 78) und Lochkreis 168 kein
+Platz fuer 5,5 mm. **Lochkreis 168 → 174, Flansch Ø180 → Ø184.** Der
+45°-Stuetzkegel wird dadurch 2 mm laenger: Das Einlaufmodul waechst auf
+150,9 mm, das Stator-Heckmodul sitzt 2 mm weiter hinten. Laufrad, Nabe,
+Containment und **Pruefring 10 bleiben unveraendert** (Laufrad weiter
+bei z 56-95 mm ab Einlaufstirn).
+
+**Einlaufschutz** fuer den Betrieb ohne Kanal (Teile 31, 32), statt der
+Kupplung an den Einlauf-Vorderflansch geschraubt (gleiches Lochbild,
+Stifte und Dichtnut):
+
+- **Einlaufduese 31:** Viertelellipse 20 mm radial x 30 mm axial von
+  r 75,65 auf r 95,65, Stirnring 12,5 mm mit 6 Einsaetzen, aussen
+  45°-Kegel. Stuetzfrei mit dem Flansch unten.
+- **Einlaufgitter 32:** 10 profilierte Ringe wie Teil 09, Schlitz 8 mm,
+  6 Speichen, 8 mm tief, im weiten Duesenquerschnitt Ø191.
+- **Fingersicherheit (ISO 13857 Tab. 4):** Schlitz 6 < e ≤ 8 mm verlangt
+  ≥ 20 mm zu bewegten Teilen. Spinnerspitze 38 mm, Schaufeln 86 mm.
+- **Verlust:** Staudruck im Einlauf 167 Pa, am Gitter (62 % der
+  Geschwindigkeit) 65 Pa. Gitter ζ = 0,11 → **7,2 Pa**, Duese ζ ≈ 0,03
+  (ANNAHME, Idelchik) → **5,0 Pa**, zusammen **12 Pa**. Ein
+  scharfkantiger Eintritt ohne Duese (ζ ≈ 0,5) kostete **84 Pa**. Der
+  Einlaufschutz ist also guenstiger als der blanke Flansch.
 
 ## 11. Toleranzkonzept und Spitzenspiel
 
@@ -807,7 +847,7 @@ C_a an der Nabe ≥ 0,6·C_a1 (17,7/14,6 m/s), Stufe − Einbauten = 273,7 −
 23,7 = 250,0 Pa bei 5500 1/min, Auslassgitter fingersicher (12 mm,
 237 mm, 15,9 Pa), Spannungsreserve 1,2 n 89/94 %, pessimistisch 5978 1/min
 bei 84 % Aussteuerung; Laufrad 139,5 g, Schaufel 4,92 g, min. SF 8,2,
-hoechste Eigenfrequenz 26,0 Hz). Rev. 5 Etappe 2 (Kuehlstrom): **106/106 bestanden** (2,57 l/s, 9,2 K, Leckage tritt aus, Einfluss 2,2 Pa, +3,6 Grad Zustroemwinkel in der Nabenschicht, Laufrad 138,9 g, Schwerpunkt auf der Achse). Spiel, Kollisionen und Anlagen sind in der
+hoechste Eigenfrequenz 26,0 Hz). Rev. 5 Etappe 2 (Kuehlstrom): **106/106 bestanden** (2,57 l/s, 9,2 K, Leckage tritt aus, Einfluss 2,2 Pa, +3,6 Grad Zustroemwinkel in der Nabenschicht, Laufrad 138,9 g, Schwerpunkt auf der Achse). Rev. 5 Etappe 3 (Gehaeuse, Containment, Kupplung): **111/111 bestanden** (Blech 1,0 mm aus 530 x 110, Dichtnut 5,5 x 1,5 an allen Dichtstellen, Ausrichttoleranz 0,5 mm, Einlaufschutz 8-mm-Schlitz und 12 Pa). Spiel, Kollisionen und Anlagen sind in der
 Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 
 | Pruefung | Ergebnis |
@@ -957,8 +997,8 @@ zulaessig. Die Weichheit muss deshalb aus der Haut kommen:
   gemacht.
 - **Aderkronen 16/17** (68D): Flansch mit Lappen fuer 8x M3 (Lk 172),
   Bund und je 10 Adern. Die Adern sind **nur Schutz und Gestaltung**:
-  so leicht wie moeglich (0,8 mm breit, 1,5 mm hoch), mit 0,3 mm Luft
-  ausserhalb der Haut, **nicht verklebt**. Sie verzweigen sich nach 5 mm
+  so leicht wie moeglich (0,8 mm breit, 1,5 mm hoch), mit **0,8 mm** Luft
+  ausserhalb der Haut (Rev. 5, vorher 0,3 mm; Ausrichttoleranz 16.6), **nicht verklebt**. Sie verzweigen sich nach 5 mm
   Stamm in zwei Aeste unter 28° und enden 4 mm vor dem Gegenbund. Die
   Adern von A und B greifen auf Luecke ineinander, lichter Abstand
   11,8 mm. Der Astwinkel ist auf ≤ 30° begrenzt: bei 35° haetten sich die
@@ -1120,6 +1160,15 @@ auszurichten (Unterlegplatten unter den Sockelfuessen), damit die
 Kupplung im Stand keine Last traegt. Die statische Verschiebung unter
 Gewicht (0,67 mm senkrecht) stellt sich beim Aufsetzen ein und wird mit
 dem Ausrichten ausgeglichen.
+
+**Rev. 5: Ausrichttoleranz.** Die Luft zwischen Adern und Haut ist von
+0,3 auf 0,8 mm vergroessert. Ein radialer Versatz der Achsen verschiebt
+die an beiden Bunden geklebte Haut gegen die Adern der jeweils anderen
+Krone. Zulaessig sind **0,5 mm**: 0,8 − 0,5 − 0,1 (Fertigung) = 0,2 mm ≥
+0,15 mm Restluft. An der Kanalwand entsteht dabei keine Stufe, weil die
+Haut den Versatz als flache Schraege aufnimmt. Pruefung mit einer
+Fuehlerlehre 0,3 mm an jeder Ader, **nach einer Woche wiederholen**
+(Setzen von Daempfern und Haut; Montageanleitung Schritt 32).
 
 ### 16.7 Sensorhalter
 

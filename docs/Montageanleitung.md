@@ -145,13 +145,16 @@ gilt nur der Weg ueber Schritt 5.
 
 ## 7. Gehaeuse schliessen
 
-20. Containment-Blech (Zuschnitt aus der Stueckliste, 0,75 mm verzinkt)
-    um das Einlaufmodul (01) rollen - zwischen der unteren Schulter und
+20. Containment-Blech (Rev. 5: 1,0 mm, bestellt 530 x 110 mm) um das
+    Einlaufmodul (01) rollen, anzeichnen und auf 519,5 mm Laenge
+    (20 mm Ueberlappung) kuerzen, Kanten entgraten - zwischen der unteren Schulter und
     dem Stuetzkegel unter dem Rueckflansch -, 20 mm Ueberlappung
     verschrauben oder vernieten. Gewindeeinsaetze einschmelzen: 6x
     Rueckflansch (der Vorderflansch hat seit dem Nachtrag zu Rev. 3
     Durchgangsbohrungen fuer Kupplungsring B und 2 Stiftbohrungen Ø3 -
     diese mit einem 3-mm-Bohrer nachbohren).
+    Schaumstoffband 5 x 3 mm in die Dichtnut am Rueckflansch kleben
+    (neben dem Zentrierbund, Stoss stumpf, nicht ueberlappen).
 21. Einlaufmodul vorsichtig ueber Spinner und Laufrad schieben, bis der
     Zentrierbund in der Tasche des Stator-Heckmoduls sitzt und die
     Flansche satt aufeinander liegen. 6x M3 x 12 von hinten durch den
@@ -251,8 +254,8 @@ und Kaltgeraetekabel.
 
 30. **Kupplung vormontieren (am Tisch):**
     a) Je 8 Einsaetze in die Klemmringe 14 und 15, in Ring 15 zusaetzlich
-       2 Zylinderstifte Ø3 x 12 einpressen. Moosgummi-Dichtband in die
-       Dichtnut von Krone A (16).
+       2 Zylinderstifte Ø3 x 12 einpressen. Schaumstoffband 5 x 3 mm in die
+       Dichtnuten von Krone A (16) und am Einlauf-Vorderflansch kleben.
     b) Klemmring 14 von der Aderseite ueber Bund und Adern auf den
        Flansch von Krone 16 schieben, Ring 15 ebenso auf Krone 17 (die
        Stifte durch die Stiftbohrungen der Krone).
@@ -289,6 +292,30 @@ und Kaltgeraetekabel.
     den Flansch von Krone 17 in Ring 15. Kontrolle: die Haut ist innen
     glatt, die Adern beruehren sich nirgends, der Ventilator laesst sich
     mit dem Finger leicht seitlich bewegen und federt zurueck.
+    **Ausrichttoleranz (Rev. 5):** radialer Versatz Diffusor/Ventilator
+    hoechstens **0,5 mm**, Abstand der Bundenden 28 ± 1 mm. Pruefen:
+    eine **Fuehlerlehre 0,3 mm** geht zwischen jeder Ader und der Haut
+    durch (Soll-Luft 0,8 mm); oben und unten mit einem Lineal ueber beide
+    Flanschkanten kein sichtbarer Versatz. Sonst Unterlegplatten unter
+    den Fuessen anpassen.
+    **Nach einer Woche Betrieb erneut pruefen** (Daempfer und Haut setzen
+    sich): Fuehlerlehre 0,3 mm an allen Adern, Lineal, Bundabstand.
+
+### 8.3a Betrieb ohne Kanal: Einlaufschutz (Rev. 5)
+
+Ohne angeschlossenen Kanal darf der Ventilator **nur mit Einlaufschutz**
+laufen. Er ersetzt die Kupplung am Einlauf-Vorderflansch:
+
+- 6 Einsaetze in die Stirn der Einlaufduese (31), 8 Einsaetze in den
+  Flansch. Einlaufgitter (32) mit 6x M3 x 12 auf die Stirn.
+- Duese mit den 2 Stiften in die Stiftbohrungen des Einlaufmoduls,
+  8x M3 x 12 von hinten durch den Einlauf-Vorderflansch in die Duese.
+  Das Dichtband am Einlaufflansch bleibt drin.
+- Schlitz 8 mm, Abstand zur Spinnerspitze 38 mm (ISO 13857: >= 20 mm).
+  Verlust Gitter + Duese ca. 12 Pa (scharfkantiger Eintritt ohne Duese
+  ca. 84 Pa).
+- Zum Anschluss an den Kanal: Duese abschrauben, Kupplung montieren
+  (Schritt 32).
 
 ### 8.4 Pruefung und Inbetriebnahme
 

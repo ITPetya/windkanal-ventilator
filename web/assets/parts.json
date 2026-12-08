@@ -17,9 +17,9 @@
       "material": "PETG",
       "montage_order": 1,
       "bbox_mm": {
-        "x": 180.0,
-        "y": 190.0,
-        "z": 191.0
+        "x": 184.0,
+        "y": 192.0,
+        "z": 193.0
       },
       "is_blade": false,
       "explode_segments": [],
@@ -539,8 +539,8 @@
       "material": "STAHLBLECH_VERZINKT",
       "montage_order": 9,
       "bbox_mm": {
-        "x": 159.5,
-        "y": 159.5,
+        "x": 160.0,
+        "y": 160.0,
         "z": 109.5
       },
       "is_blade": false,
@@ -551,7 +551,7 @@
           "v": [
             -0.0,
             -0.0,
-            -309.773
+            -311.773
           ]
         },
         {
@@ -592,7 +592,7 @@
       "bbox_mm": {
         "x": 190.0,
         "y": 190.0,
-        "z": 148.9
+        "z": 150.9
       },
       "is_blade": false,
       "explode_segments": [
@@ -602,7 +602,7 @@
           "v": [
             -0.0,
             -0.0,
-            -309.773
+            -311.773
           ]
         }
       ],
@@ -654,7 +654,7 @@
           "v": [
             -0.0,
             -0.0,
-            -541.315
+            -543.316
           ]
         }
       ],
@@ -680,7 +680,7 @@
           "v": [
             -0.0,
             -0.0,
-            -498.315
+            -500.316
           ]
         }
       ],
@@ -696,7 +696,7 @@
       "bbox_mm": {
         "x": 183.0,
         "y": 183.0,
-        "z": 35.0
+        "z": 35.5
       },
       "is_blade": false,
       "explode_segments": [
@@ -706,7 +706,7 @@
           "v": [
             -0.0,
             -0.0,
-            -589.357
+            -591.358
           ]
         }
       ],
@@ -722,7 +722,7 @@
       "bbox_mm": {
         "x": 183.0,
         "y": 183.0,
-        "z": 35.0
+        "z": 35.5
       },
       "is_blade": false,
       "explode_segments": [
@@ -732,7 +732,7 @@
           "v": [
             -0.0,
             -0.0,
-            -450.273
+            -452.273
           ]
         }
       ],
@@ -758,7 +758,7 @@
           "v": [
             -0.0,
             -0.0,
-            -519.815
+            -521.816
           ]
         }
       ],
@@ -774,7 +774,7 @@
       "bbox_mm": {
         "x": 130.0,
         "y": 8.0,
-        "z": 197.9
+        "z": 199.9
       },
       "is_blade": false,
       "explode_segments": [
@@ -914,7 +914,7 @@
           "v": [
             -0.0,
             -0.0,
-            -193.4
+            -195.4
           ]
         }
       ],
@@ -940,7 +940,7 @@
           "v": [
             -0.0,
             -0.0,
-            -193.4
+            -195.4
           ]
         }
       ],
@@ -1610,35 +1610,35 @@
         "keys": [
           "16_aderkrone_diffusor"
         ],
-        "s": 589.4
+        "s": 591.4
       },
       {
         "name": "Klemmring A",
         "keys": [
           "14_klemmring_diffusor"
         ],
-        "s": 541.3
+        "s": 543.3
       },
       {
         "name": "Silikonhaut",
         "keys": [
           "00_gummihaut"
         ],
-        "s": 519.8
+        "s": 521.8
       },
       {
         "name": "Klemmring B",
         "keys": [
           "15_klemmring_ventilator"
         ],
-        "s": 498.3
+        "s": 500.3
       },
       {
         "name": "Aderkrone B",
         "keys": [
           "17_aderkrone_ventilator"
         ],
-        "s": 450.3
+        "s": 452.3
       },
       {
         "name": "Schutzgitter",
@@ -1660,7 +1660,7 @@
           "01_einlaufmodul",
           "00_containment_blech"
         ],
-        "s": 309.8
+        "s": 311.8
       },
       {
         "name": "Containment-Blech",
@@ -1741,7 +1741,7 @@
           "27_zugentlastung_1",
           "27_zugentlastung_2"
         ],
-        "s": 193.4
+        "s": 195.4
       },
       {
         "name": "Sockel",

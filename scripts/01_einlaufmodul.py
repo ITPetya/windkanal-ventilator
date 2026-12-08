@@ -57,11 +57,14 @@ def build():
     assert K["einlauf_taper_end"] < A["containment_start"]
     model = revolve_profile(pts)
 
-    # Dichtnut fuer 3 mm Moosgummiband auf der Diffusorflansch-Stirnflaeche
-    r_groove = (FL["inner_d"] / 2 + FL["pcd"] / 2) / 2.0
-    groove = (cq.Workplane("XY").circle(r_groove + FL["seal_width"] / 2)
-              .circle(r_groove - FL["seal_width"] / 2).extrude(FL["seal_groove_depth"]))
-    model = model.cut(groove)
+    # Rev. 5: Dichtnuten 5,5 x 1,5 fuer Schaumstoffband 5 x 3 (params.SEAL):
+    # vorn zur Aderkrone B, hinten zum Stator-Heckmodul (neben dem Zentrierbund)
+    SE = P.SEAL
+    g0, g1 = P.seal_groove_radii(FL["pcd"], FAST["clearance_hole_d"])
+    model = model.cut(cq.Workplane("XY").circle(g1).circle(g0).extrude(SE["groove_d"]))
+    h0, h1 = P.seal_groove_radii(MF["pcd"], FAST["insert_hole_d"])
+    model = model.cut(cq.Workplane("XY").workplane(offset=A["einlauf_rear_face"] - SE["groove_d"])
+                      .circle(h1).circle(max(h0, MF["spigot_d"] / 2.0)).extrude(SE["groove_d"]))
 
     # Vorderflansch: Durchgangsbohrungen (Schrauben von hinten in Ring B) + 2 Stifte Ø3;
     # Rueckflansch: Gewindeeinsaetze von hinten
