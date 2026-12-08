@@ -26,6 +26,7 @@
   <div class="statusline">
     <span id="stateBadge" class="badge">—</span>
     <span id="connDot" class="dot" title="Verbindung"></span>
+    <span id="stageBadge" class="badge">Stufe –</span>
     <span id="simBadge" class="badge sim" hidden>SIMULATION</span>
     <span id="testBadge" class="badge test" hidden>PRÜFMODUS</span>
   </div>
@@ -41,8 +42,8 @@
 <nav id="tabs">
   <button class="tab active" data-tab="run">Bedienen</button>
   <button class="tab" data-tab="meas">Messen</button>
-  <button class="tab" data-tab="block">Sperren</button>
-  <button class="tab" data-tab="reso">Resonanz</button>
+  <button class="tab" data-tab="block" data-need="resonance">Sperren</button>
+  <button class="tab" data-tab="reso" data-need="resonance">Resonanz</button>
   <button class="tab" data-tab="limits">Grenzen</button>
   <button class="tab" data-tab="log">Protokoll</button>
   <button class="tab" data-tab="sys">System</button>
@@ -61,7 +62,25 @@
     <p id="armHint" class="muted small" hidden></p>
   </div>
 
-  <div class="card">
+  <div class="card" id="cardThrottle">
+    <div class="cardhead">
+      <h2>Gasvorgabe</h2>
+      <span class="val"><b id="thrVal">0</b> %</span>
+    </div>
+    <div class="sliderwrap">
+      <input type="range" id="thrSlider" min="0" max="72" step="0.5" value="0">
+      <div class="scale"><span>0</span><span id="thrScaleMax">72</span></div>
+    </div>
+    <div class="rowbtns tight">
+      <button class="btn thrstep" data-step="-5">−5</button>
+      <button class="btn thrstep" data-step="-1">−1</button>
+      <button class="btn thrstep" data-step="1">+1</button>
+      <button class="btn thrstep" data-step="5">+5</button>
+    </div>
+    <p class="muted small" id="thrHint"></p>
+  </div>
+
+  <div class="card" id="cardSpeed">
     <div class="cardhead">
       <h2>Solldrehzahl</h2>
       <span class="val"><b id="spVal">3000</b> 1/min</span>
@@ -88,33 +107,27 @@
   <div class="card">
     <div class="cardhead"><h2>Messwerte</h2></div>
     <div class="grid">
-      <div class="tile"><span class="k">Istdrehzahl</span><span class="v"><b id="vN">0</b> 1/min</span></div>
-      <div class="tile"><span class="k">Führungsgröße</span><span class="v"><b id="vCmd">0</b> 1/min</span></div>
+      <div class="tile" data-need="speed"><span class="k">Istdrehzahl</span><span class="v"><b id="vN">0</b> 1/min</span></div>
+      <div class="tile" data-need="speed_control"><span class="k">Führungsgröße</span><span class="v"><b id="vCmd">0</b> 1/min</span></div>
       <div class="tile"><span class="k">Gas</span><span class="v"><b id="vThr">0</b> %</span></div>
       <div class="tile"><span class="k">ESC-Puls</span><span class="v"><b id="vUs">1000</b> µs</span></div>
-      <div class="tile"><span class="k">Spannung</span><span class="v"><b id="vU">0</b> V</span></div>
-      <div class="tile"><span class="k">Strom</span><span class="v"><b id="vI">0</b> A</span></div>
-      <div class="tile"><span class="k">Leistung</span><span class="v"><b id="vP">0</b> W</span></div>
-      <div class="tile"><span class="k">Temperatur</span><span class="v"><b id="vT">0</b> °C</span></div>
-      <div class="tile"><span class="k">Vibration</span><span class="v"><b id="vVib">0</b> g</span></div>
-      <div class="tile"><span class="k">1. Ordnung</span><span class="v"><b id="vO1">0</b> g</span></div>
-      <div class="tile"><span class="k">Schaufelordnung</span><span class="v"><b id="vOb">0</b> g</span></div>
-      <div class="tile"><span class="k">Abschaltdrehzahl</span><span class="v"><b id="vTrip">0</b> 1/min</span></div>
+      <div class="tile"><span class="k">Gasgrenze</span><span class="v"><b id="vThrLim">0</b> %</span></div>
+      <div class="tile" data-need="power"><span class="k">Spannung</span><span class="v"><b id="vU">0</b> V</span></div>
+      <div class="tile" data-need="power"><span class="k">Strom</span><span class="v"><b id="vI">0</b> A</span></div>
+      <div class="tile" data-need="power"><span class="k">Leistung</span><span class="v"><b id="vP">0</b> W</span></div>
+      <div class="tile" data-need="temperature"><span class="k">Temperatur</span><span class="v"><b id="vT">0</b> °C</span></div>
+      <div class="tile" data-need="vibration"><span class="k">Vibration</span><span class="v"><b id="vVib">0</b> g</span></div>
+      <div class="tile" data-need="vibration"><span class="k">1. Ordnung</span><span class="v"><b id="vO1">0</b> g</span></div>
+      <div class="tile" data-need="blade_order"><span class="k">Schaufelordnung</span><span class="v"><b id="vOb">0</b> g</span></div>
+      <div class="tile" data-need="speed"><span class="k">Abschaltdrehzahl</span><span class="v"><b id="vTrip">0</b> 1/min</span></div>
     </div>
   </div>
 
   <div class="card">
     <div class="cardhead"><h2>Betriebsart und Rampen</h2></div>
-    <div class="rowbtns tight">
+    <div class="rowbtns tight" id="modeButtons">
       <button id="btnModeSpeed" class="btn seg active">Drehzahlregelung</button>
       <button id="btnModeThr" class="btn seg">Gasvorgabe</button>
-    </div>
-    <div id="throttleBox" hidden>
-      <label for="thrSlider">Gasvorgabe <b id="thrVal">0</b> %</label>
-      <input type="range" id="thrSlider" min="0" max="90" step="1" value="0">
-      <p class="muted small">Diagnosebetriebsart: Sperrbereiche werden hier
-      nicht erzwungen. Die Drehzahlbegrenzung und alle Abschaltungen
-      bleiben wirksam.</p>
     </div>
     <div class="fields">
       <label>Hochfahren <input type="number" id="rampUp" step="10" min="20" max="4000"> 1/min/s</label>
@@ -126,10 +139,7 @@
 
   <div class="card danger">
     <div class="cardhead"><h2>Prüfmodus Überdrehzahl</h2></div>
-    <p class="muted small">Hebt die Höchstdrehzahl von <b id="tmNormal">6000</b>
-    auf <b id="tmTest">6600</b> 1/min. Nur mit montiertem Containment und
-    aus sicherer Entfernung fahren. Zur Bestätigung
-    <code>UEBERDREHZAHL</code> eintippen.</p>
+    <p class="muted small" id="tmText"></p>
     <div class="rowbtns tight">
       <input type="text" id="tmConfirm" placeholder="UEBERDREHZAHL" autocapitalize="characters">
       <button id="btnTestOn" class="btn warn">Freischalten</button>
@@ -141,29 +151,35 @@
 
 <!-- ---------- Messen ---------- -->
 <section id="tab-meas" class="tabpage">
-  <div class="card">
+  <div class="card" data-need="speed">
     <div class="cardhead"><h2>Drehzahl</h2><span class="muted small">letzte 2 min</span></div>
     <canvas id="chartN" height="150"></canvas>
   </div>
-  <div class="card">
+  <div class="card" data-need="!speed">
+    <div class="cardhead"><h2>Gas</h2><span class="muted small">letzte 2 min</span></div>
+    <canvas id="chartG" height="150"></canvas>
+    <p class="muted small">Ohne Drehzahlmessung ist die Gasstellung die
+    einzige Groesse, die den Betriebspunkt beschreibt.</p>
+  </div>
+  <div class="card" data-need="power">
     <div class="cardhead"><h2>Leistung und Strom</h2></div>
     <canvas id="chartP" height="150"></canvas>
   </div>
-  <div class="card">
+  <div class="card" data-need="vibration">
     <div class="cardhead"><h2>Vibration</h2></div>
     <canvas id="chartV" height="150"></canvas>
   </div>
-  <div class="card">
+  <div class="card" data-need="temperature">
     <div class="cardhead"><h2>Temperatur</h2></div>
     <canvas id="chartT" height="150"></canvas>
   </div>
-  <div class="card">
+  <div class="card" data-need="vibration">
     <div class="cardhead"><h2>Spektrum</h2>
       <button id="btnSpec" class="btn small">Abrufen</button></div>
     <canvas id="chartS" height="150"></canvas>
-    <p class="muted small">Amplitudenspektrum der radialen Achse,
-    Hann-Fenster. Die Marken zeigen die 1. und die 9. Ordnung der
-    aktuellen Drehzahl.</p>
+    <p class="muted small" id="specNote">Amplitudenspektrum,
+    Hann-Fenster. Die Marken zeigen die Ordnungen der aktuellen
+    Drehzahl.</p>
   </div>
   <div class="card">
     <div class="cardhead"><h2>Messdaten</h2></div>
@@ -257,7 +273,7 @@
     </div>
   </div>
   <div class="card">
-    <div class="cardhead"><h2>Regelung</h2></div>
+    <div class="cardhead"><h2>Regelung und Messkette</h2></div>
     <table id="pidTable" class="tbl"><tbody></tbody></table>
   </div>
 </section>

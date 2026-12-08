@@ -25,6 +25,14 @@ let nMin = 1200, nMax = 6000, snapMargin = 25;
 let heartbeatTimer = null;
 let lastEventSeq = 0;
 let resonanceData = null;
+/// Was diese Ausbaustufe hat. Bis der Server antwortet: nichts
+/// annehmen ausser der Gasvorgabe - die gibt es immer.
+let features = {
+  stage: 0, speed: false, power: false, vibration: false,
+  temperature: false, speed_control: false, resonance: false,
+  blade_order: false, simulate: false
+};
+let featuresApplied = '';
 
 /* ---------------------------------------------------------------------
    Kleine Helfer
@@ -171,6 +179,42 @@ function stopHeartbeat() {
 window.addEventListener('pagehide', () => { stopHeartbeat(); });
 
 /* ---------------------------------------------------------------------
+   Ausbaustufe: ausblenden, was es nicht gibt
+
+   Ein Messwertfeld mit 0,00 ist schlimmer als kein Feld - es sieht aus
+   wie eine Messung. Deshalb wird in Stufe 1 alles entfernt, was keine
+   Entsprechung in der Hardware hat, statt es auf null zu lassen.
+   `data-need="x"` zeigt ein Element nur, wenn features.x gilt;
+   `data-need="!x"` nur, wenn es nicht gilt.
+   ------------------------------------------------------------------- */
+function applyFeatures(f) {
+  features = f;
+  const key = JSON.stringify(f);
+  if (key === featuresApplied) return;
+  featuresApplied = key;
+
+  document.querySelectorAll('[data-need]').forEach((el) => {
+    const need = el.dataset.need;
+    const want = need.startsWith('!') ? !f[need.slice(1)] : !!f[need];
+    el.hidden = !want;
+  });
+
+  // Hauptbedienelement: Drehzahl oder Gas
+  $('cardSpeed').hidden = !f.speed_control;
+  $('cardThrottle').hidden = f.speed_control && last.mode !== 'throttle';
+  $('modeButtons').hidden = !f.speed_control;
+
+  $('stageBadge').textContent = 'Stufe ' + f.stage;
+  $('stageBadge').title = f.speed_control
+    ? 'Drehzahlregelung verfügbar'
+    : 'ohne Drehzahlmessung – Gasvorgabe';
+
+  // Ein ausgeblendeter Reiter darf nicht der aktive bleiben.
+  const activeTab = document.querySelector('.tab.active');
+  if (activeTab && activeTab.hidden) document.querySelector('.tab').click();
+}
+
+/* ---------------------------------------------------------------------
    Telemetrie anzeigen
    ------------------------------------------------------------------- */
 const STATE_TEXT = {
@@ -190,6 +234,7 @@ function applyTelemetry(d) {
 
   $('simBadge').hidden = !(d.warn & (1 << 9));
   $('testBadge').hidden = !d.test_mode;
+  if (d.features) applyFeatures(d.features);
 
   // Störung
   const fb = $('faultBar');
@@ -215,7 +260,6 @@ function applyTelemetry(d) {
   if (d.warn & (1 << 5)) hints.push('Kein Vibrationssensor.');
   if (d.warn & (1 << 6)) hints.push('Keine Leistungsmessung.');
   if (d.warn & (1 << 7)) hints.push('Kein Temperaturfühler.');
-  if (!d.estop_ok) hints.push('Not-Aus ist ausgelöst.');
   notice(hints.length ? hints.join(' ') : '');
 
   // Kacheln
@@ -231,10 +275,19 @@ function applyTelemetry(d) {
   set('vO1', fmt(d.vib_o1, 3));
   set('vOb', fmt(d.vib_ob, 3));
   set('vTrip', fmt(d.n_trip));
+  set('vThrLim', fmt(d.thr_limit, 1));
+  // Die Schaufelordnung nur als Zahl zeigen, wenn sie gemessen wurde.
+  set('vOb', d.vib_blade_valid ? fmt(d.vib_ob, 3) : '–');
 
-  tileLevel('vVib', d.vib, limits.vib_rms_warn_g, limits.vib_rms_trip_g);
-  tileLevel('vT', d.temp, limits.temp_warn_c, limits.temp_trip_c);
-  tileLevel('vI', d.i, limits.current_warn_a, limits.current_trip_a);
+  if (features.vibration) {
+    tileLevel('vVib', d.vib, limits.vib_rms_warn_g, limits.vib_rms_trip_g);
+  }
+  if (features.temperature) {
+    tileLevel('vT', d.temp, limits.temp_warn_c, limits.temp_trip_c);
+  }
+  if (features.power) {
+    tileLevel('vI', d.i, limits.current_warn_a, limits.current_trip_a);
+  }
 
   // Schaltflaechen
   const running = (d.state === 'running' || d.state === 'stopping');
@@ -252,7 +305,35 @@ function applyTelemetry(d) {
 
   $('btnModeSpeed').classList.toggle('active', d.mode === 'speed');
   $('btnModeThr').classList.toggle('active', d.mode === 'throttle');
-  $('throttleBox').hidden = (d.mode !== 'throttle');
+  $('cardThrottle').hidden = (d.mode !== 'throttle');
+  $('cardSpeed').hidden = (d.mode !== 'speed');
+
+  // Gasschieber an die gerechnete Grenze anpassen und den zugehoerigen
+  // Drehzahlwert dazuschreiben - das ist die einzige Drehzahlangabe,
+  // die es in Stufe 1 gibt, und sie ist gerechnet, nicht gemessen.
+  if (d.thr_limit > 0 && Number(thrSlider.max) !== Math.round(d.thr_limit * 2) / 2) {
+    thrSlider.max = Math.round(d.thr_limit * 2) / 2;
+    $('thrScaleMax').textContent = fmt(d.thr_limit, 1);
+  }
+  if (!thrSlider._dragging) {
+    thrSlider.value = d.thr_req;
+    $('thrVal').textContent = fmt(d.thr_req, 1);
+  }
+  const n_calc = (limits.n_nominal_rpm && d.thr_limit)
+    ? (d.thr_req / d.thr_limit) *
+      (d.test_mode ? limits.n_nominal_rpm * (limits.overspeed_factor || 1.2)
+                   : limits.n_nominal_rpm)
+    : 0;
+  $('thrHint').innerHTML = features.speed
+    ? 'Diagnosebetriebsart: Sperrbereiche werden hier nicht erzwungen. ' +
+      'Drehzahlbegrenzung und alle Abschaltungen bleiben wirksam.'
+    : 'Grenze <b>' + fmt(d.thr_limit, 1) + ' %</b> entspricht rechnerisch ' +
+      '<b>' + fmt(d.thr_limit > 0 ? (d.test_mode
+        ? limits.n_nominal_rpm * (limits.overspeed_factor || 1.2)
+        : limits.n_nominal_rpm) : 0) + ' 1/min</b> ' +
+      '(KV ' + fmt(limits.motor_kv || 320) + ', ohne Last gerechnet – mit ' +
+      'Laufrad wird es weniger). Aktuell etwa <b>' + fmt(n_calc) +
+      ' 1/min</b>, <i>gerechnet, nicht gemessen</i>.';
 
   // Slider nachziehen, solange der Finger nicht darauf liegt
   if (!spSlider._dragging && d.n_req > 0) {
@@ -377,9 +458,27 @@ document.querySelectorAll('.btn.preset').forEach((b) => {
 });
 
 const thrSlider = $('thrSlider');
-thrSlider.addEventListener('input', () => { $('thrVal').textContent = thrSlider.value; });
+thrSlider._dragging = false;
+thrSlider.addEventListener('pointerdown', () => { thrSlider._dragging = true; });
+thrSlider.addEventListener('pointerup', () => { thrSlider._dragging = false; });
+thrSlider.addEventListener('input', () => {
+  $('thrVal').textContent = fmt(thrSlider.value, 1);
+});
 thrSlider.addEventListener('change', () =>
   command('throttle', { value: Number(thrSlider.value) }));
+
+// Schrittknoepfe: 1 % ist die Schrittweite, mit der die Inbetriebnahme
+// ohne Laufrad hochtastet.
+document.querySelectorAll('.btn.thrstep').forEach((b) => {
+  b.onclick = () => {
+    const max = Number(thrSlider.max);
+    const want = Math.min(Math.max(Number(thrSlider.value) +
+                                   Number(b.dataset.step), 0), max);
+    thrSlider.value = want;
+    $('thrVal').textContent = fmt(want, 1);
+    command('throttle', { value: want });
+  };
+});
 
 /* ---------------------------------------------------------------------
    Bedienknoepfe
@@ -596,8 +695,10 @@ const LIMIT_TEXT = {
   watchdog_ms: ['Totmann', 'ms'],
   arming_hold_ms: ['Arming-Haltezeit', 'ms'],
   sensor_timeout_ms: ['Sensorausfall ab', 'ms'],
-  throttle_max_pct: ['Gas Obergrenze', '%'],
-  throttle_min_pct: ['Gas Untergrenze', '%']
+  throttle_max_pct: ['Gas Obergrenze (hart)', '%'],
+  throttle_min_pct: ['Gas Untergrenze', '%'],
+  throttle_at_nominal_pct: ['Gas bei Nenndrehzahl (0 = gerechnet)', '%'],
+  overspeed_factor: ['Überdrehzahlfaktor Prüfmodus', '']
 };
 
 async function loadLimits() {
@@ -612,9 +713,24 @@ async function loadLimits() {
       limits[key] + '</b> ' + unit + '</td>';
     body.appendChild(tr);
   }
-  $('tmNormal').textContent = fmt(limits.n_max_normal_rpm);
-  $('tmTest').textContent = fmt(limits.n_max_test_rpm);
-  thrSlider.max = limits.throttle_max_pct;
+  // Der Pruefmodus wirkt je Ausbaustufe verschieden: mit
+  // Drehzahlregelung hebt er die Hoechstdrehzahl, ohne sie nur die
+  // Gasgrenze. Beides steht hier im Klartext, damit niemand glaubt,
+  // in Stufe 1 werde eine Drehzahl ueberwacht.
+  const factor = limits.overspeed_factor || 1.2;
+  $('tmText').innerHTML = features.speed_control
+    ? 'Hebt die Höchstdrehzahl von <b>' + fmt(limits.n_max_normal_rpm) +
+      '</b> auf <b>' + fmt(limits.n_max_test_rpm) + '</b> 1/min. ' +
+      'Nur mit montiertem Containment und aus sicherer Entfernung fahren. ' +
+      'Zur Bestätigung <code>UEBERDREHZAHL</code> eintippen.'
+    : 'Ohne Drehzahlmessung hebt der Prüfmodus allein die Gasgrenze, von ' +
+      '<b>' + fmt(limits.throttle_limit_pct || 0, 1) + ' %</b> auf <b>' +
+      fmt(limits.throttle_limit_test_pct || 0, 1) + ' %</b> – rechnerisch ' +
+      fmt(limits.n_nominal_rpm) + ' statt ' +
+      fmt(limits.n_nominal_rpm * factor) + ' 1/min. ' +
+      '<b>Es wird dabei keine Drehzahl überwacht.</b> ' +
+      'Nur mit montiertem Containment und aus sicherer Entfernung fahren. ' +
+      'Zur Bestätigung <code>UEBERDREHZAHL</code> eintippen.';
 }
 
 $('btnLimitEdit').onclick = () => {
@@ -636,8 +752,13 @@ $('btnLimitSave').onclick = async () => {
   } catch (e) { toast(e.message, 'bad'); }
 };
 
+let pidInfo = {};
+
 async function loadConfig() {
   const cfg = await request('/api/config');
+  pidInfo = { blade_count: cfg.sensors.blade_count };
+  limits.motor_kv = cfg.pid.motor_kv;
+  limits.n_nominal_rpm = cfg.limits ? cfg.limits.n_nominal_rpm : limits.n_nominal_rpm;
   $('rampUp').value = cfg.ramp.up_rpm_s;
   $('rampDown').value = cfg.ramp.down_rpm_s;
   $('rampTrav').value = cfg.ramp.traverse_rpm_s;
@@ -665,7 +786,14 @@ async function loadConfig() {
     ['Abtastrate Vibration', cfg.sensors.adxl_odr_hz, 'Hz'],
     ['Analysefenster', cfg.sensors.adxl_window, 'Werte'],
     ['Schaufelzahl', cfg.sensors.blade_count, ''],
-    ['Grundlinienfenster', cfg.resonance.baseline_window_steps, 'Stufen']
+    ['Grundlinienfenster', cfg.resonance.baseline_window_steps, 'Stufen'],
+    ['I²C-Takt', cfg.sensors.i2c_hz / 1000, 'kHz'],
+    ['Gas bei Nenndrehzahl',
+     cfg.limits.throttle_at_nominal_pct > 0
+       ? cfg.limits.throttle_at_nominal_pct + ' (gemessen)'
+       : 'gerechnet', '%'],
+    ['Gasgrenze hart', cfg.limits.throttle_max_pct, '%'],
+    ['Überdrehzahlfaktor', cfg.limits.overspeed_factor, '']
   ];
   for (const [k, v, u] of rows) {
     const tr = document.createElement('tr');
@@ -707,6 +835,11 @@ async function loadEvents() {
    ------------------------------------------------------------------- */
 async function loadInfo() {
   const d = await request('/api/info');
+  if (d.features) applyFeatures(d.features);
+  // Die gerechneten Gasgrenzen stehen in /api/info, nicht in /api/limits
+  // (sie sind abgeleitet, nicht eingestellt).
+  limits.throttle_limit_pct = d.throttle_limit_pct;
+  limits.throttle_limit_test_pct = d.throttle_limit_test_pct;
   const body = $('infoTable').querySelector('tbody');
   body.innerHTML = '';
   const rows = [
@@ -718,17 +851,33 @@ async function loadInfo() {
     ['Dateisystem', d.fs_used_kb + ' von ' + d.fs_total_kb + ' kB'],
     ['Netz', d.net.text],
     ['Clients', d.net.clients],
-    ['INA226', d.sensors.ina226 ? 'erkannt, CAL ' + d.sensors.ina_cal : 'NICHT erkannt'],
-    ['ADXL345', d.sensors.adxl345
-      ? 'erkannt, ' + d.sensors.adxl_odr_hz + ' Hz, Schaufelordnung aliasfrei bis ' +
-        fmt(d.sensors.adxl_aliasfree_rpm) + ' 1/min'
-      : 'NICHT erkannt'],
-    ['DS18B20', d.sensors.ds18b20 ? 'erkannt, ' + d.sensors.ds18b20_rom : 'NICHT erkannt'],
-    ['Hall', d.sensors.hall_pulses + ' Impulse, ' + d.sensors.hall_glitches +
-      ' verworfen'],
-    ['Vibrationsfenster', d.sensors.vib_windows + ', ' + d.sensors.vib_overruns +
-      ' FIFO-Überläufe'],
-    ['Simulation', d.sensors.simulate ? 'EIN' : 'aus'],
+    ['Ausbaustufe', 'Stufe ' + d.stage + ' – ' +
+      (d.features.speed_control ? 'Drehzahlregelung' : 'nur Gasvorgabe')],
+    ['Gasgrenze', fmt(d.throttle_limit_pct, 1) + ' % normal, ' +
+      fmt(d.throttle_limit_test_pct, 1) + ' % im Prüfmodus'],
+    ['I²C', d.sensors.i2c_hz ? (d.sensors.i2c_hz / 1000) + ' kHz' : 'nicht benutzt'],
+    // "nicht bestückt" heißt: Der Treiber ist nicht einmal
+    // einkompiliert. Das ist keine Störung, sondern die Ausbaustufe.
+    ['INA226', sensorState(d.sensors.ina_built, d.sensors.ina226,
+      'erkannt, CAL ' + d.sensors.ina_cal)],
+    ['ADXL345', sensorState(d.sensors.adxl_built, d.sensors.adxl345,
+      'erkannt auf 0x' + (d.sensors.adxl_addr || 0).toString(16) + ', ' +
+      d.sensors.adxl_odr_hz + ' Hz')],
+    ['Schaufelordnung', !d.sensors.adxl_built ? 'nicht bestückt'
+      : (d.sensors.blade_order_measurable
+          ? 'messbar bis ' + fmt(d.sensors.adxl_aliasfree_rpm) + ' 1/min'
+          : 'NICHT messbar (nur bis ' + fmt(d.sensors.adxl_aliasfree_rpm) +
+            ' 1/min) – wird nicht ausgewertet')],
+    ['DS18B20', sensorState(d.sensors.ds18b20_built, d.sensors.ds18b20,
+      'erkannt, ' + d.sensors.ds18b20_rom)],
+    ['Hall', !d.sensors.hall_built ? 'nicht bestückt'
+      : (d.sensors.hall_pulses + ' Impulse, ' + d.sensors.hall_glitches +
+         ' verworfen')],
+    ['Vibrationsfenster', !d.sensors.adxl_built && !d.sensors.simulate
+      ? '–'
+      : d.sensors.vib_windows + ', ' + d.sensors.vib_overruns + ' FIFO-Überläufe'],
+    ['Simulation', d.sensors.simulate
+      ? 'EIN – alle Messgrößen kommen aus dem Modell' : 'aus'],
     ['Laufzeit', Math.floor(d.runtime.uptime_s / 60) + ' min'],
     ['Regeltakte', d.runtime.control_ticks + ', ' + d.runtime.control_overruns +
       ' Überschreitungen, max ' + d.runtime.max_tick_us + ' µs'],
@@ -744,9 +893,16 @@ async function loadInfo() {
   $('csvCap').textContent = d.runtime.csv_capacity;
 }
 
+function sensorState(built, present, detail) {
+  if (!built) return 'nicht bestückt (Ausbaustufe)';
+  return present ? detail : 'NICHT erkannt';
+}
+
 $('btnInfo').onclick = () => loadInfo();
-$('btnSimOn').onclick = () => command('simulate', { value: true }).then(loadInfo);
-$('btnSimOff').onclick = () => command('simulate', { value: false }).then(loadInfo);
+$('btnSimOn').onclick = () =>
+  command('simulate', { value: true }).then((ok) => { if (ok) reload(); });
+$('btnSimOff').onclick = () =>
+  command('simulate', { value: false }).then((ok) => { if (ok) reload(); });
 
 $('btnPw').onclick = async () => {
   try {
@@ -828,7 +984,7 @@ otaUpload($('otaFs'), '/api/ota/fs', 'Oberfläche');
    Diagramme (Canvas, ohne Bibliothek)
    ------------------------------------------------------------------- */
 const HISTORY = 240;     // bei 10 Hz Telemetrie und 2 Hz Ablage: 2 min
-const hist = { t: [], n: [], nset: [], p: [], i: [], v: [], temp: [] };
+const hist = { t: [], n: [], nset: [], thr: [], p: [], i: [], v: [], temp: [] };
 let lastHistMs = 0;
 
 function pushChart(d) {
@@ -838,6 +994,7 @@ function pushChart(d) {
   hist.t.push(now / 1000);
   hist.n.push(d.n_act || 0);
   hist.nset.push(d.n_cmd || 0);
+  hist.thr.push(d.thr || 0);
   hist.p.push(d.p || 0);
   hist.i.push(d.i || 0);
   hist.v.push(d.vib || 0);
@@ -942,34 +1099,50 @@ function drawSeries(canvas, series, opts) {
 }
 
 function drawAll() {
-  drawSeries($('chartN'), [
+  // Nur zeichnen, was diese Ausbaustufe hat: Ein Diagramm aus Nullen
+  // sieht aus wie eine Messung.
+  if (!features.speed) {
+    drawSeries($('chartG'), [
+      { name: 'Gas %', data: hist.thr, color: '#3da9fc' }
+    ], { digits: 0, min: 0, marks: [
+      { value: last.thr_limit, color: '#ef4b4b' }
+    ] });
+  } else {
+    drawSeries($('chartN'), [
     { name: 'Ist', data: hist.n, color: '#3da9fc' },
     { name: 'Führung', data: hist.nset, color: '#93a4b4', dash: [4, 3], width: 1.5 }
-  ], { digits: 0, marks: [
-    { value: limits.n_max_normal_rpm, color: '#f2a33c' },
-    { value: last.n_trip, color: '#ef4b4b' }
-  ] });
+    ], { digits: 0, marks: [
+      { value: limits.n_max_normal_rpm, color: '#f2a33c' },
+      { value: last.n_trip, color: '#ef4b4b' }
+    ] });
+  }
 
-  drawSeries($('chartP'), [
-    { name: 'Leistung W', data: hist.p, color: '#37c871' },
-    { name: 'Strom A ×10', data: hist.i.map((v) => v * 10), color: '#f2a33c' }
-  ], { digits: 0, min: 0 });
+  if (features.power) {
+    drawSeries($('chartP'), [
+      { name: 'Leistung W', data: hist.p, color: '#37c871' },
+      { name: 'Strom A ×10', data: hist.i.map((v) => v * 10), color: '#f2a33c' }
+    ], { digits: 0, min: 0 });
+  }
 
-  drawSeries($('chartV'), [
-    { name: 'RMS g', data: hist.v, color: '#d6b8ff' }
-  ], { digits: 2, min: 0, marks: [
-    { value: limits.vib_rms_warn_g, color: '#f2a33c' },
-    { value: limits.vib_rms_trip_g, color: '#ef4b4b' }
-  ] });
+  if (features.vibration) {
+    drawSeries($('chartV'), [
+      { name: 'RMS g', data: hist.v, color: '#d6b8ff' }
+    ], { digits: 2, min: 0, marks: [
+      { value: limits.vib_rms_warn_g, color: '#f2a33c' },
+      { value: limits.vib_rms_trip_g, color: '#ef4b4b' }
+    ] });
+  }
 
-  drawSeries($('chartT'), [
-    { name: '°C', data: hist.temp, color: '#ef8a4b' }
-  ], { digits: 1, marks: [
-    { value: limits.temp_warn_c, color: '#f2a33c' },
-    { value: limits.temp_trip_c, color: '#ef4b4b' }
-  ] });
+  if (features.temperature) {
+    drawSeries($('chartT'), [
+      { name: '°C', data: hist.temp, color: '#ef8a4b' }
+    ], { digits: 1, marks: [
+      { value: limits.temp_warn_c, color: '#f2a33c' },
+      { value: limits.temp_trip_c, color: '#ef4b4b' }
+    ] });
+  }
 
-  drawResonance();
+  if (features.resonance) drawResonance();
 }
 
 /** Resonanzlauf: Vibration ueber der Drehzahl, mit Baendern. */
@@ -1057,11 +1230,23 @@ $('btnSpec').onclick = async () => {
       ctx.fillText((hi * g / 4).toFixed(3), 4, yy + 4);
     }
 
-    // Marken fuer 1. und 9. Ordnung
+    // Marken nur fuer Ordnungen, die unter Nyquist liegen - eine Marke
+    // bei 825 Hz in einem Spektrum, das bis 400 Hz reicht, waere
+    // irrefuehrend.
     const fRot = (last.n_act || 0) / 60;
-    for (const [order, color] of [[1, '#f2a33c'], [9, '#37c871']]) {
+    const nyquist = (d.fs_hz || 0) / 2;
+    const blade = (features.blade_order && pidInfo.blade_count) || 0;
+    const marks = [[1, '#f2a33c'], [2, '#3da9fc']];
+    if (blade) marks.push([blade, '#37c871']);
+    $('specNote').textContent =
+      'Amplitudenspektrum, Hann-Fenster, Abtastrate ' + fmt(d.fs_hz) +
+      ' Hz (Nyquist ' + fmt(nyquist) + ' Hz). Die Marken zeigen die ' +
+      'Ordnungen der aktuellen Drehzahl' +
+      (blade ? '.' : '. Die Schaufelordnung liegt über Nyquist und wird ' +
+                     'nicht ausgewertet.');
+    for (const [order, color] of marks) {
       const f = fRot * order;
-      if (f <= 0 || f > fMax) continue;
+      if (f <= 0 || f > fMax || f >= nyquist) continue;
       const px = pad.l + (f / fMax) * w;
       ctx.strokeStyle = color; ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + h); ctx.stroke();
@@ -1089,12 +1274,22 @@ window.addEventListener('resize', () => setTimeout(drawAll, 50));
 /* ---------------------------------------------------------------------
    Start
    ------------------------------------------------------------------- */
+/** Alle Stammdaten neu holen - ohne die WebSocket-Verbindung anzufassen. */
+async function reload() {
+  await loadLimits();
+  await loadBlocked();
+  await loadConfig();
+  await loadInfo();
+  await loadEvents();
+  // Die Ausbaustufe kann sich geaendert haben (Simulation): Verlauf
+  // verwerfen, damit keine gerechneten und gemessenen Werte in einer
+  // Kurve stehen.
+  for (const k of Object.keys(hist)) hist[k].length = 0;
+}
+
 async function boot() {
   try {
-    await loadLimits();
-    await loadBlocked();
-    await loadConfig();
-    await loadEvents();
+    await reload();
     connect();
   } catch (e) {
     if (e.message !== 'unauthorized') toast(e.message, 'bad');
