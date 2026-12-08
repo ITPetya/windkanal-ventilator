@@ -34,8 +34,8 @@ Netzteil GST360, Relais, Not-Aus-Taster und -Gehaeuse, Gummifuesse.
 | 02 | Spinner | 1 | FDM (P2S) | PETG¹ | ISO 2768-m | 60 x 60 x 54 | 17,5 g | stehend, Spitze oben | Stuetzen in der Kuppel entfernen; Senkungen pruefen |
 | 03 | Nabe | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 39 | **50,3 g** (Rev. 2: 67,2 g) | beliebig | Entpulvern (9 Taschen, nach hinten offen); Nuten mit Pruefstueck 12 pruefen; Einsaetze (3x radial vorn, 3x hinten) |
 | 04 | Schaufel_Rotor | 9 | SLS | PA12 | ISO 2768-f | 49,3 x 31,9 x 28,8 | 4,88 g | beliebig | Entpulvern; Fuss mit Pruefstueck 13 pruefen; alle 9 aus einem Baujob (gleiche Masse) |
-| 05 | Rotoradapter | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 52,4 | **29,2 g** (Rev. 2: 42,1 g) | beliebig | Entpulvern (3 Taschen nach hinten offen, 8 Lueftungsbohrungen frei); Bohrung Ø4,05 aufreiben; Magnet + Gegengewicht einkleben |
-| 06 | Stator_Heckmodul | 1 | FDM (P2S) | PETG | ISO 2768-m | 190 x 189 x 180 | 828,1 g | stehend, Gitterflansch unten | Einsaetze (4x Motoradapter, 3x radial Heckkegel, 6x Gitterflansch, 4x Staenderaugen); Kabel-Langloch, Kuehlluftbohrungen, Kernloecher ADXL345 entgraten |
+| 05 | Rotoradapter | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 52,4 | **29,2 g** (Rev. 2: 42,1 g) | beliebig | Entpulvern (3 Taschen und Ringnut nach hinten offen, 9 Kuehlluft-Austritte und 6 Bypassschlitze frei); Bohrung Ø4,05 aufreiben; Magnet + Gegengewicht einkleben |
+| 06 | Stator_Heckmodul | 1 | FDM (P2S) | PETG | ISO 2768-m | 190 x 189 x 180 | 828,1 g | stehend, Gitterflansch unten | Einsaetze (4x Motoradapter, 3x radial Heckkegel, 6x Gitterflansch, 4x Staenderaugen); Kabel-Langloch, 6 Kuehlluft-Hutzen (Muendung und Durchtritt frei), Kernloecher ADXL345 entgraten |
 | 07 | Motoradapter | 1 | FDM (P2S) | PETG (bei > 60 °C im Probelauf: ASA oder SLS-PA12) | ISO 2768-m | 48 x 48 x 9 | 11,8 g | liegend, Augen oben | Bohrung Ø6,2 fuer DS18B20 frei |
 | 08 | Heckkegel | 1 | FDM (P2S) | PETG | ISO 2768-m | 60 x 60 x 74,8 | 22,9 g | stehend, Spitze oben | Senkungen pruefen |
 | 09 | Schutzgitter | 1 | FDM (P2S) | PETG | ISO 2768-m | 180 x 180 x 4 | 64,5 g | liegend | Entgraten |

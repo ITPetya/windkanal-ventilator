@@ -14,7 +14,9 @@ nach Abnehmen von Schutzgitter und Heckkegel durch die Statornabe
 erreichbar. Temperatursensor (Rev. 3, Nachtrag): Durchgangsbohrung Ø6,2
 zwischen zwei Augen fuer einen DS18B20 (wasserdichter Fuehler Ø6 oder
 TO-92), von hinten durch die hohle Statornabe eingeschoben, Spitze mit
-Waermeleitpaste an der Motorunterseite. Befestigung an der Statornabe mit 4x M3 von vorn
+Waermeleitpaste an der Motorunterseite. Rev. 5: drei Nieren r 8-16 mm
+zwischen den Augen (nicht beim DS18B20) vergroessern den Eintritt der
+Kuehlluft unter den Regler (KUEHLUNG, Bericht 8a). Befestigung an der Statornabe mit 4x M3 von vorn
 (Kopfsenkungen, vor dem Motor montiert).
 
 Koordinaten: z = 0 = Oberseite der Augen (Motorauflage),
@@ -26,7 +28,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import math
 import cadquery as cq
 from params import parameters as P
-from scripts._geom_utils import bolt_circle_positions, export_part, find_part, part_filename_stem
+from scripts._geom_utils import (bolt_circle_positions, annular_sector, export_part, find_part,
+                                 part_filename_stem)
 
 MA = P.MOTOR_ADAPTER
 MOTOR = P.MOTOR
@@ -54,7 +57,27 @@ def build():
     a = math.radians(SE["temp_deg"])
     model = model.cut(_holes([(SE["temp_r"] * math.cos(a), SE["temp_r"] * math.sin(a))],
                              SE["temp_hole_d"], -1, T + 2))
-    return model
+    # Rev. 5: Nieren zwischen den Augen (nicht beim DS18B20): Kuehlluft aus
+    # der Statornabe direkt unter den Regler
+    return model.cut(kidneys())
+
+
+def kidney_angles():
+    K = P.KUEHLUNG
+    n_all = MOTOR["base_mount_count"]
+    angs = [180.0 / n_all + 360.0 * k / n_all for k in range(n_all)]
+    angs = [x for x in angs if abs(((x - P.SENSORS["temp_deg"]) + 180.0) % 360.0 - 180.0) > 1.0]
+    return angs[:K["kidney_count"]]
+
+
+def kidneys():
+    K = P.KUEHLUNG
+    r0, r1 = K["kidney_r"]
+    out = None
+    for a in kidney_angles():
+        k = annular_sector(r0, r1, a - K["kidney_deg"] / 2.0, a + K["kidney_deg"] / 2.0, -1.0, T + 2.0)
+        out = k if out is None else out.union(k)
+    return out
 
 
 if __name__ == "__main__":

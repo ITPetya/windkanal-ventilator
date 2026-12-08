@@ -105,8 +105,11 @@ gilt nur der Weg ueber Schritt 5.
 10. Nabe und Rotoradapter vollstaendig entpulvern - die Erleichterungs-
     taschen sind zur Rueckseite offen (Druckluft hineinblasen).
     Zentrierbohrung Ø4,05 im Rotoradapter mit einer 4-mm-Reibahle
-    aufreiben, bis die Motorwelle saugend hineingeht. Die 8 Bohrungen Ø4
-    im Nabenmantel (Kuehlluft-Austritt) muessen frei sein.
+    aufreiben, bis die Motorwelle saugend hineingeht. Die 9 Kuehlluft-
+    Austritte am Rand, die 6 Schlitze im Bypassring und die Ringnut
+    muessen frei sein (Rev. 5, gegen das Licht pruefen). Am Stator-
+    Heckmodul die 6 Hutzen hinter dem Leitrad durchblasen, am
+    Motoradapter die 3 Nieren entgraten.
 11. Gewindeeinsaetze in die Nabe: 3x radial in den Spinnerbund vorn,
     3x axial in die Augen auf der Rueckseite.
 12. Die 9 Rotorschaufeln von der Nabenrueckseite aus axial in die Nuten

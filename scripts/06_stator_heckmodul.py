@@ -8,8 +8,9 @@ Enthaelt:
     (Rev. 1: Leitschaufeln spiegelverkehrt, Inzidenz 21-64 Grad)
   - Kabelstrebe (symmetrisches Profil in der drallfreien Zone hinter dem
     Stator) mit Kabelkanal von der hohlen Statornabe nach aussen
-  - Kuehlluft-Eintritt: radiale Bohrungen in die hohle Statornabe zwischen
-    Leitrad und Strebe (hoher statischer Druck hinter dem Leitrad)
+  - Kuehlluft-Eintritt (Rev. 5): 6 Hutzen auf der Statornabe direkt hinter
+    dem Leitrad, Oeffnung stromauf (Staudruck + Druckanstieg im Leitrad),
+    je ein Durchtritt in die hohle Statornabe (Dach 45 Grad, stuetzfrei)
   - hohle Statornabe: vorn Tasche fuer den Motoradapter + Hall-Sensor-Tasche,
     hinten Zentrierbund mit radialen Einsaetzen fuer den Heckkegel
   - Auslassschale und Gitterflansch
@@ -183,6 +184,62 @@ def adxl_pad():
     return model.cut(annulus_solid(0.0, R_SHELL + 0.8)).rotate((0, 0, 0), (0, 0, 1), STRUT_ANGLE)
 
 
+def scoop_angles():
+    """Hutzen gleichmaessig, um eine halbe Teilung gegen die Kabelstrebe versetzt."""
+    n = P.KUEHLUNG["scoop_count"]
+    return [STRUT_ANGLE + 180.0 / n + 360.0 * k / n for k in range(n)]
+
+
+def _scoop_profile_shell(K):
+    """Laengsschnitt (u = radial, z) der Hutzenschale. z_m = Muendung
+    (stromauf), Rampe 45 Grad bis zur Nabe stromab. Gedruckt mit dem
+    Gitterflansch unten (oben = -z): die Rampenaussenseite ist ein
+    45-Grad-Ueberhang, alle Decken der Kanaele liegen unter 45 Grad."""
+    z_m = Z_VENT - P.STATOR["vent_zone"] / 2.0 + 0.5
+    z_e = z_m + K["scoop_len"]
+    z_r = z_e - (K["scoop_h"] + K["scoop_wall"]) - 1.0      # Rampenbeginn aussen
+    return z_m, z_e, z_r
+
+
+def scoops():
+    K = P.KUEHLUNG
+    z_m, z_e, z_r = _scoop_profile_shell(K)
+    h, w, b = K["scoop_h"], K["scoop_wall"], K["scoop_w"]
+    ro = R_HUB + h + w
+    prof = [(R_HUB - 1.0, z_m), (ro, z_m), (ro, z_r), (R_HUB, z_r + (ro - R_HUB)),
+            (R_HUB - 1.0, z_r + (ro - R_HUB))]
+    out = None
+    for ang in scoop_angles():
+        shell = (cq.Workplane("XZ").polyline(prof).close().extrude((b + 2 * w) / 2.0, both=True)
+                 .rotate((0, 0, 0), (0, 0, 1), ang))
+        out = shell if out is None else out.union(shell)
+    return out
+
+
+def scoop_channels():
+    """Kanal unter jeder Hutze (Muendung b x h, Wand ueberall scoop_wall)
+    und Durchtritt port_w x port_ax in die Nabenbohrung, unter 45 Grad nach
+    innen-stromauf geneigt (stuetzfrei, fuehrt die Luft zum Motor)."""
+    K = P.KUEHLUNG
+    z_m, z_e, z_r = _scoop_profile_shell(K)
+    h, w, b = K["scoop_h"], K["scoop_wall"], K["scoop_w"]
+    z_t = z_r - 0.5 * w           # Kanaldecke parallel zur Rampe, Wand senkrecht = w
+    ch = [(R_HUB - 0.01, z_m - 1.0), (R_HUB + h, z_m - 1.0), (R_HUB + h, z_t),
+          (R_HUB - 0.01, z_t + h + 0.01)]
+    pa = K["port_ax"]
+    z_p0 = z_m + 0.5
+    ro, ri = R_HUB + 0.5, R_BORE - 1.0
+    d = ro - ri
+    port = [(ro, z_p0), (ro, z_p0 + pa), (ri, z_p0 + pa - d), (ri, z_p0 - d)]
+    out = None
+    for ang in scoop_angles():
+        c1 = cq.Workplane("XZ").polyline(ch).close().extrude(b / 2.0, both=True)
+        c2 = cq.Workplane("XZ").polyline(port).close().extrude(K["port_w"] / 2.0, both=True)
+        c = c1.union(c2).rotate((0, 0, 0), (0, 0, 1), ang)
+        out = c if out is None else out.union(c)
+    return out
+
+
 def build():
     model = housing().union(hub())
     model = model.union(lugs()).union(adxl_pad())
@@ -199,9 +256,8 @@ def build():
                                xDir=(0, 0, 1), normal=(ux, uy, 0)))
     model = model.cut(ch.slot2D(ST["strut_channel_l"], ST["strut_channel_w"])
                       .extrude(P.SHELL_OD / 2.0 - R_BORE + 3.0))
-    # Kuehlluft-Eintritt: radiale Bohrungen in die Nabenbohrung
-    model = model.cut(radial_holes(ST["vent_count"], R_HUB + 0.5, R_HUB - R_BORE + 1.5,
-                                   ST["vent_d"], Z_VENT, start_deg=STRUT_ANGLE + 180.0 / ST["vent_count"]))
+    # Kuehlluft-Eintritt (Rev. 5): Hutzen + Durchtritte in die Nabenbohrung
+    model = model.union(scoops()).cut(scoop_channels())
     # Elefantenfuss-Fase an der Druckbett-Seite (Gitterflansch, z = L)
     try:
         model = model.faces(">Z").edges().chamfer(P.PRINT_FDM["base_chamfer"])

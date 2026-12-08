@@ -568,6 +568,46 @@ MOTOR_ADAPTER = dict(
     counterbore_depth=3.2,
 )
 
+# Rev. 5: interner Kuehlstrom fuer Motor und Regler (Bericht Abschnitt 8a,
+# Rechnung scripts/kuehlstrom.py). Ersetzt die 8 radialen Bohrungen der
+# Statornabe und die 8 Mantelbohrungen des Rotoradapters (Rev. 3).
+KUEHLUNG = dict(
+    # Eintritt: Hutzen an der Statornabe direkt hinter dem Leitrad, Oeffnung stromauf
+    scoop_count=6,            # gleichmaessig, versetzt zur Kabelstrebe
+    scoop_w=14.0,             # mm, Breite (Umfang)
+    scoop_h=4.0,              # mm, Hoehe (radial)
+    scoop_len=9.0,            # mm, Hutzenlaenge (in der 10-mm-Kuehlluftzone)
+    scoop_wall=1.2,           # mm, Hutzenwand (3 Bahnen)
+    scoop_recovery=0.6,       # ANNAHME: Anteil des Staudrucks C_a3^2/2 in der Naben-Grenzschicht
+    stator_diff_eta=0.85,     # ANNAHME: Umsetzung (C2^2 - C3^2)/2 in Druck an der Nabe
+    hood_cd=0.5,              # ANNAHME: Widerstand der Hutzenschale (nur Wandflaeche)
+    port_w=10.0, port_ax=6.0, # mm, Durchtritt je Hutze in die Statornabe (Umfang x axial)
+    # Motoradapter: Mittelfenster + Nieren zwischen den Augen (nicht beim DS18B20)
+    kidney_r=(8.0, 16.0),     # mm, aussen 1,5 mm Wand zur Kopfsenkung der Statorschrauben (r 20,5 - 3)
+    kidney_deg=40.0,          # Winkel je Niere
+    kidney_count=3,
+    # Glocke: Durchtritt hinten -> Wicklungen -> vordere Oeffnungen (ANNAHME, messen)
+    bell_area=80.0,           # mm^2, kleinster Querschnitt des Wegs durch die Glocke
+    bell_zeta=3.0,
+    # Bypassring auf der Deckplatte um die Glocke (rotiert mit), 6 Schlitze
+    bypass_area=260.0,        # mm^2, 6 Schlitze im Bypassring (gewaehlt: Leckage am Mantelende klein)
+    bypass_ring_len=3.0,      # mm, axial
+    bypass_clear=0.2,         # mm, radial zur Glocke (beide rotieren, keine Relativbewegung)
+    # Austritt: Kanaele aus den Taschen der Deckplatte, gegen die Drehrichtung geneigt
+    exit_count=9,              # 3 je Tasche der Deckplatte (Rev. 5: 6 -> 9, Erwaermung 10,6 -> 9,1 K)
+    exit_w=10.0,              # mm, Kanalbreite (Umfang)
+    exit_h=5.0,               # mm, Kanalhoehe (axial)
+    exit_sweep_deg=30.0,       # Neigung gegen die Drehrichtung (45 Grad liess nur 0,9 mm Steg, 30 Grad: 3,5 mm)
+    inner_groove_r=(6.5, 13.0),   # mm, Ringnut in der Platte unter den vorderen Glockenoeffnungen
+    inner_groove_depth=2.5,
+    # Pumpe: Luft tritt bei ca. r 20 mm in den mitdrehenden Raum, Austritt r = D_Nabe/2
+    pump_r_entry=20.0,        # mm
+    pump_slip=0.8,            # ANNAHME: Mitdrehen der Luft in den Taschen
+    zeta=dict(scoop=1.0, port=0.5, hub=0.5, window=1.5, gap=0.7, bypass=1.5, exit=1.5, leak=1.5),
+    q_target_ls=(2.0, 3.0),
+    dt_max_k=10.0,
+)
+
 ROTOR_ADAPTER = dict(
     plate_t=7.0,              # mm, Deckplatte (haelt zugleich die Schaufeln axial)
     plug_len=8.0,             # mm, Zentrierzapfen in der Nabenbohrung
@@ -585,10 +625,8 @@ ROTOR_ADAPTER = dict(
     bell_counterbore_depth=4.0,
     magnet_d=2.1,             # mm, Tasche fuer Drehzahlmagnet Ø2 x 2 (Hall-Sensor)
     magnet_depth=2.0,
-    # Kuehlluft-Austritt (Rev. 3): Bohrungen im Mantel direkt hinter der Deckplatte
-    vent_count=8,
-    vent_d=4.0,
-    vent_z=10.5,              # mm hinter der Plattenvorderseite (Mantel beginnt bei plate_t)
+    # Rev. 5: Kuehlluft-Austritt ueber die Taschen der Deckplatte (KUEHLUNG),
+    # die 8 Mantelbohrungen von Rev. 3 entfallen
     # Erleichterung (Rev. 3): 3 Taschen von hinten in der Deckplatte
     pocket_r_in=12.7,         # mm, ausserhalb der Glockenschrauben (r 9,5 + 1,7 + 1,5)
     pocket_skin=1.5,          # mm, Restwand vorn (SLS-Mindestwand)
@@ -1001,9 +1039,7 @@ STATOR = dict(
     strut_t_over_c=STRUT_T_OVER_C,  # Rev. 3: dicker fuer den Langloch-Kanal (Rev. 2: 40 mm / 0,20)
     strut_channel_w=5.5,          # mm, Langloch-Kabelkanal: Breite (Umfangsrichtung) ...
     strut_channel_l=22.0,         # ... und Laenge (axial); 2 x AWG 12 + Signal + Hall
-    vent_zone=10.0,               # mm, Zone zwischen Leitrad und Strebe: Kuehlluft-Eintritt
-    vent_count=8,                 # radiale Bohrungen in die hohle Statornabe
-    vent_d=6.0,
+    vent_zone=10.0,               # mm, Zone zwischen Leitrad und Strebe: Kuehlluft-Hutzen (KUEHLUNG)
     strut_margin=3.0,
     sensor_r=27.1,                # mm, Hall-Sensor-Tasche in der Statornaben-Stirn (= Magnetradius)
     sensor_pocket_d=3.4,

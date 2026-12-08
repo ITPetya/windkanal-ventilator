@@ -233,6 +233,34 @@ def main():
           f"Verlust {P.einbau_verluste()['gitter']:.1f} Pa)")
 
     print("\n" + "=" * 78)
+    print("6a) INTERNER KUEHLSTROM (scripts/kuehlstrom.py, Bericht 8a)")
+    print("=" * 78)
+    import importlib
+    KS = importlib.import_module("scripts.kuehlstrom")
+    kn = KS.nachweis()
+    kr, kt, ki = kn["res"], kn["thermal"], kn["influence"]
+    KU = P.KUEHLUNG
+    q_lo, q_hi = KU["q_target_ls"]
+    print(f"  Antrieb: Leitrad/Hutze {kr['drive']['source']:.0f} Pa, Fliehkraftpumpe {kr['drive']['pump']:.0f} Pa; "
+          f"Glocke {kr['q_bell']*1e3:.2f}, Bypass {kr['q_bypass']*1e3:.2f}, Leckage {kr['q_leak']*1e3:.2f} l/s")
+    check("Kuehlstrom ueber den Regler 2-3 l/s bei Nenndrehzahl",
+          q_lo <= kr["q_in"] * 1e3 <= q_hi, f"({kr['q_in']*1e3:.2f} l/s)")
+    check("Erwaermung der Kuehlluft <= 10 K bei Verlust Motor + Regler (Etappe 1)",
+          kt["dt_out"] <= KU["dt_max_k"],
+          f"({kt['dt_out']:.1f} K bei {kt['p_loss']:.1f} W; 1,2 n: {kn['thermal_os']['dt_out']:.1f} K kurzzeitig)")
+    check("Druckbilanz: Kuehlluft tritt am Mantelende aus, nicht ein (Leckage >= 0)",
+          kr["q_leak"] >= 0.0, f"(Raum hinter der Glocke {kr['p_cavity']:+.1f} Pa, Leckage {kr['q_leak']*1e3:.2f} l/s)")
+    check("Einfluss auf den Ventilator <= 1 % des Drucks (Rueckstrom um das Leitrad + Hutzen)",
+          ki["dp_equiv"] + ki["dp_hood"] <= 0.01 * P.DP_T_DESIGN,
+          f"({ki['dp_equiv']:.2f} + {ki['dp_hood']:.2f} Pa, Pumpleistung {ki['p_pump']:.2f} W)")
+    check("Austrittsdrall: Zustroemwinkel Leitrad in der Nabenschicht aendert sich <= 5 Grad",
+          abs(ki["dincidence"]) <= 5.0,
+          f"({ki['alpha2_hub']:.1f} -> {ki['alpha2_mix']:.1f} Grad, c_u {ki['cu_abs']:.1f} gegen {ki['cu2_hub']:.1f} m/s)")
+    check("Austritte symmetrisch (Anzahl Vielfaches der Taschen) -> keine Unwucht",
+          KU["exit_count"] % P.ROTOR_ADAPTER["hub_bolt_count"] == 0,
+          f"({KU['exit_count']} Austritte, {P.ROTOR_ADAPTER['hub_bolt_count']} Taschen)")
+
+    print("\n" + "=" * 78)
     print("7) SPIELPASSUNGEN (deklarativ)")
     print("=" * 78)
     check("Schaufelfuss/-nut Spiel pro Seite 0,10-0,15 mm",

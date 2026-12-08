@@ -14,9 +14,14 @@ neu erzeugt. Aufgaben:
      Statornabe (durchgehende Nabenkontur). Wand 1,5 mm (nur Eigenfliehkraft,
      ca. 0,4 MPa). Am Mantelende ein
      Ring mit zwei gegenueberliegenden Taschen fuer den Drehzahlmagneten
-     Ø2 x 2 bzw. ein gleich schweres Gegengewicht. 8 Bohrungen Ø4 im Mantel
-     direkt hinter der Deckplatte: Austritt der Kuehlluft (Rev. 3, der
-     Regler sitzt im Motor im eingeschlossenen Nabenraum).
+     Ø2 x 2 bzw. ein gleich schweres Gegengewicht.
+     Rev. 5 Kuehlstrom (KUEHLUNG, Bericht 8a): Ringnut unter den vorderen
+     Glockenoeffnungen -> 3 Taschen der Deckplatte -> 9 Austrittskanaele
+     durch den Aussenrand, 30 Grad gegen die Drehrichtung geneigt
+     (Fliehkraftpumpe, Austrittsdrall passend zum Hauptstrom an der
+     Schaufelwurzel). Bypassring mit 6 Schlitzen hinter der Platte um die
+     Glocke: teilt den Strom zwischen Glocke (Wicklungen) und Spalt
+     Glocke/Mantel. Alle Kanaele beidseitig offen (SLS pulverfrei).
   4. Erleichterung: 3 Taschen von hinten in der Deckplatte zwischen den
      Schraubenaugen (offen zur Motorseite, kein eingeschlossenes Pulver),
      Restwand vorn 1,5 mm.
@@ -80,11 +85,79 @@ def build():
     mag = (cq.Workplane("XY").workplane(offset=SKIRT_END - RA["magnet_depth"])
            .pushPoints([(r_mag, 0), (-r_mag, 0)])
            .circle(RA["magnet_d"] / 2.0).extrude(RA["magnet_depth"] + 1))
-    vents = radial_holes(RA["vent_count"], R + 0.5, R - RA["skirt_id"] / 2.0 + 1.5, RA["vent_d"],
-                         RA["vent_z"], start_deg=180.0 / RA["vent_count"])
+    model = model.union(bypass_ring())
     model = (model.cut(shaft).cut(bell).cut(bell_cb).cut(hub).cut(cq.Workplane().add(cs))
-             .cut(mag).cut(vents))
-    return model.cut(pockets())
+             .cut(mag))
+    return model.cut(pockets()).cut(inner_groove()).cut(exits())
+
+
+def pocket_centers():
+    n = RA["hub_bolt_count"]
+    return [NB["bolt_start_deg"] + 360.0 * (k + 0.5) / n for k in range(n)]
+
+
+def exit_angles():
+    K = P.KUEHLUNG
+    per = K["exit_count"] // RA["hub_bolt_count"]
+    g = pocket_geometry()
+    span = 360.0 / RA["hub_bolt_count"] - 2 * g["half_gap_deg"]
+    step = span / per
+    return [c - span / 2.0 + step * (i + 0.5) for c in pocket_centers() for i in range(per)]
+
+
+def exits():
+    """Austrittskanaele w x h aus den Taschen durch den Aussenrand, in der
+    Ebene um exit_sweep_deg gegen die Drehrichtung geneigt."""
+    K = P.KUEHLUNG
+    g = pocket_geometry()
+    s = math.radians(K["exit_sweep_deg"])
+    zc = 0.5 * (g["z0"] + g["z1"])
+    r0 = g["r_out"] - 3.0
+    out = None
+    for a in exit_angles():
+        ar = math.radians(a)
+        er = (math.cos(ar), math.sin(ar))
+        et = (-math.sin(ar) * P.ROTATION_SIGN, math.cos(ar) * P.ROTATION_SIGN)
+        d = (er[0] * math.cos(s) - et[0] * math.sin(s), er[1] * math.cos(s) - et[1] * math.sin(s))
+        pl = cq.Plane(origin=(r0 * er[0], r0 * er[1], zc), xDir=(0, 0, 1), normal=(d[0], d[1], 0))
+        c = cq.Workplane(pl).rect(K["exit_h"], K["exit_w"]).extrude((R - r0) / math.cos(s) + 6.0)
+        out = c if out is None else out.union(c)
+    return out
+
+
+def inner_groove():
+    """Ringnut von hinten unter den vorderen Glockenoeffnungen, verbindet sie
+    mit den Taschen; Augen um die Glockenschrauben bleiben stehen."""
+    K = P.KUEHLUNG
+    r0, r1 = K["inner_groove_r"]
+    t = RA["plate_t"]
+    g = (cq.Workplane("XY").workplane(offset=t - K["inner_groove_depth"])
+         .circle(r1).circle(r0).extrude(K["inner_groove_depth"] + 0.5))
+    bell_pts = bolt_circle_positions(MOTOR["bell_mount_count"], MOTOR["bell_mount_pcd"], 45.0)
+    boss = (cq.Workplane("XY").workplane(offset=t - K["inner_groove_depth"] - 0.5).pushPoints(bell_pts)
+            .circle(FAST["clearance_hole_d"] / 2.0 + 1.5).extrude(K["inner_groove_depth"] + 1.5))
+    return g.cut(boss)
+
+
+def bypass_ring():
+    """Ring hinter der Deckplatte zwischen Glocke und Mantel, 6 Schlitze
+    (Flaeche bypass_area), Schlitze vor den Taschen."""
+    K = P.KUEHLUNG
+    t = RA["plate_t"]
+    ri = P.MOTOR["bell_od"] / 2.0 + K["bypass_clear"]
+    ro = RA["skirt_id"] / 2.0 + 0.2
+    ring = cq.Workplane("XY").workplane(offset=t - 0.2).circle(ro).circle(ri).extrude(K["bypass_ring_len"] + 0.2)
+    n = 6
+    arc = K["bypass_area"] / n / (RA["skirt_id"] / 2.0 - ri)          # mm Bogen bei r_m
+    r_m = 0.5 * (ri + RA["skirt_id"] / 2.0)
+    half = math.degrees(arc / r_m) / 2.0
+    slots = None
+    for c in pocket_centers():
+        for o in (-1, 1):
+            a = c + o * 20.0
+            sl = annular_sector(ri - 1.0, ro + 0.1, a - half, a + half, t - 0.5, K["bypass_ring_len"] + 1.0)
+            slots = sl if slots is None else slots.union(sl)
+    return ring.cut(slots)
 
 
 def pocket_geometry():

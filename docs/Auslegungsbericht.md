@@ -449,53 +449,108 @@ ist; Alternative: 22,2-V-Netzteil (Gasstellung dann 77 %).
 
 **Kuehlung im Nabenraum (wichtig):** Der Regler sitzt im Motorgehaeuse und
 damit im Raum, den Nabenmantel, Deckplatte und Statornabe einschliessen.
-Rev. 3 sieht dafuer einen Kuehlluftweg vor (naechster Abschnitt). Die
-Verlustleistung ist trotzdem nur abgeschaetzt. **Beim Probelauf Temperatur
-messen** (Thermoelement oder IR-Sensor an der Motorunterseite bzw. am
-Motoradapter, durch die Statornabe gefuehrt): Bei mehr als 60 °C am
-Motoradapter abschalten; PETG erweicht ab ca. 75-80 °C. Dann den
-Motoradapter aus ASA oder PA12 fertigen und die Kuehlluftoeffnungen
-vergroessern.
+Rev. 5 fuehrt dafuer einen gezielten internen Nebenstrom (Abschnitt 8a).
+**Beim Probelauf Temperatur messen** (IR-Thermometer am Motoradapter direkt
+nach dem Abschalten, Stufe 2 DS18B20): Bei mehr als 60 °C am Motoradapter
+diesen aus ASA oder PA12 fertigen; PETG erweicht ab ca. 75-80 °C.
 
-### Kuehlluftweg durch den Nabenraum (Rev. 3)
+### 8a. Interner Kuehlstrom (Rev. 5, ersetzt den Kuehlluftweg aus Rev. 3)
 
-Prinzip: Der statische Druck steigt durch das Leitrad. An der Nabe hinter
-dem Leitrad (p3) ist er hoeher als an der Nabe zwischen Rotor und Leitrad
-(p2). Diese Differenz treibt Luft rueckwaerts durch die hohle Nabe:
+Rechnung: `scripts/kuehlstrom.py`, Parameter `params.KUEHLUNG`. Rev. 3
+foerderte ca. 0,9 l/s mit ca. 27 K Erwaermung. Ziel Rev. 5: 2-3 l/s,
+hoechstens ca. 10 K bei der Verlustleistung aus Abschnitt 8
+(Motor + Regler 27,5 W bei 5500 1/min).
 
-1. **Eintritt:** 8 radiale Bohrungen Ø6 in die Statornabe zwischen Leitrad
-   und Kabelstrebe (eigene 10-mm-Zone).
-2. Durch die Statornabenbohrung Ø32 nach vorn, durch das Mittelfenster
-   Ø16 des Motoradapters.
-3. Unter der **Motorunterseite (Regler)** radial nach aussen durch den
-   3-mm-Spalt zwischen den vier Auflageaugen.
-4. Zwischen Glocke (Ø47) und Nabenmantel (Ø57) nach vorn, ueber die
-   ganze Glockenlaenge.
-5. **Austritt:** 8 Bohrungen Ø4 im Nabenmantel direkt hinter der
-   Deckplatte und der 1,5-mm-Spalt zwischen Mantelende und Statornabe,
-   beide auf Druck p2.
+**Luftweg** (Stroemungsrichtung der Kuehlluft):
 
-Abschaetzung (Nabenschnitt, Abschnitt 7): p3 − p2 ≈ ½ρ(C2² − C3²)·0,8 =
-½·1,2·(25,4² − 20,7²)·0,8 ≈ **105 Pa**. Querschnitte in Reihe:
-Eintritt 226 mm², Fenster 201 mm² minus Kabel ≈ 155 mm², Spalt unter dem
-Motor 347 mm², Austritt 100 + 264 mm². Daraus wirksamer Querschnitt
-≈ 114 mm², mit Ausflusszahl 0,6 → 68 mm². Kuehlluftstrom
-Q_K = 68·10⁻⁶ m² · √(2·105/1,2) m/s ≈ **0,9 l/s**. Die Fliehkraftwirkung
-der mitdrehenden Luft im Mantel foerdert zusaetzlich nach aussen; sie ist
-nicht eingerechnet.
+1. **Eintritt:** 6 Hutzen 14 x 4 mm auf der Statornabe direkt hinter dem
+   Leitrad (10-mm-Zone vor der Kabelstrebe), Oeffnung stromauf, um eine
+   halbe Teilung gegen die Strebe versetzt. Die Hutzen liegen in der
+   Nabengrenzschicht (Hoehe 4 mm von 45 mm Kanalhoehe) und hinter den
+   Leitschaufeln - sie stoeren das Leitrad nicht.
+2. Je ein Durchtritt 10 x 6 mm, **45 Grad nach innen-stromauf geneigt**,
+   in die hohle Statornabe Ø32.
+3. Durch Mittelfenster Ø16 und **3 Nieren** (r 8-16 mm, je 40 Grad,
+   zwischen den Augen, nicht beim DS18B20) des Motoradapters.
+4. **Zuerst ueber den Regler:** radial durch den 3-mm-Spalt unter der
+   Motorunterseite.
+5. Teilung an der Glocke: Ein Teil stroemt durch die hinteren
+   Glockenoeffnungen ueber die Wicklungen und tritt vorn aus der Glocke in
+   eine **Ringnut** (r 6,5-13, 2,5 tief) der Deckplatte. Der Rest stroemt
+   im Spalt Glocke/Mantel nach vorn durch den **Bypassring** (6 Schlitze,
+   260 mm², 0,2 mm radial zur Glocke). Der Ring drosselt den Spalt, damit
+   mehr Luft durch die Glocke geht.
+6. Beide Teilstroeme sammeln sich in den 3 Taschen der Deckplatte und
+   treten durch **9 Austrittskanaele 10 x 5 mm** am Aussenrand des
+   Rotoradapters aus (3 je Tasche, 30 Grad gegen die Drehrichtung geneigt),
+   direkt hinter der Schaufelwurzel.
 
-Erwaermung der Kuehlluft bei konservativ 29 W Verlust (η_Motor+Regler =
-0,8 bei 147 W): ΔT = 29 W / (1,2 · 1005 · 0,0009) ≈ **27 K**. Das ist
-vertretbar. Ohne Luftweg waere der Raum geschlossen und die Waerme koennte
-nur ueber den schlecht leitenden PA12-Mantel abgegeben werden.
+**Antrieb und Druckbilanz** (Nabenschnitt, Abschnitt 4: C_a2 = 17,7,
+C_u2 = 8,8, C_a3 = 14,6 m/s):
 
-**Einfluss auf die Aerodynamik:** Der Kuehlluftstrom ist 0,3 % des
-Hauptstroms und umstroemt das Leitrad rueckwaerts (Leckage). Leistungs-
-verlust ≈ Q_K · (p3 − p2) = 0,0009 · 105 ≈ 0,1 W von 75 W Nutzleistung,
-das entspricht **< 0,5 Pa**. Die Ein- und Austrittsgeschwindigkeiten
-(ca. 4 bzw. 2,5 m/s gegen 21 m/s Hauptstroemung) stoeren nur die
-Grenzschicht an der Nabe. Gesamtwirkung deutlich unter 1 % der
-Druckerhoehung.
+| Beitrag | Ansatz | Pa |
+|---|---|---|
+| Druckanstieg im Leitrad an der Nabe | 0,85 · ½ρ(C2² − C3²) (ANNAHME 0,85) | 91 |
+| Staudruck an der Hutze | 0,6 · ½ρC_a3² (ANNAHME 0,6, Grenzschicht) | 77 |
+| Fliehkraftpumpe Taschen → Rand | 0,8 · ρω²(r2² − r1²)/2, r1 = 20, r2 = 30 mm (Schlupf 0,8 ANNAHME) | 80 |
+
+Die Widerstaende (ζ je Querschnitt: Hutze 1,0, Durchtritt 0,5, Nabe 0,5,
+Fenster 1,5, Spalt 0,7, Bypass 1,5, Glocke 3,0 auf 80 mm² ANNAHME,
+Austritt 1,5, Mantelende 1,5) sind in Reihe bzw. parallel geschaltet. Die
+Rechnung loest den Druck im Raum hinter der Glocke so, dass Zu- und
+Abfluss gleich sind. Ergebnis bei 5500 1/min:
+
+| Groesse | Wert |
+|---|---|
+| Kuehlstrom ueber den Regler | **2,57 l/s** (Ziel 2-3) |
+| davon an der Glocke / Leckage am Mantelende | 2,44 / 0,13 l/s (Leckage tritt aus, nicht ein) |
+| durch die Glocke (Wicklungen) / Bypass | 0,44 / 2,00 l/s |
+| Raum hinter der Glocke gegen p2 | ca. 0 Pa |
+| Verlust Regler (5 % von P_DC) / Motor | 7,1 / 20,3 W |
+| Erwaermung ueber dem Regler / am Austritt | 2,3 / **9,2 K** |
+| 1,2 n (Probelauf, kurzzeitig) | 3,09 l/s, 47,4 W, 13,3 K |
+
+**Unsicher ist der Anteil durch die Glocke:** Die Oeffnungen der Glocke sind
+nicht vermessen (ANNAHME 80 mm², ζ 3). Der Bypassring ist das Stellglied:
+Nach dem Vermessen `bypass_area` anpassen; weniger Bypass gibt mehr Strom
+durch die Wicklungen, aber mehr Leckage am Mantelende. Die Erwaermung am
+Austritt ist eine Mischtemperatur; die Wicklung selbst wird waermer.
+
+**Einfluss auf den Ventilator:**
+
+- Der Kuehlstrom (0,9 % des Hauptstroms) wird hinter dem Leitrad entnommen
+  und vor dem Leitrad zurueckgegeben. Die an ihm verlorene Arbeit
+  entspricht **1,4 Pa**. Der Widerstand der Hutzenschalen kostet **0,8 Pa**.
+  Zusammen sind das < 1 % von 250 Pa. Das liegt in der Unsicherheit von
+  η_Stufe und ist nicht gesondert abgezogen.
+- Pumpleistung (Drall der Austrittsstrahlen) **0,7 W** von 115 W
+  Wellenleistung.
+- **Drall am Austritt:** c_u = ωr − w·sin 30° = 14,6 m/s gegen 8,8 m/s im
+  Hauptstrom an der Schaufelwurzel. Eine staerkere Neigung reicht bei
+  w = 5,4 m/s nicht aus, um den Drall des Hauptstroms zu erreichen. 45 Grad
+  liessen zwischen den Kanaelen nur 0,9 mm Steg, deshalb 30 Grad. Gemischt
+  in die naben-nahe Schicht (5 % der Kanalhoehe) dreht der
+  Zustroemwinkel des Leitrads dort von 26,4 auf 30,0 Grad (+3,6 Grad).
+  Das liegt innerhalb des Inzidenzbereichs der NACA-65-Profile, also ohne
+  Ablosung.
+- **Unwucht:** Alle Kanaele sind symmetrisch (9 Austritte = 3 je Tasche,
+  6 Bypassschlitze, 3 Nieren am stehenden Motoradapter). Der Schwerpunkt
+  des Rotoradapters liegt im CAD auf der Achse (Pruefskript, Abschnitt 6).
+- **Festigkeit:** Rand an den Austritten mit K_t = 3: 1,2 MPa,
+  SF 39 (Abschnitt 12).
+
+**Druckbarkeit:**
+
+- Rotoradapter (SLS): Alle Kanaele sind beidseitig offen, das Pulver laesst
+  sich ausblasen. Die Ringnut und die Taschen sind von hinten offen.
+- Statornabe (FDM, Gitterflansch unten, oben = stromauf): Die
+  Hutzenrampe ist ein 45-Grad-Ueberhang. Die Kanaldecke laeuft parallel
+  dazu (Wand ueberall 1,2 mm), der Durchtritt ist 45 Grad geneigt. Damit
+  braucht es keine Stuetzen und keine Bruecken.
+- Motoradapter: Die Nieren gehen durch, der Druck ist flach.
+
+Entfallen: 8 Bohrungen Ø6 in der Statornabe und 8 Bohrungen Ø4 im
+Nabenmantel (Rev. 3).
 
 ### Kabelfuehrung und Kabelstrebe (Rev. 3)
 
@@ -621,7 +676,7 @@ Mindestwand an tragenden Stellen ≥ 1,5 mm.
 | Nabensteg ueber der Flanke, Abscheren | F / (2 × 3 mm × 28,8 mm) | 0,62 | 44,8 |
 | **Nabenring unter der Nut (erleichtert)** | Ringzug T = n·F/2π = 153 N anteilig auf Restwand 2,0 mm + Bohrungswand 1,5 mm, dazu Ringbiegung zwischen 9 Einzellasten M = F·R/2·(1/sin(π/n) − n/π) = 75 N·mm (Roark) auf 2,0 × 31 mm, dazu Eigenfliehkraft | 5,33 | **9,0** |
 | Stegfuss zwischen den Nuten, Zug | F / (8,1 × 31 mm) | 0,43 | 113 |
-| Rotoradapter-Mantel (Wand 1,5 mm) an den 8 Lueftungsbohrungen Ø4 | ρω²r² · K_t (K_t = 3) | 1,24 | 38,8 |
+| Rotoradapter-Rand an den 9 Kuehlluft-Austritten 10 x 5 (Rev. 5) | ρω²r² · K_t (K_t = 3) | 1,24 | 38,8 |
 | Rotoradapter-Deckplatte, rotierende Scheibe | (3+ν)/8·ρω²R² | 0,18 | 260 |
 
 Kleinster Sicherheitsfaktor **8,1** (konservativer Halsquerschnitt);
@@ -752,7 +807,7 @@ C_a an der Nabe ≥ 0,6·C_a1 (17,7/14,6 m/s), Stufe − Einbauten = 273,7 −
 23,7 = 250,0 Pa bei 5500 1/min, Auslassgitter fingersicher (12 mm,
 237 mm, 15,9 Pa), Spannungsreserve 1,2 n 89/94 %, pessimistisch 5978 1/min
 bei 84 % Aussteuerung; Laufrad 139,5 g, Schaufel 4,92 g, min. SF 8,2,
-hoechste Eigenfrequenz 26,0 Hz). Spiel, Kollisionen und Anlagen sind in der
+hoechste Eigenfrequenz 26,0 Hz). Rev. 5 Etappe 2 (Kuehlstrom): **106/106 bestanden** (2,57 l/s, 9,2 K, Leckage tritt aus, Einfluss 2,2 Pa, +3,6 Grad Zustroemwinkel in der Nabenschicht, Laufrad 138,9 g, Schwerpunkt auf der Achse). Spiel, Kollisionen und Anlagen sind in der
 Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 
 | Pruefung | Ergebnis |
@@ -848,7 +903,7 @@ Sicherung nicht aus Datenblaettern belegt.
 | 13 | Schaufel-/Nabensegmentmasse aus CAD: 4,88 g / 7,47 g | Abschnitt 9, 12 |
 | 14 | Schwalbenschwanz mit Plattform | Fliehkraft gering (SF ≥ 8); Plattform schliesst die Nabenkontur |
 | 15 | STL-Winkeltoleranz 5° statt 0,5° (Sehnenfehler 0,01 mm absolut bleibt) | 0,5° ergaebe > 100 MB je Schaufel ohne Genauigkeitsgewinn |
-| 16 | Kuehlluftweg: p3 − p2 ≈ 105 Pa an der Nabe, Ausflusszahl 0,6, Verlust Motor + Regler 29 W | Abschaetzung, beim Probelauf Temperatur messen (Abschnitt 8, 13) |
+| 16 | Kuehlstrom (Rev. 5): Druckumsetzung Leitrad 0,85, Hutze 0,6 q3, Pumpenschlupf 0,8, Glocke 80 mm² / ζ 3, ζ-Werte je Querschnitt | Abschaetzung (Abschnitt 8a); Glocke vermessen, `bypass_area` anpassen; beim Probelauf Temperatur messen |
 | 17 | Versorgungsleitungen AWG 12 (3,3 mm², Ø4,4), Signal Ø3,2, Hall Ø3,0 | fuer 40 A Dauerstrom; Kanal 5,5 x 22 mm, Fuellgrad 40 % |
 | 18 | Regelstrecke PT1: K ≈ 77 (1/min)/%, τ ≈ 0,27 s; PI-Startwerte Kp 0,007, Ki 0,026 | aus J ≈ 1,9·10⁻⁴ kg·m² und M ~ ω² (Abschnitt 13), beim ersten Lauf nachstellen |
 | 19 | 24-V-Netzteil am 6S-Regler | 24 V ≤ 25,2 V (6S voll); Zulaessigkeit fuer Dauerbetrieb beim Haendler bestaetigen lassen |

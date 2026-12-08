@@ -78,8 +78,9 @@ def nachweis():
     row("Stegfuss zwischen den Nuten (Zug)", F / (w_lip * L_p), rm, f"Breite {w_lip:.1f} mm")
     # 5) Rotoradapter: Mantel (duenner Ring) und Deckplatte (volle Scheibe)
     r_m = (RA["skirt_id"] / 2.0 + P.D_HUB / 2.0) / 2.0 * 1e-3
-    row("Rotoradapter Mantel an den Lueftungsbohrungen (Kt = 3)", 3.0 * rho * om ** 2 * r_m ** 2 * 1e-6,
-        rm, f"Wand {(P.D_HUB - RA['skirt_id']) / 2:.1f} mm, {RA['vent_count']} x Ø{RA['vent_d']:.0f}")
+    KU = P.KUEHLUNG
+    row("Rotoradapter Rand an den Kuehlluft-Austritten (Kt = 3)", 3.0 * rho * om ** 2 * r_m ** 2 * 1e-6,
+        rm, f"Wand {(P.D_HUB - RA['skirt_id']) / 2:.1f} mm, {KU['exit_count']} x {KU['exit_w']:.0f} x {KU['exit_h']:.0f} mm")
     nu = 0.4
     row("Rotoradapter Deckplatte (rotierende Scheibe)",
         (3 + nu) / 8.0 * rho * om ** 2 * (P.D_HUB / 2.0e3) ** 2 * 1e-6, rm,
