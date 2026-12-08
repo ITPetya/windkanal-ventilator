@@ -44,23 +44,35 @@ def _foot_snap_volume():
     """Widerhaken der Sockelfuesse: Ueberdeckung mit der Bohrung (Ringdreieck) x 3."""
     import math
     from params import parameters as P
-    S = P.SOCKEL
-    r_h, r0, r1, h = S["foot_peg_d"] / 2 + 0.1, S["foot_peg_d"] / 2 + 0.35, S["foot_peg_d"] / 2 - 0.2, 1.6
+    S = P.FOOT
+    r_h, r0, r1, h = S["peg_d"] / 2 + 0.1, S["peg_d"] / 2 + 0.35, S["peg_d"] / 2 - 0.2, 1.6
     over = r0 - r_h
     hh = h * over / (r0 - r1)
-    return 3 * 2 * math.pi * (r_h + over / 3) * over * hh / 2
+    return 2 * 2 * math.pi * (r_h + over / 3) * over * hh / 2
+
+
+def _latch_volume():
+    """Rastzahn des Kastens gleitet beim Abziehen ueber den Nocken der Schiene."""
+    from params import parameters as P
+    bh, bl = P.FUSSPLATTE["bump"]
+    return (P.FUSSPLATTE["rail_flat"] + 0.8) * (bh + 0.5) * (bl + 4.0)
 
 
 def _is_snap(a, b):
     na, nb = sorted((a, b))
     duct = (na.startswith("25_kabelkanal_") and nb.startswith("26_kabelkanal_deckel_")
             and na.rsplit("_", 1)[1] == nb.rsplit("_", 1)[1])
-    foot = nb.startswith("29_sockelfuss_") and na.startswith(("21_sockel_", "22_sockel_"))
-    return duct or foot
+    foot = nb.startswith("29_fuss_") and na.startswith(("21_fussplatte", "22_steuerkasten"))
+    latch = (na, nb) == ("21_fussplatte", "22_steuerkasten")
+    return duct or foot or latch
 
 
 def _snap_limit(a, b):
-    return _foot_snap_volume() if "29_sockelfuss_" in a + b else _snap_volume()
+    if "29_fuss_" in a + b:
+        return _foot_snap_volume()
+    if "21_fussplatte" in a + b and "22_steuerkasten" in a + b:
+        return _latch_volume()
+    return _snap_volume()
 
 
 def load_meshes(manifest):
@@ -155,13 +167,17 @@ def run(manifest=None, verbose=True):
         for (a, b), (n, vm, f0, f1) in sorted(pairs.items(), key=lambda kv: -kv[1][1]):
             print(f"    Paar {a} / {b}: {n} Stellungen, max {vm:.1f} mm3, {f0*100:.1f}-{f1*100:.1f} %")
         if snap:
-            sd = {k: v for k, v in snap.items() if "29_" not in k[0] + k[1]}
+            sl = {k: v for k, v in snap.items() if k == ("21_fussplatte", "22_steuerkasten")}
+            sd = {k: v for k, v in snap.items() if "29_" not in k[0] + k[1] and k not in sl}
             sf = {k: v for k, v in snap.items() if "29_" in k[0] + k[1]}
             if sd:
                 print(f"  Rastverbindungen Kanal/Deckel: {len(sd)} Paare, Haken federn ueber den Wulst "
                       f"(max {max(sd.values()):.0f} mm3 <= {v_snap:.0f} mm3 Hakenvolumen)")
+            if sl:
+                print(f"  Rastarm Steuerkasten / Nocken Fussplatte: Zahn federt beim Abziehen ueber den Nocken "
+                      f"(max {max(sl.values()):.1f} mm3 <= {_latch_volume():.1f} mm3)")
             if sf:
-                print(f"  Rastverbindungen Sockelfuss/Boden: {len(sf)} Paare, Widerhaken federn aus den Hinterschnitten "
+                print(f"  Rastverbindungen Fuss/Boden: {len(sf)} Paare, Widerhaken federn aus den Hinterschnitten "
                       f"(max {max(sf.values()):.1f} mm3 <= {_foot_snap_volume():.1f} mm3 Hakenvolumen)")
         print(f"  Bei 100 %: kleinster Abstand {res['min_gap']:.1f} mm ({res['min_gap_part']})")
     return res

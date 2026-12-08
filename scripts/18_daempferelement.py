@@ -7,8 +7,8 @@ waagerechten Richtungen weich gelagert ist. Steifigkeiten und Biege-
 spannung aus einem 3D-Stabwerk (scripts/schwingung.py).
 
 Oben: 1x M3 x 8 von innen durch die Platte in einen Einsatz des
-Ventilatortraegers (20). Unten: 1x M5 x 10 von innen in einen Nutenstein
-des Querprofils. Beide Schrauben sind durch die offenen Ringe erreichbar.
+Ventilatortraegers (20). Unten (Rev. 5): 1x M3 x 10 von innen in einen
+Einsatz der Fussplatte (21). Beide Schrauben sind durch die offenen Ringe erreichbar.
 
 Koordinaten: Ringmitte im Ursprung, Ringebene x-y (y oben), Ringachse z.
 Gedruckt stehend (M5-Platte auf dem Bett, Ringebenen senkrecht, Stuetze
@@ -41,7 +41,7 @@ def build():
     top = cq.Workplane("XY").box(D["pad_l"], D["pad_t"], W).translate((0, yp + D["pad_t"] / 2.0, 0))
     bot = cq.Workplane("XY").box(D["pad_l"], D["pad_t"], W).translate((0, -yp - D["pad_t"] / 2.0, 0))
     model = rings.union(top).union(bot)
-    for (y0, d) in ((yp - 2.0, FAST["clearance_hole_d"]), (-yp - D["pad_t"] - 1.0, 5.5)):
+    for (y0, d) in ((yp - 2.0, FAST["clearance_hole_d"]), (-yp - D["pad_t"] - 1.0, FAST["clearance_hole_d"])):
         model = model.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(
             d / 2.0, D["pad_t"] + 3.0, cq.Vector(0, y0, 0), cq.Vector(0, 1, 0))))
     return model

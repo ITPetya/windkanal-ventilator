@@ -1,4 +1,4 @@
-# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 4 mit Nachtrag Elektroniksockel
+# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 5
 
 Allgemein: Duese 0,4 mm, Wandlinien/Infill als Vielfache von 0,4 mm bzw.
 gaengige Slicer-Prozentwerte. Die Bauteile haben an der Druckbett-Seite
@@ -12,6 +12,9 @@ Aderkronen 16/17, den PETG-Klemmringen 14/15 und einer gekauften
 Gummihaut; neu sind die Teile des Grundgestells 20-27.
 Rev. 4 Nachtrag: Haut aus Silikonplatte 1 mm (Kaufteil); statt Alu-
 Gestell der gedruckte Elektroniksockel 21-30 mit TPU-Fuessen 29.
+Rev. 5: Fussplatte 21 und Steuerkasten 22 (ein Druckteil 236 x 238 x
+77 mm) mit Kastendeckel 23 ersetzen den Sockel; Teil 24 entfaellt; acht
+Fuesse 29.
 
 Die STL-Dateien sind mit absolutem Sehnenfehler 0,01 mm vernetzt
 (Rev. 1: relativ zur Kantenlaenge, bis 0,6 mm Fehler, Bohrungen als
@@ -34,18 +37,17 @@ Segmenten.
 | 15 | Klemmring Ventilator | wie 14 | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - Stiftbohrungen Ø3 nach dem Druck mit 3-mm-Bohrer nachbohren |
 | 16 | Aderkrone Diffusor (**TPU for AMS 68D**) | stehend, **Flansch unten**, Adern oben | 0,16 mm | 2 (Adern 0,8 mm = 2 Bahnen), Bund/Flansch 4 | 100 % | **Nein** - Adern stehen senkrecht, Aeste unter 45° (Datenblatt: Ueberhang bis ca. 70°); Hautsitz oben offen |
 | 17 | Aderkrone Ventilator (**TPU for AMS 68D**) | wie 16 | 0,16 mm | wie 16 | 100 % | Nein - Stiftbohrungen Ø3 nachbohren |
-| 18 | Daempferelement x 4 (**TPU for AMS 68D**) | **stehend**: Standplatte (M5) unten, Ringebenen senkrecht | 0,16 mm | Ring 4 Bahnen (1,6 mm), massiv | 100 % | **Ja, nur innen oben**: Baumstuetze "nur auf der Bauplatte" unter dem flachen Scheitel der Ringe (ca. 22 mm, mehr als die 20-mm-Bruecke des Datenblatts) |
+| 18 | Daempferelement x 4 (**TPU for AMS 68D**) | **stehend**: Standplatte (M3) unten, Ringebenen senkrecht | 0,16 mm | Ring 4 Bahnen (1,6 mm), massiv | 100 % | **Ja, nur innen oben**: Baumstuetze "nur auf der Bauplatte" unter dem flachen Scheitel der Ringe (ca. 22 mm, mehr als die 20-mm-Bruecke des Datenblatts) |
 | 19 | Zentrierlehre | stehend, Griffsteg unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein |
 | 20 | Ventilatortraeger | liegend | 0,20 mm | 4 (1,6 mm) | 40 % | Nein - 4 Einsaetze Daempfer (unten), 4 Einsaetze Zugentlastungen (oben) |
-| 21 | Sockel links | **Boden unten** | 0,20 mm | 4 (1,6 mm) | 25 % gyroid | Nein - Lueftungsschlitze 3 mm im Boden sind Durchbrueche; Einsatzbloecke und Teilungsflansch stehen senkrecht; Teile ≤ 236 mm (Bett 256) |
-| 22 | Sockel rechts | Boden unten | 0,20 mm | 4 (1,6 mm) | 25 % gyroid | **Ja, nur im C14-Ausschnitt**: Oberkante der Wandverduennung (47 mm breit), Stuetze "nur auf der Bauplatte"; USB-Fenster (12 mm) wird ueberbrueckt. Wanddicke am Ausschnitt vorher mit Pruefteil 30 bestaetigen |
-| 23 | Sockeldeckel | **Oberseite unten** (Rippen oben) | 0,20 mm | 4 (1,6 mm) | 30 % gyroid | Nein - 4 Einsaetze M5 fuer die Daempfer |
-| 24 | Anschlussplatte | Oberseite unten (Steg oben) | 0,20 mm | 4 (1,6 mm) | 30 % | Nein - Ausbrechscheibe GX16 (0,6 mm) liegt auf dem Bett, nicht durchbohren |
-| 25 | Kabelkanal x 3 | Boden unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Wulst 0,8 mm aussen ist ein kleiner Ueberhang |
-| 26 | Kabelkanal-Deckel x 3 | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben |
+| 21 | Fussplatte | **Unterseite unten** | 0,20 mm | 4 (1,6 mm) | 30 % gyroid | Nein - Schiene am Randbalken ist ein 45°-Parallelogramm mit flachem Ruecken; Fusssockel liegen auf dem Bett; 4 Einsaetze M3 (Daempfer) von oben |
+| 22 | Steuerkasten (236 x 238 x 77, Bett 256) | **Boden unten** | 0,20 mm | 4 (1,6 mm) | 20 % gyroid | **Nur im C14-Ausschnitt pruefen**: Oberkante 47 mm als Bruecke (Slicer-Vorschau; sonst Stuetze "nur auf der Bauplatte"). Die Schwalbenschwanz-Nut hat eine 45°-Decke, der Rastarm ist durch Schlitze freigeschnitten (0,7/1,6 mm - Schlitze nicht schliessen, "Loecher fuellen" aus). USB-Fenster 12 mm wird ueberbrueckt. Wanddicke am C14-Ausschnitt vorher mit Pruefteil 30 bestaetigen. Brim 5 mm empfohlen (grosse Grundflaeche, PETG verzieht an den Ecken) |
+| 23 | Kastendeckel | **Oberseite unten** (Rippen oben) | 0,20 mm | 4 (1,6 mm) | 30 % gyroid | Nein - Rippen 17 x 2 stehen senkrecht |
+| 25 | Kabelkanal x 4 | Boden unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Wulst 0,8 mm aussen ist ein kleiner Ueberhang |
+| 26 | Kabelkanal-Deckel x 4 | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben |
 | 27 | Zugentlastung x 2 | Grundplatte unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Buegel Ø9 wird ueberbrueckt |
 | 28 | Beruehrungsschutz 230 V (PETG rot oder Aufkleber) | Oberseite unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Schlitze 3 mm (IP2X: Pruefsonde Ø12 kommt nicht durch) |
-| 29 | Sockelfuss x 4 (**TPU for AMS 68D**) | **Kontaktflaeche unten** (Riffelung auf dem Bett), Zapfen oben | 0,16 mm | massiv | **100 %** | Nein - Widerhaken am Zapfen 45° angefast; Einstellungen wie Daempfer 18 |
+| 29 | Fuss x 8 (**TPU for AMS 68D**, Ø24 x 3 + Zapfen) | **Kontaktflaeche unten** (Riffelung auf dem Bett), Zapfen oben | 0,16 mm | massiv | **100 %** | Nein - Widerhaken am Zapfen 45° angefast; Einstellungen wie Daempfer 18 |
 | 30 | Pruefteil C14-Ausschnitt | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte); **zuerst drucken**, Einbaustecker einrasten, Wanddicke in `INLET["panel_t"]` eintragen |
 
 Das Stator-Heckmodul hat seit dem Nachtrag zu Rev. 3 unten vier
@@ -63,7 +65,7 @@ Nabe und Rotoradapter haben Erleichterungstaschen, die zur Rueckseite
 offen sind: beim Dienstleister "Entpulvern mit Druckluft" angeben.
 Tragende Waende ≥ 1,5 mm, Nabenring unter den Nuten 2,0 mm.
 
-## TPU for AMS (Shore 68D) auf dem P2S mit AMS (Kronen 16/17, Daempfer 18, Sockelfuesse 29)
+## TPU for AMS (Shore 68D) auf dem P2S mit AMS (Kronen 16/17, Daempfer 18, Fuesse 29)
 
 Werte aus dem Datenblatt **Bambu Lab TPU for AMS, V1.0** (Quelle: Bambu
 Lab, Technical Data Sheet); was dort fehlt, ist als ANNAHME markiert.

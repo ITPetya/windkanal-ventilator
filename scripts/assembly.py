@@ -65,22 +65,23 @@ def _box(x0, x1, y0, y1, z0, z1):
 
 
 def sockel_purchased():
-    """Kaufteile im Sockel als vereinfachte Koerper: Netzteil LRS-350-24 mit
-    Klemmleiste, C14-Einbaustecker (Koerper + Frontrahmen), Lochraster mit
-    ESP32-DevKit, DC/DC-Wandler."""
+    """Kaufteile im Steuerkasten als vereinfachte Koerper: Netzteil LRS-350-24
+    mit Klemmleiste (hinten), C14-Einbaustecker (Koerper + Frontrahmen),
+    Lochraster mit ESP32-DevKit, DC/DC-Wandler."""
     from scripts import _sockel as SK
     b = SK.masses_purchased()
     x0, x1, y0, y1, z0, z1 = b["netzteil"]
     td = P.PSU["terminal_depth"]
-    psu = _box(x0, x1 - td, y0, y1, z0, z1).union(_box(x1 - td, x1, y0, y1 - 4.0, z0 + 2.0, z1 - 2.0))
-    fx, fz = SK.psu_fan()
+    psu = _box(x0, x1, y0, y1, z0, z1 - td).union(_box(x0 + 2.0, x1 - 2.0, y0, y1 - 4.0, z1 - td, z1))
+    fu, fw = SK.psu_fan_uw()
     psu = psu.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(P.PSU["fan_d"] / 2 - 3, 1.0,
-                                                                 cq.Vector(fx, y1 - 0.8, fz), cq.Vector(0, 1, 0))))
+                                                                 cq.Vector(SK.X(fu), y1 - 0.8, SK.Z(fw)),
+                                                                 cq.Vector(0, 1, 0))))
     c14 = _box(*b["c14"]).union(_box(*b["c14_front"]))
     perf = _box(*b["lochraster"]).union(_box(*b["esp32"]))
-    for (x, z) in SK.perf_holes():
-        perf = perf.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(1.1, 3, cq.Vector(x, b["lochraster"][2] - 1, z),
-                                                                      cq.Vector(0, 1, 0))))
+    for (u, w) in SK.perf_holes_uw():
+        perf = perf.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(
+            1.1, 3, cq.Vector(SK.X(u), b["lochraster"][2] - 1, SK.Z(w)), cq.Vector(0, 1, 0))))
     dcdc = _box(*b["dcdc"])
     return psu, c14, perf, dcdc
 
@@ -92,9 +93,9 @@ def main():
         "06_stator_heckmodul", "07_motoradapter", "08_heckkegel", "09_schutzgitter",
         "14_klemmring_diffusor", "15_klemmring_ventilator", "16_aderkrone_diffusor",
         "17_aderkrone_ventilator", "18_daempferelement", "20_ventilatortraeger",
-        "21_sockel_links", "22_sockel_rechts", "23_sockeldeckel", "24_anschlussplatte",
+        "21_fussplatte", "22_steuerkasten", "23_kastendeckel",
         "25_kabelkanal", "26_kabelkanal_deckel", "27_zugentlastung", "28_beruehrungsschutz_230v",
-        "29_sockelfuss")}
+        "29_fuss")}
     KA, K = P.COUPLING_AX, P.COUPLING
 
     for k in ("einlauf_start", "containment_start", "containment_end", "spinner_tip",
@@ -166,7 +167,7 @@ def main():
              color=(0.45, 0.47, 0.5, 1.0)),
     ]
 
-    # --- Traeger, Daempfer, Grundgestell, Elektronik ---
+    # --- Traeger, Daempfer (Rev. 4) ---
     D, ST = P.DAMPER, P.STAND
     parts.append(part("20_ventilatortraeger", "Ventilatortraeger", "FDM", "PETG", 14,
                       m["20_ventilatortraeger"].build(), 0.0, color=(0.5, 0.5, 0.55, 1.0)))
@@ -180,20 +181,21 @@ def main():
         parts.append(part(f"27_zugentlastung_{i+1}", f"Zugentlastung_Ventilator_{i+1}", "FDM", "PETG", 16,
                           relief.translate((x, ST["lug_y"], z)), 0.0))
 
-    # --- Elektroniksockel (Rev. 4 Nachtrag) ---
-    S = P.SOCKEL
+    # --- Aufstellung (Rev. 5): Fussplatte + Steuerkasten ---
+    from scripts import _sockel as SK
     sock = dict(frame=True)
     grey = (0.32, 0.33, 0.36, 1.0)
-    parts += [
-        part("21_sockel_links", "Sockel_Links", "FDM", "PETG", 20, m["21_sockel_links"].build(), 0.0,
-             color=grey, **sock),
-        part("22_sockel_rechts", "Sockel_Rechts", "FDM", "PETG", 20, m["22_sockel_rechts"].build(), 0.0,
-             color=grey, **sock),
-    ]
-    foot = m["29_sockelfuss"].build()
-    for i, (x, z) in enumerate(S["feet"]):
-        parts.append(part(f"29_sockelfuss_{i+1}", f"Sockelfuss_{i+1}", "FDM", "TPU68D", 21,
-                          foot.translate((x, S["table_y"], z)), 0.0, **sock))
+    foot = m["29_fuss"].build()
+    parts.append(part("21_fussplatte", "Fussplatte", "FDM", "PETG", 13, m["21_fussplatte"].build(), 0.0,
+                      color=(0.45, 0.47, 0.5, 1.0), **sock))
+    for i, (x, z) in enumerate(P.FUSSPLATTE["feet"]):
+        parts.append(part(f"29_fuss_p{i+1}", f"Fuss_Platte_{i+1}", "FDM", "TPU68D", 12,
+                          foot.translate((x, P.TABLE_Y, z)), 0.0, **sock))
+    parts.append(part("22_steuerkasten", "Steuerkasten", "FDM", "PETG", 20, m["22_steuerkasten"].build(), 0.0,
+                      color=grey, **sock))
+    for i, (u, w) in enumerate(P.KASTEN["feet_uw"]):
+        parts.append(part(f"29_fuss_k{i+1}", f"Fuss_Kasten_{i+1}", "FDM", "TPU68D", 21,
+                          foot.translate((P.KASTEN["x0"] + u, P.TABLE_Y, P.KASTEN["z0"] + w)), 0.0, **sock))
     psu, c14, perf, dcdc = sockel_purchased()
     parts += [
         part("00_netzteil", "Netzteil_LRS-350-24", "Kaufteil", "KAUFTEIL", 22, psu, 0.0,
@@ -206,18 +208,16 @@ def main():
              purchased=True, color=(0.1, 0.25, 0.6, 1.0), **sock),
         part("28_beruehrungsschutz_230v", "Beruehrungsschutz_230V", "FDM", "PETG", 24,
              m["28_beruehrungsschutz_230v"].build(), 0.0, color=(0.85, 0.2, 0.15, 1.0), **sock),
-        part("24_anschlussplatte", "Anschlussplatte", "FDM", "PETG", 25, m["24_anschlussplatte"].build(), 0.0,
-             color=(0.45, 0.47, 0.5, 1.0), **sock),
-        part("23_sockeldeckel", "Sockeldeckel", "FDM", "PETG", 26, m["23_sockeldeckel"].build(), 0.0,
+        part("23_kastendeckel", "Kastendeckel", "FDM", "PETG", 26, m["23_kastendeckel"].build(), 0.0,
              color=(0.45, 0.47, 0.5, 1.0), **sock),
     ]
     duct, lid = m["25_kabelkanal"].build(), m["26_kabelkanal_deckel"].build()
-    for i, (ax, fix, a0, y0) in enumerate(P.DUCT["segments"]):
+    for i, (ax, fix, a0, v0) in enumerate(P.DUCT["segments"]):
         for key, shp, nm in (("25_kabelkanal", duct, "Kabelkanal"), ("26_kabelkanal_deckel", lid, "Kabelkanal_Deckel")):
-            if ax == "x":
-                pl = shp.translate((a0, y0, fix))
+            if ax == "u":
+                pl = shp.translate((SK.X(a0), SK.Y(v0), SK.Z(fix)))
             else:
-                pl = shp.rotate((0, 0, 0), (0, 1, 0), -90).translate((fix, y0, a0))
+                pl = shp.rotate((0, 0, 0), (0, 1, 0), -90).translate((SK.X(fix), SK.Y(v0), SK.Z(a0)))
             parts.append(part(f"{key}_{i+1}", f"{nm}_{i+1}", "FDM", "PETG", 23 if key.startswith("25") else 24,
                               pl, 0.0, **sock))
 

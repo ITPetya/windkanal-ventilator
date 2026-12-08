@@ -847,17 +847,17 @@ C_a an der Nabe ≥ 0,6·C_a1 (17,7/14,6 m/s), Stufe − Einbauten = 273,7 −
 23,7 = 250,0 Pa bei 5500 1/min, Auslassgitter fingersicher (12 mm,
 237 mm, 15,9 Pa), Spannungsreserve 1,2 n 89/94 %, pessimistisch 5978 1/min
 bei 84 % Aussteuerung; Laufrad 139,5 g, Schaufel 4,92 g, min. SF 8,2,
-hoechste Eigenfrequenz 26,0 Hz). Rev. 5 Etappe 2 (Kuehlstrom): **106/106 bestanden** (2,57 l/s, 9,2 K, Leckage tritt aus, Einfluss 2,2 Pa, +3,6 Grad Zustroemwinkel in der Nabenschicht, Laufrad 138,9 g, Schwerpunkt auf der Achse). Rev. 5 Etappe 3 (Gehaeuse, Containment, Kupplung): **111/111 bestanden** (Blech 1,0 mm aus 530 x 110, Dichtnut 5,5 x 1,5 an allen Dichtstellen, Ausrichttoleranz 0,5 mm, Einlaufschutz 8-mm-Schlitz und 12 Pa). Spiel, Kollisionen und Anlagen sind in der
+hoechste Eigenfrequenz 26,0 Hz). Rev. 5 Etappe 2 (Kuehlstrom): **106/106 bestanden** (2,57 l/s, 9,2 K, Leckage tritt aus, Einfluss 2,2 Pa, +3,6 Grad Zustroemwinkel in der Nabenschicht, Laufrad 138,9 g, Schwerpunkt auf der Achse). Rev. 5 Etappe 3 (Gehaeuse, Containment, Kupplung): **111/111 bestanden** (Blech 1,0 mm aus 530 x 110, Dichtnut 5,5 x 1,5 an allen Dichtstellen, Ausrichttoleranz 0,5 mm, Einlaufschutz 8-mm-Schlitz und 12 Pa). Rev. 5 Etappe 4 (Fussplatte + Steuerkasten): **114/114 bestanden** (Achse 169 mm, Kippen SF 7,5 / 5,3, Rutschen 3,2, Eigenfrequenzen ≥ 155 Hz, Kasten 238 mm ein Druckteil, Rastarm 4,4 mm³). Spiel, Kollisionen und Anlagen sind in der
 Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 
 | Pruefung | Ergebnis |
 |---|---|
-| Bauraum je Verfahren, gueltige Volumenkoerper (alle Teile) | OK - Sockelteile ≤ 236 mm (max. 230 mm) |
+| Bauraum je Verfahren, gueltige Volumenkoerper (alle Teile) | OK - Steuerkasten ein Teil ≤ 240 mm (max. 238 mm) |
 | Spitzenspiel gemessen, 9 Schaufeln und entlang der Spitze | OK - 0,750 mm ueberall |
 | Spalt Profil/Nabe an Vorder- und Hinterkante / Schaufel zu Nachbarschaufel | OK - 0,000 mm / 7,57 mm |
 | Rotierend gegen stehend ohne Schaufelspitze, ≥ 1,0 mm | OK - min. 1,50 mm |
 | Glocke Ø47 im Nabenmantel, ≥ 2,5 mm radial | OK - 2,50 mm am Magnetring, 5,00 mm am Mantel |
-| Anlagen ohne Durchdringung (25 Verbindungen: Ventilator, Kupplung, Daempfer, Sockelwannen/-deckel/-platte, Netzteil, C14, Haube, Fuesse, Kanal, Lochraster) | OK - Abstand 0,000 mm, Ueberschneidung 0,000 mm³ |
+| Anlagen ohne Durchdringung (Ventilator, Kupplung, Daempfer/Fussplatte, Fuesse, Kasten/Deckel, Netzteil, C14, Haube, Kanaele, Lochraster) | OK - Abstand 0,000 mm, Ueberschneidung 0,000 mm³ |
 | Beruehrungsschutz mit Luft ueber dem Netzteil | OK - 0,20 mm |
 | Laufrad ± c̄ im Containment; aerodynamische Kriterien | OK - unveraendert |
 | Fliehkraft 1,2 n, SF ≥ 4 (Abschnitt 12) / SLS-Mindestwand | OK - min. SF 8,1 |
@@ -871,11 +871,11 @@ Baugruppe gemessen (BRepExtrema/Boolesche Schnitte).
 | Adern A/B beruehren sich nicht / axial trennbar / Spitzen zum Gegenbund | OK - 11,8 − 0,67 mm / 22,0 ≤ 24,0 mm / 4,0 − 0,17 mm |
 | Kupplung ≤ 1/3 der Rev.-3-Masse / Klemmringe ≤ 10 mm / Baulaenge ≤ 50 mm | OK - 134 g (23 %) / 8 mm / 49 mm |
 | Daempfer: Einfederung, Lastteilung, Symmetrie, Spannung dauernd/kurzzeitig | OK - 0,88 mm, 49 % vorn, Δz 0,7 mm, 4,04 / 6,33 MPa |
-| Sockel/Traeger ohne Verbindung zur Kanalseite | OK - 66,5 mm |
-| Explosion: Netzkollision, alle frei bei 100 % (Abschnitt 17.6) | OK - 9042 Stellungen, 0 Durchdringungen, 7 Rastverbindungen elastisch, min. 8,2 mm bei 100 % |
-| Kippen Schub / Moment / beides; Rutschen | OK - SF 4,4 / 4,2 / 2,1; 2,9 |
-| Sockel-Eigenfrequenzen ≥ 1,5 x Drehfrequenz | OK - Deckel 182, Platte 181, Boden 223, auf Fuessen 1132 Hz |
-| Netzteilluefter frei (≥ 20 mm) / M4-Einschraubtiefe ≤ 3 mm | OK - 20,0 mm / 2,2 mm |
+| Fussplatte/Kasten/Traeger ohne Verbindung zur Kanalseite; Kasten ≥ 5 mm vom Ventilator | OK - 58,5 mm; 12,5 mm |
+| Explosion: Netzkollision, alle frei bei 100 % (Abschnitt 17.6) | OK - 8622 Stellungen, 0 Durchdringungen, 13 Rastverbindungen elastisch, min. 6,2 mm bei 100 % |
+| Achshoehe 150-170 mm; Kippen Schub / Moment / beides (alle Kanten), Kippwinkel; Rutschen | OK - 169 mm; SF 7,5 / 5,3 / 5,3, 46°; 3,2 |
+| Eigenfrequenzen Aufstellung ≥ 1,5 x Drehfrequenz | OK - Fussplatte 160, Kastendeckel 155, Boden 174, auf Fuessen 2004 Hz |
+| Netzteilluefter frei (≥ 20 mm) / M4-Einschraubtiefe ≤ 3 mm | OK - 22,0 mm / 2,2 mm |
 | C14: ≥ 15 mm frei, Leitungen ohne Knick; Ausschnitt in der Pruefteil-Wanddicke | OK - 2,0 mm, Ausschnitt 47,4 x 27,7 mm |
 | T 5 A: Nennstrom ≥ 1,25 x 3,4 A, Einschaltstoss ≤ 0,3 I²t | OK - 4,5 ≥ 4,25 A; 5,4 ≤ 12 A²s |
 | AWG 12 / XT60 tragen die Strombegrenzung 140 %; DC/DC-Zuleitung mit 2 A | OK - 20,4 ≤ 25 A; 0,25 < 2 ≤ 6 A |
@@ -899,26 +899,27 @@ Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **141,0 g**
 | 10-13 | Pruefkoerper | FDM/SLS | — | 1,4-36,8 g |
 | 14 / 15 | Klemmring Diffusor / Ventilator | FDM | 182 × 182 × 8 | 31,9 / 32,7 g |
 | 16 / 17 | Aderkrone Diffusor / Ventilator | FDM TPU for AMS 68D | 183 × 183 × 35,1 | 23,0 / 24,7 g |
-| 18 | Daempferelement (je Stk., 4 Stk.) | FDM TPU for AMS 68D | 53,6 × 50 × 24 | 9,3 g |
+| 18 | Daempferelement (je Stk., 4 Stk.) | FDM TPU for AMS 68D | 53,6 × 50 × 24 | 9,4 g |
 | 19 | Zentrierlehre | FDM | 150,3 × 150,3 × 23 | 43,6 g |
-| 20 | Ventilatortraeger | FDM | 197,9 × 130 × 8 | 179,9 g |
-| 21 / 22 | Sockel links / rechts | FDM | 230 × 132 × 66 | ca. 258 / 252 g |
-| 23 | Sockeldeckel | FDM | 230 × 202 × 17 | 300,5 g |
-| 24 | Anschlussplatte | FDM | 230 × 68 × 29 | 98,6 g |
-| 25 / 26 | Kabelkanal / Deckel (je 3 Stk.) | FDM | 80 × 31,6 × 16 / 5,2 | 11,4 / 5,2 g |
+| 20 | Ventilatortraeger | FDM | 199,9 × 130 × 8 | 181,5 g |
+| 21 | Fussplatte (Rev. 5) | FDM | 215 × 167 × 17 | 293,0 g |
+| 22 | Steuerkasten (Rev. 5, ein Druckteil) | FDM | 238 × 236 × 77 | 471,6 g |
+| 23 | Kastendeckel (Rev. 5) | FDM | 238 × 236 × 20 | 258,8 g |
+| 24 | entfaellt (Rev. 5) | - | - | - |
+| 25 / 26 | Kabelkanal / Deckel (je 4 Stk.) | FDM | 80 × 31,6 × 16 / 5,2 | 11,4 / 5,2 g |
 | 27 | Zugentlastung (2 Stk.) | FDM | 32 × 12 × 11,9 | 1,7 g |
-| 28 | Beruehrungsschutz 230 V | FDM | 63,6 × 58,8 × 54 | 19,2 g |
-| 29 | Sockelfuss (4 Stk.) | FDM TPU for AMS 68D | Ø24 × 18 | 6,1 g |
+| 28 | Beruehrungsschutz 230 V | FDM | 93,5 × 59,3 × 48,8 | 27,4 g |
+| 29 | Fuss (8 Stk., Rev. 5) | FDM TPU for AMS 68D | Ø24 × 8 | 1,9 g |
 | 30 | Pruefteil C14-Ausschnitt | FDM | 192 × 52,8 × 3 | 20,7 g |
 
 **Ausdruecklich NICHT geprueft:** die tatsaechlichen Motormasse
 (Lochbilder, Reglerteil, Lage Flash/Reverse - ANNAHME bis zur Messung);
 Rundheit/Koaxialitaet der gedruckten Bohrung; Festigkeit nur als
 Handrechnung; Kuehlluftstrom und Temperaturen nur abgeschaetzt (Messung
-beim Probelauf), auch im Sockel (Netzteil mit eigenem Luefter); keine
+beim Probelauf), auch im Steuerkasten (Netzteil mit eigenem Luefter); keine
 CFD, keine Festigkeits-FEM; Schwingungen nur als Starrkoerpermodell mit
 Ersatzfedern (Haut aus einem ebenen FE-Modell, Daempfer aus einem
-Stabwerk, Sockelplatten als Plattenstreifen); Elektrik nur Bemessung,
+Stabwerk, Fussplatte/Deckel/Boden als Ersatzplatten); Elektrik nur Bemessung,
 keine Pruefung nach DIN VDE 0701-0702 (Elektrofachkraft, Elektroschema
 Abschnitt 6); Lage des 115/230-V-Schalters und Schmelzintegral der
 Sicherung nicht aus Datenblaettern belegt.
@@ -958,7 +959,7 @@ Sicherung nicht aus Datenblaettern belegt.
 | 28 | AWG 12 16-25 A, AWG 14 10-16 A (Mean Well Installationsanleitung); 1,0 mm² fuer ≤ 3,4 A | Netzteil begrenzt auf max. 140 % = 20,4 A |
 | 29 | ESP32-DevKitC V4 54,4 x 27,9 mm; DC/DC 43 x 21 x 14 mm; XT60-Flansch Lochabstand 23 mm; Shunt Lochabstand 70 mm | ANNAHME, Parameter in `CTRL`/`CONN`, an den Bauteilen pruefen |
 | 30 | Einschaltstoss LRS-350 60 A fuer 3 ms; Schmelzintegral T 5 A ca. 40 A²s, Pulsfaktor 0,3, Temperaturminderung 0,9 | Dauer und I²t nicht im Datenblatt; Herstellertabelle der Sicherung pruefen |
-| 31 | E-Modul PETG gedruckt 1500 MPa fuer die Sockel-Eigenfrequenzen | konservativ (Filament 2000 MPa) |
+| 31 | E-Modul PETG gedruckt 1500 MPa fuer die Eigenfrequenzen der Aufstellung (Fussplatte, Kasten) | konservativ (Filament 2000 MPa) |
 | 32 | Lage des 115/230-V-Schalters am Netzteil | nicht im Datenblatt; am Geraet pruefen |
 
 ## 16. Schwingungsentkopplung und Kupplung (Rev. 4 mit Nachtrag)
@@ -1140,7 +1141,7 @@ auch in der oberen Schaetzung unter 30 Hz. Nur Nicken steigt dort auf
 36,4 Hz (Faktor 2,5; Uebertragung ≤ 19 %) - es haengt fast nur an der
 Daempfersteifigkeit; ob die Daempfer nahe E_Z oder E_XY liegen, zeigt
 der Klopftest (16.8); bei Bedarf die Wand `DAMPER["t"]` von 1,6 auf
-1,2 mm reduzieren. Die Sockel-Eigenfrequenzen (17.5) liegen alle weit
+1,2 mm reduzieren. Die Eigenfrequenzen der Aufstellung (17.5) liegen alle weit
 ueber 92 Hz und koppeln nicht.
 
 Lasten (Superposition, Betraege addiert):
@@ -1154,9 +1155,10 @@ Lasten (Superposition, Betraege addiert):
 
 ### 16.6 Kupplung ausrichten
 
-Die Ventilatorachse liegt **238 mm** ueber dem Tisch (Sockel 70 mm,
-Fuesse 10 mm, Deckel, Daempfer, Traeger). Der Kanal ist auf diese Hoehe
-auszurichten (Unterlegplatten unter den Sockelfuessen), damit die
+Die Ventilatorachse liegt **169 mm** ueber dem Tisch (Rev. 5,
+`AXIS_HEIGHT`: Fuesse 3 mm, Fussplatte 8 mm, Daempfer 50 mm, Traeger
+8 mm, Achse 100 mm darueber; Rev. 4: 238 mm). Der Kanal ist auf diese Hoehe
+auszurichten (Unterlegplatten unter den Fuessen 29), damit die
 Kupplung im Stand keine Last traegt. Die statische Verschiebung unter
 Gewicht (0,67 mm senkrecht) stellt sich beim Aufsetzen ein und wird mit
 dem Ausrichten ausgeglichen.
@@ -1168,7 +1170,7 @@ Krone. Zulaessig sind **0,5 mm**: 0,8 − 0,5 − 0,1 (Fertigung) = 0,2 mm ≥
 0,15 mm Restluft. An der Kanalwand entsteht dabei keine Stufe, weil die
 Haut den Versatz als flache Schraege aufnimmt. Pruefung mit einer
 Fuehlerlehre 0,3 mm an jeder Ader, **nach einer Woche wiederholen**
-(Setzen von Daempfern und Haut; Montageanleitung Schritt 32).
+(Setzen von Daempfern und Haut; Montageanleitung Schritt 34).
 
 ### 16.7 Sensorhalter
 
@@ -1202,58 +1204,88 @@ Fuehlerlehre 0,3 mm an jeder Ader, **nach einer Woche wiederholen**
    am Diffusor angeklebt, am Kanal messen. Das Verhaeltnis ist die
    erreichte Isolation (Erwartung ≤ 0,15).
 
-## 17. Elektroniksockel, Elektrik und Explosionsansicht (Rev. 4 Nachtrag)
+## 17. Aufstellung, Steuerkasten, Elektrik und Explosionsansicht (Rev. 5)
 
 ### 17.1 Aufbau
 
-Statt des Alu-Grundgestells steht der Ventilator auf einem gedruckten
-**Elektroniksockel** 264 x 230 x 70 mm (PETG), der die ganze Elektronik
-aufnimmt. Lagen: `scripts/_sockel.py`, Parameter `params.SOCKEL`,
-`PSU`, `INLET`, `HOOD`, `CTRL`, `CONN`, `DUCT`.
+Rev. 5 ersetzt den Elektroniksockel unter dem Ventilator (Rev. 4
+Nachtrag, Achse 238 mm) durch eine flache **Fussplatte 21** und einen
+**Steuerkasten 22** daneben. Lagen: `scripts/_sockel.py`; Parameter
+`FOOT`, `FUSSPLATTE`, `AXIS_HEIGHT`, `KASTEN`, `PSU`, `INLET`, `HOOD`,
+`CTRL`, `CONN`, `DUCT`.
 
-- **Wanne** in zwei Haelften (21 links, 22 rechts, Teilung bei x = 0,
-  verschraubte Flansche), weil 264 mm nicht auf das 256-mm-Bett passen;
-  alle Teile ≤ 236 mm. Boden 3 mm, Waende 3 mm.
-- **Netzteil LRS-350-24** liegt flach im linken und mittleren Teil,
-  Klemmen hinten, 4x M4 von unten (Einschraubtiefe 2,2 mm ≤ 3 mm laut
-  Datenblatt).
-- **C14-Einbaustecker** hochkant in der Rueckwand der rechten Wanne:
-  Ausschnitt 47,2 x 27,5 (+0,2) mm, Wand am Ausschnitt auf
-  `INLET["panel_t"]` = 2,0 mm verduennt (Pruefteil 30 mit 1,5/2,0/2,5 mm),
-  ≥ 15 mm frei hinter dem Einbaustecker. Sicherungslade aussen ziehbar.
-- **Beruehrungsschutz 28** (IP2X) ueber Einbaustecker und Netzteil-
-  klemmen 1-3; Schlitze 3 mm.
-- **Trennwand** zwischen Netzteilraum und Steuerraum (vorn rechts): darin
-  das ESP32-DevKit auf Lochraster (USB-Fenster in der Vorderwand, Antenne
-  zur Seitenwand, kein Metall darueber - der Deckel ist PETG) und der
-  DC/DC-Wandler. Reserve fuer Stufe 2: INA226-Mulde, Shunt-Bosse,
-  Ausbrechscheibe GX16.
-- **Anschlussplatte 24** rechts oben (XT60, GX12, Kabelkanal zum
-  Ventilator), **Sockeldeckel 23** mit Rippen und vier M5-Einsaetzen
-  fuer die Daempfer. Deckel und Platte auf Einsaetzen, abnehmbar.
-- **Kabelkanaele 25/26** mit Clipdeckeln im Sockel und auf der
-  Anschlussplatte; Durchfuehrungen mit gerundeten Kanten; Kabelbinder-
-  Bruecken im Boden als Zugentlastung.
-- **Sockelfuesse 29** aus TPU 68D, Ø24 x 10 mm, Kontaktflaeche geriffelt
-  (Rillen 1,0 x 0,6 mm), mit Widerhaken-Zapfen eingesteckt. Sie ersetzen
-  die Gummi-Geraetefuesse.
-
-Masse Sockel mit Elektronik 2,00 kg; Achse 238 mm ueber dem Tisch.
+- **Achshoehe** `AXIS_HEIGHT` = Tisch → Fuss 3 + Platte 8 + Daempfer 50 +
+  Traeger 8 + Mitte Achse 100 = **169 mm** (Vorgabe 150-170 mm). Der
+  Kanal ist auf diese Hoehe auszurichten.
+- **Fussplatte 21** (PETG, 167 x 215 x 8 mm mit Schiene, Randbalken 16 mm): traegt die
+  vier Daempferelemente 18, unten je 1x M3 x 10 in einen Einsatz (bisher
+  M5 in den Sockeldeckel von Rev. 4). Mittelfenster zur Erleichterung, vier Fuesse 29.
+  Am Randbalken an der Bedienseite die **Schiene**: Parallelogramm mit
+  45°-Flanke und 3 mm flachem Ruecken, Hinterschnitt 1 mm; beide Teile
+  drucken stuetzfrei.
+- **Steuerkasten 22** (PETG, **ein Druckteil 236 x 238 x 77 mm** ≤ 240³):
+  steht an der Bedienseite neben dem Ventilator. Seine Nut im
+  Schienenblock unten an der Ventilatorseite wird von hinten ueber die
+  Schiene geschoben; Spiel 0,3 mm. Die Verbindung liegt **unterhalb der
+  Daempfer** und beruehrt den Ventilator nicht. Endlage: Anschlag am
+  Nutende. Verriegelung: ein **Rastarm** im Schienenblock (2,4 mm,
+  24 mm frei, durch Schlitze freigeschnitten) mit Zahn 1,4 mm hinter
+  einem Nocken auf der Schiene. Loesen: Arm an der Griffmulde anheben,
+  Kasten nach hinten abziehen. Danach sind nur **GX12-8 und XT60** zu
+  ziehen; Werkzeug ist nicht noetig.
+- **Netzteil LRS-350-24** an der Ventilatorseite des Kastens, laengs zur
+  Achse, auf 4 Augen 5 mm ueber dem Boden (Luft unter dem Netzteil,
+  Bodenschlitze). Klemmen hinten, Pin 1 zur Bedienseite. 4x M4 x 8 von
+  unten, Kopf versenkt, Einschraubtiefe 2,2 mm ≤ 3 mm (Datenblatt).
+- **230-V-Bereich** hinten an der Ventilatorseite: **C14-Einbaustecker**
+  liegend in der Rueckwand, Ausschnitt 47,2 x 27,5 (+0,2) mm. Die Wand
+  ist am Ausschnitt auf `INLET["panel_t"]` = 2,0 mm verduennt
+  (Pruefteil 30). Hinter dem Einbaustecker bleiben ≥ 15 mm frei, die
+  Sicherungslade ist von aussen ziehbar. Darueber die **Haube 28**
+  (IP2X) ueber Einbaustecker und Klemmen 1-3. Ihre Innenwand sitzt in der
+  Barriere zwischen Klemme 3 und 4; damit sind 230 V und SELV
+  **raeumlich getrennt**. PE von C14 an FG (Netzteilgehaeuse).
+  Zugentlastung: Kabelbinder-Bruecke im Boden.
+- **Steuerraum** vorn an der Bedienseite: ESP32-DevKit auf Lochraster
+  50 x 70 mm (330 Ohm, Schraubklemmen). Die **USB-Buchse** liegt 2 mm
+  hinter einem 12 x 9 mm grossen Fenster in der Vorderwand. Die
+  **Antenne** liegt am Kastenrand, ≥ 30 mm vom Netzteil, ohne Metall
+  darueber (Deckel PETG). Daneben die DC/DC-Mulde, Reserve fuer Stufe 2
+  (INA226-Mulde, 2 Shunt-Augen M4) und eine Bodenrippe neben dem Netzteil.
+- **Rueckwand:** C14, **XT60** (AWG 12 von Klemme 9/4 im Kanal oben auf der
+  Haube) und **GX12-8** (alle Signale, Stufe 1 und 2; Belegung
+  `docs/Elektroschema.md` 4.1).
+- **Kastendeckel 23** auf 7 Einsaetzen M3, Rippen 17 x 2 mm im Raster
+  60 mm. Schlitzfeld 3 mm ueber dem Netzteilluefter; 22 mm frei ueber dem
+  Netzteil. Oben zwei Kabelkanaele 25/26 fuer die Ventilatorleitungen;
+  ein weiterer am Boden, einer auf der Haube (4 Kanaele, Clipdeckel).
+- **Fuesse 29** (8 Stueck, TPU 68D, Ø24 x 3 mm, Kreuzrillen 1 x 0,6 mm,
+  Widerhaken-Zapfen Ø10): 4 unter der Fussplatte, 4 unter dem Kasten.
+  Sie dienen nur dem Stand und der Rutschfestigkeit; die
+  Schwingungsdaempfung leisten die Daempfer 18.
 
 ### 17.2 Standsicherheit
 
-Geraet ohne Kanalseite 4,38 kg, Schwerpunkt 144 mm ueber dem Tisch.
-Fuesse bei x = ± 112/119 mm, z = 44/248 mm.
+Geraet mit angestecktem Kasten (ohne Kanalseite, Haut zur Haelfte,
+Verdrahtung 0,15 kg als ANNAHME) **4,76 kg**, Schwerpunkt 102 mm ueber dem
+Tisch. Aufstandsflaeche: konvexe Huelle aller 8 Fuesse (Fussplatte
+x = −64/+72, z = 34/221 mm; Kasten x = 106/306, z = 66/276 mm). Geprueft
+wird jede Kippkante (`schwingung.stability`):
 
 | Fall | Sicherheit |
 |---|---|
-| Schub 4,4 N auf Achshoehe 238 mm, Kippen um die vorderen Fuesse | 4,4 |
-| Anlauf-/Bremsmoment 1,19 N·m, Kippen seitlich | 4,2 |
-| Schub und Moment zusammen, kleinster Hebel | 2,1 |
-| Rutschen unter Schub (µ = 0,3, TPU auf Tisch eher hoeher) | 2,9 |
+| Schub 4,4 N auf Achshoehe 169 mm (nach vorn), alle Kanten | 7,5 |
+| Anlauf-/Bremsmoment 1,19 N·m (40 A) um die Achse, alle Kanten | 5,3 |
+| Schub und Moment gleichzeitig, kleinster Hebel | 5,3 |
+| Kippwinkel bis der Schwerpunkt ueber die naechste Kante kommt | 46° (Hebel 106 mm) |
+| Rutschen unter Schub (µ = 0,3, TPU auf Tisch eher hoeher) | 3,2 |
 
-Alle Faelle ≥ 2 (Pruefskript Abschnitt 13). Die Kupplung haelt das Geraet
-zusaetzlich am Kanal; sie ist hier nicht angerechnet.
+Rev. 4 Nachtrag zum Vergleich: 4,4 / 4,2 / 2,1 / 2,9 bei 238 mm Achshoehe.
+**Ventilator allein** auf der Fussplatte (Kasten abgezogen, 2,93 kg,
+Schwerpunkt 143 mm): Schub 4,2, Moment nur **1,6**. Er laeuft deshalb
+**nur mit angestecktem Kasten** (Montageanleitung Schritt 29); zum
+Abnehmen wird ohnehin der Stecker gezogen. Die Kupplung haelt das Geraet
+zusaetzlich am Kanal; sie ist nicht angerechnet.
 
 ### 17.3 Elektrik
 
@@ -1266,12 +1298,13 @@ integrals), L/N/PE 1,0 mm² ohne Knick zu den Klemmen 1-3, PE an FG
 (Netzteilgehaeuse). AWG 12 von Klemme 9/4 zur XT60; die Strombegrenzung
 des Netzteils (max. 140 % = 20,4 A) schuetzt AWG 12 (16-25 A) und XT60
 (30 A). DC/DC ueber eigene 2-A-Sicherung von Klemme 8/5. Signal GPIO25 ueber
-330 Ohm an GX12, getrennt von der Leistung. 230 V liegt nur unter der
+330 Ohm an GX12-8 Pin 1, getrennt von der Leistung (XT60). 230 V liegt nur unter der
 Haube 28, SELV verlaesst das Netzteil an den Klemmen 4-9 davor.
 
 **230-V-Verdrahtung nur durch oder unter Abnahme einer
 Elektrofachkraft.** Vor dem ersten Einschalten den 115/230-V-Schalter
-auf 230 V stellen (Hinweis am Sockel und in der Montageanleitung).
+auf 230 V stellen (Aufkleber am Einbaustecker und auf dem Kastendeckel,
+Montageanleitung Schritt 24).
 
 ### 17.4 Luftfuehrung
 
@@ -1282,31 +1315,33 @@ Verlust bei 350 W und 88 % Wirkungsgrad ca. 48 W; am Auslegungspunkt
 
 - Der Luefter saugt laut Datenblattzeichnung von oben an. Der Deckel hat
   ueber dem Luefter ein Schlitzfeld; zwischen Lueftergitter und Deckel
-  bleiben ≥ 20 mm frei. Kuehle Luft kommt damit von oben, nicht aus dem
-  Sockel.
-- Abluft und Konvektion: Schlitze im Boden unter dem Netzteil
-  (Zuluft), in der Rueckwand und am hinteren Deckelrand (Abluft). Die
-  warme Luft tritt hinten aus, weg vom Ventilatoreinlauf (vorn, am Kanal)
-  und unterhalb der Ventilatorachse.
-- Die Trennwand haelt die Netzteilluft vom Steuerraum fern; der ESP32 hat
-  eigene Schlitze in Boden und Vorderwand.
+  bleiben 22 mm frei (Rippenunterkante; Vorgabe ≥ 20 mm). Kuehle Luft
+  kommt damit von oben.
+- Abluft und Konvektion: Schlitze im Boden unter dem Netzteil (Zuluft,
+  5 mm Luft unter dem Netzteil) und in der Rueckwand (Abluft). Die warme
+  Luft tritt hinten aus, weg vom Ventilatoreinlass (vorn) und unterhalb
+  der Ventilatorachse (Pruefskript Abschnitt 13).
+- Das Netzteil liegt an der Ventilatorseite, der Steuerraum an der
+  Bedienseite; der ESP32 hat eigene Schlitze im Boden.
 - Alle Schlitze 3 mm breit (IP2X).
 - Pruefung im Dauerlauf (Elektroschema Abschnitt 6, Schritt 8).
 
-### 17.5 Eigenfrequenzen des Sockels
+### 17.5 Eigenfrequenzen der Aufstellung
 
-Der Sockel soll weit ueber der Drehfrequenz 91,7 Hz liegen, die
-Ventilatorisolation darunter (< 30 Hz, 16.5).
+Fussplatte und Kasten sollen weit ueber der Drehfrequenz 91,7 Hz liegen,
+die Ventilatorisolation darunter (< 30 Hz, 16.5).
 
 | Bauteil | Modell | Eigenfrequenz |
 |---|---|---|
-| Sockeldeckel (Feld zwischen Rippen, mit Daempferlast) | orthotrope Platte, Rippen 13 x 2 mm | 182 Hz |
-| Anschlussplatte | Platte mit Steg 25 mm | 181 Hz |
-| Bodenfeld unter dem Netzteil | Platte, Netzteilmasse verteilt | 223 Hz |
-| Sockel auf den Fuessen (Starrkoerper) | k_Fuss 25 250 N/mm, 2,0 kg | 1132 Hz |
+| Fussplatte (zwischen den Fuessen, Daempfer als Punktmassen) | gelenkig gelagerte Platte 8 mm, × 0,5 fuer Punktlagerung (ANNAHME) | 160 Hz |
+| Kastendeckel mit Kanaelen und Leitungen | orthotrope Platte, Rippen 17 x 2 mm im Raster 60 mm | 155 Hz |
+| Bodenfeld Steuerraum (Lochraster, DC/DC) | Platte 3 mm zwischen Aussenwand, Bodenrippe, Vorderwand und Haube | 174 Hz |
+| Kasten auf den Fuessen (Starrkoerper) | k_Fuss 72 000 N/mm (3 mm TPU 68D, Rillen), 1,83 kg | 2004 Hz |
 
-Alle ≥ 1,5 x 91,7 Hz = 138 Hz (Pruefskript Abschnitt 13). Elastizitaets-
-modul PETG gedruckt 1500 MPa (ANNAHME, konservativ).
+Alle ≥ 1,5 x 91,7 Hz = 138 Hz (Pruefskript Abschnitt 13). Mit 8 mm hohen
+Rippen im Raster 120 mm lag der Deckel bei 61 Hz; deshalb sind die Rippen
+hoeher und dichter. Elastizitaetsmodul PETG gedruckt 1500 MPa (ANNAHME,
+konservativ).
 
 ### 17.6 Explosionsansicht
 
@@ -1317,8 +1352,10 @@ Teile durcheinander (Heckkegel/Stator, Spinner/Einlauf). Rev. 4
 (`scripts/_explosion.py`):
 
 - 33 Stufen in umgekehrter Montagereihenfolge (Nachtrag: Sockel als
-  Ganzes zur Bedienseite, dann Daempfer, Traeger, Deckel, Platte, Haube,
-  Elektronik, Netzteil, C14, Fuesse, rechte Wanne), aeussere und
+  Ganzes zur Bedienseite; Rev. 5: Steuerkasten nach hinten von der
+  Schiene, Fussplatte, Daempfer und Traeger nach unten, dann im Kasten
+  Deckelkanaele, Deckel, Haube, Lochraster, DC/DC, Bodenkanal, Netzteil
+  senkrecht nach oben, C14 nach hinten, Fuesse), aeussere und
   umschliessende Teile zuerst; der Regler steuert den Gesamtablauf, im
   Viewer steht der Name der laufenden Stufe.
 - Wege aus der Geometrie: fuer jedes Paar wird exakt berechnet, in welchem
@@ -1336,19 +1373,24 @@ Pruefskript Abschnitt 12, Ergebnis in `out/explosion_check.json`):
 Viewer-Netze (Toleranz 0,03 mm) als geschlossene manifold3d-Koerper,
 0,05 mm nach innen versetzt (anliegende Flaechen zaehlen nicht). Die
 Abtastung ist so fein, dass sich kein Teil zwischen zwei Stellungen mehr
-als 1 mm bewegt: **9042 Stellungen**, 8319 exakte Schnitttests.
+als 1 mm bewegt: **8622 Stellungen**, 9221 exakte Schnitttests (Rev. 5).
 Die Ausgabe listet jedes kollidierende Paar (nicht nur die groessten
 Treffer). Gefunden und behoben im Nachtrag: Lochraster unter den
 Einsatzbloecken der Anschlussplatte, Kabelkanal im Gang unter einem
 Plattenblock und ueber einer Kabelbinderbruecke, Haubenlasche in der
 Seitenwand, DC/DC am Teilungsflansch, verhakte Adern der Kronen A/B bei
 35° Astwinkel (jetzt 28°) - alle waeren auch beim realen Zusammenbau
-aufgefallen.
+aufgefallen. Rev. 5: Deckel-Einsatzbloecke ueber Netzteil, Lochraster und
+Bodenkanal (diese Teile liessen sich nicht senkrecht herausheben; Bloecke
+versetzt), Kanaldeckel auf der Haube 0,6 mm in der Rueckwand (Kanal
+1 mm nach vorn), Daempfer im Randbalken der zu schmalen Fussplatte
+(Platte auf x = −76 … +84 verbreitert).
 
 | Ergebnis | Wert |
 |---|---|
 | Durchdringungen > 0,5 mm³ | **0** |
-| Rastverbindungen Kanal/Clip-Deckel (Haken federn ueber den Wulst, gewollt) | 3 Paare, max. 89 mm³ ≤ 122 mm³ Hakenvolumen |
-| Rastverbindungen Sockelfuss/Boden (Widerhaken federn aus den Hinterschnitten) | 4 Paare, max. 3,4 mm³ ≤ 8,9 mm³ Hakenvolumen |
-| kleinster Abstand bei 100 % | **8,2 mm** (Zugentlastung), alle Teile frei |
+| Rastverbindungen Kanal/Clip-Deckel (Haken federn ueber den Wulst, gewollt) | 4 Paare, max. 89 mm³ ≤ 122 mm³ Hakenvolumen |
+| Rastverbindungen Fuss/Boden (Widerhaken federn aus den Hinterschnitten) | 8 Paare, max. 4,0 mm³ ≤ 5,9 mm³ Hakenvolumen |
+| Rastarm Steuerkasten / Nocken Fussplatte (Zahn federt beim Abziehen ueber den Nocken) | 1 Paar, max. 4,4 mm³ |
+| kleinster Abstand bei 100 % | **6,2 mm** (Netzteil), alle Teile frei |
 

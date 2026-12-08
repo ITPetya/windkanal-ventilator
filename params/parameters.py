@@ -859,44 +859,61 @@ DAMPER["width"] = DAMPER["n_rings"] * DAMPER["b"] + (DAMPER["n_rings"] - 1) * DA
 DAMPER["height"] = 2 * (DAMPER["c"] + DAMPER["t"] / 2.0 + DAMPER["pad_t"] - DAMPER["pad_sink"])
 
 # ---------------------------------------------------------------------------
-# Rev. 4 Nachtrag: Elektroniksockel unter dem Ventilator (ersetzt Grundgestell,
-# Netzteil GST360, Relais und Not-Aus im Geraet). Baugruppenkoordinaten:
-# Achse z (vorn = Kupplung), y nach oben (Achse y = 0), Bedienseite +x.
+# Rev. 5: Aufstellung. Der Ventilator steht ueber die 4 Daempfer (18) auf
+# einer flachen Fussplatte (21). Der Steuerkasten (22, ein Druckteil) steht
+# daneben auf der Bedienseite (+x) und ist mit der Fussplatte ueber eine
+# Schwalbenschwanz-Schiene mit Rastnase verbunden (unterhalb der Daempfer,
+# werkzeuglos loesbar; danach nur GX12 und XT60 abziehen). Beide stehen auf
+# TPU-68D-Fuessen (29) mit Kreuzrillen: Standsicherheit und Rutschfestigkeit,
+# keine Schwingungsdaempfung (das leisten die Daempferelemente 18).
+# Baugruppenkoordinaten: Achse z (vorn = Kupplung), y nach oben (Achse
+# y = 0), Bedienseite +x. Kasten-lokal: u = x - x0, v = y - y0, w = z - z0.
 # Ins Geraet geht nur ein Kaltgeraetekabel; der Not-Aus ist ein fertiger
 # Not-Aus-Zwischenstecker in der Schuko-Zuleitung.
 # ---------------------------------------------------------------------------
 
-SOCKEL = dict(
-    x=(-132.0, 132.0),        # mm aussen; > 236 -> geteilt bei split_x (zwei Wannen)
-    z=(31.0, 261.0),          # mm aussen (Daempfermitte z = 144)
-    split_x=0.0,
-    h=70.0,                   # mm, Unterkante Boden .. Oberkante Deckel
-    wall=3.0, floor=3.0,
-    lid_t=4.0,                # Deckel liegt auf den Waenden (Oberkante = top_y)
-    lid_rib_h=13.0, lid_rib_t=2.0,                         # Unterkante 20 mm ueber dem Netzteil
-    lid_ribs_x=(-109.5, -77.0, -45.0, 0.0, 45.0),          # Rippen in z-Richtung (x-Lage)
-    lid_ribs_z=(55.0, 79.0, 112.0, 144.0, 176.0, 209.0, 232.0),   # Rippen in x-Richtung (z-Lage)
-    plate_x0=70.0,            # Anschlussplatte (fest) x 70 .. 132, Deckel x -132 .. 70
-    plate_flange=(3.0, 25.0), # Steg unter der Innenkante (Dicke, Tiefe unter dem Deckel)
-    ledge_w=6.0,              # Auflage des Deckels an der Anschlussplatte
-    partition_z=110.0,        # Trennwand Netzteilraum / Steuerraum (Vorderkante)
-    partition_top=-179.0,     # unter den Deckelrippen
-    joint_bolts=3,            # M3 je Teilungsflansch (vorn, hinten)
-    # Fuesse TPU for AMS 68D, eingesteckt (Widerhaken), Kontaktflaeche geriffelt
-    foot_d=24.0, foot_h=10.0, foot_peg_d=10.0, foot_peg_l=8.0,
-    feet=((-112.0, 44.0), (112.0, 44.0), (-119.0, 248.0), (119.0, 248.0)),   # (x, z), frei von Netzteil/Platine
-    foot_texture=(1.0, 0.6),  # Rillen Breite, Tiefe (Kreuzmuster)
-    vent_slot_w=3.0,          # mm, alle Lueftungsschlitze (IP2X: < 12,5 mm Pruefkugel/-finger)
-    max_part=236.0,           # mm, Druckraum P2S 240 minus Rand
-    psu_fan_free=20.0,        # mm, frei ueber dem Netzteillufter (ANNAHME; Datenblatt: "frei halten")
+FOOT = dict(d=24.0, h=3.0, peg_d=10.0, peg_l=5.0, texture=(1.0, 0.6))   # TPU 68D, Rillen b x t
+
+FUSSPLATTE = dict(
+    t=8.0,                    # mm, Plattendicke (M3-Einsaetze der Daempfer von oben)
+    x=(-76.0, 84.0), z=(20.0, 235.0),   # Daempfer (x +-45, 53,6 breit) ganz auf der Platte, Balken >= 4 mm daneben
+    beam_w=8.0, beam_h=16.0,  # Randbalken an der Bedienseite (traegt die Schiene)
+    # Schiene: Parallelogramm 45 Grad (stuetzfrei, haelt den Kasten in u und v),
+    # Wurzel an der Plattenkante, Unterkante 1 mm ueber der Plattenunterseite
+    rail_depth=7.0, rail_h=6.0, rail_bottom=1.0, rail_flat=3.0, rail_clear=0.3,
+    rail_z=(22.0, 233.0),
+    bump=(1.5, 3.5),          # Rastnocken auf der Schiene: Hoehe, Laenge (Rampe hinten)
+    feet=((-64.0, 34.0), (72.0, 34.0), (-64.0, 221.0), (72.0, 221.0)),
 )
-SOCKEL["top_y"] = STAND["lug_y"] - STAND["plate_t"] - DAMPER["height"]     # Deckeloberkante
-SOCKEL["floor_y"] = SOCKEL["top_y"] - SOCKEL["h"]                        # Unterkante Boden
-SOCKEL["table_y"] = SOCKEL["floor_y"] - SOCKEL["foot_h"]                 # Tischflaeche
-SOCKEL["in_floor"] = SOCKEL["floor_y"] + SOCKEL["floor"]                 # Bodenoberkante innen
-SOCKEL["wall_top"] = SOCKEL["top_y"] - SOCKEL["lid_t"]
+AXIS_HEIGHT = (-STAND["lug_y"] + STAND["plate_t"] + DAMPER["height"] + FUSSPLATTE["t"] + FOOT["h"])
+TABLE_Y = -AXIS_HEIGHT
+FUSSPLATTE["y0"] = TABLE_Y + FOOT["h"]                    # Unterseite
+FUSSPLATTE["y1"] = FUSSPLATTE["y0"] + FUSSPLATTE["t"]     # Oberseite (Daempfer)
+
+KASTEN = dict(
+    gap=0.3,                  # mm, Luft Plattenkante / Kasteninnenwand
+    size=(236.0, 80.0, 238.0),  # u (x) x v (y) x w (z) aussen, P2S <= 240^3
+    z0=52.0,                  # Vorderkante (Daempfermitte z = 144)
+    wall=2.5, floor=3.0, lid_t=3.0,
+    block=(14.0, 18.0),       # Schienenblock innen an der Ventilatorseite (u, v)
+    latch_len=24.0, latch_t=2.4, latch_w=4.0, latch_tooth=1.4,   # Rastarm vor der Vorderwand
+    feet_uw=((22.0, 14.0), (222.0, 14.0), (22.0, 224.0), (222.0, 224.0)),
+    vent_slot_w=3.0,          # mm, alle Schlitze (IP2X: Pruefinger Ø12 kommt nicht hinein)
+    max_part=240.0,           # mm, Druckraum P2S (Vorgabe <= 240^3)
+    psu_fan_free=20.0,        # mm, frei ueber dem Netzteilluefter (ANNAHME; Datenblatt: "frei halten")
+    psu_boss_h=5.0,           # mm, Luft unter dem Netzteil (Konvektion, Bodenschlitze)
+    lid_ribs_h=17.0, lid_rib_t=2.0,
+    lid_rib_pos=(60.0, 120.0, 180.0),   # Rippenraster 60 mm in u und w (Deckel >= 1,5 x Drehfrequenz)
+    lid_rib_wmax=198.0,                 # Rippen in w enden vor dem Kanal ueber der Haube
+)
+KASTEN["x0"] = FUSSPLATTE["x"][1] + KASTEN["gap"]
+KASTEN["y0"] = FUSSPLATTE["y0"]
+KASTEN["in_floor"] = KASTEN["floor"]                       # v Bodenoberkante innen
+KASTEN["wall_top"] = KASTEN["size"][1] - KASTEN["lid_t"]   # v Wandoberkante (Deckel liegt auf)
 
 # Netzteil Mean Well LRS-350-24 (Datenblatt LRS-350-SPEC 2025-09-12, Case 207A)
+# Lage (Rev. 5): flach im Kasten an der Ventilatorseite, laengs z, Klemmen
+# hinten, Pin-1-Kante (AC) zur Bedienseite. Kasten-lokal u/w.
 PSU = dict(
     name="Mean Well LRS-350-24",
     size=(215.0, 115.0, 30.0), kg=0.76,
@@ -909,7 +926,7 @@ PSU = dict(
     peak=(1.50, 1.0),         # 150 % fuer max. 1 s
     fan_on_c=50.0, fan_off_c=40.0,       # interner Luefter (RTH3), Luftrichtung laut Zeichnung von oben
     derate=((50.0, 1.0), (70.0, 0.6)),  # Last ueber Umgebungstemperatur (waagerecht)
-    holes_bottom=((32.5, 32.5), (182.5, 32.5), (32.5, 82.5), (182.5, 82.5)),  # ab Klemmenende / ab "Unterkante" (Pin-1-Seite)
+    holes_bottom=((32.5, 32.5), (182.5, 32.5), (32.5, 82.5), (182.5, 82.5)),  # ab Klemmenende / ab Pin-1-Kante
     hole_thread="M4", hole_max_depth=3.0,   # Boden: L = 3 mm
     side_max_depth=5.0,
     terminal_pitch=9.5, pin1_edge=10.2,     # Klemme 1 (AC/L) 10,2 mm von der Pin-1-Kante (Zeichnung)
@@ -918,69 +935,71 @@ PSU = dict(
     pins={1: "AC/L", 2: "AC/N", 3: "FG", 4: "-V", 5: "-V", 6: "-V", 7: "+V", 8: "+V", 9: "+V"},
     fan_center=(167.55, 79.0),          # ab Klemmenende / ab Pin-1-Kante, Luefter ca. Ø60
     fan_d=60.0,
-    # Lage im Sockel: laengs x, Klemmenende zur Bedienseite (+x), Pin-1-Kante hinten
-    x1=94.0, z1=239.0,
+    voltage_switch=True,      # 115/230-V-Wahlschalter: VOR dem ersten Einschalten auf 230 V
+    u0=14.5, w0=4.0,          # Kasten-lokal: Ventilatorseite / Vorderende
 )
-PSU["x0"] = PSU["x1"] - PSU["size"][0]
-PSU["z0"] = PSU["z1"] - PSU["size"][1]
+PSU["u1"] = PSU["u0"] + PSU["size"][1]        # Pin-1-Kante (Bedienseite)
+PSU["w1"] = PSU["w0"] + PSU["size"][0]        # Klemmenende (hinten)
+PSU["v0"] = KASTEN["in_floor"] + KASTEN["psu_boss_h"]
 
 
-def psu_pin_z(n):
-    return PSU["z1"] - PSU["pin1_edge"] - (n - 1) * PSU["terminal_pitch"]
+def psu_pin_u(n):
+    return PSU["u1"] - PSU["pin1_edge"] - (n - 1) * PSU["terminal_pitch"]
 
 
-# Kaltgeraete-Einbaustecker C14 mit Netzschalter und Sicherungshalter 5x20
+# Kaltgeraete-Einbaustecker C14 mit Netzschalter und Sicherungshalter 5x20,
+# waagerecht in der Rueckwand neben dem Netzteil (Lade von aussen ziehbar)
 INLET = dict(
     cutout=(47.2, 27.5), cutout_tol=0.2,
     frame=(50.0, 30.8), depth=29.7, free_behind=15.0,
     tab=(4.8, 0.8),
     panel_t=2.0,              # mm Wand am Ausschnitt (Pruefteil: 1,5 / 2,0 / 2,5)
     test_t=(1.5, 2.0, 2.5),
-    vertical=True,            # hochkant eingebaut (Schalter/Lade bleiben aussen bedienbar)
-    x=112.25, y=None,         # Mitte (y unten gesetzt)
+    vertical=False,
+    u=158.0, v=26.0,          # Mitte, Kasten-lokal
 )
-INLET["y"] = (SOCKEL["in_floor"] + SOCKEL["wall_top"]) / 2.0
 
-# Beruehrungsschutz 230 V (IP2X) ueber Einbaustecker-Rueckseite und Klemmen 1-3
-HOOD = dict(x0=76.0, z0=(psu_pin_z(3) + psu_pin_z(4)) / 2.0 - 1.0, t=2.0, top=-166.0)
+# Beruehrungsschutz 230 V (IP2X) ueber Einbaustecker-Rueckseite und Klemmen 1-3:
+# Barriere zwischen Klemme 3 und 4, vorn bis w_front (neben dem Netzteil) bzw.
+# w_front_psu (ueber dem Netzteil, vor den Klemmschrauben), Deckel bei v_top
+HOOD = dict(u0=(psu_pin_u(3) + psu_pin_u(4)) / 2.0 - 1.0, u1=188.0, t=2.0,
+            w_front=186.0, w_front_psu=PSU["w1"] - PSU["terminal_depth"] - 4.0, v_top=52.0)
 
-# Steuerraum (SELV, vorn): ESP32-DevKit auf Lochraster, DC/DC, Reserve Stufe 2
+# Steuerraum (SELV, Bedienseite vorn): ESP32-DevKit auf Lochraster, DC/DC,
+# Reserve Stufe 2 (INA226 + Shunt, nur Befestigungspunkte)
 CTRL = dict(
-    esp_board=(54.4, 27.9),   # ANNAHME ESP32-DevKitC V4 (38 Pins); anderes Board: hier aendern
+    esp_board=(54.4, 27.9),   # ANNAHME ESP32-DevKitC V4 (38 Pins); anderes Board: hier aendern (Laenge, Breite)
     esp_pin_row=22.86,        # Reihenabstand der Stiftleisten (ANNAHME)
-    esp_x=112.0,              # Mitte; Brett laengs z, USB zur Vorderwand, Antenne hinten am Rand
+    esp_u=217.5,              # Mitte; Brett laengs w, USB zur Vorderwand, Antenne hinten an der Aussenwand
     usb_set_back=2.0,         # mm, USB-Buchse hinter der Wand-Innenseite
     usb_opening=(12.0, 9.0),
-    perf=(70.0, 50.0),        # Lochrasterplatine (x, z), ANNAHME 50 x 70 Standard
-    perf_x1=128.0, perf_hole_edge=2.5, perf_hole_d=2.2, standoff_h=8.0,
+    perf=(50.0, 70.0),        # Lochrasterplatine (u, w), ANNAHME 50 x 70 Standard
+    perf_u1=231.5, perf_hole_edge=2.5, perf_hole_d=2.2, standoff_h=8.0,
     header_h=8.5,             # Buchsenleiste
-    dcdc=(43.0, 21.0, 14.0),  # ANNAHME LM2596-Modul (x, z, Hoehe)
-    dcdc_xz=(-8.0, 57.5),     # Mitte; vor dem Teilungsflansch z <= 46 frei
+    dcdc=(43.0, 21.0, 14.0),  # ANNAHME LM2596-Modul (u, w, Hoehe)
+    dcdc_uw=(157.0, 22.0),    # Mitte
     ina=(23.0, 20.0),         # Reserve Stufe 2: INA226-Modul (ANNAHME)
-    ina_xz=(-90.0, 56.0),
-    shunt_holes=((-115.0, 92.0), (-45.0, 92.0)),   # Reserve Shunt 20 A / 75 mV, Lochabstand 70 (ANNAHME)
-    duct_front=(-26.0, 92.0), # Kabelkanal vorn: x-Start, z-Mitte (Laenge = duct_len)
+    ina_uw=(160.0, 60.0),
+    shunt_holes=((140.0, 100.0), (140.0, 170.0)),   # Reserve Shunt 20 A / 75 mV, Lochabstand 70 (ANNAHME)
 )
-CTRL["usb_y"] = (SOCKEL["in_floor"] + CTRL["standoff_h"] + 1.6 + CTRL["header_h"] + 1.6 + 1.5)
+CTRL["usb_v"] = (KASTEN["in_floor"] + CTRL["standoff_h"] + 1.6 + CTRL["header_h"] + 1.6 + 1.5)
 
-# Steckverbinder auf der Anschlussplatte (x 70 .. 132)
+# Steckverbinder in der Rueckwand (Bedienseite, hinter dem Steuerraum):
+# Motorleistung nur ueber XT60, Signale nur ueber GX12-8
 CONN = dict(
-    x=121.0,
-    xt60=dict(z=190.0, cut=(16.2, 8.4), holes=23.0, hole_d=2.6),  # XT60 Einbaubuchse (ANNAHME Flanschmass)
-    gx12=dict(z=160.0, d=12.2),                                   # Signal (3-polig)
-    gx16=dict(z=132.0, d=16.2, knockout=0.6),                     # Reserve Stufe 2, Ausbrechscheibe
-    duct=(80.0, 125.0),       # Kanal Sockel -> Ventilator auf der Platte: x-Start (Breite 30), z-Start
+    xt60=dict(u=204.0, v=62.0, cut=(16.2, 8.4), holes=23.0, hole_d=2.6),   # XT60 Einbaubuchse (ANNAHME Flanschmass)
+    gx12=dict(u=218.0, v=30.0, d=12.2, pins=8, wall_max=4.0),              # ANNAHME Loch 12,2, Wand <= 4 mm (messen)
 )
-CONN["x"] = 122.0
 
-# Kabelkanal 2-Kammer (Leistung | Signal) mit Clip-Deckel, alle Abschnitte gleich
+# Kabelkanal 2-Kammer (Leistung | Signal) mit Clip-Deckel, alle Abschnitte gleich (Teil 25/26)
 DUCT = dict(w=30.0, h=16.0, wall=1.6, len=80.0)
-# Abschnitte: (Achse, fest, von, Ebene) - Achse x: laeuft in x ab 'von' bei z = fest;
-# Achse z: laeuft in z ab 'von' bei x = fest; Ebene: Unterkante y
+# Abschnitte: (Achse, fest, von, Ebene) Kasten-lokal - Achse "u": laeuft in u ab
+# 'von' bei w = fest; Achse "w": laeuft in w ab 'von' bei u = fest; Ebene: v Unterkante
 DUCT["segments"] = [
-    ("x", CTRL["duct_front"][1], CTRL["duct_front"][0], SOCKEL["in_floor"]),       # Steuerraum
-    ("z", 111.5, 113.0, SOCKEL["in_floor"]),                                        # Gang Netzteil -> Steuerraum (endet vor dem Plattenblock z 195,5)
-    ("z", CONN["duct"][0] + DUCT["w"] / 2.0, CONN["duct"][1], SOCKEL["top_y"]),    # Sockel -> Ventilator
+    ("w", 215.0, 120.0, KASTEN["in_floor"]),        # Steuerraum -> Rueckwand (GX12), Gang an der Aussenwand
+    ("u", 218.0, 100.0, HOOD["v_top"]),            # ueber der 230-V-Haube: Netzteil -V/+V -> XT60, DC/DC
+    ("u", 218.0, 20.0, KASTEN["size"][1]),         # auf dem Deckel: Leitungen Ventilator -> Rueckwand
+    ("u", 218.0, 125.0, KASTEN["size"][1]),
 ]
 
 ELECTRICS = dict(
@@ -1332,15 +1351,14 @@ PARTS = [
     dict(nr=18, name="Daempferelement", process="FDM", material="TPU68D", qty=4),
     dict(nr=19, name="Zentrierlehre", process="FDM", material="PETG", qty=1),
     dict(nr=20, name="Ventilatortraeger", process="FDM", material="PETG", qty=1),
-    dict(nr=21, name="Sockel_Links", process="FDM", material="PETG", qty=1),
-    dict(nr=22, name="Sockel_Rechts", process="FDM", material="PETG", qty=1),
-    dict(nr=23, name="Sockeldeckel", process="FDM", material="PETG", qty=1),
-    dict(nr=24, name="Anschlussplatte", process="FDM", material="PETG", qty=1),
-    dict(nr=25, name="Kabelkanal", process="FDM", material="PETG", qty=3),
-    dict(nr=26, name="Kabelkanal_Deckel", process="FDM", material="PETG", qty=3),
+    dict(nr=21, name="Fussplatte", process="FDM", material="PETG", qty=1),
+    dict(nr=22, name="Steuerkasten", process="FDM", material="PETG", qty=1),
+    dict(nr=23, name="Kastendeckel", process="FDM", material="PETG", qty=1),
+    dict(nr=25, name="Kabelkanal", process="FDM", material="PETG", qty=4),
+    dict(nr=26, name="Kabelkanal_Deckel", process="FDM", material="PETG", qty=4),
     dict(nr=27, name="Zugentlastung", process="FDM", material="PETG", qty=2),
     dict(nr=28, name="Beruehrungsschutz_230V", process="FDM", material="PETG", qty=1),
-    dict(nr=29, name="Sockelfuss", process="FDM", material="TPU68D", qty=4),
+    dict(nr=29, name="Fuss", process="FDM", material="TPU68D", qty=8),
     dict(nr=30, name="Pruefteil_C14_Ausschnitt", process="FDM", material="PETG", qty=1),
     dict(nr=31, name="Einlaufduese", process="FDM", material="PETG", qty=1),
     dict(nr=32, name="Einlaufgitter", process="FDM", material="PETG", qty=1),

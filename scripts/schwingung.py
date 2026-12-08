@@ -35,7 +35,6 @@ K = P.COUPLING
 KA = P.COUPLING_AX
 ST = P.STAND
 D = P.DAMPER
-SO = P.SOCKEL
 EL = P.ELECTRICS
 G_ACC = 9.81
 F_ROT = P.N_RPM_DESIGN / 60.0          # Hz, Drehfrequenz
@@ -374,25 +373,6 @@ def steps():
             for n, a, b in seq]
 
 
-def stability(pm):
-    """Kippen und Rutschen des ganzen Geraets (Sockel auf 4 Fuessen)."""
-    m, cg, _ = system_body(pm)
-    m += WIRING_KG
-    W = m * G_ACC
-    xs = [f[0] for f in SO["feet"]]
-    zs = [f[1] for f in SO["feet"]]
-    h = cg[1] - SO["table_y"]
-    torque = EL["motor_kt"] * EL["i_peak_a"]                    # N*m
-    h_axis = -SO["table_y"] * 1e-3                              # Schub auf der Achse
-    lever_z = (cg[2] - min(zs)) * 1e-3                          # Kippkante vordere Fuesse
-    lever_x = min(max(xs) - cg[0], cg[0] - min(xs)) * 1e-3      # Kippkante seitlich
-    return dict(m=m, cg=cg, h=h, torque=torque, lever_x=lever_x, lever_z=lever_z,
-                sf_thrust=W * lever_z / (THRUST_N * h_axis),
-                sf_torque=W * lever_x / torque,
-                sf_both=W * min(lever_x, lever_z) / (torque + THRUST_N * h_axis),
-                sf_slide=MU_FLOOR * W / THRUST_N)
-
-
 def _ortho_plate_f(a, b, Dx, Dy, H, mu):
     """Grundfrequenz einer gelenkig gelagerten orthotropen Rechteckplatte
     (a, b [mm], D [N mm], mu [t/mm^2]) -> Hz."""
@@ -410,53 +390,129 @@ def _t_section_D(t, s, rh, rt, E):
     return E * I / s
 
 
-def sockel_modes(pm):
-    """Eigenfrequenzen des Sockels (Vorgabe: deutlich ueber der Drehfrequenz).
-    Der Ventilator ist oberhalb 30 Hz von den Daempfern entkoppelt und zaehlt
-    nicht mit; die Daempfer selbst als Punktmassen auf dem Deckel."""
+def feet_points():
+    """Alle Aufstandspunkte (x, z): Fussplatte + Steuerkasten."""
+    KA = P.KASTEN
+    pts = [tuple(f) for f in P.FUSSPLATTE["feet"]]
+    pts += [(KA["x0"] + u, KA["z0"] + w) for (u, w) in KA["feet_uw"]]
+    return pts
+
+
+def _hull(pts):
+    pts = sorted(set(pts))
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, hi = [], []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(hi) >= 2 and cross(hi[-2], hi[-1], p) <= 0:
+            hi.pop()
+        hi.append(p)
+    return lo[:-1] + hi[:-1]
+
+
+def _tip_edges(pts, cg_xz):
+    """Kippkanten der Aufstandsflaeche: (Abstand Schwerpunkt [m], Aussennormale n_x, n_z)."""
+    h = _hull(pts)
+    out = []
+    for i in range(len(h)):
+        a, b = np.array(h[i]), np.array(h[(i + 1) % len(h)])
+        t = (b - a) / np.linalg.norm(b - a)
+        n = np.array([t[1], -t[0]])                 # Aussennormale (Huelle gegen den Uhrzeigersinn)
+        d = float(np.dot(a - np.array(cg_xz), n))
+        out.append((d * 1e-3, n[0], n[1]))
+    return out
+
+
+def stability(pm):
+    """Kippen (alle Richtungen) und Rutschen: Geraet = Ventilator + Fussplatte
+    + Steuerkasten (Schiene verbunden); zum Vergleich der Ventilator allein
+    auf der Fussplatte (Kasten abgezogen)."""
+    def one(items, pts):
+        m, cg, _ = combine(items)
+        W = m * G_ACC
+        h_axis = -P.TABLE_Y * 1e-3                          # Schub greift auf der Achse an
+        torque = EL["motor_kt"] * EL["i_peak_a"]            # N*m, Reaktion am Stator um z
+        edges = _tip_edges(pts, (cg[0], cg[2]))
+        sf_t, sf_m, sf_b = [], [], []
+        for d, nx, nz in edges:
+            mt = THRUST_N * h_axis * max(0.0, -nz)          # Schub zeigt nach -z (Reaktion stromauf)
+            mm = torque * abs(nx)
+            if mt > 0:
+                sf_t.append(W * d / mt)
+            if mm > 0:
+                sf_m.append(W * d / mm)
+            if mt + mm > 0:
+                sf_b.append(W * d / (mt + mm))
+        dmin = min(d for d, _, _ in edges)
+        return dict(m=m, cg=cg, h=cg[1] - P.TABLE_Y, torque=torque, d_min=dmin,
+                    tilt_deg=math.degrees(math.atan2(dmin * 1e3, cg[1] - P.TABLE_Y)),
+                    sf_thrust=min(sf_t), sf_torque=min(sf_m), sf_both=min(sf_b),
+                    sf_slide=MU_FLOOR * W / THRUST_N)
+    every = [(k, m * (f if k == "00_gummihaut" else 1.0), c, I) for k, m, c, I, fr, du, f in pm if not du]
+    every.append(("verdrahtung", WIRING_KG, np.array([P.KASTEN["x0"] + 120.0, P.KASTEN["y0"] + 30.0,
+                                                       P.KASTEN["z0"] + 120.0]), np.zeros((3, 3))))
+    allp = one(every, feet_points())
+    box_keys = lambda k: k.startswith(("22_", "23_", "25_", "26_", "28_", "00_netzteil", "00_c14",
+                                       "00_lochraster", "00_dcdc")) or k.startswith("29_fuss_k")
+    alone = [it for it in every if not box_keys(it[0]) and it[0] != "verdrahtung"]
+    fan = one(alone, [tuple(f) for f in P.FUSSPLATTE["feet"]])
+    allp["ohne_kasten"] = fan
+    return allp
+
+
+def aufstellung_modes(pm):
+    """Eigenfrequenzen von Fussplatte, Kastendeckel, Kastenboden und Kasten
+    auf den Fuessen (Vorgabe >= 1,5 x Drehfrequenz). Der Ventilator ist oberhalb
+    30 Hz von den Daempfern entkoppelt und zaehlt nicht mit; die Daempfer als
+    Punktmassen (halb)."""
     E = E_PETG_PRINT
     rho = DENS["PETG"] * 1e-12                                   # t/mm^3
     masses = {k: m for k, m, *_ in pm}
+    KA, FPd, FO = P.KASTEN, P.FUSSPLATTE, P.FOOT
     out = {}
-    # Deckel: Auflage linke Wand .. Auflage Anschlussplatte, Vorder- .. Rueckwand
-    a = (SO["plate_x0"] - SO["ledge_w"] / 2) - (SO["x"][0] + SO["wall"] / 2)
-    b = (SO["z"][1] - SO["wall"] / 2) - (SO["z"][0] + SO["wall"] / 2)
-    t, rh, rt = SO["lid_t"], SO["lid_rib_h"], SO["lid_rib_t"]
-    sx = max(abs(u - v) for u, v in zip(sorted(SO["lid_ribs_x"])[1:], sorted(SO["lid_ribs_x"])[:-1]))
-    zr = sorted(SO["lid_ribs_z"])
-    sz = max(abs(u - v) for u, v in zip(zr[1:], zr[:-1]))
-    Dp = E * t**3 / (12 * (1 - 0.38**2))
-    Dx = _t_section_D(t, sz, rh, rt, E)       # Biegung um z (Spannweite x): Rippen in x-Richtung
-    Dy = _t_section_D(t, sx, rh, rt, E)
-    m_lid = masses["23_sockeldeckel"] * 1e-3                    # t
+    nu = 0.38
+    # Fussplatte zwischen den Fuessen: Platte 8 mm, Punktlagerung an 4 Ecken
+    # ~ 0,5 x gelenkig gelagerte Platte (ANNAHME), Mittelfenster: Masse ohne
+    xs = sorted(set(f[0] for f in FPd["feet"]))
+    zs = sorted(set(f[1] for f in FPd["feet"]))
+    a, b = xs[-1] - xs[0], zs[-1] - zs[0]
+    t = FPd["t"]
+    Dp = E * t**3 / (12 * (1 - nu**2))
     m_d = 4 * 0.5 * masses["18_daempferelement_1"] * 1e-3
-    mu = (m_lid + 4 * m_d * 0.5) / (a * b)                      # Daempfer: modale Masse ca. 1/2 (Lage x +-45)
-    out["deckel"] = dict(f=_ortho_plate_f(a, b, Dx, Dy, Dp, mu), a=a, b=b, Dx=Dx, Dy=Dy, sx=sx, sz=sz)
-    # Anschlussplatte: L-Traeger zwischen Vorder- und Rueckwand, gelenkig
-    L = b
-    ft, fd = SO["plate_flange"]
-    w_p = SO["x"][1] - SO["plate_x0"]
-    A1, y1 = w_p * t, fd + t / 2
-    A2, y2 = ft * fd, fd / 2
-    yc = (A1 * y1 + A2 * y2) / (A1 + A2)
-    I = w_p * t**3 / 12 + A1 * (y1 - yc) ** 2 + ft * fd**3 / 12 + A2 * (y2 - yc) ** 2
-    m_conn = 0.06                                               # kg Steckverbinder + halbe Deckelauflage (ANNAHME)
-    mu_l = (masses["24_anschlussplatte"] + m_conn) * 1e-3 / L
-    out["platte"] = dict(f=(math.pi / L) ** 2 * math.sqrt(E * I / mu_l) / (2 * math.pi), L=L)
-    # Bodenfeld Steuerraum: Streifen zwischen Vorderwand und Trennwand, mit Lochraster/ESP32
-    bf = SO["partition_z"] - (SO["z"][0] + SO["wall"])
-    tf = SO["floor"]
-    Df = E * tf**3 / (12 * (1 - 0.38**2))
-    area = (SO["x"][1] - SO["wall"]) * bf
-    mu_f = (area * tf * rho + 0.5 * masses["00_lochraster_esp32"] * 1e-3) / area
-    out["boden"] = dict(f=math.pi / 2 * math.sqrt(Df / mu_f) / bf**2, b=bf)
-    # Geraet auf den Fuessen (TPU 68D, gedruckt mit der Kontaktflaeche auf dem Bett: Druck in Z)
-    Af = math.pi * SO["foot_d"] ** 2 / 4
-    gw, gd = SO["foot_texture"]
+    mu = (masses["21_fussplatte"] * 1e-3 + m_d) / (a * b)
+    out["fussplatte"] = dict(f=0.5 * _ortho_plate_f(a, b, Dp, Dp, Dp, mu), a=a, b=b)
+    # Kastendeckel: Platte lid_t mit Rippen (Raster lid_rib_pos), auf den Waenden gelenkig
+    W_ = KA["wall"]
+    a, b = KA["size"][0] - W_, KA["size"][2] - W_
+    tl, rh, rt = KA["lid_t"], KA["lid_ribs_h"], KA["lid_rib_t"]
+    s = KA["lid_rib_pos"][1] - KA["lid_rib_pos"][0]
+    Dl = E * tl**3 / (12 * (1 - nu**2))
+    Dr = _t_section_D(tl, s, rh, rt, E)
+    m_top = sum(m for k, m, *_ in pm if k in ("25_kabelkanal_3", "25_kabelkanal_4",
+                                                "26_kabelkanal_deckel_3", "26_kabelkanal_deckel_4"))
+    mu = (masses["23_kastendeckel"] + m_top + 0.08) * 1e-3 / (a * b)     # + Leitungen im Kanal (ANNAHME)
+    out["deckel"] = dict(f=_ortho_plate_f(a, b, Dr, Dr, Dl, mu), a=a, b=b)
+    # Bodenfeld Steuerraum: Aussenwand .. Rippe neben dem Netzteil, Vorderwand .. Haube
+    u0 = P.PSU["u1"] + 3.5
+    bu = KA["size"][0] - W_ - u0
+    bw = P.HOOD["w_front"] - W_
+    tf = KA["floor"]
+    Df = E * tf**3 / (12 * (1 - nu**2))
+    area = bu * bw
+    mu_f = (area * tf * rho + 0.5 * masses["00_lochraster_esp32"] * 1e-3 + 0.5 * masses["00_dcdc"] * 1e-3) / area
+    out["boden"] = dict(f=math.pi / 2 * math.sqrt(Df / mu_f) * (1 / bu**2 + 1 / bw**2), a=bu, b=bw)
+    # Kasten auf den Fuessen (TPU 68D, Kontaktflaeche gerillt, Druck in Z)
+    Af = math.pi * FO["d"] ** 2 / 4
+    gw, gd = FO["texture"]
     land = ((3.0 - gw) / 3.0) ** 2
     Ez = K["tpu68_e_z"]
-    kf = 1.0 / (gd / (Ez * Af * land) + (SO["foot_h"] - gd) / (Ez * Af))      # N/mm
-    m_s = sum(m for k, m, c, I, fr, ds, f in pm if fr) + WIRING_KG               # kg, Sockel ohne Ventilator
+    kf = 1.0 / (gd / (Ez * Af * land) + (FO["h"] - gd) / (Ez * Af))      # N/mm
+    m_s = sum(m for k, m, c, I, fr, ds, f in pm if fr and not k.startswith(("21_", "29_fuss_p"))) + WIRING_KG
     out["fuesse"] = dict(k=kf, f=math.sqrt(4 * kf * 1e3 / m_s) / (2 * math.pi), m=m_s)
     out["f_min"] = min(v["f"] for v in out.values() if isinstance(v, dict))
     return out
@@ -481,8 +537,8 @@ def nachweis(parts=None, placed=None):
                 static=static(mt, cg, Kn, d_nom), steps=steps(), vein=vein_vacuum(),
                 sag=mt * G_ACC / 4.0 / d_nom["k_y"],
                 share_front=(max(zs) - cg[2]) / (max(zs) - min(zs)),
-                floor_y=SO["table_y"], stab=stability(pm), coupling_mass=cpl, masses=pm,
-                sockel=sockel_modes(pm), variants=skin_variants())
+                floor_y=P.TABLE_Y, stab=stability(pm), coupling_mass=cpl, masses=pm,
+                sockel=aufstellung_modes(pm), variants=skin_variants())
 
 
 def report(r):
@@ -515,15 +571,17 @@ def report(r):
     for x in r["steps"]:
         print(f"  Stufe {x['name']:20s} {x['nom']:+.2f} mm (Toleranzband {x['lo']:+.2f} .. {x['hi']:+.2f})")
     sb = r["stab"]
-    print(f"  Geraet: {sb['m']:.2f} kg, Schwerpunkt {sb['h']:.0f} mm ueber Boden; Kippen: Schub SF "
-          f"{sb['sf_thrust']:.0f}, Anlaufmoment {sb['torque']:.2f} N*m SF {sb['sf_torque']:.1f}, "
-          f"beides SF {sb['sf_both']:.1f}; Rutschen SF {sb['sf_slide']:.1f}")
+    for lbl, x in (("Geraet mit Kasten", sb), ("Ventilator allein", sb["ohne_kasten"])):
+        print(f"  {lbl}: {x['m']:.2f} kg, Schwerpunkt {x['h']:.0f} mm ueber Boden, kleinster Hebel "
+              f"{x['d_min']*1e3:.0f} mm (Kippwinkel {x['tilt_deg']:.0f} Grad); Kippen: Schub SF {x['sf_thrust']:.0f}, "
+              f"Anlaufmoment {x['torque']:.2f} N*m SF {x['sf_torque']:.1f}, beides SF {x['sf_both']:.1f}; "
+              f"Rutschen SF {x['sf_slide']:.1f}")
     print("  Kupplung: " + ", ".join(f"{k} {m*1000:.1f} g" for k, m in r["coupling_mass"].items())
           + f" = {sum(r['coupling_mass'].values())*1000:.0f} g")
     so = r["sockel"]
-    print(f"  Sockel-Eigenfrequenzen: Deckel {so['deckel']['f']:.0f} Hz, Anschlussplatte {so['platte']['f']:.0f} Hz, "
-          f"Bodenfeld {so['boden']['f']:.0f} Hz, auf den Fuessen {so['fuesse']['f']:.0f} Hz "
-          f"(k_Fuss {so['fuesse']['k']:.0f} N/mm, Sockel {so['fuesse']['m']:.2f} kg)")
+    print(f"  Eigenfrequenzen Aufstellung: Fussplatte {so['fussplatte']['f']:.0f} Hz, Kastendeckel "
+          f"{so['deckel']['f']:.0f} Hz, Bodenfeld {so['boden']['f']:.0f} Hz, Kasten auf den Fuessen "
+          f"{so['fuesse']['f']:.0f} Hz (k_Fuss {so['fuesse']['k']:.0f} N/mm, Kasten {so['fuesse']['m']:.2f} kg)")
     print("  Hautvarianten (gleiches FE):")
     for v in r["variants"]:
         print(f"    {v['name']:44s} E {v['E']:5.2f}  k_ax {v['k_ax']:6.1f}  k_umf {v['k_umf']:6.1f} N/mm  "

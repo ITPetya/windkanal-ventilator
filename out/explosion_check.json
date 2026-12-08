@@ -1,10 +1,10 @@
 {
-  "n_samples": 9062,
-  "n_parts": 51,
-  "n_bool": 8371,
+  "n_samples": 8622,
+  "n_parts": 56,
+  "n_bool": 9221,
   "collisions": 0,
-  "snap_pairs": 7,
+  "snap_pairs": 13,
   "snap_max_mm3": 88.7,
-  "min_gap_mm": 8.16,
-  "min_gap_part": "27_zugentlastung_1"
+  "min_gap_mm": 6.16,
+  "min_gap_part": "00_netzteil"
 }

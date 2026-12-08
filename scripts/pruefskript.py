@@ -153,18 +153,17 @@ def main():
                        ("14_klemmring_diffusor", "16_aderkrone_diffusor", "Klemmring A/Aderkrone A"),
                        ("20_ventilatortraeger", "06_stator_heckmodul", "Traeger/Anschraubaugen"),
                        ("18_daempferelement_1", "20_ventilatortraeger", "Daempfer/Traeger"),
-                       ("18_daempferelement_1", "23_sockeldeckel", "Daempfer/Sockeldeckel"),
-                       ("23_sockeldeckel", "21_sockel_links", "Sockeldeckel/Sockel links"),
-                       ("23_sockeldeckel", "24_anschlussplatte", "Sockeldeckel/Auflage Anschlussplatte"),
-                       ("24_anschlussplatte", "22_sockel_rechts", "Anschlussplatte/Sockel rechts"),
-                       ("21_sockel_links", "22_sockel_rechts", "Teilungsflansche Sockel links/rechts"),
-                       ("00_netzteil", "21_sockel_links", "Netzteil/Boden links"),
-                       ("00_netzteil", "22_sockel_rechts", "Netzteil/Boden rechts"),
-                       ("00_c14_einbaustecker", "22_sockel_rechts", "C14-Einbaustecker/Rueckwand"),
-                       ("28_beruehrungsschutz_230v", "22_sockel_rechts", "Beruehrungsschutz/Boden (Laschen)"),
-                       ("29_sockelfuss_1", "21_sockel_links", "Sockelfuss/Boden"),
-                       ("25_kabelkanal_3", "24_anschlussplatte", "Kabelkanal/Anschlussplatte"),
-                       ("00_lochraster_esp32", "22_sockel_rechts", "Lochraster/Abstandshalter")]:
+                       ("18_daempferelement_1", "21_fussplatte", "Daempfer/Fussplatte"),
+                       ("29_fuss_p1", "21_fussplatte", "Fuss/Fussplatte"),
+                       ("29_fuss_k1", "22_steuerkasten", "Fuss/Steuerkasten"),
+                       ("00_netzteil", "22_steuerkasten", "Netzteil/Augen im Kasten"),
+                       ("00_c14_einbaustecker", "22_steuerkasten", "C14-Einbaustecker/Rueckwand"),
+                       ("28_beruehrungsschutz_230v", "22_steuerkasten", "Beruehrungsschutz/Augen (Laschen)"),
+                       ("23_kastendeckel", "22_steuerkasten", "Kastendeckel/Kasten"),
+                       ("25_kabelkanal_1", "22_steuerkasten", "Kabelkanal/Kastenboden"),
+                       ("25_kabelkanal_2", "28_beruehrungsschutz_230v", "Kabelkanal/Haube"),
+                       ("25_kabelkanal_3", "23_kastendeckel", "Kabelkanal/Kastendeckel"),
+                       ("00_lochraster_esp32", "22_steuerkasten", "Lochraster/Abstandshalter")]:
         dd, _, _ = DR.min_distance(placed[a], placed[b])
         vv = overlap_volume(placed[a], placed[b])
         check(f"{name}: liegt an, ohne Durchdringung", dd < 1e-3 and vv < 1e-2,
@@ -453,7 +452,7 @@ def main():
     check("Daempfer-Spannung kurzzeitig mit Anlaufmoment (40 A) <= 7,8 MPa (0,7 Rm_Z)",
           op["sigma"] <= P.DAMPER["sigma_peak"], f"({op['sigma']:.2f} MPa)")
     duct_keys = [k for k in placed if k.startswith(("14_", "16_"))]
-    fan_side = [k for k in placed if k.startswith(("18_", "20_", "27_", "21_", "22_", "23_", "24_", "25_",
+    fan_side = [k for k in placed if k.startswith(("18_", "20_", "27_", "21_", "22_", "23_", "25_",
                                                    "26_", "28_", "29_", "00_netzteil"))]
     d_duct = min(dist(placed[a], placed[b]) for a in duct_keys for b in fan_side)
     check("Sockel/Traeger ohne Verbindung zur Kanalseite (Abstand > 5 mm)", d_duct > 5.0,
@@ -488,48 +487,65 @@ def main():
     check("Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
           not xr["collisions"],
           f"({len(xr['collisions'])} Treffer)" if xr["collisions"] else
-          f"(Rastverbindungen Kanaldeckel und Sockelfuesse {xr['n_snap']}x elastisch, max {xr['snap_max']:.0f} mm3)")
+          f"(Rastverbindungen Kanaldeckel, Fuesse, Rastarm Kasten {xr['n_snap']}x elastisch, max {xr['snap_max']:.0f} mm3)")
     check("Explosion bei 100 %: jedes Teil steht frei (Abstand >= 3 mm)", xr["min_gap"] >= XC.FREE_MIN,
           f"(min {xr['min_gap']:.1f} mm, {xr['min_gap_part']})")
     explosion_result = xr
 
     print("\n" + "=" * 78)
-    print("13) ELEKTRONIKSOCKEL, STANDSICHERHEIT, ELEKTRIK (Rev. 4 Nachtrag)")
+    print("13) AUFSTELLUNG, STEUERKASTEN, STANDSICHERHEIT, ELEKTRIK (Rev. 5)")
     print("=" * 78)
     from scripts import _sockel as SK
-    SO, PS, IN, EL = P.SOCKEL, P.PSU, P.INLET, P.ELECTRICS
+    KA, FPd, PS, IN, EL = P.KASTEN, P.FUSSPLATTE, P.PSU, P.INLET, P.ELECTRICS
+    check("Achshoehe 150-170 mm ueber dem Tisch (Parameter AXIS_HEIGHT)", 150.0 <= P.AXIS_HEIGHT <= 170.0,
+          f"({P.AXIS_HEIGHT:.0f} mm)")
     sb = sw["stab"]
-    check("Kippen durch Schub (4,4 N auf Achshoehe): Sicherheit >= 3", sb["sf_thrust"] >= 3.0,
+    check("Kippen durch Schub (4,4 N auf Achshoehe), alle Kanten: Sicherheit >= 3", sb["sf_thrust"] >= 3.0,
           f"(SF {sb['sf_thrust']:.1f})")
-    check(f"Kippen durch Anlauf-/Bremsmoment ({sb['torque']:.2f} N*m, 40 A): Sicherheit >= 3",
+    check(f"Kippen durch Anlauf-/Bremsmoment ({sb['torque']:.2f} N*m, 40 A), alle Kanten: Sicherheit >= 3",
           sb["sf_torque"] >= 3.0, f"(SF {sb['sf_torque']:.1f})")
-    check("Kippen Moment + Schub gleichzeitig (kleinster Hebel): Sicherheit >= 2",
-          sb["sf_both"] >= 2.0, f"(SF {sb['sf_both']:.1f})")
-    check("Rutschen (mu = 0,3) unter Schub: Sicherheit >= 2", sb["sf_slide"] >= 2.0,
-          f"(SF {sb['sf_slide']:.1f})")
+    check("Kippen Moment + Schub gleichzeitig: Sicherheit >= 2", sb["sf_both"] >= 2.0, f"(SF {sb['sf_both']:.1f})")
+    check("Kippwinkel (Schwerpunkt ueber die naechste Kante) >= 20 Grad in alle Richtungen",
+          sb["tilt_deg"] >= 20.0, f"({sb['tilt_deg']:.0f} Grad, Hebel {sb['d_min']*1e3:.0f} mm)")
+    check("Rutschen (mu = 0,3) unter Schub: Sicherheit >= 2", sb["sf_slide"] >= 2.0, f"(SF {sb['sf_slide']:.1f})")
+    ok_ = sb["ohne_kasten"]
+    print(f"  Ventilator allein auf der Fussplatte (Kasten abgezogen): Schub SF {ok_['sf_thrust']:.1f}, "
+          f"Anlaufmoment SF {ok_['sf_torque']:.1f} -> Betrieb nur mit angestecktem Kasten")
     so = sw["sockel"]
-    check("Sockel-Eigenfrequenzen >= 1,5 x Drehfrequenz (Deckel, Anschlussplatte, Boden, auf Fuessen)",
+    check("Eigenfrequenzen Aufstellung >= 1,5 x Drehfrequenz (Fussplatte, Kastendeckel, Boden, Kasten auf Fuessen)",
           so["f_min"] >= 1.5 * SW.F_ROT,
-          f"(min {so['f_min']:.0f} Hz: Deckel {so['deckel']['f']:.0f}, Platte {so['platte']['f']:.0f}, "
+          f"(min {so['f_min']:.0f} Hz: Platte {so['fussplatte']['f']:.0f}, Deckel {so['deckel']['f']:.0f}, "
           f"Boden {so['boden']['f']:.0f}, Fuesse {so['fuesse']['f']:.0f} Hz)")
-    big = {k: placed[k].val().BoundingBox() for k in placed if k.startswith(("21_", "22_", "23_", "24_", "28_"))}
-    mx = max(max(b.xlen, b.zlen) for b in big.values())
-    check("Sockelteile passen in den Druckraum (<= 236 mm)", mx <= SO["max_part"], f"(max {mx:.1f} mm)")
-    d_fan = dist(placed["23_sockeldeckel"], placed["00_netzteil"])
-    check("Netzteilluefter frei: Deckel/Rippen >= 20 mm ueber dem Netzteil, Ansaugschlitze darueber",
-          d_fan >= SO["psu_fan_free"] - 1e-6, f"({d_fan:.1f} mm)")
-    pen = 6.0 - SO["floor"] - 0.8
-    check("Netzteilschrauben M4 x 6 + Scheibe 0,8: Einschraubtiefe <= 3 mm (Datenblatt L = 3)",
-          pen <= PS["hole_max_depth"], f"({pen:.1f} mm)")
+    big = {k: placed[k].val().BoundingBox() for k in placed if k.startswith(("21_", "22_", "23_", "28_"))}
+    mx = max(max(b.xlen, b.ylen, b.zlen) for b in big.values())
+    check("Steuerkasten ein Druckteil, alle Aufstellungsteile <= 240 mm (P2S)", mx <= KA["max_part"] + 1e-6,
+          f"(max {mx:.1f} mm)")
+    d_rail = dist(placed["21_fussplatte"], placed["22_steuerkasten"])
+    vv = overlap_volume(placed["21_fussplatte"], placed["22_steuerkasten"])
+    check("Schiene/Nut: Spiel 0,1-0,5 mm, keine Durchdringung, Zahn hinter dem Nocken",
+          0.1 <= d_rail <= 0.5 and vv < 1e-2, f"({d_rail:.2f} mm)")
+    fan_keys = [k for k in placed if k.startswith(("01_", "06_", "09_", "15_", "17_", "20_", "27_", "18_"))]
+    box_keys = [k for k in placed if k.startswith(("22_", "23_", "25_", "26_"))]
+    d_fb = min(dist(placed[a], placed[b]) for a in fan_keys for b in box_keys)
+    check("Kasten beruehrt den Ventilator nicht (Daempfer werden nicht ueberbrueckt, >= 5 mm)", d_fb >= 5.0,
+          f"({d_fb:.1f} mm)")
+    d_fan = min(dist(placed["23_kastendeckel"], placed["00_netzteil"]), 99.0)
+    check("Netzteilluefter frei: Deckel/Rippen >= 20 mm ueber dem Netzteil, Schlitze darueber",
+          d_fan >= KA["psu_fan_free"] - 1e-6, f"({d_fan:.1f} mm)")
+    pen = 8.0 - (KA["floor"] + KA["psu_boss_h"] - 3.0) - 0.8
+    check("Netzteilschrauben M4 x 8 + Scheibe 0,8 (Kopf 3 mm versenkt): Einschraubtiefe <= 3 mm (Datenblatt L = 3)",
+          0.5 <= pen <= PS["hole_max_depth"], f"({pen:.1f} mm)")
     body, free = SK.inlet_body()
     fz = SK.box(*free)
-    hit = [k for k in placed if k not in ("00_c14_einbaustecker",) and overlap_volume(placed[k], fz) > 1e-3]
-    check("C14: >= 15 mm frei hinter dem Einbaustecker, Leitungen ohne Knick zur Netzteilklemme",
-          not hit and body[1] < PS["x1"] + 40 and body[0] > PS["x1"], f"(frei; Klemmenende x {PS['x1']:.0f}, "
-          f"Stecker x {body[0]:.0f}..{body[1]:.0f}, Weg L/N/PE ca. 90-Grad-Bogen)" if not hit else f"({hit})")
+    hit = [k for k in placed if k not in ("00_c14_einbaustecker", "28_beruehrungsschutz_230v")
+           and overlap_volume(placed[k], fz) > 1e-3]
+    check("C14: >= 15 mm frei hinter dem Einbaustecker, Sicherungslade aussen ziehbar", not hit,
+          "(frei)" if not hit else f"({hit})")
     check("C14-Ausschnitt in der Wanddicke des Pruefteils (1,5/2,0/2,5 mm)", IN["panel_t"] in IN["test_t"],
           f"({IN['panel_t']:.1f} mm, Ausschnitt {IN['cutout'][0]+IN['cutout_tol']:.1f} x "
           f"{IN['cutout'][1]+IN['cutout_tol']:.1f} mm)")
+    check("GX12: Wanddicke <= zulaessige Wand (ANNAHME 4 mm, messen)", KA["wall"] <= P.CONN["gx12"]["wall_max"],
+          f"({KA['wall']:.1f} <= {P.CONN['gx12']['wall_max']:.1f} mm, Loch Ø{P.CONN['gx12']['d']:.1f})")
     i_need = 1.25 * PS["i_in_230"]
     i2t = PS["inrush_230"] ** 2 * PS["inrush_ms"] * 1e-3 / 2.0
     check("Geraetesicherung T5A: Nennstrom >= 1,25 x Eingangsstrom (230 V), Einschaltstoss <= 0,3 I2t",
@@ -540,36 +556,33 @@ def main():
     i_olp = PS["olp"][1] * PS["i_out"]
     check("AWG 12 traegt die Netzteil-Strombegrenzung (140 %) dauernd; XT60 30 A",
           EL["dc_a"] >= i_olp and 30.0 >= i_olp, f"({i_olp:.1f} A <= {EL['dc_a']:.0f} A)")
-    i_dcdc = 5.0 * 1.0 / 0.85 / PS["v_out"]
-    check("DC/DC-Zuleitung 0,5 mm2 mit 2 A abgesichert (Netzteil liefert im Kurzschluss bis 20 A)",
-          i_dcdc < EL["fuse_dcdc_a"] <= 6.0, f"({i_dcdc:.2f} A < {EL['fuse_dcdc_a']:.0f} A <= 6 A)")
     eb = SK.esp_box()
     ant = SK.box(eb[0], eb[1], eb[2], eb[3], eb[5] - 8.0, eb[5])
     d_psu = dist(ant, placed["00_netzteil"])
     metal = [k for k in ("00_netzteil", "00_motor_glocke", "00_motor_grundplatte", "00_containment_blech")
              if placed[k].val().BoundingBox().xmax > eb[0] and placed[k].val().BoundingBox().xmin < eb[1]
              and placed[k].val().BoundingBox().zmax > eb[5] - 8 and placed[k].val().BoundingBox().zmin < eb[5]]
-    edge = (SO["x"][1] - SO["wall"]) - eb[1]
-    check("ESP32-Antenne am Sockelrand (<= 5 mm zur Wand), >= 30 mm vom Netzteil, kein Metall darueber",
+    edge = (KA["x0"] + KA["size"][0] - KA["wall"]) - eb[1]
+    check("ESP32-Antenne am Kastenrand (<= 5 mm zur Wand), >= 30 mm vom Netzteil, kein Metall darueber",
           edge <= 5.0 and d_psu >= 30.0 and not metal, f"(Rand {edge:.1f} mm, Netzteil {d_psu:.0f} mm, "
           f"Metall darueber: {metal or 'keins'})")
     check("USB von aussen erreichbar: Buchse <= 3 mm hinter der Vorderwand, Oeffnung "
           f"{P.CTRL['usb_opening'][0]:.0f} x {P.CTRL['usb_opening'][1]:.0f} mm", P.CTRL["usb_set_back"] <= 3.0,
           f"({P.CTRL['usb_set_back']:.1f} mm)")
-    selv = ["00_lochraster_esp32", "00_dcdc", "25_kabelkanal_1", "25_kabelkanal_2"]
+    selv = ["00_lochraster_esp32", "00_dcdc", "25_kabelkanal_1"]
     d_230 = min(dist(SK.box(*body), placed[k]) for k in selv)
-    hz = (P.psu_pin_z(3) + P.psu_pin_z(4)) / 2.0
+    hu = (P.psu_pin_u(3) + P.psu_pin_u(4)) / 2.0
     check("230 V und SELV getrennt: Haubenwand zwischen Klemme 3 und 4, Einbaustecker >= 10 mm von SELV",
-          P.HOOD["z0"] <= hz <= P.HOOD["z0"] + P.HOOD["t"] and d_230 >= 10.0,
-          f"(Barriere z {hz:.1f}, Wand {P.HOOD['z0']:.1f}..{P.HOOD['z0']+P.HOOD['t']:.1f}; Abstand {d_230:.0f} mm)")
-    check("Lueftungsschlitze <= 3 mm (IP2X: Pruefinger Ø12 kommt nicht hinein)", SO["vent_slot_w"] <= 3.0,
-          f"({SO['vent_slot_w']:.1f} mm)")
-    d_esp = dist(placed["00_lochraster_esp32"], placed["00_netzteil"])
-    check("Warmluft nicht auf den ESP32: Trennwand zwischen Netzteilraum und Steuerraum, Abluft hinten/oben",
-          SO["partition_z"] > eb[5] and SO["partition_z"] < PS["z0"], f"(Trennwand z {SO['partition_z']:.0f}, "
-          f"Platine bis z {eb[5]:.0f}, Netzteil ab z {PS['z0']:.0f}; Abstand {d_esp:.0f} mm)")
-    print(f"  Abgestuetzte Masse {sw['m']:.2f} kg; Geraet {sb['m']:.2f} kg, Achshoehe "
-          f"{-sw['floor_y']:.0f} mm ueber Boden")
+          P.HOOD["u0"] <= hu <= P.HOOD["u0"] + P.HOOD["t"] and d_230 >= 10.0,
+          f"(Barriere u {hu:.1f}, Wand {P.HOOD['u0']:.1f}..{P.HOOD['u0']+P.HOOD['t']:.1f}; Abstand {d_230:.0f} mm)")
+    check("Lueftungsschlitze <= 3 mm (IP2X: Pruefinger Ø12 kommt nicht hinein)", KA["vent_slot_w"] <= 3.0,
+          f"({KA['vent_slot_w']:.1f} mm)")
+    fan_inlet_z = P.AXIAL["einlauf_start"] - P.EINLAUFSCHUTZ["nozzle_len"]
+    check("Warmluft nicht in den Ventilatoreinlass und nicht auf den ESP32: Abluft hinten, Netzteil hinten/innen",
+          KA["z0"] > fan_inlet_z and P.PSU["u1"] < P.CTRL["perf_u1"] - P.CTRL["perf"][0],
+          f"(Abluft Rueckwand z {KA['z0'] + KA['size'][2]:.0f}, Einlass z {fan_inlet_z:.0f}; Netzteil bis u "
+          f"{P.PSU['u1']:.0f}, Lochraster ab u {P.CTRL['perf_u1'] - P.CTRL['perf'][0]:.0f})")
+    print(f"  Abgestuetzte Masse {sw['m']:.2f} kg; Geraet {sb['m']:.2f} kg, Achshoehe {P.AXIS_HEIGHT:.0f} mm")
 
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")
@@ -583,7 +596,7 @@ def main():
     print("                    (Klopftest mit dem ADXL345, Bericht Abschnitt 16)")
     print("  [NICHT GEPRUEFT]  Elektrik nur Bemessung (Querschnitte, Sicherungen, Abstaende); 230-V-Verdrahtung")
     print("                    nur durch/mit Abnahme einer Elektrofachkraft, Pruefung nach Elektroschema Abschnitt 6")
-    print("  [NICHT GEPRUEFT]  Temperaturen im Sockel (Netzteil kuehlt mit eigenem Luefter; Messung im Dauerlauf)")
+    print("  [NICHT GEPRUEFT]  Temperaturen im Steuerkasten (Netzteil kuehlt mit eigenem Luefter; Messung im Dauerlauf)")
     print("  [NICHT GEPRUEFT]  Masse/Lochbild Diffusorflansch und ADXL345-Platine (ANNAHME)")
     import json as _json
     (pathlib.Path(__file__).resolve().parent.parent / "out" / "explosion_check.json").write_text(

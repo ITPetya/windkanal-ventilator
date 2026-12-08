@@ -1,27 +1,34 @@
-"""Elektroniksockel (Rev. 4 Nachtrag): Geometrie aller Sockelteile in
-Baugruppenkoordinaten (Achse z, y nach oben, Bedienseite +x). Von den
-Bauteilskripten 21-24, 28-30, der Baugruppe und dem Pruefskript genutzt.
+"""Aufstellung Rev. 5: Fussplatte unter dem Ventilator und Steuerkasten
+daneben. Geometrie aller Teile in Baugruppenkoordinaten (Achse z, y nach
+oben, Bedienseite +x). Von den Bauteilskripten 21-23, 25-30, der Baugruppe
+und dem Pruefskript genutzt.
 
-Aufbau (Draufsicht, vorn = Kupplungsseite = kleines z):
+Draufsicht (vorn = Kupplungsseite = kleines z), Kasten rechts neben der
+Fussplatte:
 
-    hinten  +----------------------------------------------+--------+
-            | Netzteil LRS-350-24 (laengs x)    Klemmen -> | 230 V  |  C14 hochkant
-            |   Luefter oben (Deckelschlitze darueber)     | Haube  |  in der Rueckwand
-            |                                              +--------+
-            |                                              | Gang   |  Anschlussplatte
-            +----------------- Trennwand ------------------+ (SELV) |  (XT60, GX12, GX16)
-            | Reserve Stufe 2   DC/DC   Kanal    Lochraster + ESP32 |
-    vorn    +---------------------------------- USB ---------------+
+                 Fussplatte     | Steuerkasten (ein Druckteil, 236 x 238 x 80)
+    hinten   +--------------+   +-----------------+------------+--------+
+             |  Daempfer    |   | Netzteil-       | 230-V-Haube| GX12   |  Rueckwand:
+             |              |   | klemmen 9..4 |B|  C14        | XT60   |  C14, XT60, GX12
+             |              |===|  (SELV)      |3..1           | Kanal  |
+             |  (Ventilator |   | Netzteil        +------------+        |
+             |   darueber)  |   | LRS-350-24      Reserve Stufe 2 Kanal |
+             |  Daempfer    |   | (Luefter vorn,  DC/DC      Lochraster |
+    vorn     +--------------+   |  Deckelschlitze)           ESP32 USB  |
+                Schiene ====    +-----------------+-------------------+
 
-Wanne geteilt bei x = split_x (Druckraum 240 mm), verbunden ueber
-Flansche in Vorder-, Rueck- und Trennwand; Deckel (Daempfer darauf) und
-Anschlussplatte uebergreifen die Teilung.
+Die Schiene (Parallelogramm 45 Grad) an der Plattenkante greift in die Nut
+des Schienenblocks im Kasten; der Kasten wird von hinten aufgeschoben, bis
+die Schiene hinten anschlaegt und der Rastarm vor der Vorderwand ueber den
+Nocken der Schiene schnappt. Loesen: Rastarm anheben, Kasten nach hinten
+abziehen - ohne Werkzeug.
 """
 import math
 import cadquery as cq
 from params import parameters as P
 
-S = P.SOCKEL
+K = P.KASTEN
+FP = P.FUSSPLATTE
 PSU = P.PSU
 IN = P.INLET
 HD = P.HOOD
@@ -29,14 +36,26 @@ CT = P.CTRL
 CN = P.CONN
 DU = P.DUCT
 M3 = P.FASTENER_M3
+FO = P.FOOT
 
-X0, X1 = S["x"]
-Z0, Z1 = S["z"]
-W = S["wall"]
-YF, YI, YT, YW = S["floor_y"], S["in_floor"], S["top_y"], S["wall_top"]
-SLOT = S["vent_slot_w"]
-PZ = S["partition_z"]
-PX0 = S["plate_x0"]
+X0, Y0, Z0 = K["x0"], K["y0"], K["z0"]
+SU, SV, SW = K["size"]
+W = K["wall"]
+FL = K["floor"]
+VT = K["wall_top"]
+SLOT = K["vent_slot_w"]
+
+
+def X(u):
+    return X0 + u
+
+
+def Y(v):
+    return Y0 + v
+
+
+def Z(w):
+    return Z0 + w
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -44,361 +63,395 @@ def box(x0, x1, y0, y1, z0, z1):
             .translate((x0, y0, z0)))
 
 
+def lbox(u0, u1, v0, v1, w0, w1):
+    """Quader in Kasten-Koordinaten."""
+    return box(X(u0), X(u1), Y(v0), Y(v1), Z(w0), Z(w1))
+
+
 def vcyl(x, z, d, y0, h):
     return cq.Workplane("XY").add(cq.Solid.makeCylinder(d / 2.0, h, cq.Vector(x, y0, z), cq.Vector(0, 1, 0)))
 
 
-def zcyl(x, y, d, z0, h):
-    return cq.Workplane("XY").add(cq.Solid.makeCylinder(d / 2.0, h, cq.Vector(x, y, z0), cq.Vector(0, 0, 1)))
+def lvcyl(u, w, d, v0, h):
+    return vcyl(X(u), Z(w), d, Y(v0), h)
 
 
-def xcyl(y, z, d, x0, h):
-    return cq.Workplane("XY").add(cq.Solid.makeCylinder(d / 2.0, h, cq.Vector(x0, y, z), cq.Vector(1, 0, 0)))
+def lzcyl(u, v, d, w0, h):
+    return cq.Workplane("XY").add(cq.Solid.makeCylinder(d / 2.0, h, cq.Vector(X(u), Y(v), Z(w0)),
+                                                        cq.Vector(0, 0, 1)))
 
 
 # ---------------------------------------------------------------------------
-# Lagen
+# Schiene (Fussplatte) und Nut (Kasten)
 # ---------------------------------------------------------------------------
 
-def psu_box():
-    return (PSU["x0"], PSU["x1"], YI, YI + PSU["size"][2], PSU["z0"], PSU["z1"])
+def rail_profile(off=0.0):
+    """Schienenquerschnitt (x, y) an der Plattenkante, optional um off
+    vergroessert (Nut). Unterseite und Oberseite 45 Grad, oben ein flaches
+    Stueck fuer Rastarm und Nocken."""
+    x0 = FP["x"][1]
+    yb = FP["y0"] + FP["rail_bottom"]
+    d, h, fl = FP["rail_depth"], FP["rail_h"], FP["rail_flat"]
+    yt = yb + h
+    pts = [(x0 - 2.0, yb - 2.0 - off), (x0, yb - off), (x0 + d + off, yb + d - off),
+           (x0 + d + off, yt + (d - fl) + off), (x0 + d - fl, yt + (d - fl) + off),
+           (x0, yt + off), (x0 - 2.0, yt + off)]
+    return pts
 
 
-def psu_holes():
-    """Gewinde M4 im Netzteilboden (x, z)."""
-    return [(PSU["x1"] - a, PSU["z1"] - b) for (a, b) in PSU["holes_bottom"]]
+def rail_top_y():
+    return FP["y0"] + FP["rail_bottom"] + FP["rail_h"] + FP["rail_depth"] - FP["rail_flat"]
 
 
-def psu_fan():
-    a, b = PSU["fan_center"]
-    return (PSU["x1"] - a, PSU["z1"] - b)
+def rail_solid(z0, z1, off=0.0):
+    return (cq.Workplane("XY").polyline(rail_profile(off)).close().extrude(z1 - z0)
+            .translate((0, 0, z0)))
 
 
-def inlet_cut():
-    """C14-Ausschnitt in der Rueckwand (hochkant): x0, x1, y0, y1 inkl. Toleranz."""
-    cw, ch = IN["cutout"]
-    if IN["vertical"]:
-        cw, ch = ch, cw
-    t = IN["cutout_tol"]
-    return (IN["x"] - (cw + t) / 2, IN["x"] + (cw + t) / 2, IN["y"] - (ch + t) / 2, IN["y"] + (ch + t) / 2)
+def latch_geometry():
+    """Rastarm im Schienenblock direkt hinter der Vorderwand (durch Schlitze
+    freigeschnitten, Wurzel bei w = latch_len), Zahn an der Spitze ueber dem
+    flachen Schienenruecken; Nocken auf der Schiene direkt hinter dem Zahn.
+    Loesen: Arm an der Spitze (Griffmulde in der Vorderwand) anheben."""
+    x0 = FP["x"][1] + FP["rail_depth"] - FP["rail_flat"]
+    x1 = FP["x"][1] + FP["rail_depth"]
+    yt = rail_top_y()
+    bh, bl = FP["bump"]
+    arm_y0 = yt + bh + 0.4                       # Unterkante Arm ueber dem Nocken
+    tooth_y0 = arm_y0 - K["latch_tooth"]
+    z_back = Z0 + 4.0                            # Rueckflaeche des Zahns (rastet am Nocken)
+    return dict(x0=x0 - 0.5, x1=x1 + 0.3, arm_y0=arm_y0, tooth_y0=tooth_y0, z_tip=Z0, z_back=z_back,
+                z_root=Z0 + K["latch_len"], bump=(z_back + 0.3, z_back + 0.3 + bl), yt=yt,
+                arm_top=Y(K["block"][1]) - 2.8)
 
 
-def inlet_body():
-    """Einbaustecker hinter der Wand (Huellquader) und freier Raum dahinter."""
-    x0, x1, y0, y1 = inlet_cut()
-    zp = Z1 - IN["panel_t"]
-    body = (x0 + 0.1, x1 - 0.1, y0 + 0.1, y1 - 0.1, zp - IN["depth"], zp)
-    free = (x0, x1, y0, y1, zp - IN["depth"] - IN["free_behind"], zp - IN["depth"])
-    return body, free
-
-
-def lid_blocks():
-    """Einsatzbloecke (8 x 8 x 14) oben an den Waenden fuer die Deckelschrauben (x, z)."""
-    li = X0 + W + 4.0
-    return ([(li, z) for z in (70.0, 146.0, 222.0)] +
-            [(x, Z0 + W + 4.0) for x in (-90.0, -20.0, 40.0)] +
-            [(x, Z1 - W - 4.0) for x in (-90.0, -20.0, 40.0)])
-
-
-def plate_blocks():
-    # nicht ueber dem Lochraster (z bis ca. 88) und nicht ueber dem Kabelkanal im Gang
-    # (z 118-198): Brett und Kanal heben senkrecht heraus
-    # vorn liegt das Lochraster unter der ganzen Plattenbreite: dort keine Schraube
-    return [(X1 - W - 4.0, z) for z in (105.0, 199.5)]
-
-
-def ledge_inserts():
-    return [(PX0 - S["ledge_w"] / 2.0, z) for z in (80.0, 180.0)]
-
+# ---------------------------------------------------------------------------
+# Fussplatte
+# ---------------------------------------------------------------------------
 
 def damper_points():
     zc, d = P.STAND["damper_z_center"], P.STAND["damper_span_half"]
     return [(sx * P.STAND["damper_x"], zc + sz * d) for sz in (-1, 1) for sx in (-1, 1)]
 
 
+def _foot_socket(m, x, z, y_bottom, t_avail):
+    """Bohrung fuer den Fusszapfen mit Hinterschnitten (Rastung)."""
+    m = m.cut(vcyl(x, z, FO["peg_d"] + 0.2, y_bottom - 1, FO["peg_l"] + 1.5))
+    for k in range(2):
+        m = m.cut(cq.Workplane("XY").add(cq.Solid.makeCone(
+            FO["peg_d"] / 2 + 0.4, FO["peg_d"] / 2 - 0.15, 1.7,
+            cq.Vector(x, y_bottom + 1.2 + 2.2 * k, z), cq.Vector(0, 1, 0))))
+    return m
+
+
+def fussplatte():
+    x0, x1 = FP["x"]
+    za, zb = FP["z"]
+    y0, y1 = FP["y0"], FP["y1"]
+    m = box(x0, x1, y0, y1, za, zb)
+    m = m.union(box(x1 - FP["beam_w"], x1, y0, y0 + FP["beam_h"], za, zb))
+    m = m.union(rail_solid(*FP["rail_z"]))
+    # Rastnocken (Rampe nach hinten, senkrechte Flaeche vorn)
+    L = latch_geometry()
+    bh, _ = FP["bump"]
+    b0, b1 = L["bump"]
+    bump = (cq.Workplane("YZ").polyline([(L["yt"] - 0.01, b0), (L["yt"] + bh, b0), (L["yt"] + bh, b0 + 1.0),
+                                          (L["yt"] - 0.01, b1)]).close()
+            .extrude(L["x1"] - L["x0"] - 1.0).translate((L["x0"] + 0.5, 0, 0)))
+    m = m.union(bump)
+    # Daempfer: je 1 Einsatz M3 von oben
+    for (x, z) in damper_points():
+        m = m.cut(vcyl(x, z, M3["insert_hole_d"], y1 - M3["insert_blind_depth"], M3["insert_blind_depth"] + 1))
+    # Erleichterung: Mittelfenster zwischen den Daempfern (Kanten gerundet)
+    m = m.cut(box(-30.0, 30.0, y0 - 1, y1 + 1, 60.0, 195.0).edges("|Y").fillet(10.0))
+    for (x, z) in FP["feet"]:
+        m = _foot_socket(m, x, z, y0, FP["t"])
+    return m
+
+
+# ---------------------------------------------------------------------------
+# Steuerkasten - Lagen der Einbauten (Kasten-lokal u, v, w)
+# ---------------------------------------------------------------------------
+
+def psu_box():
+    return (X(PSU["u0"]), X(PSU["u1"]), Y(PSU["v0"]), Y(PSU["v0"] + PSU["size"][2]),
+            Z(PSU["w0"]), Z(PSU["w1"]))
+
+
+def psu_holes_uw():
+    """Gewinde M4 im Netzteilboden (u, w): a ab Klemmenende, b ab Pin-1-Kante."""
+    return [(PSU["u1"] - b, PSU["w1"] - a) for (a, b) in PSU["holes_bottom"]]
+
+
+def psu_fan_uw():
+    a, b = PSU["fan_center"]
+    return (PSU["u1"] - b, PSU["w1"] - a)
+
+
+def inlet_cut_uv():
+    cw, ch = IN["cutout"]
+    if IN["vertical"]:
+        cw, ch = ch, cw
+    t = IN["cutout_tol"]
+    return (IN["u"] - (cw + t) / 2, IN["u"] + (cw + t) / 2, IN["v"] - (ch + t) / 2, IN["v"] + (ch + t) / 2)
+
+
+def inlet_body():
+    """Einbaustecker hinter der Rueckwand (Huellquader) und freier Raum davor."""
+    u0, u1, v0, v1 = inlet_cut_uv()
+    wp = SW - IN["panel_t"]
+    body = (X(u0 + 0.1), X(u1 - 0.1), Y(v0 + 0.1), Y(v1 - 0.1), Z(wp - IN["depth"]), Z(wp))
+    free = (X(u0), X(u1), Y(v0), Y(v1), Z(wp - IN["depth"] - IN["free_behind"]), Z(wp - IN["depth"]))
+    return body, free
+
+
+def lid_blocks():
+    """Einsatzbloecke 8 x 8 x 14 oben an den Waenden (u, w). Kein Block steht
+    ueber Netzteil, Lochraster oder Bodenkanal: diese Teile werden senkrecht
+    eingesetzt und herausgehoben (Vorderwand bei u 140 / 176 zwischen
+    Netzteil, DC/DC und Lochraster; Aussenwand vor dem Bodenkanal)."""
+    a, b = W + 4.0, SU - W - 4.0
+    c, d = W + 4.0, SW - W - 4.0
+    w_out = DU["segments"][0][2] - DU["w"] / 2.0 - 4.0 - 6.0
+    return [(a, c), (176.0, c), (a, d), (b, d), (140.0, c), (a, SW / 2.0), (b, w_out)]
+
+
 def perf_box():
-    px, pz = CT["perf"]
-    x1 = CT["perf_x1"]
-    z0 = Z0 + W + CT["usb_set_back"] + 1.5
-    y0 = YI + CT["standoff_h"]
-    return (x1 - px, x1, y0, y0 + 1.6, z0, z0 + pz)
+    pu, pw = CT["perf"]
+    u1 = CT["perf_u1"]
+    w0 = W + CT["usb_set_back"] + 1.5
+    v0 = FL + CT["standoff_h"]
+    return (X(u1 - pu), X(u1), Y(v0), Y(v0 + 1.6), Z(w0), Z(w0 + pw))
 
 
-def perf_holes():
+def perf_holes_uw():
     x0, x1, _, _, z0, z1 = perf_box()
     e = CT["perf_hole_edge"]
-    return [(x, z) for x in (x0 + e, x1 - e) for z in (z0 + e, z1 - e)]
+    return [(x - X0, z - Z0) for x in (x0 + e, x1 - e) for z in (z0 + e, z1 - e)]
 
 
 def esp_box():
     L, Wd = CT["esp_board"]
     y0 = perf_box()[3] + CT["header_h"]
-    z0 = Z0 + W + CT["usb_set_back"]
-    return (CT["esp_x"] - Wd / 2, CT["esp_x"] + Wd / 2, y0, y0 + 1.6 + 3.2, z0, z0 + L)
+    w0 = W + CT["usb_set_back"]
+    return (X(CT["esp_u"] - Wd / 2), X(CT["esp_u"] + Wd / 2), y0, y0 + 1.6 + 3.2, Z(w0), Z(w0 + L))
 
 
 def dcdc_box():
-    lx, lz, h = CT["dcdc"]
-    x, z = CT["dcdc_xz"]
-    return (x - lx / 2, x + lx / 2, YI + 1.5, YI + 1.5 + h, z - lz / 2, z + lz / 2)
+    lu, lw, h = CT["dcdc"]
+    u, w = CT["dcdc_uw"]
+    return (X(u - lu / 2), X(u + lu / 2), Y(FL + 1.5), Y(FL + 1.5 + h), Z(w - lw / 2), Z(w + lw / 2))
 
 
-def duct_holes(ax, fix, a0):
-    """Schraubenlagen eines Kanalabschnitts (Teil 25: x = 20 / L-20, z = -5 lokal)."""
+def duct_place(seg):
+    """Lage eines Kanalabschnitts: (Achse, fest, von, v) -> Funktion fuer Teil 25/26."""
+    ax, fix, a0, v0 = seg
+    return ax, fix, a0, v0
+
+
+def duct_holes_uw(ax, fix, a0):
+    """Schraubenlagen eines Kanalabschnitts (Teil 25: 20 / L-20 entlang, -5 quer)."""
     out = []
     for d in (20.0, DU["len"] - 20.0):
-        out.append((a0 + d, fix - 5.0) if ax == "x" else (fix + 5.0, a0 + d))
+        out.append((a0 + d, fix - 5.0) if ax == "u" else (fix + 5.0, a0 + d))
     return out
 
 
 def tie_bridges():
-    """Kabelbinder-Bruecken im Boden (x, z, Laufrichtung der Leitung)."""
-    return [(112.0, 214.0, "x"),        # 230 V: L/N/PE hinter dem Einbaustecker (in der Haube)
-            (25.0, 58.0, "x"),          # DC/DC-Ausgang
-            (90.0, 100.0, "x")]         # Signal / 5 V zur Lochrasterplatine
+    """Kabelbinder-Bruecken im Boden (u, w, Laufrichtung)."""
+    return [(160.0, 196.0, "u"),        # 230 V: L/N/PE hinter dem Einbaustecker (in der Haube)
+            (157.0, 42.0, "u"),         # DC/DC-Ausgang
+            (200.0, 88.0, "w")]         # Signal / 5 V zur Lochrasterplatine
 
 
-def joint_bolts():
-    """Teilungsflansche: (Wand, z-Mitte, [y...]) - Bolzen M3 in x-Richtung."""
-    return [("vorn", Z0 + W + 6.0, (-215.0, -175.0)),
-            ("hinten", Z1 - W - 6.0, (-215.0, -175.0)),
-            ("trenn", PZ + 2.0 + 5.0, (-200.0,))]
+def hood_tabs_uw():
+    return [(150.0, HD["w_front"] - 5.0), (176.0, HD["w_front"] - 5.0)]
 
 
 # ---------------------------------------------------------------------------
-# Wanne
+# Steuerkasten - Koerper
 # ---------------------------------------------------------------------------
 
-def _slots_floor(xs, z0, z1):
+def _slots_floor(us, w0, w1, v_top=None):
     m = None
-    for x in xs:
-        s = box(x - SLOT / 2, x + SLOT / 2, YF - 1, YI + 1, z0, z1).edges("|Y").fillet(SLOT / 2 - 0.01)
+    for u in us:
+        s = lbox(u - SLOT / 2, u + SLOT / 2, -1, FL + 1, w0, w1).edges("|Y").fillet(SLOT / 2 - 0.01)
         m = s if m is None else m.union(s)
     return m
 
 
-def _slots_wall_z(xs, zw, y0, y1):
-    """Schlitze in einer Wand quer zu z (Vorder-/Rueckwand)."""
+def _slots_rear(us, v0, v1):
     m = None
-    for x in xs:
-        s = box(x - SLOT / 2, x + SLOT / 2, y0, y1, zw - 1, zw + W + 1).edges("|Z").fillet(SLOT / 2 - 0.01)
+    for u in us:
+        s = lbox(u - SLOT / 2, u + SLOT / 2, v0, v1, SW - W - 1, SW + 1).edges("|Z").fillet(SLOT / 2 - 0.01)
         m = s if m is None else m.union(s)
     return m
 
 
-def _free_x(xs, keep_out, margin=3.0):
+def _free(xs, keep_out, margin):
     return [x for x in xs if all(abs(x - k) > margin + SLOT / 2 for k in keep_out)]
 
 
-def tub_full():
-    m = box(X0, X1, YF, YW, Z0, Z1)
-    m = m.cut(box(X0 + W, X1 - W, YI, YW + 1, Z0 + W, Z1 - W))
-    # Trennwand mit Durchfuehrung (Kanten gerundet = Kantenschutz) zum Gang
-    part = box(X0 + W, X1 - W, YI, S["partition_top"], PZ, PZ + 2.0)
-    part = part.cut(box(100.0, 124.0, YI - 1, YI + 12.0, PZ - 1, PZ + 3).edges("|Z").fillet(2.0))
-    ft, fd = S["plate_flange"]
-    part = part.cut(box(PX0 - 1.5, PX0 + ft + 1.5, YW - fd - 2.0, YW, PZ - 1, PZ + 3))   # Steg Anschlussplatte
-    m = m.union(part)
-    # Einsatzbloecke Deckel/Platte
-    for (x, z) in lid_blocks() + plate_blocks():
-        blk = box(x - 4, x + 4, YW - 14.0, YW, z - 4, z + 4)
-        m = m.union(blk).cut(vcyl(x, z, M3["insert_hole_d"], YW - M3["insert_blind_depth"], 7))
-    # Fussaufnahmen
-    for (x, z) in S["feet"]:
-        m = m.union(vcyl(x, z, 16.0, YI - 0.5, S["foot_peg_l"] - S["floor"] + 0.5))
-        m = m.cut(vcyl(x, z, S["foot_peg_d"] + 0.2, YF - 1, S["foot_peg_l"] + 1.0))
-        for k in range(3):                   # Hinterschnitte fuer die Widerhaken des Fusses (Rastung)
-            m = m.cut(cq.Workplane("XY").add(cq.Solid.makeCone(S["foot_peg_d"] / 2 + 0.4, S["foot_peg_d"] / 2 - 0.15, 1.7,
-                                                               cq.Vector(x, YF + 1.45 + 2.4 * k, z), cq.Vector(0, 1, 0))))
-    # Netzteil: 4x M4 von unten (M4 x 6 + Scheibe 0,8 -> 2,2 mm im Netzteil)
-    for (x, z) in psu_holes():
-        m = m.cut(vcyl(x, z, 4.5, YF - 1, S["floor"] + 2))
-    # Kabelkanaele im Boden: M3 von unten mit Mutter im Kanal
-    for (ax, fix, a0, y0) in DU["segments"]:
-        if y0 != YI:
-            continue
-        for (x, z) in duct_holes(ax, fix, a0):
-            m = m.cut(vcyl(x, z, M3["clearance_hole_d"], YF - 1, S["floor"] + 2))
+def kasten():
+    m = lbox(0, SU, 0, VT, 0, SW)
+    m = m.cut(lbox(W, SU - W, FL, VT + 1, W, SW - W))
+    # Schienenblock an der Ventilatorseite, Nut fuer die Schiene (vorn offen, hinten Anschlag)
+    bu, bv = K["block"]
+    m = m.union(lbox(0, bu, 0, bv, 0, SW))
+    w_stop = FP["rail_z"][1] - Z0 + 0.5
+    m = m.cut(rail_solid(Z0 - 1.0, Z(w_stop), off=FP["rail_clear"]))
+    # Rastarm im Block: oben Schlitz 1,6 mm, seitlich Schlitz 0,7 mm, vorne
+    # ueber dem Nocken freigeraeumt, Zahn mit Einlaufschraege vorn
+    L = latch_geometry()
+    xr = FP["x"][1] + FP["rail_depth"] + FP["rail_clear"]
+    m = m.cut(box(X0 - 1, xr + 0.7, L["arm_top"], L["arm_top"] + 1.6, Z0 - 1, L["z_root"]))
+    m = m.cut(box(xr, xr + 0.7, L["yt"], L["arm_top"] + 0.1, Z0 - 1, L["z_root"]))
+    m = m.cut(box(L["x0"], xr, L["yt"], L["arm_y0"], Z0 - 1, L["bump"][1] + 1.5))
+    tooth = (cq.Workplane("YZ").polyline([(L["arm_y0"] + 0.01, Z0), (L["tooth_y0"] + 0.6, Z0),
+                                           (L["tooth_y0"], Z0 + 1.2), (L["tooth_y0"], L["z_back"]),
+                                           (L["arm_y0"] + 0.01, L["z_back"])]).close()
+             .extrude(L["x1"] - L["x0"] - 0.6).translate((L["x0"] + 0.3, 0, 0)))
+    m = m.union(tooth)
+    # Griffmulde ueber der Armspitze (Arm mit dem Fingernagel anheben)
+    m = m.cut(box(X0 - 1, X0 + 9.0, L["arm_top"] + 1.6, L["arm_top"] + 9.0, Z0 - 1, Z0 + 6.0))
+    # Deckel-Einsatzbloecke
+    for (u, w) in lid_blocks():
+        m = m.union(lbox(u - 4, u + 4, VT - 14.0, VT, w - 4, w + 4))
+        m = m.cut(lvcyl(u, w, M3["insert_hole_d"], VT - M3["insert_blind_depth"], 7))
+    # Fussaufnahmen (Zapfen von unten)
+    for (u, w) in K["feet_uw"]:
+        m = m.union(lvcyl(u, w, 16.0, FL - 0.5, FO["peg_l"] - FL + 1.0))
+        m = _foot_socket(m, X(u), Z(w), Y0, FL)
+    # Netzteil: 4 Augen (Luft darunter), M4 von unten mit versenktem Kopf
+    hb = K["psu_boss_h"]
+    for (u, w) in psu_holes_uw():
+        m = m.union(lvcyl(u, w, 10.0, FL - 0.5, hb + 0.5))
+        m = m.cut(lvcyl(u, w, 4.5, -1, FL + hb + 2))
+        m = m.cut(lvcyl(u, w, 8.0, -1, 3.0 + 1))
     # Lochraster-Abstandshalter (M2,5 selbstschneidend)
-    for (x, z) in perf_holes():
-        m = m.union(vcyl(x, z, 6.0, YI - 0.5, CT["standoff_h"] + 0.5)).cut(
-            vcyl(x, z, CT["perf_hole_d"], YI, CT["standoff_h"] + 1))
-    # DC/DC-Mulde (Waende 3 mm hoch) + Reserve Stufe 2: INA226-Mulde, Shunt-Augen
-    for (bx, bz, cx, cz) in ((CT["dcdc"][0], CT["dcdc"][1]) + tuple(CT["dcdc_xz"]),
-                             (CT["ina"][0], CT["ina"][1]) + tuple(CT["ina_xz"])):
-        rim = box(cx - bx / 2 - 2, cx + bx / 2 + 2, YI - 0.5, YI + 3, cz - bz / 2 - 2, cz + bz / 2 + 2)
-        rim = rim.cut(box(cx - bx / 2 - 0.3, cx + bx / 2 + 0.3, YI, YI + 4, cz - bz / 2 - 0.3, cz + bz / 2 + 0.3))
-        rim = rim.cut(box(cx - 6, cx + 6, YI, YI + 4, cz - bz / 2 - 3, cz + bz / 2 + 3))   # Kabelbinder quer
+    for (u, w) in perf_holes_uw():
+        m = m.union(lvcyl(u, w, 6.0, FL - 0.5, CT["standoff_h"] + 0.5)).cut(
+            lvcyl(u, w, CT["perf_hole_d"], FL, CT["standoff_h"] + 1))
+    # DC/DC-Mulde und Reserve Stufe 2 (INA226-Mulde, Shunt-Augen fuer M4-Einsaetze)
+    for (bu_, bw_, cu, cw) in ((CT["dcdc"][0], CT["dcdc"][1]) + tuple(CT["dcdc_uw"]),
+                               (CT["ina"][0], CT["ina"][1]) + tuple(CT["ina_uw"])):
+        rim = lbox(cu - bu_ / 2 - 2, cu + bu_ / 2 + 2, FL - 0.5, FL + 3, cw - bw_ / 2 - 2, cw + bw_ / 2 + 2)
+        rim = rim.cut(lbox(cu - bu_ / 2 - 0.3, cu + bu_ / 2 + 0.3, FL, FL + 4, cw - bw_ / 2 - 0.3, cw + bw_ / 2 + 0.3))
+        rim = rim.cut(lbox(cu - 6, cu + 6, FL, FL + 4, cw - bw_ / 2 - 3, cw + bw_ / 2 + 3))
         m = m.union(rim)
-    for (x, z) in CT["shunt_holes"]:
-        m = m.union(vcyl(x, z, 9.0, YI - 0.5, 7.5)).cut(vcyl(x, z, 4.0, YI + 0.5, 7.5))
+    for (u, w) in CT["shunt_holes"]:
+        m = m.union(lvcyl(u, w, 9.0, FL - 0.5, 7.5)).cut(lvcyl(u, w, 4.0, FL + 0.5, 7.5))
+    # Haube: 2 Augen mit Einsatz
+    for (u, w) in hood_tabs_uw():
+        m = m.union(lvcyl(u, w, 9.0, FL - 0.5, 6.5)).cut(lvcyl(u, w, M3["insert_hole_d"], FL + 0.1, 6.5))
+    # Bodenrippe neben dem Netzteil (begrenzt das Bodenfeld des Steuerraums)
+    m = m.union(lbox(PSU["u1"] + 1.5, PSU["u1"] + 3.5, FL - 0.5, FL + 6.0, 40.0, HD["w_front"] - 8.0))
     # Kabelbinder-Bruecken
-    for (x, z, run) in tie_bridges():
-        if run == "x":
-            br = box(x - 1.5, x + 1.5, YI - 0.5, YI + 7, z - 6, z + 6).cut(box(x - 2, x + 2, YI - 1, YI + 4, z - 3, z + 3))
+    for (u, w, run) in tie_bridges():
+        if run == "u":
+            br = lbox(u - 6, u + 6, FL - 0.5, FL + 7, w - 1.5, w + 1.5).cut(lbox(u - 3, u + 3, FL - 1, FL + 4, w - 2, w + 2))
         else:
-            br = box(x - 6, x + 6, YI - 0.5, YI + 7, z - 1.5, z + 1.5).cut(box(x - 3, x + 3, YI - 1, YI + 4, z - 2, z + 2))
+            br = lbox(u - 1.5, u + 1.5, FL - 0.5, FL + 7, w - 6, w + 6).cut(lbox(u - 2, u + 2, FL - 1, FL + 4, w - 3, w + 3))
         m = m.union(br)
-    # Haube 230 V: 2 Laschen mit M3 + Mutter unter dem Boden
-    for x in hood_tab_x():
-        m = m.cut(vcyl(x, HD["z0"] - 5.0, M3["clearance_hole_d"], YF - 1, S["floor"] + 2))
+    # Kabelkanal im Boden: M3 von unten, Mutter im Kanal
+    for seg in DU["segments"]:
+        ax, fix, a0, v0 = seg
+        if abs(v0 - FL) > 1e-6:
+            continue
+        for (u, w) in duct_holes_uw(ax, fix, a0):
+            m = m.cut(lvcyl(u, w, M3["clearance_hole_d"], -1, FL + 2))
+            m = m.cut(lvcyl(u, w, 6.2, -1, 2.0 + 1))
     # --- Oeffnungen ---
-    # C14 (hochkant) in der Rueckwand, Wand lokal auf panel_t abgedueunnt (von innen)
-    x0, x1, y0, y1 = inlet_cut()
-    m = m.cut(box(x0, x1, y0, y1, Z1 - W - 1, Z1 + 1))
-    pw = (IN["frame"][1] if IN["vertical"] else IN["frame"][0]) / 2 + 3
-    ph = (IN["frame"][0] if IN["vertical"] else IN["frame"][1]) / 2 + 3
-    m = m.cut(box(IN["x"] - pw, min(IN["x"] + pw, X1 - W), IN["y"] - ph, IN["y"] + ph,
-                  Z1 - W - 0.01, Z1 - IN["panel_t"]))
+    # C14 waagerecht in der Rueckwand, Wand lokal auf panel_t (von innen)
+    u0, u1, v0, v1 = inlet_cut_uv()
+    m = m.cut(lbox(u0, u1, v0, v1, SW - W - 1, SW + 1))
+    fw, fh = IN["frame"]
+    m = m.cut(lbox(IN["u"] - fw / 2 - 3, IN["u"] + fw / 2 + 3, max(FL, IN["v"] - fh / 2 - 3), IN["v"] + fh / 2 + 3,
+                   SW - W - 0.01, SW - IN["panel_t"]))
+    # GX12 (8-polig) und XT60 in der Rueckwand
+    g = CN["gx12"]
+    m = m.cut(lzcyl(g["u"], g["v"], g["d"], SW - W - 1, W + 2))
+    xt = CN["xt60"]
+    m = m.cut(lbox(xt["u"] - xt["cut"][0] / 2, xt["u"] + xt["cut"][0] / 2, xt["v"] - xt["cut"][1] / 2,
+                   xt["v"] + xt["cut"][1] / 2, SW - W - 1, SW + 1))
+    for du in (-xt["holes"] / 2, xt["holes"] / 2):
+        m = m.cut(lzcyl(xt["u"] + du, xt["v"], xt["hole_d"], SW - W - 1, W + 2))
     # USB (Vorderwand)
     uw, uh = CT["usb_opening"]
-    m = m.cut(box(CT["esp_x"] - uw / 2, CT["esp_x"] + uw / 2, CT["usb_y"] - uh / 2, CT["usb_y"] + uh / 2,
-                  Z0 - 1, Z0 + W + 1).edges("|Z").fillet(2.0))
-    # Lueftung: Boden vor und hinter dem Netzteil (Zuluft), Rueckwand oben (Abluft),
-    # Vorderwand unten/oben (Steuerraum)
-    xs = [-117.0 + 7.0 * i for i in range(28) if -117.0 + 7.0 * i < HD["x0"] - 4]
-    feet_x = [f[0] for f in S["feet"]]
-    m = m.cut(_slots_floor(_free_x(xs, [S["split_x"]] + feet_x, 4.0), PZ + 3.0, PSU["z0"] - 1.5))
-    m = m.cut(_slots_floor(_free_x(xs, [S["split_x"]] + feet_x, 9.0), PSU["z1"] + 2.0, Z1 - W - 3.0))
-    blk_x = [b[0] for b in lid_blocks()]
-    m = m.cut(_slots_wall_z(_free_x(xs, blk_x + [S["split_x"]], 6.0), Z1 - W, -190.0, -178.0))
-    xf = [-112.0 + 8.0 * i for i in range(19) if -112.0 + 8.0 * i < 60.0]
-    m = m.cut(_slots_wall_z(_free_x(xf, [S["split_x"]] + blk_x, 6.0), Z0, YI + 3.0, YI + 13.0))
-    m = m.cut(_slots_wall_z(_free_x(xf, [S["split_x"]] + blk_x, 6.0), Z0, -186.0, -178.0))
-    return m
-
-
-def hood_tab_x():
-    return (102.0, 113.0)      # Laschen nicht unter den Plattenbloecken (x >= 121): Haube hebt senkrecht ab
-
-
-def _joint_flanges(side):
-    """Flansche an der Teilung: side -1 links (x -3..0), +1 rechts (0..3)."""
-    sx = S["split_x"]
-    xa, xb = (sx - 3.0, sx) if side < 0 else (sx, sx + 3.0)
-    m = None
-    for (wall, zc, ys) in joint_bolts():
-        if wall == "trenn":
-            f = box(xa, xb, YI, S["partition_top"], PZ + 2.0, PZ + 12.0)
-        else:
-            f = box(xa, xb, YI, YW, zc - 6.0, zc + 6.0)
-        for y in ys:
-            f = f.cut(xcyl(y, zc, M3["clearance_hole_d"], xa - 1, 5))
-        m = f if m is None else m.union(f)
-    return m
-
-
-def tub_half(side):
-    full = tub_full()
-    sx = S["split_x"]
-    if side < 0:
-        m = full.intersect(box(X0 - 1, sx, YF - 1, YT + 1, Z0 - 1, Z1 + 1))
-    else:
-        m = full.intersect(box(sx, X1 + 1, YF - 1, YT + 1, Z0 - 1, Z1 + 1))
-    return m.union(_joint_flanges(side))
-
-
-# ---------------------------------------------------------------------------
-# Deckel, Anschlussplatte, Haube, Fuss, Pruefteil
-# ---------------------------------------------------------------------------
-
-def lid():
-    xr = PX0
-    m = box(X0, xr, YW, YT, Z0, Z1)
-    rh, rt = S["lid_rib_h"], S["lid_rib_t"]
-    xa, xb = X0 + W + 10.0, xr - S["ledge_w"] - 2.0
-    za, zb = Z0 + W + 10.0, Z1 - W - 10.0
-    for x in S["lid_ribs_x"]:
-        # Rippe ueber der Teilung endet vor den Teilungsflanschen (z = 40 / 252 +- 6)
-        a, b = (Z0 + W + 16.0, Z1 - W - 16.0) if abs(x - S["split_x"]) < 4.0 else (za, zb)
-        m = m.union(box(x - rt / 2, x + rt / 2, YW - rh, YW, a, b))
-    for z in S["lid_ribs_z"]:
-        m = m.union(box(xa, xb, YW - rh, YW, z - rt / 2, z + rt / 2))
-    for (x, z) in damper_points():           # M5-Einsaetze fuer die Daempfer
-        m = m.union(vcyl(x, z, 12.0, YW - rh, rh + 0.1)).cut(vcyl(x, z, 6.4, YT - 12.0, 13))
-    for (x, z) in lid_blocks() + ledge_inserts():
-        m = m.cut(vcyl(x, z, M3["clearance_hole_d"], YW - 1, S["lid_t"] + 2))
-        m = m.cut(vcyl(x, z, 6.2, YT - 1.8, 2))
-    # Schlitze: ueber dem Netzteilluefter (Ansaugung) und an der Hinterkante (Abluft)
-    fx, fz = psu_fan()
-    r = PSU["fan_d"] / 2.0 - 2
-    for k in range(-4, 5):
-        x = fx + 6.0 * k
-        h = math.sqrt(max(r * r - (6.0 * k) ** 2, 0.0))
-        if h > 8:
-            m = m.cut(box(x - SLOT / 2, x + SLOT / 2, YW - 1, YT + 1, fz - h, fz + h).edges("|Y").fillet(1.49))
-    for i in range(26):
-        x = -115.0 + 7.0 * i
-        if x > xr - S["ledge_w"] - 6 or any(abs(x - rx) < 4 for rx in S["lid_ribs_x"]):
-            continue
-        m = m.cut(box(x - SLOT / 2, x + SLOT / 2, YW - 1, YT + 1, 238.0, 252.0).edges("|Y").fillet(1.49))
-    return m
-
-
-def plate():
-    ft, fd = S["plate_flange"]
-    m = box(PX0, X1, YW, YT, Z0, Z1)
-    m = m.union(box(PX0, PX0 + ft, YW - fd, YW, Z0 + W + 0.5, Z1 - W - 0.5))
-    m = m.union(box(PX0 - S["ledge_w"], PX0 + 0.01, YW - 4.0, YW, Z0 + W + 0.5, Z1 - W - 0.5))   # Auflage Deckel
-    for (x, z) in ledge_inserts():
-        m = m.union(box(x - 3, x + 3, YW - 10.0, YW - 3.99, z - 5, z + 5))
-    for (x, z) in ledge_inserts():
-        m = m.cut(vcyl(x, z, M3["insert_hole_d"], YW - M3["insert_blind_depth"], M3["insert_blind_depth"] + 1))
-    for (x, z) in plate_blocks():
-        m = m.cut(vcyl(x, z, M3["clearance_hole_d"], YW - 1, S["lid_t"] + 2))
-        m = m.cut(vcyl(x, z, 6.2, YT - 1.8, 2))
-    # Steckverbinder
-    xc = CN["x"]
-    xt = CN["xt60"]
-    m = m.cut(box(xc - xt["cut"][1] / 2, xc + xt["cut"][1] / 2, YW - 1, YT + 1,
-                  xt["z"] - xt["cut"][0] / 2, xt["z"] + xt["cut"][0] / 2))
-    for dz in (-xt["holes"] / 2, xt["holes"] / 2):
-        m = m.cut(vcyl(xc, xt["z"] + dz, xt["hole_d"], YW - 1, S["lid_t"] + 2))
-    m = m.cut(vcyl(xc, CN["gx12"]["z"], CN["gx12"]["d"], YW - 1, S["lid_t"] + 2))
-    g = CN["gx16"]
-    m = m.cut(vcyl(xc, g["z"], g["d"], YW - 1, S["lid_t"] - g["knockout"] + 1))      # Ausbrechscheibe oben
-    m = m.cut(vcyl(xc, g["z"], g["d"] + 0.8, YT - g["knockout"] - 0.4, 0.4))          # Sollbruchrille
-    # Kanal Sockel -> Ventilator: M3 + Mutter unter der Platte
-    ax, fix, a0, y0 = DU["segments"][2]
-    for (x, z) in duct_holes(ax, fix, a0):
-        m = m.cut(vcyl(x, z, M3["clearance_hole_d"], YW - 1, S["lid_t"] + 2))
+    m = m.cut(lbox(CT["esp_u"] - uw / 2, CT["esp_u"] + uw / 2, CT["usb_v"] - uh / 2, CT["usb_v"] + uh / 2,
+                   -1, W + 1).edges("|Z").fillet(2.0))
+    # Lueftung: Boden unter dem Netzteil, Rueckwand oben ueber den Klemmen 4-9 (Abluft nach hinten)
+    keep = [a for (a, _) in psu_holes_uw()] + [u for (u, _) in K["feet_uw"]]
+    us = _free([PSU["u0"] + 6.0 + 7.0 * i for i in range(16) if PSU["u0"] + 6.0 + 7.0 * i < PSU["u1"] - 5],
+               keep, 6.0)
+    m = m.cut(_slots_floor(us, 50.0, 170.0))
+    m = m.cut(_slots_rear([22.0 + 7.0 * i for i in range(10)], 44.0, 60.0))
     return m
 
 
 def hood():
     t = HD["t"]
-    x0, z0, yt = HD["x0"], HD["z0"], HD["top"]
-    xw, zw = X1 - W - 0.3, Z1 - W - 0.3
-    ypsu = YI + PSU["size"][2]
-    top = box(x0, xw, yt - t, yt, z0, zw)
-    front = box(x0, xw, YI + 0.2, yt, z0, z0 + t)
-    front = front.cut(box(x0 - 1, PSU["x1"] + 0.3, YI - 1, ypsu + 0.3, z0 - 1, z0 + t + 1))
-    side = box(x0, x0 + t, ypsu + 0.2, yt, z0, zw)
-    back = box(x0, PSU["x1"] + 0.3, YI + 0.2, yt, PSU["z1"] + 1.0, PSU["z1"] + 1.0 + t)
-    m = top.union(front).union(side).union(back)
-    for x in hood_tab_x():                    # Laschen am Boden, M3 + Mutter unter dem Boden
-        tab = box(x - 5, x + 5, YI, YI + 2.5, z0 - 10.0, z0 + t)
-        m = m.union(tab.cut(vcyl(x, z0 - 5.0, M3["clearance_hole_d"], YI - 1, 5)))
-    for i in range(5):                        # Schlitze 3 mm (fingersicher)
-        x = x0 + 12.0 + 8.0 * i
-        m = m.cut(box(x - SLOT / 2, x + SLOT / 2, yt - t - 1, yt + 1, z0 + 8, z0 + 30).edges("|Y").fillet(1.49))
+    u0, u1, vt = HD["u0"], HD["u1"], HD["v_top"]
+    wf, wfp = HD["w_front"], HD["w_front_psu"]
+    wr = SW - W - 0.2
+    vpsu = PSU["v0"] + PSU["size"][2]
+    top = lbox(u0, u1, vt - t, vt, wf, wr)
+    front = lbox(PSU["u1"] + 0.3, u1, FL + 0.2, vt, wf, wf + t)
+    front_psu = lbox(u0, PSU["u1"] + 0.3 + t, vpsu + 0.2, vt, wfp, wfp + t)
+    side_in = lbox(u0, u0 + t, vpsu + 0.2, vt, wfp, wr).union(lbox(u0, u0 + t, FL + 0.2, vt, PSU["w1"] + 0.3, wr))
+    side_out = lbox(u1 - t, u1, FL + 0.2, vt, wf, wr)
+    m = top.union(front).union(front_psu).union(side_in).union(side_out)
+    for (u, w) in hood_tabs_uw():
+        tab = lbox(u - 5, u + 5, FL + 6.0, FL + 8.5, w - 5, wf + 0.01)
+        m = m.union(tab.cut(lvcyl(u, w, M3["clearance_hole_d"], FL, 12)))
+    for i in range(6):                         # Schlitze 3 mm (fingersicher)
+        u = u1 - 14.0 - 8.0 * i
+        m = m.cut(lbox(u - SLOT / 2, u + SLOT / 2, vt - t - 1, vt + 1, wf + 6, wf + 26).edges("|Y").fillet(1.49))
+    return m
+
+
+def lid():
+    m = lbox(0, SU, VT, SV, 0, SW)
+    rh, rt = K["lid_ribs_h"], K["lid_rib_t"]
+    for u in K["lid_rib_pos"]:
+        m = m.union(lbox(u - rt / 2, u + rt / 2, VT - rh, VT, W + 12, K["lid_rib_wmax"]))
+    for w in K["lid_rib_pos"]:
+        m = m.union(lbox(W + 12, SU - W - 12, VT - rh, VT, w - rt / 2, w + rt / 2))
+    for (u, w) in lid_blocks():
+        m = m.cut(lvcyl(u, w, M3["clearance_hole_d"], VT - 1, K["lid_t"] + 2))
+        m = m.cut(lvcyl(u, w, 6.2, SV - 1.8, 2))
+    # Kanaele auf dem Deckel: M3 + Mutter im Kanal
+    for seg in DU["segments"]:
+        ax, fix, a0, v0 = seg
+        if abs(v0 - SV) > 1e-6:
+            continue
+        for (u, w) in duct_holes_uw(ax, fix, a0):
+            m = m.cut(lvcyl(u, w, M3["clearance_hole_d"], VT - rh - 1, K["lid_t"] + rh + 2))
+    # Schlitze ueber dem Netzteilluefter (zwischen den Rippen)
+    fu, fw = psu_fan_uw()
+    r = PSU["fan_d"] / 2.0 - 2
+    for k in range(-4, 5):
+        u = fu + 6.0 * k
+        h = math.sqrt(max(r * r - (6.0 * k) ** 2, 0.0))
+        if h > 8 and all(abs(u - ur) > 4.0 for ur in K["lid_rib_pos"]):
+            m = m.cut(lbox(u - SLOT / 2, u + SLOT / 2, VT - rh - 1, SV + 1, fw - h, fw + h).edges("|Y").fillet(1.49))
     return m
 
 
 def foot():
     """Fuss TPU 68D, Koordinaten: Kontaktflaeche y = 0, Zapfen nach oben."""
-    d, h = S["foot_d"], S["foot_h"]
-    m = vcyl(0, 0, d, 0, h).edges(">Y").chamfer(1.0)
-    pd, pl = S["foot_peg_d"], S["foot_peg_l"]
+    d, h = FO["d"], FO["h"]
+    m = vcyl(0, 0, d, 0, h).edges(">Y").chamfer(0.8)
+    pd, pl = FO["peg_d"], FO["peg_l"]
     peg = vcyl(0, 0, pd, h - 0.01, pl)
-    for k in range(3):                         # Widerhaken
-        y = h + 1.5 + 2.4 * k
+    for k in range(2):                         # Widerhaken
+        y = h + 1.2 + 2.2 * k
         peg = peg.union(cq.Workplane("XY").add(cq.Solid.makeCone(pd / 2 + 0.35, pd / 2 - 0.2, 1.6,
                                                                   cq.Vector(0, y, 0), cq.Vector(0, 1, 0))))
-    peg = peg.cut(vcyl(0, 0, 4.0, h + 1.0, pl))                      # federt beim Einstecken
-    peg = peg.cut(box(-0.75, 0.75, h + 2.0, h + pl + 1, -pd, pd))
+    peg = peg.cut(vcyl(0, 0, 4.0, h + 0.8, pl))                      # federt beim Einstecken
+    peg = peg.cut(box(-0.75, 0.75, h + 1.5, h + pl + 1, -pd, pd))
     m = m.union(peg)
-    gw, gd = S["foot_texture"]
+    gw, gd = FO["texture"]
     n = int(d / 3.0) + 1
     for i in range(-n, n + 1):                 # Kreuzrillen in der Kontaktflaeche
         m = m.cut(box(i * 3.0 - gw / 2, i * 3.0 + gw / 2, -1, gd, -d, d))
@@ -427,16 +480,16 @@ def c14_test():
 
 
 def masses_purchased():
-    """Huellquader der Kaufteile im Sockel (fuer Baugruppe/Kollision)."""
+    """Huellquader der Kaufteile im Kasten (fuer Baugruppe/Kollision)."""
     body, _ = inlet_body()
-    x0, x1, y0, y1 = inlet_cut()
     fw, fh = IN["frame"]
     if IN["vertical"]:
         fw, fh = fh, fw
     return dict(
         netzteil=psu_box(),
         c14=body,
-        c14_front=(IN["x"] - fw / 2, IN["x"] + fw / 2, IN["y"] - fh / 2, IN["y"] + fh / 2, Z1, Z1 + 4.0),
+        c14_front=(X(IN["u"] - fw / 2), X(IN["u"] + fw / 2), Y(IN["v"] - fh / 2), Y(IN["v"] + fh / 2),
+                   Z(SW), Z(SW + 4.0)),
         lochraster=perf_box(),
         esp32=esp_box(),
         dcdc=dcdc_box(),
