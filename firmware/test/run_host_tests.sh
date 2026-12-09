@@ -30,19 +30,27 @@ fi
 echo "Compiler: ${CXX[*]}"
 
 # --- ArduinoJson ------------------------------------------------------
+# Die Namen der Build-Umgebungen stehen in platformio.ini und aendern
+# sich mit den Ausbaustufen; deshalb wird die Bibliothek gesucht und
+# nicht an einem festen Pfad erwartet. Gesucht wird auch im
+# Hauptarbeitsverzeichnis daneben: In einem git-worktree gibt es
+# .pio/ in der Regel noch nicht.
 AJ=""
 for cand in \
-    .pio/libdeps/esp32s3/ArduinoJson/src \
+    .pio/libdeps/*/ArduinoJson/src \
+    ../.pio/libdeps/*/ArduinoJson/src \
     "${HOME}/.platformio/lib/ArduinoJson/src" \
     /usr/include ; do
   if [ -f "${cand}/ArduinoJson.h" ]; then AJ="${cand}"; break; fi
 done
 if [ -z "${AJ}" ]; then
-  AJ="$(find . "${HOME}/.platformio" -name ArduinoJson.h -path '*/src/*' \
+  AJ="$(find . .. "${HOME}/projekte" "${HOME}/.platformio" \
+        -name ArduinoJson.h -path '*/src/*' \
         2>/dev/null | head -1 | xargs -r dirname || true)"
 fi
 if [ -z "${AJ}" ]; then
-  echo "ArduinoJson nicht gefunden. Einmal 'pio pkg install -e esp32s3'" >&2
+  echo "ArduinoJson nicht gefunden. Einmal" >&2
+  echo "  pio pkg install -e esp32_stufe1" >&2
   echo "ausfuehren oder die Bibliothek nach lib/ legen." >&2
   exit 1
 fi

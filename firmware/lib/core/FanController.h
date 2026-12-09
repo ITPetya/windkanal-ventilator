@@ -163,6 +163,15 @@ class FanController {
   float throttle_out_ = 0.0f;
   float overspeed_offset_pct_ = 0.0f;  ///< Begrenzer in der Betriebsart Gasvorgabe
 
+  // Gedaechtnis gegen Protokollfluten (Messrechner B2): Ein Client, der
+  // zweimal je Sekunde denselben Sollwert in einen Sperrbereich legt,
+  // erzeugte sonst zwei Warnungen je Sekunde. Das Protokoll fasst 150
+  // Eintraege - die echte Vorgeschichte waere nach 75 s verdraengt, und
+  // jede Zeile geht zusaetzlich in die Datei im Flash.
+  // -1 heisst "nichts gemerkt".
+  float adjust_logged_request_ = -1.0f;
+  float adjust_logged_target_ = -1.0f;
+
   uint32_t arming_started_ms_ = 0;
   uint32_t energized_since_ms_ = 0;
   Fault pending_fault_{};   ///< leichter Fehler, Rampe laeuft noch

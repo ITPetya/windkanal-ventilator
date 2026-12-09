@@ -57,6 +57,26 @@ std::string strField(JsonObjectConst o, const char* field) {
   return (v != nullptr) ? std::string(v) : std::string();
 }
 
+/// Liest `field` als Zahl. `ok` wird false, wenn das Feld fehlt oder
+/// keine Zahl ist.
+///
+/// Warum nicht `o[field] | 0.0f`: Dieser Ausdruck liefert fuer ein
+/// FEHLENDES und fuer ein FALSCH GETYPTES Feld denselben Wert wie fuer
+/// eine echte 0. `{"cmd":"throttle","value":"42.3"}` - die Zahl in
+/// Anfuehrungszeichen, ein naheliegender Fehler in einem
+/// Messrechnerprogramm - waere damit stillschweigend als "Gas 0 %"
+/// durchgegangen und haette den Ventilator heruntergefahren, quittiert
+/// mit {"ok":true}. Eine Ablehnung mit Klartext ist hier das
+/// Freundlichere.
+float numField(JsonObjectConst o, const char* field, bool& ok) {
+  ok = false;
+  if (o.isNull()) return 0.0f;
+  JsonVariantConst v = o[field];
+  if (v.isNull() || !v.is<float>()) return 0.0f;
+  ok = true;
+  return v.as<float>();
+}
+
 }  // namespace
 
 // =====================================================================
@@ -481,10 +501,16 @@ void WebServerApp::registerRoutes() {
     }
     if (!app_->lock(20)) return;
     CommandResult res = CommandResult::accept();
-    if (kind == "sp") {
-      res = app_->controller().setSpeedSetpoint(doc["v"] | 0.0f, now);
-    } else if (kind == "th") {
-      res = app_->controller().setThrottleSetpoint(doc["v"] | 0.0f, now);
+    if (kind == "sp" || kind == "th") {
+      bool num = false;
+      const float v = numField(doc.as<JsonObjectConst>(), "v", num);
+      if (!num) {
+        res = CommandResult::reject("v fehlt oder ist keine Zahl");
+      } else if (kind == "sp") {
+        res = app_->controller().setSpeedSetpoint(v, now);
+      } else {
+        res = app_->controller().setThrottleSetpoint(v, now);
+      }
     } else if (kind == "stop") {
       res = app_->controller().stop(now);
     } else if (kind == "estop") {
@@ -879,9 +905,15 @@ void WebServerApp::handleCommand(AsyncWebServerRequest* request,
   } else if (cmd == "clear_fault") {
     res = app_->controller().clearFault(now);
   } else if (cmd == "setpoint") {
-    res = app_->controller().setSpeedSetpoint(o["value"] | 0.0f, now);
+    bool num = false;
+    const float v = numField(o, "value", num);
+    res = num ? app_->controller().setSpeedSetpoint(v, now)
+              : CommandResult::reject("value fehlt oder ist keine Zahl");
   } else if (cmd == "throttle") {
-    res = app_->controller().setThrottleSetpoint(o["value"] | 0.0f, now);
+    bool num = false;
+    const float v = numField(o, "value", num);
+    res = num ? app_->controller().setThrottleSetpoint(v, now)
+              : CommandResult::reject("value fehlt oder ist keine Zahl");
   } else if (cmd == "mode") {
     const std::string v = strField(o, "value");
     if (v == "speed") {

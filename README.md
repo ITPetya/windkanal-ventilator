@@ -530,6 +530,17 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
 - [x] Etappe F5: Weboberflaeche fuer das Handy (LittleFS, 72 kB)
 - [x] Etappe F6: Schnittstellenbeschreibung und Inbetriebnahmeanleitung
       (`docs/Steuerung-API.md`, `docs/Steuerung-Inbetriebnahme.md`)
+- [x] Schnittstelle zum Messrechner (Antwort auf
+      `messeinrichtung/docs/Schnittstellen.md` B1-B4,
+      s. `docs/Antwort_Messeinrichtung_Firmware.md`): Gasvorgabe mit
+      0,1 % Auflösung bestaetigt und durch Tests festgehalten,
+      `value` muss eine Zahl sein (vorher wurde `"42.3"` still als 0
+      gelesen), Sollwert im Sperrbereich wird nur noch einmal statt
+      zweimal je Sekunde protokolliert, Abschnitt "Empfohlenes
+      Vorgehen fuer Messrechner" in der API-Beschreibung. Im
+      Simulationsbetrieb bleibt der Reglerausgang jetzt im Leerlauf -
+      vorher lief ein angeschlossener Motor mit gerechneten
+      Abschaltgrenzen
 - [x] Ausbaustufe 1 (Rev. 5): klassisches ESP32-DevKit (4 MB, eigene
       Partitionstabelle mit zwei OTA-Slots), Not-Aus-Eingang entfernt
       (Zwischenstecker netzseitig), Gasbegrenzung aus KV und

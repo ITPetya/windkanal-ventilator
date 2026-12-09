@@ -215,6 +215,17 @@ Hardware vollstaendig entwickeln und pruefen. `simulate` sagt, dass
 die Zahlen gerechnet sind - ein Messprogramm sollte sie nicht als
 Messergebnis ablegen.
 
+**Im Simulationsbetrieb bleibt der Reglerausgang im Leerlauf**
+(1000 µs); ein angeschlossener Motor laeuft nicht an. Das ist keine
+Einschraenkung, sondern Voraussetzung: Drehzahl, Strom, Vibration und
+Temperatur kommen aus dem Modell, also wuerden Ueberdrehzahl-,
+Ueberstrom-, Vibrations- und Temperaturabschaltung einen wirklich
+laufenden Motor nicht schuetzen. Alles andere laeuft vollstaendig -
+Zustandsmaschine, Rampen, Regler, Abschaltungen, Totmann, Oberflaeche
+und diese Schnittstelle. In der Telemetrie zeigt `thr` den gerechneten
+Stellwert und `esc_us` den echten Pinzustand (1000); die Abweichung
+ist der verlaesslichste Hinweis, dass nichts hinausgeht.
+
 Was in Stufe 1 abgelehnt wird (jeweils `409` mit Klartext):
 
 | Befehl | Grund |
@@ -375,12 +386,16 @@ Content-Type: application/json
 | `stop` | – | Rampe auf null |
 | `estop` | – | sofort Leerlaufsignal, verriegelt |
 | `clear_fault` | – | quittieren (-> `locked`) |
-| `setpoint` | `value` 1/min | Solldrehzahl |
-| `throttle` | `value` % | Gasvorgabe (nur `mode=throttle`) |
+| `setpoint` | `value` 1/min | Solldrehzahl, Gleitkommazahl |
+| `throttle` | `value` % | Gasvorgabe (nur `mode=throttle`), Gleitkommazahl, Auflösung 0,1 % (s. Abschnitt 8a) |
 | `mode` | `value` `speed`\|`throttle` | nur im Stillstand |
 | `test_mode` | `value` bool, `confirm` | Ueberdrehzahl, s. unten |
 | | | in Stufe 1 hebt er allein die Gasgrenze; **es wird dabei keine Drehzahl ueberwacht** |
-| `simulate` | `value` bool | Simulationsbetrieb, nur im Stillstand |
+| `simulate` | `value` bool | Simulationsbetrieb, nur im Stillstand; **der Reglerausgang bleibt dabei im Leerlauf**, und die Einstellung wird mitgespeichert (ueberdauert den Neustart) |
+
+Bei `setpoint` und `throttle` muss `value` eine **Zahl** sein. Eine Zahl
+in Anfuehrungszeichen oder ein fehlendes Feld werden mit `409` und
+`value fehlt oder ist keine Zahl` abgelehnt, nicht als 0 gelesen.
 
 **Pruefmodus:** `{"cmd":"test_mode","value":true,"confirm":"UEBERDREHZAHL"}`.
 Ohne das genaue Bestaetigungswort wird abgelehnt, ebenso im Lauf oder
@@ -471,6 +486,136 @@ temp_C;zustand;betriebsart;stoerung
 `zeit_unix_ms` ist 0, solange keine Uhrzeit per SNTP geholt werden
 konnte (im Betrieb am eigenen Zugangspunkt der Normalfall) - dann gilt
 `uptime_s`.
+
+---
+
+## 8a. Empfohlenes Vorgehen fuer Messrechner
+
+Dieser Abschnitt richtet sich an das zweite Programm - den Messrechner
+der Messeinrichtung (`messeinrichtung/docs/Schnittstellen.md`). Er
+beschreibt kein neues Verhalten der Firmware, sondern die Annahmen, auf
+die sich ein Client stuetzen darf, und die Fehler, die sich sonst
+einschleichen.
+
+### Eigene Uhr fuehren, `ms` mitschreiben
+
+`zeit_unix_ms` ist **0**, solange der ESP32 keine Uhrzeit per SNTP
+geholt hat - im Inselbetrieb ohne Internet also immer. Verlaesslich ist
+dagegen `ms`, die Laufzeit seit dem Einschalten (monoton, 1-ms-Takt,
+Ueberlauf erst nach 49 Tagen).
+
+Empfohlen: Der Messrechner fuehrt **seine eigene Uhr** und schreibt zu
+jedem Datensatz beides mit - seinen eigenen Zeitstempel und das Feld
+`ms` der Steuerung. Die Paare `(eigene Zeit, ms)` sind der Bezug, mit
+dem sich die beiden Datenstroeme hinterher zusammenfuehren lassen, auch
+wenn die Uhr der Steuerung bei 0 steht oder mitten im Lauf von SNTP
+gestellt wird.
+
+Ein Neustart der Steuerung ist daran zu erkennen, dass `ms` **kleiner**
+wird als zuvor. Das ist keine Stoerung der Verbindung, sondern ein
+Neuanfang: Alles danach gehoert in einen neuen Abschnitt der Messreihe,
+und die Steuerung steht wieder in `locked`.
+
+### Lebenszeichen in einem eigenen Thread
+
+Das Lebenszeichen (Abschnitt 1) gehoert in einen **eigenen Thread oder
+Timer**, nicht in den Messablauf. Der Grund ist unscheinbar und wirkt
+jedes Mal: Ein `time.sleep(10)` im Hauptprogramm, ein langsames
+Schreiben auf die Festplatte oder ein blockierender Aufruf an ein
+anderes Geraet - und nach 2 s faehrt der Ventilator herunter, mitten in
+der Messung.
+
+Richtwert: alle **500 ms**. Das ist ein Viertel der Frist und
+verkraftet einen verlorenen Takt.
+
+### Nach einem Abbruch nicht selbsttaetig wieder freigeben
+
+Bricht die Verbindung ab, kann das der **Not-Aus** gewesen sein - er
+nimmt die ganze Anlage vom Netz, den ESP32 eingeschlossen. Nach dem
+Wiederverbinden steht die Steuerung in `locked`.
+
+Ein Client, der daraufhin selbsttaetig `enable` und `start` schickt,
+hebelt den Wiederanlaufschutz aus: Der Ventilator liefe wieder an,
+obwohl jemand ihn gerade von Hand abgeschaltet hat - moeglicherweise,
+weil er mit den Haenden im Kanal steht.
+
+Deshalb: **Nach einem Abbruch nur lesen, nicht fahren.** Der Client
+verbindet sich neu, liest den Zustand, schreibt den Abbruch in sein
+Protokoll und wartet darauf, dass ein Mensch in der Oberflaeche wieder
+freigibt. Dass nach dem Wiederverbinden `locked` steht, ist kein Fehler
+des Clients, den er beheben soll, sondern eine Entscheidung, die nicht
+ihm gehoert.
+
+### `features` lesen, bevor gefahren wird
+
+In Stufe 1 gibt es keinen Drehzahlsollwert (Abschnitt 4a). Ein Client,
+der `setpoint` schickt, bekommt dort eine `409`-Ablehnung und steht;
+schlimmer ist der andere Fall - ein Client, der die Nullen der
+fehlenden Sensoren als Messwerte ablegt und damit stillschweigend
+Unsinn erzeugt.
+
+Also: einmal beim Verbinden `GET /api/status` lesen, den Block
+`features` auswerten und danach entscheiden, ob mit `setpoint` oder mit
+`throttle` gefahren wird und welche Spalten die Messdatei ueberhaupt
+bekommt. `features.simulate` sagt zusaetzlich, dass die Zahlen aus
+einem Modell kommen - solche Laeufe gehoeren nicht in eine Messreihe.
+
+### Gaswerte duerfen Nachkommastellen haben
+
+`throttle` nimmt `value` als **Gleitkommazahl**; die Auflösung der
+Schnittstelle ist **0,1 %**, und das ist keine Rundung, sondern die
+Breite eines Schritts von 1 µs im Servosignal (1000-2000 µs auf
+0-100 %). Der LEDC-Timer des ESP32 loest mit 0,305 µs auf, der Schritt
+ist also wirklich darstellbar und nicht nur rechnerisch vorhanden.
+
+```json
+{"cmd": "throttle", "value": 42.3}      ->  1423,0 us
+{"cmd": "throttle", "value": 42.4}      ->  1424,0 us
+```
+
+Feiner als 0,1 % anzugeben ist erlaubt, aber ohne Nutzen: 0,01 % waeren
+0,1 µs und damit unter der Auflösung des Timers.
+
+**`value` muss eine Zahl sein.** Eine Zahl in Anfuehrungszeichen
+(`"42.3"`) und ein fehlendes Feld werden mit `409` und dem Text
+`value fehlt oder ist keine Zahl` abgelehnt. Das ist Absicht: Fruehere
+Fassungen haben beides stillschweigend als 0 gelesen und mit
+`{"ok":true}` quittiert - der Ventilator fuhr herunter, und der Client
+hielt seinen Befehl fuer angekommen. Dasselbe gilt fuer `setpoint` und
+fuer die WebSocket-Kurzformen `{"t":"th","v":...}` und
+`{"t":"sp","v":...}`.
+
+### Haeufige Vorgaben sind unkritisch
+
+Mehrere Vorgaben je Sekunde sind vorgesehen:
+
+* Eine neue Vorgabe **setzt die Rampe nicht zurueck**. Sie verschiebt
+  nur das Ziel; der Rampenbegrenzer behaelt seinen Wert und laeuft
+  weiter. Zweimal je Sekunde denselben Wert zu schicken fuehrt deshalb
+  zu genau demselben Verlauf wie ein einmaliges Setzen.
+* `throttle` erzeugt **keinen** Protokolleintrag.
+* `setpoint` erzeugt einen Eintrag nur dann, wenn der Wert in einem
+  Sperrbereich liegt und die Firmware ausweichen muss - und auch dann
+  nur **einmal**, solange sich weder der Wunsch (um mindestens 1 % der
+  Nenndrehzahl) noch die ausgewichene Drehzahl aendert. Eine Stunde
+  Messbetrieb mitten in einem Sperrbereich hinterlaesst also eine
+  Zeile, nicht 7200.
+
+Das Ereignisprotokoll ist ein Ringpuffer von 150 Eintraegen und wird
+zusaetzlich in den Flash geschrieben. Es zuzuschuetten wuerde nicht
+"nur" Platz kosten, sondern die Vorgeschichte einer Stoerung
+verdraengen - also genau das, wofuer es da ist.
+
+### Obergrenze fuer die Abfragerate
+
+Die Telemetrie kommt von selbst (WebSocket, 10 Hz voreingestellt); sie
+abzufragen ist unnoetig. Fuer REST-Abfragen gilt als Richtwert
+**hoechstens 5 Anfragen je Sekunde** ueber alle Endpunkte zusammen. Der
+Webserver laeuft auf Core 0 und die Regelung auf Core 1, eine
+Ueberlastung des Netzwerkteils stoert den Regeltakt also nicht - sie
+kostet aber Antwortzeit, und `/api/log` sowie `/api/csv` sind teuer.
+Wer schnelle Messwerte braucht, nimmt den WebSocket und hebt
+`net.telemetry_hz`.
 
 ---
 

@@ -110,4 +110,29 @@ const char* toString(FaultSeverity s);
 /// Deutscher Klartext fuer die Oberflaeche und das Ereignisprotokoll.
 const char* faultText(FaultCode c);
 
+// =====================================================================
+// Was geht wirklich an den Regler?
+// =====================================================================
+
+/// Stellwert, der auf den ESC-Pin gehoert.
+///
+/// Im Simulationsbetrieb ist das **immer Leerlauf**, unabhaengig vom
+/// gerechneten Stellwert. Grund: In der Simulation kommen Drehzahl,
+/// Strom, Vibration und Temperatur aus einem Modell. Gaebe der Pin
+/// trotzdem den Stellwert aus, liefe ein angeschlossener Motor wirklich
+/// an - aber Ueberdrehzahl-, Ueberstrom-, Vibrations- und
+/// Temperaturabschaltung saehen die gerechneten Werte und nicht die des
+/// laufenden Motors. Der Motor liefe ohne Schutznetz.
+///
+/// Die Simulation prueft deshalb alles ausser der Leistung:
+/// Zustandsmaschine, Rampen, Regler, Abschaltungen, Oberflaeche und
+/// Schnittstelle. Wer den Motor drehen will, schaltet sie ab; die
+/// offene Gasvorgabe der Stufe 1 ist dafuer da.
+///
+/// Als freie Funktion und nicht als `if` in App::controlStep, damit die
+/// Regel auf dem Rechner pruefbar ist - sie ist sicherheitsrelevant.
+inline float escOutputPercent(float computed_pct, bool simulating) {
+  return simulating ? 0.0f : computed_pct;
+}
+
 }  // namespace wk
