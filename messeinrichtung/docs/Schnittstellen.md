@@ -1,14 +1,21 @@
 # Schnittstellen und Änderungswünsche
 
 Dieses Dokument hält fest, wo die Messeinrichtung an fremde Bauteile
-stößt: an den **Ventilator** (andere Sitzung, CAD), an die **Firmware**
-(andere Sitzung) und an **Einlauf und Diffusor**, die bisher niemandem
-zugeordnet sind. Es ist der einzige Ort, an dem die Messeinrichtung
-Änderungen an fremden Teilen verlangt. Geändert wird außerhalb von
-`messeinrichtung/` nichts.
+stößt: an den **Ventilator** (andere Sitzung, CAD) und an die
+**Firmware** (andere Sitzung). Es ist der einzige Ort, an dem die
+Messeinrichtung Änderungen an fremden Teilen verlangt. Geändert wird
+außerhalb von `messeinrichtung/` nichts.
 
-Stand: Etappe M0. Zustände: **offen** (Antwort erbeten), **zugesagt**,
-**erledigt**, **abgelehnt**.
+Stand: Etappe M0 mit Nachtrag vom 9.12.2026. Zustände: **offen**
+(Antwort erbeten), **zugesagt**, **erledigt**, **abgelehnt**.
+
+**Nachtrag vom 9.12.2026:** Einlauf und Diffusor sind jetzt uns
+zugeordnet (Etappe M5, Antwort auf Frage 4). Abschnitt 2 bleibt
+deshalb bestehen, ist aber keine Forderung an eine andere Sitzung mehr,
+sondern unsere eigene Bauvorschrift, an die sich M1 und M5 halten
+müssen. Der Änderungswunsch A1 ist **zugesagt** und in den Maßen
+geändert (2θ = 12 Grad statt 16, 333 statt 250 mm, dazu ein gerades
+Zwischenstück).
 
 ---
 
@@ -35,8 +42,10 @@ der nicht bestückten Sensoren nicht als Messwerte
 
 ## 2. Schnittstelle Messstrecke gegen Einlauf und gegen Diffusor
 
-Diese Schnittstelle legt die Messeinrichtung fest, weil sie die
-Messstrecke trägt. Sie ist an beiden Enden der Messstrecke **gleich**,
+Seit dem Nachtrag bauen wir Einlauf und Diffusor selbst (M5). Diese
+Schnittstelle bleibt trotzdem festgeschrieben, aus zwei Gründen: die
+Messstrecke (M1) entsteht **vor** dem Einlauf, und ein zugekaufter oder
+später geänderter Einlauf muss ohne Nacharbeit passen. Sie ist an beiden Enden der Messstrecke **gleich**,
 damit die Messstrecke notfalls gedreht eingebaut werden kann und damit
 Einlauf und Diffusor dasselbe Gegenstück haben.
 
@@ -47,18 +56,19 @@ Einlauf und Diffusor dasselbe Gegenstück haben.
 | Verschraubung | 8 x M3, 2 je Seite, Lochkreis als Rechteck 130 x 130 mm | Durchgangsbohrung Ø3,4 im Gegenstück, Gewindeeinsatz in der Messstrecke |
 | Zentrierung | Bund 100 x 100 mm, 3,0 mm tief, Spiel 0,15 mm im Maß, Tasche 3,3 mm tief | wie `MODULE_FLANGE` am Ventilator; die Flansche liegen satt an |
 | Zentrierstifte | 2 x Ø3 x 12 diagonal | Wiederholgenauigkeit beim Zusammenbau, damit die Düsenkalibrierung erhalten bleibt |
-| Dichtung | Nut 5,5 x 1,5 mm, Band 5 x 3 mm selbstklebend, umlaufend innerhalb des Lochkreises, ≥ 1 mm Abstand zu allen Bohrungen | identisch zum Ventilator (`params.SEAL`); bei 620 Pa Unterdruck ist Dichtheit Pflicht |
+| Dichtung | Nut 5,5 x 1,5 mm, Band 5 x 3 mm selbstklebend, umlaufend innerhalb des Lochkreises, ≥ 1 mm Abstand zu allen Bohrungen | identisch zum Ventilator (`params.SEAL`); bei 590 Pa Unterdruck ist Dichtheit Pflicht |
 | Wandstufe am Übergang | ≤ 0,2 mm, nur in Strömungsrichtung nach außen | gleiche Regel wie an der Kupplung |
-| Druckentnahme | der Einlauf trägt 4 Wanddruckbohrungen Ø0,6 mm in der Beruhigungskammer, ringförmig verbunden, Anschluss Schlauchtülle 2 mm außen | Geschwindigkeitsmessung ohne Sonde im Strom |
+| Druckentnahme am Einlauf | **Totaldrucksonde** in der Beruhigungskammer (Messingröhrchen Ø3 x 0,5, stumpf, 60 mm nach dem letzten Sieb, Kammermitte, gegen die Strömung), Anschluss Schlauchtülle 2 mm außen; dazu 4 Wanddruckbohrungen Ø0,6 mm ringförmig verbunden als Rückfallebene | sie ist der Bezug **für beide** guten Druckkanäle (Staudruck und Nachlauf), `Konzept.md` 5 und 6. Sie ersetzt die Annahme über den Düsenverlust durch einen Messwert |
+| Anschluss am Diffusor | eine Schlauchtülle 2 mm außen am **Diffusoreintritt**, 20 mm hinter dem Flansch, bündig innen | Entlastungsschlauch des Waagengehäuses (`Konzept.md` 3.8); der Anschluss darf keine Wanddruckbohrung sein, weil dort ein kleiner Strom fließt |
 
 **Druckverlustbudget** (bezogen auf den Staudruck in der Messstrecke,
-etwa 480 bis 570 Pa; Herleitung in `Konzept.md` 3.1):
+etwa 480 bis 550 Pa; Herleitung in `Konzept.md` 3.1):
 
 | Bauteil | zulässiger Verlustbeiwert | entspricht | Auflagen |
 |---|---|---|---|
-| Einlauf gesamt (Glocke, Wabe, Siebe, Düse) | ζ ≤ 0,10 | 48 bis 57 Pa | Kontraktionsverhältnis ≥ 6,25, also Beruhigungskammer ≥ 250 x 250 mm; Wabe plus 2 Siebe; Düsenlänge ≈ Eintrittsseite, Kontur 5. Ordnung (Bell/Mehta) |
-| Diffusor 100 x 100 auf Ø150 | ζ ≤ 0,09 | 43 bis 51 Pa | äquivalenter Öffnungswinkel 2θ ≤ 10 Grad, also Länge ≥ 212 mm; weicher Übergang eckig auf rund; keine Stufe am Eintritt |
-| Fangsicherung (gehört zu mir) | ζ ≤ 0,12 auf Ø150 | 17 bis 21 Pa | Stahldrahtgitter, Masche 20 bis 25 mm |
+| Einlauf gesamt (Glocke, Wabe, Siebe, Düse) | ζ ≤ 0,10 | 48 bis 55 Pa | Kontraktionsverhältnis ≥ 6,25, also Beruhigungskammer ≥ 250 x 250 mm; Wabe plus 2 Siebe; Düsenlänge ≈ Eintrittsseite, Kontur 5. Ordnung (Bell/Mehta) |
+| Diffusor 100 x 100 auf Ø150 | ζ ≤ 0,09 | 43 bis 50 Pa | äquivalenter Öffnungswinkel 2θ ≤ 10 Grad, also Länge ≥ 212 mm; weicher Übergang eckig auf rund; keine Stufe am Eintritt |
+| Fangsicherung | ζ ≤ 0,12 auf Ø150 | 17 bis 20 Pa | Stahldrahtgitter, Masche 20 bis 25 mm |
 
 Wird das Budget überschritten, sinkt die Messstreckengeschwindigkeit.
 Die Empfindlichkeit ist klein (50 % mehr Verlust kosten 0,5 m/s,
@@ -74,8 +84,11 @@ Weitere Auflagen an den **Diffusor**, die aus der Messung folgen:
   Profil fliegt durch ihn hindurch, bis es am Fanggitter hängt
   (`Konzept.md` 3.7).
 - Der Klemmring für das Fanggitter sitzt am **Austritt** des Diffusors
-  (Ø150) und wird von mir geliefert; der Diffusor braucht dort nur den
-  Flansch nach F1.
+  (Ø150); der Diffusor braucht dort nur den Flansch nach F1.
+- Der Diffusor trägt die Schlauchtülle für den Entlastungsschlauch des
+  Waagengehäuses (siehe Tabelle oben). Sie muss innen bündig und
+  gratfrei sein, sonst erzeugt sie einen Nachlauf in der Messebene
+  stromauf davon.
 
 ---
 
@@ -83,31 +96,45 @@ Weitere Auflagen an den **Diffusor**, die aus der Messung folgen:
 
 ### A1: Austrittsdiffusor Ø150 auf Ø220 (hoher Nutzen, kein Eingriff)
 
-**Zustand: offen** (Frage 2 in `Konzept.md` 15).
+**Zustand: zugesagt** (Antwort auf Frage 2 vom 9.12.2026: eigene Füße,
+weiche Manschette, kein Eingriff in den Ventilator). Maße im Nachtrag
+geändert.
 
-**Was:** Ein gedrucktes Kegelstück, Eintritt Ø150, Austritt Ø220,
-Länge etwa 250 mm (2θ ≈ 16 Grad), **hinter** dem bestehenden
-Schutzgitter (Teil 09). Auf eigenen Füßen stehend, mit einer weichen
-Manschette (Streifen der vorhandenen Silikonplatte 1,0 mm oder
-Moosgummi) an den Gitterflansch angeschlossen.
+**Was:** Ein gerades Zwischenstück Ø150, 60 mm lang, und dahinter ein
+gedrucktes Kegelstück, Eintritt Ø150, Austritt Ø220, Länge **333 mm**
+(2θ = 12 Grad), beides **hinter** dem bestehenden Schutzgitter
+(Teil 09). Auf eigenen Füßen stehend, mit einer weichen Manschette
+(Streifen der vorhandenen Silikonplatte 1,0 mm oder Moosgummi) an den
+Gitterflansch angeschlossen.
+
+**Warum 12 und nicht 16 Grad:** Hinter dem Ventilator liegt der
+Nabennachlauf, die Strömung kann im Diffusor einseitig ablösen. Dann
+gewinnt er nichts. Der Rechenunterschied zwischen 12 und 16 Grad ist
+mit 0,2 m/s belanglos, der Unterschied zwischen anliegender und
+abgelöster Strömung aber 3,1 m/s (`Konzept.md` 3.1 Punkt 6). 12 Grad
+liegt deutlich unter der Ablösegrenze von etwa 14 Grad, das gerade
+Zwischenstück lässt den Nabennachlauf etwas ausmischen. Gerechnet wird
+mit einem Rückgewinnungsgrad von 0,70 (**ANNAHME 30**), gemessen wird
+er bei der Inbetriebnahme mit und ohne Diffusor.
 
 **Warum:** Am Auslass Ø150 geht bei 0,30 m³/s die kinetische Energie
 von **173 Pa** verloren, also 69 % der Ventilatorarbeit
 (Auslegungsbericht 8.1 rechnet sie der Anlage zu, das ist richtig, aber
 sie ist vermeidbar). Mit dem Austrittsdiffusor sinkt der Austrittsterm
-am Betriebspunkt von 154 auf 68 Pa.
+am Betriebspunkt von 154 auf 78 Pa (bei Rückgewinnungsgrad 0,70),
+dazu kommen 19 Pa Diffusorverlust.
 
 **Wirkung** (gerechnet mit dem Kennfeld aus `web/assets/simulation.json`,
 `messeinrichtung/scripts/konzept_rechnung.py`):
 
-| | ohne | mit |
-|---|---|---|
-| Betriebspunkt | φ = 0,944 | φ = 1,029 |
-| Geschwindigkeit in der Messstrecke | 28,3 m/s | **30,9 m/s** |
-| Druckbedarf der Anlage | 289 Pa | 229 Pa |
-| P_DC am Motor | 160 W | **145 W** |
-| Baulänge | | +250 mm |
-| Masse | | etwa 350 g Filament |
+| | ohne | mit (η = 0,70) | mit (η = 1,0) |
+|---|---|---|---|
+| Betriebspunkt | φ = 0,945 | φ = 1,002 | φ = 1,036 |
+| Geschwindigkeit in der Messstrecke | 28,3 m/s | **30,1 m/s** | 31,1 m/s |
+| Druckbedarf der Anlage | 289 Pa | 249 Pa | 222 Pa |
+| P_DC am Motor | 160 W | **150 W** | 145 W |
+| Baulänge | | +393 mm (60 + 333) | |
+| Masse | | etwa 450 g Filament | |
 
 **Warum das den Ventilator nicht berührt:**
 
@@ -120,18 +147,24 @@ am Betriebspunkt von 154 auf 68 Pa.
   237 mm Abstand zur Rotorhinterkante (ISO 13857). Der Diffusor
   vergrößert den Abstand, er verkleinert ihn nicht.
 - Der Ventilator läuft mit kleinerer Arbeitszahl, also mit **weniger**
-  Leistung, Strom und Lagerlast. Die Fehlanströmung geht von +1,6 auf
-  -0,5 Grad, bleibt also innerhalb des Gültigkeitsbereichs des
-  Kennfelds (-10 bis +8 Grad, Auslegungsbericht 19).
+  Leistung, Strom und Lagerlast. Die Fehlanströmung bleibt innerhalb
+  des Gültigkeitsbereichs des Kennfelds (-10 bis +8 Grad,
+  Auslegungsbericht 19); der Betriebspunkt φ = 1,00 ist genau der
+  Auslegungspunkt.
+- Der Austrittsdiffusor steht **hinter** dem Schutzgitter und ist
+  deshalb kein Teil des Fingerschutzes. Er darf trotzdem keine
+  erreichbare Gefahrstelle schaffen: der Austritt Ø220 ist offen, der
+  Abstand zur Rotorhinterkante wächst auf über 600 mm.
 
-**Was ich von der Ventilatorsitzung brauche:** nur die Zustimmung, dass
-der Austrittsdiffusor zur Messeinrichtung gehört und von mir
-konstruiert wird (dann bekommt er eine Teilnummer in
-`messeinrichtung/`), oder die Übernahme als Ventilatorteil. Technisch
-geändert werden muss am Ventilator nichts.
+**Was ich von der Ventilatorsitzung brauche:** nur die Kenntnisnahme,
+dass der Austrittsdiffusor zur Messeinrichtung gehört und in
+`messeinrichtung/` eine Teilnummer bekommt. Technisch geändert werden
+muss am Ventilator nichts. Wer ihn lieber als Ventilatorteil führt,
+kann ihn übernehmen, dann wandert die Datei.
 
-**Falls abgelehnt:** Variante A mit 28,3 m/s ist voll brauchbar, der
-Zielbereich 20 bis 30 m/s wird bis 28,3 m/s abgedeckt. Es ist kein
+**Falls er doch entfällt:** Variante A mit 28,3 m/s ist voll brauchbar,
+der Zielbereich 20 bis 30 m/s wird bis 28,3 m/s abgedeckt. Die
+Arbeits-Reynoldszahl sinkt dann von 7,5·10⁴ auf 7,0·10⁴. Es ist kein
 Ausschlusskriterium.
 
 ### A2: Bestätigung der Höhe der Kanalachse (169 mm)
@@ -215,3 +248,4 @@ nicht angeboten.
 | H2 | Die Vorgabe "Anlage = 250 Pa bei 0,30 m³/s" ist für einen echten Windkanal zu optimistisch: davon sind 173 Pa Austrittsenergie, für den ganzen Kanal blieben 77 Pa, gebraucht werden etwa 135 Pa. Der Ventilator ist dadurch nicht zu klein, der Betriebspunkt wandert nur auf φ = 0,94 (28,3 m/s statt 30 m/s). Für künftige Revisionen wäre eine Anlagenkennlinie von 290 Pa bei 0,30 m³/s die realistischere Vorgabe. |
 | H3 | Der Einlaufschutz (Teile 31, 32) wird im Kanalbetrieb nicht verwendet; dort sitzt die Kupplung. Er bleibt für den Betrieb ohne Kanal sinnvoll. |
 | H4 | Das Auslassgitter (Teil 09) kostet mit der neuen, druckbaren Lamellenform 31 Pa, also 12 % der Ventilatorarbeit. Mit dem Austrittsdiffusor A1 ließe es sich auf den größeren Austrittsquerschnitt Ø220 verlegen, wo es bei 7,9 m/s nur noch etwa 7 Pa kostet. Das wäre ein weiterer Gewinn von etwa 24 Pa, verlangt aber ein neues Gitter und einen neuen Fingerschutznachweis. **Nicht beantragt**, nur notiert. |
+| H5 | Der Nabennachlauf hinter dem Statorheck füllt die Mitte des Austritts und ist der Grund, warum der Austrittsdiffusor A1 nur mit einem Rückgewinnungsgrad von 0,70 gerechnet wird. Ein angesetzter **Nabenkegel** (Heckkegel am Statorheck, Länge etwa 1,5 x Nabendurchmesser, gedruckt, hohl) würde den Nachlauf verkleinern und damit sowohl den Austrittsverlust des Ventilators allein als auch die Wirksamkeit des Diffusors verbessern. Wie viel, kann ich ohne CFD nicht sagen. **Nicht beantragt**, nur notiert; wir messen den Rückgewinnungsgrad und melden das Ergebnis zurück. |

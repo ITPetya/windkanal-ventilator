@@ -1,9 +1,26 @@
 # Messeinrichtung Schul-Windkanal: Konzept (Etappe M0)
 
-Stand: Etappe M0, noch kein CAD. Dieses Dokument enthält die
+Stand: Etappe M0 mit Nachtrag vom 9.12.2026. Dieses Dokument enthält die
 Größenabschätzungen, die Varianten mit Kosten, eine Empfehlung und die
-offenen Entscheidungen (Abschnitt 15). **Nach M0 wird angehalten, bis die
-Fragen in Abschnitt 15 beantwortet sind.**
+getroffenen Entscheidungen (Abschnitt 15).
+
+**Nachtrag vom 9.12.2026:** Die Fragen aus Abschnitt 15 sind beantwortet,
+die Antworten stehen dort. Dazu kamen vier Prüfaufträge, die hier
+eingearbeitet sind:
+
+| | Thema | wo |
+|---|---|---|
+| A1 | Die Wellendurchführung durch die Decke ist nicht gedichtet. Waagengehäuse rechnen. | neu 3.8 |
+| A2 | Weg der Waage gegen den Endscheibenspalt, Anschläge, Berührungserkennung | neu 4.4 |
+| A3 | Messbereich des Nachlaufsensors (das Verhältnisverfahren sprengt ±500 Pa) | 5, 6 |
+| A4 | Maßstabsversuch bei Re 3,4·10⁴ ist in einem ungünstigen Bereich | 3.3 |
+
+Dazu zwei kleinere Punkte: der Austrittsdiffusor wird jetzt mit einem
+Rückgewinnungsgrad gerechnet (3.1), und die Formulierung zur laminaren
+Ablöseblase ist richtiggestellt (3.3). **Als Rechenbezug gilt seit dem
+Nachtrag v = 30,1 m/s und q = 542 Pa** (Variante B mit
+Rückgewinnungsgrad 0,70) statt der früheren 30,9 m/s und 571 Pa; alle
+Zahlen im Dokument sind darauf umgestellt.
 
 Alle Zahlen in diesem Dokument kommen aus
 `messeinrichtung/scripts/konzept_rechnung.py` (Aufruf
@@ -23,10 +40,13 @@ Winkelantrieb, Kraftwaage, Widerstandsmessung, Geschwindigkeits- und
 Umgebungsmessung, Fangsicherung, Kalibriervorrichtung, Messknoten
 (ESP32), Messrechner mit Ablaufsteuerung und Weboberfläche.
 
-**Nicht zu bauen, aber zu spezifizieren:** Einlauf (Glocke,
-Gleichrichter, Siebe, Düse) und Diffusor. Für beide legt dieses Konzept
-die Schnittstelle zur Messstrecke **und ein Druckverlustbudget** fest
-(Abschnitt 3.1, `Schnittstellen.md`).
+**Auch zu bauen, aber erst in Etappe M5** (Entscheidung zu Frage 4):
+Einlauf (Glocke, Gleichrichter, Siebe, Düse) und Diffusor. Dieses
+Konzept legt die Schnittstelle zur Messstrecke und ein
+Druckverlustbudget fest (Abschnitt 3.1, `Schnittstellen.md`). Vorgezogen
+werden müssen die **Düsenkontur und die Lage der Druckbohrungen**, weil
+die Geschwindigkeitsmessung daran hängt (Abschnitt 6): sie werden in M1
+mitgezeichnet, der Rest des Einlaufs folgt in M5.
 
 **Nicht zu ändern:** Ventilator und Firmware. Ein Änderungswunsch
 (Austrittsdiffusor) steht in `messeinrichtung/docs/Schnittstellen.md`.
@@ -90,10 +110,13 @@ als Schnittpunkt von Anlagen- und Ventilatorkennlinie bei 5500 1/min:
 
 | Variante | Kontraktion | Siebe | Diffusor 2θ | Austrittsdiffusor | Druckbedarf | φ | **v Messstrecke** | q | Baulänge |
 |---|---|---|---|---|---|---|---|---|---|
-| **A** kompakt, Ventilator unverändert | 6,25 (250 x 250) | 2 | 9 Grad | nein | 289 Pa | 0,944 | **28,3 m/s** | 481 Pa | 1423 mm |
-| **B** empfohlen: A + Austrittsdiffusor | 6,25 | 2 | 9 Grad | Ø220, 250 mm | 229 Pa | 1,029 | **30,9 m/s** | 571 Pa | 1672 mm |
+| **A** kompakt, Ventilator unverändert | 6,25 (250 x 250) | 2 | 9 Grad | nein | 289 Pa | 0,945 | **28,3 m/s** | 482 Pa | 1423 mm |
+| **B** empfohlen: A + Austrittsdiffusor | 6,25 | 2 | 9 Grad | Ø220, 333 mm | 249 Pa | 1,002 | **30,1 m/s** | 542 Pa | 1756 mm |
 | **C** kurz und sparsam | 4,0 (200 x 200) | 1 | 14 Grad | nein | 301 Pa | 0,927 | **27,8 m/s** | 464 Pa | 1205 mm |
-| **D** hohe Strömungsgüte | 9,0 (300 x 300) | 3 | 9 Grad | Ø220, 250 mm | 222 Pa | 1,037 | **31,1 m/s** | 581 Pa | 1774 mm |
+| **D** hohe Strömungsgüte | 9,0 (300 x 300) | 3 | 9 Grad | Ø220, 333 mm | 243 Pa | 1,010 | **30,3 m/s** | 551 Pa | 1858 mm |
+
+B und D sind mit **Rückgewinnungsgrad 0,70** des Austrittsdiffusors
+gerechnet (Punkt 6 unten, **ANNAHME 30**), nicht mit dem idealen Wert.
 
 Druckbilanz im Einzelnen, Variante A (Pa am Betriebspunkt):
 
@@ -102,48 +125,80 @@ Druckbilanz im Einzelnen, Variante A (Pa am Betriebspunkt):
 | Einlaufglocke | ζ = 0,05 auf den Kammerstaudruck (**ANNAHME 1**) | 0,6 | 0,2 % |
 | Wabengleichrichter | ζ = 0,30 (**ANNAHME 2**, Barlow/Rae/Pope Kap. 3) | 3,7 | 1,3 % |
 | 2 Siebe, offener Anteil f = 0,60 | ζ = 1,3(1-f) + ((1-f)/f)² = 0,96 je Sieb (Idelchik) | 23,8 | 8,2 % |
-| Düse, Reibung | ζ = 0,03 auf den Messstreckenstaudruck (**ANNAHME 3**) | 14,4 | 5,0 % |
+| Düse, Reibung | ζ = 0,03 auf den Messstreckenstaudruck (**ANNAHME 3**) | 14,5 | 5,0 % |
 | Messstrecke, Reibung | λ·L/d_h·q, λ = 0,018 (**ANNAHME 4**), L = 280 mm | 24,3 | 8,4 % |
-| Profil, c_d = 0,02 | c_d·q·c·b/A | 4,8 | 1,7 % |
+| Profil, c = 40 mm, c_d = 0,02 | c_d·q·c·b/A | 3,9 | 1,3 % |
 | Nachlauftraverse, verkleidet | c_D = 0,25 auf 2 x 3 x 100 mm (**ANNAHME 5**) | 7,2 | 2,5 % |
-| Diffusor 100 x 100 auf Ø150, AR 1,77 | K_Reibung + K_Expansion + K_Übergang (Idelchik, **ANNAHME 6**) | 39,1 | 13,5 % |
-| Fangsicherung Ø150, f = 0,92 | ζ = 0,112 (Idelchik, Drahtgitter) | 17,2 | 5,9 % |
-| **Austrittsenergie Ø150** | ½ρv² | **154,2** | **53,3 %** |
+| Diffusor 100 x 100 auf Ø150, AR 1,77 | K_Reibung + K_Expansion + K_Übergang (Idelchik, **ANNAHME 6**) | 39,2 | 13,6 % |
+| Fangsicherung Ø150, f = 0,92 | ζ = 0,112 (Idelchik, Drahtgitter) | 17,2 | 6,0 % |
+| **Austrittsenergie Ø150** | ½ρv² | **154,4** | **53,5 %** |
 | **Summe** | | **289** | |
 
 **Daraus folgt:**
 
 1. **Das Ziel 30 m/s ist mit dem Kanal, wie er geplant ist, knapp nicht
    erreichbar (28,3 m/s), mit einem Austrittsdiffusor am Ventilator
-   deutlich erreichbar (30,9 m/s).** Der Zielbereich 20 bis 30 m/s ist in
+   gerade erreichbar (30,1 m/s).** Der Zielbereich 20 bis 30 m/s ist in
    beiden Fällen abgedeckt, nach unten durch Gasrücknahme bis etwa
    12 m/s (darunter wird der Staudruck für die Waage zu klein).
 2. **Mehr als die Hälfte der Ventilatorarbeit geht als
    Austrittsenergie verloren.** Ein kurzer gedruckter Austrittsdiffusor
-   Ø150 auf Ø220 (250 mm, 2θ = 16 Grad) hinter dem bestehenden
-   Schutzgitter senkt den Austrittsterm von 154 auf 68 Pa, bringt 2,6 m/s mehr
-   **und senkt** die Motorleistung von 160 auf 145 W (P_DC, aus dem
-   Kennfeld bei den jeweiligen Betriebspunkten). Er ist
-   das billigste Bauteil mit der größten Wirkung im ganzen Projekt. Er
-   steht als Änderungswunsch in `Schnittstellen.md` und greift in den
+   Ø150 auf Ø220 hinter dem bestehenden Schutzgitter senkt den
+   Austrittsterm von 154 auf 78 Pa (bei Rückgewinnungsgrad 0,70),
+   bringt 1,8 m/s mehr **und senkt** die Leistungsaufnahme von 160 auf
+   150 W (P_DC, aus dem Kennfeld und der Wirkungsgradkette des
+   Ventilatorprojekts an den jeweiligen Betriebspunkten; die Rechnung
+   gibt im Nennpunkt die veröffentlichten 121,6 W Wellenleistung
+   zurück). Er
+   ist das billigste Bauteil mit der größten Wirkung im ganzen Projekt.
+   Er steht als Änderungswunsch in `Schnittstellen.md` und greift in den
    Ventilator nicht ein (eigene Füße, weiche Manschette).
 3. **Das Ergebnis ist robust.** Werden alle Verlustbeiwerte (außer der
    Austrittsenergie, die keine Annahme ist) mit 0,7 bzw. 1,5
    multipliziert, ändert sich die Geschwindigkeit nur um
-   +0,3/-0,5 m/s (Variante A: 28,6 / 28,3 / 27,8 m/s). Grund: die
+   +0,4/-0,4 m/s (Variante A: 28,7 / 28,3 / 27,9 m/s). Grund: die
    steile Ventilatorkennlinie und der dominierende, exakt berechenbare
    Austrittsterm. Die Auslegung hängt also nicht an den unsicheren
    Verlustbeiwerten.
 4. **Eine höhere Kontraktion kostet keinen Druck**, nur Platz: Variante
    D mit Kontraktion 9 und drei Sieben ist sogar 0,2 m/s schneller als
    B, weil die Siebe bei kleinerer Kammergeschwindigkeit weniger
-   kosten. Sie ist 100 mm länger und braucht eine
+   kosten. Sie ist 102 mm länger und braucht eine
    Beruhigungskammer 300 x 300 mm.
 5. **Ein abgerissenes Profil bremst den Kanal spürbar:** mit c_d = 0,30
-   (voller Strömungsabriss) sinkt die Geschwindigkeit von 30,9 auf
-   29,0 m/s. Die Geschwindigkeit muss deshalb während der Polare
+   (voller Strömungsabriss) sinkt die Geschwindigkeit von 30,1 auf
+   28,7 m/s. Die Geschwindigkeit muss deshalb während der Polare
    **geregelt** werden (Abschnitt 10.2), sonst wandert die Reynoldszahl
-   über den Anstellwinkel.
+   über den Anstellwinkel. **Das begrenzt die Arbeits-Reynoldszahl:**
+   bei c = 40 mm sind über die ganze Polare nur
+   Re ≤ 7,5·10⁴ haltbar (28,7 m/s im Abriss), nicht die
+   gewünschten 8·10⁴ (siehe Antwort zu Frage 9 in Abschnitt 15).
+6. **Der Öffnungswinkel des Austrittsdiffusors ist unkritisch, sein
+   Rückgewinnungsgrad nicht.** Hinter dem Ventilator liegt der
+   Nabennachlauf, die Strömung kann einseitig ablösen; dann gewinnt der
+   Diffusor nichts. Gerechnet mit einem Rückgewinnungsgrad η (Anteil der
+   theoretisch möglichen Rückgewinnung, der wirklich ankommt; der
+   Idelchik-Verlustbeiwert steckt zusätzlich darin):
+
+   | 2θ | Länge | η = 1,0 | η = 0,7 | η = 0,4 | η = 0 |
+   |---|---|---|---|---|---|
+   | 16 Grad | 249 mm | 30,9 m/s | 29,9 m/s | 28,9 m/s | 27,8 m/s |
+   | 12 Grad | 333 mm | 31,1 m/s | **30,1 m/s** | 29,1 m/s | 28,0 m/s |
+   | kein Diffusor | 0 mm | | 28,3 m/s | | |
+
+   Der Unterschied zwischen 12 und 16 Grad ist mit 0,2 m/s belanglos,
+   der zwischen η = 1,0 und η = 0 beträgt 3,1 m/s. Entscheidend ist
+   also nicht der Winkel in der Rechnung, sondern dass die Strömung
+   anliegt. Deshalb: **2θ = 12 Grad** (333 mm, Ablösegrenze für
+   Kegeldiffusoren liegt bei gleichförmigem Eintritt um 2θ ≈ 14 Grad),
+   dazu ein **gerades Zwischenstück Ø150, 60 mm** zwischen Schutzgitter
+   und Aufweitung, damit der Nabennachlauf etwas ausmischt. Gerechnet
+   wird mit η = 0,70 (**ANNAHME 30**); gemessen wird es bei der
+   Inbetriebnahme, indem die Geschwindigkeit mit und ohne
+   Austrittsdiffusor aufgenommen wird (Messliste 13). Wird η < 0,4
+   gemessen, ist der Diffusor Filamentverschwendung und fliegt wieder
+   raus; bei η > 0,7 lohnt sich zusätzlich ein Nabenkegel am Ventilator
+   (Hinweis H5 in `Schnittstellen.md`).
 
 **Budgetvorgabe an Einlauf und Diffusor** (für die andere Sitzung oder
 eine spätere Etappe, bezogen auf den Messstreckenstaudruck q):
@@ -153,6 +208,10 @@ eine spätere Etappe, bezogen auf den Messstreckenstaudruck q):
 | Einlauf gesamt (Glocke, Wabe, Siebe, Düse) | ζ ≤ 0,10 | 48 Pa |
 | Diffusor 100 x 100 auf Ø150 | ζ ≤ 0,09 | 43 Pa |
 
+(Das Budget gilt weiter, auch wenn Einlauf und Diffusor jetzt in M5
+selbst gebaut werden: es ist die Bedingung dafür, dass die
+Geschwindigkeit in der Tabelle oben herauskommt.)
+
 Für den Diffusor heißt das: äquivalenter Öffnungswinkel 2θ ≤ 10 Grad,
 also Länge ≥ 212 mm (äquivalenter Eintrittsdurchmesser 112,8 mm,
 Austritt 150 mm), weicher Übergang von eckig auf rund, keine Stufe am
@@ -160,16 +219,16 @@ Eintritt.
 
 ### 3.2 Kräfte, Momente, Reynoldszahl
 
-Bei v = 30,9 m/s (Variante B, q = 571 Pa), Spannweite b = 100 mm,
+Bei v = 30,1 m/s (Variante B, q = 542 Pa), Spannweite b = 100 mm,
 c_l = 1,0, c_d = 0,020, c_m = -0,10:
 
 | c [mm] | c/h | Re | Auftrieb | Widerstand | Nickmoment |
 |---|---|---|---|---|---|
-| 25 | 0,25 | 52 300 | 1,51 N | 30,2 mN | 3,78 mN·m |
-| 30 | 0,30 | 62 800 | 1,81 N | 36,3 mN | 5,44 mN·m |
-| 40 | 0,40 | 83 800 | 2,42 N | 48,4 mN | 9,67 mN·m |
-| 50 | 0,50 | 104 700 | 3,02 N | 60,5 mN | 15,11 mN·m |
-| 60 | 0,60 | 125 600 | 3,63 N | 72,5 mN | 21,76 mN·m |
+| 25 | 0,25 | 49 600 | 1,36 N | 27,1 mN | 3,39 mN·m |
+| 30 | 0,30 | 59 500 | 1,63 N | 32,5 mN | 4,88 mN·m |
+| 40 | 0,40 | 79 300 | 2,17 N | 43,4 mN | 8,67 mN·m |
+| 50 | 0,50 | 99 100 | 2,71 N | 54,2 mN | 13,55 mN·m |
+| 60 | 0,60 | 119 000 | 3,25 N | 65,0 mN | 19,51 mN·m |
 
 (Re und Kräfte skalieren mit v bzw. v²; bei 20 m/s sind es 42 % der
 Kräfte und 65 % der Reynoldszahl.)
@@ -224,29 +283,91 @@ Im Strömungsabriss (c_l = 1,3, c_d = 0,30) wachsen die Korrekturen stark:
   bei α = 0). Bei einem Fünftel verengtem Querschnitt ist der
   Anstellwinkelbereich bis +20 Grad mit c = 50 mm quantitativ nicht mehr
   auswertbar.
-- Dafür spricht: Re = 1,05·10⁵. Unterhalb etwa Re = 7·10⁴ beherrschen
-  laminare Ablöseblasen das Profilverhalten, die Polaren werden
-  hysteretisch und sehr empfindlich. Für einen Optimierer, der stabile,
-  vergleichbare Zahlen braucht, ist das die schlechtere Welt.
-  Außerdem sind die Kräfte 4-mal größer als bei c = 25 mm.
+- Dafür spricht: Re = 9,9·10⁴, also die höchste erreichbare
+  Reynoldszahl, und Kräfte, die doppelt so groß sind wie bei
+  c = 25 mm.
 
-**Empfehlung: c = 40 mm.** Re = 8,4·10⁴ (noch oberhalb des kritischen
-Bereichs), Auftrieb 2,4 N (bequem messbar), Korrektur auf c_l 6,7 %
-(vertretbar), projizierte Versperrung bei 20 Grad 18 %. Dazu zwei
-Maßnahmen, die die Entscheidung überprüfbar machen:
+**Zur Reynoldszahl ehrlich (berichtigt im Nachtrag):** Es gibt in diesem
+Bereich keine Grenze, oberhalb derer die laminare Ablöseblase
+verschwindet. Bei Re = 8·10⁴ bestimmt sie das Profilverhalten weiterhin
+maßgeblich; die UIUC-Messungen am SD7003 zeigen den
+widerstandsbestimmenden Einfluss der Blase bis etwa Re = 2·10⁵, und erst
+darüber wird die Polare glatt. Von 6·10⁴ auf 8·10⁴ zu gehen verschiebt
+die Lage also nur in die richtige Richtung, es verlässt den Bereich
+nicht. Daraus folgen drei Dinge, die im Bericht stehen müssen:
 
-1. **Maßstabsversuch:** dasselbe Profil mit c = 40 mm und c = 20 mm
-   drucken und bei **gleicher Reynoldszahl** messen (40 mm bei
-   12,8 m/s und 20 mm bei 25,6 m/s, beides Re = 3,4·10⁴). Stimmen die
-   korrigierten Polaren überein, sind die Korrekturen für c/h = 0,4
-   belegt; stimmen sie nicht, ist der Unterschied die Unsicherheit der
-   Korrektur und gehört in jeden Bericht.
-2. Die Profiltiefe ist ein Parameter in der Parameterdatei. Der
-   Profilhalter nimmt 20 bis 50 mm Tiefe ohne Umbau auf, die
-   Entscheidung ist also nicht endgültig.
+1. Die Ergebnisse gelten **für diese Reynoldszahl** und lassen sich
+   nicht auf den Verkehrsflugzeugflügel (Re ≈ 2·10⁷) übertragen. Genau
+   das ist beim superkritischen Startprofil der Lerneffekt (10.7).
+2. Polaren können **hysteretisch** sein. Deshalb wird jede Polare als
+   Hin- und Rückweg gefahren (α aufwärts und abwärts) und beide Zweige
+   werden gespeichert. Die Hysterese ist Messergebnis, nicht Rauschen
+   (10.4, 10.5).
+3. Die Oberflächenrauheit des Drucks ist bei diesen Reynoldszahlen eine
+   **wirksame Größe**, nicht ein Schönheitsfehler. Sie muss für alle
+   verglichenen Profile gleich sein: gleiche Schichthöhe, gleiche
+   Druckrichtung, gleiches Material, keine Nachbearbeitung an einem und
+   nicht am anderen.
 
-Das ist eine Abwägung und keine technische Notwendigkeit, deshalb
-Frage 1 in Abschnitt 15.
+**Empfehlung, inzwischen entschieden: c = 40 mm** (Frage 1, Abschnitt
+15). Re = 7,9·10⁴, Auftrieb 2,2 N (bequem messbar), Korrektur auf c_l
+6,7 % (vertretbar), projizierte Versperrung bei 20 Grad 18 %. Die
+Profiltiefe bleibt ein Parameter in der Parameterdatei; der
+Profilhalter nimmt 20 bis 50 mm ohne Umbau auf.
+
+**Überprüfung der Wandkorrektur (Nachtrag A4).** Der zuerst
+vorgeschlagene Versuch (40 mm gegen 20 mm bei Re = 3,4·10⁴) war
+schlecht gewählt: er liegt mitten im hysteretischen Bereich, und beim
+20-mm-Profil sind Hinterkantendicke (0,6 mm = 3 % der Tiefe) und
+relative Rauheit doppelt so groß wie beim 40-mm-Profil. Ein Unterschied
+wäre dann nicht der Wandkorrektur zuzuordnen. Jetzt sind zwei Versuche
+vorgesehen, der erste ist der eigentliche Nachweis:
+
+**Versuch 1, gleiches Modell, engere Messstrecke.** In die beiden
+Seitenwände werden je 12,5 mm dicke gedruckte Einlegeschalen gesetzt,
+die den Abstand der Wände von 100 auf 75 mm verringern. Die Spannweite
+ist davon nicht betroffen (sie liegt zwischen Boden und Decke, weil die
+Modellachse senkrecht steht, 4.1), also wird **dasselbe physische
+Modell** vermessen: gleiche Rauheit, gleiche Hinterkante, gleiche
+Profiltiefe, gleiche Reynoldszahl. Die einzige veränderte Größe ist c/h.
+
+| Zustand | c/h | σ | Δc_l | Δc_d | Δα | v für Re 6·10⁴ | Q |
+|---|---|---|---|---|---|---|---|
+| normal | 0,400 | 0,0329 | -6,7 % | -4,7 % | 0,18 Grad | 22,7 m/s | 0,227 m³/s |
+| Schalen | 0,533 | 0,0585 | -11,6 % | -8,1 % | 0,32 Grad | 22,7 m/s | 0,171 m³/s |
+
+Die Korrektur unterscheidet sich um **4,9 Prozentpunkte** im Auftrieb.
+Die Wiederholbarkeit ist 1,0 % (4.2), der Unterschied also mit etwa
+fünffachem Abstand nachweisbar. Stimmen die **korrigierten** Polaren
+überein, ist die Korrekturrechnung bis c/h = 0,53 belegt und für unsere
+0,40 erst recht. Stimmen sie nicht, ist die Abweichung die ehrliche
+Unsicherheit der Korrektur und gehört in den Bericht. Kosten: zwei
+Druckteile, etwa 200 g Filament. Einschränkung: mit Schalen ist das
+Sichtfenster verdeckt, und die Wandgrenzschichten sind andere; der
+Versuch läuft deshalb einmal bei der Inbetriebnahme und nicht im
+Messbetrieb.
+
+**Versuch 2, zwei Profiltiefen bei gleicher Reynoldszahl.** Wie
+vorgeschlagen 40 mm gegen 30 mm bei Re = 6·10⁴ (22,7 m/s und
+30,3 m/s), nicht 20 mm und nicht bei 3,4·10⁴:
+
+| c | Δc_l-Korrektur | Hinterkante nach Hoerner | relative Rauheit k/c |
+|---|---|---|---|
+| 40 mm | -6,7 % | Δc_d = 0,0021 (10 % von c_d) | 0,0030 |
+| 30 mm | -3,9 % | Δc_d = 0,0028 (14 % von c_d) | 0,0040 |
+
+Der Unterschied der Auftriebskorrektur ist 2,8 Prozentpunkte, die
+Störgröße Hinterkante wirkt nur auf den Widerstand und beträgt dort
+3 % von c_d; sie wird mit der Hoerner-Formel herausgerechnet
+(**ANNAHME 19**). Dieser Versuch prüft nicht nur die Wandkorrektur,
+sondern auch, ob zwei verschieden große Drucke desselben Profils
+überhaupt dasselbe Ergebnis liefern. Das ist für den Optimierer eine
+eigene, wichtige Information.
+
+**Versuch 3 als Kontrolle, kostet nur Messzeit:** dasselbe 40-mm-Profil
+bei Re = 6·10⁴ und bei Re = 7,9·10⁴. Damit ist die
+Reynoldszahl-Empfindlichkeit gemessen, und man kann beurteilen, ob der
+Unterschied aus Versuch 2 nicht doch von der Reynoldszahl kommt.
 
 ### 3.4 Nachlauf: wie groß ist der Impulsverlust wirklich
 
@@ -260,16 +381,19 @@ Größenordnung eine Profiltiefe hinter der Hinterkante, c_d = 0,02:
 
 | c [mm] | Impulsverlustdicke θ = c_d·c/2 | Nachlaufbreite (**ANNAHME 8**: 0,15 c) | maximales Totaldruckdefizit |
 |---|---|---|---|
-| 30 | 0,30 mm | 4,5 mm | 161 Pa (27 % von q) |
-| 40 | 0,40 mm | 6,0 mm | 161 Pa |
-| 50 | 0,50 mm | 7,5 mm | 161 Pa |
+| 30 | 0,30 mm | 4,5 mm | 145 Pa (27 % von q) |
+| 40 | 0,40 mm | 6,0 mm | 145 Pa |
+| 50 | 0,50 mm | 7,5 mm | 145 Pa |
 
-**Das ist eine bequem messbare Größe.** 161 Pa Defizit misst ein
-Sensor mit 500 Pa Messbereich auf 1 % genau. Der Nachlauf ist mit 5 bis
-8 mm aber schmal: die Messpunkte müssen 0,3 bis 0,5 mm auseinander
-liegen, sonst wird das Integral falsch. Das ist der Grund, warum eine
-**Traverse** (Abschnitt 5) einem festen Rechen mit 1,5 mm Teilung
-überlegen ist.
+**Das ist eine bequem messbare Größe.** 145 Pa Defizit misst ein
+Sensor mit 500 Pa Messbereich gut. Entscheidend ist aber, **gegen
+welchen Druck** gemessen wird: das Verhältnisverfahren braucht auch den
+freien Staudruck (542 Pa) und sprengt damit den Messbereich. Die
+Auflösung dieses Widerspruchs steht in Abschnitt 5 (Nachtrag A3). Der
+Nachlauf ist mit 5 bis 8 mm außerdem schmal: die Messpunkte müssen 0,3
+bis 0,5 mm auseinander liegen, sonst wird das Integral falsch. Das ist
+der Grund, warum eine **Traverse** (Abschnitt 5) einem festen Rechen
+mit 1,5 mm Teilung überlegen ist.
 
 Grenzen des Verfahrens: Es gilt nur bei anliegender Strömung. Im
 Abriss ist der Nachlauf breit, stark schwankend, und der statische Druck
@@ -280,10 +404,10 @@ deshalb keine Doppelarbeit.
 ### 3.5 Statischer Druck, Dichtheit
 
 In der Messstrecke herrscht Unterdruck: Verluste bis zum
-Messstreckeneintritt (etwa 50 Pa) plus Staudruck, also rund
-**-620 Pa** (Variante B). Folgen:
+Messstreckeneintritt (etwa 48 Pa) plus Staudruck, also rund
+**-590 Pa** (Variante B). Folgen:
 
-- Eine undichte Fuge bläst mit **32 m/s** in die Messstrecke. Jede Fuge
+- Eine undichte Fuge bläst mit **31 m/s** in die Messstrecke. Jede Fuge
   muss dichten, mit demselben selbstklebenden Moosgummiband 5 x 3 mm in
   der Nut 5,5 x 1,5 mm wie am Ventilator (`params.SEAL`).
 - Eine Traversendurchführung als **Schlitz** ist damit ausgeschlossen
@@ -291,9 +415,12 @@ Messstreckeneintritt (etwa 50 Pa) plus Staudruck, also rund
   muss ein rundes, mit einem O-Ring gedichtetes Loch sein; daraus folgt
   die Drehtraverse in Abschnitt 5.
 - Die Plexiglasscheiben halten das leicht: 3 mm PMMA, 100 x 280 mm,
-  620 Pa ergibt rund 0,02 mm Durchbiegung (Plattenstreifen, eingespannt).
+  590 Pa ergibt rund 0,02 mm Durchbiegung (Plattenstreifen, eingespannt).
 - Der Unterdruck zieht den Deckel der Messstrecke fest, nicht auf. Das
   ist für den Modellwechsel-Deckel günstig.
+- Die **Wellendurchführung in der Decke** ist der schwierigste Fall:
+  dort darf nichts berühren, weil die Waage frei beweglich sein muss.
+  Das ist in 3.8 gerechnet (Nachtrag A1).
 
 ### 3.6 Schwingungen
 
@@ -306,7 +433,7 @@ Waage (Massen und Federsteifigkeiten **ANNAHME 9**, siehe 4.1):
 
 | Teil | Steifigkeit | Masse | Eigenfrequenz | Abstand zur Drehfrequenz |
 |---|---|---|---|---|
-| Auftriebsachse (2 Zellen 500 g) | 30 N/mm | 0,9 kg | 29,1 Hz | Faktor 3,2 |
+| Auftriebsachse (2 Zellen 500 g) | 20 N/mm | 0,9 kg | 23,7 Hz | Faktor 3,9 |
 | Widerstandsachse (Zelle 100 g) | 3,1 N/mm | 1,2 kg | 8,1 Hz | Faktor 11,3 |
 | Pendelaufhängung allein (L = 300 mm) | 0,04 N/mm | 1,2 kg | 0,9 Hz | Faktor 100 |
 | Modellwelle Ø8, Lagerabstand 60 mm | 739 N/mm | 0,05 kg | 684 Hz | weit darüber |
@@ -322,25 +449,27 @@ Gegen die weiche Widerstandsachse kommt eine berührungslose
 Winkelgeber entfernt sitzen.
 
 Die Modellwelle wird als Kragarm belastet (Lager oberhalb der Decke):
-bei 3 N Auftrieb beträgt die Verschiebung der Profilmitte 38 µm, der
-Spalt von 0,25 mm an den Endscheiben bleibt also frei.
+bei 3 N Auftrieb beträgt die Verschiebung der Profilmitte 38 µm. Das
+ist nicht der größte Weg im Spiel; die Wege der Waage selbst sind
+zehnmal größer und bestimmen den Spalt an den Endscheiben (4.4,
+Nachtrag A2).
 
 ### 3.7 Sicherheit: Energie und Fangsicherung
 
 Ein gedrucktes Profil (40 x 100 mm, PLA, etwa **30 g**) hat bei
-30,9 m/s die kinetische Energie **14,3 J**. Das zerstört die
+30,1 m/s die kinetische Energie **13,6 J**. Das zerstört die
 SLS-Rotorschaufeln sicher.
 
 | Fangsicherung | Ergebnis |
 |---|---|
 | gedruckte Lamelle 2 x 10 mm PETG, 150 mm Spannweite | elastisch aufnehmbare Arbeit etwa **0,15 J**, bricht bei 14 J. **Nicht geeignet.** |
-| Edelstahldraht Ø1,2 mm, Masche 20 bis 25 mm, 5 Drähte tragen | Durchbiegung **22 mm**, Dehnung 4,2 %, hält (Membranwirkung, R_e = 400 MPa **ANNAHME 10**) |
+| Edelstahldraht Ø1,2 mm, Masche 20 bis 25 mm, 5 Drähte tragen | Durchbiegung **21 mm**, Dehnung 4,0 %, hält (Membranwirkung, R_e = 400 MPa **ANNAHME 10**) |
 
 **Festlegung:** Fangsicherung ist ein **Stahldrahtgitter** (Kaufteil,
 kein Druckteil), kuppelförmig 20 mm nach stromab gewölbt, in einem
 gedruckten Klemmring **am Diffusoraustritt** (Ø150), nicht am
 Diffusoreintritt. Begründung: am Austritt ist die Geschwindigkeit
-17,5 m/s statt 31 m/s, der Druckverlust 20 Pa statt 64 Pa, und hinter dem
+17 m/s statt 30 m/s, der Druckverlust 19 Pa statt 61 Pa, und hinter dem
 Gitter sind noch 109 mm freier Weg bis zur Rotorvorderkante, in die das
 Gitter sich durchbiegen kann. Dass ein abgerissenes Teil dafür den
 Diffusor durchfliegt, ist hinnehmbar: der Diffusor ist ein Druckteil.
@@ -357,6 +486,119 @@ Weiter: Der Kanal erzeugt mit 0,3 m³/s und dem Ventilator einen
 Geräuschpegel, der **Gehörschutz** nötig machen kann (am Ventilator
 nicht gemessen, **ANNAHME 11**, bei der Inbetriebnahme mit einer
 Handy-App abschätzen und notieren).
+
+---
+
+### 3.8 Wellendurchführung in der Decke und Waagengehäuse (Nachtrag A1)
+
+**Das Problem.** Die Modellwelle muss von der Messstrecke (-590 Pa) in
+den Raum über der Decke (Umgebungsdruck) treten, und sie darf dabei
+**nichts berühren**, weil die Waage frei beweglich sein muss. Eine
+schleifende Dichtung ist ausgeschlossen (Reibung, Hysterese, Kriechen,
+alles direkt im Kraftpfad). Es bleibt nur eine berührungsfreie
+Ringspaltdichtung, und die leckt. Dazu kommt, dass der Spalt der oberen
+Endscheibe (3.7, 4.4) **genau am Profilende** liegt, also dort, wo die
+Störung am meisten schadet: sie verfälscht die Spannweitenverteilung des
+Auftriebs und bläst in den Nachlauf.
+
+**Die Zahlen.** Ringspalt Welle Ø8 in einer Buchse Ø9, also 0,5 mm
+radial (so viel ist nötig, weil sich die Welle mit der Waage um bis zu
+0,42 mm bewegt, 4.4). Freie Fläche 13,4 mm². Gerechnet als ebener Spalt
+mit laminarer Reibung (12·μ·L/h²·v) plus Ein- und Austrittsverlust,
+bei einer Labyrinthbuchse je Kammer ein weiterer Staudruck:
+
+| Ausführung | Leckstrom durch den Spalt | davon in % von Q | Strahlgeschwindigkeit |
+|---|---|---|---|
+| ohne Gehäuse, glatte Buchse 10 mm | 0,283 l/s | 0,094 % | **21,2 m/s** |
+| ohne Gehäuse, Labyrinth 40 mm mit 4 Kammern | 0,121 l/s | 0,040 % | 9,1 m/s |
+| Gehäuse, Leck wie Ø5 mm, glatte Buchse | 0,243 l/s | 0,081 % | 18,2 m/s |
+| Gehäuse, Leck wie Ø1,6 mm, glatte Buchse | 0,049 l/s | 0,016 % | 3,7 m/s |
+| Gehäuse, Leck wie Ø0,7 mm, glatte Buchse | 0,010 l/s | 0,003 % | 0,8 m/s |
+| Gehäuse, Leck wie Ø1,6 mm, dazu Labyrinth | 0,044 l/s | 0,015 % | 3,3 m/s |
+| **Gehäuse + Labyrinth + Entlastungsschlauch** | **0,001 l/s** | **0,000 %** | 0,1 m/s |
+
+Zum Vergleich: der Leckstrom, der im Betrieb **um die Endscheibe
+herum** von der Druck- auf die Saugseite fließt (angetrieben von
+0,6·q, Spalt 0,60 mm), ist 0,88 l/s bei 12 m/s. Daran gemessen ist der
+Beitrag der Durchführung in den ersten beiden Zeilen (20 bis 30 % davon,
+mit 21 m/s und aus der Umgebung, also mit falscher Totaltemperatur und
+falscher Richtung) **nicht hinnehmbar**, in der letzten Zeile dagegen
+belanglos.
+
+**Die Festlegung, in dieser Reihenfolge wirksam:**
+
+1. **Dichtes Waagengehäuse** auf der Decke der Messstrecke, das die
+   ganze Waage, den Winkelantrieb und das obere Wellenende einschließt.
+   Verklebte oder gedichtete Nähte, Kabel durch verschraubte
+   Durchführungen mit Silikon ausgegossen, Deckel mit demselben
+   Moosgummiband wie der Kanal.
+2. **Entlastungsschlauch Ø8 mm** vom Gehäuse an den **Diffusoreintritt**
+   (nicht an eine Wanddruckbohrung, die würde dadurch falsch messen).
+   Er ist der Weg des geringsten Widerstands: bei 0,05 l/s braucht der
+   Schlauch 3,9 Pa, der Ringspalt 177 Pa. Was ins Gehäuse leckt, geht
+   also durch den Schlauch und nicht durch den Endscheibenspalt. Der
+   Diffusoreintritt liegt durch die Wandreibung etwa **14 Pa unter** dem
+   Druck an der Modellstation; der Spalt bekommt damit eine
+   Restströmung von 0,005 l/s mit 0,4 m/s **aus der Messstrecke heraus**.
+   Das ist die richtige Richtung: Kanalluft wird abgesaugt, statt dass
+   Umgebungsluft hineinbläst.
+3. **Labyrinthbuchse** 40 mm lang mit 4 Kammern (gedruckt, ein Teil mit
+   dem Gehäuseboden) als Rückfallebene, falls das Gehäuse schlechter
+   dicht ist als geplant. Sie kostet nichts und macht das Ergebnis von
+   der Gehäusedichtheit fast unabhängig.
+4. Die **untere Endscheibe sitzt in einer Sacklochtasche** im Boden.
+   Kein Durchbruch nach außen, keine zweite Leckstelle. Die Tasche wird
+   beim Modellwechsel von oben gereinigt (Druckluft oder Pinsel), sie
+   ist der Ort, an dem sich Staub sammelt.
+
+**Unterdruck auf das Gehäuse.** Das Gehäuse steht innen auf dem Druck
+des Diffusoreintritts, außen auf Umgebungsdruck, die Wände tragen also
+etwa **590 Pa**:
+
+| Bauteil | Rechnung | Ergebnis |
+|---|---|---|
+| Kraft auf den Deckel 300 x 250 mm | p·A | **44 N** |
+| PETG 4 mm, Spannweite 250 mm | Plattenstreifen | 0,49 mm (eingespannt) bis 2,5 mm (gelenkig) |
+| PETG 6 mm, Spannweite 250 mm | Plattenstreifen | 0,15 bis 0,73 mm |
+| PMMA-Fenster 3 mm, 150 x 150 mm | Plattenstreifen, gelenkig | 0,45 mm |
+
+Daraus folgen vier Bauregeln:
+
+- **Wandstärke 6 mm mit Rippen**, nicht 4 mm, und der freie
+  Innenabstand zu jedem beweglichen Teil der Waage ist **mindestens
+  5 mm**. Dann kann die Wand sich um 0,7 mm einziehen, ohne die Waage zu
+  berühren. Die gerechneten Werte sind einachsige Streifen und damit
+  Obergrenzen; eine allseitig gestützte Platte ist steifer.
+- Ein **Sichtfenster** gehört ins Gehäuse ("alles muss sichtbar sein"):
+  PMMA 3 mm, 150 x 150 mm, 0,45 mm Durchbiegung, unkritisch.
+- **Das Gehäuse darf nicht im Kraftpfad der Waage liegen.** Die 44 N
+  verformen alles, woran das Gehäuse angeschraubt ist. Deshalb: Gehäuse
+  nur an der Messstrecke befestigen, das Portal mit der Waage steht
+  getrennt auf dem Tisch, und die Portalfüße treten durch das Gehäuse
+  durch eine **weiche Silikonmanschette** (0,3 mm, 30 mm lang,
+  Steifigkeit 0,44 N/mm, Zugkraft aus dem Unterdruck 0,23 N). Zum
+  Vergleich: die Auftriebsachse hat 20 N/mm, die Manschette ist also ein
+  Nebenpfad von 2 %, und der ist konstant.
+- Was danach noch an Verformung übrig bleibt, wirkt als
+  **geschwindigkeitsabhängige Nullpunktverschiebung**. Dagegen hilft
+  keine Rechnung, sondern die **Tara-Fahrt**: die leere Messstrecke
+  (nur Welle und Endscheiben, kein Profil) wird über die ganze
+  Geschwindigkeits- und Winkelspanne gefahren und die Waagenwerte
+  werden als Tara-Kennfeld gespeichert. Das ist ohnehin nötig
+  (Eigenwiderstand der Welle und der Scheiben) und erfasst diesen
+  Effekt mit, solange er wiederholbar ist. Ob er wiederholbar ist,
+  steht auf der Messliste (Nr. 14).
+
+**Prüfbar ist das alles**, und zwar mit dem dritten Druckkanal:
+
+- Der Kanal **Gehäuse gegen Messstrecke** muss im Betrieb etwa
+  **-14 Pa** anzeigen. Zeigt er mehr als -50 Pa, ist der
+  Entlastungsschlauch verstopft oder zu dünn.
+- Mit **abgeklemmtem Entlastungsschlauch** wird aus demselben Messwert
+  die Dichtheit des Gehäuses: -7 Pa entsprechen einem Leck wie Ø0,7 mm,
+  -44 Pa einem Leck wie Ø1,6 mm, -457 Pa einem Leck wie Ø5 mm (glatte
+  Buchse; mit Labyrinth verschieben sich die Werte, die Rechnung steht
+  im Skript). Das ist eine Abnahmemessung ohne jedes Zusatzgerät.
 
 ---
 
@@ -401,7 +643,8 @@ Aufbau der empfohlenen Waage:
           fester Rahmen, Wirbelstromdämpfer gegen den Messrahmen
                          |
                  Decke der Messstrecke, Welle durch mitdrehende
-                 Endscheibe Ø80, Spalt 0,25 mm
+                 Endscheibe Ø80, Spalt 0,60 mm (4.4), Labyrinthbuchse,
+                 alles in einem dichten Waagengehaeuse (3.8)
                          |
                       Profil (unten zweite Endscheibe)
 ```
@@ -428,16 +671,16 @@ Gerechnete Unsicherheit (Variante K1, c = 40 mm, nach Kalibrierung mit
 vollständiger 3 x 3 Matrix; "günstig" = Stäbe auf 0,3 Grad ausgerichtet,
 "ungünstig" = 5 Grad Fehlausrichtung und nur 10 % davon korrigierbar):
 
-| | v = 30,9 m/s | v = 20 m/s |
+| | v = 30,1 m/s | v = 20 m/s |
 |---|---|---|
-| c_l, günstig / ungünstig | 1,0 % / 1,0 % | 2,2 % / 2,2 % |
-| c_d, günstig / ungünstig | **3,1 % / 25 %** | 5,0 % / 26 % |
-| c_m, günstig / ungünstig | 3,5 % / 6,8 % | 8,3 % / 16,1 % |
+| c_l, günstig / ungünstig | 1,1 % / 1,1 % | 2,2 % / 2,2 % |
+| c_d, günstig / ungünstig | **3,2 % / 25 %** | 5,0 % / 26 % |
+| c_m, günstig / ungünstig | 3,7 % / 7,1 % | 8,3 % / 16,1 % |
 
 **Der Auftrieb ist unkritisch, der Widerstand steht und fällt mit dem
-Übersprechen.** Rechnung: 2,3 N Auftrieb über einen um 1 Grad
-fehlausgerichteten Stab erzeugen 40 mN auf der Widerstandsachse, auf der
-46 mN zu messen sind. Nach Kalibrierung bleibt der nicht
+Übersprechen.** Rechnung: 2,17 N Auftrieb über einen um 1 Grad
+fehlausgerichteten Stab erzeugen 38 mN auf der Widerstandsachse, auf der
+43 mN zu messen sind. Nach Kalibrierung bleibt der nicht
 reproduzierbare Rest, geschätzt 2 % davon, also 0,8 mN oder 1,8 % des
 Widerstands.
 
@@ -446,12 +689,12 @@ ist deutlich besser, weil Kalibrierfaktoren, Sensorkennlinien und die
 Übersprechmatrix für alle Profile dieselben sind. Es bleiben
 Nullpunktdrift, Rauschen und die Winkelwiederholbarkeit (c = 40 mm):
 
-| | v = 30,9 m/s | v = 20 m/s | davon Kraftmessung | davon Winkel (0,1 Grad) |
+| | v = 30,1 m/s | v = 20 m/s | davon Kraftmessung | davon Winkel (0,1 Grad) |
 |---|---|---|---|---|
-| c_l | 1,02 % | 1,08 % | 0,18 bis 0,42 % | **1,00 %** |
-| c_d, Waage | 1,56 % | 3,01 % | | |
+| c_l | 1,02 % | 1,08 % | 0,19 bis 0,42 % | **1,00 %** |
+| c_d, Waage | 1,61 % | 3,01 % | | |
 | c_d, Nachlauf | 1,41 % | 1,41 % | | |
-| c_m | 0,73 % | 1,73 % | | |
+| c_m | 0,77 % | 1,73 % | | |
 
 **Die Winkelwiederholbarkeit ist der Engpass**, nicht die Kraftmessung
 (mit dc_l/dα = 0,1 je Grad schlagen 0,1 Grad voll auf 1 % c_l durch).
@@ -479,8 +722,17 @@ wird.
   0,2 mm.
 - Nötige Gewichte: Auftrieb bis **510 g**, Widerstand bis **15 g**
   (bis 90 g für den Abriss), Moment bis **31 g** am Arm 100 mm.
-  Beschaffung: Prüfgewichtsatz 1 g bis 200 g, Zwischenwerte mit der
-  vorhandenen Feinwaage selbst bestimmen und beschriften.
+  Beschaffung nach der Antwort auf M0: **selbst hergestellt** aus
+  Schrauben, Muttern und Münzen, mit der vorhandenen Feinwaage gewogen,
+  beschriftet und in einem gedruckten Halter mit Beschriftung
+  aufbewahrt. Wichtig dabei: für die Waage zählt nicht, dass ein Gewicht
+  rund ist, sondern dass seine Masse **bekannt und unveränderlich** ist.
+  Die Feinwaage selbst wird mit einem Satz Münzen geprüft (eine
+  2-Euro-Münze hat 8,50 g, eine 1-Euro-Münze 7,50 g, Sollwerte der
+  Europäischen Zentralbank, Toleranz der Prägung etwa 0,5 %), und das
+  Ergebnis wird in der Kalibrierdatei notiert. Wird später Stufe 2
+  bestellt, ersetzt der Prüfgewichtsatz die Eigenbaugewichte ohne
+  Änderung am Ablauf.
 - Ablauf: je Achse 5 Laststufen auf und ab (Hysterese), dazu
   **Kreuzlasten** (reiner Auftrieb, reiner Widerstand, reines Moment)
   zur Bestimmung der vollen Matrix. Auswertung als
@@ -494,6 +746,85 @@ wird.
 
 ---
 
+### 4.4 Wege, Anschläge, Berührungserkennung (Nachtrag A2)
+
+Weil die Modellachse senkrecht steht, wirken **Auftrieb und Widerstand
+beide waagerecht**, und beide verschieben die Endscheiben in ihren
+Taschen. Gerechnet mit 20 N/mm (Auftriebsachse, 2 Zellen) und
+3,1 N/mm (Widerstandsachse, 100-g-Zelle) bei c = 40 mm und q = 542 Pa:
+
+| Zustand | Auftrieb | Weg Auftriebsachse | Widerstand | Weg Widerstandsachse | Vektorsumme |
+|---|---|---|---|---|---|
+| Arbeitspunkt (c_l = 1,0, c_d = 0,020) | 2,17 N | 0,108 mm | 0,043 N | 0,014 mm | 0,109 mm |
+| Abriss (c_l = 1,3, c_d = 0,30) | 2,82 N | 0,141 mm | 0,650 N | **0,208 mm** | **0,251 mm** |
+
+**Damit war der ursprünglich geplante Spalt von 0,25 mm aufgebraucht**,
+und eine Berührung wäre ein unbemerkter Kraftnebenschluss: ein Teil der
+Kraft geht dann an den Zellen vorbei in die Wand, die Messung wird zu
+klein, und zwar lastabhängig und ohne jedes Anzeichen. Das ist die
+gefährlichste Fehlerart im ganzen Aufbau, weil sie wie ein
+Messergebnis aussieht.
+
+**Spaltbudget, daraus die neue Festlegung:**
+
+| Posten | Wert |
+|---|---|
+| Anschlagweg Auftriebsachse | 0,300 mm |
+| Anschlagweg Widerstandsachse | 0,300 mm |
+| beide gleichzeitig (Vektorsumme) | 0,424 mm |
+| Wellenbiegung am Scheibenrand | 0,010 mm |
+| Schwingungsamplitude (**ANNAHME 31**) | 0,050 mm |
+| Zentrierfehler Tasche gegen Scheibe (gedruckt) | 0,100 mm |
+| Reserve | 0,050 mm |
+| **nötiger Radialspalt** | **0,63 mm, festgelegt 0,60 mm** |
+
+Der Spalt an den Endscheiben wird also von 0,25 auf **0,60 mm**
+vergrößert. Der Preis dafür ist der Leckstrom um die Scheibe:
+0,88 statt 0,37 l/s, also 0,29 statt 0,12 % des Volumenstroms. Das ist
+vertretbar, und zwar aus einem Grund, der zum Entwurf gehört: **die
+Endscheiben Ø80 stehen 20 mm über die Profiltiefe hinaus**. Der Spalt
+liegt dadurch nicht an der Profilnase, wo die Druckunterschiede groß
+sind, sondern weit außerhalb, wo sie klein sind. Genau dafür sind die
+Scheiben da. Wie groß der Einfluss wirklich ist, wird gemessen
+(Messliste 12: ein Messpunkt mit abgeklebtem Spalt).
+
+**Mechanische Anschläge** (für den Schutz der 100-g-Zelle ohnehin
+nötig, sie wäre bei 1,5 N hinüber):
+
+| Achse | Anschlagweg | Kraft am Anschlag | Zellenbereich |
+|---|---|---|---|
+| Auftrieb | 0,30 mm | 6,0 N | 2 x 5 N |
+| Widerstand | 0,30 mm | 0,93 N | 1 N |
+
+Die Anschläge sind zwei gedruckte Backen mit Messingstiften M3, die mit
+der Fühlerlehre auf 0,30 mm eingestellt und mit Schraubensicherung
+fixiert werden. Sie begrenzen die Widerstandsachse auf 0,93 N, also
+genau auf den Nennbereich der Zelle. Folge, die man wissen muss: **über
+c_d ≈ 0,43 geht die Waage in den Anschlag** (bei q = 542 Pa und
+c = 40 mm). Das ist jenseits des Abrisses und wird im Messrechner
+abgefangen, indem die Polare bei Erreichen des Anschlags abgebrochen
+wird.
+
+**Elektrische Berührungserkennung.** Beide Taschen (Decke und Boden)
+bekommen einen Ring aus Aluminiumklebeband, der mit einer Leitung an
+einen GPIO des Messknotens geht (Pull-up, Eingang). Die Endscheiben
+tragen auf dem Rand ebenfalls Aluminiumband und liegen über die Welle,
+die Kugellager und den Messrahmen auf Masse. Berührt eine Scheibe die
+Tasche, zieht der Eingang auf Masse. Die Firmware entprellt (10 ms) und
+setzt ein Bit, das in **jedem** Messdatensatz mitläuft; der Messrechner
+markiert jeden Punkt mit gesetztem Bit als ungültig und zeigt ihn in
+der Oberfläche rot. Kosten: 1 Euro Klebeband, zwei Leitungen, ein GPIO.
+Dasselbe Verfahren bekommt der Traversenarm (Berührung Sonde gegen
+Wand oder Profil).
+
+Diese Erkennung ist nicht nur eine Sicherung, sie ist auch das
+Messmittel für die Inbetriebnahme: man fährt den Anstellwinkel bei
+abgeschaltetem Ventilator durch und drückt das Modell mit der Hand
+nach, bis der Kontakt anspricht. Damit ist der Spalt an jeder
+Winkelstellung geprüft, ohne Fühlerlehre im Kanal.
+
+---
+
 ## 5. Varianten der Druck- und Widerstandsmessung
 
 | | **D1: nur Waage** | **D2: fester Rechen, N Sensoren** | **D3: fester Rechen, Druckumschalter** | **D4: Traverse, ein Sensor (empfohlen)** |
@@ -501,16 +832,19 @@ wird.
 | Aufbau | keine Druckmessung im Nachlauf | 24 bis 32 Röhrchen Ø0,8 mm, feste Teilung 1,5 mm, je ein Sensor | wie D2, aber ein guter Sensor und ein gedruckter Drehumschalter (Scanivalve-Prinzip) | ein Totaldruckröhrchen auf einem Dreharm, fährt den Nachlauf ab |
 | Ortsauflösung | - | 1,5 mm bei 5 bis 8 mm Nachlaufbreite: **3 bis 5 Punkte**, zu wenig | 1,5 mm, ebenso | **0,16 mm** (Schrittmotor 1:20), 20 bis 40 Punkte im Nachlauf |
 | Abdeckung des wandernden Nachlaufs | - | Nachlauf wandert mit α um ±15 mm, Rechen muss 50 mm abdecken, also 34 Röhrchen | ebenso | der Arm sucht den Nachlauf selbst |
-| Messzeit je Polare (31 Winkel) | **3,6 min** | 3,6 min | 31 x 32 Ports x 1 s = 20 min | 16,5 min (20 Punkte je Winkel) bzw. **6,5 min** (Traverse nur an 7 Winkeln, Waage an allen) |
+| Messzeit je Polare (31 Winkel, Hinweg allein) | **3,6 min** | 3,6 min | 31 x 32 Ports x 1 s = 20 min | 16,5 min (20 Punkte je Winkel) bzw. **6,5 min** (Traverse nur an 7 Winkeln, Waage an allen) |
 | Dichtheit der Durchführung | - | keine Durchführung nötig | keine | Drehdurchführung mit O-Ring, **kein Schlitz** (3.5) |
-| c_d-Unsicherheit | 2,9 bis 25 % (4.2) | 4 bis 8 % (Teilung zu grob) | 4 bis 8 %, dazu Leckage und Totvolumen des Umschalters | **2,2 %** |
+| c_d-Unsicherheit | 3,2 bis 25 % (4.2) | 4 bis 8 % (Teilung zu grob) | 4 bis 8 %, dazu Leckage und Totvolumen des Umschalters | **2,2 %** |
 | Kosten | 0 | 24 x 10 Euro (XGZP6847A) + Multiplexer = **260 Euro**, mit Sensirion-Sensoren über 800 Euro | 1 Sensor 35 Euro + Schrittmotor und Umschalter 30 Euro = **65 Euro** | 1 Sensor 35 Euro + Schrittmotor, Getriebe, Arm = **60 Euro** |
 | Risiko | Widerstand nicht belastbar | Sensorstreuung zwischen 24 Kanälen, I2C-Adressen, Kabelbaum | **Dichtheit des gedruckten Umschalters** (Gleitdichtung), Totvolumen, Einschwingzeit | Armwiderstand im Kanal (8,6 Pa), Nachlauf wird nicht gleichzeitig erfasst |
 
-**Zur Messzeit:** Ein Profil zu drucken dauert geschätzt 45 bis 75 min
-(**ANNAHME 12**, 40 x 100 mm stehend, 0,12 mm Schichten). Die Messzeit
-ist damit **nicht der Engpass des Optimierers**; 260 Euro für 3-fache
-Messgeschwindigkeit sind schlecht angelegt. Falls sich das später
+**Zur Messzeit:** Mit Hin- und Rückweg über den Anstellwinkel (3.3,
+10.2), Traverse auf dem Hinweg an allen 31 und auf dem Rückweg an
+7 Winkeln, dauert eine vollständige Polare **23 min**. Ein Profil zu
+drucken dauert geschätzt 45 bis 75 min (**ANNAHME 12**, 40 x 100 mm
+stehend, 0,12 mm Schichten). Die Messzeit ist damit **nicht der Engpass
+des Optimierers**; 260 Euro für 3-fache Messgeschwindigkeit sind
+schlecht angelegt. Falls sich das später
 ändert, bleibt der Rechen nachrüstbar: Sensor, Messknoten und Auswertung
 sind dieselben.
 
@@ -536,34 +870,85 @@ Vorteile, die nicht die Hauptsache sind, aber viel wert:
   etwa 50 Hz, **ANNAHME 13**). Damit ist der Nutzen eines zweiten oder
   dritten Siebs messbar, auch ohne Hitzdraht.
 
-**Ein einziger Sensor genügt für den Nachlauf**, und zwar aus einem
-Grund, der nicht auf der Hand liegt: Gemessen wird das **Verhältnis**
-η = q_Nachlauf/q_frei mit demselben Sensor, der Verstärkungsfehler
-kürzt sich heraus. Übrig bleibt die Linearität und die
-Wiederholbarkeit, also 0,5 bis 1 % statt der 3 % Kennlinienfehler.
-Der Freistromwert wird am Anfang und am Ende jeder Traverse mitgemessen.
+**Ein einziger Sensor genügt für den Nachlauf.** Gegen welchen Druck er
+misst, ist aber eine eigene Entscheidung, und die erste Fassung dieses
+Konzepts war darin widersprüchlich (Nachtrag A3): in 3.4 war vom
+Defizit (bis 145 Pa) die Rede, hier vom Verhältnis q_Nachlauf/q_frei
+mit demselben Sensor, also auch vom freien Staudruck (542 Pa). Das
+sprengt einen ±500-Pa-Sensor. Zwei Auflösungen:
+
+| | **Variante R: Verhältnis** | **Variante D: Defizit gegen die Kammer (gewählt)** |
+|---|---|---|
+| Sonde gegen | Wanddruck der Messstrecke | **Totaldruck der Beruhigungskammer** |
+| gemessene Größe | q_Nachlauf(y) = p_t,Sonde - p_s,Wand | Δ(y) = p_t,Kammer - p_t,Sonde |
+| Messbereich | 0 bis 542 Pa, braucht **±1000 Pa** | 16 bis 342 Pa (c_d bis 0,05), **±500 Pa genügt** |
+| η | q_Nachlauf/q_frei, ein Sensor, Verstärkungsfehler kürzt sich exakt | η = 1 - (Δ(y) - Δ_frei)/q, q aus dem Düsenkanal |
+| Auflösung im Nachlauf | 1 Pa auf 400 Pa Anzeige | 1 Pa auf 150 Pa Anzeige, also dreifach feiner |
+| Unsicherheit der Sensorkette (η = 0,7) | Δη = 0,0023, c_d auf 0,66 % | Δη = 0,0027, c_d auf **0,80 %** |
+| zusätzlich | - | Verstärkung muss einmal gegen den Düsensensor querkalibriert werden (0,5 % Rest), und q geht mit 0,73 % ein |
+| gesamt mit 2 % Verfahrensanteil | 2,1 % | **2,2 %** |
+
+Zur Empfindlichkeit: im Jones-Integral ist f(η) = √η(1-√η), und
+df/dη = 1/(2√η) - 1. Bei η = 0,70 ist |f'/f| = 2,94, ein Fehler von
+0,001 in η erzeugt also 0,29 % in c_d. Deshalb ist nicht die relative
+Genauigkeit des Sensors wichtig, sondern die **absolute** Auflösung
+beim kleinen Druck, und genau darin ist die Variante D besser.
+
+**Gewählt: Variante D.** Beide Fehlerketten landen bei 2,2 %, die
+Entscheidung ist also nicht die Genauigkeit, sondern dass D mit dem
+geplanten ±500-Pa-Sensor in den Messbereich passt, dessen Stärke
+(Nullpunktstabilität und Auflösung bei kleinen Drücken) nutzt und beim
+Abriss, wo das Defizit groß wird, erst bei c_d > 0,09 an den
+Messbereichsrand kommt; dort ist das Verfahren ohnehin nicht mehr
+gültig und die Waage übernimmt.
+
+Die Auswertung ändert sich damit so:
+
+> Δ_frei wird am Anfang und am Ende jeder Traverse im Freistrom
+> gemessen (es ist nichts anderes als der Totaldruckverlust der Düse,
+> gerechnet 16 Pa). Dann ist
+>
+> η(y) = 1 - (Δ(y) - Δ_frei) / q
+>
+> mit q aus dem Düsenkanal (Abschnitt 6), und
+> c_d = (2/c)·∫√η(1-√η) dy. Im Freistrom wird η = 1, das ist die
+> eingebaute Kontrolle: wandert der Anfangs- gegen den Endwert, ist
+> die Messung während der Traverse weggelaufen und wird verworfen.
+
+Dazu braucht die Beruhigungskammer eine **Totaldrucksonde**: ein
+Messingröhrchen Ø3 x 0,5, stumpf abgeschnitten, 60 mm nach der letzten
+Siebebene in der Kammermitte, gegen die Strömung. Dort sind nur
+4,8 m/s, also ist die Sonde unempfindlich gegen Schräganströmung und
+versperrt nichts (0,07 % der Kammerfläche). Sie liegt außerhalb der
+Messstrecke, die Vorgabe "keine Sonde im Strom" bleibt also gewahrt.
 
 ---
 
 ## 6. Geschwindigkeit, Staudruck, Luftdichte
 
-Kette (keine Sonde im Strom während der Messung, wie gefordert):
+Kette (keine Sonde im Strom der Messstrecke während der Messung, wie
+gefordert). Der Nachtrag A3 hat diese Kette vereinfacht: weil die
+Beruhigungskammer für die Nachlaufmessung ohnehin eine Totaldrucksonde
+bekommt (Abschnitt 5), wird sie auch der Bezug für die Geschwindigkeit.
 
-1. **Wanddruckbohrungen** (Ø0,6 mm, scharfkantig, gratfrei, senkrecht;
-   als eingeklebtes Messingröhrchen von außen, nicht als gedruckte
-   Bohrung) in der Beruhigungskammer und in der Messstrecke, je 4 Stück
-   ringförmig verbunden.
-2. Differenzdrucksensor dazwischen misst Δp. Gerechnet:
-   **484 Pa** (Variante A) bzw. **574 Pa** (Variante B) bei
-   Nenndrehzahl. Das überschreitet einen ±500-Pa-Sensor. Zwei
-   Möglichkeiten:
-   - Sensor mit ±1000 Pa Messbereich (teurer, 35 bis 55 Euro), oder
-   - zweites Bohrungspaar **im Düsenhals** dort, wo der Querschnitt
-     doppelt so groß ist wie die Messstrecke: dann nur 368 bzw. 437 Pa,
-     ein ±500-Pa-Sensor genügt.
-   Empfehlung: ±1000 Pa am Hauptpaar, weil das Paar Kammer gegen
-   Messstrecke die ganze Düse umfasst und deshalb der robustere,
-   besser kalibrierbare Wert ist.
+1. **Totaldrucksonde in der Beruhigungskammer** (Messingröhrchen Ø3,
+   60 mm nach dem letzten Sieb, Kammermitte) und
+   **Wanddruckbohrungen in der Messstrecke** (Ø0,6 mm, scharfkantig,
+   gratfrei, senkrecht; als eingeklebtes Messingröhrchen von außen,
+   nicht als gedruckte Bohrung; 4 Stück ringförmig verbunden).
+2. **Kanal 1 (±1000 Pa, guter Sensor)** misst dazwischen
+   p_t,Kammer - p_s,Messstrecke. Gerechnet **558 Pa** (Variante B) bzw.
+   498 Pa (Variante A) bei Nenndrehzahl. Daraus
+
+   > q = (p_t,Kammer - p_s,Messstrecke) - Δ_frei
+
+   wobei Δ_frei (der Totaldruckverlust der Düse, gerechnet 16 Pa) vom
+   Nachlaufkanal im Freistrom gemessen wird. **Das ist der eigentliche
+   Gewinn:** der Düsenverlust ist damit keine Annahme mehr
+   (**ANNAHME 3** fällt aus der Geschwindigkeitskette heraus), sondern
+   ein Messwert, und zwar bei jeder Traverse neu. Ein zweites
+   Bohrungspaar im Düsenhals (415 Pa, ±500-Pa-Sensor) bleibt als
+   Rückfallebene vorgesehen, wird aber nicht bestückt.
 3. **Kalibrierung gegen das Totaldruckröhrchen der Traverse** in der
    leeren Messstrecke: v = √(2(p_t,Sonde - p_s,Wand)/ρ) in der
    Kanalmitte, über den Querschnitt gemittelt. Ein gekauftes
@@ -573,21 +958,32 @@ Kette (keine Sonde im Strom während der Messung, wie gefordert):
    anströmung auf unter 0,5 % genau (**ANNAHME 14**, Literaturwert für
    Pitotröhrchen; gegen die Düsen-Bernoullirechnung gegenprüfen).
    Das spart 60 bis 120 Euro.
-4. Unsicherheit bei q = 571 Pa, Sensor ±1000 Pa, nach der Kalibrierung:
-   u(q) = 4,1 Pa = 0,73 %, also **0,36 % in v**; reine
+4. Unsicherheit bei q = 542 Pa, Sensor ±1000 Pa, nach der Kalibrierung:
+   u(q) = 4,0 Pa = 0,75 %, also **0,37 % in v**; reine
    Wiederholbarkeit 0,09 %. Beides besser als das Ziel aus Abschnitt 2.
 5. **Luftdichte** aus einem BME280 (Druck, Temperatur, Feuchte) in der
    Ansaugluft, außerhalb der Strömung und weg von der Elektronik
    (Eigenerwärmung): ρ = p/(R_f·T) mit der Feuchtekorrektur. Mit
    ±1 hPa, ±0,5 K, ±3 % r. F. (**ANNAHME 15**, Datenblatt prüfen) wird
    ρ auf etwa **0,3 %** genau, Re also auf 0,4 %.
-6. Dritter Druckkanal (Messstrecke gegen Umgebung, ±1000 Pa) als
-   Plausibilitätsprüfung und für die Dichtheitskontrolle. Zusammen mit
-   Kanal 1 ist jede Verstopfung einer Bohrung erkennbar.
 
-Drei I2C-Drucksensoren derselben Baureihe haben feste, gleiche Adressen;
-gelöst wird das mit den zwei I2C-Bussen des ESP32 plus einem
-TCA9548A-Multiplexer (etwa 4 Euro). Festlegung in Etappe M2.
+**Belegung der Druckkanäle** (nach den Nachträgen A1 und A3):
+
+| Kanal | Sensor | plus / minus | Anzeige im Betrieb | wofür |
+|---|---|---|---|---|
+| 1 | ±1000 Pa, gut | Kammer-Totaldruck / Messstrecke-Wand | 558 Pa | q, v, Re, Regelung |
+| 2 | ±500 Pa, gut (SDP810) | Kammer-Totaldruck / Traversensonde | 16 bis 342 Pa | Nachlauf, c_d, Δ_frei |
+| 3 | ±1000 Pa, günstig | Messstrecke-Wand / Umgebung | -590 Pa | Dichtheit, Plausibilität, Erkennung verstopfter Bohrungen |
+| 4 | ±1000 Pa, günstig | Waagengehäuse / Messstrecke-Wand | -14 Pa | Abnahme und Überwachung des Gehäuses (3.8) |
+
+Kanal 4 ist der einzige neue Posten aus den Nachträgen (11 Euro). Wird
+am Budget gespart, übernimmt der Sensor von Kanal 3 diese Messung bei
+der Inbetriebnahme im Umstecken; dauerhaft überwacht ist das Gehäuse
+dann aber nicht.
+
+Vier I2C-Drucksensoren haben teils feste, gleiche Adressen; gelöst wird
+das mit den zwei I2C-Bussen des ESP32 plus einem TCA9548A-Multiplexer
+(etwa 4 Euro). Festlegung in Etappe M2.
 
 ---
 
@@ -597,8 +993,14 @@ Anforderung: -10 bis +20 Grad, motorisch, absolut gemessen, 0,1 Grad
 oder besser, Polare ohne Eingriff.
 
 **Antrieb:** Schrittmotor NEMA17 mit **selbsthemmendem
-Schneckengetriebe 1:20**. Schrittweite 1,8 Grad ergibt am Profil
-0,09 Grad je Vollschritt, mit Mikroschritten feiner. Selbsthemmung
+Schneckengetriebe 1:20**, nach der Antwort auf M0 **gedruckt** (Schnecke
+aus PETG, Rad aus PETG, Modul 1, Achsabstand aus der Parameterdatei).
+Das ist vertretbar, weil der Winkel direkt auf der Modellwelle gemessen
+wird (Spiel ist für die Messung belanglos) und weil die Laufzeit gering
+ist: eine Polare mit 62 Winkelschritten dreht die Schnecke 62 x 20 =
+1240 Umdrehungen, ein Schuljahr mit 300 Polaren also etwa 370 000
+Umdrehungen (**ANNAHME 37**, nach 50 Polaren prüfen). Der Stahlsatz
+steht als Stufe 2 in der Kostenliste bereit. Selbsthemmung
 heißt: **der Motor ist während der Messung stromlos.** Das löst zwei
 Probleme auf einmal, die Verlustwärme neben den Wägezellen (1 bis 3 W
 würden 0,03 % je Kelvin Drift verursachen) und die Motorvibration im
@@ -657,10 +1059,12 @@ Lochpositionen ist **ANNAHME 17** und steht auf der Messliste.
   sitzt. Danach ein Nullpunkt bei stehendem Ventilator (5 s), **keine**
   Gewichtstara über α (Abschnitt 4.1).
 - **Spalt an den Profilenden:** Die Endscheiben liegen bündig in
-  Aussparungen in Boden und Decke, Spalt radial 0,25 mm an r = 40 mm.
+  Aussparungen in Boden und Decke, Spalt radial 0,60 mm an r = 40 mm
+  (Begründung und Spaltbudget in 4.4); die untere Aussparung ist ein
+  Sackloch, die obere führt in das Waagengehäuse (3.8).
   Der Spalt sitzt damit 15 mm hinter der Profilhinterkante und 27 mm
   vor der Vorderkante, also **weit weg von der Saugspitze**. Leckstrom
-  gerechnet: 0,38 l/s, also **0,13 % von Q**; der Einfluss auf den
+  gerechnet: 0,88 l/s, also **0,29 % von Q**; der Einfluss auf den
   Auftrieb ist damit nach **ANNAHME 18** unter 1 %. Geprüft wird das
   einmal, indem der Spalt bei stehendem Modell abgeklebt und derselbe
   Punkt erneut gemessen wird.
@@ -769,13 +1173,24 @@ oder auf einem Laptop. Ablauf nach `docs/Steuerung-API.md`:
    Stellgrößenänderung begrenzt), Sollwert konstante Reynoldszahl statt
    konstanter Staudruck: nur dann sind Polaren bei verschiedener
    Raumtemperatur vergleichbar (ν ändert sich über 15 bis 30 Grad C um
-   etwa 8 %). Die Rampen und die Gasgrenze der Firmware bleiben
+   etwa 8 %). Sollwert ist **Re = 7,5·10⁴** (15.3 N1); erreicht der
+   Regler die Reynoldszahl nicht (zu viel Widerstand, Gasgrenze
+   erreicht), wird der Punkt mit einem Flag versehen und die Polare
+   abgebrochen, statt stillschweigend bei kleinerer Reynoldszahl
+   weiterzumessen. Die Rampen und die Gasgrenze der Firmware bleiben
    unangetastet; der Regler stellt nur Werte innerhalb von `thr_limit`.
-5. Abbruch der Messreihe bei: `fault` ungleich `none`, `warn`-Bits für
+5. **Polare als Hin- und Rückweg:** von -10 Grad aufwärts bis +20 Grad
+   und zurück, beide Zweige vollständig gemessen und mit `zweig`
+   gekennzeichnet (Begründung in 3.3: Hysterese ist bei diesen
+   Reynoldszahlen ein Ergebnis). Das verdoppelt die Messzeit einer
+   Polare, deshalb wird die Nachlauftraverse nur auf dem Hinweg an
+   allen und auf dem Rückweg an 7 Winkeln gefahren.
+6. Abbruch der Messreihe bei: `fault` ungleich `none`, `warn`-Bits für
    Sperrbereiche, Staudruck außerhalb eines Fensters, Kraft über 80 %
-   des Messbereichs, Winkelgeber unplausibel, offener Fensterschalter
-   (10.3). Abbruch heißt: `stop`, `disable`, Messreihe als unvollständig
-   kennzeichnen.
+   des Messbereichs, **Anschlag oder Berührung erkannt (4.4)**,
+   Gehäusedruck außerhalb von -5 bis -50 Pa (3.8), Winkelgeber
+   unplausibel, offener Fensterschalter (10.3). Abbruch heißt: `stop`,
+   `disable`, Messreihe als unvollständig kennzeichnen.
 
 Offene Frage an die Firmware-Sitzung (steht in `Schnittstellen.md`):
 Nimmt `throttle` auch nicht ganzzahlige Prozentwerte an? Für eine
@@ -813,9 +1228,10 @@ Ein Verzeichnis je Messreihe, darin `messreihe.json` (vollständig),
     "hinterkante_mm": 0.6, "dicke_rel": 0.121,
     "druck": {"material": "PLA", "schicht_mm": 0.12, "ausrichtung": "stehend"}
   },
-  "kanal": {"variante": "B", "messstrecke_mm": [100, 100], "aufbau_rev": 1},
-  "zustand": {"re_soll": 80000, "re_ist": 80120, "re_streuung": 0.004,
-              "v_m_s": 30.4, "q_pa": 554.0, "rho_kg_m3": 1.197,
+  "kanal": {"variante": "B", "messstrecke_mm": [100, 100], "aufbau_rev": 1,
+            "endspalt_mm": 0.60, "gehaeuse_dp_pa": -13.8},
+  "zustand": {"re_soll": 75000, "re_ist": 75040, "re_streuung": 0.004,
+              "v_m_s": 28.4, "q_pa": 484.0, "rho_kg_m3": 1.197,
               "t_c": 21.4, "p_hpa": 1008.2, "rh_pct": 41.0, "nu_m2_s": 1.52e-5},
   "kalibrierung": {"waage": {"datei": "kal/waage_2026-12-08.json",
                              "kennung": "sha256:...", "alter_h": 18.5},
@@ -825,14 +1241,15 @@ Ein Verzeichnis je Messreihe, darin `messreihe.json` (vollständig),
                   "angewandt": true, "unkorrigiert_mitgeschrieben": true},
   "punkte": [
     {"alpha_soll_grad": -4.0, "alpha_ist_grad": -3.97, "alpha_streuung_grad": 0.008,
-     "cl": 0.213, "cd": 0.0151, "cm_c4": -0.094,
+     "zweig": "auf",
+     "cl": 0.213, "cd": 0.0151, "cd_quelle": "nachlauf", "cm_c4": -0.094,
      "u_cl": 0.0045, "u_cd": 0.00045, "u_cm": 0.0021,
      "cl_unkorrigiert": 0.228, "cd_waage": 0.0163, "cd_nachlauf": 0.0151,
      "roh": {"zelle_y1_n": 0.0712, "zelle_y2_n": 0.0421, "zelle_x_n": 0.0038,
              "null_vorher": {"...": "..."}, "null_nachher": {"...": "..."}},
      "nachlauf_datei": "nachlauf/alpha_-04.csv",
      "mittelungszeit_s": 5.0, "streuung_cl": 0.0031,
-     "flags": []}
+     "beruehrung": false, "anschlag": false, "flags": []}
   ],
   "software": {"version": "0.1.0", "git": "...", "simulation": false},
   "warnungen": ["Nachlauf nur bis alpha = 14 Grad ausgewertet (Abriss)"]
@@ -844,13 +1261,31 @@ Ein Verzeichnis je Messreihe, darin `messreihe.json` (vollständig),
 
 ```
 sep=;
-alpha_grad;cl;cd;cm;u_cl;u_cd;u_cm;cl_unkorr;cd_waage;cd_nachlauf;re;q_pa;v_m_s;rho;flags
+alpha_grad;zweig;cl;cd;cm;u_cl;u_cd;u_cm;cl_unkorr;cd_waage;cd_nachlauf;re;q_pa;v_m_s;rho;beruehrung;anschlag;flags
 ```
 
 Regeln, die das Format erzwingt: Jeder Datensatz trägt die
 Kalibrierkennung, die Korrekturen stehen **neben** den unkorrigierten
 Werten (nie nur korrigiert), jede Größe hat eine Unsicherheit, und
 Simulationsdaten sind als solche gekennzeichnet.
+
+Vier Felder kommen aus den Nachträgen und den Antworten dazu:
+
+- **`cd_quelle`** sagt, welcher Widerstandswert im Feld `cd` steht.
+  Verbindlich ist im anliegenden Bereich der Nachlaufwert, im Abriss der
+  Waagenwert; `cd_waage` und `cd_nachlauf` stehen immer beide daneben.
+  Der Optimierer bewertet `cd`, muss also nicht entscheiden.
+- **`zweig`** ist `auf` oder `ab`. Jede Polare wird in beiden Richtungen
+  gefahren, weil die Polaren bei Re 8·10⁴ hysteretisch sein können
+  (3.3). Zwei Punkte mit demselben α und verschiedenem Zweig sind kein
+  Widerspruch, sondern das Ergebnis.
+- **`beruehrung`** und **`anschlag`** kommen aus der
+  Berührungserkennung und den Anschlägen (4.4). Ein Punkt mit einem
+  gesetzten Bit ist ungültig; er wird trotzdem gespeichert, damit
+  nachvollziehbar bleibt, warum die Polare eine Lücke hat.
+- **`gehaeuse_dp_pa`** ist der Druckkanal 4 (3.8). Er gehört in die
+  Messreihe, weil ein undichtes oder verstopftes Gehäuse die Messung
+  verfälscht, ohne dass man es an den Beiwerten sieht.
 
 ### 10.5 Weboberfläche
 
@@ -859,7 +1294,7 @@ Port, Tabs:
 
 | Tab | Inhalt | für Laien verständlich durch |
 |---|---|---|
-| **Live** | Geschwindigkeit, Staudruck, Re, Dichte, Anstellwinkel, drei Kräfte als Balken mit Messbereichsanzeige, Kamerabild | Balken statt Zahlen, Farbe bei Überlast |
+| **Live** | Geschwindigkeit, Staudruck, Re, Dichte, Anstellwinkel, drei Kräfte als Balken mit Messbereichsanzeige, Gehäusedruck, Kamerabild | Balken statt Zahlen, Farbe bei Überlast, rotes Feld bei Berührung oder Anschlag |
 | **Polare** | c_l über α, c_d über c_l, c_m über α, mitlaufend; vorherige Profile blass im Hintergrund | der Punkt wandert sichtbar mit jedem Messpunkt |
 | **Ablauf** | Ablaufbild der Messreihe als Kette von Kästen (Nullpunkt, Anfahren, Winkel anfahren, Einschwingen, Mitteln, Traversieren, nächster Winkel, Herunterfahren, Nullpunkt), der aktive Kasten leuchtet, Restzeit | man sieht, wo die Anlage gerade steht und warum sie wartet |
 | **Nachlauf** | Totaldruckprofil der laufenden Traverse, Fläche unter der Kurve farbig = Widerstand | der Widerstand wird als Fläche sichtbar |
@@ -936,45 +1371,57 @@ Begründung:
  Umgebung (BME280)
    |
  [Einlaufglocke]-[Beruhigungskammer 250x250, Wabe, 2 Siebe]-[Duese 250 mm]
-                                                    |  Wanddruckbohrungen (4)
+                          |  Totaldrucksonde (Bezug fuer q und Nachlauf)
                                       Messstrecke 100x100, 280 mm
                  Plexiglasfenster links  |   gedruckte Wand rechts
                                          |   Wanddruckbohrungen (4)
                     Profil c = 40 mm, Spannweite 100 mm, Achse senkrecht
-                    obere/untere Endscheibe Ø80, Spalt 0,25 mm
+                    obere/untere Endscheibe Ø80, Spalt 0,60 mm
+                    untere Tasche als Sackloch
                                          |
                     Nachlauftraverse, Dreharm r = 100 mm, 1 Sonde
                                          |
                        [Diffusor 100x100 -> Ø150, 2theta 9 Grad]
-                                         |
+                                         |   <- Entlastungsschlauch vom Gehaeuse
                        [Fangsicherung: Stahldrahtgitter Ø150]
                                          |
                        [Kupplung: Silikonhaut, vorhanden]
                                          |
                        [Ventilator, unveraendert]
                                          |
-                       [Austrittsdiffusor Ø150 -> Ø220, Aenderungswunsch]
+                       [Zwischenstueck Ø150, 60 mm]
+                       [Austrittsdiffusor Ø150 -> Ø220, 2theta 12 Grad,
+                        333 mm, eigene Fuesse, Aenderungswunsch A1]
 
- ueber der Messstrecke: Portal, Pendelwaage (2 x 500 g + 1 x 100 g),
- Schnecke 1:20 + NEMA17 + AS5048A, Wirbelstromdaempfer
+ ueber der Messstrecke, in einem dichten Waagengehaeuse (3.8):
+   Portal (getrennt aufgestellt), Pendelwaage (2 x 500 g + 1 x 100 g),
+   Anschlaege 0,30 mm, Beruehrungserkennung,
+   Schnecke 1:20 (gedruckt) + NEMA17 + AS5048A, Wirbelstromdaempfer
 ```
 
 | Was | Entscheidung | Abschnitt |
 |---|---|---|
 | Kanalvariante | **B** (Kontraktion 6,25, 2 Siebe, Diffusor 2θ = 9 Grad, Austrittsdiffusor am Ventilator) | 3.1 |
-| erreichbare Geschwindigkeit | 12 bis 30,9 m/s, geregelt auf konstante Reynoldszahl | 3.1, 10.2 |
-| Profiltiefe | **40 mm** (Abwägung in 3.3, Entscheidung offen: Frage 1) | 3.3 |
+| erreichbare Geschwindigkeit | 12 bis 30,1 m/s, geregelt auf konstante Reynoldszahl | 3.1, 10.2 |
+| Profiltiefe | **40 mm** (entschieden, Frage 1) | 3.3 |
+| Arbeits-Reynoldszahl | **7,5·10⁴** (28,4 m/s), zweite Polare 5·10⁴ nur für die Endauswahl | 3.1, Frage 9 |
 | Modellachse | **senkrecht**, Waage hängend darüber | 4.1 |
 | Kraftmessung | **K1**: 3 Komponenten, 2 x 500 g + 1 x 100 g, Pendelaufhängung, Stabgelenke | 4.2 |
-| Widerstand | **Nachlauftraverse (D4)** als Referenz, Waage als Zweitwert und für den Abriss | 5 |
-| Druckmessung | 1 Sensor für den Nachlauf, 1 bis 2 für Staudruck und Dichtheit; **kein** Vielkanalsystem | 5, 6 |
-| Geschwindigkeit | Düsen-Wanddruckdifferenz, kalibriert gegen das Totaldruckröhrchen der Traverse | 6 |
-| Anstellwinkel | NEMA17 + selbsthemmende Schnecke 1:20, Absolutgeber auf der Welle, Nullpunkt über Hebel und Messschieber | 7 |
+| Wellendurchführung | **dichtes Waagengehäuse** mit Entlastungsschlauch zum Diffusoreintritt, Labyrinthbuchse, Portal getrennt aufgestellt | 3.8 |
+| Endscheibenspalt | **0,60 mm** radial, Anschläge 0,30 mm je Achse, Berührungserkennung | 4.4 |
+| Widerstand | **Nachlauftraverse (D4)** verbindlich im anliegenden Bereich, Waage als Zweitwert und für den Abriss | 5, Frage 5 |
+| Nachlaufmessung | **Defizit gegen den Kammertotaldruck** (Variante D), ±500-Pa-Sensor | 5 |
+| Geschwindigkeit | Kammertotaldruck gegen Messstreckenwand, ±1000 Pa, kalibriert gegen das Totaldruckröhrchen der Traverse | 6 |
+| Druckkanäle | 4: q, Nachlauf, Dichtheit, Waagengehäuse | 6 |
+| Anstellwinkel | NEMA17 + selbsthemmende Schnecke 1:20 (**gedruckt**), Absolutgeber auf der Welle, Nullpunkt über Hebel und Messschieber | 7, Frage 7 |
+| Polarenfahrt | **Hin- und Rückweg** über α, beide Zweige gespeichert | 3.3, 10.4 |
 | Profilwechsel | Träger mit 2 Stiften r = 25 mm, untere Endscheibe als Dauerteil, 60 bis 90 s | 8 |
 | Sicherung | Welle durch das ganze Profil (Formschluss) + Endscheiben + Stahldrahtgitter | 3.7 |
-| Fenster | Plexiglas 3 mm links, gedruckte Wand rechts | 9 |
-| Wandkorrekturen | Allen/Vincenti 2D, unkorrigierte Werte immer mitgeschrieben, Maßstabsversuch zur Prüfung | 3.3 |
+| Fenster | Plexiglas 3 mm links, gedruckte Wand rechts, Fenster auch im Waagengehäuse | 9, 3.8 |
+| Wandkorrekturen | Allen/Vincenti 2D, unkorrigierte Werte immer mitgeschrieben, Nachweis mit Einlegeschalen h = 75 mm | 3.3 |
 | Vergleichsrechnung | XFOIL, als Vergleich gekennzeichnet | 10.6 |
+| Messrechner | Raspberry Pi des Viewers, eigener Port | 10.2, Frage 10 |
+| Prüfmodus des Ventilators | wird nicht angeboten | 10.3, Frage 13 |
 
 ---
 
@@ -986,43 +1433,91 @@ Eckstein, AZ-Delivery, Amazon (Standardbauteile), Mouser oder Digikey
 (Sensirion), Modulor oder örtlicher Kunststoffhandel (PMMA), Haberkorn
 oder örtlicher Metallhandel (Drahtgewebe).
 
-| Pos | Teil | Anzahl | Einzeln | Summe | Bezug |
-|---|---|---|---|---|---|
-| 1 | Wägezelle Biegebalken 500 g (z. B. TAL220B, CZL635) | 2 | 10 bis 14 | 24 | Berrybase, Amazon |
-| 2 | Wägezelle 100 g (z. B. TAL221) | 1 | 10 bis 15 | 13 | Berrybase, Amazon |
-| 3 | HX711-Wandlermodul | 3 | 2 bis 4 | 9 | AZ-Delivery, Eckstein |
-| 4 | Differenzdrucksensor ±500 Pa, I2C (Sensirion SDP810-500Pa) | 1 | 30 bis 45 | 38 | Mouser, Digikey |
-| 5 | Differenzdrucksensor ±1000 Pa, I2C (z. B. AMS5915-0010-D oder Honeywell ABP2) | 1 | 35 bis 55 | 45 | Mouser, Digikey |
-| 6 | Drucksensor ±1000 Pa, günstig (XGZP6847A), als dritter Kanal und Reserve | 1 | 8 bis 14 | 11 | Eckstein, AliExpress |
-| 7 | BME280-Modul | 1 | 4 bis 8 | 6 | AZ-Delivery |
-| 8 | I2C-Multiplexer TCA9548A | 1 | 4 | 4 | Berrybase |
-| 9 | Schrittmotor NEMA17, 0,4 N·m | 2 | 12 bis 18 | 30 | Eckstein, Amazon |
-| 10 | Schrittmotortreiber TMC2209 | 2 | 5 bis 8 | 13 | Eckstein |
-| 11 | Schneckengetriebesatz 1:20 (Modul 1, Stahl/Messing), alternativ gedruckt | 2 | 10 bis 20 | 30 | Maedler, Amazon |
-| 12 | Magnetischer Absolutgeber AS5048A-Modul + Magnet | 1 | 8 bis 15 | 12 | Eckstein, Mouser |
-| 13 | Reedkontakt (Fensterschalter) + Referenzschalter optisch | 3 | 2 bis 4 | 9 | Reichelt |
-| 14 | Steckernetzteil 12 V / 2 A + DC/DC 5 V + Linearregler 3,3 V | 1 | | 20 | Reichelt |
-| 15 | Lochraster, Schraubklemmen, Stiftleisten, Silikonlitze AWG30, Schrumpfschlauch | | | 30 | Reichelt |
-| 16 | Silberstahl Ø8 h6, 500 mm | 1 | | 8 | Maedler, Amazon |
-| 17 | Kugellager 608 (Welle) und 683 (Kalibrierrolle) | 4 | | 8 | Amazon |
-| 18 | Stahldraht Ø0,5 (Pendel), Dyneema 0,2 mm | | | 8 | Angelbedarf |
-| 19 | Plexiglas (PMMA) 3 mm, 2 Scheiben 120 x 300 | 1 | | 18 | Modulor, Kunststoffhandel |
-| 20 | Edelstahlgewebe Sieb, Draht 0,2 mm, offener Anteil 0,6, 2 Stück 300 x 300 | 1 | | 25 | Haberkorn, Spoerl |
-| 21 | Edelstahl-Drahtgitter Fangsicherung, Masche 20 bis 25 mm, Draht 1,2 mm, 250 x 250 | 1 | | 15 | Metallhandel |
-| 22 | Edelstahlrohr 1,2 x 0,3 mm (Sonde), Silikonschlauch 2 x 4 mm, 3 m | | | 14 | Modellbau, Laborbedarf |
-| 23 | Messingröhrchen Ø1,5 (Wanddruckbohrungen), 10 Stück | | | 6 | Modellbau |
-| 24 | Prüfgewichtsatz 1 g bis 200 g (Klasse M2) | 1 | | 22 | Laborbedarf, Amazon |
-| 25 | Neodymmagnet + Aluminiumblech (Dämpfer) | | | 6 | Amazon |
-| 26 | Moosgummiband 5 x 3 mm selbstklebend, 3 m | | | 6 | Baumarkt |
-| 27 | Gewindeeinsätze M3 (etwa 60), Schrauben, Kniehebelspanner (2) | | | 30 | Amazon, Reichelt |
-| 28 | Filament PETG und PLA, etwa 1,5 kg | | | 40 | vorhanden oder Bambu |
-| | **Summe Messeinrichtung** | | | **etwa 500 Euro** | |
-| | davon noch nicht beschafft, Kernbedarf für M1 und M2 | | | etwa 350 Euro | |
-| | Kamera (Raspberry-Pi-Kamera oder Webcam), optional | 1 | | 25 bis 60 | |
-| | Fester Nachlaufrechen mit 24 günstigen Sensoren, optional, **nicht empfohlen** | | | 260 | |
+Die Liste ist nach der Antwort auf M0 in **drei Stufen** geordnet:
 
-Einlauf und Diffusor sind nicht enthalten (anderer Auftrag); überwiegend
-Filament, geschätzt 1,5 bis 2,5 kg, dazu die Siebe aus Pos. 20.
+- **Stufe 1, zwingend:** ohne das Teil kann die Messeinrichtung nicht
+  messen, was der Auftrag verlangt.
+- **Stufe 2, spart Zeit:** ersetzt Eigenbau oder Nacharbeit, nicht
+  Funktion.
+- **Stufe 3, nur schön:** erhöht den Vorführwert, nicht die Messung.
+
+Vier Posten der ersten Fassung sind nach deiner Vorgabe entfallen:
+Schneckengetriebe (gedruckt, Spiel ist durch den Geber auf der Welle
+belanglos, Laufzeit gering), Prüfgewichte (selbst hergestellt aus
+Schrauben, Muttern und Münzen, mit der Feinwaage gewogen und
+beschriftet), Kamera (später, notfalls Handy oder vorhandene Webcam) und
+der Vielkanalrechen.
+
+### Stufe 1, zwingend
+
+| Pos | Teil | Summe | Bezug |
+|---|---|---|---|
+| 1 | Wägezelle Biegebalken 500 g (TAL220B, CZL635), 2 Stück | 24 | Berrybase, Amazon |
+| 2 | Wägezelle 100 g (TAL221) | 13 | Berrybase, Amazon |
+| 3 | HX711-Wandlermodul, 3 Stück | 9 | AZ-Delivery, Eckstein |
+| 4 | Differenzdrucksensor ±500 Pa I2C (SDP810-500Pa), Kanal 2 Nachlauf | 38 | Mouser, Digikey |
+| 5 | Differenzdrucksensor ±1000 Pa I2C (AMS5915-0010-D oder Honeywell ABP2), Kanal 1 Staudruck | 45 | Mouser, Digikey |
+| 6 | Drucksensor ±1000 Pa günstig (XGZP6847A), Kanal 3 Dichtheit | 11 | Eckstein |
+| 7 | BME280-Modul | 6 | AZ-Delivery |
+| 8 | I2C-Multiplexer TCA9548A | 4 | Berrybase |
+| 9 | Schrittmotor NEMA17 0,4 N·m, 2 Stück | 30 | Eckstein, Amazon |
+| 10 | Schrittmotortreiber TMC2209, 2 Stück | 13 | Eckstein |
+| 11 | Magnetischer Absolutgeber AS5048A-Modul + Magnet | 12 | Eckstein, Mouser |
+| 12 | Reedkontakt (Fensterschalter) und Referenzschalter, 3 Stück | 9 | Reichelt |
+| 13 | Steckernetzteil 12 V / 2 A + DC/DC 5 V + Linearregler 3,3 V | 20 | Reichelt |
+| 14 | Lochraster, Schraubklemmen, Stiftleisten, Silikonlitze, Schrumpfschlauch | 30 | Reichelt |
+| 15 | Silberstahl Ø8 h6, 500 mm | 8 | Maedler, Amazon |
+| 16 | Kugellager 608 (Welle) und 683 (Kalibrierrolle), 4 Stück | 8 | Amazon |
+| 17 | Stahldraht Ø0,5 (Pendel), Dyneema 0,2 mm | 8 | Angelbedarf |
+| 18 | PMMA 3 mm: Fenster Messstrecke 2 x 120 x 300 und Gehäuse 150 x 150 | 22 | Modulor, Kunststoffhandel |
+| 19 | Edelstahlgewebe Sieb, Draht 0,2 mm, f = 0,6, 2 Stück 300 x 300 | 25 | Haberkorn, Spoerl |
+| 20 | Edelstahl-Drahtgitter Fangsicherung, Masche 20 bis 25, Draht 1,2 mm | 15 | Metallhandel |
+| 21 | Edelstahlrohr 1,2 x 0,3 (Sonde), Silikonschlauch 2 x 4 mm, 3 m (auch Entlastungsschlauch) | 14 | Modellbau, Laborbedarf |
+| 22 | Messingröhrchen Ø1,5 (Wanddruck) und Ø3 (Kammersonde) | 7 | Modellbau |
+| 23 | Neodymmagnet + Aluminiumblech (Wirbelstromdämpfer) | 6 | Amazon |
+| 24 | Moosgummiband 5 x 3 mm selbstklebend, 3 m | 6 | Baumarkt |
+| 25 | Silikonfolie 0,3 mm (Manschetten der Portalfüße, 3.8) | 6 | Modellbau, Amazon |
+| 26 | Aluminiumklebeband und Litze (Berührungserkennung, 4.4) | 4 | Baumarkt |
+| 27 | Gewindeeinsätze M3 (etwa 60), Schrauben, Kniehebelspanner (2) | 30 | Amazon, Reichelt |
+| 28 | Filament PETG und PLA, etwa 2 kg (Gehäuse und Schalen kommen dazu) | 50 | vorhanden oder Bambu |
+| | **Summe Stufe 1** | **473** | |
+
+Spartipp innerhalb der Stufe 1: Pos. 5 lässt sich durch einen zweiten
+XGZP6847A ersetzen (11 statt 45 Euro, Summe dann **439 Euro**). Preis:
+1 % vom Messbereich statt 0,3 %, also 1,8 % Unsicherheit in q und
+0,9 % in v statt 0,37 %. Das Ziel aus Abschnitt 2 (1 % in v) wäre damit
+gerade noch gehalten, die Wiederholbarkeit bleibt gut. Ich würde den
+guten Sensor nehmen, weil die Geschwindigkeit in **jede** Zahl eingeht,
+die wir veröffentlichen.
+
+### Stufe 2, spart Zeit
+
+| Pos | Teil | Summe | wofür |
+|---|---|---|---|
+| 29 | XGZP6847A ±1000 Pa, Kanal 4 | 11 | dauerhafte Überwachung des Waagengehäuses (3.8); ohne ihn wird Kanal 3 zur Abnahme umgesteckt |
+| 30 | Schneckengetriebesatz 1:20 Stahl/Messing, 2 Stück | 30 | Ersatz, falls die gedruckten Schnecken verschleißen; erst bestellen, wenn das gemessen ist (Messliste 15) |
+| 31 | Prüfgewichtsatz 1 g bis 200 g, Klasse M2 | 22 | spart das Herstellen und Wiegen eigener Gewichte und ist rückführbar |
+| 32 | Filament für Einlegeschalen (Maßstabsversuch) und Reserveteile | 10 | Versuch 1 in 3.3 |
+| | **Summe Stufe 2** | **73** | |
+
+### Stufe 3, nur schön
+
+| Pos | Teil | Summe | wofür |
+|---|---|---|---|
+| 33 | Kamera (Raspberry-Pi-Kamera oder Webcam) | 40 | Rauchfaden und Wollfäden im Bild, das Wirkungsvollste für die Vorführung; Halterung und Fenster sind in M1 trotzdem vorgesehen |
+| | **Summe Stufe 3** | **40** | |
+
+**Nicht empfohlen und nicht eingeplant:** fester Nachlaufrechen mit 24
+günstigen Sensoren (260 Euro, Begründung in Abschnitt 5) und SLS-Teile
+bei Xometry (0 Euro, weil nicht gebraucht).
+
+**Summe Stufe 1 und 2: 546 Euro**, mit dem günstigen Sensor für Kanal 1
+512 Euro. Einlauf und Diffusor (Etappe M5) kommen hinzu: überwiegend
+Filament, geschätzt 1,5 bis 2,5 kg, die Siebe stehen schon in Pos. 19.
+
+**Zeitkritisch, weil möglicherweise aus dem Ausland:** Pos. 4, 5, 6
+(Drucksensoren), 19 (Edelstahlgewebe), 11 (Winkelgeber). Diese fünf
+Positionen zuerst bestellen, zusammen 131 Euro.
 
 ---
 
@@ -1038,7 +1533,7 @@ Filament, geschätzt 1,5 bis 2,5 kg, dazu die Siebe aus Pos. 20.
 | 6 | Diffusor: K_Expansion aus Stützstellen (2θ = 4 Grad: 0,08 bis 20 Grad: 0,65), Übergang eckig auf rund ζ = 0,02 | Idelchik-Diagramme, hier als Stützstellenkurve; Empfindlichkeit in 3.1 Punkt 3 geprüft |
 | 7 | Formfaktor der Dickenverteilung Λ = 0,40 bei t/c = 0,12 | Barlow/Rae/Pope geben Λ als Funktion der Dickenverteilung; Zahlenwert ist zu belegen, siehe Messliste |
 | 8 | Nachlaufbreite 0,15 c eine Profiltiefe hinter der Hinterkante | wird bei der ersten Traverse gemessen und ersetzt |
-| 9 | Waage: Messrahmen 0,9 kg, mit Drehgestell 1,2 kg; Zellensteifigkeit 10 N/mm (500 g) bzw. 3 N/mm (100 g) | aus der Nenndurchbiegung handelsüblicher Zellen geschätzt; Eigenfrequenzen am Aufbau nachmessen |
+| 9 | Waage: Messrahmen 0,9 kg, mit Drehgestell 1,2 kg; Zellensteifigkeit 10 N/mm (500 g) bzw. 3 N/mm (100 g) | aus der Nenndurchbiegung handelsüblicher Zellen geschätzt; bestimmt die Eigenfrequenzen (3.6) **und das Spaltbudget (4.4)**, deshalb als erstes nachmessen |
 | 10 | Fanggitterdraht R_e = 400 MPa, 5 Drähte tragen, Membranwirkung | unlegierter Stahldraht; Nachweis ist eine Abschätzung, kein Versuch |
 | 11 | Geräuschpegel des Kanals | nicht gemessen; bei der Inbetriebnahme abschätzen, Gehörschutz bereitlegen |
 | 12 | Druckzeit eines Profils 45 bis 75 min | begründet die Entscheidung gegen den Vielkanalrechen; beim ersten Profil messen |
@@ -1047,7 +1542,7 @@ Filament, geschätzt 1,5 bis 2,5 kg, dazu die Siebe aus Pos. 20.
 | 15 | BME280: ±1 hPa, ±0,5 K, ±3 % r. F. | Datenblatt prüfen; Dichte daraus auf 0,3 % |
 | 16 | AS5048A: 14 bit, Nichtlinearität klein gegen 0,1 Grad nach Kennlinienkalibrierung | Datenblatt prüfen, Kennlinie selbst aufnehmen (Hebel und Messschieber) |
 | 17 | Lagestreuung gedruckter Stiftlöcher 0,03 mm von Teil zu Teil | bestimmt die Winkelwiederholbarkeit und damit die c_l-Wiederholbarkeit; an 5 Trägern messen |
-| 18 | Einfluss des Endspalts 0,25 mm auf den Auftrieb unter 1 % | Leckstrom gerechnet 0,13 % von Q; einmal mit abgeklebtem Spalt gegenmessen |
+| 18 | Einfluss des Endspalts 0,60 mm auf den Auftrieb unter 1 % | Leckstrom gerechnet 0,29 % von Q; die Endscheiben Ø80 halten den Spalt 20 mm vom Profil weg; einmal mit abgeklebtem Spalt gegenmessen |
 | 19 | Hinterkantenwiderstand Δc_d = 0,14·t_HK/c (Hoerner) | begründet t_HK = 0,6 mm; wirkt auf alle Profile gleich |
 | 20 | 1-mm-Eckfasen in der Messstrecke, Einfluss nicht gerechnet | Eckgrenzschicht; wird bei der Profilvermessung der leeren Strecke sichtbar |
 | 21 | NASA SC(2)-0712, Koordinaten aus NASA TP-2969 (Harris 1990) | Bericht beschaffen, Koordinatentabelle prüfen |
@@ -1059,6 +1554,14 @@ Filament, geschätzt 1,5 bis 2,5 kg, dazu die Siebe aus Pos. 20.
 | 27 | Drucksensoren: Linearität 0,3 % vom Messbereich, Wiederholbarkeit 0,1 %, Kalibrierrest 0,5 % vom Messwert | Datenblätter prüfen |
 | 28 | Profilmasse 30 g (40 x 100 mm, PLA) | für die Energie des losgerissenen Teils; nach dem ersten Druck wiegen |
 | 29 | Typische Beiwerte des Startprofils c_l = 1,0, c_d = 0,020, c_m = -0,10 | nur für die Größenabschätzung; die Messung ersetzt sie |
+| 30 | Rückgewinnungsgrad des Austrittsdiffusors η = 0,70 | Nabennachlauf und mögliche einseitige Ablösung sind nicht rechenbar; Spanne 0 bis 1 entspricht 28,0 bis 31,1 m/s (3.1 Punkt 6). Messen: Geschwindigkeit mit und ohne Diffusor (Messliste 13) |
+| 31 | Schwingungsamplitude der Waage im Betrieb 0,05 mm | geht in das Spaltbudget 4.4 ein; bei der Resonanzprüfung mitmessen (Messliste 10) |
+| 32 | Äquivalente Leckfläche des Waagengehäuses ≤ 2 mm² (wie Ø1,6 mm) | Abnahme mit abgeklemmtem Entlastungsschlauch über den Gehäusedruck (Messliste 14); mit Schlauch ist auch ein zehnfach größeres Leck unschädlich |
+| 33 | PETG E = 2000 MPa, PMMA E = 3300 MPa, ν = 0,35 bzw. 0,37 | Literaturrichtwerte für die Durchbiegungen in 3.8; die Gehäusewand wird ohnehin gerippt ausgeführt, die Rechnung ist eine Obergrenze (einachsiger Streifen) |
+| 34 | Ringspaltströmung laminar (Re 300 bis 700) | nachgerechnet, Re bleibt weit unter 2300; der Trägheitsanteil ist mit ζ = 1,5 plus Kammerzahl erfasst |
+| 35 | Querkalibrierung des Nachlaufsensors gegen den Staudrucksensor auf 0,5 % | beide einmal an dasselbe Bohrungspaar legen; geht direkt in die c_d-Unsicherheit der Variante D ein (Abschnitt 5) |
+| 36 | Die druckabhängige Nullpunktverschiebung der Waage ist wiederholbar | nur dann fängt das Tara-Kennfeld über v sie auf (3.8); Streuung bei der Inbetriebnahme messen (Messliste 14) |
+| 37 | Gedruckte Schnecken halten ein Schuljahr | Vorgabe aus der Antwort auf M0; nach 50 Polaren Spiel und Zahnbild prüfen (Messliste 15), Stahlsatz steht als Stufe 2 bereit |
 
 ---
 
@@ -1080,12 +1583,16 @@ Filament, geschätzt 1,5 bis 2,5 kg, dazu die Siebe aus Pos. 20.
 | 10 | Eigenfrequenzen der Waage: Ventilator langsam hochfahren, Streuung über der Drehzahl aufzeichnen | Messknoten | ANNAHME 9, Resonanzprüfung |
 | 11 | Geräuschpegel bei 20 und 30 m/s | Handy-App | ANNAHME 11, Gehörschutz |
 | 12 | Einfluss des Endspalts: ein Messpunkt mit abgeklebtem Spalt | Klebeband | ANNAHME 18 |
+| 13 | Geschwindigkeit mit und ohne Austrittsdiffusor bei gleicher Drehzahl | Kanal 1 | ANNAHME 30, Rückgewinnungsgrad; entscheidet, ob der Diffusor bleibt |
+| 14 | Gehäusedruck im Betrieb, dann mit abgeklemmtem Entlastungsschlauch; danach Tara-Kennfeld über v von 12 bis 30 m/s, dreimal | Kanal 4, Waage | ANNAHME 32 und 36, Nachtrag A1 |
+| 15 | Spiel und Zahnbild der gedruckten Schnecke nach etwa 50 Polaren | Messschieber, Winkelgeber | ANNAHME 37 |
+| 16 | Wandkorrektur-Nachweis: dasselbe Profil mit und ohne Einlegeschalen (h = 100 und 75 mm) bei Re 6·10⁴ | komplette Messkette | 3.3 Versuch 1, der eigentliche Nachweis der Korrekturrechnung |
+| 17 | Berührungsprüfung: Anstellwinkel bei stehendem Ventilator durchfahren und das Modell von Hand nachdrücken | Berührungserkennung | 4.4, prüft den Spalt an jeder Winkelstellung |
 
-**Was ich beschaffen muss:** Abschnitt 12, Pos. 1 bis 28. Die
-zeitkritischen Teile zuerst, weil sie aus dem Ausland kommen können:
-Sensirion-Drucksensor (Pos. 4), Drucksensor ±1000 Pa (Pos. 5),
-Edelstahlgewebe (Pos. 20), Schneckengetriebe (Pos. 11),
-Prüfgewichte (Pos. 24).
+**Was ich beschaffen muss:** Abschnitt 12, Stufe 1 (Pos. 1 bis 28,
+473 Euro), danach Stufe 2 (73 Euro). Zeitkritisch, weil möglicherweise
+aus dem Ausland: Pos. 4, 5 und 6 (Drucksensoren), Pos. 19
+(Edelstahlgewebe) und Pos. 11 (Winkelgeber), zusammen 131 Euro.
 
 **Was ich beschaffen muss, ohne dass Geld fließt:** NASA TP-2969
 (Profilkoordinaten, öffentlich beim NASA Technical Reports Server) und
@@ -1098,126 +1605,87 @@ ausdrückliches Ziel.
 
 ---
 
-## 15. Offene Entscheidungen
+## 15. Entscheidungen und was noch offen ist
 
-Diese Fragen entscheiden über Geometrie, Bestellungen oder Aufwand und
-sollten vor Etappe M1 beantwortet sein. Zu jeder steht meine Empfehlung
-dabei; wo ich allein entscheiden kann, habe ich es getan und es in
-Abschnitt 11 eingetragen.
+Die 14 Fragen dieses Abschnitts sind am 9.12.2026 beantwortet worden.
+Hier steht, was daraus geworden ist. Die ausführlichen Begründungen
+stehen in den genannten Abschnitten.
 
-**1. Profiltiefe: 50, 40 oder 30 mm?**
-Abwägung in Abschnitt 3.3. Meine Empfehlung ist **40 mm**: Re 8,4·10⁴
-(oberhalb des kritischen Bereichs der laminaren Ablöseblase),
-Auftriebskorrektur 6,7 % statt 10,3 %, projizierte Versperrung bei
-α = 20 Grad 18 % statt 23 %. Mit 50 mm bekommen wir die beste
-Reynoldszahl und die größten Kräfte, zahlen aber mit einer
-Wandkorrektur, die größer ist als alle Messfehler zusammen und am Rand
-ihres Gültigkeitsbereichs liegt. Mit 30 mm sind die Korrekturen
-unkritisch, aber Re = 6,3·10⁴ ist schon in dem Bereich, in dem Polaren
-hysteretisch werden. Das ist deine Vorgabe (50 mm), deshalb frage ich.
+### 15.1 Beantwortet und eingearbeitet
 
-**2. Darf der Ventilator einen Austrittsdiffusor bekommen?**
-Ein gedrucktes Kegelstück Ø150 auf Ø220, 250 mm lang, hinter dem
-bestehenden Schutzgitter, auf **eigenen Füßen** und über eine weiche
-Manschette angeschlossen, also **ohne Eingriff in den Ventilator, ohne
-zusätzliche Masse auf den Dämpfern und ohne neuen Kipp- oder
-Schwingungsnachweis**. Gewinn: 2,6 m/s mehr (30,9 statt 28,3 m/s) und
-15 W weniger Motorleistung. Kosten: etwa 350 g Filament und 250 mm
-Baulänge. Meine Empfehlung: **ja**. Details in `Schnittstellen.md`.
+| Nr | Frage | Entscheidung | wirkt auf |
+|---|---|---|---|
+| 1 | Profiltiefe | **40 mm**, Maßstabsversuch mit 40 gegen 30 mm bei Re 6·10⁴ statt 40 gegen 20 bei 3,4·10⁴ | 3.3, Parameterdatei |
+| 2 | Austrittsdiffusor am Ventilator | **ja**, eigene Füße, weiche Manschette, kein Eingriff; Öffnungswinkel auf 2θ = 12 Grad verkleinert und mit Rückgewinnungsgrad gerechnet | 3.1, `Schnittstellen.md` A1 |
+| 4 | Einlauf und Diffusor | **wir bauen sie, Etappe M5**; Düsenkontur und Lage der Druckbohrungen werden in M1 vorgezogen | 1, 6, M1 |
+| 5 | Widerstandsmessung | **beides**; verbindlich im anliegenden Bereich ist der Nachlauf, die Waage ist Zweitwert und Abriss. Der Optimierer bewertet `cd` mit `cd_quelle` | 5, 10.4 |
+| 6 | Nachlauf: Traverse oder Rechen | **Traverse** | 5 |
+| 8 | Startprofil | **SC(2)-0712** als Start, **SD7003** als Maßstab (E387 nur bei besserer Datenlage), NACA 0012 und ebene Platte als Prüfkörper | 10.7 |
+| 9 | Reynoldszahl | **ein Arbeitspunkt**, zweite Polare bei 5·10⁴ nur für die Endauswahl. **Aber:** 8·10⁴ ist mit c = 40 mm nicht über die ganze Polare haltbar, siehe 15.3 | 3.1, 10.2 |
+| 10 | Messrechner | **Raspberry Pi** neben dem Viewer, eigener Port | 10.2 |
+| 11 | Kamera | **später**; Halterung und Fenster sind in M1 vorgesehen | 9, 12 Stufe 3 |
+| 12 | Wanddruckbohrungen | **anlegen und verschließen**; die Stopfen müssen 590 Pa halten: Messingröhrchen, darüber ein Stück Silikonschlauch, mit einem Edelstahlstift verschlossen und mit Kabelbinder gesichert. Dichtheit über Kanal 3 prüfbar | 9, 6 |
+| 13 | Prüfmodus des Ventilators | **wird nicht angeboten**, auch nicht in der Oberfläche | 10.3 |
+| 7 | Budget, Teilantworten | Schnecken **gedruckt**, Prüfgewichte **selbst hergestellt**, Kamera **später**, Kostenliste in **drei Stufen** | 7, 12 |
+| 14 | Reihenfolge | **M1, M2, M3, M4, M5** wie vorgeschlagen | hier |
 
-**3. Wie viel Platz steht zur Verfügung?**
-Variante B braucht **1672 mm** Länge, Variante D (bessere Strömungsgüte,
-Kontraktion 9) 1774 mm, Variante A ohne Austrittsdiffusor 1423 mm,
-Variante C 1205 mm. Die Bauhöhe ist etwa **600 mm** über der
-Tischplatte (Kanalachse 169 mm wie beim Ventilator, darüber das Portal
-mit der Pendelwaage), die Breite etwa 400 mm. Meine Empfehlung: **B**,
-und **D**, wenn 1,8 m vorhanden sind und die Beruhigungskammer
-300 x 300 mm nicht stört, weil D die Strömungsgüte erkennbar verbessert
-und nichts an Geschwindigkeit kostet. Was ist auf dem Tisch möglich?
+### 15.2 Noch nicht beantwortet, blockiert M1 aber nicht
 
-**4. Wer baut Einlauf und Diffusor?**
-Ohne sie gibt es keinen Kanal, und sie sind derzeit niemandem
-zugeordnet. Ich habe ihre Schnittstellen und ihr Druckbudget
-festgelegt (3.1, `Schnittstellen.md`). Soll ich sie in einer späteren
-Etappe (M5) mitkonstruieren, oder übernimmt das eine andere Sitzung?
-Meine Empfehlung: **ich mache sie in M5**, weil der Diffusorverlust und
-die Düsenkalibrierung direkt in meine Messkette hineinwirken.
+| Nr | Frage | wie ich bis zur Antwort rechne | wann es wichtig wird |
+|---|---|---|---|
+| 3 | Tischlänge und Tischbreite | **Variante B**, Länge 1756 mm, Bauhöhe 600 mm, Breite 400 mm. Entschärfung: der Austrittsdiffusor (333 mm) steht auf eigenen Füßen **hinter** dem Ventilator und muss nicht auf dem Tisch stehen, er darf überhängen oder auf einem Hocker stehen. Der Kanal selbst braucht damit 1423 mm. Variante D (1858 mm) halte ich offen, sie ist nur eine andere Zahl in der Parameterdatei | erst in M5 (Einlauf), weil nur die Beruhigungskammer wächst |
+| 7 | Obergrenze in Euro | Stufe 1 = **473 Euro**, mit dem günstigen Staudrucksensor 439 Euro; Stufe 2 = 73 Euro | bei der Bestellung, also sofort nach M1 |
+| 14 | Termine | keine, ich arbeite die Etappen der Reihe nach ab und committe nach jeder | sobald ein Vorführtermin feststeht, ziehe ich M3 (Oberfläche mit Simulationsbetrieb) vor, weil das ohne Hardware vorführbar ist |
 
-**5. Widerstandsmessung: Waage und Nachlauf, oder erst nur eines?**
-Meine Empfehlung: **beides von Anfang an**. Der Nachlauf kostet
-60 Euro und liefert die belastbaren Zahlen (2,2 %), die Waage liefert
-den Abriss und den unabhängigen Vergleich. Ob die Waage den Widerstand
-überhaupt kann, steht erst nach der Kalibrierung fest (2,9 % bis 25 %,
-Abschnitt 4.2). Ohne den Nachlauf hätten wir dann keine Rückfallebene
-und müssten mitten im Projekt umbauen.
+### 15.3 Neu aufgetaucht, von mir entschieden
 
-**6. Nachlauf: Traverse mit einer Sonde oder fester Rechen?**
-Meine Empfehlung: **Traverse** (Abschnitt 5): 60 statt 260 Euro,
-0,16 statt 1,5 mm Ortsauflösung, keine 24 Sensoren mit 24 Kennlinien,
-und sie vermisst zusätzlich die leere Messstrecke. Der Rechen ist
-3-mal schneller, aber die Messzeit ist nicht der Engpass (die Druckzeit
-eines Profils ist 45 bis 75 min). Einverstanden, oder ist dir
-Messgeschwindigkeit wichtiger?
+Diese vier Punkte sind in der Rechnung des Nachtrags aufgefallen. Ich
+habe entschieden, damit M1 laufen kann; jede Entscheidung ist
+widerrufbar und keine kostet mehr als ein Druckteil.
 
-**7. Budgetrahmen?**
-Abschnitt 12 kommt auf **etwa 500 Euro** für die ganze Messeinrichtung,
-davon etwa 350 Euro kurzfristig. Gibt es eine Obergrenze? Zwei Posten
-sind verzichtbar und lassen sich ersetzen: die beiden guten
-Drucksensoren (83 Euro) durch günstige Module (22 Euro, dann 1 % vom
-Messbereich statt 0,3 %, also c_d-Unsicherheit 4 statt 2,2 %) und die
-Schneckengetriebe (30 Euro) durch gedruckte (dann Verschleiß und
-jährlicher Austausch).
+**N1. Die Arbeits-Reynoldszahl wird 7,5·10⁴ und nicht 8·10⁴.**
+Mit dem Austrittsdiffusor und η = 0,70 stehen 30,1 m/s zur Verfügung,
+im Abriss (c_d = 0,30) nur noch 28,7 m/s. Für Re = 8·10⁴ bei c = 40 mm
+sind 30,3 m/s nötig, und zwar **über die ganze Polare**, auch im
+Abriss. Das geht nicht. Haltbar ist Re = 7,5·10⁴ (28,4 m/s), und das
+mit 1 % Reserve. Alternativen, falls dir 8·10⁴ wichtig ist: Profiltiefe
+auf 45 mm (dann aber Wandkorrektur 8,4 % statt 6,7 %), oder die Polare
+im Abriss mit abfallender Reynoldszahl fahren und das im Datensatz
+vermerken (schlecht, weil der Abriss genau von der Reynoldszahl
+abhängt). Ich halte 7,5·10⁴ für die ehrlichste Lösung. Der Messrechner
+regelt auf konstantes Re, schreibt `re_ist` und `re_streuung` mit und
+bricht den Punkt ab, wenn er die Reynoldszahl nicht halten kann.
 
-**8. Startprofil: NASA SC(2)-0712 als Start und SD7003 (oder E387) als
-Maßstab?**
-Begründung in 10.7, einschließlich der ehrlichen Feststellung, dass das
-superkritische Profil bei Re 8·10⁴ schlecht abschneiden wird und genau
-das der Sinn der Sache ist. Echte A320-Koordinaten sind nicht
-veröffentlicht; ich will nichts einbauen, dessen Herkunft wir nicht
-belegen können. Einverstanden?
+**N2. Austrittsdiffusor 2θ = 12 Grad mit 60 mm Zwischenstück.**
+333 statt 249 mm Baulänge, dafür deutlich unterhalb der Ablösegrenze
+von etwa 14 Grad. Der Rechengewinn ist mit 0,2 m/s belanglos, der
+Unterschied zwischen anliegender und abgelöster Strömung aber 3,1 m/s
+(3.1 Punkt 6). Wenn der Platz hinter dem Ventilator knapp ist, nehmen
+wir 16 Grad und messen nach.
 
-**9. Welche Reynoldszahl ist der Arbeitspunkt des Optimierers?**
-Meine Empfehlung: **Re = 8·10⁴ konstant** (bei c = 40 mm also 30,4 m/s)
-als Hauptpunkt, dazu eine zweite Polare bei Re = 5·10⁴ (19 m/s) für
-jedes Profil, das in die engere Wahl kommt. Geregelt wird auf konstante
-Reynoldszahl, nicht auf konstanten Staudruck (10.2). Reicht ein
-Arbeitspunkt, oder soll der Optimierer über zwei Reynoldszahlen
-bewerten? Das verdoppelt die Messzeit je Profil.
+**N3. Vierter Druckkanal für das Waagengehäuse** (11 Euro, Stufe 2).
+Ohne ihn merkt niemand, wenn der Entlastungsschlauch verstopft oder das
+Gehäuse undicht wird, und der Fehler sieht wie ein Messergebnis aus.
 
-**10. Messrechner: Raspberry Pi (der mit dem Viewer) oder Laptop?**
-Meine Empfehlung: **Raspberry Pi**, als zweiter Dienst neben dem
-Viewer, mit eigenem Port. Dann läuft die Anlage unbeaufsichtigt weiter
-und ist im Schulnetz immer erreichbar. Voraussetzung: XFOIL lässt sich
-dort übersetzen (gfortran, sollte gehen, in M3 zu prüfen). Soll es
-stattdessen ein Laptop sein, ändert sich nichts außer dem
-Installationsweg.
+**N4. Einlegeschalen für den Wandkorrektur-Nachweis** (etwa 200 g
+Filament). Sie machen aus dem Maßstabsversuch einen Versuch mit **einer**
+veränderten Größe, statt mit drei (3.3 Versuch 1). Das ist der einzige
+Weg, die Korrekturrechnung mit unseren Mitteln wirklich zu prüfen.
 
-**11. Kamera jetzt oder später?**
-25 bis 60 Euro, in der Oberfläche das Wirkungsvollste für die
-Vorführung ("alles muss sichtbar sein"). Meine Empfehlung: **in M3
-vorsehen, in M1 nur die Halterung und das Fenster dafür einplanen.**
+### 15.4 Was die Antwort zu A1 nicht geändert hat
 
-**12. Wanddruckbohrungen für den Auftrieb ohne Waage: vorbereiten?**
-Zwei Reihen mit je 12 Bohrungen in Decke und Boden kosten im CAD
-nichts, aber sie brauchen 24 Druckkanäle, um nutzbar zu sein. Meine
-Empfehlung: **Bohrungen in M1 anlegen und mit Stopfen verschließen**,
-Nutzung erst, wenn die Waagenwerte angezweifelt werden. Dann ist der
-Umbau ein Druckumschalter und keine neue Messstrecke.
+Das Waagengehäuse ändert die Waage **nicht grundlegend**: Pendel,
+Stabgelenke, Zellenbestückung, Modellachse senkrecht, Winkelantrieb und
+Kalibrierung bleiben genau wie in 4.1 bis 4.3 beschrieben. Neu sind
+drei Gehäuseteile, eine Labyrinthbuchse, ein Schlauch, zwei
+Silikonmanschetten und die Regel, dass das Portal getrennt vom Gehäuse
+aufgestellt wird. Deshalb halte ich hier nicht noch einmal an, sondern
+fange mit M1 an.
 
-**13. Prüfmodus des Ventilators (6600 1/min, 37 m/s): wird er gebraucht?**
-Meine Empfehlung: **nein, niemals im Messbetrieb.** Der Messrechner
-soll `test_mode` nicht einmal anbieten. 30,9 m/s bei Nenndrehzahl
-genügen, und die Gasgrenze ist in Stufe 1 die einzige
-Drehzahlbegrenzung, die es gibt. Einverstanden?
-
-**14. Termine und Reihenfolge.**
-Reihenfolge, die ich vorschlage: M1 Mechanik (Messstrecke, Waage,
-Winkelantrieb, Profilhalter, Kalibriervorrichtung, Fangsicherung,
-Prüfskript), parallel die Bestellungen aus Abschnitt 12; M2 Elektronik
-und Firmware des Messknotens; M3 Messrechner und Oberfläche mit
-Simulationsbetrieb (vorführbar ohne Hardware); M4 Doku; M5 Einlauf und
-Diffusor (siehe Frage 4). Wann muss was vorführbar sein, und wann
-können die Bestellungen raus?
+Was sich dagegen wirklich geändert hat, ist der **Endscheibenspalt**
+(0,25 auf 0,60 mm) samt Anschlägen und Berührungserkennung. Das ist
+eine Geometrieänderung an Boden, Decke und Endscheiben, und sie geht
+direkt in M1 ein.
 
 ---
 

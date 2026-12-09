@@ -14,7 +14,7 @@ Aenderungswuensche an Ventilator oder Firmware stehen ausschliesslich in
 ```
 messeinrichtung/
   docs/Konzept.md          - Etappe M0: Groessenabschaetzungen, Varianten,
-                             Kosten, Empfehlung, offene Entscheidungen
+                             Kosten, Entscheidungen; Nachtrag A1 bis A4
   docs/Schnittstellen.md   - Schnittstellen zu Einlauf, Diffusor, Ventilator,
                              Firmware; Aenderungswuensche mit Zustand
   scripts/konzept_rechnung.py - alle Zahlen des Konzepts (Druckbilanz,
@@ -37,8 +37,9 @@ Ventilatorkennlinie aus `web/assets/simulation.json`.
 ## Etappen
 
 - [x] **M0 Konzept**: Groessenabschaetzungen, 2 bis 4 Varianten je
-      Messverfahren mit Kosten, Empfehlung, 14 offene Fragen
-      (`docs/Konzept.md` Abschnitt 15). **Wartet auf Antworten.**
+      Messverfahren mit Kosten, Empfehlung, 14 Fragen. Antworten und
+      Nachtrag (Waagengehaeuse, Spaltbudget, Nachlaufsensor,
+      Massstabsversuch) eingearbeitet, `docs/Konzept.md` Abschnitt 15.
 - [ ] M1 Mechanik: Parameterdatei, CadQuery-Skripte, Druckempfehlungen,
       Montagereihenfolge, Pruefskript
 - [ ] M2 Elektronik und Firmware des Messknotens
@@ -46,17 +47,21 @@ Ventilatorkennlinie aus `web/assets/simulation.json`.
       Simulationsbetrieb
 - [ ] M4 Bericht, Berechnungsdokumentation, Inbetriebnahme- und
       Kalibrieranleitung, Viewer
-- [ ] M5 (Vorschlag, siehe Frage 4) Einlauf und Diffusor
+- [ ] M5 Einlauf und Diffusor (jetzt uns zugeordnet; Duesenkontur und
+      Lage der Druckbohrungen werden in M1 vorgezogen)
 
 ## Kurzfassung des Konzepts
 
 | | |
 |---|---|
-| Geschwindigkeit | 12 bis 28,3 m/s ohne Eingriff am Ventilator, 12 bis 30,9 m/s mit Austrittsdiffusor; geregelt auf konstante Reynoldszahl |
-| Profiltiefe | 40 mm empfohlen (Abwaegung gegen 50 und 30 mm im Konzept 3.3), Re 8,4 x 10^4 |
+| Geschwindigkeit | 12 bis 28,3 m/s ohne Eingriff am Ventilator, 12 bis 30,1 m/s mit Austrittsdiffusor; geregelt auf konstante Reynoldszahl |
+| Profiltiefe | 40 mm (entschieden), Arbeitspunkt Re 7,5 x 10^4 |
+| Wellendurchfuehrung | dichtes Waagengehaeuse mit Entlastungsschlauch in den Diffusoreintritt, Labyrinthbuchse, Portal getrennt aufgestellt (Konzept 3.8) |
+| Endscheibenspalt | 0,60 mm radial, mechanische Anschlaege 0,30 mm je Achse, elektrische Beruehrungserkennung (Konzept 4.4) |
 | Modellachse | senkrecht, Pendelwaage haengend ueber der Messstrecke, dadurch keine Gewichtstara ueber dem Anstellwinkel |
 | Kraftmessung | 3 Komponenten, 2 x 500 g + 1 x 100 g Waegezellen, HX711 |
 | Widerstand | Nachlauftraverse mit einer Totaldrucksonde auf einem Dreharm (2,2 % Unsicherheit); Waage als Zweitwert und fuer den Abriss |
 | Anstellwinkel | NEMA17 mit selbsthemmender Schnecke 1:20, Absolutgeber auf der Modellwelle, Motor im Messtakt stromlos |
 | Profilwechsel | 60 bis 90 s, Formschluss ueber zwei Stifte, Welle durch das ganze Profil (zugleich die Sicherung) |
-| Kosten | etwa 500 Euro, kein SLS, keine Teile ausserhalb des Schulbudgets |
+| Nachlaufmessung | Defizit gegen den Kammertotaldruck, ein Sensor +-500 Pa (Konzept 5) |
+| Kosten | 473 Euro zwingend, 73 Euro spart Zeit, 40 Euro nur schoen; kein SLS, keine Teile ausserhalb des Schulbudgets |
