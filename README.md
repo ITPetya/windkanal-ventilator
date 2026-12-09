@@ -37,6 +37,8 @@ eine dokumentierte Schnittstelle fuer den Messrechner. Einstieg:
 ## Projektstruktur
 
 ```
+konstruktion-hand/ Handkonstruktion des Windkanals (Einlauf, Kammer, Duese,
+                   Messstrecke, Auslass) als STL/STEP; fuer KI-Sitzungen nur lesen
 docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergleich Rev. 2
                    review/                   - Messdaten vorher/nachher (JSON) + Vergleich
                    Auslegungsbericht.md      - Rechnung, Annahmen, Pruefergebnisse
