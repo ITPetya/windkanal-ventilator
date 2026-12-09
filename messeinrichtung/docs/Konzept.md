@@ -769,14 +769,14 @@ Messergebnis aussieht.
 
 | Posten | Wert |
 |---|---|
-| Anschlagweg Auftriebsachse | 0,300 mm |
+| Anschlagweg Auftriebsachse | 0,250 mm |
 | Anschlagweg Widerstandsachse | 0,300 mm |
-| beide gleichzeitig (Vektorsumme) | 0,424 mm |
+| beide gleichzeitig (Vektorsumme) | 0,391 mm |
 | Wellenbiegung am Scheibenrand | 0,010 mm |
 | Schwingungsamplitude (**ANNAHME 31**) | 0,050 mm |
 | Zentrierfehler Tasche gegen Scheibe (gedruckt) | 0,100 mm |
 | Reserve | 0,050 mm |
-| **nötiger Radialspalt** | **0,63 mm, festgelegt 0,60 mm** |
+| **nötiger Radialspalt** | **0,601 mm, festgelegt 0,60 mm** |
 
 Der Spalt an den Endscheiben wird also von 0,25 auf **0,60 mm**
 vergrößert. Der Preis dafür ist der Leckstrom um die Scheibe:
@@ -793,12 +793,15 @@ nötig, sie wäre bei 1,5 N hinüber):
 
 | Achse | Anschlagweg | Kraft am Anschlag | Zellenbereich |
 |---|---|---|---|
-| Auftrieb | 0,30 mm | 6,0 N | 2 x 5 N |
-| Widerstand | 0,30 mm | 0,93 N | 1 N |
+| Auftrieb | 0,25 mm | 5,0 N | 2 x 4,9 N |
+| Widerstand | 0,30 mm | 0,93 N | 0,98 N |
 
-Die Anschläge sind zwei gedruckte Backen mit Messingstiften M3, die mit
-der Fühlerlehre auf 0,30 mm eingestellt und mit Schraubensicherung
-fixiert werden. Sie begrenzen die Widerstandsachse auf 0,93 N, also
+Der Auftriebsanschlag ist mit 0,25 mm knapper als der nötige Weg von
+0,141 mm, weil er nur die Zellen schützen muss; der Widerstandsanschlag
+ist mit 0,30 mm so eingestellt, dass er genau am Nennbereich der Zelle
+greift. Die Anschläge sind gedruckte Backen mit Messingstiften M3, die
+mit der Fühlerlehre eingestellt und mit Schraubensicherung fixiert
+werden. Sie begrenzen die Widerstandsachse auf 0,93 N, also
 genau auf den Nennbereich der Zelle. Folge, die man wissen muss: **über
 c_d ≈ 0,43 geht die Waage in den Anschlag** (bei q = 542 Pa und
 c = 40 mm). Das ist jenseits des Abrisses und wird im Messrechner

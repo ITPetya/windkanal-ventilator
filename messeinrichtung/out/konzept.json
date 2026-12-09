@@ -1197,7 +1197,7 @@
   "posten": [
    [
     "Anschlagweg Auftriebsachse",
-    0.3
+    0.25
    ],
    [
     "Anschlagweg Widerstandsachse",
@@ -1205,7 +1205,7 @@
    ],
    [
     "beide Achsen gleichzeitig (Vektorsumme)",
-    0.4242640687119285
+    0.3905124837953327
    ],
    [
     "Wellenbiegung am Scheibenrand",
@@ -1224,7 +1224,7 @@
     0.05
    ]
   ],
-  "noetig_mm": 0.6342640687119285
+  "noetig_mm": 0.6005124837953327
  },
  "nachlauf_sensor": {
   "faelle": [

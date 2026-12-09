@@ -1,0 +1,429 @@
+{
+  "stand": "M1",
+  "teile": [
+    {
+      "nr": 101,
+      "name": "Messstreckenmodul_A",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        140.0,
+        132.0,
+        134.0
+      ],
+      "volumen_cm3": 474.6,
+      "masse_g": 603.0,
+      "gueltig": true,
+      "datei": "101_Messstreckenmodul_A_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 102,
+      "name": "Messstreckenmodul_B",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        140.0,
+        132.0,
+        132.0
+      ],
+      "volumen_cm3": 449.1,
+      "masse_g": 570.0,
+      "gueltig": true,
+      "datei": "102_Messstreckenmodul_B_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 103,
+      "name": "Fluchtlehre",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        120.0,
+        24.0,
+        20.0
+      ],
+      "volumen_cm3": 28.6,
+      "masse_g": 36.0,
+      "gueltig": true,
+      "datei": "103_Fluchtlehre_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 104,
+      "name": "Fensterrahmen",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        120.0,
+        6.0,
+        110.0
+      ],
+      "volumen_cm3": 45.1,
+      "masse_g": 57.0,
+      "gueltig": true,
+      "datei": "104_Fensterrahmen_FDM_PETG_x2.step"
+    },
+    {
+      "nr": 105,
+      "name": "Nullwinkellehre",
+      "qty": 1,
+      "material": "PLA",
+      "process": "FDM",
+      "bbox": [
+        80.0,
+        12.0,
+        54.0
+      ],
+      "volumen_cm3": 12.0,
+      "masse_g": 15.0,
+      "gueltig": true,
+      "datei": "105_Nullwinkellehre_FDM_PLA_x1.step"
+    },
+    {
+      "nr": 106,
+      "name": "Endscheibe_oben",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        80.0,
+        80.0,
+        6.0
+      ],
+      "volumen_cm3": 29.1,
+      "masse_g": 37.0,
+      "gueltig": true,
+      "datei": "106_Endscheibe_oben_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 107,
+      "name": "Endscheibe_unten",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        80.0,
+        80.0,
+        6.0
+      ],
+      "volumen_cm3": 29.5,
+      "masse_g": 37.0,
+      "gueltig": true,
+      "datei": "107_Endscheibe_unten_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 108,
+      "name": "Beispielprofil",
+      "qty": 1,
+      "material": "PLA",
+      "process": "FDM",
+      "bbox": [
+        40.0,
+        5.0,
+        108.0
+      ],
+      "volumen_cm3": 13.4,
+      "masse_g": 17.0,
+      "gueltig": true,
+      "datei": "108_Beispielprofil_FDM_PLA_x1.step"
+    },
+    {
+      "nr": 109,
+      "name": "Labyrinthbuchse",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        36.0,
+        36.0,
+        40.0
+      ],
+      "volumen_cm3": 15.8,
+      "masse_g": 20.0,
+      "gueltig": true,
+      "datei": "109_Labyrinthbuchse_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 110,
+      "name": "Gehaeuse_Unterschale",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        144.0,
+        128.0,
+        108.0
+      ],
+      "volumen_cm3": 248.2,
+      "masse_g": 315.0,
+      "gueltig": true,
+      "datei": "110_Gehaeuse_Unterschale_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 111,
+      "name": "Gehaeuse_Oberschale",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        140.0,
+        128.0,
+        105.0
+      ],
+      "volumen_cm3": 240.0,
+      "masse_g": 305.0,
+      "gueltig": true,
+      "datei": "111_Gehaeuse_Oberschale_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 112,
+      "name": "Gehaeuse_Deckel",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        140.0,
+        128.0,
+        8.0
+      ],
+      "volumen_cm3": 110.7,
+      "masse_g": 141.0,
+      "gueltig": true,
+      "datei": "112_Gehaeuse_Deckel_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 113,
+      "name": "Messrahmen",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        102.0,
+        83.0,
+        122.0
+      ],
+      "volumen_cm3": 178.6,
+      "masse_g": 227.0,
+      "gueltig": true,
+      "datei": "113_Messrahmen_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 114,
+      "name": "Festrahmen",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        100.0,
+        93.0,
+        32.0
+      ],
+      "volumen_cm3": 73.7,
+      "masse_g": 94.0,
+      "gueltig": true,
+      "datei": "114_Festrahmen_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 115,
+      "name": "Portalfuss",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        90.0,
+        90.0,
+        42.0
+      ],
+      "volumen_cm3": 125.1,
+      "masse_g": 159.0,
+      "gueltig": true,
+      "datei": "115_Portalfuss_FDM_PETG_x2.step"
+    },
+    {
+      "nr": 116,
+      "name": "Portalstrebe",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        30.0,
+        140.0,
+        31.0
+      ],
+      "volumen_cm3": 59.9,
+      "masse_g": 76.0,
+      "gueltig": true,
+      "datei": "116_Portalstrebe_FDM_PETG_x2.step"
+    },
+    {
+      "nr": 117,
+      "name": "Portalquerhaupt",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        110.0,
+        244.0,
+        22.0
+      ],
+      "volumen_cm3": 254.8,
+      "masse_g": 324.0,
+      "gueltig": true,
+      "datei": "117_Portalquerhaupt_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 118,
+      "name": "Schneckenrad",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        21.9,
+        21.4,
+        10.0
+      ],
+      "volumen_cm3": 2.4,
+      "masse_g": 3.0,
+      "gueltig": true,
+      "datei": "118_Schneckenrad_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 119,
+      "name": "Schnecke",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        47.0,
+        16.0,
+        16.0
+      ],
+      "volumen_cm3": 4.7,
+      "masse_g": 6.0,
+      "gueltig": true,
+      "datei": "119_Schnecke_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 120,
+      "name": "Traversenarm",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        99.0,
+        14.0,
+        12.0
+      ],
+      "volumen_cm3": 9.3,
+      "masse_g": 12.0,
+      "gueltig": true,
+      "datei": "120_Traversenarm_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 121,
+      "name": "Traversenlager",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        40.0,
+        48.0,
+        61.0
+      ],
+      "volumen_cm3": 80.2,
+      "masse_g": 102.0,
+      "gueltig": true,
+      "datei": "121_Traversenlager_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 122,
+      "name": "Kalibrierkreuz",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        80.0,
+        80.0,
+        58.0
+      ],
+      "volumen_cm3": 16.9,
+      "masse_g": 21.0,
+      "gueltig": true,
+      "datei": "122_Kalibrierkreuz_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 123,
+      "name": "Klemmring_Fangsicherung",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        8.0,
+        132.0,
+        132.0
+      ],
+      "volumen_cm3": 55.0,
+      "masse_g": 70.0,
+      "gueltig": true,
+      "datei": "123_Klemmring_Fangsicherung_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 124,
+      "name": "Einlegeschale_a",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        130.0,
+        12.5,
+        99.0
+      ],
+      "volumen_cm3": 149.1,
+      "masse_g": 189.0,
+      "gueltig": true,
+      "datei": "124_Einlegeschale_FDM_PETG_x4_a.step"
+    },
+    {
+      "nr": 124,
+      "name": "Einlegeschale_b",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        140.0,
+        12.5,
+        99.0
+      ],
+      "volumen_cm3": 172.8,
+      "masse_g": 220.0,
+      "gueltig": true,
+      "datei": "124_Einlegeschale_FDM_PETG_x4_b.step"
+    },
+    {
+      "nr": 125,
+      "name": "Fuss_Messstrecke",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        110.0,
+        110.0,
+        107.0
+      ],
+      "volumen_cm3": 247.0,
+      "masse_g": 314.0,
+      "gueltig": true,
+      "datei": "125_Fuss_Messstrecke_FDM_PETG_x2.step"
+    }
+  ],
+  "volumen_gesamt_cm3": 3925.0,
+  "masse_gesamt_g": 4984.0,
+  "bauraum": [
+    256.0,
+    256.0,
+    256.0
+  ],
+  "hinweis": "Massen mit 100 % Füllung gerechnet, also obere Grenze."
+}

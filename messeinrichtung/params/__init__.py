@@ -1,0 +1,1 @@
+"""Parameterpaket der Messeinrichtung."""

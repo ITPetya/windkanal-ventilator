@@ -601,7 +601,7 @@ def wege(q_ms, c_m, k_lift=20.0, k_drag=3.1, cl_max=1.3, cd_max=0.30,
     return out
 
 
-def spaltbudget(weg_lift_anschlag=0.30, weg_drag_anschlag=0.30,
+def spaltbudget(weg_lift_anschlag=0.25, weg_drag_anschlag=0.30,
                 welle_mm=0.010, schwingung_mm=0.05, zentrierung_mm=0.10,
                 reserve_mm=0.05):
     posten = [("Anschlagweg Auftriebsachse", weg_lift_anschlag),
@@ -1049,10 +1049,10 @@ def main():
         print(f"    {name:<44s} {val:.3f} mm")
     print(f"    noetiger Spalt (Summe ohne Doppelzaehlung)   {sb['noetig_mm']:.2f} mm "
           f"-> Festlegung 0,60 mm")
-    print(f"  Anschlaege: Auftriebsachse 0,30 mm = "
-          f"{anschlag_kraft(0.30, 20.0):.1f} N (Zellen 2 x 5 N), "
+    print(f"  Anschlaege: Auftriebsachse 0,25 mm = "
+          f"{anschlag_kraft(0.25, 20.0):.1f} N (Zellen 2 x 4,9 N), "
           f"Widerstandsachse 0,30 mm = {anschlag_kraft(0.30, 3.1):.2f} N "
-          f"(Zelle 1 N)")
+          f"(Zelle 0,98 N)")
     out["spaltbudget"] = sb
 
     print("\n--- 16. Nachtrag A3: Messbereich des Nachlaufsensors ---------------")
