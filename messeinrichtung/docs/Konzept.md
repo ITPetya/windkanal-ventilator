@@ -15,6 +15,13 @@ eingearbeitet sind:
 | A3 | Messbereich des Nachlaufsensors (das Verhältnisverfahren sprengt ±500 Pa) | 5, 6 |
 | A4 | Maßstabsversuch bei Re 3,4·10⁴ ist in einem ungünstigen Bereich | 3.3 |
 
+**Nachtrag M1 vom 9.12.2026:** Die Mechanik ist konstruiert
+(`scripts/`, 25 Teile, Prüfskript ohne Fehler). Beim Konstruieren sind
+sieben Festlegungen dieses Konzepts gefallen oder korrigiert worden,
+zwei davon waren schlicht falsch. Die Liste steht in **Abschnitt 16**,
+die Montage und der Druck in `Montage.md`. Die betroffenen Stellen
+unten sind nachgezogen und mit "M1" gekennzeichnet.
+
 Dazu zwei kleinere Punkte: der Austrittsdiffusor wird jetzt mit einem
 Rückgewinnungsgrad gerechnet (3.1), und die Formulierung zur laminaren
 Ablöseblase ist richtiggestellt (3.3). **Als Rechenbezug gilt seit dem
@@ -769,17 +776,21 @@ Messergebnis aussieht.
 
 | Posten | Wert |
 |---|---|
-| Anschlagweg Auftriebsachse | 0,250 mm |
-| Anschlagweg Widerstandsachse | 0,300 mm |
-| beide gleichzeitig (Vektorsumme) | 0,391 mm |
+| Anschlagweg beider Achsen (Vektorsumme, M1: 0,20 mm je Achse) | 0,209 mm |
+| **Biegung des Profils selbst** (M1, neu) | 0,145 mm |
+| Durchbiegung des Portals unter 9,8 N | 0,066 mm |
 | Wellenbiegung am Scheibenrand | 0,010 mm |
 | Schwingungsamplitude (**ANNAHME 31**) | 0,050 mm |
 | Zentrierfehler Tasche gegen Scheibe (gedruckt) | 0,100 mm |
-| Reserve | 0,050 mm |
-| **nötiger Radialspalt** | **0,601 mm, festgelegt 0,60 mm** |
+| Reserve | 0,040 mm |
+| **nötiger Radialspalt** | **0,620 mm, festgelegt 0,80 mm (M1)** |
 
-Der Spalt an den Endscheiben wird also von 0,25 auf **0,60 mm**
-vergrößert. Der Preis dafür ist der Leckstrom um die Scheibe:
+Die erste Fassung dieser Tabelle hatte einen Fehler: sie bilanzierte nur
+den Weg der Waage und vergaß, dass sich **das Profil zwischen den
+Scheiben selbst biegt**. Mit zwei Stahlstäben Ø3 in der Spannweite sind
+das 0,145 mm (gerechnet in `params.profil_biegung`), ohne Stäbe wären es
+0,466 mm. Der Spalt an den Endscheiben wird deshalb von 0,25 auf
+**0,80 mm** vergrößert, nicht nur auf 0,60 mm. Der Preis dafür ist der Leckstrom um die Scheibe:
 0,88 statt 0,37 l/s, also 0,29 statt 0,12 % des Volumenstroms. Das ist
 vertretbar, und zwar aus einem Grund, der zum Entwurf gehört: **die
 Endscheiben Ø80 stehen 20 mm über die Profiltiefe hinaus**. Der Spalt
@@ -793,16 +804,16 @@ nötig, sie wäre bei 1,5 N hinüber):
 
 | Achse | Anschlagweg | Kraft am Anschlag | Zellenbereich |
 |---|---|---|---|
-| Auftrieb | 0,25 mm | 5,0 N | 2 x 4,9 N |
-| Widerstand | 0,30 mm | 0,93 N | 0,98 N |
+| Auftrieb | 0,20 mm | 4,0 N | 2 x 4,9 N |
+| Widerstand | 0,20 mm | 0,62 N | 0,98 N |
 
-Der Auftriebsanschlag ist mit 0,25 mm knapper als der nötige Weg von
-0,141 mm, weil er nur die Zellen schützen muss; der Widerstandsanschlag
-ist mit 0,30 mm so eingestellt, dass er genau am Nennbereich der Zelle
-greift. Die Anschläge sind gedruckte Backen mit Messingstiften M3, die
-mit der Fühlerlehre eingestellt und mit Schraubensicherung fixiert
-werden. Sie begrenzen die Widerstandsachse auf 0,93 N, also
-genau auf den Nennbereich der Zelle. Folge, die man wissen muss: **über
+**M1: aus vier justierbaren Backen ist ein Anschlag ohne Justage
+geworden.** Die Kopfplatte des Messrahmens läuft mit einer Bohrung
+Ø6,4 über den vorderen Zugstab Ø6 des Festrahmens. Das begrenzt den
+Weg in **jeder** waagerechten Richtung auf 0,20 mm, ist ein einziges
+Maßpaar statt vier Schrauben, und es gibt nichts zu verstellen, was
+sich verstellen kann. Die zweite Bohrung Ø7,0 über dem hinteren Stab
+verhindert nur das Verdrehen und berührt im Betrieb nie. Folge, die man wissen muss: **über
 c_d ≈ 0,43 geht die Waage in den Anschlag** (bei q = 542 Pa und
 c = 40 mm). Das ist jenseits des Abrisses und wird im Messrechner
 abgefangen, indem die Polare bei Erreichen des Anschlags abgebrochen
@@ -1034,12 +1045,19 @@ Durchlauf.
 begrenzt die c_l-Wiederholbarkeit: Mit dc_l/dα = 0,1 je Grad führen
 0,1 Grad Winkelstreuung auf **1 % c_l** und dominieren damit alle
 anderen Beiträge (Kraftmessung 0,18 %). Deshalb wird das Profil nicht
-über eine Wellenabflachung, sondern über **zwei Stifte Ø2 mm auf einem
-Radius von 25 mm** auf einen fest auf der Welle sitzenden Träger
-gesteckt: 0,03 mm Lagestreuung der gedruckten Löcher ergeben
-0,07 Grad. Eine Abflachung mit 6 mm Breite und 0,05 mm Spiel ergäbe
-dagegen 0,95 Grad und wäre unbrauchbar. Die Streuung gedruckter
-Lochpositionen ist **ANNAHME 17** und steht auf der Messliste.
+über eine Wellenabflachung ausgerichtet, sondern über eine **Zunge
+20 x 4,4 mm**, die in eine Tasche der Endscheibe greift (M1, siehe 8):
+0,05 mm Breitenstreuung des gedruckten Profils ergeben
+arctan(0,05/20) = **0,14 Grad**. Eine Abflachung mit 6 mm Breite und
+0,05 mm Spiel ergäbe dagegen 0,95 Grad und wäre unbrauchbar.
+
+Die erste Fassung wollte hier **zwei Stifte Ø2 auf r = 25 mm**
+(0,07 Grad). Das ist bei c = 40 mm nicht baubar: ein NACA 0012 ist
+25 mm hinter der Drehachse nur noch 1,2 mm dick, ein Stiftloch Ø2
+hätte dort keine Wand. Die Zunge ist der halbe Weg, den die Geometrie
+hergibt, und mit 0,14 Grad immer noch der dominierende Beitrag zur
+c_l-Wiederholbarkeit (1,4 %). Die Streuung ist **ANNAHME 17** und steht
+auf der Messliste (M1-3 in `Montage.md`).
 
 ---
 
@@ -1047,11 +1065,23 @@ Lochpositionen ist **ANNAHME 17** und steht auf der Messliste.
 
 - **Welle Ø8 h6 Silberstahl** durch die ganze Spannweite, oben in zwei
   Kugellagern im Messrahmen, unten im Profil endend.
-- Auf der Welle sitzt dauerhaft der **Profilträger**: Bund mit
-  Planfläche, zwei Stifte Ø2 auf r = 25 mm, obere Endscheibe Ø80.
-- Jedes gedruckte Profil hat: Durchgangsbohrung Ø8,2, zwei Stiftlöcher,
-  eine Planfläche. **Keine** eigene Endscheibe (das würde je Profil
-  etwa 19 g Material und 25 min Druckzeit kosten).
+- **M1: die Welle endet oberhalb des Profils, sie geht nicht hindurch.**
+  Ein NACA 0012 mit c = 40 mm ist bei c/4 nur 4,84 mm dick, eine
+  Bohrung Ø8,2 bräuchte 8,2 mm. Die Welle ist 8 mm im Durchmesser, das
+  Profil 4,84 mm dick: die ursprüngliche Lösung war unmöglich, nicht nur
+  knapp.
+- Stattdessen überträgt eine **Zunge 20 x 4,4 x 4 mm** an jedem
+  Profilende das Moment in eine Tasche der Endscheibe (Presssitz
+  0,05 mm), und **zwei Silberstahlstäbe Ø3** bei 0,25 c und 0,40 c
+  laufen durch die ganze Spannweite und nehmen die Biegung auf. Die
+  Stäbe stecken 4 mm in jede Endscheibe und sind Dauerteile.
+- Jedes gedruckte Profil hat also: zwei Zungen und zwei Kanäle Ø3,15.
+  **Keine** Bohrung Ø8,2, **keine** Stiftlöcher, **keine** eigene
+  Endscheibe.
+- Was das kostet: der Formschluss "Welle durch das Profil" aus 3.7
+  entfällt. Dafür halten die zwei Stäbe Ø3 das Profil; sie reißen bei
+  weit über 1 kN, die Zunge ist die schwächere Stelle. Die
+  Fangsicherung (Drahtgitter, 3.7) bleibt Pflicht.
 - Die **untere Endscheibe Ø80** ist ein Dauerteil und wird mit einer
   Rändelschraube von unten auf das Wellenende geklemmt. Sie hält das
   Profil axial.
@@ -1062,7 +1092,7 @@ Lochpositionen ist **ANNAHME 17** und steht auf der Messliste.
   sitzt. Danach ein Nullpunkt bei stehendem Ventilator (5 s), **keine**
   Gewichtstara über α (Abschnitt 4.1).
 - **Spalt an den Profilenden:** Die Endscheiben liegen bündig in
-  Aussparungen in Boden und Decke, Spalt radial 0,60 mm an r = 40 mm
+  Aussparungen in Boden und Decke, Spalt radial **0,80 mm** an r = 40 mm (M1)
   (Begründung und Spaltbudget in 4.4); die untere Aussparung ist ein
   Sackloch, die obere führt in das Waagengehäuse (3.8).
   Der Spalt sitzt damit 15 mm hinter der Profilhinterkante und 27 mm
@@ -1101,7 +1131,7 @@ Lochpositionen ist **ANNAHME 17** und steht auf der Messliste.
 | Decke | gedruckt, mit Aussparung für die obere Endscheibe, Durchführung Welle, Drehdurchführung Traverse, 4 Wanddruckbohrungen | |
 | Boden | gedruckt, Aussparung untere Endscheibe | |
 | Ecken | 1 mm Fase statt scharfer Ecke (Eckgrenzschicht) | **ANNAHME 20**, Einfluss nicht gerechnet |
-| Schnittstelle zum Einlauf und zum Diffusor | quadratischer Flansch 160 x 160 mm, 8 x M3 (Gewindeeinsätze), Zentrierbund 100 x 100 mm +0,15 Spiel, Dichtnut 5,5 x 1,5 für Band 5 x 3 | identisch an beiden Enden, Details in `Schnittstellen.md` |
+| Schnittstelle zum Einlauf und zum Diffusor | **M1:** quadratischer Flansch **132 x 132 mm**, 8 x M3 durchgeschraubt auf Lochkreisrechteck 120 mm, Zentrierung über **zwei Stifte Ø3** diagonal statt Zentrierbund, Dichtnut 5,5 x 1,5 für Band 5 x 3 auf der **stromaufwärtigen** Fläche | identisch an beiden Enden, Details in `Schnittstellen.md` |
 | Aufstellung | eigener gedruckter Fuß, Achse 169 mm über dem Tisch | Höhe des Ventilators (`Fussplatte`, Rev. 5) ist bindend |
 
 Optional, erst wenn der Grundaufbau läuft (Reihenfolge der Empfehlung):
@@ -1411,14 +1441,14 @@ Begründung:
 | Modellachse | **senkrecht**, Waage hängend darüber | 4.1 |
 | Kraftmessung | **K1**: 3 Komponenten, 2 x 500 g + 1 x 100 g, Pendelaufhängung, Stabgelenke | 4.2 |
 | Wellendurchführung | **dichtes Waagengehäuse** mit Entlastungsschlauch zum Diffusoreintritt, Labyrinthbuchse, Portal getrennt aufgestellt | 3.8 |
-| Endscheibenspalt | **0,60 mm** radial, Anschläge 0,30 mm je Achse, Berührungserkennung | 4.4 |
+| Endscheibenspalt | **0,80 mm** radial (M1), Anschlag 0,20 mm rundum über Zugstab und Bohrung, Berührungserkennung | 4.4, 16 |
 | Widerstand | **Nachlauftraverse (D4)** verbindlich im anliegenden Bereich, Waage als Zweitwert und für den Abriss | 5, Frage 5 |
 | Nachlaufmessung | **Defizit gegen den Kammertotaldruck** (Variante D), ±500-Pa-Sensor | 5 |
 | Geschwindigkeit | Kammertotaldruck gegen Messstreckenwand, ±1000 Pa, kalibriert gegen das Totaldruckröhrchen der Traverse | 6 |
 | Druckkanäle | 4: q, Nachlauf, Dichtheit, Waagengehäuse | 6 |
-| Anstellwinkel | NEMA17 + selbsthemmende Schnecke 1:20 (**gedruckt**), Absolutgeber auf der Welle, Nullpunkt über Hebel und Messschieber | 7, Frage 7 |
+| Anstellwinkel | **NEMA14** (M1) + selbsthemmende Schnecke 1:20 (**gedruckt**), Absolutgeber auf der Welle, Nullpunkt über Hebel und Messschieber | 7, Frage 7, 16 |
 | Polarenfahrt | **Hin- und Rückweg** über α, beide Zweige gespeichert | 3.3, 10.4 |
-| Profilwechsel | Träger mit 2 Stiften r = 25 mm, untere Endscheibe als Dauerteil, 60 bis 90 s | 8 |
+| Profilwechsel | **Zunge 20 x 4,4 mm + 2 Stäbe Ø3** (M1, Stifte waren unbaubar), untere Endscheibe als Dauerteil, 60 bis 90 s | 8, 16 |
 | Sicherung | Welle durch das ganze Profil (Formschluss) + Endscheiben + Stahldrahtgitter | 3.7 |
 | Fenster | Plexiglas 3 mm links, gedruckte Wand rechts, Fenster auch im Waagengehäuse | 9, 3.8 |
 | Wandkorrekturen | Allen/Vincenti 2D, unkorrigierte Werte immer mitgeschrieben, Nachweis mit Einlegeschalen h = 75 mm | 3.3 |
@@ -1463,16 +1493,16 @@ der Vielkanalrechen.
 | 6 | Drucksensor ±1000 Pa günstig (XGZP6847A), Kanal 3 Dichtheit | 11 | Eckstein |
 | 7 | BME280-Modul | 6 | AZ-Delivery |
 | 8 | I2C-Multiplexer TCA9548A | 4 | Berrybase |
-| 9 | Schrittmotor NEMA17 0,4 N·m, 2 Stück | 30 | Eckstein, Amazon |
+| 9 | Schrittmotoren: **NEMA14** 0,1 N·m (Anstellwinkel, M1) und NEMA17 0,4 N·m (Traverse) | 28 | Eckstein, Amazon |
 | 10 | Schrittmotortreiber TMC2209, 2 Stück | 13 | Eckstein |
 | 11 | Magnetischer Absolutgeber AS5048A-Modul + Magnet | 12 | Eckstein, Mouser |
 | 12 | Reedkontakt (Fensterschalter) und Referenzschalter, 3 Stück | 9 | Reichelt |
 | 13 | Steckernetzteil 12 V / 2 A + DC/DC 5 V + Linearregler 3,3 V | 20 | Reichelt |
 | 14 | Lochraster, Schraubklemmen, Stiftleisten, Silikonlitze, Schrumpfschlauch | 30 | Reichelt |
-| 15 | Silberstahl Ø8 h6, 500 mm | 8 | Maedler, Amazon |
-| 16 | Kugellager 608 (Welle) und 683 (Kalibrierrolle), 4 Stück | 8 | Amazon |
-| 17 | Stahldraht Ø0,5 (Pendel), Dyneema 0,2 mm | 8 | Angelbedarf |
-| 18 | PMMA 3 mm: Fenster Messstrecke 2 x 120 x 300 und Gehäuse 150 x 150 | 22 | Modulor, Kunststoffhandel |
+| 15 | Silberstahl Ø8 h6 500 mm, **Ø3 500 mm (Profilstäbe), Ø6 500 mm (Zugstäbe, M1)**, Messingrohr 6 x 1 | 14 | Maedler, Amazon |
+| 16 | Kugellager 608 (Welle) und 686 (Traverse, Schneckenlager), 4 Stück | 8 | Amazon |
+| 17 | Stahldraht Ø0,5 (Pendel), Dyneema 0,2 mm, **O-Ring-Schnur Ø2 für die Fenster (M1)** | 12 | Angelbedarf, Dichtungshandel |
+| 18 | PMMA 3 mm: Fenster Messstrecke 2 x 102 x 102 und Gehäusedeckel 70 x 70 (M1: kleiner, rundes Fenster) | 16 | Modulor, Kunststoffhandel |
 | 19 | Edelstahlgewebe Sieb, Draht 0,2 mm, f = 0,6, 2 Stück 300 x 300 | 25 | Haberkorn, Spoerl |
 | 20 | Edelstahl-Drahtgitter Fangsicherung, Masche 20 bis 25, Draht 1,2 mm | 15 | Metallhandel |
 | 21 | Edelstahlrohr 1,2 x 0,3 (Sonde), Silikonschlauch 2 x 4 mm, 3 m (auch Entlastungsschlauch) | 14 | Modellbau, Laborbedarf |
@@ -1482,11 +1512,12 @@ der Vielkanalrechen.
 | 25 | Silikonfolie 0,3 mm (Manschetten der Portalfüße, 3.8) | 6 | Modellbau, Amazon |
 | 26 | Aluminiumklebeband und Litze (Berührungserkennung, 4.4) | 4 | Baumarkt |
 | 27 | Gewindeeinsätze M3 (etwa 60), Schrauben, Kniehebelspanner (2) | 30 | Amazon, Reichelt |
-| 28 | Filament PETG und PLA, etwa 2 kg (Gehäuse und Schalen kommen dazu) | 50 | vorhanden oder Bambu |
-| | **Summe Stufe 1** | **473** | |
+| 28 | **Filament PETG und PLA, 3,5 kg** (M1: gerechnet aus allen 25 Teilen, 3925 cm3; ohne Einlegeschalen 2,7 kg) | 70 | vorhanden oder Bambu |
+| 29 | **Aluminiumprofil 30 x 60 Nut 8, 2 x 447 mm, mit Nutsteinen und Schrauben (M1, Portal)** | 25 | Motedis, Dold |
+| | **Summe Stufe 1** | **522** | |
 
 Spartipp innerhalb der Stufe 1: Pos. 5 lässt sich durch einen zweiten
-XGZP6847A ersetzen (11 statt 45 Euro, Summe dann **439 Euro**). Preis:
+XGZP6847A ersetzen (11 statt 45 Euro, Summe dann **488 Euro**). Preis:
 1 % vom Messbereich statt 0,3 %, also 1,8 % Unsicherheit in q und
 0,9 % in v statt 0,37 %. Das Ziel aus Abschnitt 2 (1 % in v) wäre damit
 gerade noch gehalten, die Wiederholbarkeit bleibt gut. Ich würde den
@@ -1497,24 +1528,24 @@ die wir veröffentlichen.
 
 | Pos | Teil | Summe | wofür |
 |---|---|---|---|
-| 29 | XGZP6847A ±1000 Pa, Kanal 4 | 11 | dauerhafte Überwachung des Waagengehäuses (3.8); ohne ihn wird Kanal 3 zur Abnahme umgesteckt |
-| 30 | Schneckengetriebesatz 1:20 Stahl/Messing, 2 Stück | 30 | Ersatz, falls die gedruckten Schnecken verschleißen; erst bestellen, wenn das gemessen ist (Messliste 15) |
-| 31 | Prüfgewichtsatz 1 g bis 200 g, Klasse M2 | 22 | spart das Herstellen und Wiegen eigener Gewichte und ist rückführbar |
-| 32 | Filament für Einlegeschalen (Maßstabsversuch) und Reserveteile | 10 | Versuch 1 in 3.3 |
+| 30 | XGZP6847A ±1000 Pa, Kanal 4 | 11 | dauerhafte Überwachung des Waagengehäuses (3.8); ohne ihn wird Kanal 3 zur Abnahme umgesteckt |
+| 31 | Schneckengetriebesatz 1:20 Stahl/Messing, 2 Stück | 30 | Ersatz, falls die gedruckten Schnecken verschleißen; erst bestellen, wenn das gemessen ist (Messliste 15) |
+| 32 | Prüfgewichtsatz 1 g bis 200 g, Klasse M2 | 22 | spart das Herstellen und Wiegen eigener Gewichte und ist rückführbar |
+| 33 | Filament für Reserveteile (die Einlegeschalen stecken jetzt in Pos. 28) | 10 | Versuch 1 in 3.3 |
 | | **Summe Stufe 2** | **73** | |
 
 ### Stufe 3, nur schön
 
 | Pos | Teil | Summe | wofür |
 |---|---|---|---|
-| 33 | Kamera (Raspberry-Pi-Kamera oder Webcam) | 40 | Rauchfaden und Wollfäden im Bild, das Wirkungsvollste für die Vorführung; Halterung und Fenster sind in M1 trotzdem vorgesehen |
+| 34 | Kamera (Raspberry-Pi-Kamera oder Webcam) | 40 | Rauchfaden und Wollfäden im Bild, das Wirkungsvollste für die Vorführung; Halterung und Fenster sind in M1 trotzdem vorgesehen |
 | | **Summe Stufe 3** | **40** | |
 
 **Nicht empfohlen und nicht eingeplant:** fester Nachlaufrechen mit 24
 günstigen Sensoren (260 Euro, Begründung in Abschnitt 5) und SLS-Teile
 bei Xometry (0 Euro, weil nicht gebraucht).
 
-**Summe Stufe 1 und 2: 546 Euro**, mit dem günstigen Sensor für Kanal 1
+**Summe Stufe 1 und 2: 595 Euro** (M1: 49 Euro mehr als im Konzept, Grund in 16), mit dem günstigen Sensor für Kanal 1
 512 Euro. Einlauf und Diffusor (Etappe M5) kommen hinzu: überwiegend
 Filament, geschätzt 1,5 bis 2,5 kg, die Siebe stehen schon in Pos. 19.
 
@@ -1577,7 +1608,7 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 1 | Masse und Abmessungen der gelieferten Wägezellen, Nenndurchbiegung, Datenblattfehler | Datenblatt, Messschieber | Eigenfrequenz, Unsicherheit (ANNAHME 9, 24) |
 | 2 | Nullpunktdrift und Rauschen der Waage über 30 min bei stehendem Ventilator | fertiger Messknoten | ANNAHME 25, bestimmt die Wiederholbarkeit |
 | 3 | Übersprechen: reine Auftriebslast auflegen, Widerstandsachse ablesen | Kalibriervorrichtung, Gewichte | ANNAHME 26, entscheidet über K1 oder K2 |
-| 4 | Lagestreuung der Stiftlöcher an 5 gedruckten Profilträgern | Messschieber | ANNAHME 17, Winkelwiederholbarkeit |
+| 4 | **M1: Winkelstreuung des Zungensitzes** an 5 gedruckten Profilen (die Stifte entfallen, siehe 16) | Nullwinkellehre 105, Messschieber | ANNAHME 17, Winkelwiederholbarkeit; erwartet 0,14 Grad |
 | 5 | Kennlinie des Winkelgebers an 10 Winkeln | Hebel 100 mm + Messschieber | ANNAHME 16 |
 | 6 | Geschwindigkeitsprofil und Gleichförmigkeit der leeren Messstrecke | Traverse mit Totaldrucksonde | Kalibrierung des Düsendrucks, ANNAHME 3, 20 |
 | 7 | Nachlaufbreite und maximales Defizit beim ersten Profil | Traverse | ANNAHME 8, Punktzahl der Traverse |
@@ -1587,13 +1618,14 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 11 | Geräuschpegel bei 20 und 30 m/s | Handy-App | ANNAHME 11, Gehörschutz |
 | 12 | Einfluss des Endspalts: ein Messpunkt mit abgeklebtem Spalt | Klebeband | ANNAHME 18 |
 | 13 | Geschwindigkeit mit und ohne Austrittsdiffusor bei gleicher Drehzahl | Kanal 1 | ANNAHME 30, Rückgewinnungsgrad; entscheidet, ob der Diffusor bleibt |
+| 14 | **M1: acht Messungen an der fertigen Mechanik** (Wandstufe, Endscheibenspalt, Profilbiegung, Portalsteifigkeit, Reibmoment der Labyrinthbuchse, Selbsthemmung der gedruckten Schnecke, Gehäuseleckage, Zungensitz) | siehe `Montage.md` 5, Tabelle M1-1 bis M1-8 | prüfen, ob die gerechneten Spiele und Steifigkeiten stimmen |
 | 14 | Gehäusedruck im Betrieb, dann mit abgeklemmtem Entlastungsschlauch; danach Tara-Kennfeld über v von 12 bis 30 m/s, dreimal | Kanal 4, Waage | ANNAHME 32 und 36, Nachtrag A1 |
 | 15 | Spiel und Zahnbild der gedruckten Schnecke nach etwa 50 Polaren | Messschieber, Winkelgeber | ANNAHME 37 |
 | 16 | Wandkorrektur-Nachweis: dasselbe Profil mit und ohne Einlegeschalen (h = 100 und 75 mm) bei Re 6·10⁴ | komplette Messkette | 3.3 Versuch 1, der eigentliche Nachweis der Korrekturrechnung |
 | 17 | Berührungsprüfung: Anstellwinkel bei stehendem Ventilator durchfahren und das Modell von Hand nachdrücken | Berührungserkennung | 4.4, prüft den Spalt an jeder Winkelstellung |
 
 **Was ich beschaffen muss:** Abschnitt 12, Stufe 1 (Pos. 1 bis 28,
-473 Euro), danach Stufe 2 (73 Euro). Zeitkritisch, weil möglicherweise
+522 Euro), danach Stufe 2 (73 Euro). Zeitkritisch, weil möglicherweise
 aus dem Ausland: Pos. 4, 5 und 6 (Drucksensoren), Pos. 19
 (Edelstahlgewebe) und Pos. 11 (Winkelgeber), zusammen 131 Euro.
 
@@ -1637,7 +1669,7 @@ stehen in den genannten Abschnitten.
 | Nr | Frage | wie ich bis zur Antwort rechne | wann es wichtig wird |
 |---|---|---|---|
 | 3 | Tischlänge und Tischbreite | **Variante B**, Länge 1756 mm, Bauhöhe 600 mm, Breite 400 mm. Entschärfung: der Austrittsdiffusor (333 mm) steht auf eigenen Füßen **hinter** dem Ventilator und muss nicht auf dem Tisch stehen, er darf überhängen oder auf einem Hocker stehen. Der Kanal selbst braucht damit 1423 mm. Variante D (1858 mm) halte ich offen, sie ist nur eine andere Zahl in der Parameterdatei | erst in M5 (Einlauf), weil nur die Beruhigungskammer wächst |
-| 7 | Obergrenze in Euro | Stufe 1 = **473 Euro**, mit dem günstigen Staudrucksensor 439 Euro; Stufe 2 = 73 Euro | bei der Bestellung, also sofort nach M1 |
+| 7 | Obergrenze in Euro | Stufe 1 = **522 Euro** (M1), mit dem günstigen Staudrucksensor 488 Euro; Stufe 2 = 73 Euro | bei der Bestellung, also sofort nach M1 |
 | 14 | Termine | keine, ich arbeite die Etappen der Reihe nach ab und committe nach jeder | sobald ein Vorführtermin feststeht, ziehe ich M3 (Oberfläche mit Simulationsbetrieb) vor, weil das ohne Hardware vorführbar ist |
 
 ### 15.3 Neu aufgetaucht, von mir entschieden
@@ -1692,7 +1724,48 @@ direkt in M1 ein.
 
 ---
 
-## 16. Quellen
+## 16. Stand nach M1: was sich beim Konstruieren geändert hat
+
+Die Mechanik ist konstruiert: 25 Bauteile als CadQuery-Skripte in
+`scripts/`, alle Maße in `params/parameters.py`, Baugruppe und
+Prüfskript (`scripts/pruefskript.py`: Gültigkeit jedes Körpers,
+Bauraum 256 mm, 96 Hüllkörperpaare auf Durchdringung, Spiele,
+Mindestwände, Lage der Druckbohrungen; Stand: ohne Fehler und ohne
+Warnung). Druck und Montage stehen in `Montage.md`.
+
+Sieben Festlegungen dieses Konzepts haben sich dabei geändert. Zwei
+waren falsch, nicht nur unglücklich:
+
+| | was im Konzept stand | was jetzt gilt | warum |
+|---|---|---|---|
+| 1 | Profil auf zwei Stiften Ø2 auf r = 25 mm, Welle Ø8 durch das Profil | **Zunge 20 x 4,4 x 4 mm in der Endscheibe, zwei Stahlstäbe Ø3 in der Spannweite**, Welle endet über dem Profil | **war unbaubar.** NACA 0012 mit c = 40 ist bei c/4 4,84 mm dick (Welle braucht 8,2) und bei r = 25 nur 1,2 mm (Stiftloch braucht 2,2). Siehe 8 |
+| 2 | Endscheibenspalt 0,60 mm | **0,80 mm**, Budget 0,620 mm | **Rechenfehler in 4.4:** die Biegung des Profils selbst (0,145 mm mit zwei Stäben, 0,466 mm ohne) fehlte in der Bilanz |
+| 3 | vier justierbare Anschlagbacken mit Messingstiften, 0,25 / 0,30 mm | **eine Bohrung Ø6,4 über dem Zugstab Ø6**, 0,20 mm rundum | ein Maßpaar statt vier Justagen, in jeder Richtung gleich, nichts kann sich verstellen. Kraft am Anschlag 4,0 / 0,62 N |
+| 4 | Portal gedruckt | **zwei Aluminiumprofile 30 x 60 x 447 mm** | gedruckt hohl 30 x 60: I = 11,7 cm⁴ aus PETG (E = 2000) gegen 9 cm⁴ aus Alu (E = 70000), also **7,7-fach weicher**. Die Portalnachgiebigkeit steht direkt im Spaltbudget. Dazu 1,1 kg Filament und etwa 20 h Druckzeit gespart. k = 462 N/mm in Y, 154 N/mm in X |
+| 5 | Flansch 160 x 160 mm mit Zentrierbund 100 x 100 | **132 x 132 mm, zwei Stifte Ø3 diagonal** | der Bund wäre an der Messstrecke ein 100-mm-Bund im Kanal 100 x 100, also nicht herstellbar; Stifte zentrieren besser als ein gedruckter Bund (0,05 statt 0,15 mm). Flanschmaß an den Kanal angepasst, siehe `Schnittstellen.md` 2 |
+| 6 | Winkelantrieb NEMA17 | **NEMA14** | das Waagengehäuse ist 108 mm breit, NEMA17 passt nicht hinein. Nötiges Moment am Rad 2 mNm (Reibung Labyrinth plus Luftmoment), NEMA14 liefert 100 mNm. Reserve 50-fach |
+| 7 | Hebelarm der Auftriebszellen 120 mm | **70 mm** | der Arm muss in das Gehäuse passen. Folge: u(c_m) steigt von 0,77 auf **1,32 %**, bleibt unter dem Ziel 2 % |
+
+Zwei weitere Punkte sind keine Änderung, aber Festlegungen, die das
+Konzept offen gelassen hatte:
+
+- **Fenster rund, Ø90 mm**, Scheibe 102 x 102 x 3 von außen in eine
+  Tasche mit O-Ring-Schnur Ø2. Rund, weil ein rundes Loch in einer
+  senkrecht gedruckten Wand stützfrei ist und weil die Endscheibe Ø80
+  beim Profilwechsel hindurchpassen muss.
+- **Wanddruckbohrungen in der rechten Seitenwand** (12 in Reihe bei
+  X = 38 bis 126 mm, zwei weitere als Referenz). In Boden und Decke
+  liegen die Endscheibentaschen, dort ist kein Platz.
+
+**Was teurer wird:** Stufe 1 steigt von 473 auf 522 Euro. Davon sind
+20 Euro Filament (die 1,5 bis 2 kg im Konzept waren eine Schätzung,
+gerechnet sind 3,5 kg), 25 Euro Aluprofile und 10 Euro Kleinteile
+(Stäbe Ø3 und Ø6, O-Ring-Schnur, Messingrohr). Gespart: 6 Euro PMMA
+(kleinere Fenster) und 2 Euro Motor.
+
+---
+
+## 17. Quellen
 
 | Kürzel | Quelle | verwendet für |
 |---|---|---|

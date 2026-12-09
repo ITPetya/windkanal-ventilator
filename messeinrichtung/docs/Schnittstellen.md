@@ -42,6 +42,13 @@ der nicht bestückten Sensoren nicht als Messwerte
 
 ## 2. Schnittstelle Messstrecke gegen Einlauf und gegen Diffusor
 
+**Nachtrag M1 (9.12.2026): drei Maße dieser Schnittstelle haben sich
+geändert** (Flanschaußenmaß 160 auf 132 mm, Lochkreis 130 auf 120 mm,
+Zentrierbund durch zwei Stifte ersetzt). Die Begründung steht in der
+Tabelle. Wer schon ein Gegenstück nach der alten Fassung gebaut hat:
+es passt nicht mehr, der Lochkreis ist ein anderer. Gebaut ist bisher
+nichts, deshalb ist die Änderung jetzt billig.
+
 Seit dem Nachtrag bauen wir Einlauf und Diffusor selbst (M5). Diese
 Schnittstelle bleibt trotzdem festgeschrieben, aus zwei Gründen: die
 Messstrecke (M1) entsteht **vor** dem Einlauf, und ein zugekaufter oder
@@ -52,12 +59,11 @@ Einlauf und Diffusor dasselbe Gegenstück haben.
 | Merkmal | Festlegung | Begründung |
 |---|---|---|
 | Strömungsquerschnitt | 100,0 x 100,0 mm, Ecken mit 1 mm Fase | Vorgabe; Fase gegen die Eckgrenzschicht |
-| Flanschaußenmaß | 160 x 160 mm, Dicke 7 mm | Platz für Dichtnut innerhalb des Lochkreises und für Gewindeeinsätze M3 x 5,7 (Flansch ≥ 7 mm, wie Auslegungsbericht 11) |
-| Verschraubung | 8 x M3, 2 je Seite, Lochkreis als Rechteck 130 x 130 mm | Durchgangsbohrung Ø3,4 im Gegenstück, Gewindeeinsatz in der Messstrecke |
-| Zentrierung | Bund 100 x 100 mm, 3,0 mm tief, Spiel 0,15 mm im Maß, Tasche 3,3 mm tief | wie `MODULE_FLANGE` am Ventilator; die Flansche liegen satt an |
-| Zentrierstifte | 2 x Ø3 x 12 diagonal | Wiederholgenauigkeit beim Zusammenbau, damit die Düsenkalibrierung erhalten bleibt |
-| Dichtung | Nut 5,5 x 1,5 mm, Band 5 x 3 mm selbstklebend, umlaufend innerhalb des Lochkreises, ≥ 1 mm Abstand zu allen Bohrungen | identisch zum Ventilator (`params.SEAL`); bei 590 Pa Unterdruck ist Dichtheit Pflicht |
-| Wandstufe am Übergang | ≤ 0,2 mm, nur in Strömungsrichtung nach außen | gleiche Regel wie an der Kupplung |
+| Flanschaußenmaß | **132 x 132 mm** (M1, vorher 160), Dicke 7 mm | 160 mm war über dem Bauraum-Optimum und unnötig: bei Kanal 100 x 100 und Wand 4 mm braucht der Flansch 108 mm für die Dichtnut plus 2 x 12 mm für Bohrung und Rand. Dicke 7 mm, weil hier M3 x 5,7 sitzen können (Auslegungsbericht 11) |
+| Verschraubung | 8 x M3, 2 je Seite, Lochkreis als Rechteck **120 x 120 mm**, Bohrung Ø3,4 **durchgehend** | M1: durchgeschraubt mit Mutter statt Gewindeeinsatz. Grund: beide Module sind gleich, keine Seite braucht Einsätze, und die Mutter hält im Unterdruck sicherer als ein Einsatz in 7 mm PETG |
+| Zentrierung | **zwei Stifte Ø3 x 12 diagonal auf ±48 mm**, Bohrung Ø3,1 | M1: der Zentrierbund 100 x 100 **entfällt**. Er wäre an der Messstrecke ein Bund mit der Breite des Kanals selbst, also kein Material zwischen Bund und Kanalwand. Stifte sind dazu genauer: 0,05 mm Spiel statt 0,15 mm am gedruckten Bund |
+| Dichtung | Nut 5,5 x 1,5 mm, Band 5 x 3 mm selbstklebend, umlaufend auf Rechteck 108 mm, ≥ 1,55 mm Abstand zu allen Bohrungen, **immer auf der stromaufwärtigen Flanschfläche** | identisch zum Ventilator (`params.SEAL`); bei 590 Pa Unterdruck ist Dichtheit Pflicht. Die Festlegung "stromaufwärts" ist neu (M1) und nötig, damit an einem Stoß nicht zwei Nuten aufeinandertreffen oder keine |
+| Wandstufe am Übergang | ≤ 0,2 mm, nur in Strömungsrichtung nach außen | gleiche Regel wie an der Kupplung; geprüft wird sie mit der Fluchtlehre (Teil 103, `Montage.md` S2) |
 | Druckentnahme am Einlauf | **Totaldrucksonde** in der Beruhigungskammer (Messingröhrchen Ø3 x 0,5, stumpf, 60 mm nach dem letzten Sieb, Kammermitte, gegen die Strömung), Anschluss Schlauchtülle 2 mm außen; dazu 4 Wanddruckbohrungen Ø0,6 mm ringförmig verbunden als Rückfallebene | sie ist der Bezug **für beide** guten Druckkanäle (Staudruck und Nachlauf), `Konzept.md` 5 und 6. Sie ersetzt die Annahme über den Düsenverlust durch einen Messwert |
 | Anschluss am Diffusor | eine Schlauchtülle 2 mm außen am **Diffusoreintritt**, 20 mm hinter dem Flansch, bündig innen | Entlastungsschlauch des Waagengehäuses (`Konzept.md` 3.8); der Anschluss darf keine Wanddruckbohrung sein, weil dort ein kleiner Strom fließt |
 
