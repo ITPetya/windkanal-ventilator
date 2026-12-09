@@ -20,7 +20,10 @@ Haupt-README; ohne `libgl1` bricht CadQuery beim Import ab).
 ## 1. Was gedruckt wird
 
 3925 cm3 Material, obere Grenze **4,98 kg PETG** (mit 100 % Füllung
-gerechnet). Mit den Füllungen aus der Tabelle unten sind etwa **3,5 kg**
+gerechnet). Davon entfallen 924 cm3 auf die Module 101 und 102, die
+seit dem 10.12.2026 von Hand gezeichnet werden und hier nur noch
+Referenz sind; die Handzeichnung wird ungefähr dasselbe Material
+brauchen. Mit den Füllungen aus der Tabelle unten sind etwa **3,5 kg**
 realistisch, ohne die vier Einlegeschalen (nur für den Wandversuch,
 0,8 kg) etwa **2,7 kg**. Die Kostenliste in `Konzept.md` 12 nannte
 1,5 kg; das war zu wenig, siehe Abschnitt 6.
@@ -37,8 +40,8 @@ großen Druck die Elefantenfußkompensation im Slicer prüfen.
 
 | Nr | Bauteil | Anzahl | Lage auf dem Bett | Schichthöhe | Wandlinien | Infill | Stützen / Naht |
 |---|---|---|---|---|---|---|---|
-| 101 | Messstreckenmodul A | 1 | **stehend, Druckrichtung X**, Eintrittsflansch unten | 0,20 | 4 (1,6) | 15 % | Nein. Die Flansche stehen auf 45-Grad-Kegeln (12 mm), das Fenster ist rund, die Taschen liegen von außen. Naht in die Kanalecke malen (dort ist die 1-mm-Fase), Scarf-Naht |
-| 102 | Messstreckenmodul B | 1 | wie 101 | 0,20 | 4 (1,6) | 15 % | wie 101 |
+| 101 | Messstreckenmodul A **(Referenz, siehe Hinweis unter der Tabelle)** | 1 | **stehend, Druckrichtung X**, Eintrittsflansch unten | 0,20 | 4 (1,6) | 15 % | Nein. Die Flansche stehen auf 45-Grad-Kegeln (12 mm), das Fenster ist rund, die Taschen liegen von außen. Naht in die Kanalecke malen (dort ist die 1-mm-Fase), Scarf-Naht |
+| 102 | Messstreckenmodul B **(Referenz)** | 1 | wie 101 | 0,20 | 4 (1,6) | 15 % | wie 101 |
 | 103 | Fluchtlehre | 1 | liegend, Fühlerstufen unten | 0,12 | 3 | 30 % | Nein. Die Stufen 0,1 / 0,2 / 0,3 mm nach dem Druck mit der Messuhr prüfen und beschriften |
 | 104 | Fensterrahmen | 2 | liegend, Sichtöffnung senkrecht | 0,20 | 4 (1,6) | 25 % | Nein |
 | 105 | Nullwinkellehre | 1 | liegend, Hebel flach auf dem Bett | 0,16 | 3 | 40 % | Nein. **PLA**, weil formstabiler als PETG; die Lehre ist ein Messmittel |
@@ -66,6 +69,16 @@ großen Druck die Elefantenfußkompensation im Slicer prüfen.
 
 Die Lage von **108** und **119** ist nicht verhandelbar, bei allen
 anderen Teilen ist sie eine Empfehlung.
+
+**Hinweis zu 101 und 102 (Stand 10.12.2026):** Die Messstrecke wird von
+Hand gezeichnet (`konstruktion-hand/04_messstrecke/`, kommt Freitag).
+Die beiden Module hier sind **Vorlage und Massreferenz**, sie werden
+nicht gedruckt. Ihre Zeilen in der Tabelle gelten trotzdem: die
+Handzeichnung soll stehend in Stroemungsrichtung druckbar sein, sonst
+braucht sie Stuetzen im Kanal. Was die Handzeichnung enthalten muss,
+steht in `Anforderungen_Messstrecke.md`. Die Montageschritte S1 bis S3
+unten beziehen sich dann auf die handgezeichneten Module; alle Masse,
+die dort genannt sind, sind Abnahmemasse und keine Konstruktionsmasse.
 
 ---
 

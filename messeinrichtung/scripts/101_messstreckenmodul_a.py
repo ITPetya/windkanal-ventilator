@@ -5,6 +5,13 @@ Enthält die Drehachse des Modells bei X = 70, die beiden
 Endscheibentaschen (die untere als Sackloch, Konzept A1), den Sitz der
 Labyrinthbuchse, die Dichtfläche des Waagengehäuses, die Reihe von 12
 Wanddruckbohrungen in der rechten Wand und den Druckring 1 bei X = 16.
+
+REFERENZ, KEIN DRUCKTEIL (Stand 10.12.2026): Die Messstrecke wird von
+Hand gezeichnet (`konstruktion-hand/04_messstrecke/`). Dieses Modul ist
+die Vorlage dafür und bleibt die Quelle aller Maße, an denen Waage,
+Portal, Endscheibenspalt und Druckbohrungen hängen. Anforderungen an
+die Handzeichnung: `docs/Anforderungen_Messstrecke.md`. Nicht löschen:
+Baugruppe und Prüfskript rechnen mit diesem Körper.
 """
 
 import sys

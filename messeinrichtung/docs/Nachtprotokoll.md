@@ -61,3 +61,28 @@ Vorlage und Maßreferenz, kein Druckteil. Gekennzeichnet in `README.md`,
 `docs/Montage.md`, `docs/Konzept.md` 16 und im Kopf der beiden Skripte.
 Gelöscht wird nichts: die Baugruppe, das Prüfskript und das Spaltbudget
 hängen an der Geometrie, und die Handzeichnung braucht sie als Vorlage.
+
+### E6: Höhenverstellung der Füße wird gefordert, aber nicht heute konstruiert
+
+Das Ventilatorprojekt empfiehlt 168 mm Nennhöhe mit ±3 mm Stellweg
+(`docs/Antwort_Ventilator_Messeinrichtung.md` 1). Ich habe das als
+Anforderung I3 und I5 aufgenommen, das Modell aber **nicht** auf 168 mm
+umgestellt.
+
+Grund: Die Endscheiben hängen an der Waage, die Taschen sitzen im
+Kanal, axial sind nur 0,3 mm Spiel. Wird die Messstrecke in der Höhe
+verstellt, muss das Portal um denselben Betrag mitgehen, sonst läuft
+die Scheibe in den Taschenboden. Eine Verstellung nur an der
+Messstrecke wäre also eine Verschlechterung. Richtig ist: gemeinsamer
+Stellweg an beiden Füßen plus Prüfung des Spalts danach. Das steht
+jetzt als I5 in den Anforderungen und als Wunsch 7 in
+`AENDERUNGSWUENSCHE.md`. Das Nennmaß bleibt 169 mm, weil das der
+Nennwert des Ventilators ist; die 168 mm sind eine Empfehlung für den
+Fall eingefederter Dämpfer und werden über Unterlegplatten erreicht.
+
+### E7: Maßskizze wird erzeugt, nicht gezeichnet
+
+`scripts/masszeichnung.py` baut die drei bemaßten Ansichten aus
+`params/parameters.py`. Grund: eine von Hand gezeichnete PDF wäre nach
+der ersten Parameteränderung falsch, ohne dass es jemand merkt. So ist
+die Skizze reproduzierbar und immer auf dem Stand des Modells.

@@ -18,6 +18,15 @@ messeinrichtung/
                              Abschnitt 16: was sich in M1 geaendert hat
   docs/Schnittstellen.md   - Schnittstellen zu Einlauf, Diffusor, Ventilator,
                              Firmware; Aenderungswuensche mit Zustand
+  docs/Anforderungen_Messstrecke.md - was die handgezeichnete
+                             Messstrecke koennen muss (Mass, Toleranz,
+                             Bezugskante, Grund)
+  docs/Masszeichnung_Messstrecke.pdf - drei bemasste Ansichten der
+                             Referenz-Messstrecke, aus den Parametern
+                             erzeugt (scripts/masszeichnung.py)
+  docs/Pruefung_Handteile.md - Vermessung der Teile aus
+                             konstruktion-hand/ mit Urteil
+  docs/Nachtprotokoll.md   - Entscheidungen der Nachtsitzung
   docs/Montage.md          - Etappe M1: Druckempfehlungen je Teil,
                              Kaufteile, Montagereihenfolge mit Pruefung
                              nach jedem Schritt, Abnahme, Messliste
@@ -59,6 +68,17 @@ schon der Import ab.
       Messverfahren mit Kosten, Empfehlung, 14 Fragen. Antworten und
       Nachtrag (Waagengehaeuse, Spaltbudget, Nachlaufsensor,
       Massstabsversuch) eingearbeitet, `docs/Konzept.md` Abschnitt 15.
+**Arbeitsteilung seit 10.12.2026:** Der Windkanal selbst (Einlauf,
+Beruhigungskammer, Duese, **Messstrecke**, Auslass) wird von Hand
+gezeichnet und liegt auf `main` in `konstruktion-hand/`. Die
+**Messstreckenmodule 101 und 102 sind deshalb Referenz und Vorlage,
+keine Druckteile mehr.** Sie bleiben im Modell, weil Baugruppe,
+Pruefskript, Spaltbudget und alle Schnittstellenmasse an ihnen haengen
+und weil die Handzeichnung sie als Vorlage braucht
+(`docs/Anforderungen_Messstrecke.md`,
+`docs/Masszeichnung_Messstrecke.pdf`). Geprueft werden die Handteile
+mit `scripts/pruefe_handteile.py` (`docs/Pruefung_Handteile.md`).
+
 - [x] **M1 Mechanik**: Parameterdatei mit Nachweisen, 25 Bauteile als
       CadQuery-Skripte, Baugruppe, Pruefskript (ohne Fehler und ohne
       Warnung), Export nach `out/parts/`, Druckempfehlungen und
