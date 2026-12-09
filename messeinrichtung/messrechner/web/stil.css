@@ -1,0 +1,75 @@
+:root{
+  --hg:#10151c; --karte:#182029; --rand:#2a3542; --text:#e8edf2;
+  --matt:#9aa8b6; --gut:#4ea172; --warn:#d8a13a; --schlecht:#d8584a;
+  --blau:#4a90d9; --blau2:#8ec2f0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--hg);color:var(--text);
+  font-family:system-ui,"DejaVu Sans",sans-serif;font-size:15px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;
+  padding:10px 16px;background:#0c1118;border-bottom:1px solid var(--rand)}
+h1{font-size:18px;margin:0;font-weight:650}
+h2{font-size:14px;margin:0 0 8px;color:var(--matt);font-weight:600;
+  text-transform:uppercase;letter-spacing:.05em}
+.klein{color:var(--matt);font-weight:400}
+.kopfwerte{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
+.kopfwerte div{display:flex;flex-direction:column;line-height:1.15}
+.kopfwerte b{font-size:17px;font-variant-numeric:tabular-nums}
+.kopfwerte span{font-size:11px;color:var(--matt)}
+.knoepfe{display:flex;gap:8px}
+button{background:#223042;color:var(--text);border:1px solid var(--rand);
+  border-radius:6px;padding:7px 12px;cursor:pointer;font-size:14px}
+button:hover{background:#2c3e54}
+button.gut{background:#1f5c3f;border-color:#2a7a54}
+button.warnung{background:#5c2b26;border-color:#7a382f}
+nav{display:flex;gap:4px;padding:8px 16px;background:#0c1118;
+  border-bottom:1px solid var(--rand);flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent}
+nav button.aktiv{background:#223042;border-color:var(--rand)}
+main{padding:16px;max-width:1500px}
+.tab{display:none}.tab.aktiv{display:block}
+.gitter{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:14px;margin-bottom:14px}
+.gitter.drei{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:10px;
+  padding:12px 14px;margin-bottom:14px}
+.werte{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;
+  font-variant-numeric:tabular-nums}
+.werte span:nth-child(odd){color:var(--matt)}
+.hinweis{color:var(--matt);font-size:12px;line-height:1.45}
+.balken{margin:8px 0}
+.balken .zeile{display:flex;align-items:center;gap:8px;margin:5px 0}
+.balken .name{width:110px;color:var(--matt);font-size:13px}
+.balken .spur{flex:1;height:16px;background:#0e141b;border:1px solid var(--rand);
+  border-radius:4px;overflow:hidden;position:relative}
+.balken .fuell{height:100%;background:var(--blau)}
+.balken .fuell.warn{background:var(--warn)}
+.balken .fuell.schlecht{background:var(--schlecht)}
+.balken .zahl{width:92px;text-align:right;font-variant-numeric:tabular-nums}
+.marke{position:absolute;top:0;bottom:0;width:2px;background:var(--schlecht);opacity:.7}
+.kette{display:flex;flex-wrap:wrap;gap:6px}
+.kasten{padding:7px 10px;border:1px solid var(--rand);border-radius:6px;
+  background:#121922;color:var(--matt);font-size:13px}
+.kasten.an{background:#1f4a74;color:#fff;border-color:var(--blau)}
+.kasten.fertig{border-color:var(--gut);color:var(--gut)}
+.ampel{display:inline-block;width:10px;height:10px;border-radius:50%;
+  margin-right:6px;background:var(--matt)}
+.ampel.gut{background:var(--gut)}.ampel.warn{background:var(--warn)}
+.ampel.schlecht{background:var(--schlecht)}
+table{border-collapse:collapse;width:100%;font-size:13px;
+  font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rand);padding:4px 7px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--matt);font-weight:600}
+.tabellenrahmen{max-height:320px;overflow:auto}
+.formular{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.formular label{display:flex;flex-direction:column;gap:3px;font-size:12px;
+  color:var(--matt)}
+input{background:#0e141b;border:1px solid var(--rand);color:var(--text);
+  border-radius:4px;padding:5px 7px;font-size:14px}
+svg{display:block;width:100%;height:auto}
+.sim{background:var(--warn);color:#201500;border-radius:4px;padding:2px 7px;
+  font-size:12px;font-weight:700}
+.rot{background:var(--schlecht);color:#fff;padding:8px;border-radius:6px;
+  font-weight:600;margin:6px 0}
+ul{margin:4px 0;padding-left:18px}li{margin:3px 0;font-size:13px}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windkanal Messrechner</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <h1>Windkanal <span class="klein">Messrechner</span></h1>
+  <div id="kopfwerte" class="kopfwerte"></div>
+  <div class="knoepfe">
+    <button id="btn-start" class="gut">Messreihe starten</button>
+    <button id="btn-stopp">Abbrechen</button>
+    <button id="btn-notaus" class="warnung">Ventilator sperren</button>
+  </div>
+</header>
+
+<nav id="reiter">
+  <button data-tab="live" class="aktiv">Live</button>
+  <button data-tab="polare">Polare</button>
+  <button data-tab="ablauf">Ablauf</button>
+  <button data-tab="nachlauf">Nachlauf</button>
+  <button data-tab="vergleich">Vergleich</button>
+  <button data-tab="kalibrierung">Kalibrierung</button>
+  <button data-tab="optimierer">Optimierer</button>
+</nav>
+
+<main>
+  <section id="tab-live" class="tab aktiv">
+    <div class="gitter">
+      <div class="karte"><h2>Strömung</h2><div id="stroemung" class="werte"></div></div>
+      <div class="karte"><h2>Kräfte</h2><div id="kraefte"></div>
+        <p class="hinweis">Der Balken zeigt den Anteil am Messbereich der Zelle.
+           Ab 80 Prozent wird abgebrochen.</p></div>
+      <div class="karte"><h2>Modell</h2><div id="modell" class="werte"></div></div>
+      <div class="karte" id="karte-alarm"><h2>Überwachung</h2><div id="alarm"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-polare" class="tab">
+    <div class="gitter drei">
+      <div class="karte"><h2>c<sub>l</sub> über α</h2><div id="d-cl-alpha"></div></div>
+      <div class="karte"><h2>c<sub>d</sub> über c<sub>l</sub></h2><div id="d-cd-cl"></div></div>
+      <div class="karte"><h2>c<sub>m,c/4</sub> über α</h2><div id="d-cm-alpha"></div></div>
+    </div>
+    <div class="karte"><h2>Punkte</h2><div id="punkttabelle" class="tabellenrahmen"></div></div>
+  </section>
+
+  <section id="tab-ablauf" class="tab">
+    <div class="karte"><h2>Wo steht die Anlage</h2>
+      <div id="kette" class="kette"></div>
+      <p id="ablauftext" class="hinweis"></p>
+    </div>
+    <div class="karte"><h2>Messreihe einstellen</h2>
+      <form id="einstellungen" class="formular">
+        <label>Profil (NACA 4 Ziffern) <input name="profil" value="0012" size="6"></label>
+        <label>Kennung <input name="profil_id" value="NACA0012" size="10"></label>
+        <label>Reynoldszahl <input name="re_soll" value="75000" size="8"></label>
+        <label>α von <input name="alpha_von" value="-10" size="5"></label>
+        <label>α bis <input name="alpha_bis" value="20" size="5"></label>
+        <label>Schritt <input name="alpha_schritt" value="2" size="4"></label>
+        <label>Mittelung s <input name="mittelungszeit_s" value="5" size="4"></label>
+        <label>Zeitraffer <input name="zeitraffer" value="0.05" size="4">
+          <span class="hinweis">1 = Echtzeit, 0 = so schnell wie möglich</span></label>
+        <label><input type="checkbox" name="beide_zweige" checked> Hin- und Rückweg</label>
+      </form>
+    </div>
+    <div class="karte"><h2>Warnungen</h2><ul id="warnungen"></ul></div>
+  </section>
+
+  <section id="tab-nachlauf" class="tab">
+    <div class="karte"><h2>Totaldruck im Nachlauf</h2>
+      <div id="d-nachlauf"></div>
+      <p class="hinweis">Die farbige Fläche ist der Impulsverlust. Ihr Integral
+        ist der Widerstand (Jones): c<sub>d</sub> = 2/c ∫ √r (1 − √r) dy.</p>
+      <div id="nachlaufwerte" class="werte"></div>
+    </div>
+  </section>
+
+  <section id="tab-vergleich" class="tab">
+    <div class="karte"><h2>Messung gegen Rechnung</h2>
+      <label><input type="checkbox" id="mit-korrektur" checked> Wandkorrektur anwenden</label>
+      <button id="btn-vergleich">Rechnung holen</button>
+      <div id="d-vergleich"></div>
+      <p id="vergleichstext" class="hinweis"></p>
+    </div>
+  </section>
+
+  <section id="tab-kalibrierung" class="tab">
+    <div class="karte"><h2>Ablauf der Kalibrierung</h2>
+      <ol id="kalschritte"></ol>
+      <p class="hinweis">Die Kalibrierung braucht Hardware und kommt in
+        Etappe M2. Die Schritte stehen hier, damit die Reihenfolge klar ist
+        und die Oberfläche später nur noch Werte eintragen muss.</p>
+    </div>
+    <div class="karte"><h2>Zuletzt gültige Kalibrierung</h2>
+      <div id="kalstand" class="werte"></div></div>
+  </section>
+
+  <section id="tab-optimierer" class="tab">
+    <div class="karte"><h2>Gemessene Messreihen</h2>
+      <div id="messreihen" class="tabellenrahmen"></div>
+      <p class="hinweis">Der Stammbaum entsteht, sobald der Optimierer Profile
+        erzeugt: jede Messreihe nennt ihre Eltern im Feld
+        <code>profil.eltern</code>.</p>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

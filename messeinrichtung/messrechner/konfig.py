@@ -1,0 +1,96 @@
+"""Konfiguration des Messrechners.
+
+Alles, was der Bediener ändern darf, steht hier oder in einer
+JSON-Datei, die diese Werte überschreibt. Die physikalischen
+Festlegungen (Profiltiefe, Spannweite, Kanalhöhe) stehen in
+`params/parameters.py` und werden von dort gelesen, damit es keine
+zweite Wahrheit gibt.
+"""
+
+import json
+import pathlib
+from dataclasses import dataclass, field, asdict
+
+
+@dataclass
+class Ventilator:
+    """Zugang zur Ventilatorsteuerung (docs/Steuerung-API.md)."""
+    basis: str = "http://windkanal.local"
+    passwort: str = "windkanal"
+    herzschlag_ms: int = 500          # Pflicht laut API, Frist 2000 ms
+    zeitlimit_s: float = 2.0
+    aktiv: bool = True                # False: Ablauf ohne Ventilator
+
+
+@dataclass
+class Regler:
+    """PI-Regler auf konstante Reynoldszahl (Konzept 10.2, Punkt 4)."""
+    re_soll: float = 75000.0
+    takt_hz: float = 2.0
+    # dRe/dGas ist etwa 1100 je Prozent (v = 0,42 m/s je Prozent Gas).
+    # kp und ki sind darauf bezogen; ki bestimmt die Anfahrzeit,
+    # kp daempft den Einlauf.
+    kp: float = 3.0e-4                # % Gas je Einheit Re-Abweichung
+    ki: float = 1.2e-3                # % Gas je Einheit Re-Abweichung und s
+    delta_max_pct: float = 3.0        # Stellgrößenänderung je Takt
+    gas_min_pct: float = 5.0
+    toleranz_rel: float = 0.01        # 1 % gilt als eingeregelt
+    einschwingen_s: float = 8.0
+    geduld_s: float = 60.0            # danach gilt der Punkt als nicht erreichbar
+
+
+@dataclass
+class Ablauf:
+    alpha_von: float = -10.0
+    alpha_bis: float = 20.0
+    alpha_schritt: float = 1.0
+    beide_zweige: bool = True
+    mittelungszeit_s: float = 5.0
+    nullpunkt_s: float = 3.0
+    traverse_hinweg_alle: bool = True
+    traverse_rueckweg_alphas: tuple = (-8.0, -4.0, 0.0, 4.0, 8.0, 12.0, 16.0)
+    traverse_punkte: int = 41
+    traverse_bereich_mm: float = 45.0
+
+
+@dataclass
+class Grenzen:
+    """Abbruchbedingungen (Konzept 10.2, Punkt 6)."""
+    q_min_pa: float = 50.0
+    q_max_pa: float = 900.0
+    kraft_anteil_max: float = 0.80    # vom Messbereich der Zelle
+    gehaeuse_dp_min_pa: float = -50.0
+    gehaeuse_dp_max_pa: float = -5.0
+    alpha_abweichung_grad: float = 0.5
+    fenster_offen_verbietet_start: bool = True
+
+
+@dataclass
+class Konfig:
+    ventilator: Ventilator = field(default_factory=Ventilator)
+    regler: Regler = field(default_factory=Regler)
+    ablauf: Ablauf = field(default_factory=Ablauf)
+    grenzen: Grenzen = field(default_factory=Grenzen)
+    simulation: bool = True
+    datenverzeichnis: str = "out/messreihen"
+    xfoil: str = "xfoil"
+    web_port: int = 8088
+
+    @staticmethod
+    def laden(pfad=None):
+        k = Konfig()
+        if pfad and pathlib.Path(pfad).exists():
+            roh = json.loads(pathlib.Path(pfad).read_text())
+            for gruppe, werte in roh.items():
+                if isinstance(werte, dict) and hasattr(k, gruppe):
+                    ziel = getattr(k, gruppe)
+                    for name, wert in werte.items():
+                        if hasattr(ziel, name):
+                            setattr(ziel, name, wert)
+                elif hasattr(k, gruppe):
+                    setattr(k, gruppe, werte)
+        return k
+
+    def speichern(self, pfad):
+        pathlib.Path(pfad).write_text(
+            json.dumps(asdict(self), indent=2, ensure_ascii=False))

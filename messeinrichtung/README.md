@@ -26,6 +26,8 @@ messeinrichtung/
                              erzeugt (scripts/masszeichnung.py)
   docs/Pruefung_Handteile.md - Vermessung der Teile aus
                              konstruktion-hand/ mit Urteil
+  docs/Messrechner.md      - Etappe M3: Messrechner und Weboberflaeche
+                             starten, Tabs, Regelung, Datenformat, Tests
   docs/Nachtprotokoll.md   - Entscheidungen der Nachtsitzung
   docs/Montage.md          - Etappe M1: Druckempfehlungen je Teil,
                              Kaufteile, Montagereihenfolge mit Pruefung
@@ -44,8 +46,25 @@ messeinrichtung/
   scripts/pruefskript.py   - Gueltigkeit, Bauraum, Durchdringungen,
                              Spiele, Mindestwaende, Lage der Bohrungen
   scripts/generate_all.py  - STEP und STL aller Teile nach out/parts/
+  scripts/pruefe_handteile.py - vermisst die STL aus konstruktion-hand/
+  scripts/masszeichnung.py - erzeugt die bemasste Zeichnung als PDF
+  messrechner/             - Etappe M3, nur Standardbibliothek
+    konfig.py              - alle Einstellungen an einer Stelle
+    aero.py                - XFOIL-Aufruf, Parser, Panelverfahren, Ersatzmodell
+    korrektur.py           - Wandkorrekturen, Nachlaufauswertung (Jones)
+    auswertung.py          - Luftdaten, Kraefte, Beiwerte, Unsicherheiten
+    simulation.py          - Kanal, Modell, Waage mit Rauschen und Drift
+    messknoten.py          - Schnittstelle zum Messknoten, Simulation
+    ventilator.py          - Client der Ventilator-API, Attrappe
+    ventilator_attrappe.py - die Ventilator-API nachgebaut, zum Pruefen
+    ablauf.py              - Regelung auf Re, Ablaufsteuerung der Messreihe
+    datenformat.py         - Schreiben, Lesen und Pruefen der Messreihen
+    server.py              - HTTP-Server und Schnittstelle der Oberflaeche
+    web/                   - Oberflaeche (ein HTML, ein CSS, ein JS)
+    tests/                 - 75 Tests, Aufruf siehe docs/Messrechner.md
   out/konzept.json         - Ergebnis des Rechenskripts
   out/teile.json           - Masse, Volumen und Dateinamen aller Teile
+  out/messreihen/          - gemessene oder simulierte Messreihen
 ```
 
 Rechnung nachvollziehen:
@@ -55,6 +74,14 @@ source .venv/bin/activate          # Umgebung des Hauptprojekts
 python messeinrichtung/scripts/konzept_rechnung.py   # nur Standardbibliothek
 python messeinrichtung/scripts/pruefskript.py        # braucht CadQuery
 python messeinrichtung/scripts/generate_all.py       # braucht CadQuery
+```
+
+Messrechner starten (ohne Hardware, nur Standardbibliothek):
+
+```bash
+cd messeinrichtung
+python -m messrechner.server --sim        # dann http://localhost:8088
+python -m unittest discover -s messrechner/tests -t .
 ```
 
 `konzept_rechnung.py` braucht nur die Standardbibliothek und liest die
@@ -86,8 +113,14 @@ mit `scripts/pruefe_handteile.py` (`docs/Pruefung_Handteile.md`).
       Konzepts haben sich dabei geaendert, zwei davon waren falsch:
       `docs/Konzept.md` Abschnitt 16.
 - [ ] M2 Elektronik und Firmware des Messknotens
-- [ ] M3 Messrechner, Datenformat, Auswertung, Weboberflaeche,
-      Simulationsbetrieb
+- [x] **M3 Messrechner** (soweit ohne Hardware moeglich): Regelung auf
+      konstante Reynoldszahl, Ablaufsteuerung mit Hin- und Rueckweg,
+      Wandkorrekturen und deren Umkehrung, Nachlaufauswertung,
+      Datenformat mit Pruefung, Simulationsquelle mit Rauschen, Drift
+      und Uebersprechen, Weboberflaeche mit sieben Tabs, Ventilator-API
+      gegen eine Attrappe geprueft, 75 Tests. Offen bleibt der Teil, der
+      Hardware braucht: `HardwareMessknoten` und die Eingabe der
+      Kalibrierung. `docs/Messrechner.md`
 - [ ] M4 Bericht, Berechnungsdokumentation, Inbetriebnahme- und
       Kalibrieranleitung, Viewer
 - [ ] M5 Einlauf und Diffusor (jetzt uns zugeordnet; Duesenkontur und
