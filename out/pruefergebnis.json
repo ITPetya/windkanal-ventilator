@@ -181,6 +181,16 @@
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
+   "name": "Fuss/Not-Aus-Platte: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Not-Aus/Not-Aus-Platte: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
    "name": "Beruehrungsschutz liegt mit Luft ueber dem Netzteil (0,1 ... 1 mm)",
    "ok": true,
    "detail": "(0.20 mm)"
@@ -503,12 +513,12 @@
   {
    "name": "Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
    "ok": true,
-   "detail": "(8737 Stellungen, 9353 Schnitttests)"
+   "detail": "(9534 Stellungen, 10217 Schnitttests)"
   },
   {
    "name": "Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
    "ok": true,
-   "detail": "(Rastverbindungen Kanaldeckel, Fuesse, Rastarm Kasten 13x elastisch, max 89 mm3)"
+   "detail": "(Rastverbindungen Kanaldeckel, Fuesse, Rastarm Kasten 18x elastisch, max 89 mm3)"
   },
   {
    "name": "Explosion bei 100 %: jedes Teil steht frei (Abstand >= 3 mm)",
@@ -523,32 +533,32 @@
   {
    "name": "Kippen durch Schub (4,4 N auf Achshoehe), alle Kanten: Sicherheit >= 3",
    "ok": true,
-   "detail": "(SF 7.4)"
+   "detail": "(SF 8.3)"
   },
   {
    "name": "Kippen durch Anlauf-/Bremsmoment (1.19 N*m, 40 A), alle Kanten: Sicherheit >= 3",
    "ok": true,
-   "detail": "(SF 5.3)"
+   "detail": "(SF 7.1)"
   },
   {
    "name": "Kippen Moment + Schub gleichzeitig: Sicherheit >= 2",
    "ok": true,
-   "detail": "(SF 5.3)"
+   "detail": "(SF 6.8)"
   },
   {
    "name": "Kippwinkel (Schwerpunkt ueber die naechste Kante) >= 20 Grad in alle Richtungen",
    "ok": true,
-   "detail": "(47 Grad, Hebel 106 mm)"
+   "detail": "(49 Grad, Hebel 109 mm)"
   },
   {
    "name": "Rutschen (mu = 0,3) unter Schub: Sicherheit >= 2",
    "ok": true,
-   "detail": "(SF 3.1)"
+   "detail": "(SF 3.5)"
   },
   {
    "name": "Eigenfrequenzen Aufstellung >= 1,5 x Drehfrequenz (Fussplatte, Kastendeckel, Boden, Kasten auf Fuessen)",
    "ok": true,
-   "detail": "(min 155 Hz: Platte 160, Deckel 155, Boden 174, Fuesse 2004 Hz)"
+   "detail": "(min 155 Hz: Platte 160, Deckel 155, Boden 174, Fuesse 2002 Hz)"
   },
   {
    "name": "Steuerkasten ein Druckteil, alle Aufstellungsteile <= 240 mm (P2S)",
@@ -624,6 +634,36 @@
    "name": "Warmluft nicht in den Ventilatoreinlass und nicht auf den ESP32: Abluft hinten, Netzteil hinten/innen",
    "ok": true,
    "detail": "(Abluft Rueckwand z 290, Einlass z -30; Netzteil bis u 130, Lochraster ab u 182)"
+  },
+  {
+   "name": "Not-Aus-Platte: Schiene in der Nut des Kastens, Spiel 0,1-0,5 mm, keine Durchdringung, Zahn hinter dem Nocken",
+   "ok": true,
+   "detail": "(0.21 mm)"
+  },
+  {
+   "name": "Senkung M3 von unten: Kopf ganz versenkt, >= 3 mm Material darueber, Einschraubtiefe 4-7 mm (ANNAHME)",
+   "ok": true,
+   "detail": "(Kopf 0.4 mm unter der Unterseite, Material 4.8 mm, Einschraubtiefe 5.9 mm)"
+  },
+  {
+   "name": "Rand fasst den Not-Aus seitlich (Spiel 0,3-1 mm, Randhoehe >= 8 mm, Stirnseiten offen fuer Kabel)",
+   "ok": true,
+   "detail": "(Spiel 0.5 mm, Rand 10 mm hoch, Aussparung 40 mm)"
+  },
+  {
+   "name": "Not-Aus-Platte laesst USB, C14, XT60, GX12 (Stecker + Zugang) frei: >= 3 mm",
+   "ok": true,
+   "detail": "(USB 74, C14 41, XT60 28, GX12 8 mm)"
+  },
+  {
+   "name": "Nutblock im Kasten: nur aussen an der Wand angesetzt (Wand nicht geschwaecht), >= 5 mm vor dem Bodenkanal (Leitungen zum GX12), unter dem GX12",
+   "ok": true,
+   "detail": "(8 mm; Block bis v 18, GX12 ab v 23.9)"
+  },
+  {
+   "name": "Not-Aus: 100 N senkrecht + 50 N waagerecht (Bedienrichtung) am Pilz: Geraet kippt nicht, Sicherheit >= 1,5",
+   "ok": true,
+   "detail": "(SF 9.9; jede Richtung 2.6; Platte allein 0.7; Pilz 104 mm ueber dem Tisch)"
   }
  ],
  "masses": {
@@ -889,7 +929,7 @@
     236.0,
     77.0
    ],
-   "m_g": 471.47885690661144
+   "m_g": 475.2232073446261
   },
   "23": {
    "name": "Kastendeckel",
@@ -955,7 +995,7 @@
    "name": "Fuss",
    "process": "FDM",
    "material": "TPU68D",
-   "qty": 8,
+   "qty": 12,
    "dims": [
     24.000000000000004,
     24.0,
@@ -998,6 +1038,18 @@
     8.000000000000597
    ],
    "m_g": 115.84575877606251
+  },
+  "33": {
+   "name": "Notaus_Platte",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    173.79999999999998,
+    90.79999999999995,
+    16.5
+   ],
+   "m_g": 147.38222840287145
   }
  },
  "laufrad": {
@@ -1279,20 +1331,20 @@
   "sag": 0.9521501800031402,
   "share_front": 0.5032139756928115,
   "stab": {
-   "m": 4.689440824720669,
+   "m": 5.198142963791409,
    "cg": [
-    73.69110007102208,
-    -68.66657053490313,
-    153.77749705747613
+    102.05273046317686,
+    -75.2992729771238,
+    159.64761717425807
    ],
-   "h": 100.33342946509687,
+   "h": 93.7007270228762,
    "torque": 1.193662073189215,
-   "d_min": 0.1062856586920236,
-   "tilt_deg": 46.65010562485046,
-   "sf_thrust": 7.395842717811021,
-   "sf_torque": 5.306577875342617,
-   "sf_both": 5.306577875342617,
-   "sf_slide": 3.1365964425347563,
+   "d_min": 0.1094159930900133,
+   "tilt_deg": 49.42419583284745,
+   "sf_thrust": 8.33504924712327,
+   "sf_torque": 7.093847586160621,
+   "sf_both": 6.836266491285408,
+   "sf_slide": 3.476848805099572,
    "ohne_kasten": {
     "m": 2.8631310321151036,
     "cg": [
@@ -1308,6 +1360,48 @@
     "sf_torque": 1.5466722696755313,
     "sf_both": 1.5466722696755313,
     "sf_slide": 1.9150442335260793
+   },
+   "notaus": {
+    "geraet": {
+     "m": 5.198142963791409,
+     "W": 50.993782474793726,
+     "h_pilz": 0.1045,
+     "sf_tip": 9.859838625183693,
+     "d_cg": 0.16605273046317687,
+     "d_p": 0.4305,
+     "sf_slide": 0.9059626948487624,
+     "mu_req": 0.33113946270169625
+    },
+    "geraet_alle": {
+     "m": 5.198142963791409,
+     "W": 50.993782474793726,
+     "h_pilz": 0.1045,
+     "sf_tip": 2.5783700612405753,
+     "d_cg": 0.11601107025107563,
+     "d_p": 0.07540392266389181,
+     "sf_slide": 0.9059626948487624,
+     "mu_req": 0.33113946270169625
+    },
+    "platte": {
+     "m": 0.504957788632726,
+     "W": 4.953635906487042,
+     "h_pilz": 0.1045,
+     "sf_tip": 0.6584329928584101,
+     "d_cg": 0.03034385056203928,
+     "d_p": 0.03289999999999998,
+     "sf_slide": 0.6297218154389221,
+     "mu_req": 0.476400837075808
+    },
+    "platte_alle": {
+     "m": 0.504957788632726,
+     "W": 4.953635906487042,
+     "h_pilz": 0.1045,
+     "sf_tip": 0.5025852187004314,
+     "d_cg": 0.027456149437960677,
+     "d_p": 0.024899999999999978,
+     "sf_slide": 0.6297218154389221,
+     "mu_req": 0.476400837075808
+    }
    }
   },
   "coupling_mass": {
@@ -1335,8 +1429,8 @@
    },
    "fuesse": {
     "k": 72382.29473870885,
-    "f": 2003.9139895042947,
-    "m": 1.8263097926055654
+    "f": 2001.8629031437806,
+    "m": 1.8300541430435793
    },
    "f_min": 154.81950637997392
   }
@@ -1348,10 +1442,10 @@
   "thrust_n": 4.4
  },
  "explosion": {
-  "n_samples": 8737,
-  "n_bool": 9353,
+  "n_samples": 9534,
+  "n_bool": 10217,
   "collisions": 0,
   "min_gap": 6.1577392578125
  },
- "params_hash": "d12acaddb11383ad"
+ "params_hash": "e13dfe6c62213e0c"
 }

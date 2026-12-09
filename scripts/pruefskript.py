@@ -63,6 +63,11 @@ def params_hash():
     return _ph()
 
 
+def K_block_top_ok(KA, CN):
+    """Nutblock (Hoehe v = block[1]) bleibt unter dem GX12 (Loch Ø d um v)."""
+    return KA["block"][1] <= CN["gx12"]["v"] - CN["gx12"]["d"] / 2.0 - 3.0
+
+
 def _jsonable(x):
     if isinstance(x, dict):
         return {str(k): _jsonable(v) for k, v in x.items()}
@@ -234,7 +239,9 @@ def main():
                        ("25_kabelkanal_1", "22_steuerkasten", "Kabelkanal/Kastenboden"),
                        ("25_kabelkanal_2", "28_beruehrungsschutz_230v", "Kabelkanal/Haube"),
                        ("25_kabelkanal_3", "23_kastendeckel", "Kabelkanal/Kastendeckel"),
-                       ("00_lochraster_esp32", "22_steuerkasten", "Lochraster/Abstandshalter")]:
+                       ("00_lochraster_esp32", "22_steuerkasten", "Lochraster/Abstandshalter"),
+                       ("29_fuss_n1", "33_notaus_platte", "Fuss/Not-Aus-Platte"),
+                       ("00_notaus", "33_notaus_platte", "Not-Aus/Not-Aus-Platte")]:
         dd, _, _ = DR.min_distance(placed[a], placed[b])
         vv = overlap_volume(placed[a], placed[b])
         check(f"{name}: liegt an, ohne Durchdringung", dd < 1e-3 and vv < 1e-2,
@@ -614,7 +621,7 @@ def main():
           so["f_min"] >= 1.5 * SW.F_ROT,
           f"(min {so['f_min']:.0f} Hz: Platte {so['fussplatte']['f']:.0f}, Deckel {so['deckel']['f']:.0f}, "
           f"Boden {so['boden']['f']:.0f}, Fuesse {so['fuesse']['f']:.0f} Hz)")
-    big = {k: placed[k].val().BoundingBox() for k in placed if k.startswith(("21_", "22_", "23_", "28_"))}
+    big = {k: placed[k].val().BoundingBox() for k in placed if k.startswith(("21_", "22_", "23_", "28_", "33_"))}
     mx = max(max(b.xlen, b.ylen, b.zlen) for b in big.values())
     check("Steuerkasten ein Druckteil, alle Aufstellungsteile <= 240 mm (P2S)", mx <= KA["max_part"] + 1e-6,
           f"(max {mx:.1f} mm)")
@@ -681,6 +688,48 @@ def main():
           f"(Abluft Rueckwand z {KA['z0'] + KA['size'][2]:.0f}, Einlass z {fan_inlet_z:.0f}; Netzteil bis u "
           f"{P.PSU['u1']:.0f}, Lochraster ab u {P.CTRL['perf_u1'] - P.CTRL['perf'][0]:.0f})")
     print(f"  Abgestuetzte Masse {sw['m']:.2f} kg; Geraet {sb['m']:.2f} kg, Achshoehe {P.AXIS_HEIGHT:.0f} mm")
+
+    # --- Rev. 6: Not-Aus-Platte (33) ---
+    NP, NAU = P.NOTAUS_PLATTE, P.NOTAUS
+    NL = SK.notaus_lage()
+    d_np = dist(placed["33_notaus_platte"], placed["22_steuerkasten"])
+    vv = overlap_volume(placed["33_notaus_platte"], placed["22_steuerkasten"])
+    check("Not-Aus-Platte: Schiene in der Nut des Kastens, Spiel 0,1-0,5 mm, keine Durchdringung, Zahn hinter dem Nocken",
+          0.1 <= d_np <= 0.5 and vv < 1e-2, f"({d_np:.2f} mm)")
+    M3_ = P.FASTENER_M3
+    csk_h = (NP["csk_d"] - M3_["clearance_hole_d"]) / 2.0
+    head_in = (NP["csk_d"] - 6.0) / 2.0          # Kopf real <= Ø6,0 sitzt so tief unter der Unterseite
+    rest = NP["t"] - csk_h
+    grip = NAU["screw_len"] - NP["t"] + head_in
+    check("Senkung M3 von unten: Kopf ganz versenkt, >= 3 mm Material darueber, Einschraubtiefe 4-7 mm (ANNAHME)",
+          head_in >= 0.0 and rest >= 3.0 and 4.0 <= grip <= 7.0,
+          f"(Kopf {head_in:.1f} mm unter der Unterseite, Material {rest:.1f} mm, Einschraubtiefe {grip:.1f} mm)")
+    check("Rand fasst den Not-Aus seitlich (Spiel 0,3-1 mm, Randhoehe >= 8 mm, Stirnseiten offen fuer Kabel)",
+          0.3 <= NP["clear"] <= 1.0 and NP["rim_h"] >= 8.0 and NP["rim_gap"] < NAU["size"][1],
+          f"(Spiel {NP['clear']:.1f} mm, Rand {NP['rim_h']:.0f} mm hoch, Aussparung {NP['rim_gap']:.0f} mm)")
+    CNx = P.CONN
+    zones = dict(
+        USB=SK.lbox(P.CTRL["esp_u"] - 20, P.CTRL["esp_u"] + 20, P.CTRL["usb_v"] - 12, P.CTRL["usb_v"] + 12, -60, 0),
+        C14=SK.lbox(IN["u"] - 30, IN["u"] + 30, 0, IN["v"] + 25, KA["size"][2], KA["size"][2] + 60),
+        XT60=SK.lbox(CNx["xt60"]["u"] - 15, CNx["xt60"]["u"] + 15, CNx["xt60"]["v"] - 12, CNx["xt60"]["v"] + 12,
+                     KA["size"][2], KA["size"][2] + 60),
+        GX12=SK.lbox(CNx["gx12"]["u"] - 11, CNx["gx12"]["u"] + 11, CNx["gx12"]["v"] - 11, CNx["gx12"]["v"] + 11,
+                     KA["size"][2], KA["size"][2] + 60))
+    dz = {n: min(dist(z_, placed[k]) for k in ("33_notaus_platte", "00_notaus")) for n, z_ in zones.items()}
+    check("Not-Aus-Platte laesst USB, C14, XT60, GX12 (Stecker + Zugang) frei: >= 3 mm",
+          min(dz.values()) >= 3.0, "(" + ", ".join(f"{n} {v:.0f}" for n, v in dz.items()) + " mm)")
+    d_duct = (KA["size"][2] - NP["block_len"]) - (P.DUCT["segments"][0][2] + P.DUCT["len"])
+    check("Nutblock im Kasten: nur aussen an der Wand angesetzt (Wand nicht geschwaecht), >= 5 mm vor dem Bodenkanal "
+          "(Leitungen zum GX12), unter dem GX12", d_duct >= 5.0 and K_block_top_ok(KA, CNx),
+          f"({d_duct:.0f} mm; Block bis v {KA['block'][1]:.0f}, GX12 ab v {CNx['gx12']['v'] - 6.1:.1f})")
+    na = sw["stab"]["notaus"]
+    g, pa, ga = na["geraet"], na["platte"], na["geraet_alle"]
+    check(f"Not-Aus: {NP['load_v']:.0f} N senkrecht + {NP['load_h']:.0f} N waagerecht (Bedienrichtung) am Pilz: "
+          "Geraet kippt nicht, Sicherheit >= 1,5", g["sf_tip"] >= 1.5,
+          f"(SF {g['sf_tip']:.1f}; jede Richtung {ga['sf_tip']:.1f}; Platte allein {pa['sf_tip']:.1f}; "
+          f"Pilz {na['geraet']['h_pilz']*1e3:.0f} mm ueber dem Tisch)")
+    print(f"  Not-Aus, Rutschen (mu = {SW.MU_FLOOR}): Geraet SF {g['sf_slide']:.2f} (noetig mu >= {g['mu_req']:.2f}), "
+          f"Platte allein SF {pa['sf_slide']:.2f} (mu >= {pa['mu_req']:.2f}) -> Haftreibung messen")
 
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")

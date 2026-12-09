@@ -1,4 +1,4 @@
-# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 5
+# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 6
 
 Allgemein: Duese 0,4 mm, Wandlinien/Infill als Vielfache von 0,4 mm bzw.
 gaengige Slicer-Prozentwerte. Die Bauteile haben an der Druckbett-Seite
@@ -15,6 +15,10 @@ Gestell der gedruckte Elektroniksockel 21-30 mit TPU-Fuessen 29.
 Rev. 5: Fussplatte 21 und Steuerkasten 22 (ein Druckteil 236 x 238 x
 77 mm) mit Kastendeckel 23 ersetzen den Sockel; Teil 24 entfaellt; acht
 Fuesse 29.
+**Rev. 6:** Not-Aus-Platte 33 (PETG) und vier weitere Fuesse 29 (zwoelf
+insgesamt). Der Steuerkasten 22 hat hinten an der Bedienseite einen
+zweiten, kurzen Nutblock (gleiches Profil, 45°-Decke, Rastarm mit
+Schlitzen) - Druckeinstellungen unveraendert.
 
 **Rev. 5 Nachtrag:**
 
@@ -84,7 +88,8 @@ Segmenten.
 | 26 | Kabelkanal-Deckel x 4 (PETG **oder PLA**) | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben. In PLA sind die Rasthaken bruchempfindlich (Ersatz drucken) |
 | 27 | Zugentlastung x 2 | Grundplatte unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Buegel Ø9 wird ueberbrueckt |
 | 28 | Beruehrungsschutz 230 V (PETG rot oder Aufkleber) | Oberseite unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Schlitze 3 mm (IP2X: Pruefsonde Ø12 kommt nicht durch) |
-| 29 | Fuss x 8 (**TPU for AMS 68D**, Ø24 x 3 + Zapfen) | **Kontaktflaeche unten** (Riffelung auf dem Bett), Zapfen oben | 0,16 mm | massiv | **100 %** | Nein - Widerhaken am Zapfen 45° angefast; Einstellungen wie Daempfer 18 |
+| 29 | Fuss x 12 (**TPU for AMS 68D**, Ø24 x 3 + Zapfen) | **Kontaktflaeche unten** (Riffelung auf dem Bett), Zapfen oben | 0,16 mm | massiv | **100 %** | Nein - Widerhaken am Zapfen 45° angefast; Einstellungen wie Daempfer 18 |
+| 33 | Not-Aus-Platte (Rev. 6) | **Unterseite unten** | 0,20 mm | 4 (1,6 mm); Rand 6 Linien (2,4 mm) | 40 % gyroid | Nein - Schiene am Randbalken 45°-Parallelogramm wie Fussplatte; Senkungen 90° an der Unterseite (Kegel 45°, stuetzfrei); Tunnel der Kabelbinder-Bruecken 6 mm ueberbrueckt; Fusssockel auf dem Bett. Rasterkennung: Schiene muss leicht in den Nutblock des Kastens gleiten (Grat am Nocken entfernen) |
 | 30 | Pruefteil C14-Ausschnitt | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte); **zuerst drucken**, Einbaustecker einrasten, Wanddicke in `INLET["panel_t"]` eintragen |
 
 Das Stator-Heckmodul hat seit dem Nachtrag zu Rev. 3 unten vier

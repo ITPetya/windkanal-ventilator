@@ -1,4 +1,4 @@
-# Montageanleitung (Rev. 5)
+# Montageanleitung (Rev. 6)
 
 Sicherheitshinweis vorab: Sicherheit hat in diesem Projekt Vorrang vor
 Wirkungsgrad. Den Probelauf (Schritt 36, Stufe 6) nicht ohne Abdeckung und
@@ -187,16 +187,19 @@ damit sie die Daempfer nicht ueberbruecken.
 
 Ins Geraet geht nur ein Kaltgeraetekabel. Der Not-Aus ist ein fertiger
 **Not-Aus-Zwischenstecker** (mit Wiederanlaufschutz) zwischen Steckdose
-und Kaltgeraetekabel. Ein Relais gibt es nicht.
+und Kaltgeraetekabel. Ein Relais gibt es nicht. **Rev. 6:** Der Not-Aus
+sitzt fest am Geraet auf der **Not-Aus-Platte (33)** neben dem Kasten an
+der Bedienseite, direkt am Bedienplatz. Leitungsweg: Wandsteckdose ->
+Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
 
 ### 8.1 Steuerkasten
 
 23. **Einsaetze M3:** 7 in die Deckelbloecke oben an den Kastenwaenden,
     2 in die Augen der Haube, 4 von oben in die Fussplatte (Daempfer).
     Die 2 Einsaetze M4 der Shunt-Augen setzt man erst in Stufe 2.
-    **Fuesse:** die acht Fuesse (29, TPU 68D) mit dem Zapfen in die
+    **Fuesse:** die zwoelf Fuesse (29, TPU 68D) mit dem Zapfen in die
     Bohrungen druecken, bis der Widerhaken einrastet: 4 unter der
-    Fussplatte, 4 unter dem Kasten.
+    Fussplatte, 4 unter dem Kasten, 4 unter der Not-Aus-Platte (33).
 24. **Netzteil (G1) einsetzen.** Die Verdrahtung mit 230 V darf **nur eine
     Elektrofachkraft** ausfuehren oder abnehmen (`docs/Elektroschema.md`).
     a) **Wahlschalter 115/230 V auf 230 V** stellen. Den Aufkleber
@@ -278,11 +281,41 @@ und Kaltgeraetekabel. Ein Relais gibt es nicht.
     hinter dem Nocken einrastet und die Vorderwand am Anschlag steht.
     Danach stehen alle 8 Fuesse auf dem Tisch. Das Geraet ist **nur mit
     angestecktem Kasten** standsicher (Bericht 17.2).
+29a. **Not-Aus auf die Platte (33) schrauben (Rev. 6):** Den
+    Not-Aus-Zwischenstecker mit dem Pilz nach oben in den Rand der Platte
+    legen, die Zuleitung (Kabel mit Schuko-Stecker) zur vorderen, die
+    Steckdose zur hinteren Aussparung im Rand. 2x **M3 x 12 Senkkopf
+    (ISO 10642)** von unten durch die Senkungen in die Befestigungsloecher
+    des Not-Aus drehen, nur handfest (Gewinde im Kunststoff). Der Kopf
+    liegt ganz in der Senkung. Vorher pruefen: Lochabstand 122 mm,
+    Einschraubtiefe im Not-Aus (ANNAHME ca. 5,5 mm, sonst Schraubenlaenge
+    anpassen). Der Rand fasst den Not-Aus mit 0,5 mm Spiel: Schlaege auf
+    den Pilz gehen in Rand und Platte, nicht in die Schrauben.
+    **An der Platte gibt es keine offenen Leiter**: 230 V bleibt im
+    Gehaeuse des Not-Aus, die Platte wird nicht geoeffnet oder verdrahtet.
+29b. **Platte an den Kasten:** Die Platte hinter dem Kasten an die
+    Bedienseite stellen und mit der Schiene an der Plattenkante von
+    hinten in den Nutblock unten an der Kastenseite schieben, bis der
+    Rastarm (hinten im Kasten) hinter dem Nocken einrastet. Die Platte
+    steht auf ihren vier Fuessen: die Verbindung traegt nichts, sie haelt
+    die Platte nur am Geraet (Kipp- und Rutschnachweis Pruefskript /
+    Berechnungen Kap. 10). **Abnehmen:** Rastarm an der Griffmulde
+    unten in der Rueckwand (an der Bedienseite) mit dem Fingernagel
+    anheben und die Platte nach hinten abziehen.
+29c. **Leitungen am Not-Aus:** Das **Kaltgeraetekabel** in die Steckdose
+    des Not-Aus stecken, hinten an den beiden Kabelbinder-Bruecken der
+    Platte mit einem Kabelbinder (2,5 mm) sichern und nach hinten um die
+    Kastenecke zum **C14** fuehren. Die **Zuleitung** des Not-Aus vorn an
+    den Bruecken sichern und zur **Verlaengerung** (zur Wandsteckdose)
+    fuehren. So zieht niemand am Not-Aus, und kein Kabel haengt ueber die
+    Bedienseite. Der Netzschalter im C14 bleibt der Betriebsschalter,
+    der Not-Aus schaltet die ganze Zuleitung ab.
 30. **Ventilatorleitungen:** Motorleitung (XT60) und Signalleitung (GX12)
     je mit einer Zugentlastung (27) am Traeger sichern, durch die
     Kanaele auf dem Kastendeckel fuehren und hinten einstecken. Zwischen
     Traeger und Kanal ca. 80 mm Durchhang lassen.
-31. **Abnehmen (werkzeuglos):** GX12 und XT60 ziehen, den Rastarm an der
+31. **Abnehmen (werkzeuglos):** zuerst die Not-Aus-Platte abziehen
+    (29b), dann GX12 und XT60 ziehen, den Rastarm an der
     Griffmulde vorn mit dem Fingernagel anheben und den Kasten nach
     hinten von der Schiene ziehen. Fussplatte und Ventilator bleiben
     stehen.
