@@ -1,0 +1,122 @@
+[
+  {
+    "datei": "Beruigungskammer.stl",
+    "befunde": [
+      {
+        "urteil": "FEHLER",
+        "text": "Keine einzige Fläche ist gegen die Bauebene geneigt (Anteil 0,0 %): das Netz besteht nur aus waagerechten Deck- und senkrechten Mantelflächen. Eine Düse, ein Kegel oder eine Rundung kann darin nicht vorkommen; es ist eine flache Platte mit einem Umriss."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Das Netz ist nicht geschlossen (29796 Dreiecke, keine zusammenhängende Oberfläche). Es lässt sich weder sicher slicen noch das Volumen bestimmen."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Alle Höhen sind ganzzahlige Vielfache von Bauhöhe/64. Das ist das Raster einer Graustufen-umsetzung (Bild nach STL), kein konstruiertes Maß."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Bauraum: 499 x 241 x 25 mm, der P2S kann 256.0 mm. Das Teil muss geteilt werden."
+      },
+      {
+        "urteil": "offen",
+        "text": "Alle weiteren Prüfungen (Querschnitte, Kontraktion, Flansch, Wandstärke, Achshöhe) entfallen, weil die Datei kein Volumenkörper ist."
+      }
+    ],
+    "netz": {
+      "dreiecke": 29796,
+      "geschlossen": false,
+      "volumen_cm3": null,
+      "flaeche_cm2": 1569.2,
+      "anteil_geneigte_flaechen": 0.0,
+      "z_stufen": 2,
+      "z_raster": 64
+    },
+    "bbox_mm": [
+      499.11,
+      241.41,
+      25.0
+    ],
+    "bild": "Beruigungskammer_draufsicht.png"
+  },
+  {
+    "datei": "Duse.stl",
+    "befunde": [
+      {
+        "urteil": "FEHLER",
+        "text": "Keine einzige Fläche ist gegen die Bauebene geneigt (Anteil 0,0 %): das Netz besteht nur aus waagerechten Deck- und senkrechten Mantelflächen. Eine Düse, ein Kegel oder eine Rundung kann darin nicht vorkommen; es ist eine flache Platte mit einem Umriss."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Das Netz ist nicht geschlossen (2192 Dreiecke, keine zusammenhängende Oberfläche). Es lässt sich weder sicher slicen noch das Volumen bestimmen."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Alle Höhen sind ganzzahlige Vielfache von Bauhöhe/64. Das ist das Raster einer Graustufen-umsetzung (Bild nach STL), kein konstruiertes Maß."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Bauraum: 420 x 339 x 25 mm, der P2S kann 256.0 mm. Das Teil muss geteilt werden."
+      },
+      {
+        "urteil": "offen",
+        "text": "Alle weiteren Prüfungen (Querschnitte, Kontraktion, Flansch, Wandstärke, Achshöhe) entfallen, weil die Datei kein Volumenkörper ist."
+      }
+    ],
+    "netz": {
+      "dreiecke": 2192,
+      "geschlossen": false,
+      "volumen_cm3": null,
+      "flaeche_cm2": 2229.0,
+      "anteil_geneigte_flaechen": 0.0,
+      "z_stufen": 23,
+      "z_raster": 64
+    },
+    "bbox_mm": [
+      420.12,
+      338.84,
+      25.0
+    ],
+    "bild": "Duse_draufsicht.png"
+  },
+  {
+    "datei": "Eingang.stl",
+    "befunde": [
+      {
+        "urteil": "FEHLER",
+        "text": "Keine einzige Fläche ist gegen die Bauebene geneigt (Anteil 0,0 %): das Netz besteht nur aus waagerechten Deck- und senkrechten Mantelflächen. Eine Düse, ein Kegel oder eine Rundung kann darin nicht vorkommen; es ist eine flache Platte mit einem Umriss."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Das Netz ist nicht geschlossen (5564 Dreiecke, keine zusammenhängende Oberfläche). Es lässt sich weder sicher slicen noch das Volumen bestimmen."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Alle Höhen sind ganzzahlige Vielfache von Bauhöhe/128. Das ist das Raster einer Graustufen-umsetzung (Bild nach STL), kein konstruiertes Maß."
+      },
+      {
+        "urteil": "FEHLER",
+        "text": "Bauraum: 386 x 78 x 25 mm, der P2S kann 256.0 mm. Das Teil muss geteilt werden."
+      },
+      {
+        "urteil": "offen",
+        "text": "Alle weiteren Prüfungen (Querschnitte, Kontraktion, Flansch, Wandstärke, Achshöhe) entfallen, weil die Datei kein Volumenkörper ist."
+      }
+    ],
+    "netz": {
+      "dreiecke": 5564,
+      "geschlossen": false,
+      "volumen_cm3": null,
+      "flaeche_cm2": 456.0,
+      "anteil_geneigte_flaechen": 0.0,
+      "z_stufen": 29,
+      "z_raster": 128
+    },
+    "bbox_mm": [
+      385.99,
+      77.62,
+      25.0
+    ],
+    "bild": "Eingang_draufsicht.png"
+  }
+]
