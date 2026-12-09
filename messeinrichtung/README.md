@@ -107,5 +107,5 @@ mit `scripts/pruefe_handteile.py` (`docs/Pruefung_Handteile.md`).
 | Anstellwinkel | NEMA14 (M1) mit selbsthemmender gedruckter Schnecke 1:20, Absolutgeber auf der Modellwelle, Motor im Messtakt stromlos |
 | Profilwechsel | 60 bis 90 s, Formschluss ueber eine Zunge 20 x 4,4 mm in der Endscheibe und zwei Stahlstaebe Ø3 in der Spannweite (M1: Stifte und durchgehende Welle sind bei c = 40 mm nicht baubar) |
 | Nachlaufmessung | Defizit gegen den Kammertotaldruck, ein Sensor +-500 Pa (Konzept 5) |
-| Kosten | 522 Euro zwingend (M1: 49 mehr, Filament und Aluprofile), 73 Euro spart Zeit, 40 Euro nur schoen; kein SLS, keine Teile ausserhalb des Schulbudgets |
+| Kosten | 522 Euro zwingend (M1: 49 mehr, Filament und Aluprofile), 21 Euro spart Zeit, 40 Euro nur schoen (Kamera, spaeter); Schneckensatz und Pruefgewichte gestrichen; kein SLS |
 | Druckteile | 25 Teile, 3925 cm3, etwa 3,5 kg PETG (ohne die vier Einlegeschalen 2,7 kg), groesstes Teil 244 mm |

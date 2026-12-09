@@ -86,3 +86,15 @@ Fall eingefederter Dämpfer und werden über Unterlegplatten erreicht.
 `params/parameters.py`. Grund: eine von Hand gezeichnete PDF wäre nach
 der ersten Parameteränderung falsch, ohne dass es jemand merkt. So ist
 die Skizze reproduzierbar und immer auf dem Stand des Modells.
+
+### E8: Kostenliste nach den Sparvorgaben bereinigt
+
+Schneckengetriebesatz (30 Euro) und Prüfgewichtsatz (22 Euro) sind aus
+Stufe 2 gestrichen, die Kamera bleibt in Stufe 3 mit dem Vermerk
+"später". Stufe 2 fällt damit von 73 auf 21 Euro, Stufe 1 und 2
+zusammen auf 543 Euro. Die Begründung steht jetzt im Text der
+Kostenliste und nicht nur in der Einleitung, weil die Einleitung schon
+von den Streichungen sprach, die Tabellen aber noch die Posten
+enthielten. Beim gedruckten Schneckensatz steht die Bedingung dabei,
+unter der er doch gekauft wird (Messung 15: Verschleiß oder nachlassende
+Selbsthemmung).

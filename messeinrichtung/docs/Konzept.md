@@ -1512,7 +1512,7 @@ der Vielkanalrechen.
 | 25 | Silikonfolie 0,3 mm (Manschetten der Portalfüße, 3.8) | 6 | Modellbau, Amazon |
 | 26 | Aluminiumklebeband und Litze (Berührungserkennung, 4.4) | 4 | Baumarkt |
 | 27 | Gewindeeinsätze M3 (etwa 60), Schrauben, Kniehebelspanner (2) | 30 | Amazon, Reichelt |
-| 28 | **Filament PETG und PLA, 3,5 kg** (M1: gerechnet aus allen 25 Teilen, 3925 cm3; ohne Einlegeschalen 2,7 kg) | 70 | vorhanden oder Bambu |
+| 28 | **Filament PETG und PLA, 3,5 kg** (M1: gerechnet aus allen 25 Teilen, 3925 cm3; ohne Einlegeschalen 2,7 kg). Die Messstrecke wird seit dem 10.12. von Hand gezeichnet; ihre 0,9 kg bleiben in der Rechnung, weil sie trotzdem gedruckt wird | 70 | vorhanden oder Bambu |
 | 29 | **Aluminiumprofil 30 x 60 Nut 8, 2 x 447 mm, mit Nutsteinen und Schrauben (M1, Portal)** | 25 | Motedis, Dold |
 | | **Summe Stufe 1** | **522** | |
 
@@ -1529,23 +1529,41 @@ die wir veröffentlichen.
 | Pos | Teil | Summe | wofür |
 |---|---|---|---|
 | 30 | XGZP6847A ±1000 Pa, Kanal 4 | 11 | dauerhafte Überwachung des Waagengehäuses (3.8); ohne ihn wird Kanal 3 zur Abnahme umgesteckt |
-| 31 | Schneckengetriebesatz 1:20 Stahl/Messing, 2 Stück | 30 | Ersatz, falls die gedruckten Schnecken verschleißen; erst bestellen, wenn das gemessen ist (Messliste 15) |
-| 32 | Prüfgewichtsatz 1 g bis 200 g, Klasse M2 | 22 | spart das Herstellen und Wiegen eigener Gewichte und ist rückführbar |
-| 33 | Filament für Reserveteile (die Einlegeschalen stecken jetzt in Pos. 28) | 10 | Versuch 1 in 3.3 |
-| | **Summe Stufe 2** | **73** | |
+| 31 | Filament für Reserveteile (die Einlegeschalen stecken in Pos. 28) | 10 | Versuch 1 in 3.3, Bruchteile, zweite Profilserie |
+| | **Summe Stufe 2** | **21** | |
+
+Der Schneckengetriebesatz (30 Euro) und der Prüfgewichtsatz (22 Euro)
+standen hier in der ersten Fassung und sind nach deiner Sparvorgabe
+gestrichen:
+
+- **Schnecke und Rad bleiben gedruckt.** Das Spiel der gedruckten
+  Verzahnung ist für die Messung belanglos, weil der Absolutgeber auf
+  der Modellwelle sitzt und nicht am Motor: gemessen wird, was das
+  Modell tut, nicht was der Motor befiehlt. Die Laufzeit ist klein
+  (etwa 30 Umdrehungen je Polare). Der Satz wird erst gekauft, wenn
+  Messung 15 Verschleiß zeigt oder die Selbsthemmung nachlässt.
+- **Prüfgewichte selbst herstellen:** Schrauben, Muttern und Münzen auf
+  der Feinwaage wiegen, beschriften, in eine Schaumstoffeinlage legen.
+  Für die Kalibrierung zählt nicht die Rückführbarkeit des Gewichts,
+  sondern dass sein Wert bekannt ist; 0,1 g auf 100 g sind 0,1 %, und
+  das liegt unter der Unsicherheit der Zellen (0,18 %). Eine 2-Euro-
+  Münze wiegt 8,50 g ±0,05 g und ist ein brauchbares Prüfstück.
 
 ### Stufe 3, nur schön
 
 | Pos | Teil | Summe | wofür |
 |---|---|---|---|
-| 34 | Kamera (Raspberry-Pi-Kamera oder Webcam) | 40 | Rauchfaden und Wollfäden im Bild, das Wirkungsvollste für die Vorführung; Halterung und Fenster sind in M1 trotzdem vorgesehen |
+| 32 | Kamera (Raspberry-Pi-Kamera oder Webcam) | 40 | Rauchfaden und Wollfäden im Bild, das Wirkungsvollste für die Vorführung; Halterung und Fenster sind in M1 trotzdem vorgesehen. **Nach deiner Vorgabe später**; bis dahin Handy oder vorhandene Webcam am zweiten Fenster |
 | | **Summe Stufe 3** | **40** | |
 
 **Nicht empfohlen und nicht eingeplant:** fester Nachlaufrechen mit 24
 günstigen Sensoren (260 Euro, Begründung in Abschnitt 5) und SLS-Teile
 bei Xometry (0 Euro, weil nicht gebraucht).
 
-**Summe Stufe 1 und 2: 595 Euro** (M1: 49 Euro mehr als im Konzept, Grund in 16), mit dem günstigen Sensor für Kanal 1
+**Summe Stufe 1 und 2: 543 Euro** (Stand nach M1 und nach deinen
+Sparvorgaben: 49 Euro mehr bei Stufe 1, weil Filament, Aluprofile und
+Kleinteile ehrlich gerechnet sind, und 52 Euro weniger bei Stufe 2,
+weil Schneckensatz und Prüfgewichte entfallen), mit dem günstigen Sensor für Kanal 1
 512 Euro. Einlauf und Diffusor (Etappe M5) kommen hinzu: überwiegend
 Filament, geschätzt 1,5 bis 2,5 kg, die Siebe stehen schon in Pos. 19.
 
@@ -1625,7 +1643,7 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 17 | Berührungsprüfung: Anstellwinkel bei stehendem Ventilator durchfahren und das Modell von Hand nachdrücken | Berührungserkennung | 4.4, prüft den Spalt an jeder Winkelstellung |
 
 **Was ich beschaffen muss:** Abschnitt 12, Stufe 1 (Pos. 1 bis 28,
-522 Euro), danach Stufe 2 (73 Euro). Zeitkritisch, weil möglicherweise
+522 Euro), danach Stufe 2 (21 Euro). Zeitkritisch, weil möglicherweise
 aus dem Ausland: Pos. 4, 5 und 6 (Drucksensoren), Pos. 19
 (Edelstahlgewebe) und Pos. 11 (Winkelgeber), zusammen 131 Euro.
 
@@ -1669,7 +1687,7 @@ stehen in den genannten Abschnitten.
 | Nr | Frage | wie ich bis zur Antwort rechne | wann es wichtig wird |
 |---|---|---|---|
 | 3 | Tischlänge und Tischbreite | **Variante B**, Länge 1756 mm, Bauhöhe 600 mm, Breite 400 mm. Entschärfung: der Austrittsdiffusor (333 mm) steht auf eigenen Füßen **hinter** dem Ventilator und muss nicht auf dem Tisch stehen, er darf überhängen oder auf einem Hocker stehen. Der Kanal selbst braucht damit 1423 mm. Variante D (1858 mm) halte ich offen, sie ist nur eine andere Zahl in der Parameterdatei | erst in M5 (Einlauf), weil nur die Beruhigungskammer wächst |
-| 7 | Obergrenze in Euro | Stufe 1 = **522 Euro** (M1), mit dem günstigen Staudrucksensor 488 Euro; Stufe 2 = 73 Euro | bei der Bestellung, also sofort nach M1 |
+| 7 | Obergrenze in Euro | Stufe 1 = **522 Euro** (M1), mit dem günstigen Staudrucksensor 488 Euro; Stufe 2 = 21 Euro; Stufe 3 (Kamera) = 40 Euro, später | bei der Bestellung, also sofort nach M1 |
 | 14 | Termine | keine, ich arbeite die Etappen der Reihe nach ab und committe nach jeder | sobald ein Vorführtermin feststeht, ziehe ich M3 (Oberfläche mit Simulationsbetrieb) vor, weil das ohne Hardware vorführbar ist |
 
 ### 15.3 Neu aufgetaucht, von mir entschieden
