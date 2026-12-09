@@ -129,6 +129,131 @@ def latch_geometry():
                 arm_top=Y(K["block"][1]) - 2.8)
 
 
+def bump_solid():
+    """Rastnocken auf der Schiene (Rampe nach hinten, senkrechte Flaeche vorn)."""
+    L = latch_geometry()
+    bh, _ = FP["bump"]
+    b0, b1 = L["bump"]
+    return (cq.Workplane("YZ").polyline([(L["yt"] - 0.01, b0), (L["yt"] + bh, b0), (L["yt"] + bh, b0 + 1.0),
+                                          (L["yt"] - 0.01, b1)]).close()
+            .extrude(L["x1"] - L["x0"] - 1.0).translate((L["x0"] + 0.5, 0, 0)))
+
+
+def latch_cuts(w_end):
+    """Nut, Schlitze um den Rastarm und Griffmulde im Schienenblock (an der
+    Ventilatorseite, Nut vorn offen, geschlossen bei w_end) und der Zahn."""
+    L = latch_geometry()
+    cut = rail_solid(Z0 - 1.0, Z(w_end), off=FP["rail_clear"])
+    xr = FP["x"][1] + FP["rail_depth"] + FP["rail_clear"]
+    cut = cut.union(box(X0 - 1, xr + 0.7, L["arm_top"], L["arm_top"] + 1.6, Z0 - 1, L["z_root"]))
+    cut = cut.union(box(xr, xr + 0.7, L["yt"], L["arm_top"] + 0.1, Z0 - 1, L["z_root"]))
+    cut = cut.union(box(L["x0"], xr, L["yt"], L["arm_y0"], Z0 - 1, L["bump"][1] + 1.5))
+    # Griffmulde ueber der Armspitze (Arm mit dem Fingernagel anheben)
+    cut = cut.union(box(X0 - 1, X0 + 9.0, L["arm_top"] + 1.6, L["arm_top"] + 9.0, Z0 - 1, Z0 + 6.0))
+    tooth = (cq.Workplane("YZ").polyline([(L["arm_y0"] + 0.01, Z0), (L["tooth_y0"] + 0.6, Z0),
+                                           (L["tooth_y0"], Z0 + 1.2), (L["tooth_y0"], L["z_back"]),
+                                           (L["arm_y0"] + 0.01, L["z_back"])]).close()
+             .extrude(L["x1"] - L["x0"] - 0.6).translate((L["x0"] + 0.3, 0, 0)))
+    return cut, tooth
+
+
+# ---------------------------------------------------------------------------
+# Rev. 6: Not-Aus-Platte (33) an der Bedienseite. Verbindung = Nutblock +
+# Schiene der Ventilatorseite, gespiegelt an der Kastenmitte in x und z:
+# Nutblock hinten an der Aussenwand (Nut hinten offen), Rastarm hinten
+# (Griffmulde in der Rueckwand), Schiene an der Plattenkante.
+# ---------------------------------------------------------------------------
+
+NP = P.NOTAUS_PLATTE
+NA = P.NOTAUS
+
+
+def mirror_bedienseite(wp):
+    """Spiegelt einen Koerper der Ventilatorseite (vorn) auf die Bedienseite (hinten)."""
+    return (wp.mirror("YZ", (X0 + SU / 2.0, 0, 0)).mirror("XY", (0, 0, Z0 + SW / 2.0)))
+
+
+def notaus_nutblock():
+    """(Block, Schnitte, Zahn) fuer den Kasten, schon an der Bedienseite."""
+    bu, bv = K["block"]
+    lb = NP["block_len"]
+    blk = lbox(0, bu, 0, bv, 0, lb)
+    cut, tooth = latch_cuts(lb - NP["groove_end"])
+    return mirror_bedienseite(blk), mirror_bedienseite(cut), mirror_bedienseite(tooth)
+
+
+def notaus_schiene():
+    """Schiene mit Rastnocken an der Plattenkante (Bedienseite)."""
+    z_end = Z(NP["block_len"] - NP["groove_end"] - 0.5)
+    rail = rail_solid(Z0 - NP["rear_over"], z_end).union(bump_solid())
+    return mirror_bedienseite(rail)
+
+
+def notaus_lage():
+    """Lage der Not-Aus-Platte und des Not-Aus (Baugruppenkoordinaten)."""
+    xp0 = X0 + SU + NP["gap"]
+    na_x0 = xp0 + NP["beam_w"] + NP["rim_t"] + NP["clear"]
+    na_x1 = na_x0 + NA["size"][1]
+    xp1 = na_x1 + NP["clear"] + NP["rim_t"]
+    zp1 = Z0 + SW + NP["rear_over"]
+    na_z1 = zp1 - NP["end_len"] - NP["rim_t"] - NP["clear"]
+    na_z0 = na_z1 - NA["size"][0]
+    zp0 = na_z0 - NP["clear"] - NP["rim_t"] - NP["end_len"]
+    y0 = FP["y0"]
+    yt = y0 + NP["t"]
+    xc, zc = (na_x0 + na_x1) / 2.0, (na_z0 + na_z1) / 2.0
+    e = NP["feet_inset"]
+    feet = [(xp0 + e, zp0 + e), (xp1 - e, zp0 + e), (xp0 + e, zp1 - e), (xp1 - e, zp1 - e)]
+    holes = [(xc, zc - NA["holes"] / 2.0), (xc, zc + NA["holes"] / 2.0)]
+    pilz = (xc + NA["pilz_off"][1], yt + NA["height"] + NA["pilz_h"], zc + NA["pilz_off"][0])
+    ties = [(xc + dx, z) for z in (zp0 + NP["end_len"] / 2.0, zp1 - NP["end_len"] / 2.0) for dx in (-9.0, 9.0)]
+    return dict(x=(xp0, xp1), z=(zp0, zp1), y0=y0, yt=yt, na_x=(na_x0, na_x1), na_z=(na_z0, na_z1),
+                xc=xc, zc=zc, feet=feet, holes=holes, pilz=pilz, ties=ties)
+
+
+def notaus_platte():
+    G = notaus_lage()
+    (xp0, xp1), (zp0, zp1) = G["x"], G["z"]
+    y0, yt = G["y0"], G["yt"]
+    (a0, a1), (c0, c1) = G["na_x"], G["na_z"]
+    cl, rt, rh = NP["clear"], NP["rim_t"], NP["rim_h"]
+    m = box(xp0, xp1, y0, yt, zp0, zp1)
+    m = m.union(box(xp0, xp0 + NP["beam_w"], y0, y0 + NP["beam_h"], zp0, zp1))
+    m = m.union(notaus_schiene())
+    # Rand um den Not-Aus (seitlich fassen, Spiel cl), Stirnseiten mit Kabelaussparung
+    rim = box(a0 - cl - rt, a1 + cl + rt, yt - 0.01, yt + rh, c0 - cl - rt, c1 + cl + rt)
+    rim = rim.cut(box(a0 - cl, a1 + cl, yt - 1, yt + rh + 1, c0 - cl, c1 + cl))
+    g = NP["rim_gap"]
+    rim = rim.cut(box(G["xc"] - g / 2, G["xc"] + g / 2, yt, yt + rh + 1, c0 - cl - rt - 1, c1 + cl + rt + 1))
+    m = m.union(rim)
+    # Senkschrauben M3 von unten: Durchgang + Senkung 90 Grad
+    M3 = P.FASTENER_M3
+    csk = (NP["csk_d"] - M3["clearance_hole_d"]) / 2.0
+    for (x, z) in G["holes"]:
+        m = m.cut(vcyl(x, z, M3["clearance_hole_d"], y0 - 1, NP["t"] + 2))
+        m = m.cut(cq.Workplane("XY").add(cq.Solid.makeCone(NP["csk_d"] / 2.0 + 0.5, M3["clearance_hole_d"] / 2.0,
+                                                            csk + 0.5, cq.Vector(x, y0 - 0.5, z), cq.Vector(0, 1, 0))))
+    # Kabelbinder-Bruecken an beiden Stirnseiten (Zugentlastung Zuleitung / Kaltgeraetekabel)
+    for (x, z) in G["ties"]:
+        br = box(x - 1.5, x + 1.5, yt - 0.5, yt + 7.0, z - 6.0, z + 6.0)
+        br = br.cut(box(x - 2.0, x + 2.0, yt - 1.0, yt + 4.5, z - 3.0, z + 3.0))
+        m = m.union(br)
+    for (x, z) in G["feet"]:
+        m = _foot_socket(m, x, z, y0, NP["t"])
+    return m
+
+
+def notaus_koerper():
+    """Not-Aus-Zwischenstecker vereinfacht (Gehaeuse + Pilz), Kaufteil."""
+    G = notaus_lage()
+    (a0, a1), (c0, c1) = G["na_x"], G["na_z"]
+    m = box(a0, a1, G["yt"], G["yt"] + NA["height"], c0, c1).edges("|Y").fillet(4.0)
+    px, py, pz = G["pilz"]
+    m = m.union(vcyl(px, pz, 22.0, G["yt"] + NA["height"] - 0.01, NA["pilz_h"] - 12.0))
+    m = m.union(vcyl(px, pz, NA["pilz_d"], py - 12.0, 12.0))
+    return m
+
+
 # ---------------------------------------------------------------------------
 # Fussplatte
 # ---------------------------------------------------------------------------
@@ -155,14 +280,7 @@ def fussplatte():
     m = box(x0, x1, y0, y1, za, zb)
     m = m.union(box(x1 - FP["beam_w"], x1, y0, y0 + FP["beam_h"], za, zb))
     m = m.union(rail_solid(*FP["rail_z"]))
-    # Rastnocken (Rampe nach hinten, senkrechte Flaeche vorn)
-    L = latch_geometry()
-    bh, _ = FP["bump"]
-    b0, b1 = L["bump"]
-    bump = (cq.Workplane("YZ").polyline([(L["yt"] - 0.01, b0), (L["yt"] + bh, b0), (L["yt"] + bh, b0 + 1.0),
-                                          (L["yt"] - 0.01, b1)]).close()
-            .extrude(L["x1"] - L["x0"] - 1.0).translate((L["x0"] + 0.5, 0, 0)))
-    m = m.union(bump)
+    m = m.union(bump_solid())
     # Daempfer: je 1 Einsatz M3 von oben
     for (x, z) in damper_points():
         m = m.cut(vcyl(x, z, M3["insert_hole_d"], y1 - M3["insert_blind_depth"], M3["insert_blind_depth"] + 1))
@@ -302,22 +420,14 @@ def kasten():
     # Schienenblock an der Ventilatorseite, Nut fuer die Schiene (vorn offen, hinten Anschlag)
     bu, bv = K["block"]
     m = m.union(lbox(0, bu, 0, bv, 0, SW))
-    w_stop = FP["rail_z"][1] - Z0 + 0.5
-    m = m.cut(rail_solid(Z0 - 1.0, Z(w_stop), off=FP["rail_clear"]))
     # Rastarm im Block: oben Schlitz 1,6 mm, seitlich Schlitz 0,7 mm, vorne
-    # ueber dem Nocken freigeraeumt, Zahn mit Einlaufschraege vorn
-    L = latch_geometry()
-    xr = FP["x"][1] + FP["rail_depth"] + FP["rail_clear"]
-    m = m.cut(box(X0 - 1, xr + 0.7, L["arm_top"], L["arm_top"] + 1.6, Z0 - 1, L["z_root"]))
-    m = m.cut(box(xr, xr + 0.7, L["yt"], L["arm_top"] + 0.1, Z0 - 1, L["z_root"]))
-    m = m.cut(box(L["x0"], xr, L["yt"], L["arm_y0"], Z0 - 1, L["bump"][1] + 1.5))
-    tooth = (cq.Workplane("YZ").polyline([(L["arm_y0"] + 0.01, Z0), (L["tooth_y0"] + 0.6, Z0),
-                                           (L["tooth_y0"], Z0 + 1.2), (L["tooth_y0"], L["z_back"]),
-                                           (L["arm_y0"] + 0.01, L["z_back"])]).close()
-             .extrude(L["x1"] - L["x0"] - 0.6).translate((L["x0"] + 0.3, 0, 0)))
-    m = m.union(tooth)
-    # Griffmulde ueber der Armspitze (Arm mit dem Fingernagel anheben)
-    m = m.cut(box(X0 - 1, X0 + 9.0, L["arm_top"] + 1.6, L["arm_top"] + 9.0, Z0 - 1, Z0 + 6.0))
+    # ueber dem Nocken freigeraeumt, Zahn mit Einlaufschraege vorn, Griffmulde
+    w_stop = FP["rail_z"][1] - Z0 + 0.5
+    cut, tooth = latch_cuts(w_stop)
+    m = m.cut(cut).union(tooth)
+    # Rev. 6: Nutblock fuer die Not-Aus-Platte hinten an der Bedienseite (gespiegelt)
+    blk, cut, tooth = notaus_nutblock()
+    m = m.union(blk).cut(cut).union(tooth)
     # Deckel-Einsatzbloecke
     for (u, w) in lid_blocks():
         m = m.union(lbox(u - 4, u + 4, VT - 14.0, VT, w - 4, w + 4))

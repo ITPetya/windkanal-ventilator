@@ -1058,6 +1058,11 @@ Sicherung nicht aus Datenblaettern belegt.
 | 36 | Kennfeld: β2 fest je Schnitt, Abschlag 0,0015·i² auf η_Stufe, Gueltigkeit de Haller ≥ 0,65 / D ≤ 0,6 / i −10…+8° | Schnittmodell ohne Abloesung; nur Tendenz, keine CFD (Abschnitt 19) |
 | 37 | XT60-Einbaubuchse Amass XT60BE-F/XT60E-F: Ausschnitt 16,2 x 8,4, Lochabstand 23, Senkung Ø6,7 / 90°, Wand 2,5 mm | kein Hersteller-Massblatt mit Lochabstand gefunden; nach Lieferung messen |
 | 38 | Sil-Poxy: Verarbeitungszeit ca. 5 min, handfest ca. 12 min, belastbar nach 24 h; Loctite 406 volle Festigkeit 24 h | Haendler-Datenblatt bzw. Annahme; Datenblatt des Gebindes pruefen, Klebetest Montageanleitung 31a |
+| 39 | Not-Aus-Zwischenstecker: Hoehe 65 mm, Pilz Ø40 x 30 mm mittig, 0,35 kg (Rev. 6) | nur Grundflaeche 132 x 70 und Lochabstand 122 gemessen; `NOTAUS`, README "Kaufteile vermessen" |
+| 40 | Not-Aus: Zuleitung tritt vorn aus, Steckdose hinten, Abgaenge 20 mm hoch | Bauform nicht vermessen; Aussparungen im Rand 40 mm breit |
+| 41 | Not-Aus: Befestigungsloecher mit M3-Gewinde, ca. 5,5 mm Einschraubtiefe (M3 x 12 Senkkopf) | messen, sonst Schraubenlaenge anpassen |
+| 42 | Lastfall Not-Aus 100 N senkrecht + 50 N waagerecht in Bedienrichtung am Pilz | Vorgabe des Auftrags (kraeftiger Schlag) |
+| 43 | Reibbeiwert Fuss/Tisch 0,3 auch fuer den Not-Aus-Nachweis | konservativ; Rutschen erst unter mu 0,33 - Neigungsversuch |
 
 ## 16. Schwingungsentkopplung und Kupplung (Rev. 4 mit Nachtrag)
 
@@ -1365,7 +1370,8 @@ Nachtrag, Achse 238 mm) durch eine flache **Fussplatte 21** und einen
 
 Geraet mit angestecktem Kasten (ohne Kanalseite, Haut zur Haelfte,
 Verdrahtung 0,15 kg als ANNAHME) **4,76 kg**, Schwerpunkt 102 mm ueber dem
-Tisch. Aufstandsflaeche: konvexe Huelle aller 8 Fuesse (Fussplatte
+Tisch (Rev. 6 mit Not-Aus-Platte: 5,20 kg, 94 mm; Schub 8,3, Moment 7,1,
+beides 6,8, Kippwinkel 49°, Rutschen 3,5). Aufstandsflaeche: konvexe Huelle aller 8 Fuesse (Fussplatte
 x = −64/+72, z = 34/221 mm; Kasten x = 106/306, z = 66/276 mm). Geprueft
 wird jede Kippkante (`schwingung.stability`):
 
@@ -1491,6 +1497,48 @@ versetzt), Kanaldeckel auf der Haube 0,6 mm in der Rueckwand (Kanal
 | Rastarm Steuerkasten / Nocken Fussplatte (Zahn federt beim Abziehen ueber den Nocken) | 1 Paar, max. 4,4 mm³ |
 | kleinster Abstand bei 100 % | **6,2 mm** (Netzteil), alle Teile frei |
 
+
+### 17.7 Not-Aus-Platte (Rev. 6)
+
+Der Not-Aus-Zwischenstecker sitzt fest am Geraet auf der **Not-Aus-Platte
+(33, PETG, 147 g)** neben dem Steuerkasten an der Bedienseite. Die Platte
+steht auf vier Fuessen (29); die Verbindung zum Kasten traegt nichts, sie
+haelt nur.
+
+**Verbindung.** Die Schiene direkt aussen an den Kasten zu setzen haette
+den Kasten auf 243 mm verbreitert (Vorgabe P2S <= 240 mm). Deshalb ist der
+Nutblock der Ventilatorseite an der Kastenmitte in x und z gespiegelt: ein
+30 mm langer Block innen hinten an der Bedienseite (u 222-236, w 208-238,
+v 0-18) mit Nut, Rastarm und Griffmulde in der Rueckwand; die Platte traegt
+die Schiene im Fussplatten-Profil mit Rastnocken. Der Block ist nur innen
+an die Wand angesetzt (Wand nicht geschwaecht), endet 8 mm vor dem
+Bodenkanal (Leitungen zum GX12) und bleibt unter dem GX12. Der Kastenfuss
+hinten aussen sitzt dafuer 10 mm weiter innen (u 212). USB, C14, XT60 und
+GX12 bleiben frei (kleinster Abstand 8 mm zum GX12-Stecker).
+
+**Not-Aus auf der Platte.** 2x M3 x 12 Senkkopf (ISO 10642) von unten,
+Senkung 90° auf Ø6,8 in 6,5 mm Plattendicke: Kopf 0,4 mm versenkt, 4,8 mm
+Material darueber. Ein umlaufender Rand (2,4 x 10 mm, Spiel 0,5 mm) fasst
+den Not-Aus seitlich, Schlaege auf den Pilz gehen ueber Rand und Platte in
+die Fuesse, nicht ueber die Schrauben. Kabelbinder-Bruecken an beiden
+Stirnseiten entlasten Zuleitung und Kaltgeraetekabel; 230 V bleibt im
+Not-Aus-Gehaeuse.
+
+**Standsicherheit beim Schlag auf den Pilz** (100 N senkrecht + 50 N
+waagerecht in Pilzhoehe 104 mm, `schwingung.notaus_load`):
+
+| Fall | Kippen | Rutschen (mu 0,3) |
+|---|---|---|
+| Geraet mit Kasten und Platte (5,20 kg), Bedienrichtung -x | 9,9 | 0,91 (rutscht ab mu < 0,33) |
+| Geraet, ungunstigste waagerechte Richtung | 2,6 | - |
+| Platte allein (nicht verrastet, 0,50 kg) | 0,7 | 0,63 |
+
+Kippen ist mit Kasten sicher; allein wuerde die Platte um die Kastenseite
+kippen - die Schiene haelt sie. Rutschen ist mit dem konservativen
+Reibbeiwert 0,3 nicht nachgewiesen: Haftreibung der Fuesse auf dem
+Tisch messen (Neigungsversuch, README). Ein Wegrutschen um wenige
+Millimeter nach dem Ausloesen ist ungefaehrlich, der Not-Aus hat dann
+bereits geschaltet.
 
 ## 18. Vergleich Rev. 4 → Rev. 5 (mit Nachtrag)
 

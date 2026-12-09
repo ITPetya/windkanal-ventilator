@@ -1,4 +1,4 @@
-# Stueckliste (Rev. 5)
+# Stueckliste (Rev. 6)
 
 Begrenzungsquader und Massen aus `scripts/pruefskript.py` (tatsaechlich
 berechnet). Toleranzklassen nach Auslegungsbericht Abschnitt 11.
@@ -33,6 +33,10 @@ GX12-8 statt GX12-3 und GX16-8. Neu: Einlaufduese 31 und Einlaufgitter 32.
 XT60 mit M3-Senkschrauben; Hautschaeftung mit Sil-Poxy; PLA als
 Alternative fuer 09, 19, 25, 26, 31, 32. Massen und Quader unten aus dem
 Pruefskript nach dem Nachtrag.
+**Rev. 6:** Not-Aus-Platte 33 (PETG) traegt den Not-Aus-Zwischenstecker fest
+am Geraet neben dem Steuerkasten (Bedienseite); Steuerkasten 22 mit zweitem
+Nutblock hinten an der Bedienseite, Fuss hinten aussen 10 mm nach innen;
+Fuesse 29 jetzt 12 (4 Fussplatte, 4 Kasten, 4 Not-Aus-Platte). 32 Teilnummern.
 
 > **230-V-Verdrahtung im Steuerkasten (Einbaustecker -> Netzteil) nur durch eine
 > Elektrofachkraft oder unter ihrer Abnahme.** Vor dem ersten Einschalten
@@ -63,17 +67,19 @@ Pruefskript nach dem Nachtrag.
 | 19 | Zentrierlehre (Montagehilfe) | 1 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 150,3 x 150,3 x 23 | 43,6 g | Griffsteg unten | keine |
 | 20 | Ventilatortraeger | 1 | FDM (P2S) | PETG | ISO 2768-m | 199,9 x 130 x 8 | 181,5 g | liegend | 8 Einsaetze (4 Daempfer unten, 4 Zugentlastungen oben) |
 | 21 | Fussplatte | 1 | FDM (P2S) | PETG | ISO 2768-m | 215 x 167 x 16 | 292,9 g | Unterseite unten | 4 Einsaetze M3 (Daempfer unten); Schiene + Rastnocken fuer den Kasten |
-| 22 | Steuerkasten | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 77 | 471,5 g | Boden unten | 7 Einsaetze M3 (Deckel), 2 (Haube), 2 M4 (Shunt, erst Stufe 2); C14-Ausschnitt mit dem Pruefteil 30 abgestimmt; Rastarm-Schlitze frei halten |
+| 22 | Steuerkasten | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 77 | 475,2 g | Boden unten | 7 Einsaetze M3 (Deckel), 2 (Haube), 2 M4 (Shunt, erst Stufe 2); C14-Ausschnitt mit dem Pruefteil 30 abgestimmt; Rastarm-Schlitze frei halten |
 | 23 | Kastendeckel | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 20 | 258,8 g | Oberseite unten | keine (Aufkleber "230 V") |
 | 24 | *entfaellt (Rev. 5)* | - | - | - | - | - | - | - | Anschlussplatte: XT60 und GX12-8 sitzen in der Rueckwand des Steuerkastens |
 | 25 | Kabelkanal | 4 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 80 x 31,6 x 16 | 11,3 g | Boden unten | keine |
 | 26 | Kabelkanal_Deckel | 4 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) - Rasthaken in PLA bruchempfindlich | ISO 2768-m | 80 x 34,3 x 5,2 | 5,17 g | Oberseite unten | keine |
 | 27 | Zugentlastung | 2 | FDM (P2S) | PETG | ISO 2768-m | 32 x 12 x 11,9 | 1,74 g | Grundplatte unten | keine |
 | 28 | Beruehrungsschutz_230V | 1 | FDM (P2S) | PETG (rot oder mit Aufkleber "230 V") | ISO 2768-m | 93,5 x 59,3 x 48,8 | 27,4 g | Oberseite unten | keine |
-| 29 | Fuss | 8 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | Ø24 x 8 | 1,89 g | Kontaktflaeche unten, 100 % Infill | keine (4 Fussplatte, 4 Kasten; nur Stand, keine Daempfung) |
+| 29 | Fuss | 12 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | Ø24 x 8 | 1,89 g | Kontaktflaeche unten, 100 % Infill | keine (4 Fussplatte, 4 Kasten, 4 Not-Aus-Platte; nur Stand, keine Daempfung) |
 | 30 | Pruefteil_C14_Ausschnitt | 1 | FDM (P2S) | PETG | ISO 2768-m | 192 x 52,8 x 3 | 20,7 g | liegend | Einbaustecker probeweise einrasten (1,5 / 2,0 / 2,5 mm) |
 | 31 | Einlaufduese (Einlaufschutz, Rev. 5) | 1 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 216,3 x 216,3 x 30 | 326,6 g | Flansch unten | 8 Einsaetze Flansch + 6 Einsaetze Stirn; nur fuer Betrieb ohne Kanal statt Kupplung |
 | 32 | Einlaufgitter (Einlaufschutz, Rev. 5) | 1 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 216,3 x 216,3 x 8 | 115,8 g | Stirn unten, Lamellen mit voller Dicke auf dem Bett | Schlitz 8 mm; 6x M3 x 12 auf die Duese |
+
+| 33 | Notaus_Platte (Rev. 6) | 1 | FDM (P2S) | PETG | ISO 2768-m | 173,8 x 90,8 x 16,5 | 147,4 g | Unterseite unten | 2 Senkungen M3 von unten; Schiene + Rastnocken fuer den Nutblock des Kastens; 4 Fusssockel |
 
 ¹ Alternative: SLA Tough-Resin. FDM/PETG als Standard, da auf dem P2S druckbar.
 
@@ -93,7 +99,9 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | **C14-Einbaustecker mit 2-pol. Netzschalter und Sicherungshalter 5 x 20**, Snap-in, Ausschnitt 47,2 x 27,5 mm, Flachstecker 4,8 x 0,8 | 1 | **vorhanden/bestellt** | Rueckwand Steuerkasten, liegend; Wanddicke mit Pruefteil 30 |
 | **Feinsicherung T 5 A H 250 V, 5 x 20 mm, Keramik** | 2 | **vorhanden/bestellt** | F1 im Einbaustecker + Ersatz (Bemessung Elektroschema Abschnitt 3) |
 | Kaltgeraetekabel Schuko -> C13, 3G1,0 mm², ca. 2 m | 1 | **vorhanden/bestellt** | einzige Zuleitung |
-| **Not-Aus-Zwischenstecker** Schuko 230 V / 16 A, Pilztaster rastend, mit Wiederanlaufschutz | 1 | **vorhanden/bestellt** | in der Zuleitung, nicht Teil des Kastens |
+| **Not-Aus-Zwischenstecker** Schuko 230 V / 16 A, Pilztaster rastend, mit Wiederanlaufschutz (Grundflaeche 132 x 70, Lochabstand 122 mm gemessen) | 1 | **vorhanden/bestellt** | Rev. 6: auf der Not-Aus-Platte 33; Hoehe, Pilz, Abgaenge, Gewinde messen (README) |
+| Senkschraube **M3 x 12 ISO 10642** | 2 | kaufen | Not-Aus von unten an die Platte 33 (Laenge nach Einschraubtiefe im Not-Aus) |
+| Schuko-Verlaengerung 3G1,5 mm², <= 5 m | 1 | kaufen | Wandsteckdose -> Not-Aus (Elektroschema 1/4) |
 | Aderleitung H07V-K **1,0 mm²** braun, blau, gruen-gelb | je 0,3 m | **vorhanden/bestellt** | Einbaustecker -> Netzteil (L, N, PE) |
 | Vollisolierte Flachsteckhuelsen 4,8 x 0,8 fuer 0,5-1,5 mm² | 3 (+2) | **vorhanden/bestellt** | am Einbaustecker |
 | Aderendhuelsen 1,0 mm² / 0,5 mm² | nach Bedarf | **vorhanden/bestellt** |  |

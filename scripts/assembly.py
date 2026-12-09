@@ -95,7 +95,7 @@ def main():
         "17_aderkrone_ventilator", "18_daempferelement", "20_ventilatortraeger",
         "21_fussplatte", "22_steuerkasten", "23_kastendeckel",
         "25_kabelkanal", "26_kabelkanal_deckel", "27_zugentlastung", "28_beruehrungsschutz_230v",
-        "29_fuss")}
+        "29_fuss", "33_notaus_platte")}
     KA, K = P.COUPLING_AX, P.COUPLING
 
     for k in ("einlauf_start", "containment_start", "containment_end", "spinner_tip",
@@ -211,6 +211,15 @@ def main():
         part("23_kastendeckel", "Kastendeckel", "FDM", "PETG", 26, m["23_kastendeckel"].build(), 0.0,
              color=(0.45, 0.47, 0.5, 1.0), **sock),
     ]
+    # --- Rev. 6: Not-Aus-Platte an der Bedienseite ---
+    parts.append(part("33_notaus_platte", "Notaus_Platte", "FDM", "PETG", 27, m["33_notaus_platte"].build(), 0.0,
+                      color=(0.85, 0.72, 0.1, 1.0), **sock))
+    nl = SK.notaus_lage()
+    for i, (x, z) in enumerate(nl["feet"]):
+        parts.append(part(f"29_fuss_n{i+1}", f"Fuss_Notaus_{i+1}", "FDM", "TPU68D", 27,
+                          foot.translate((x, P.TABLE_Y, z)), 0.0, **sock))
+    parts.append(part("00_notaus", "Notaus_Zwischenstecker", "Kaufteil", "KAUFTEIL", 27, SK.notaus_koerper(), 0.0,
+                      purchased=True, color=(0.8, 0.1, 0.1, 1.0), **sock))
     duct, lid = m["25_kabelkanal"].build(), m["26_kabelkanal_deckel"].build()
     for i, (ax, fix, a0, v0) in enumerate(P.DUCT["segments"]):
         for key, shp, nm in (("25_kabelkanal", duct, "Kabelkanal"), ("26_kabelkanal_deckel", lid, "Kabelkanal_Deckel")):

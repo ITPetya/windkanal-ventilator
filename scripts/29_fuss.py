@@ -1,4 +1,4 @@
-"""Fuss (TPU for AMS 68D, 8 Stueck: 4 Fussplatte, 4 Steuerkasten): Ø24 x 3 mm,
+"""Fuss (TPU for AMS 68D, 12 Stueck: 4 Fussplatte, 4 Steuerkasten, 4 Not-Aus-Platte): Ø24 x 3 mm,
 Kontaktflaeche mit Kreuzrillen (1 x 0,6 mm), Zapfen Ø10 mit Widerhaken.
 Aufgabe: Standsicherheit und Rutschfestigkeit - KEINE Schwingungsdaempfung
 (das leisten die Daempferelemente 18).

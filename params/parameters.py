@@ -936,7 +936,8 @@ KASTEN = dict(
     wall=2.5, floor=3.0, lid_t=3.0,
     block=(14.0, 18.0),       # Schienenblock innen an der Ventilatorseite (u, v)
     latch_len=24.0, latch_t=2.4, latch_w=4.0, latch_tooth=1.4,   # Rastarm vor der Vorderwand
-    feet_uw=((22.0, 14.0), (222.0, 14.0), (22.0, 224.0), (222.0, 224.0)),
+    # Rev. 6: Fuss hinten an der Bedienseite 10 mm nach innen (Platz fuer den Nutblock der Not-Aus-Platte)
+    feet_uw=((22.0, 14.0), (222.0, 14.0), (22.0, 224.0), (212.0, 224.0)),
     vent_slot_w=3.0,          # mm, alle Schlitze (IP2X: Pruefinger Ø12 kommt nicht hinein)
     max_part=240.0,           # mm, Druckraum P2S (Vorgabe <= 240^3)
     psu_fan_free=20.0,        # mm, frei ueber dem Netzteilluefter (ANNAHME; Datenblatt: "frei halten")
@@ -1044,6 +1045,52 @@ DUCT["segments"] = [
     ("u", 218.0, 20.0, KASTEN["size"][1]),         # auf dem Deckel: Leitungen Ventilator -> Rueckwand
     ("u", 218.0, 125.0, KASTEN["size"][1]),
 ]
+
+# ---------------------------------------------------------------------------
+# Rev. 6: Not-Aus-Platte (33). Der Not-Aus-Zwischenstecker sitzt fest am
+# Geraet auf einer Platte neben dem Steuerkasten (Bedienseite +x). Die Platte
+# steht auf 4 Fuessen (29) und traegt an der Kastenseite eine Schiene im
+# Profil der Fussplatte (Feder mit Rastnocken). Der Kasten hat dafuer hinten
+# an der Bedienseite einen kurzen Nutblock - gespiegelt zum Nutblock an der
+# Ventilatorseite (Kasten bleibt 236 mm breit, P2S <= 240). Aufschieben von
+# hinten nach vorn, Rastarm im Kasten (Griffmulde in der Rueckwand).
+# ---------------------------------------------------------------------------
+
+NOTAUS = dict(
+    name="Not-Aus-Zwischenstecker Schuko 230 V / 16 A",
+    size=(132.0, 70.0),       # mm Grundflaeche (gemessen): laengs z x quer x
+    holes=122.0,              # mm Lochabstand laengs, mittig quer (gemessen)
+    screw="M3 x 12 Senkkopf ISO 10642 (von unten)",
+    screw_len=12.0,           # mm (Plattendicke 6,5 + ca. 5,5 Einschraubtiefe; ANNAHME Gewinde im Not-Aus)
+    height=65.0,              # mm Gehaeusehoehe ohne Pilz (ANNAHME, messen)
+    pilz_d=40.0, pilz_h=30.0, # mm Pilztaster Ø / Hoehe ueber dem Gehaeuse (ANNAHME, messen)
+    pilz_off=(0.0, 0.0),      # mm Pilzmitte gegen Gehaeusemitte (z, x) (ANNAHME Mitte, messen)
+    kabel_ein="vorn",         # Zuleitung (Kabel mit Schuko-Stecker) tritt an der vorderen Stirnseite aus (ANNAHME)
+    steckdose="hinten",       # Schuko-Steckdose fuer das Kaltgeraetekabel an der hinteren Stirnseite (ANNAHME)
+    abgang_v=20.0,            # mm Hoehe der Abgaenge ueber der Unterseite (ANNAHME, messen)
+    kg=0.35,                  # ANNAHME, wiegen
+)
+
+NOTAUS_PLATTE = dict(
+    t=6.5,                    # mm Plattendicke: Senkung 90 Grad Ø6,8 (1,7 mm tief) + 4,8 mm Material darueber,
+                              #    Fusszapfen (Bohrung 5,5 tief) mit 1 mm Deckel
+    clear=0.5,                # mm Spiel je Seite zwischen Not-Aus und Rand
+    rim_t=2.4, rim_h=10.0,    # Rand (6 Wandlinien), Hoehe ueber der Platte
+    rim_gap=40.0,             # mm Aussparung in den Stirnraendern (Kabel/Stecker)
+    csk_d=6.8,                # mm Senkung Ø an der Unterseite (M3 ISO 10642: Kopf theor. 6,72, real <= 6,0 ->
+                              #    Kopf sitzt 0,4 mm unter der Unterseite)
+    beam_w=8.0, beam_h=16.0,  # Randbalken an der Kastenseite (traegt die Schiene, wie Fussplatte)
+    end_len=18.0,             # mm Laenge der Kabelzone an jeder Stirnseite (Kabelbinder-Bruecken)
+    rear_over=10.0,           # mm Platte (und Schiene) ragt hinten ueber die Kastenrueckwand
+    block_len=30.0,           # mm Nutblock im Kasten (w = SW - 30 .. SW; davor 8 mm frei fuer die Leitungen
+                              #    vom Bodenkanal zum GX12)
+    groove_end=3.0,           # mm Stirnwand am geschlossenen Nutende
+    feet_inset=13.0,          # mm Fussmitte vom Plattenrand
+    load_v=100.0,             # N senkrecht auf den Pilz (Vorgabe)
+    load_h=50.0,              # N waagerecht in Bedienrichtung (-x, auf das Geraet zu) am Pilz (Vorgabe)
+)
+NOTAUS_PLATTE["gap"] = KASTEN["gap"]
+
 
 ELECTRICS = dict(
     stage=1,
@@ -1399,7 +1446,7 @@ PRINT_ORIENT = {
     1: "-Z", 2: "+Z", 6: "+Z", 7: "+Z", 8: "-Z", 9: "-Z", 10: "-Z", 11: "-Z",
     14: "-Z", 15: "-Z", 16: "-Z", 17: "-Z", 18: "-Y", 19: "-Z", 20: "-Y",
     21: "-Y", 22: "-Y", 23: "+Y", 25: "-Y", 26: "+Y", 27: "-Y", 28: "+Y",
-    29: "-Y", 30: "-Y", 31: "-Z", 32: "-Z",
+    29: "-Y", 30: "-Y", 31: "-Z", 32: "-Z", 33: "-Y",
 }
 
 PRINT_SLS = dict(
@@ -1462,10 +1509,11 @@ PARTS = [
     dict(nr=26, name="Kabelkanal_Deckel", process="FDM", material="PETG", qty=4),
     dict(nr=27, name="Zugentlastung", process="FDM", material="PETG", qty=2),
     dict(nr=28, name="Beruehrungsschutz_230V", process="FDM", material="PETG", qty=1),
-    dict(nr=29, name="Fuss", process="FDM", material="TPU68D", qty=8),
+    dict(nr=29, name="Fuss", process="FDM", material="TPU68D", qty=12),
     dict(nr=30, name="Pruefteil_C14_Ausschnitt", process="FDM", material="PETG", qty=1),
     dict(nr=31, name="Einlaufduese", process="FDM", material="PETG", qty=1),
     dict(nr=32, name="Einlaufgitter", process="FDM", material="PETG", qty=1),
+    dict(nr=33, name="Notaus_Platte", process="FDM", material="PETG", qty=1),
 ]
 
 
@@ -1473,10 +1521,10 @@ PARTS = [
 # 12. Berechnungsdokumentation (docs/pdf, scripts/berechnungen.py)
 # ---------------------------------------------------------------------------
 
-REVISION = 5                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev5.pdf
-REVISION_LABEL = "Rev. 5 mit Nachtrag"
+REVISION = 6                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev6.pdf
+REVISION_LABEL = "Rev. 6 (Not-Aus-Platte)"
 # Revisionsvergleich: Parameterdatei dieser Commits wird aus git gelesen
-REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e"}
+REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e", 5: "0d1f9e1"}
 
 # Saugender Eiffel-Windkanal vor dem Ventilator (Kapitel 1-2 der Berechnungen).
 # Die Vorgabe 250 Pa ist der Totaldruck des Ventilators; hier wird

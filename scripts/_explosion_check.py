@@ -62,15 +62,16 @@ def _is_snap(a, b):
     na, nb = sorted((a, b))
     duct = (na.startswith("25_kabelkanal_") and nb.startswith("26_kabelkanal_deckel_")
             and na.rsplit("_", 1)[1] == nb.rsplit("_", 1)[1])
-    foot = nb.startswith("29_fuss_") and na.startswith(("21_fussplatte", "22_steuerkasten"))
-    latch = (na, nb) == ("21_fussplatte", "22_steuerkasten")
+    foot = (nb.startswith("29_fuss_") and na.startswith(("21_fussplatte", "22_steuerkasten"))) or \
+        (na.startswith("29_fuss_") and nb.startswith("33_notaus_platte"))
+    latch = (na, nb) in (("21_fussplatte", "22_steuerkasten"), ("22_steuerkasten", "33_notaus_platte"))
     return duct or foot or latch
 
 
 def _snap_limit(a, b):
     if "29_fuss_" in a + b:
         return _foot_snap_volume()
-    if "21_fussplatte" in a + b and "22_steuerkasten" in a + b:
+    if "22_steuerkasten" in a + b and ("21_fussplatte" in a + b or "33_notaus_platte" in a + b):
         return _latch_volume()
     return _snap_volume()
 
@@ -167,14 +168,15 @@ def run(manifest=None, verbose=True):
         for (a, b), (n, vm, f0, f1) in sorted(pairs.items(), key=lambda kv: -kv[1][1]):
             print(f"    Paar {a} / {b}: {n} Stellungen, max {vm:.1f} mm3, {f0*100:.1f}-{f1*100:.1f} %")
         if snap:
-            sl = {k: v for k, v in snap.items() if k == ("21_fussplatte", "22_steuerkasten")}
+            sl = {k: v for k, v in snap.items() if k in (("21_fussplatte", "22_steuerkasten"),
+                                                           ("22_steuerkasten", "33_notaus_platte"))}
             sd = {k: v for k, v in snap.items() if "29_" not in k[0] + k[1] and k not in sl}
             sf = {k: v for k, v in snap.items() if "29_" in k[0] + k[1]}
             if sd:
                 print(f"  Rastverbindungen Kanal/Deckel: {len(sd)} Paare, Haken federn ueber den Wulst "
                       f"(max {max(sd.values()):.0f} mm3 <= {v_snap:.0f} mm3 Hakenvolumen)")
             if sl:
-                print(f"  Rastarm Steuerkasten / Nocken Fussplatte: Zahn federt beim Abziehen ueber den Nocken "
+                print(f"  Rastarme Steuerkasten / Nocken Fussplatte und Not-Aus-Platte: Zahn federt beim Abziehen ueber den Nocken "
                       f"(max {max(sl.values()):.1f} mm3 <= {_latch_volume():.1f} mm3)")
             if sf:
                 print(f"  Rastverbindungen Fuss/Boden: {len(sf)} Paare, Widerhaken federn aus den Hinterschnitten "

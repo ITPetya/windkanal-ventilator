@@ -49,7 +49,9 @@ PURCHASED_KG = {
     "00_c14_einbaustecker": 0.060,                     # ANNAHME
     "00_lochraster_esp32": 0.040,                      # ANNAHME (Platine, DevKit, Buchsen, Klemmen)
     "00_dcdc": 0.015,                                  # ANNAHME
+    "00_notaus": P.NOTAUS["kg"],                       # ANNAHME (wiegen)
 }
+NOTAUS_KEYS = ("33_", "00_notaus", "29_fuss_n")
 WIRING_KG = 0.12                                       # ANNAHME Leitungen, Stecker, Schrauben im Sockel
 E_PETG_PRINT = 1500.0                                  # MPa, gedruckt mit Infill (ANNAHME, konservativ)
 
@@ -395,7 +397,42 @@ def feet_points():
     KA = P.KASTEN
     pts = [tuple(f) for f in P.FUSSPLATTE["feet"]]
     pts += [(KA["x0"] + u, KA["z0"] + w) for (u, w) in KA["feet_uw"]]
+    pts += notaus_feet()
     return pts
+
+
+def notaus_feet():
+    from scripts import _sockel as SK
+    return [tuple(f) for f in SK.notaus_lage()["feet"]]
+
+
+def notaus_load(items, pts, d_h=(-1.0, 0.0)):
+    """Druck auf den Pilz: F_v senkrecht + F_h waagerecht (Richtung d_h in x, z)
+    in Pilzhoehe. Kippen um alle Kanten der Aufstandsflaeche, Rutschen."""
+    from scripts import _sockel as SK
+    NP = P.NOTAUS_PLATTE
+    m, cg, _ = combine(items)
+    W = m * G_ACC
+    px, py, pz = SK.notaus_lage()["pilz"]
+    h = (py - P.TABLE_Y) * 1e-3
+    fv, fh = NP["load_v"], NP["load_h"]
+    hull = _hull(pts)
+    sf, worst = [], None
+    for i in range(len(hull)):
+        a, b = np.array(hull[i]), np.array(hull[(i + 1) % len(hull)])
+        t = (b - a) / np.linalg.norm(b - a)
+        n = np.array([t[1], -t[0]])
+        d_cg = float(np.dot(a - np.array((cg[0], cg[2])), n)) * 1e-3
+        d_p = float(np.dot(a - np.array((px, pz)), n)) * 1e-3
+        over = fh * h * max(0.0, float(np.dot(d_h, n))) + max(0.0, -fv * d_p)
+        rest = W * d_cg + max(0.0, fv * d_p)
+        if over > 0:
+            sf.append(rest / over)
+            if worst is None or rest / over < worst[0]:
+                worst = (rest / over, d_cg, d_p)
+    return dict(m=m, W=W, h_pilz=h, sf_tip=min(sf) if sf else float("inf"),
+                d_cg=worst[1] if worst else None, d_p=worst[2] if worst else None,
+                sf_slide=MU_FLOOR * (W + fv) / fh, mu_req=fh / (W + fv))
 
 
 def _hull(pts):
@@ -459,9 +496,19 @@ def stability(pm):
     allp = one(every, feet_points())
     box_keys = lambda k: k.startswith(("22_", "23_", "25_", "26_", "28_", "00_netzteil", "00_c14",
                                        "00_lochraster", "00_dcdc")) or k.startswith("29_fuss_k")
-    alone = [it for it in every if not box_keys(it[0]) and it[0] != "verdrahtung"]
+    alone = [it for it in every if not box_keys(it[0]) and it[0] != "verdrahtung"
+             and not it[0].startswith(NOTAUS_KEYS)]
     fan = one(alone, [tuple(f) for f in P.FUSSPLATTE["feet"]])
     allp["ohne_kasten"] = fan
+    # Rev. 6: Not-Aus-Platte, Druck auf den Pilz (Vorgabe 100 N senkrecht + 50 N waagerecht)
+    plate = [it for it in every if it[0].startswith(NOTAUS_KEYS)]
+    allp["notaus"] = dict(
+        geraet=notaus_load(every, feet_points()),                       # Bedienrichtung -x (auf das Geraet zu)
+        geraet_alle=min((notaus_load(every, feet_points(), d) for d in ((-1, 0), (1, 0), (0, 1), (0, -1))),
+                        key=lambda r: r["sf_tip"]),
+        platte=notaus_load(plate, notaus_feet()),                       # Platte allein (Schiene nicht verrastet)
+        platte_alle=min((notaus_load(plate, notaus_feet(), d) for d in ((-1, 0), (1, 0), (0, 1), (0, -1))),
+                        key=lambda r: r["sf_tip"]))
     return allp
 
 
@@ -512,7 +559,8 @@ def aufstellung_modes(pm):
     land = ((3.0 - gw) / 3.0) ** 2
     Ez = K["tpu68_e_z"]
     kf = 1.0 / (gd / (Ez * Af * land) + (FO["h"] - gd) / (Ez * Af))      # N/mm
-    m_s = sum(m for k, m, c, I, fr, ds, f in pm if fr and not k.startswith(("21_", "29_fuss_p"))) + WIRING_KG
+    m_s = sum(m for k, m, c, I, fr, ds, f in pm
+              if fr and not k.startswith(("21_", "29_fuss_p") + NOTAUS_KEYS)) + WIRING_KG
     out["fuesse"] = dict(k=kf, f=math.sqrt(4 * kf * 1e3 / m_s) / (2 * math.pi), m=m_s)
     out["f_min"] = min(v["f"] for v in out.values() if isinstance(v, dict))
     return out

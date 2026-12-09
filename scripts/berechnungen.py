@@ -989,6 +989,7 @@ def build(R):
         .bew(">= 3 nominal, >= 2,5 obere Abschaetzung", fr / max(fn) >= 3 and fr / max(fu) >= 2.5,
              "Beim Hochlauf wird der Resonanzbereich unter ca. 1800 1/min schnell durchfahren.")
     sb = sw["stab"]
+    SW_MU = swk["mu"]
     k.nachweis("Standsicherheit (Kippen, Rutschen)", "Kippt oder rutscht das Geraet durch Schub oder Anlaufmoment?") \
         .g("m", sb["m"], "kg", "Geraet mit Kasten (CAD + Kaufteile)", 2).g("h", sb["h"], "mm", "Schwerpunkthoehe", 0) \
         .g('a_"min"', sb["d_min"] * 1000, "mm", "kleinster Hebel zur Kippkante", 0) \
@@ -1000,6 +1001,33 @@ def build(R):
         .erg(f'S_"Schub" = {v(sb["sf_thrust"], 1)} , quad S_"Moment" = {v(sb["sf_torque"], 1)} , quad S_"beides" = {v(sb["sf_both"], 1)} , quad S_"Rutsch" = {v(sb["sf_slide"], 1)}') \
         .bew(">= 3 / 3 / 2 / 2", sb["sf_thrust"] >= 3 and sb["sf_torque"] >= 3 and sb["sf_both"] >= 2 and sb["sf_slide"] >= 2,
              f"Ventilator allein (Kasten abgezogen): Moment-Sicherheit {f(sb['ohne_kasten']['sf_torque'], 1)} -> nur mit angestecktem Kasten betreiben.")
+    # Rev. 6: Not-Aus-Platte
+    NPd, NAd = P.NOTAUS_PLATTE, P.NOTAUS
+    nst = sb.get("notaus")
+    if nst:
+        g_, pa_ = nst["geraet"], nst["platte"]
+        k.nachweis("Not-Aus-Platte: Druck auf den Pilz (Kippen, Rutschen)",
+                   "Kippt oder rutscht das Geraet, wenn jemand kraeftig auf den Not-Aus schlaegt?") \
+            .g('F_v', NPd["load_v"], "N", "senkrecht auf den Pilz (Vorgabe)", 0) \
+            .g('F_h', NPd["load_h"], "N", "waagerecht in Bedienrichtung -x (Vorgabe)", 0) \
+            .g('h_"P"', g_["h_pilz"] * 1000, "mm", "Pilzoberkante ueber dem Tisch", 0,
+               annahme=(f"Not-Aus {f(NAd['height'], 0)} mm hoch, Pilz Ø{f(NAd['pilz_d'], 0)} x {f(NAd['pilz_h'], 0)} mm, "
+                        f"mittig, {f(NAd['kg'], 2)} kg", "nur Grundflaeche und Lochbild gemessen",
+                        "Not-Aus: Hoehe, Pilzlage und -hoehe, Kabel-/Steckerabgaenge messen, wiegen")) \
+            .g("m", g_["m"], "kg", "Geraet mit Kasten und Not-Aus-Platte", 2) \
+            .g('m_"Pl"', pa_["m"], "kg", "Not-Aus-Platte mit Not-Aus", 3) \
+            .g("mu", SW_MU, "", "Reibbeiwert Fuss/Tisch", 2) \
+            .such("S_Kipp (alle Kanten der Aufstandsflaeche), S_Rutsch") \
+            .formel('S_"Kipp" = (m g a_"S" + F_v a_"P")/(F_h h_"P") , quad S_"Rutsch" = (mu (m g + F_v))/F_h', "Gross") \
+            .ein(f'S_"Kipp" = ({v(g_["W"], 1, "N")} dot {v(g_["d_cg"] * 1000, 0, "mm")} + {v(NPd["load_v"], 0, "N")} dot '
+                 f'{v(g_["d_p"] * 1000, 0, "mm")})/({v(NPd["load_h"], 0, "N")} dot {v(g_["h_pilz"] * 1000, 0, "mm")})') \
+            .ein(f'S_"Rutsch" = ({v(SW_MU, 2)} dot ({v(g_["W"], 1, "N")} + {v(NPd["load_v"], 0, "N")}))/{v(NPd["load_h"], 0, "N")}') \
+            .erg(f'S_"Kipp" = {v(g_["sf_tip"], 1)} , quad S_"Rutsch" = {v(g_["sf_slide"], 2)} quad (mu_"noetig" = {v(g_["mu_req"], 2)})') \
+            .bew("S_Kipp >= 1,5 (Pruefskript); Rutschen informativ", g_["sf_tip"] >= 1.5,
+                 f"Platte allein (Schiene nicht verrastet) S_Kipp {f(pa_['sf_tip'], 2)}: sie kippt um die Kastenseite - "
+                 "die Schiene haelt sie, getragen wird nichts (Fuesse unter der Platte). "
+                 f"Rutschen: mit mu 0,3 S {f(g_['sf_slide'], 2)}; das Geraet rutscht erst ab mu < {f(g_['mu_req'], 2)} - "
+                 "Haftreibung der Fuesse auf dem Tisch messen (Neigungsversuch).")
     so = sw["sockel"]
     k.tabelle("Eigenfrequenzen der Aufstellung (Plattenmodelle)", ["Bauteil", "f [Hz]", "Grenze"], [
         ["Fussplatte", f(so["fussplatte"]["f"], 0), f">= 1,5·f_rot = {f(1.5 * fr, 0)} Hz"],

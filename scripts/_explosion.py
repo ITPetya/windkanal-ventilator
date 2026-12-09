@@ -38,6 +38,7 @@ def stages(keys):
     blades = sorted(k for k in keys if k.startswith("04_schaufel_rotor"))
     kasten = [k for k in keys if k.startswith(("22_", "23_", "25_", "26_", "28_", "29_fuss_k",
                                                 "00_netzteil", "00_c14", "00_lochraster", "00_dcdc"))]
+    notaus = [k for k in keys if k.startswith(("33_", "00_notaus", "29_fuss_n"))]
     return [
         dict(name="Aderkrone A", keys=["16_aderkrone_diffusor"], dir=-Z),
         dict(name="Klemmring A", keys=["14_klemmring_diffusor"], dir=-Z),
@@ -56,6 +57,9 @@ def stages(keys):
         dict(name="Motor", keys=["00_motor_glocke", "00_motor_grundplatte"], dir=-Z),
         dict(name="Motoradapter", keys=["07_motoradapter"], dir=-Z),
         dict(name="Zugentlastungen Ventilator", keys=["27_zugentlastung_1", "27_zugentlastung_2"], dir=-Z),
+        dict(name="Not-Aus-Platte abziehen", keys=notaus, dir=Z),   # Rastarm (Rueckwand) anheben, nach hinten
+        dict(name="Not-Aus", keys=["00_notaus"], dir=Y),
+        dict(name="Fuesse Not-Aus-Platte", keys=[k for k in keys if k.startswith("29_fuss_n")], dir=-Y),
         dict(name="Steuerkasten abziehen", keys=kasten, dir=Z),     # Rastarm anheben, nach hinten von der Schiene
         dict(name="Fussplatte", keys=["21_fussplatte"] + [k for k in keys if k.startswith("29_fuss_p")], dir=-Y),
         dict(name="Fuesse Fussplatte", keys=[k for k in keys if k.startswith("29_fuss_p")], dir=-Y),

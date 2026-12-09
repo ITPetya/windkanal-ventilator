@@ -17,7 +17,8 @@ Daneben steckt werkzeuglos der **Steuerkasten** (ein Druckteil) mit
 Netzteil Mean Well LRS-350-24, C14-Einbaustecker (Schalter, Sicherung),
 klassischem ESP32-DevKit, DC/DC-Wandler und Kabelkanaelen; zum Ventilator
 gehen nur GX12-8 (Signale) und XT60 (Motor). Ins Geraet geht nur ein
-Kaltgeraetekabel, der Not-Aus ist ein Zwischenstecker in der Zuleitung.
+Kaltgeraetekabel, der Not-Aus ist ein Zwischenstecker in der Zuleitung
+(Rev. 6: fest am Geraet auf der Not-Aus-Platte 33 an der Bedienseite).
 Mit dem Diffusor ist der Ventilator nur ueber eine kurze Kupplung
 verbunden: eine 1-mm-Silikonhaut als glatte Kanalwand, geschuetzt (nicht
 gestuetzt) von verzweigten 68D-Adern; ohne Kanal laeuft er nur mit
@@ -296,6 +297,10 @@ und hier markiert. Nach dem Messen nur den Parameter aendern und
 | Shunt (Stufe 2) | `CTRL["shunt_holes"]` | Lochabstand der Befestigungsloecher | 70 mm |
 | INA226-Modul (Stufe 2) | `CTRL["ina"]` | Laenge x Breite | 23 x 20 mm |
 | Netzteil LRS-350-24 | `PSU[...]` | nur pruefen: Bohrbild Boden 150 x 50 mm, M4, Einschraubtiefe max. 3 mm | Datenblatt |
+| Not-Aus-Zwischenstecker (Rev. 6, Platte 33) | `NOTAUS["height"]`, `["pilz_d"]`, `["pilz_h"]`, `["pilz_off"]` | Gehaeusehoehe ohne Pilz, Pilz-Ø und Hoehe ueber dem Gehaeuse, Lage der Pilzmitte gegen die Gehaeusemitte | 65 / 40 / 30 mm, mittig |
+| Not-Aus-Zwischenstecker | `NOTAUS["kabel_ein"]`, `["steckdose"]`, `["abgang_v"]` | An welcher Seite treten Zuleitung und Steckdose aus, in welcher Hoehe; passen sie durch die 40-mm-Aussparungen im Rand (`NOTAUS_PLATTE["rim_gap"]`)? | Zuleitung vorn, Steckdose hinten, 20 mm hoch |
+| Not-Aus-Zwischenstecker | `NOTAUS["screw_len"]`, `["kg"]` | Gewinde in den Befestigungsloechern (M3? Tiefe), Masse | M3, ca. 5,5 mm Einschraubtiefe (M3 x 12); 0,35 kg |
+| Geraetefuesse auf dem Tisch | `MU_FLOOR` (scripts/schwingung.py) | Haftreibung: Geraet mit Not-Aus-Platte auf die Tischplatte stellen, Platte langsam schraeg stellen bis es rutscht, mu = tan(Winkel). Der Not-Aus-Nachweis braucht mu >= ca. 0,33 | 0,3 |
 
 ## Mobiler 3D-Viewer
 

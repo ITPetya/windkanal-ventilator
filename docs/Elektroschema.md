@@ -1,11 +1,11 @@
-# Elektroschema Steuerkasten, Stufe 1 (Rev. 5)
+# Elektroschema Steuerkasten, Stufe 1 (Rev. 6)
 
 Verdrahtung im Steuerkasten (22) neben dem Ventilator: Kaltgeraete-
 Einbaustecker mit Schalter und Sicherung, Netzteil Mean Well LRS-350-24,
 DC/DC-Wandler, ESP32-DevKit auf Lochraster, Steckverbinder zum Ventilator
 (XT60 und GX12-8 in der Rueckwand). Mechanische Lage: `scripts/_sockel.py`,
-Teile 21-30. Parameter: `params/parameters.py` (`KASTEN`, `PSU`, `INLET`,
-`HOOD`, `CTRL`, `CONN`, `ELECTRICS`).
+Teile 21-30 und 33 (Not-Aus-Platte, Rev. 6). Parameter: `params/parameters.py` (`KASTEN`, `PSU`, `INLET`,
+`HOOD`, `CTRL`, `CONN`, `ELECTRICS`, `NOTAUS`).
 Datenblaetter: Mean Well LRS-350-SPEC (Stand 2025-09-12) und
 Installationsanleitung "Enclosed Type".
 
@@ -24,11 +24,15 @@ Befestigungspunkte, freie Pins der GX12-8), aber nicht bestueckt.
 ## 1. Uebersicht
 
 ```
- Steckdose 230 V
+ Wandsteckdose 230 V
     |
- [S0] Not-Aus-Zwischenstecker (Schuko, rastend, Wiederanlaufschutz) - nicht Teil des Kastens
+ Schuko-Verlaengerung 3G1,5 mm2 (<= 5 m, Kabeltrommel ganz abgewickelt, keine Mehrfachsteckdosen-Kaskade)
     |
- Kaltgeraetekabel 3G1,0 mm2 (Schuko -> C13)
+ [S0] Not-Aus-Zwischenstecker (Schuko, rastend, Wiederanlaufschutz)
+    |   Rev. 6: fest am Geraet auf der Not-Aus-Platte (33) an der Bedienseite;
+    |   230 V nur im Gehaeuse des Not-Aus, Zuleitung und Kaltgeraetekabel an der Platte zugentlastet
+    |
+ Kaltgeraetekabel 3G1,0 mm2 (Schuko -> C13), um die hintere Kastenecke zum C14
     |
  [X0] C14-Einbaustecker mit 2-pol. Netzschalter S1 und Sicherungslade F1 (T 5 A H, 5 x 20)
     |  L (braun) ---- 1,0 mm2 ---- Klemme 1  AC/L  \
@@ -56,7 +60,13 @@ Befestigungspunkte, freie Pins der GX12-8), aber nicht bestueckt.
 Bezeichnungen: S = Schalter, F = Sicherung, G = Netzteil, U = Wandler,
 A = Baugruppe, X = Steckverbinder, R = Widerstand.
 
-**Not-Aus.** Der Not-Aus-Zwischenstecker trennt das ganze Geraet vom Netz
+**Not-Aus.** Rev. 6: Der Zwischenstecker haengt nicht mehr an der
+Wandsteckdose, sondern ist auf die Not-Aus-Platte (33) geschraubt, die
+werkzeuglos am Steuerkasten verrastet ist (Montageanleitung 29a-29c). Er
+sitzt damit immer direkt am Bedienplatz. Die Verlaengerung zur
+Wandsteckdose liegt **vor** dem Not-Aus: Ziehen am Verlaengerungskabel
+zieht an der Zugentlastung der Platte, nicht am Not-Aus.
+Der Not-Aus-Zwischenstecker trennt das ganze Geraet vom Netz
 (Netzteil, Steuerung, Motor). Der Motor trudelt aus (Haltezeit des
 Netzteils typ. 16 ms bei 230 V). Der Zwischenstecker muss einen
 **Wiederanlaufschutz** haben: Nach Netzausfall oder Entriegeln schaltet
@@ -108,7 +118,8 @@ typ. >= 20 A), Dauer der Einschaltstromspitze (hier 3 ms).
 
 | Strecke | Strom | Leitung | Querschnitt | Enden |
 |---|---|---|---|---|
-| Steckdose -> Zwischenstecker -> C14 | <= 3,4 A | Kaltgeraetekabel H05VV-F 3G1,0 (fertig) | 1,0 mm² | Schuko / C13 |
+| Wandsteckdose -> Not-Aus (Rev. 6: Verlaengerung) | <= 3,4 A | Schuko-Verlaengerung H05VV-F 3G1,5, <= 5 m (fertig) | 1,5 mm² | Schuko / Schuko-Kupplung |
+| Not-Aus -> C14 | <= 3,4 A | Kaltgeraetekabel H05VV-F 3G1,0 (fertig) | 1,0 mm² | Schuko / C13 |
 | C14 -> Netzteil L, N | <= 3,4 A | H07V-K braun / blau | **1,0 mm²** | vollisolierte Flachsteckhuelsen 4,8 x 0,8 / isolierte Gabelkabelschuhe M3,5 |
 | C14 PE -> Netzteil FG | Schutzleiter | H07V-K gruen-gelb | **1,0 mm²** (= Zuleitung) | vollisolierte Flachsteckhuelse / Gabelkabelschuh M3,5 |
 | Netzteil +V (9), -V (4) -> XT60 | <= 14,6 A (max. 20,4 A Begrenzung) | Silikonlitze rot / schwarz | **AWG 12 (3,3 mm²)** | Gabelkabelschuh M3,5 fuer 4-6 mm² / XT60 geloetet |
@@ -174,7 +185,7 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 
 | Pos | Teil | Typ / Wert |
 |---|---|---|
-| S0 | Not-Aus-Zwischenstecker | Schuko 230 V / 16 A, Pilztaster rastend, **mit Wiederanlaufschutz** (Kaufteil, nicht Teil des Kastens) |
+| S0 | Not-Aus-Zwischenstecker | Schuko 230 V / 16 A, Pilztaster rastend, **mit Wiederanlaufschutz** (Kaufteil; Rev. 6: auf der Not-Aus-Platte 33 am Geraet, 2x M3 x 12 Senkkopf von unten) |
 | - | Netzkabel | Kaltgeraetekabel Schuko -> C13, 3G1,0 mm², ca. 2 m |
 | X0 | Einbaustecker | IEC C14 mit 2-pol. Netzschalter und Sicherungslade 5 x 20 mm; Ausschnitt 47,2 x 27,5 (+0,2) mm, Frontrahmen 50 x 30,8 mm, Einbautiefe ca. 29,7 mm, Flachstecker 4,8 x 0,8 mm; liegend in der Rueckwand, Wanddicke am Ausschnitt `INLET["panel_t"]` (Pruefteil 30) |
 | F1 | Geraetesicherung | T 5 A H 250 V, 5 x 20 mm (2 Stueck: eingesetzt + Ersatz) |
@@ -194,7 +205,11 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
    montiert, keine blanken Leiter ausserhalb der Haube, Klemmen 1-3
    angezogen (0,8-1,0 N·m).
 2. Schutzleiter: Durchgang PE-Kontakt des Kaltgeraetekabels ->
-   Netzteilgehaeuse < 0,3 Ohm (DIN VDE 0701-0702).
+   Netzteilgehaeuse < 0,3 Ohm (DIN VDE 0701-0702). Rev. 6: zusaetzlich
+   vom Schuko-Stecker der Verlaengerung durch Not-Aus und Kaltgeraetekabel
+   messen (ganze Zuleitung). Not-Aus-Gehaeuse unbeschaedigt, Schrauben
+   von unten beruehren keine Leiter (nur in die vorgesehenen
+   Befestigungsloecher).
 3. Isolationswiderstand L+N gegen PE bei 500 V DC: >= 1 MOhm (Netzteil
    laut Datenblatt >= 100 MOhm).
 4. Ableitstrom (Ersatzableitstrom oder Differenzstrom) <= 3,5 mA
