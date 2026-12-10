@@ -140,11 +140,14 @@ def open_factor(aabbs, key, sheet_t, around):
     return (r_obst + GAP_R) / (r_out - sheet_t)
 
 
-def plan(aabbs, keys=None, sheet_t=1.0):
+def plan(aabbs, keys=None, sheet_t=1.0, stage_list=None):
     """aabbs: key -> (lo, hi) in Einbaulage. Rueckgabe: (stufen, s je Stufe,
-    Segmente je Teil)."""
+    Segmente je Teil). stage_list: eigene Stufen (gleiches Format wie
+    stages(), z. B. fuer die Messeinrichtung in export_viewer_systeme.py);
+    ohne Angabe die Stufen des Ventilators."""
     keys = list(aabbs) if keys is None else keys
-    st = [s for s in stages(keys) if s["keys"] and all(k in aabbs for k in s["keys"])]
+    src = stages(keys) if stage_list is None else stage_list
+    st = [dict(s) for s in src if s["keys"] and all(k in aabbs for k in s["keys"])]
     for s_ in st:
         if s_.get("open"):
             s_["coil"] = open_factor(aabbs, s_["keys"][0], sheet_t, "01_einlaufmodul")
@@ -205,7 +208,7 @@ def plan(aabbs, keys=None, sheet_t=1.0):
                 if not js:
                     js = [j for j in range(k) if m in st[j]["keys"] and q not in st[j]["keys"]
                           and np.allclose(_dir(st[j], m, centers), -d)]
-                if not js and st[k]["dir"] == "radial":
+                if not js and isinstance(st[k]["dir"], str) and st[k]["dir"] == "radial":
                     # Rev. 5 Nachtrag: radial auffaechernde Schaufeln - eine fruehere Querstufe
                     # (Abheben in -Z) aendert den radialen Abstand nicht; sonst Endlosschleife.
                     return None
@@ -215,7 +218,8 @@ def plan(aabbs, keys=None, sheet_t=1.0):
                 return js[-1] if js else None
 
             fixed = [lim for lim, q, d, m in limits if pushable(q, d, m) is None]
-            want = max(req, min(S_MIN, max(min(fixed, default=1e9), 0.0))) + push[k]
+            s_min = st[k].get("s_min", S_MIN)
+            want = max(req, min(s_min, max(min(fixed, default=1e9), 0.0)), st[k].get("s_force", 0.0)) + push[k]
             if abs(want - s[k]) > 1e-6:
                 s[k] = want
                 changed = True

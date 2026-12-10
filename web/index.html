@@ -18,13 +18,20 @@
 
 <canvas id="viewer"></canvas>
 
-<div id="systemBar" class="system-bar" hidden>
-  <button class="sys-btn active" data-sys="alle">Alles</button>
-  <button class="sys-btn" data-sys="kanal">Windkanal</button>
-  <button class="sys-btn" data-sys="mess">Messeinrichtung</button>
-  <button class="sys-btn" data-sys="turbine">Turbine</button>
+<div id="topArea" class="top-area">
+  <div id="systemBar" class="system-bar" hidden>
+    <button class="sys-btn active" data-sys="alle">Alles</button>
+    <button class="sys-btn" data-sys="kanal">Windkanal</button>
+    <button class="sys-btn" data-sys="mess">Messeinrichtung</button>
+    <button class="sys-btn" data-sys="turbine">Turbine</button>
+  </div>
+  <div id="variantBar" class="system-bar variant-bar" hidden>
+    <span class="variant-label">Messstrecke:</span>
+    <button class="sys-btn active" data-variant="messeinrichtung">Messeinrichtung</button>
+    <button class="sys-btn" data-variant="versuchskammer">Versuchskammer</button>
+  </div>
+  <p id="systemHint" class="system-hint" hidden></p>
 </div>
-<p id="systemHint" class="system-hint" hidden></p>
 
 <div id="loading">
   <div class="spinner"></div>
@@ -74,6 +81,13 @@
   <div class="row">
     <button id="sectionFlip" class="chip">Seite umschalten ⇄</button>
   </div>
+  <div class="row seg-group" id="capModeGroup">
+    <span class="row-label">Schnittfläche</span>
+    <button class="seg active" data-cap="part">Bauteilfarbe</button>
+    <button class="seg" data-cap="unit">Einheitsfarbe</button>
+    <input type="color" id="capColor" value="#ff8a3d" title="Einheitsfarbe der Schnittfläche">
+  </div>
+  <p class="hint">Bauteilfarbe: Füllfläche etwas dunkler als das Bauteil. Durchsichtige Teile (Platzhalter, PMMA) ohne Füllfläche.</p>
 </div>
 
 <div id="explodeSheet" class="sheet" hidden>
@@ -92,12 +106,20 @@
   <h2>Simulation</h2>
   <p id="simBanner" class="banner">Auslegungsrechnung, keine CFD – Mittelschnitt-/Schnittmodell mit Affinitätsgesetzen (Bericht Abschnitt 4–8)</p>
 
-  <div class="row seg-group" id="simSysGroup">
-    <button class="seg active" data-sys="kanal">mit Kanal</button>
-    <button class="seg" data-sys="frei">ohne Kanal (Einlaufschutz)</button>
-    <button class="seg" data-sys="kanal_diffusor">mit Kanal + Austrittsdiffusor</button>
-    <button class="seg" data-sys="frei_diffusor">ohne Kanal + Austrittsdiffusor</button>
+  <p id="simVariant" class="variant-info"></p>
+  <div id="simNoTurbine" class="notice" hidden>
+    <p>In dieser Ansicht ist keine Turbine eingeblendet – Kennlinie und Betriebspunkt sind ausgeschaltet.</p>
+    <button id="simToAll" class="chip">Turbine einblenden (Ansicht „Alles“)</button>
   </div>
+  <div id="simPolar" hidden>
+    <h3>Polare (Messeinrichtung)</h3>
+    <div class="row">
+      <label class="switch-label"><input type="checkbox" id="simPolarRun" checked> Anstellwinkel durchfahren (−10 … +20°, wie im Messbetrieb)</label>
+    </div>
+    <p id="simAlpha" class="alpha">α = 0,0°</p>
+    <p class="hint">Profil, Endscheiben, Welle und Schneckenrad drehen um die Modellachse, die Schnecke dreht 20-mal so schnell um ihre eigene Achse. Zwischen zwei Punkten fährt die Traverse einmal durch den Nachlauf.</p>
+  </div>
+  <div id="simTurbine">
   <div class="row slider-row">
     <label for="simN">Drehzahl</label>
     <div class="slider-wrap">
@@ -142,6 +164,7 @@
   </div>
   <p id="simCsvInfo" class="hint"></p>
   <div id="simCsvOut" class="csvout"></div>
+  </div>
 </div>
 
 <nav id="toolbar">

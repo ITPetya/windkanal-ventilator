@@ -60,8 +60,29 @@ const frameHooks = [];
  * Schnittflaechen-Fuellfarbe je Werkstoff)
  * ------------------------------------------------------------------- */
 
-const CAP_COLOR = 0xff8a3d; // Schnittflaechen-Fuellfarbe (alle Werkstoffe)
-const HIGHLIGHT_COLOR = new THREE.Color(0x5bb6ff);
+// Schnittflaechen-Fuellfarbe: Standard je Bauteil (Bauteilfarbe etwas dunkler,
+// damit die Schnittkante erkennbar bleibt), wahlweise eine Einheitsfarbe.
+// Auswahl im localStorage (privater Modus: try/catch, dann nur fuer die Sitzung).
+const CAP_STORE = "wkv.viewer.capColor.v1";
+const CAP_DARKEN = 0.62;
+let capMode = "part";
+let capUnitColor = "#ff8a3d";
+try {
+  const saved = JSON.parse(localStorage.getItem(CAP_STORE) || "null");
+  if (saved) {
+    capMode = saved.mode === "unit" ? "unit" : "part";
+    if (/^#[0-9a-f]{6}$/i.test(saved.color || "")) capUnitColor = saved.color;
+  }
+} catch (e) { /* kein localStorage */ }
+function saveCapSettings() {
+  try { localStorage.setItem(CAP_STORE, JSON.stringify({ mode: capMode, color: capUnitColor })); } catch (e) { /* egal */ }
+}
+function applyCapColors() {
+  const unit = new THREE.Color(capUnitColor);
+  for (const p of parts) for (const cap of p.caps) {
+    cap.material.color.copy(capMode === "unit" ? unit : cap.userData.partColor);
+  }
+}
 
 /* ---------------------------------------------------------------------
  * Schnittebene (gemeinsame Clipping-Plane-Liste fuer alle Materialien -
@@ -98,6 +119,9 @@ function applySectionState() {
   if (sectionEnabled) activeClipPlanes.push(cutPlane);
   for (const p of parts) for (const cap of p.caps) cap.visible = sectionEnabled;
 }
+// Fuer den Browsertest (docs/viewer_test): Zahl der Fuellflaechen sichtbarer Teile
+window.__viewerCapsVisible = () =>
+  parts.filter((p) => p.group.visible).reduce((n, p) => n + p.caps.filter((c) => c.visible).length, 0);
 
 /* ---------------------------------------------------------------------
  * Bauteile laden
@@ -125,7 +149,8 @@ function loadPart(meta) {
 
       const caps = [];
       for (const mesh of meshes) {
-        if (meta.placeholder || mesh.material.transparent) {
+        const clear = meta.placeholder || mesh.material.transparent || mesh.material.opacity < 1;
+        if (clear) {
           // Durchsichtige Huellen (Platzhalter, PMMA) sollen nichts dahinter verdecken
           mesh.material.depthWrite = false;
           mesh.renderOrder = 5;
@@ -133,18 +158,18 @@ function loadPart(meta) {
         mesh.material.clippingPlanes = activeClipPlanes;
         mesh.material.clipShadows = false;
         group.add(mesh);
+        if (clear) continue; // durchsichtige Teile ohne Fuellflaeche
 
         // Schnittflaechen-Fuellung: Rueckseiten-Kopie derselben Geometrie,
         // als Kind von `mesh` angehaengt, damit sie dessen Transform
         // (Position/Rotation) automatisch mit erbt.
         const cap = new THREE.Mesh(
           mesh.geometry,
-          new THREE.MeshBasicMaterial({
-            color: CAP_COLOR, side: THREE.BackSide,
-            clippingPlanes: [cutPlane],
-          })
+          new THREE.MeshBasicMaterial({ side: THREE.BackSide, clippingPlanes: [cutPlane] })
         );
-        cap.visible = false;
+        cap.userData.partColor = mesh.material.color.clone().multiplyScalar(CAP_DARKEN);
+        cap.material.color.copy(capMode === "unit" ? new THREE.Color(capUnitColor) : cap.userData.partColor);
+        cap.visible = sectionEnabled;
         cap.renderOrder = 10;
         mesh.add(cap);
         caps.push(cap);
@@ -152,30 +177,42 @@ function loadPart(meta) {
 
       assemblyGroup.add(group);
       if (!meta.systems) meta.systems = ["turbine"];
-      parts.push({ meta, group, meshes, caps, visible: true });
+      parts.push({ meta, group, meshes, caps, visible: true, expl: new THREE.Vector3(), pose: null });
       resolve();
     }, undefined, reject);
   });
 }
 
-let explosionStages = [];
-
+// Explosionsablaeufe je Ansicht: "turbine" aus parts.json (scripts/_explosion.py),
+// "mess", "kanal|<variante>", "alle|<variante>" aus systeme.json
+// (scripts/export_viewer_systeme.py). Gleiches Segmentformat, gleiche Logik.
+const tracks = {};
+let kinematik = null;
 let allOrdered = [];
+let hasExtra = false;
 
 async function loadAll(manifest, extra) {
-  explosionStages = (manifest.explosion && manifest.explosion.stages) || [];
+  tracks.turbine = {
+    stages: (manifest.explosion && manifest.explosion.stages) || [],
+    seg: new Map(manifest.parts.map((m) => [m.id, m.explode_segments || []])),
+  };
+  for (const [key, t] of Object.entries((extra && extra.explosion) || {})) {
+    tracks[key] = { stages: t.stages || [], seg: new Map(Object.entries(t.segments || {})) };
+  }
+  kinematik = (extra && extra.kinematik) || null;
   const ordered = [...manifest.parts].sort((a, b) => a.montage_order - b.montage_order);
   // Zusatzteile (Messeinrichtung, Windkanal) aus assets/systeme/systeme.json,
-  // erzeugt von scripts/export_viewer_systeme.py; sie haben keine Montagenummer
-  // und keine Explosionswege.
+  // erzeugt von scripts/export_viewer_systeme.py; sie haben keine Montagenummer.
   const extraParts = (extra && extra.parts) || [];
+  hasExtra = extraParts.length > 0;
   allOrdered = [...ordered, ...extraParts];
   await Promise.all(allOrdered.map((meta) => loadPart(meta).catch((e) => {
     console.error("Konnte Bauteil nicht laden:", meta.id, e);
   })));
-  document.getElementById("systemBar").hidden = extraParts.length === 0;
+  document.getElementById("systemBar").hidden = !hasExtra;
   applySystem(currentSystem);
   document.getElementById("loading").hidden = true;
+  document.body.dataset.ready = "1";
 }
 
 /* ---------------------------------------------------------------------
@@ -183,19 +220,38 @@ async function loadAll(manifest, extra) {
  * ------------------------------------------------------------------- */
 
 let currentSystem = "alle";
+let currentVariant = "messeinrichtung"; // Messstrecke: Messeinrichtung oder Versuchskammer
 const SYSTEM_HINT = {
   kanal: "Durchsichtig: Platzhalter mit Konzeptmaßen, bis die Handkonstruktion als Volumenkörper im Repo liegt. Messstrecke: KI-Referenz.",
   mess: "Messstrecke 101/102: KI-Referenz für die Handzeichnung.",
 };
 
+function variantOk(p) {
+  const v = p.meta.variant;
+  if (!v || currentSystem === "turbine") return true;
+  if (currentSystem === "mess") return v === "messeinrichtung";
+  return v === currentVariant;
+}
+
 function inSystem(p) {
-  return currentSystem === "alle" || p.meta.systems.includes(currentSystem);
+  return (currentSystem === "alle" || p.meta.systems.includes(currentSystem)) && variantOk(p);
+}
+
+function trackKey() {
+  if (currentSystem === "turbine" || currentSystem === "mess") return currentSystem;
+  return `${currentSystem}|${currentVariant}`;
+}
+function currentTrack() {
+  return tracks[trackKey()] || tracks.turbine || { stages: [], seg: new Map() };
 }
 
 function applySystem(sys) {
   currentSystem = sys;
   document.querySelectorAll("#systemBar .sys-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.sys === sys));
+  document.getElementById("variantBar").hidden = !hasExtra || !(sys === "alle" || sys === "kanal");
+  document.querySelectorAll("#variantBar .sys-btn").forEach((b) =>
+    b.classList.toggle("active", b.dataset.variant === currentVariant));
   for (const p of parts) p.group.visible = inSystem(p) && p.visible;
   const hint = document.getElementById("systemHint");
   const anyPlaceholder = parts.some((p) => inSystem(p) && p.meta.placeholder);
@@ -206,11 +262,17 @@ function applySystem(sys) {
     return p && inSystem(p);
   }));
   applySectionState();
+  applyExplosion(Number(explodeSlider.value));
+  updateExplodeUi();
   frameCamera();
+  for (const f of viewHooks) f();
 }
+const viewHooks = [];
 
 document.querySelectorAll("#systemBar .sys-btn").forEach((b) =>
   b.addEventListener("click", () => applySystem(b.dataset.sys)));
+document.querySelectorAll("#variantBar .sys-btn").forEach((b) =>
+  b.addEventListener("click", () => { currentVariant = b.dataset.variant; applySystem(currentSystem); }));
 
 function visibleBounds() {
   const box = new THREE.Box3();
@@ -256,8 +318,9 @@ function ease(p) {
 
 function applyExplosion(factorPercent) {
   const f = factorPercent / 100;
+  const track = currentTrack();
   for (const p of parts) {
-    const segs = p.meta.explode_segments || [];
+    const segs = track.seg.get(p.meta.id) || [];
     let x = 0, y = 0, z = 0, sxy = 1;
     for (const s of segs) {
       const q = ease((f - s.t0) / (s.t1 - s.t0));
@@ -267,9 +330,40 @@ function applyExplosion(factorPercent) {
         sxy = f <= s.t1 ? s.sxy[0] + (s.sxy[1] - s.sxy[0]) * q : s.sxy[1];
       }
     }
-    p.group.position.set(x, y, z);
+    p.expl.set(x, y, z);
     p.group.scale.set(sxy, sxy, 1);
+    updatePartTransform(p);
   }
+}
+
+// Lage eines Teils = Explosionsweg + (optional) Drehung um eine feste Achse
+// (Polare der Messeinrichtung). Die Drehung des Laufrads setzt sim.js direkt
+// an rotation.z; Teile ohne Pose behalten ihre Drehung.
+const _tmpV = new THREE.Vector3();
+function updatePartTransform(p) {
+  if (p.pose) {
+    _tmpV.copy(p.pose.pivot).applyQuaternion(p.pose.q);
+    p.group.position.copy(p.expl).add(p.pose.pivot).sub(_tmpV);
+    p.group.quaternion.copy(p.pose.q);
+  } else {
+    p.group.position.copy(p.expl);
+  }
+}
+function setPose(id, pivot, axis, angle) {
+  const p = parts.find((q) => q.meta.id === id);
+  if (!p) return;
+  if (!p.pose) p.pose = { pivot: new THREE.Vector3(), axis: new THREE.Vector3(), q: new THREE.Quaternion() };
+  p.pose.pivot.fromArray(pivot);
+  p.pose.axis.fromArray(axis).normalize();
+  p.pose.q.setFromAxisAngle(p.pose.axis, angle);
+  updatePartTransform(p);
+}
+function clearPose(id) {
+  const p = parts.find((q) => q.meta.id === id);
+  if (!p || !p.pose) return;
+  p.pose = null;
+  p.group.quaternion.identity();
+  updatePartTransform(p);
 }
 
 /* ---------------------------------------------------------------------
@@ -395,8 +489,12 @@ function openSheet(id) {
   if (target) target.hidden = wasOpen; // war schon offen -> schliessen, sonst oeffnen
   syncToolbarActive();
 }
+function syncSheetOpen() {
+  document.body.classList.toggle("sheet-open", SHEETS.some((s) => !document.getElementById(s).hidden));
+}
 
 function syncToolbarActive() {
+  syncSheetOpen();
   document.getElementById("btnParts").classList.toggle("active", !document.getElementById("partsSheet").hidden);
   document.getElementById("btnSection").classList.toggle("active", !document.getElementById("sectionSheet").hidden);
   document.getElementById("btnExplode").classList.toggle("active", !document.getElementById("explodeSheet").hidden);
@@ -406,12 +504,20 @@ function syncToolbarActive() {
 document.getElementById("btnParts").addEventListener("click", () => openSheet("partsSheet"));
 document.getElementById("btnSection").addEventListener("click", () => openSheet("sectionSheet"));
 document.getElementById("btnExplode").addEventListener("click", () => openSheet("explodeSheet"));
-const sim = initSimulation({ THREE, scene, getParts: () => parts, onFrame: (f) => frameHooks.push(f) });
+const sim = initSimulation({
+  THREE, scene, getParts: () => parts, onFrame: (f) => frameHooks.push(f),
+  getView: () => ({ system: currentSystem, variant: currentVariant }),
+  isShown: (p) => p.group.visible && p.visible && inSystem(p),
+  getKinematik: () => kinematik,
+  setPose, clearPose,
+  showAll: () => applySystem("alle"),
+  onViewChange: (f) => viewHooks.push(f),
+});
 document.getElementById("btnSim").addEventListener("click", () => {
   openSheet("simSheet");
   if (!document.getElementById("simSheet").hidden) sim.activate();
 });
-document.getElementById("infoClose").addEventListener("click", () => { document.getElementById("infoCard").hidden = true; });
+document.getElementById("infoClose").addEventListener("click", () => { document.getElementById("infoCard").hidden = true; syncSheetOpen(); });
 
 document.getElementById("btnReset").addEventListener("click", () => {
   frameCamera();
@@ -421,17 +527,23 @@ document.getElementById("btnReset").addEventListener("click", () => {
 const explodeSlider = document.getElementById("explodeSlider");
 const explodeValue = document.getElementById("explodeValue");
 const explodeStage = document.getElementById("explodeStage");
-explodeSlider.addEventListener("input", () => {
+const VIEW_NAME = { alle: "Alles", kanal: "Windkanal", mess: "Messeinrichtung", turbine: "Turbine" };
+function updateExplodeUi() {
   const v = Number(explodeSlider.value);
   explodeValue.textContent = `${Math.round(v)} %`;
-  applyExplosion(v);
-  const n = explosionStages.length;
+  const stages = currentTrack().stages;
+  const n = stages.length;
   if (n && v > 0) {
     const k = Math.min(n - 1, Math.floor((v / 100) * n));
-    explodeStage.textContent = v >= 100 ? "Alle Teile frei" : `Stufe ${k + 1}/${n}: ${explosionStages[k].name}`;
+    explodeStage.textContent = v >= 100 ? `${VIEW_NAME[currentSystem]}: alle Teile frei`
+      : `${VIEW_NAME[currentSystem]} – Stufe ${k + 1}/${n}: ${stages[k].name}`;
   } else {
-    explodeStage.textContent = "Teile fahren in umgekehrter Montagereihenfolge nacheinander heraus.";
+    explodeStage.textContent = `${VIEW_NAME[currentSystem]}: ${n} Stufen. Teile fahren in umgekehrter Montagereihenfolge nacheinander heraus.`;
   }
+}
+explodeSlider.addEventListener("input", () => {
+  applyExplosion(Number(explodeSlider.value));
+  updateExplodeUi();
 });
 
 /* ---- Schnittansicht ---- */
@@ -452,6 +564,20 @@ sectionFlipBtn.addEventListener("click", () => {
   sectionSide *= -1;
   applySectionState();
 });
+const capBtns = document.querySelectorAll("#capModeGroup .seg");
+const capColorInput = document.getElementById("capColor");
+function syncCapUi() {
+  capBtns.forEach((b) => b.classList.toggle("active", b.dataset.cap === capMode));
+  capColorInput.value = capUnitColor;
+  capColorInput.disabled = capMode !== "unit";
+}
+capBtns.forEach((b) => b.addEventListener("click", () => {
+  capMode = b.dataset.cap; syncCapUi(); applyCapColors(); saveCapSettings();
+}));
+capColorInput.addEventListener("input", () => {
+  capUnitColor = capColorInput.value; applyCapColors(); saveCapSettings();
+});
+syncCapUi();
 sectionAxisBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     sectionAxisBtns.forEach((b) => b.classList.remove("active"));

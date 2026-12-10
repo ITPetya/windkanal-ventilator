@@ -11,14 +11,18 @@
 
 const ROTATING = /^(02_|03_|04_|05_|00_motor_glocke)/;
 const HOUSING = /^(01_|06_|09_|14_|15_|16_|17_|00_containment|00_gummihaut|31_|32_)/;
+// Austrittsdiffusor (Rev. 7) zaehlt, wenn die Teile des Stroemungswegs sichtbar sind
+const DIFFUSOR_IDS = ["34_anschlussring", "35_austrittsdiffusor_vorn", "36_austrittsdiffusor_hinten",
+  "00_manschette_austritt"];
+const VIEW_NAME = { alle: "Alles", kanal: "Windkanal", mess: "Messeinrichtung", turbine: "Turbine" };
 
 export function initSimulation(ctx) {
-  const { THREE, scene, getParts, onFrame } = ctx;
+  const { THREE, scene, getParts, onFrame, getView, isShown, getKinematik, setPose, clearPose, showAll } = ctx;
   const $ = (id) => document.getElementById(id);
 
   let D = null;           // simulation.json
   let n = 5500;           // 1/min
-  let sys = "kanal";
+  let sys = "kanal";      // Anlage, aus der Ansicht abgeleitet (null: keine Turbine)
   let station = 1;        // 0 Nabe, 1 Mitte, 2 Spitze
   let spin = true, particlesOn = false;
   let measured = [];      // {n, q, dp, p}
@@ -30,13 +34,108 @@ export function initSimulation(ctx) {
     n = D.design.n;
     $("simN").value = n;
     $("simSlow").textContent = `1:${D.view_slowdown}`;
-    buildMarks();
     buildParticles();
-    update();
+    syncSystem(true);
   }).catch((e) => {
     console.error(e);
     $("simBanner").textContent = "Simulationsdaten fehlen (scripts/export_simulation.py ausfuehren).";
   });
+
+  /* ---------------- Anlage aus der Ansicht ---------------- */
+
+  // Alles = mit Kanal, Turbine = ohne Kanal (Einlaufschutz); Windkanal und
+  // Messeinrichtung allein haben keine Turbine. "+ Austrittsdiffusor", wenn
+  // Anschlussring, Diffusor vorn/hinten und Manschette sichtbar sind.
+  function diffusorShown() {
+    const ps = getParts();
+    return DIFFUSOR_IDS.every((id) => { const p = ps.find((q) => q.meta.id === id); return p && isShown(p); });
+  }
+  function simSystem() {
+    const v = getView();
+    const base = v.system === "alle" ? "kanal" : v.system === "turbine" ? "frei" : null;
+    if (!base) return null;
+    return diffusorShown() ? `${base}_diffusor` : base;
+  }
+  function syncSystem(force) {
+    const next = simSystem();
+    if (next === sys && !force) return;
+    sys = next;
+    const v = getView();
+    $("simNoTurbine").hidden = !!sys;
+    $("simTurbine").hidden = !sys;
+    if (!sys) {
+      for (const p of getParts()) if (p.meta.rotating ?? ROTATING.test(p.meta.id)) p.group.rotation.z = 0;
+      if (points) points.visible = false;
+      $("simVariant").innerHTML = `Ansicht „${VIEW_NAME[v.system]}“: keine Turbine, keine Kennlinie.`;
+      return;
+    }
+    if (points) points.visible = particlesOn;
+    const lbl = D && D.systems[sys] ? D.systems[sys].label : sys;
+    $("simVariant").innerHTML = `Gerechnet: <b>${lbl}</b><br><span class="hint">aus der Ansicht „${VIEW_NAME[v.system]}“` +
+      `${sys.endsWith("_diffusor") ? "; Austrittsdiffusor eingeblendet" : "; Austrittsdiffusor ausgeblendet oder nicht vorhanden"}` +
+      ` (Teileliste: 34, 35, 36, Manschette)</span>`;
+    if (D) { buildMarks(); update(); }
+  }
+  $("simToAll").addEventListener("click", () => showAll());
+
+  /* ---------------- Polare der Messeinrichtung ---------------- */
+
+  // Wie im Messbetrieb: Anstellwinkel in Schritten von -10 bis +20 Grad, je
+  // Punkt kurzer Halt, dazwischen faehrt die Traverse einmal durch den Nachlauf.
+  const T_MOVE = 0.7, T_HOLD = 0.35, T_SWEEP = 1.6, T_BACK = 1.6;
+  let polarT = 0, polarPosed = false;
+  function messShown() {
+    const v = getView();
+    if (!(v.system === "mess" || (v.system === "alle" && v.variant === "messeinrichtung"))) return false;
+    const K = getKinematik();
+    if (!K) return false;
+    const ps = getParts();
+    return K.modell.parts.some((id) => { const p = ps.find((q) => q.meta.id === id); return p && isShown(p); });
+  }
+  function polarState(t) {
+    const K = getKinematik(), A = K.alpha;
+    const al = [];
+    for (let a = A.start; a <= A.end + 1e-9; a += A.step) al.push(a);
+    const per = T_MOVE + T_HOLD + T_SWEEP + T_HOLD;
+    const total = T_BACK + (al.length - 1) * per + T_HOLD + T_SWEEP + T_HOLD;
+    t %= total;
+    const sm = (x) => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
+    const sweep = (x, dir) => dir * K.traverse.range_deg * (2 * sm(x) - 1);
+    // Rueckfahrt von +20 nach -10, dann Punkt 0 mit Traversenfahrt
+    if (t < T_BACK) return { alpha: al[al.length - 1] + (al[0] - al[al.length - 1]) * sm(t / T_BACK), trav: -K.traverse.range_deg, idx: 0, phase: "fahren" };
+    t -= T_BACK;
+    for (let i = 0; i < al.length; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      if (i > 0) {
+        if (t < T_MOVE) return { alpha: al[i - 1] + (al[i] - al[i - 1]) * sm(t / T_MOVE), trav: -dir * K.traverse.range_deg, idx: i, phase: "fahren" };
+        t -= T_MOVE;
+      }
+      if (t < T_HOLD) return { alpha: al[i], trav: -dir * K.traverse.range_deg, idx: i, phase: "messen" };
+      t -= T_HOLD;
+      if (t < T_SWEEP) return { alpha: al[i], trav: sweep(t / T_SWEEP, dir), idx: i, phase: "Nachlauf" };
+      t -= T_SWEEP;
+      if (t < T_HOLD) return { alpha: al[i], trav: dir * K.traverse.range_deg, idx: i, phase: "messen" };
+      t -= T_HOLD;
+    }
+    return { alpha: al[al.length - 1], trav: K.traverse.range_deg, idx: al.length - 1, phase: "messen" };
+  }
+  function applyPolar(st) {
+    const K = getKinematik(), d2r = Math.PI / 180;
+    const a = -st.alpha * d2r;
+    for (const id of K.modell.parts) setPose(id, K.modell.pivot, K.modell.axis, a);
+    for (const id of K.schnecke.parts) setPose(id, K.schnecke.pivot, K.schnecke.axis, a * K.schnecke.ratio);
+    for (const id of K.traverse.parts) setPose(id, K.traverse.pivot, K.traverse.axis, st.trav * d2r);
+    polarPosed = true;
+    const fa = st.alpha.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    $("simAlpha").textContent = `α = ${fa}° · Punkt ${st.idx + 1}/16 · ${st.phase === "Nachlauf" ? "Traverse im Nachlauf" : st.phase}`;
+  }
+  function resetPolar() {
+    if (!polarPosed) return;
+    const K = getKinematik();
+    for (const id of [...K.modell.parts, ...K.schnecke.parts, ...K.traverse.parts]) clearPose(id);
+    polarPosed = false;
+    $("simAlpha").textContent = "α = 0,0° (Nullstellung)";
+  }
 
   /* ---------------- Modell ---------------- */
 
@@ -392,7 +491,14 @@ export function initSimulation(ctx) {
     const now = performance.now();
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
-    if (!D || !active) return;
+    if (!active) return;
+    const showPolar = messShown();
+    $("simPolar").hidden = !showPolar;
+    if (showPolar && $("simPolarRun").checked) { polarT += dt; applyPolar(polarState(polarT)); }
+    else resetPolar();
+    if (!D) return;
+    syncSystem(false);
+    if (!sys) return;
     const phi = D.systems[sys].phi_op;
     if (spin && n > 0) {
       rotorAngle += (n / 60) * 2 * Math.PI / D.view_slowdown * dt;
@@ -456,7 +562,7 @@ export function initSimulation(ctx) {
   /* ---------------- Bedienung ---------------- */
 
   function update() {
-    if (!D) return;
+    if (!D || !sys) return;
     const phi = D.systems[sys].phi_op;
     const op = point(n, phi);
     $("simNVal").textContent = `${fmt(n)} 1/min`;
@@ -468,10 +574,6 @@ export function initSimulation(ctx) {
   }
 
   $("simN").addEventListener("input", () => { n = Number($("simN").value); update(); });
-  document.querySelectorAll("#simSysGroup .seg").forEach((b) => b.addEventListener("click", () => {
-    document.querySelectorAll("#simSysGroup .seg").forEach((x) => x.classList.remove("active"));
-    b.classList.add("active"); sys = b.dataset.sys; buildMarks(); update();
-  }));
   document.querySelectorAll("#simStationGroup .seg").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#simStationGroup .seg").forEach((x) => x.classList.remove("active"));
     b.classList.add("active"); station = Number(b.dataset.st); update();
@@ -482,13 +584,14 @@ export function initSimulation(ctx) {
   });
   $("simParticles").addEventListener("change", () => {
     particlesOn = $("simParticles").checked;
-    if (points) points.visible = particlesOn;
+    if (points) points.visible = particlesOn && !!sys;
     setHousingTransparent(particlesOn);
     $("simLegend").hidden = !particlesOn;
   });
   window.addEventListener("resize", update);
+  if (ctx.onViewChange) ctx.onViewChange(() => { if (D) syncSystem(true); });
   return {
     update,
-    activate() { active = true; requestAnimationFrame(update); },
+    activate() { active = true; if (D) syncSystem(true); requestAnimationFrame(update); },
   };
 }

@@ -329,8 +329,19 @@ Antippen fuer Name/Werkstoff/Verfahren/Masse.
 
 **Tab "Simulation"** (Rev. 5 Nachtrag, **Auslegungsrechnung, keine
 CFD**): Drehzahlregler 0-6600 1/min mit Marken fuer Nenndrehzahl,
-1,2-fache Drehzahl und Spannungsgrenze; Umschalter mit Kanal / ohne Kanal
-(Einlaufschutz); Diagramm Druck ueber Volumenstrom mit Ventilator- und
+1,2-fache Drehzahl und Spannungsgrenze. Die gerechnete Anlage folgt der
+Ansicht und steht als Text im Panel: "Alles" = mit Kanal, "Turbine" =
+ohne Kanal (Einlaufschutz), jeweils "+ Austrittsdiffusor", wenn die Teile
+34, 35, 36 und die Manschette eingeblendet sind (die Saettel 37 sind fuer
+die Stroemung ohne Belang). In "Windkanal" und "Messeinrichtung" gibt es
+keine Turbine: Hinweis mit Knopf "Turbine einblenden" (schaltet auf
+"Alles"). Ist die Messeinrichtung sichtbar, faehrt die Polare wie im
+Messbetrieb: Anstellwinkel -10 bis +20 Grad in 2-Grad-Schritten mit
+kurzem Halt (Profil, Endscheiben, Welle, Stab und Schneckenrad drehen um
+die Modellachse, die Schnecke 20-mal so schnell um ihre eigene Achse),
+dazwischen faehrt die Traverse einmal durch den Nachlauf; der Winkel
+steht als Text darunter. Mit eingebauter Versuchskammer keine Polare.
+Diagramm Druck ueber Volumenstrom mit Ventilator- und
 Anlagenkennlinie und Betriebspunkt; Kennwerte (Volumenstrom, Druck,
 Geschwindigkeit in der Messstrecke 100 x 100 mm, Wellen- und elektrische
 Leistung, Strom, Klemmenspannung, Blattspitzengeschwindigkeit,
@@ -359,7 +370,44 @@ python scripts/export_viewer_assets.py
 ```
 
 Ansichtswahl **Alles / Windkanal / Messeinrichtung / Turbine** (oben im
-Viewer): Die Teile der Messeinrichtung und des Windkanals kommen aus
+Viewer), in "Alles" und "Windkanal" darunter der Umschalter
+**Messstrecke: Messeinrichtung / Versuchskammer**. Die Versuchskammer ist
+bis zur Handzeichnung ein durchsichtiger Platzhalter (innen 100 x 100,
+Laenge und Flansche wie die Messstrecke, Klappe oben angedeutet). Das
+Fanggitter (Ring 123 mit Draht 1,2 mm, Masche 22, vereinfacht eben
+gezeichnet) steht in beiden Varianten zwischen Messstrecke und
+Austrittsdiffusor des Kanals.
+
+**Explosion in jeder Ansicht** (gleiches Segmentformat wie in
+`parts.json`, eine Logik in `app.js`; Regler und Stufenanzeige gelten
+fuer die gewaehlte Ansicht):
+
+- Turbine: wie bisher (`parts.json`, `scripts/_explosion.py`).
+- Messeinrichtung: 14 Stufen, im Wesentlichen umgekehrte Montage
+  (Montage.md S12 ... S2): Fangsicherung, Traverse nach hinten oben,
+  Portal-Querhaupt, Gehaeusedeckel und -oberschale nach oben, Waage mit
+  Zellen/Festrahmen/Antrieb nach oben, Unterschale, Portal, Fenster
+  seitlich, Welle/Labyrinthbuchse, Profil mit Endscheiben seitlich durch
+  das Fenster, Fuesse nach unten, Modul B abziehen. Abweichung von der
+  strengen Umkehr: das Querhaupt kommt vor dem Gehaeuse, weil das
+  Gehaeuse darunter sitzt und die Zugstaebe durch den Deckel gehen.
+- Windkanal: Abschnitte entlang der Achse auseinander (Einlauf, Kammer,
+  Duese, Messstrecke/Versuchskammer, Fanggitter, Diffusor).
+- Alles: zuerst Kanalabschnitte und Turbine entlang der Achse, danach
+  die Explosion der Messeinrichtung und die der Turbine je in sich.
+
+Die Wege rechnet `scripts/export_viewer_systeme.py` mit demselben Planer
+(`_explosion.plan`, Kollisionspruefung der Begrenzungsquader) und
+schreibt sie zusammen mit der Kinematik der Polare nach
+`systeme.json`.
+
+**Schnitt in allen Ansichten**: Schnittebene und Fuellflaeche fuer alle
+Teile einschliesslich Messeinrichtung und Kanal; durchsichtige Teile
+(Platzhalter, PMMA) ohne Fuellflaeche. Fuellfarbe standardmaessig die
+Bauteilfarbe etwas dunkler, im Schnitt-Panel umschaltbar auf eine
+Einheitsfarbe mit Farbwahl (bleibt im Browser gespeichert).
+
+Die Teile der Messeinrichtung und des Windkanals kommen aus
 `web/assets/systeme/` (eigener Ordner, damit `export_viewer_assets.py`
 sie nicht loescht). Neu erzeugen, wenn sich die Messeinrichtung oder die
 Handkonstruktion geaendert hat:
@@ -369,8 +417,10 @@ python scripts/export_viewer_systeme.py --mess ../wk-mess/messeinrichtung
 ```
 
 Die Messeinrichtung wird aus ihren eigenen Koordinaten in die des
-Ventilators umgerechnet (Diffusoraustritt auf dem Diffusorflansch,
-z = -50). Handteile aus `konstruktion-hand/` werden nur uebernommen,
+Ventilators umgerechnet: Modul A beginnt bei X = 0, hinter Modul B
+(X 280) sitzt der Klemmring der Fangsicherung (X 280-288), danach der
+Kanal-Diffusor (Platzhalter, 236,1 mm), dessen Austritt auf dem
+Ventilatorflansch bei z = -50 liegt; also z = X - 574,1. Handteile aus `konstruktion-hand/` werden nur uebernommen,
 wenn sie geschlossene Volumenkoerper in Ventilatorkoordinaten sind;
 sonst steht dort ein durchsichtiger Platzhalter mit den Konzeptmassen.
 
@@ -380,6 +430,12 @@ Lokal testen (ohne systemd):
 python3 web/serve.py
 ```
 dann `http://<diese-Adresse>:8080/` im Browser oeffnen.
+
+Browsertest (Chromium mit Software-WebGL ueber Playwright): alle vier
+Ansichten mit Explosion 50/100 %, Schnitt und Simulation, Varianten,
+Diffusor ausblenden, Schnittfarbe nach Neuladen, dazu Handybreite 390 px
+(Ansichtswahl und Panels ueberdecken sich nicht). Screenshots und
+`testbericht.json` in `docs/viewer_test/`; Skript `scripts/viewer_browsertest.py <URL> <Ausgabeordner>`.
 
 ### Als Dienst einrichten (Autostart nach Neustart)
 

@@ -1,0 +1,365 @@
+{
+ "errors": [],
+ "checks": [
+  {
+   "name": "desktop alle: Explosion 50 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Alles – Stufe 30/58: Turbine: Spinner"
+  },
+  {
+   "name": "desktop alle: Explosion 100 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Alles: alle Teile frei"
+  },
+  {
+   "name": "desktop alle: Ansichtswahl und Explosions-Panel ueberdecken sich nicht",
+   "ok": true,
+   "detail": "Leiste bis 87, Panel ab 572 px"
+  },
+  {
+   "name": "desktop alle: Schnitt aktiv, Fuellflaechen sichtbar, Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "150 Fuellflaechen; 87 / 366"
+  },
+  {
+   "name": "desktop alle: Simulation zeigt die gerechnete Variante",
+   "ok": true,
+   "detail": "Gerechnet: mit Windkanal + Austrittsdiffusor (Rev. 7) aus der Ansicht „Alles“; Austrittsdiffusor eingeblendet (Teileliste: 34, 35, 36, Manschette)"
+  },
+  {
+   "name": "desktop alle: Polare nur mit Messeinrichtung",
+   "ok": true,
+   "detail": "α = 12,6° · Punkt 1/16 · fahren"
+  },
+  {
+   "name": "desktop alle: Simulations-Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "87 / 226"
+  },
+  {
+   "name": "desktop alle: Anstellwinkel laeuft",
+   "ok": true,
+   "detail": "α = 12,6° · Punkt 1/16 · fahren -> α = -10,0° · Punkt 1/16 · Traverse im Nachlauf"
+  },
+  {
+   "name": "desktop kanal: Explosion 50 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Windkanal – Stufe 1/1: Kanalabschnitte entlang der Achse auseinander"
+  },
+  {
+   "name": "desktop kanal: Explosion 100 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Windkanal: alle Teile frei"
+  },
+  {
+   "name": "desktop kanal: Ansichtswahl und Explosions-Panel ueberdecken sich nicht",
+   "ok": true,
+   "detail": "Leiste bis 87, Panel ab 572 px"
+  },
+  {
+   "name": "desktop kanal: Schnitt aktiv, Fuellflaechen sichtbar, Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "4 Fuellflaechen; 87 / 366"
+  },
+  {
+   "name": "desktop kanal: Simulation zeigt die gerechnete Variante",
+   "ok": true,
+   "detail": "Ansicht „Windkanal“: keine Turbine, keine Kennlinie."
+  },
+  {
+   "name": "desktop kanal: Polare nur mit Messeinrichtung",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop kanal: Simulations-Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "87 / 489"
+  },
+  {
+   "name": "desktop mess: Explosion 50 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Messeinrichtung – Stufe 8/14: Portal: Streben und Profile (S7)"
+  },
+  {
+   "name": "desktop mess: Explosion 100 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Messeinrichtung: alle Teile frei"
+  },
+  {
+   "name": "desktop mess: Ansichtswahl und Explosions-Panel ueberdecken sich nicht",
+   "ok": true,
+   "detail": "Leiste bis 49, Panel ab 572 px"
+  },
+  {
+   "name": "desktop mess: Schnitt aktiv, Fuellflaechen sichtbar, Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "43 Fuellflaechen; 49 / 366"
+  },
+  {
+   "name": "desktop mess: Simulation zeigt die gerechnete Variante",
+   "ok": true,
+   "detail": "Ansicht „Messeinrichtung“: keine Turbine, keine Kennlinie."
+  },
+  {
+   "name": "desktop mess: Polare nur mit Messeinrichtung",
+   "ok": true,
+   "detail": "α = 0,0° · Punkt 6/16 · messen"
+  },
+  {
+   "name": "desktop mess: Simulations-Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "49 / 343"
+  },
+  {
+   "name": "desktop mess: Anstellwinkel laeuft",
+   "ok": true,
+   "detail": "α = 0,0° · Punkt 6/16 · messen -> α = 4,0° · Punkt 8/16 · messen"
+  },
+  {
+   "name": "desktop turbine: Explosion 50 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Turbine – Stufe 23/45: Motoradapter"
+  },
+  {
+   "name": "desktop turbine: Explosion 100 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Turbine: alle Teile frei"
+  },
+  {
+   "name": "desktop turbine: Ansichtswahl und Explosions-Panel ueberdecken sich nicht",
+   "ok": true,
+   "detail": "Leiste bis 49, Panel ab 572 px"
+  },
+  {
+   "name": "desktop turbine: Schnitt aktiv, Fuellflaechen sichtbar, Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "107 Fuellflaechen; 49 / 366"
+  },
+  {
+   "name": "desktop turbine: Simulation zeigt die gerechnete Variante",
+   "ok": true,
+   "detail": "Gerechnet: ohne Kanal + Austrittsdiffusor (Rev. 7) aus der Ansicht „Turbine“; Austrittsdiffusor eingeblendet (Teileliste: 34, 35, 36, Manschette)"
+  },
+  {
+   "name": "desktop turbine: Polare nur mit Messeinrichtung",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop turbine: Simulations-Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "49 / 226"
+  },
+  {
+   "name": "desktop: Versuchskammer in Alles mit eigener Explosion",
+   "ok": true,
+   "detail": "Alles: alle Teile frei"
+  },
+  {
+   "name": "desktop: Versuchskammer - keine Polare",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: Diffusor ausblenden rechnet ohne",
+   "ok": true,
+   "detail": "Gerechnet: mit Windkanal + Austrittsdiffusor (Rev. 7) -> Gerechnet: mit Windkanal"
+  },
+  {
+   "name": "desktop: Schnittfarbe bleibt nach Neuladen (localStorage)",
+   "ok": true,
+   "detail": "unit #22cc88"
+  },
+  {
+   "name": "handy390 alle: Explosion 50 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Alles – Stufe 30/58: Turbine: Spinner"
+  },
+  {
+   "name": "handy390 alle: Explosion 100 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Alles: alle Teile frei"
+  },
+  {
+   "name": "handy390 alle: Ansichtswahl und Explosions-Panel ueberdecken sich nicht",
+   "ok": true,
+   "detail": "Leiste bis 87, Panel ab 616 px"
+  },
+  {
+   "name": "handy390 alle: Schnitt aktiv, Fuellflaechen sichtbar, Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "150 Fuellflaechen; 87 / 328"
+  },
+  {
+   "name": "handy390 alle: Simulation zeigt die gerechnete Variante",
+   "ok": true,
+   "detail": "Gerechnet: mit Windkanal + Austrittsdiffusor (Rev. 7) aus der Ansicht „Alles“; Austrittsdiffusor eingeblendet (Teileliste: 34, 35, 36, Manschette)"
+  },
+  {
+   "name": "handy390 alle: Polare nur mit Messeinrichtung",
+   "ok": true,
+   "detail": "α = 10,2° · Punkt 1/16 · fahren"
+  },
+  {
+   "name": "handy390 alle: Simulations-Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "87 / 243"
+  },
+  {
+   "name": "handy390 alle: Anstellwinkel laeuft",
+   "ok": true,
+   "detail": "α = 10,2° · Punkt 1/16 · fahren -> α = -10,0° · Punkt 1/16 · Traverse im Nachlauf"
+  },
+  {
+   "name": "handy390 alle: Leisten passen in die Breite",
+   "ok": true,
+   "detail": "[{\"id\": \"systemBar\", \"l\": 8, \"r\": 382, \"sw\": 373, \"cw\": 372}, {\"id\": \"variantBar\", \"l\": 14, \"r\": 377, \"sw\": 361, \"cw\": 361}, {\"id\": \"systemHint\", \"l\": 77, \"r\": 313, \"sw\": 236, \"cw\": 236}]"
+  },
+  {
+   "name": "handy390 kanal: Explosion 50 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Windkanal – Stufe 1/1: Kanalabschnitte entlang der Achse auseinander"
+  },
+  {
+   "name": "handy390 kanal: Explosion 100 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Windkanal: alle Teile frei"
+  },
+  {
+   "name": "handy390 kanal: Ansichtswahl und Explosions-Panel ueberdecken sich nicht",
+   "ok": true,
+   "detail": "Leiste bis 87, Panel ab 616 px"
+  },
+  {
+   "name": "handy390 kanal: Schnitt aktiv, Fuellflaechen sichtbar, Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "4 Fuellflaechen; 87 / 328"
+  },
+  {
+   "name": "handy390 kanal: Simulation zeigt die gerechnete Variante",
+   "ok": true,
+   "detail": "Ansicht „Windkanal“: keine Turbine, keine Kennlinie."
+  },
+  {
+   "name": "handy390 kanal: Polare nur mit Messeinrichtung",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "handy390 kanal: Simulations-Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "87 / 488"
+  },
+  {
+   "name": "handy390 kanal: Leisten passen in die Breite",
+   "ok": true,
+   "detail": "[{\"id\": \"systemBar\", \"l\": 8, \"r\": 382, \"sw\": 377, \"cw\": 372}, {\"id\": \"variantBar\", \"l\": 14, \"r\": 377, \"sw\": 361, \"cw\": 361}, {\"id\": \"systemHint\", \"l\": 16, \"r\": 374, \"sw\": 359, \"cw\": 359}]"
+  },
+  {
+   "name": "handy390 mess: Explosion 50 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Messeinrichtung – Stufe 8/14: Portal: Streben und Profile (S7)"
+  },
+  {
+   "name": "handy390 mess: Explosion 100 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Messeinrichtung: alle Teile frei"
+  },
+  {
+   "name": "handy390 mess: Ansichtswahl und Explosions-Panel ueberdecken sich nicht",
+   "ok": true,
+   "detail": "Leiste bis 49, Panel ab 616 px"
+  },
+  {
+   "name": "handy390 mess: Schnitt aktiv, Fuellflaechen sichtbar, Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "43 Fuellflaechen; 49 / 328"
+  },
+  {
+   "name": "handy390 mess: Simulation zeigt die gerechnete Variante",
+   "ok": true,
+   "detail": "Ansicht „Messeinrichtung“: keine Turbine, keine Kennlinie."
+  },
+  {
+   "name": "handy390 mess: Polare nur mit Messeinrichtung",
+   "ok": true,
+   "detail": "α = 0,0° · Punkt 6/16 · Traverse im Nachlauf"
+  },
+  {
+   "name": "handy390 mess: Simulations-Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "49 / 277"
+  },
+  {
+   "name": "handy390 mess: Anstellwinkel laeuft",
+   "ok": true,
+   "detail": "α = 0,0° · Punkt 6/16 · Traverse im Nachlauf -> α = 2,0° · Punkt 7/16 · messen"
+  },
+  {
+   "name": "handy390 mess: Leisten passen in die Breite",
+   "ok": true,
+   "detail": "[{\"id\": \"systemBar\", \"l\": 8, \"r\": 382, \"sw\": 384, \"cw\": 372}, {\"id\": \"systemHint\", \"l\": 16, \"r\": 374, \"sw\": 359, \"cw\": 359}]"
+  },
+  {
+   "name": "handy390 turbine: Explosion 50 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Turbine – Stufe 23/45: Motoradapter"
+  },
+  {
+   "name": "handy390 turbine: Explosion 100 % mit Stufenanzeige",
+   "ok": true,
+   "detail": "Turbine: alle Teile frei"
+  },
+  {
+   "name": "handy390 turbine: Ansichtswahl und Explosions-Panel ueberdecken sich nicht",
+   "ok": true,
+   "detail": "Leiste bis 49, Panel ab 616 px"
+  },
+  {
+   "name": "handy390 turbine: Schnitt aktiv, Fuellflaechen sichtbar, Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "107 Fuellflaechen; 49 / 328"
+  },
+  {
+   "name": "handy390 turbine: Simulation zeigt die gerechnete Variante",
+   "ok": true,
+   "detail": "Gerechnet: ohne Kanal + Austrittsdiffusor (Rev. 7) aus der Ansicht „Turbine“; Austrittsdiffusor eingeblendet (Teileliste: 34, 35, 36, Manschette)"
+  },
+  {
+   "name": "handy390 turbine: Polare nur mit Messeinrichtung",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "handy390 turbine: Simulations-Panel ohne Ueberdeckung",
+   "ok": true,
+   "detail": "49 / 243"
+  },
+  {
+   "name": "handy390 turbine: Leisten passen in die Breite",
+   "ok": true,
+   "detail": "[{\"id\": \"systemBar\", \"l\": 8, \"r\": 382, \"sw\": 377, \"cw\": 372}]"
+  },
+  {
+   "name": "handy390: Versuchskammer in Alles mit eigener Explosion",
+   "ok": true,
+   "detail": "Alles: alle Teile frei"
+  },
+  {
+   "name": "handy390: Versuchskammer - keine Polare",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "handy390: Diffusor ausblenden rechnet ohne",
+   "ok": true,
+   "detail": "Gerechnet: mit Windkanal + Austrittsdiffusor (Rev. 7) -> Gerechnet: mit Windkanal"
+  },
+  {
+   "name": "handy390: Schnittfarbe bleibt nach Neuladen (localStorage)",
+   "ok": true,
+   "detail": "unit #22cc88"
+  }
+ ]
+}
