@@ -52,6 +52,8 @@ PURCHASED_KG = {
     "00_notaus": P.NOTAUS["kg"],                       # ANNAHME (wiegen)
 }
 NOTAUS_KEYS = ("33_", "00_notaus", "29_fuss_n")
+DIFF_KEYS = ("35_", "36_", "37_", "38_", "39_", "29_fuss_d")       # Rev. 7: steht auf eigenen Fuessen
+HALF_KEYS = ("00_gummihaut", "00_manschette_austritt")             # je zur Haelfte am Ventilator
 WIRING_KG = 0.12                                       # ANNAHME Leitungen, Stecker, Schrauben im Sockel
 E_PETG_PRINT = 1500.0                                  # MPa, gedruckt mit Infill (ANNAHME, konservativ)
 
@@ -300,25 +302,68 @@ def combine(items):
 
 def fan_body(pm):
     """Abgestuetzter Ventilator (ohne Kanal- und Gestellseite)."""
-    return combine([(k, m * f, c, I * f) for k, m, c, I, fr, du, f in pm if not fr and not du])
+    return combine([(k, m * f, c, I * f) for k, m, c, I, fr, du, f in pm
+                    if not fr and not du and not k.startswith(DIFF_KEYS)])
 
 
 def system_body(pm):
     """Ganzes Geraet auf dem Tisch (ohne Kanalseite, Haut zur Haelfte)."""
-    return combine([(k, m * (f if k == "00_gummihaut" else 1.0), c, I)
-                    for k, m, c, I, fr, du, f in pm if not du])
+    return combine([(k, m * (f if k in HALF_KEYS else 1.0), c, I)
+                    for k, m, c, I, fr, du, f in pm if not du and not k.startswith(DIFF_KEYS)])
 
 
 # ---------------------------------------------------------------------------
 # Eigenfrequenzen, Statik, Standsicherheit
 # ---------------------------------------------------------------------------
 
-def stiffness(cg, dmp, sk):
+def stiffness(cg, dmp, sk, ms=None):
     Kb = np.zeros((6, 6))
     for pt in damper_points():
         Kb += to_body(np.diag([dmp["k_x"], dmp["k_y"], dmp["k_z"], 0, 0, 0]), pt, cg)
     Kb += to_body(skin_k6(sk), skin_point(), cg)
+    if ms is not None:
+        Kb += to_body(manschette_k6(ms), manschette_point(), cg)
     return Kb
+
+
+def manschette(upper=False):
+    """Rev. 7: lose Silikonschlaufe zwischen Anschlussring (Ventilator) und
+    Muffe (Diffusor). Je mm Umfang ein Streifen der Bogenlaenge s zwischen zwei
+    Einspannungen: Biegung als beidseitig eingespannter Balken (12 D / s^3,
+    in jeder Richtung, konservativ) plus Membransteifigkeit aus dem
+    Unterdruck (T = p * Kruemmungsradius, T / s). Beult der Unterdruck die
+    Schlaufe ein? Durchbiegung als eingespannter Streifen, Knicken als Bogen."""
+    A_, AR_, AD_, MS = P.AUSTRITT, P.ANSCHLUSSRING, P.AUSTRITTSDIFFUSOR, P.MANSCHETTE
+    t = K["skin_t"]
+    E = K["skin_e_mpa"] * (K["skin_dyn_factor"] if upper else 1.0)
+    nu = K["skin_nu"]
+    Dm = E * t**3 / (12 * (1 - nu**2))                      # N*mm
+    r1 = A_["r_st_o"] + AR_["bead_h"]
+    z1 = A_["bead2"][0] + AR_["bead_h"] + 0.8
+    r2 = A_["r_mu_o"] + AD_["muffe_bead"][0]
+    z2 = A_["z_muffe"]
+    c = math.hypot(z2 - z1, r2 - r1)
+    s = c + MS["slack"]
+    h = math.sqrt(3 * c * MS["slack"] / 8.0)                  # Stich des Kreisbogens (s - c = 8 h^2 / 3c)
+    rho = (c**2 / 4 + h**2) / (2 * h)
+    R = 0.5 * (r1 + r2)
+    pa = abs(P.austritt_rueckgewinn(P.Q_DESIGN * 1.1)["p_gitter"]) * 1e-6     # N/mm^2, 10 % Reserve auf Q
+    kp = 12 * Dm / s**3 + pa * rho / s                       # N/mm je mm Umfang
+    w = pa * s**4 / (384 * Dm)                               # Durchbiegung als gerader Streifen
+    p_cr = 3 * Dm / rho**3                                   # Ring-/Bogenknicken (Kreisring 3 EI / R^3)
+    k_ax = kp * 2 * math.pi * R
+    k_rad = kp * math.pi * R
+    return dict(D=Dm, c=c, s=s, h=h, rho=rho, R=R, p=pa * 1e6, k_ax=k_ax, k_rad=k_rad,
+                k_tilt=k_ax * R**2 / 2.0, k_tors=k_ax * R**2, w=w, p_cr=p_cr * 1e6,
+                sf_beul=p_cr / pa, z=0.5 * (z1 + z2))
+
+
+def manschette_point():
+    return (0.0, 0.0, manschette()["z"])
+
+
+def manschette_k6(r):
+    return np.diag([r["k_rad"], r["k_rad"], r["k_ax"], r["k_tilt"], r["k_tilt"], r["k_tors"]])
 
 
 def modal(mt, cg, It, Kb):
@@ -490,7 +535,8 @@ def stability(pm):
                     tilt_deg=math.degrees(math.atan2(dmin * 1e3, cg[1] - P.TABLE_Y)),
                     sf_thrust=min(sf_t), sf_torque=min(sf_m), sf_both=min(sf_b),
                     sf_slide=MU_FLOOR * W / THRUST_N)
-    every = [(k, m * (f if k == "00_gummihaut" else 1.0), c, I) for k, m, c, I, fr, du, f in pm if not du]
+    every = [(k, m * (f if k in HALF_KEYS else 1.0), c, I) for k, m, c, I, fr, du, f in pm
+             if not du and not k.startswith(DIFF_KEYS)]
     every.append(("verdrahtung", WIRING_KG, np.array([P.KASTEN["x0"] + 120.0, P.KASTEN["y0"] + 30.0,
                                                        P.KASTEN["z0"] + 120.0]), np.zeros((3, 3))))
     allp = one(every, feet_points())
@@ -560,7 +606,7 @@ def aufstellung_modes(pm):
     Ez = K["tpu68_e_z"]
     kf = 1.0 / (gd / (Ez * Af * land) + (FO["h"] - gd) / (Ez * Af))      # N/mm
     m_s = sum(m for k, m, c, I, fr, ds, f in pm
-              if fr and not k.startswith(("21_", "29_fuss_p") + NOTAUS_KEYS)) + WIRING_KG
+              if fr and not k.startswith(("21_", "29_fuss_p") + NOTAUS_KEYS + DIFF_KEYS)) + WIRING_KG
     out["fuesse"] = dict(k=kf, f=math.sqrt(4 * kf * 1e3 / m_s) / (2 * math.pi), m=m_s)
     out["f_min"] = min(v["f"] for v in out.values() if isinstance(v, dict))
     return out
@@ -577,7 +623,8 @@ def nachweis(parts=None, placed=None):
     d_nom = damper()
     d_up = damper(K["tpu68_e_xy"] * K["tpu68_dyn_factor"])
     s_nom, s_up = skin(), skin(upper=True)
-    Kn, Ku = stiffness(cg, d_nom, s_nom), stiffness(cg, d_up, s_up)
+    m_nom, m_up = manschette(), manschette(upper=True)
+    Kn, Ku = stiffness(cg, d_nom, s_nom, m_nom), stiffness(cg, d_up, s_up, m_up)
     zs = [p[2] for p in damper_points()]
     cpl = {k: m for k, m, *_ in pm if k.startswith(("14_", "15_", "16_", "17_", "00_gummihaut"))}
     return dict(m=mt, cg=cg, I=It, nom=modal(mt, cg, It, Kn), up=modal(mt, cg, It, Ku),
@@ -586,7 +633,34 @@ def nachweis(parts=None, placed=None):
                 sag=mt * G_ACC / 4.0 / d_nom["k_y"],
                 share_front=(max(zs) - cg[2]) / (max(zs) - min(zs)),
                 floor_y=P.TABLE_Y, stab=stability(pm), coupling_mass=cpl, masses=pm,
-                sockel=aufstellung_modes(pm), variants=skin_variants())
+                sockel=aufstellung_modes(pm), variants=skin_variants(),
+                manschette=m_nom, manschette_up=m_up, diffusor=diffusor_stand(pm))
+
+
+def diffusor_stand(pm):
+    """Rev. 7: Austrittsdiffusor auf seinen Saetteln (eigene Fuesse, halbe
+    Manschette). Kippwinkel, Anstosskraft am hoechsten Punkt bis zum Kippen
+    bzw. Rutschen ohne Zwingen, Haltekraft je Zwinge fuer MANSCHETTE.bump_n."""
+    from scripts import _austritt as AU
+    MS = P.MANSCHETTE
+    items = [(k, m * (f if k in HALF_KEYS else 1.0), c, I) for k, m, c, I, fr, du, f in pm
+             if k.startswith(DIFF_KEYS) or k == "00_manschette_austritt"]
+    m, cg, _ = combine(items)
+    W = m * G_ACC
+    pts = AU.foot_points()
+    h_cg = (cg[1] - P.TABLE_Y) * 1e-3
+    h_top = (P.AUSTRITT["r_out"] + P.AUSTRITTSDIFFUSOR["wall"] + P.AUSTRITTSDIFFUSOR["lip"][0] - P.TABLE_Y) * 1e-3
+    edges = _tip_edges(pts, (cg[0], cg[2]))
+    d_min = min(d for d, _, _ in edges)
+    xs = sorted(set(p[0] for p in pts))
+    track = (xs[-1] - xs[0]) * 1e-3                       # Hebel Kippkante -> Zwingen der Gegenseite
+    f_tip = W * d_min / h_top
+    n_clamp = max(0.0, MS["bump_n"] * h_top - W * d_min) / track / 2.0   # 2 Zwingen je Seite
+    return dict(m=m, cg=cg, W=W, h_cg=h_cg, h_top=h_top, d_min=d_min,
+                tilt_deg=math.degrees(math.atan2(d_min, h_cg)), f_tip=f_tip, f_slide=MU_FLOOR * W,
+                n_clamp=n_clamp, sf_clamp=MS["clamp_n"] / n_clamp if n_clamp > 0 else float("inf"),
+                f_slide_clamped=MU_FLOOR * (W + 4 * MS["clamp_n"]),
+                sf_slide_clamped=MU_FLOOR * (W + 4 * MS["clamp_n"]) / MS["bump_n"])
 
 
 def report(r):
@@ -630,6 +704,16 @@ def report(r):
     print(f"  Eigenfrequenzen Aufstellung: Fussplatte {so['fussplatte']['f']:.0f} Hz, Kastendeckel "
           f"{so['deckel']['f']:.0f} Hz, Bodenfeld {so['boden']['f']:.0f} Hz, Kasten auf den Fuessen "
           f"{so['fuesse']['f']:.0f} Hz (k_Fuss {so['fuesse']['k']:.0f} N/mm, Kasten {so['fuesse']['m']:.2f} kg)")
+    ms, mu = r["manschette"], r["manschette_up"]
+    print(f"  Manschette Austrittsdiffusor (Rev. 7): Sehne {ms['c']:.1f} mm, Bogen {ms['s']:.1f} mm, Stich "
+          f"{ms['h']:.1f} mm; k_ax {ms['k_ax']:.2f} ({mu['k_ax']:.2f}) N/mm, k_quer {ms['k_rad']:.2f} "
+          f"({mu['k_rad']:.2f}) N/mm; Unterdruck {ms['p']:.0f} Pa: Durchbiegung {ms['w']:.3f} mm, "
+          f"Beulen erst bei {ms['p_cr']:.0f} Pa (SF {ms['sf_beul']:.0f})")
+    df = r["diffusor"]
+    print(f"  Austrittsdiffusor auf den Saetteln: {df['m']:.2f} kg, Schwerpunkt {df['h_cg']*1e3:.0f} mm, "
+          f"Kippwinkel {df['tilt_deg']:.0f} Grad, ohne Zwingen kippt er bei {df['f_tip']:.1f} N oben "
+          f"({df['h_top']*1e3:.0f} mm), rutscht bei {df['f_slide']:.1f} N; {P.MANSCHETTE['bump_n']:.0f} N oben: "
+          f"je Zwinge {df['n_clamp']:.0f} N (SF {df['sf_clamp']:.1f}), Rutschen SF {df['sf_slide_clamped']:.1f}")
     print("  Hautvarianten (gleiches FE):")
     for v in r["variants"]:
         print(f"    {v['name']:44s} E {v['E']:5.2f}  k_ax {v['k_ax']:6.1f}  k_umf {v['k_umf']:6.1f} N/mm  "

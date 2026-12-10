@@ -1,4 +1,4 @@
-# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 6
+# Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 7
 
 Allgemein: Duese 0,4 mm, Wandlinien/Infill als Vielfache von 0,4 mm bzw.
 gaengige Slicer-Prozentwerte. Die Bauteile haben an der Druckbett-Seite
@@ -88,8 +88,13 @@ Segmenten.
 | 26 | Kabelkanal-Deckel x 4 (PETG **oder PLA**) | Oberseite unten | 0,20 mm | 2 (0,8 mm) | 100 % | Nein - Rasthaken zeigen nach oben. In PLA sind die Rasthaken bruchempfindlich (Ersatz drucken) |
 | 27 | Zugentlastung x 2 | Grundplatte unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Buegel Ø9 wird ueberbrueckt |
 | 28 | Beruehrungsschutz 230 V (PETG rot oder Aufkleber) | Oberseite unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Schlitze 3 mm (IP2X: Pruefsonde Ø12 kommt nicht durch) |
-| 29 | Fuss x 12 (**TPU for AMS 68D**, Ø24 x 3 + Zapfen) | **Kontaktflaeche unten** (Riffelung auf dem Bett), Zapfen oben | 0,16 mm | massiv | **100 %** | Nein - Widerhaken am Zapfen 45° angefast; Einstellungen wie Daempfer 18 |
+| 29 | Fuss x 16 (**TPU for AMS 68D**, Ø24 x 3 + Zapfen) | **Kontaktflaeche unten** (Riffelung auf dem Bett), Zapfen oben | 0,16 mm | massiv | **100 %** | Nein - Widerhaken am Zapfen 45° angefast; Einstellungen wie Daempfer 18 |
 | 33 | Not-Aus-Platte (Rev. 6) | **Unterseite unten** | 0,20 mm | 4 (1,6 mm); Rand 6 Linien (2,4 mm) | 40 % gyroid | Nein - Schiene am Randbalken 45°-Parallelogramm wie Fussplatte; Senkungen 90° an der Unterseite (Kegel 45°, stuetzfrei); Tunnel der Kabelbinder-Bruecken 6 mm ueberbrueckt; Fusssockel auf dem Bett. Rasterkennung: Schiene muss leicht in den Nutblock des Kastens gleiten (Grat am Nocken entfernen) |
+| 34 | Anschlussring (Rev. 7) | **Flansch unten** (Stutzen nach oben) | 0,20 mm | 4 (1,6 mm) | 100 % | Nein - Wuelste mit 45°-Flanken; Flansch aussen nur 6 Augen um die Schrauben (Masse auf den Daempfern). Grat an der Flanschkante innen entfernen (liegt am Gitter an) |
+| 35 | Austrittsdiffusor vorn (Rev. 7, Ø214 x 182) | **Muffe unten** (Kegel waechst nach oben, 6° zur Senkrechten) | 0,20 mm | 3 (1,2 mm), Wand 2 mm | 15 % | Nein - Schulter Muffe/gerades Stueck 45°, Stuetzkegel 45° unter dem Teilungsflansch; 6 Einsaetze M3 von der Teilungsflaeche; Dichtnut im Flansch. Brim 5 mm (hohes, duennes Teil) |
+| 36 | Austrittsdiffusor hinten (Rev. 7, Ø229 x 180) | **Teilungsflansch unten** | 0,20 mm | 3 (1,2 mm), Wand 2 mm | 15 % | Nein - Zentriertasche mit 45°-Decke; Austrittskragen 45°. Bohrung +0,2 mm: Stufe zum vorderen Teil nur nach aussen |
+| 37/38 | Diffusorsattel vorn/hinten (Rev. 7, 237 x 64 mm) | **Grundplatte unten** (Steg steht) | 0,20 mm | 4 (1,6 mm) | 30 % gyroid | Nein - Auflagebogen oben offen, Schlitze fuer das Halteband senkrecht; Fusssockel von unten wie Fussplatte; 2 Laschen mit Langloch Ø4,5 x 10 flach auf dem Bett (Zwinge, Klebepad oder Holzschraube Ø4) |
+| 39 | Unterlegplatte x 48 (Rev. 7, Ø28 x 1, Loch Ø4,6) | liegend | 0,20 mm | massiv | 100 % | Nein - unter jedem Fuss 3 = Nennhoehe (0-6 = ±3 mm), unter jeder Lasche 3 mehr (Fusshoehe 3 mm) |
 | 30 | Pruefteil C14-Ausschnitt | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte); **zuerst drucken**, Einbaustecker einrasten, Wanddicke in `INLET["panel_t"]` eintragen |
 
 Das Stator-Heckmodul hat seit dem Nachtrag zu Rev. 3 unten vier

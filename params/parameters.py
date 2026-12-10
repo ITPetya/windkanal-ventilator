@@ -1320,6 +1320,147 @@ AXIAL = axial_layout()
 CONTAINMENT["length"] = AXIAL["containment_len"]
 
 
+# ---------------------------------------------------------------------------
+# Rev. 7: Austrittsdiffusor (A1 der Messeinrichtung, als Ventilatorteil).
+# Anschlussring 34 sitzt mit den vorhandenen 6 Gitterschrauben (nur laenger)
+# hinter dem unveraenderten Schutzgitter 09. Der Diffusor (35 vorn, 36 hinten)
+# steht auf zwei Saetteln (37, 38) mit TPU-Fuessen 29 und Unterlegplatten 39
+# (+-3 mm), die Saettel werden mit Zwingen am Tisch gehalten. Die Muffe des
+# Diffusors greift beruehrungsfrei ueber den Stutzen des Anschlussrings; den
+# Spalt ueberbrueckt eine lose Silikonmanschette (Rest der Hautplatte).
+# Baugruppenkoordinaten: z Stroemung, Achse y = 0.
+# ---------------------------------------------------------------------------
+ANSCHLUSSRING = dict(
+    flange_t=3.0,             # mm, Flansch zwischen Gitterflansch und Schraubenkopf
+    flange_ro=88.0,           # mm, Kopf M3 (Ø5,5) auf Lochkreis 168 reicht bis r 86,75
+    flange_ring_ro=80.8,      # mm, voller Ring nur innen, aussen 6 Augen um die Schrauben (Masse)
+    boss_d=9.0,
+    r_i=77.6,                 # mm, Stutzen innen: 0,5 mm Luft zum Gitterrahmen (r 75,075 + 2,0)
+    wall=1.6,                 # mm, 4 Bahnen
+    head_zone=4.0,            # mm, Zylinderkopf ISO 4762 M3 (k = 3) + Schluessel
+    bead_h=1.2, bead_w=3.2,   # Wulst gegen Abrutschen der Manschette (45-Grad-Flanken, 0,8 flach)
+    tie_w=9.0,                # mm, Klemmzone fuer den Kabelbinder
+    free_ax=8.0,              # mm, axial frei zwischen Wulst und Muffe (Schlaufe der Manschette)
+    overlap=12.0,             # mm, Ueberdeckung Stutzen / Muffe (Manschette nie im Strom)
+    screw="Zylinderschraube ISO 4762 M3 x 12 (statt M3 x 8)",
+    screw_len=12.0, screw_len_alt=8.0,
+)
+AUSTRITTSDIFFUSOR = dict(
+    gap_r=3.0,                # mm, Luft Stutzen / Muffe radial (Toleranzkette Pruefskript)
+    gap_ax=4.0,               # mm, Luft Stutzenende / Muffenschulter axial
+    wall=2.0,                 # mm, 5 Bahnen
+    d_in=161.0,               # mm, Eintritt (Stutzen 155,2 + 2 x 2,9 Versatzreserve: nie Kante gegen den Strom)
+    l_gerade=60.0,            # mm, gerades Stueck (Ausmischen des Nabennachlaufs, Messeinrichtung)
+    d_out=220.0,              # mm, Austritt (Messeinrichtung)
+    two_theta=12.0,           # Grad, Oeffnungswinkel (Messeinrichtung, unter der Abloesegrenze ca. 14)
+    muffe_bead=(1.2, 3.2),    # Wulst an der Muffe (Hoehe, Breite)
+    tie_w=9.0,
+    flange_t_a=7.0,           # mm, Flansch Teil 35 (Gewindeeinsatz 5,7 mm)
+    flange_t_b=5.0,           # mm, Flansch Teil 36
+    flange_ro=107.0,
+    n_bolts=6, pcd=205.0,
+    screw="Zylinderschraube ISO 4762 M3 x 10",
+    spigot_h=3.0, spigot_clear=0.1,   # Zentrierbund (Wand von 35 laeuft 3 mm in 36), Spiel radial
+    lip=(3.0, 3.0),           # mm, Austrittskragen radial x axial (Versteifung des Austritts)
+    eta=0.70,                 # ANNAHME 30 der Messeinrichtung: Rueckgewinnungsgrad Kegel
+    eta_range=(0.0, 0.5, 0.7, 0.9),
+)
+MANSCHETTE = dict(            # Rev. 7: Silikonmanschette Anschlussring -> Muffe
+    material="Silikonplatte 1,0 mm, 40 Shore A (Rest der Hautplatte 500 x 500)",
+    slack=5.0,                # mm, Ueberlaenge der Schlaufe gegen die Sehne (lose, nie straff)
+    n_strips=2,               # ein Streifen reicht nicht um den Umfang (Platte 500 mm)
+    overlap=15.0,             # mm, Stoss ueberlappt, mit Sil-Poxy verklebt
+    tie_stutzen="loesbarer Kabelbinder 7,6 x 750 mm (werkzeuglos)",
+    tie_muffe="Kabelbinder 4,8 x 500 mm (Ø >= 175 mm buendeln)",
+    bump_n=50.0,              # N, Anstossen beim Vorbeigehen, waagerecht am hoechsten Punkt (ANNAHME)
+    clamp_n=100.0,            # N, Haltekraft je Zwinge (ANNAHME, handfest; kleine Zwingen 300-1000 N)
+)
+DIFFUSORSATTEL = dict(
+    web_t=6.0,                # mm, Steg (z)
+    base_t=5.0, base_d=40.0,  # mm, Grundplatte (Zwingenflaeche)
+    wrap_deg=60.0,            # Grad, Auflage +- um die Unterseite
+    rim=8.0,                  # mm, Steg ueber der Auflage
+    clear=0.3,                # mm, Luft zur Diffusorwand
+    feet_x=106.0,             # mm, Fuesse bei x = +-106 (Sattel 237 mm <= 240)
+    shim_t=1.0, shim_n=3, shim_max=6,   # Unterlegplatten 39: 3 Stueck = Achse 169 mm, 0..6 = +-3 mm
+    shim_d=28.0,
+    z_vorn=412.0,             # mm, Steg Sattel 37 (gerades Stueck)
+    z_hinten=600.0,           # mm, Steg Sattel 38 auf dem Kegel (Teil 36): hinter dem Schwerpunkt
+                              # des Diffusors (z ~ 554), weit genug vorn, dass der Austritt ueber
+                              # die Tischkante ragen darf; der Kegel im kegeligen Bogen ist der
+                              # Anschlag nach vorn (Weg <= clear / tan 6 Grad)
+    slot=(8.0, 3.0),          # Schlitze fuer ein Halteband ueber den Diffusor
+    # Laschen an den Aussenecken, nach hinten (+z): Zwinge von der Tischkante, Klebepad
+    # oder 2 Holzschrauben (Ø4 Spanplatte/Holz) auf eine Grundplatte; ausserhalb des
+    # Diffusorumrisses, also auch erreichbar, wenn der Austritt ueber die Kante ragt
+    lug_w=22.0, lug_l=24.0,   # mm, Breite (x) und Ueberstand hinter der Grundplatte (z)
+    lug_slot_d=4.5, lug_slot_l=10.0,    # Langloch Ø4,5, 10 mm lang in z
+    lug_shims=3,              # Unterlegplatten unter der Lasche zusaetzlich (= Fusshoehe 3 mm)
+    shim_hole_d=4.6,          # Loch in der Unterlegplatte fuer die Holzschraube
+)
+
+
+def austritt_layout():
+    """Axiale Lage (z) und Radien von Anschlussring und Diffusor."""
+    R, D = ANSCHLUSSRING, AUSTRITTSDIFFUSOR
+    zg = AXIAL["grille_offset"] + GRILLE_MOUNT["thickness"]      # Rueckseite Gitterflansch
+    L = dict(z_ring=zg, z_flange_end=zg + R["flange_t"])
+    s0 = L["z_flange_end"]
+    L["r_st_i"] = R["r_i"]
+    L["r_st_o"] = R["r_i"] + R["wall"]
+    L["bead1"] = (s0 + R["head_zone"], s0 + R["head_zone"] + R["bead_w"])
+    L["tie_st"] = (L["bead1"][1], L["bead1"][1] + R["tie_w"])
+    L["bead2"] = (L["tie_st"][1], L["tie_st"][1] + R["bead_w"])
+    L["z_muffe"] = L["bead2"][1] + R["free_ax"]                  # Stirn der Muffe
+    L["z_st_end"] = L["z_muffe"] + R["overlap"]
+    L["r_mu_i"] = L["r_st_o"] + D["gap_r"]
+    L["r_mu_o"] = L["r_mu_i"] + D["wall"]
+    bh, bw = D["muffe_bead"]
+    L["bead_m1"] = (L["z_muffe"], L["z_muffe"] + bw)
+    L["tie_mu"] = (L["bead_m1"][1], L["bead_m1"][1] + D["tie_w"])
+    L["bead_m2"] = (L["tie_mu"][1], L["tie_mu"][1] + bw)
+    L["z_schulter"] = L["z_st_end"] + D["gap_ax"]
+    L["r_in"] = D["d_in"] / 2.0
+    L["z_gerade"] = L["z_schulter"] + (L["r_mu_i"] - L["r_in"])  # 45-Grad-Schulter
+    L["z_kegel"] = L["z_gerade"] + D["l_gerade"]
+    L["l_kegel"] = (D["d_out"] - D["d_in"]) / 2.0 / math.tan(math.radians(D["two_theta"] / 2.0))
+    L["z_aus"] = L["z_kegel"] + L["l_kegel"]
+    L["r_out"] = D["d_out"] / 2.0
+    L["z_split"] = round((L["z_muffe"] + L["z_aus"]) / 2.0)
+    L["r_split"] = L["r_in"] + (L["z_split"] - L["z_kegel"]) * math.tan(math.radians(D["two_theta"] / 2.0))
+    return L
+
+
+AUSTRITT = austritt_layout()
+
+
+def austritt_rueckgewinn(q=Q_DESIGN, eta=None, rho=RHO_LUFT):
+    """Wirkung des Austrittsdiffusors (Pa) bei Volumenstrom q [m3/s]:
+    Ausgangslage freier Strahl aus dem Gitter (Ø150, Staudruck q1 geht
+    verloren). Mit Diffusor: Stufe Ø150 -> Stutzen und Stutzen -> Ø161
+    (Borda-Carnot, statischer Gewinn 2 q sigma (1 - sigma)), dann Kegel mit
+    Cp = eta (1 - 1/AR^2) (eta ANNAHME), Rest q_aus geht verloren.
+    Ergebnis: Gewinn = Minderung des Anlagenbedarfs, p_ein = statischer
+    Druck am Diffusoreintritt gegen Umgebung."""
+    A_ = AUSTRITT
+    eta = AUSTRITTSDIFFUSOR["eta"] if eta is None else eta
+    a1 = math.pi * (DUCT_ID / 2000.0) ** 2
+    a2 = math.pi * (A_["r_st_i"] / 1000.0) ** 2
+    a3 = math.pi * (A_["r_in"] / 1000.0) ** 2
+    a4 = math.pi * (A_["r_out"] / 1000.0) ** 2
+    q1, q2, q3, q4 = (0.5 * rho * (q / a) ** 2 for a in (a1, a2, a3, a4))
+    s12, s23 = a1 / a2, a2 / a3
+    dp12 = 2 * q1 * s12 * (1 - s12)                     # statischer Anstieg an der Stufe
+    dp23 = 2 * q2 * s23 * (1 - s23)
+    cp = eta * (1 - (a3 / a4) ** 2)
+    dp34 = cp * q3
+    stat = dp12 + dp23 + dp34                           # statischer Anstieg Gitter -> Austritt
+    verlust = q1 - q4 - stat                            # Totaldruckverlust im Diffusor
+    return dict(q1=q1, q3=q3, q4=q4, dp_stufen=dp12 + dp23, verlust_stufen=(q1 - q2 - dp12) + (q2 - q3 - dp23),
+                cp=cp, ar=a4 / a3, stat=stat, verlust=verlust, gewinn=q1 - q4 - verlust,
+                p_ein=-(dp23 + dp34), p_gitter=-stat)
+
+
 def coupling_layout():
     """Axiale Lage der Kupplung (Rev. 4), z < 0 stromauf der Einlauf-Stirn z = 0."""
     K = COUPLING
@@ -1447,6 +1588,7 @@ PRINT_ORIENT = {
     14: "-Z", 15: "-Z", 16: "-Z", 17: "-Z", 18: "-Y", 19: "-Z", 20: "-Y",
     21: "-Y", 22: "-Y", 23: "+Y", 25: "-Y", 26: "+Y", 27: "-Y", 28: "+Y",
     29: "-Y", 30: "-Y", 31: "-Z", 32: "-Z", 33: "-Y",
+    34: "-Z", 35: "-Z", 36: "-Z", 37: "-Y", 38: "-Y", 39: "-Y",
 }
 
 PRINT_SLS = dict(
@@ -1509,11 +1651,17 @@ PARTS = [
     dict(nr=26, name="Kabelkanal_Deckel", process="FDM", material="PETG", qty=4),
     dict(nr=27, name="Zugentlastung", process="FDM", material="PETG", qty=2),
     dict(nr=28, name="Beruehrungsschutz_230V", process="FDM", material="PETG", qty=1),
-    dict(nr=29, name="Fuss", process="FDM", material="TPU68D", qty=12),
+    dict(nr=29, name="Fuss", process="FDM", material="TPU68D", qty=16),
     dict(nr=30, name="Pruefteil_C14_Ausschnitt", process="FDM", material="PETG", qty=1),
     dict(nr=31, name="Einlaufduese", process="FDM", material="PETG", qty=1),
     dict(nr=32, name="Einlaufgitter", process="FDM", material="PETG", qty=1),
     dict(nr=33, name="Notaus_Platte", process="FDM", material="PETG", qty=1),
+    dict(nr=34, name="Anschlussring", process="FDM", material="PETG", qty=1),
+    dict(nr=35, name="Austrittsdiffusor_vorn", process="FDM", material="PETG", qty=1),
+    dict(nr=36, name="Austrittsdiffusor_hinten", process="FDM", material="PETG", qty=1),
+    dict(nr=37, name="Diffusorsattel_vorn", process="FDM", material="PETG", qty=1),
+    dict(nr=38, name="Diffusorsattel_hinten", process="FDM", material="PETG", qty=1),
+    dict(nr=39, name="Unterlegplatte", process="FDM", material="PETG", qty=48),   # 4 Fuesse x 3 + 4 Laschen x 6 = 36, +12 zum Stellen
 ]
 
 
@@ -1521,10 +1669,10 @@ PARTS = [
 # 12. Berechnungsdokumentation (docs/pdf, scripts/berechnungen.py)
 # ---------------------------------------------------------------------------
 
-REVISION = 6                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev6.pdf
-REVISION_LABEL = "Rev. 6 (Not-Aus-Platte)"
+REVISION = 7                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev7.pdf
+REVISION_LABEL = "Rev. 7 (Austrittsdiffusor)"
 # Revisionsvergleich: Parameterdatei dieser Commits wird aus git gelesen
-REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e", 5: "0d1f9e1"}
+REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e", 5: "0d1f9e1", 6: "9e81bbe"}
 
 # Saugender Eiffel-Windkanal vor dem Ventilator (Kapitel 1-2 der Berechnungen).
 # Die Vorgabe 250 Pa ist der Totaldruck des Ventilators; hier wird

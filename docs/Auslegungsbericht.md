@@ -1540,6 +1540,92 @@ Tisch messen (Neigungsversuch, README). Ein Wegrutschen um wenige
 Millimeter nach dem Ausloesen ist ungefaehrlich, der Not-Aus hat dann
 bereits geschaltet.
 
+### 17.8 Austrittsdiffusor (Rev. 7)
+
+Auftrag A1 der Messeinrichtung, jetzt als Ventilatorteil 34-39
+(`scripts/_austritt.py`, Parameter `ANSCHLUSSRING`, `AUSTRITTSDIFFUSOR`,
+`MANSCHETTE`, `DIFFUSORSATTEL`). Rechnungen: Berechnungen Kap. 13,
+Pruefskript Abschnitt 14.
+
+**Aufbau.** Schutzgitter 09 und Stator-Heckmodul 06 bleiben unveraendert.
+Der **Anschlussring 34** (PETG, ca. 50 g) liegt auf dem Gitterflansch und
+wird mit den vorhandenen 6 Gitterschrauben gehalten, nur laenger (M3 x 12
+statt M3 x 8, Einschraubtiefe 5,0 statt 4,0 mm). Sein Stutzen Ø155,2 traegt
+zwei Wuelste fuer einen loesbaren Kabelbinder. Der **Diffusor 35/36** steht
+auf zwei **Saetteln 37/38** mit je 2 Fuessen 29 und je 3 Unterlegplatten 39
+(Achse 169 mm, ±3 mm). Sattel 37 traegt das gerade Stueck (z 412), Sattel
+38 den Kegel bei z 600, 46 mm hinter dem Schwerpunkt des Diffusors (z ~554):
+der Austritt darf ueber eine Tischkante ragen. Der Kegel im kegeligen Bogen
+von 38 ist zugleich der Anschlag nach vorn (Weg 0,3/tan 6° = 2,9 mm < 4 mm
+Axialspalt). Die Muffe (innen Ø164,4) sitzt mit **3 mm Spalt**
+rundum und 4 mm axial ueber dem Stutzen; eine lose **Silikonmanschette**
+(1 mm, 40 Shore A, Rest der Hautplatte, Schlaufe +5 mm) schliesst den
+Spalt. Kein starres Teil verbindet beide Seiten.
+
+**Geometrie.** Gerades Stueck 60 mm, Kegel 2θ = 12° auf Ø220 (Flaechen-
+verhaeltnis 1,87, Laenge 281 mm). Gegenueber den Werten der Messsitzung
+(Ø150 -> Ø220, 333 mm) ist der Eintritt auf **Ø161** vergroessert: Der
+Stutzen ist Ø155,2 (Gitterrahmen), und bei einem Versatz bis 2,9 mm darf
+keine Kante gegen den Strom stehen. 2θ = 12° bleibt (Sovran/Klomp: nahe
+dem Optimum fuer kurze Kegel; groesser loest ab, kleiner wird zu lang).
+Der Kegel wird dadurch kuerzer (281 statt 333 mm). Die Stufen Ø150 ->
+Ø155,2 -> Ø161 sind als Borda-Carnot-Verluste gerechnet. Teilung bei
+z = 549 mm fuer den Bauraum des P2S (<= 240 mm): Zentrierbund 0,1 mm,
+Dichtband, 6x M3 x 10 in Einsaetze.
+
+**Nutzen.** Rueckgewinnungsgrad ANNAHME η_D = 0,70. Gewinn am
+Betriebspunkt ca. 116 Pa; Windkanal-Modell: Messstrecke 28,8 -> 31,4 m/s
+bei gleicher Drehzahl, Wellenleistung 127 -> 114 W. Empfindlichkeit
+(η_D 0 / 0,5 / 0,9): 29,7 / 30,9 / 32,0 m/s. Alle Betriebspunkte bleiben
+im gueltigen Kennfeld; die Fehlanstroemung wird leicht negativ (weiter
+weg vom Abriss). Im Viewer-Tab "Simulation" zwei neue Anlagen "+
+Austrittsdiffusor".
+
+**Unterdruck und Manschette.** Hinter dem Gitter ca. -116 Pa, am
+Diffusoreintritt ca. -93 Pa (Vorgabe ca. 75 Pa, hier mit η 0,7 etwas
+mehr). Die lose Schlaufe biegt sich unter 128 Pa um 0,1 mm durch und
+beult erst bei ca. 3700 Pa ein (SF 29); sie liegt aussen um Stutzen und
+Muffe und kann nie in den Strom gezogen werden (Ueberdeckung 12 mm). Eine
+Stuetze ist nicht noetig. Moosgummi waere als Alternative moeglich, ist
+aber steifer, schlechter dicht an den Stoessen und nicht vorhanden;
+Silikon bleibt.
+
+**Steifigkeit der Manschette.** axial 0,34 N/mm, quer 0,17 N/mm (obere
+Schaetzung 0,43 / 0,22), weniger als 1 % der Kupplungshaut und weit unter
+den Grenzen aus Antwort 3.5 (10 / 1 N/mm).
+
+**Spalt.** Toleranzkette ausgerichtet (Unterlegplatte/2, Setzen, Betrieb,
+Sattel, Druck) 1,8 mm; nicht nachgestellt, mit der Einfederung bei
+Daempferwand 1,2 mm (2,3 mm), RSS 2,5 mm. Beides < 3 mm.
+
+**Zusatzmasse auf den Daempfern.** Ring und halbe Manschette ca. 60 g.
+Der Ring ist aussen nur als Augen um die Schrauben ausgefuehrt, damit der
+Schwerpunkt nahe der Daempfermitte bleibt (Kriterium ±5 mm). Eigen-
+frequenzen, Lastverteilung, Daempferspannung und Standsicherheit des
+Geraets sind in Kap. 10 der Berechnungen mit der neuen Masse gerechnet.
+
+**Kuehlstrom.** Entnahme hinter dem Leitrad, Rueckgabe hinter der
+Schaufelwurzel; beide liegen vor dem Gitter, der Unterdruck wirkt auf
+beide gleich. Der hoehere Volumenstrom erhoeht den Hutzenanteil um ca. 10 %.
+
+**Fingerschutz** bleibt das Gitter 09. **Dichtheit:** gedruckte Fugen
+ohne Dichtung lassen weniger als 0,01 l/s durch; Teilung 35/36 mit
+Dichtband.
+
+**Standsicherheit des Diffusors.** Leicht (ca. 1,2 kg); ohne Befestigung
+kippt er schon bei wenigen Newton am Austritt. Entscheidung: **jeder
+Sattel hat an den Aussenecken hinten zwei Laschen mit Langloch Ø4,5**,
+wahlweise fuer eine kleine Schraubzwinge (von der Tischkante erreichbar,
+ueber den Laschen ist > 100 mm frei), ein Klebepad oder
+zwei Holzschrauben auf eine Grundplatte. Unter den Laschen liegen
+Unterlegplatten (wie am Fuss + 3), die Klemmkraft geht direkt in den
+Tisch. Mit Zwingen haelt er 50 N Anstoss am hoechsten Punkt (Werte
+Berechnungen Kap. 13, ANNAHME 100 N je Zwinge). Der Tisch ist die feste
+Seite; die Daempfer werden nicht ueberbrueckt.
+
+**Messung.** Montageanleitung 37a: v_Mess mit und ohne Diffusor bei
+gleicher Drehzahl, daraus η_D; Klopftest mit Manschette wiederholen.
+
 ## 18. Vergleich Rev. 4 → Rev. 5 (mit Nachtrag)
 
 Rev. 4 = Stand nach dem Rev.-4-Nachtrag (Pruefskript 96/96). Rev. 5 =

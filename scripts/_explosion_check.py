@@ -16,6 +16,10 @@
   Abziehen ueber den Wulst (gewollt). Fuer genau diese Paare ist ein
   Schnittvolumen bis zum Volumen der beiden Rasthaken zulaessig (V_SNAP);
   es wird getrennt ausgewiesen.
+- Silikonmanschette (Rev. 7): wird beim Abziehen ueber die Wuelste von
+  Stutzen und Muffe gestreift (Dehnung ca. 1,5 %). Zulaessig bis zum
+  Volumen zweier Wulstringe (die Manschette ist breiter als der
+  Wulstabstand).
 - Bei 100 %: kleinster Abstand jedes Teils zu allen anderen (min_gap).
 """
 import json
@@ -58,17 +62,32 @@ def _latch_volume():
     return (P.FUSSPLATTE["rail_flat"] + 0.8) * (bh + 0.5) * (bl + 4.0)
 
 
+def _cuff_volume():
+    """Zwei Wulstringe (45-Grad-Flanken) auf dem groessten Radius (Muffe)."""
+    import math
+    from params import parameters as P
+    h, w = P.AUSTRITTSDIFFUSOR["muffe_bead"]
+    area = (w + max(w - 2 * h, 0.0)) / 2.0 * h
+    return 2 * 2 * math.pi * (P.AUSTRITT["r_mu_o"] + h / 2.0) * area
+
+
+def _is_cuff(a, b):
+    return "00_manschette_austritt" in (a, b) and any(k.startswith(("34_", "35_")) for k in (a, b))
+
+
 def _is_snap(a, b):
     na, nb = sorted((a, b))
     duct = (na.startswith("25_kabelkanal_") and nb.startswith("26_kabelkanal_deckel_")
             and na.rsplit("_", 1)[1] == nb.rsplit("_", 1)[1])
     foot = (nb.startswith("29_fuss_") and na.startswith(("21_fussplatte", "22_steuerkasten"))) or \
-        (na.startswith("29_fuss_") and nb.startswith("33_notaus_platte"))
+        (na.startswith("29_fuss_") and nb.startswith(("33_notaus_platte", "37_diffusorsattel", "38_diffusorsattel")))
     latch = (na, nb) in (("21_fussplatte", "22_steuerkasten"), ("22_steuerkasten", "33_notaus_platte"))
-    return duct or foot or latch
+    return duct or foot or latch or _is_cuff(a, b)
 
 
 def _snap_limit(a, b):
+    if _is_cuff(a, b):
+        return _cuff_volume()
     if "29_fuss_" in a + b:
         return _foot_snap_volume()
     if "22_steuerkasten" in a + b and ("21_fussplatte" in a + b or "33_notaus_platte" in a + b):
@@ -170,7 +189,11 @@ def run(manifest=None, verbose=True):
         if snap:
             sl = {k: v for k, v in snap.items() if k in (("21_fussplatte", "22_steuerkasten"),
                                                            ("22_steuerkasten", "33_notaus_platte"))}
-            sd = {k: v for k, v in snap.items() if "29_" not in k[0] + k[1] and k not in sl}
+            sc = {k: v for k, v in snap.items() if _is_cuff(*k)}
+            sd = {k: v for k, v in snap.items() if "29_" not in k[0] + k[1] and k not in sl and k not in sc}
+            if sc:
+                print(f"  Manschette (Silikon) ueber die Wuelste gestreift: {len(sc)} Paare "
+                      f"(max {max(sc.values()):.0f} mm3 <= {_cuff_volume():.0f} mm3, zwei Wulstringe)")
             sf = {k: v for k, v in snap.items() if "29_" in k[0] + k[1]}
             if sd:
                 print(f"  Rastverbindungen Kanal/Deckel: {len(sd)} Paare, Haken federn ueber den Wulst "

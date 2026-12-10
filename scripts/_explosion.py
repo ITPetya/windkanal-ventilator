@@ -39,7 +39,17 @@ def stages(keys):
     kasten = [k for k in keys if k.startswith(("22_", "23_", "25_", "26_", "28_", "29_fuss_k",
                                                 "00_netzteil", "00_c14", "00_lochraster", "00_dcdc"))]
     notaus = [k for k in keys if k.startswith(("33_", "00_notaus", "29_fuss_n"))]
+    shims = [k for k in keys if k.startswith("39_")]
+    diff = [k for k in keys if k.startswith(("35_", "36_", "37_", "38_", "29_fuss_d", "00_manschette"))] + shims
     return [
+        # Rev. 7: loesbaren Kabelbinder am Stutzen oeffnen, Zwingen loesen, Diffusor nach hinten
+        dict(name="Austrittsdiffusor abziehen", keys=diff, dir=Z),
+        dict(name="Manschette", keys=["00_manschette_austritt"], dir=-Z),
+        dict(name="Austrittsdiffusor abheben", keys=["35_austrittsdiffusor_vorn", "36_austrittsdiffusor_hinten"], dir=Y),
+        dict(name="Austrittsdiffusor hinten", keys=["36_austrittsdiffusor_hinten"], dir=Z),
+        dict(name="Unterlegplatten", keys=shims, dir=-Y),
+        dict(name="Fuesse Diffusorsaettel", keys=[k for k in keys if k.startswith("29_fuss_d")], dir=-Y),
+        dict(name="Anschlussring", keys=["34_anschlussring"], dir=Z),
         dict(name="Aderkrone A", keys=["16_aderkrone_diffusor"], dir=-Z),
         dict(name="Klemmring A", keys=["14_klemmring_diffusor"], dir=-Z),
         dict(name="Silikonhaut", keys=["00_gummihaut"], dir=-Z),

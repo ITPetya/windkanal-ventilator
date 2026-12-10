@@ -176,7 +176,7 @@
   eigenen Commit nicht kennen). Maßgebend für die Zuordnung ist die Kennung der Parameterdatei.
 
   Jeder Nachweis folgt dem Schema Aufgabe – gegeben – gesucht – Formel (mit Quelle) – Einsetzen – Ergebnis –
-  Bewertung. Annahmen sind gelb markiert und in Kapitel 14 gesammelt. Handrechnungen, keine FEM/CFD.
+  Bewertung. Annahmen sind gelb markiert und in Kapitel 15 gesammelt. Handrechnungen, keine FEM/CFD.
 ]
 
 #outline(depth: 1, indent: auto)

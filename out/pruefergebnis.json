@@ -191,6 +191,36 @@
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
+   "name": "Anschlussring/Gitterflansch: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Diffusor vorn/hinten (Teilung): liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Fuss/Sattel vorn: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Fuss/Sattel hinten: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Unterlegplatte/Fuss: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Unterlegplatten/Lasche: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
    "name": "Beruehrungsschutz liegt mit Luft ueber dem Netzteil (0,1 ... 1 mm)",
    "ok": true,
    "detail": "(0.20 mm)"
@@ -393,12 +423,12 @@
   {
    "name": "Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
    "ok": true,
-   "detail": "(max 25.3 Hz, Faktor 3.63)"
+   "detail": "(max 24.8 Hz, Faktor 3.70)"
   },
   {
    "name": "Obere Abschaetzung (Haut x1,3, 68D E_XY x1,2): Faktor >= 2,5 (Isolation wirksam)",
    "ok": true,
-   "detail": "(max 35.1 Hz, Faktor 2.61)"
+   "detail": "(max 34.3 Hz, Faktor 2.67)"
   },
   {
    "name": "Kanalwand: alle Stufen 0..0,3 mm und nur nach aussen (inkl. Toleranz)",
@@ -443,7 +473,7 @@
   {
    "name": "Adern A/B beruehren sich nicht (lichter Abstand - Verdrehung beim Anlauf >= 3 mm)",
    "ok": true,
-   "detail": "(11.8 - 0.67 mm)"
+   "detail": "(11.8 - 0.64 mm)"
   },
   {
    "name": "Aderkronen A/B axial trennbar (2 x Astspreizung + Aderbreite + 1 mm <= halbe Teilung, keine Verhakung)",
@@ -453,7 +483,7 @@
   {
    "name": "Aderspitzen zum Gegenbund: Luft - axiale Verschiebung >= 2 mm",
    "ok": true,
-   "detail": "(4.0 - 0.17 mm)"
+   "detail": "(4.0 - 0.16 mm)"
   },
   {
    "name": "Kupplung: Masse <= 1/3 von Rev. 3 (585 g)",
@@ -473,22 +503,22 @@
   {
    "name": "Daempfer: Einfederung <= 2 mm, Last vorn/hinten 40-60 %",
    "ok": true,
-   "detail": "(0.95 mm, vorn 50 %)"
+   "detail": "(0.97 mm, vorn 47 %)"
   },
   {
    "name": "Daempfer axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
    "ok": true,
-   "detail": "(Schwerpunkt z 143.6, Daempfermitte 144.0)"
+   "detail": "(Schwerpunkt z 148.5, Daempfermitte 144.0)"
   },
   {
    "name": "Daempfer-Dauerspannung (Gewicht + Schub + Unterdruckzug) <= 5 MPa (0,45 Rm_Z, Kriechen)",
    "ok": true,
-   "detail": "(4.31 MPa)"
+   "detail": "(4.49 MPa)"
   },
   {
    "name": "Daempfer-Spannung kurzzeitig mit Anlaufmoment (40 A) <= 7,8 MPa (0,7 Rm_Z)",
    "ok": true,
-   "detail": "(6.59 MPa)"
+   "detail": "(6.73 MPa)"
   },
   {
    "name": "Sockel/Traeger ohne Verbindung zur Kanalseite (Abstand > 5 mm)",
@@ -513,17 +543,17 @@
   {
    "name": "Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
    "ok": true,
-   "detail": "(9534 Stellungen, 10217 Schnitttests)"
+   "detail": "(10813 Stellungen, 10641 Schnitttests)"
   },
   {
    "name": "Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
    "ok": true,
-   "detail": "(Rastverbindungen Kanaldeckel, Fuesse, Rastarm Kasten 18x elastisch, max 89 mm3)"
+   "detail": "(Rastverbindungen Kanaldeckel, Fuesse, Rastarm Kasten 24x elastisch, max 1546 mm3)"
   },
   {
    "name": "Explosion bei 100 %: jedes Teil steht frei (Abstand >= 3 mm)",
    "ok": true,
-   "detail": "(min 6.2 mm, 00_netzteil)"
+   "detail": "(min 4.2 mm, 39_unterlegplatte_2_1)"
   },
   {
    "name": "Achshoehe 150-170 mm ueber dem Tisch (Parameter AXIS_HEIGHT)",
@@ -533,7 +563,7 @@
   {
    "name": "Kippen durch Schub (4,4 N auf Achshoehe), alle Kanten: Sicherheit >= 3",
    "ok": true,
-   "detail": "(SF 8.3)"
+   "detail": "(SF 8.6)"
   },
   {
    "name": "Kippen durch Anlauf-/Bremsmoment (1.19 N*m, 40 A), alle Kanten: Sicherheit >= 3",
@@ -543,12 +573,12 @@
   {
    "name": "Kippen Moment + Schub gleichzeitig: Sicherheit >= 2",
    "ok": true,
-   "detail": "(SF 6.8)"
+   "detail": "(SF 7.1)"
   },
   {
    "name": "Kippwinkel (Schwerpunkt ueber die naechste Kante) >= 20 Grad in alle Richtungen",
    "ok": true,
-   "detail": "(49 Grad, Hebel 109 mm)"
+   "detail": "(49 Grad, Hebel 107 mm)"
   },
   {
    "name": "Rutschen (mu = 0,3) unter Schub: Sicherheit >= 2",
@@ -664,6 +694,96 @@
    "name": "Not-Aus: 100 N senkrecht + 50 N waagerecht (Bedienrichtung) am Pilz: Geraet kippt nicht, Sicherheit >= 1,5",
    "ok": true,
    "detail": "(SF 9.9; jede Richtung 2.6; Platte allein 0.7; Pilz 104 mm ueber dem Tisch)"
+  },
+  {
+   "name": "Gitterschrauben M3 x 12 statt M3 x 8: Einschraubtiefe >= bisher und <= Einsatzlaenge, Spitze vor dem Sacklochgrund",
+   "ok": true,
+   "detail": "(5.0 mm, bisher 4.0, Einsatz 5.7, Sackloch 6.2)"
+  },
+  {
+   "name": "Schutzgitter 09 unveraendert (Masse wie Rev. 6) - bleibt der Fingerschutz (Schlitz 12 mm, >= 100 mm zum Rotor), Anschlussring und Diffusor liegen stromab",
+   "ok": true,
+   "detail": "(70.31 g, Rev. 6 70.31 g)"
+  },
+  {
+   "name": "Anschlussring: Stutzen beruehrt den Gitterrahmen nicht (>= 0,3 mm), Kanal springt nur nach aussen",
+   "ok": true,
+   "detail": "(Luft 0.52 mm, Stutzen Ø155.2 gegen Ø150)"
+  },
+  {
+   "name": "Zusatzmasse auf den Daempfern (Anschlussring + halbe Manschette) <= 100 g; Eigenfrequenzen, Schwerpunkt und Daempferspannung oben neu gerechnet",
+   "ok": true,
+   "detail": "(50 + 9 g)"
+  },
+  {
+   "name": "Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)",
+   "ok": true,
+   "detail": "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.46 mm, Einfederung 0.97 / 2.31 mm)"
+  },
+  {
+   "name": "Diffusoreintritt Ø161 > Stutzen Ø155,2: auch beim groessten Versatz keine Kante gegen den Strom",
+   "ok": true,
+   "detail": "(Reserve 2.90 mm)"
+  },
+  {
+   "name": "Axialer Spalt Stutzenende / Muffenschulter >= Verschiebung + Waermedehnung + Stelltoleranz; Anschlag nach vorn (Kegel im Bogen von Sattel 38) kleiner als der Spalt",
+   "ok": true,
+   "detail": "(4.0 >= 1.7 mm, Weg bis zum Anschlag 2.9 mm)"
+  },
+  {
+   "name": "Manschette lose (Schlaufe +5 mm): axial <= 10 N/mm, quer <= 1 N/mm (Antwort 3.5), auch obere Schaetzung",
+   "ok": true,
+   "detail": "(axial 0.34 / 0.43, quer 0.17 / 0.22 N/mm)"
+  },
+  {
+   "name": "Manschette unter Unterdruck: Schlaufe beult nicht ein (SF >= 3), liegt nie im Strom (Ueberdeckung >= 10 mm schirmt ab)",
+   "ok": true,
+   "detail": "(128 Pa: Durchbiegung 0.10 mm, Beulen ab 3739 Pa, SF 29; Ueberdeckung 12 mm)"
+  },
+  {
+   "name": "Manschette aus der Resthautplatte: Streifen passen (Laenge <= 500, zusammen <= 120 mm breit)",
+   "ok": true,
+   "detail": "(2 x 44 x 283 mm)"
+  },
+  {
+   "name": "Kein starres Teil verbindet Diffusor und Ventilator (nur die Manschette): Abstand >= 2,5 mm",
+   "ok": true,
+   "detail": "(3.00 mm)"
+  },
+  {
+   "name": "Saettel und Diffusor lassen Stecker und Leitungen hinter dem Kasten frei (x 84-404, z 290-400, bis 10 mm ueber dem Kasten)",
+   "ok": true,
+   "detail": "(frei bis y -76)"
+  },
+  {
+   "name": "Diffusor liegt in den Saetteln (Luft 0,1-0,5 mm), Achse mit 3 Unterlegplatten = 169 mm, 0-6 = +-3 mm",
+   "ok": true,
+   "detail": "(0.30 / 0.30 mm)"
+  },
+  {
+   "name": "Saettel: Laschen mit Langloch Ø4,5 an den Aussenecken (Zwinge, Klebepad, Holzschraube), ueber der Zwingenbacke >= 60 mm frei; Sattel 38 hinter dem Schwerpunkt, Austritt darf ueber die Tischkante an den Laschenenden ragen",
+   "ok": true,
+   "detail": "(Langloch ab x 105.2 mm, Diffusor r <= 105.4 mm; frei ueber der Backe 118 mm; Sattel 38 61 mm hinter dem Schwerpunkt; Ueberstand bis 63 mm)"
+  },
+  {
+   "name": "Diffusor auf eigenen Fuessen: Kippwinkel >= 10 Grad ohne Zwingen; mit Zwingen haelt er 50 N oben (Zwinge SF >= 2, Rutschen SF >= 1,5)",
+   "ok": true,
+   "detail": "(1.21 kg, 34 Grad; ohne Zwingen kippt er bei 3.4 N; je Zwinge 31 N von 100 N, Rutschen SF 2.5)"
+  },
+  {
+   "name": "Teilung 35/36: Zentrierbund 0,1 mm, Dichtnut >= 1 mm von Bund und Bohrungen, Bohrung 36 +0,2 (Stufe nach aussen), Schrauben M3 x 10 (5 mm im Einsatz)",
+   "ok": true,
+   "detail": "(Nut r 94.3-99.8, Bund bis r 93.2, Lochkreis 205)"
+  },
+  {
+   "name": "Kennfeld: Betriebspunkte mit Austrittsdiffusor (eta 0 / 0,5 / 0,7 / 0,9, Vorgabe-Anlage, Windkanal-Modell, ohne Kanal) im Gueltigkeitsbereich, Fehlanstroemung -10..+8 Grad",
+   "ok": true,
+   "detail": "(Windkanal phi 0.960 -> 1.047, Messstrecke 28.8 -> 31.4 m/s, P_Welle 127 -> 114 W; gueltig 0.82-1.36)"
+  },
+  {
+   "name": "Gedruckte Fugen hinter dem Rotor (Gitter, Ring) ohne Dichtung: Leckage bei 0,05 mm Spalt < 0,1 % von Q",
+   "ok": true,
+   "detail": "(0.0035 l/s je Fuge)"
   }
  ],
  "masses": {
@@ -995,7 +1115,7 @@
    "name": "Fuss",
    "process": "FDM",
    "material": "TPU68D",
-   "qty": 12,
+   "qty": 16,
    "dims": [
     24.000000000000004,
     24.0,
@@ -1050,6 +1170,78 @@
     16.5
    ],
    "m_g": 147.38222840287145
+  },
+  "34": {
+   "name": "Anschlussring",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    176.0,
+    161.6,
+    42.39999999999998
+   ],
+   "m_g": 49.64466890615979
+  },
+  "35": {
+   "name": "Austrittsdiffusor_vorn",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    214.0,
+    214.0,
+    181.70000000000005
+   ],
+   "m_g": 416.1918589202512
+  },
+  "36": {
+   "name": "Austrittsdiffusor_hinten",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    229.16078229506596,
+    229.16078229506596,
+    179.67375139956619
+   ],
+   "m_g": 351.9344808672246
+  },
+  "37": {
+   "name": "Diffusorsattel_vorn",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    237.0,
+    123.6,
+    64.0
+   ],
+   "m_g": 208.29238296690932
+  },
+  "38": {
+   "name": "Diffusorsattel_hinten",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    237.0,
+    115.24380925208096,
+    64.0
+   ],
+   "m_g": 193.66075714592338
+  },
+  "39": {
+   "name": "Unterlegplatte",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 48,
+   "dims": [
+    28.0,
+    28.0,
+    1.0
+   ],
+   "m_g": 0.7608990814069592
   }
  },
  "laufrad": {
@@ -1193,25 +1385,25 @@
   }
  },
  "schwingung": {
-  "m": 2.5438688533020324,
+  "m": 2.603000673349506,
   "cg": [
-   0.49582297969634964,
-   -10.252887781656721,
-   143.58218315993452
+   0.48455947311681435,
+   -10.01997508152602,
+   148.45879143215848
   ],
   "nom": {
    "f": [
-    6.594027819984461,
-    16.58351617603509,
-    17.070183487565064,
-    17.986923663254053,
-    20.36563082383934,
-    25.2839278155839
+    6.740744957379426,
+    16.173515730535815,
+    16.753988305391903,
+    17.78466488540426,
+    20.175249588401964,
+    24.8014187066783
    ],
    "names": [
     "x quer",
     "y vertikal",
-    "Rollen um z (Achse)",
+    "Gieren um y",
     "Rollen um z (Achse)",
     "z axial",
     "z axial"
@@ -1219,12 +1411,12 @@
   },
   "up": {
    "f": [
-    8.796980802678194,
-    20.730637265788385,
-    22.982129379904165,
-    25.25729728480176,
-    26.43464437774463,
-    35.11883477826818
+    8.864481145300637,
+    20.211386883074045,
+    22.312964015926138,
+    25.035076235688646,
+    26.29371827327168,
+    34.282664752282265
    ],
    "names": [
     "x quer",
@@ -1267,39 +1459,39 @@
    "torque_nmm": 1193.6620731892149,
    "ohne Moment": {
     "u": [
-     0.006024031877503463,
-     -0.8188775140313013,
-     -0.1754059066252459,
-     0.0005929927504214883,
-     1.97578622136948e-05,
-     -9.212890401908207e-05
+     0.0054537701799986585,
+     -0.8408746181605018,
+     -0.16941753312124797,
+     0.0007848704165999533,
+     1.643164089723573e-05,
+     -8.90341167355485e-05
     ],
     "u_coupling": [
-     0.0036377956453002886,
-     -0.7188638219395257,
-     -0.1693162220977232
+     0.0034956772398127955,
+     -0.7046888019415244,
+     -0.16154518899743386
     ],
-    "sigma": 4.310487946343615,
-    "roll_deg": -0.00527859737145925,
-    "u_circ": 0.00698337092464642
+    "sigma": 4.4902359585627645,
+    "roll_deg": -0.00510127912162202,
+    "u_circ": 0.006748786048554576
    },
    "Anlaufmoment": {
     "u": [
-     -0.5751126376480434,
-     -0.8144708131288888,
-     -0.17446085045450505,
-     0.0005929927504214882,
-     -0.0018862775767238787,
-     0.008795520686387214
+     -0.5206699129628646,
+     -0.8367126901696568,
+     -0.16864943086232576,
+     0.0007848704165999533,
+     -0.0015687241584138175,
+     0.008500062210438622
     ],
     "u_coupling": [
-     -0.3472993322970695,
-     -0.7188638219395256,
-     -0.1693162220977232
+     -0.33373132789398985,
+     -0.7046888019415244,
+     -0.1615451889974339
     ],
-    "sigma": 6.594067516445747,
-    "roll_deg": 0.5039462139499963,
-    "u_circ": 0.6667004680281508
+    "sigma": 6.72979338460076,
+    "roll_deg": 0.48701769025677444,
+    "u_circ": 0.6443047155512476
    }
   },
   "steps": [
@@ -1328,59 +1520,59 @@
     "hi": 0.3000000000000028
    }
   ],
-  "sag": 0.9521501800031402,
-  "share_front": 0.5032139756928115,
+  "sag": 0.9742827569357259,
+  "share_front": 0.4657016043680117,
   "stab": {
-   "m": 5.198142963791409,
+   "m": 5.2572747838388825,
    "cg": [
-    102.05273046317686,
-    -75.2992729771238,
-    159.64761717425807
+    100.9048803048301,
+    -74.45233549668693,
+    161.88144301483283
    ],
-   "h": 93.7007270228762,
+   "h": 94.54766450331307,
    "torque": 1.193662073189215,
-   "d_min": 0.1094159930900133,
-   "tilt_deg": 49.42419583284745,
-   "sf_thrust": 8.33504924712327,
-   "sf_torque": 7.093847586160621,
-   "sf_both": 6.836266491285408,
-   "sf_slide": 3.476848805099572,
+   "d_min": 0.10693750923146432,
+   "tilt_deg": 48.51883491169643,
+   "sf_thrust": 8.595669707988867,
+   "sf_torque": 7.124949623104306,
+   "sf_both": 7.050022987586105,
+   "sf_slide": 3.516399929281325,
    "ohne_kasten": {
-    "m": 2.8631310321151036,
+    "m": 2.9222628521625773,
     "cg": [
-     1.7308824295347023,
-     -26.935516621630175,
-     141.8946338536819
+     1.6958581235347006,
+     -26.390477998366944,
+     146.27261185408378
     ],
-    "h": 142.06448337836983,
+    "h": 142.60952200163305,
     "torque": 1.193662073189215,
-    "d_min": 0.0657308824295347,
-    "tilt_deg": 24.8291985293892,
-    "sf_thrust": 4.075404268045389,
-    "sf_torque": 1.5466722696755313,
-    "sf_both": 1.5466722696755313,
-    "sf_slide": 1.9150442335260793
+    "d_min": 0.0656958581235347,
+    "tilt_deg": 24.73408270807276,
+    "sf_thrust": 4.328353568594192,
+    "sf_torque": 1.577774306619216,
+    "sf_both": 1.577774306619216,
+    "sf_slide": 1.9545953577078328
    },
    "notaus": {
     "geraet": {
-     "m": 5.198142963791409,
-     "W": 50.993782474793726,
+     "m": 5.2572747838388825,
+     "W": 51.57386562945944,
      "h_pilz": 0.1045,
-     "sf_tip": 9.859838625183693,
-     "d_cg": 0.16605273046317687,
+     "sf_tip": 9.866943949948976,
+     "d_cg": 0.1649048803048301,
      "d_p": 0.4305,
-     "sf_slide": 0.9059626948487624,
-     "mu_req": 0.33113946270169625
+     "sf_slide": 0.9094431937767566,
+     "mu_req": 0.3298721701947684
     },
     "geraet_alle": {
-     "m": 5.198142963791409,
-     "W": 50.993782474793726,
+     "m": 5.2572747838388825,
+     "W": 51.57386562945944,
      "h_pilz": 0.1045,
-     "sf_tip": 2.5783700612405753,
-     "d_cg": 0.11601107025107563,
+     "sf_tip": 2.568667267022721,
+     "d_cg": 0.11372437128485235,
      "d_p": 0.07540392266389181,
-     "sf_slide": 0.9059626948487624,
-     "mu_req": 0.33113946270169625
+     "sf_slide": 0.9094431937767566,
+     "mu_req": 0.3298721701947684
     },
     "platte": {
      "m": 0.504957788632726,
@@ -1433,7 +1625,247 @@
     "m": 1.8300541430435793
    },
    "f_min": 154.81950637997392
+  },
+  "manschette": {
+   "D": 0.18642803877703207,
+   "c": 10.47091209016673,
+   "s": 15.47091209016673,
+   "h": 4.430909632238354,
+   "rho": 5.308499165361895,
+   "R": 82.89999999999999,
+   "p": 128.46514033494987,
+   "k_ax": 0.33764742354247496,
+   "k_rad": 0.16882371177123748,
+   "k_tilt": 1160.22576501377,
+   "k_tors": 2320.45153002754,
+   "w": 0.10280317172393288,
+   "p_cr": 3738.6707936800776,
+   "sf_beul": 29.10260934547818,
+   "z": 363.69999999999993
+  },
+  "manschette_up": {
+   "D": 0.24235645041014167,
+   "c": 10.47091209016673,
+   "s": 15.47091209016673,
+   "h": 4.430909632238354,
+   "rho": 5.308499165361895,
+   "R": 82.89999999999999,
+   "p": 128.46514033494987,
+   "k_ax": 0.4320535927804476,
+   "k_rad": 0.2160267963902238,
+   "k_tilt": 1484.6247157801376,
+   "k_tors": 2969.2494315602753,
+   "w": 0.07907936286456377,
+   "p_cr": 4860.272031784101,
+   "sf_beul": 37.83339214912163,
+   "z": 363.69999999999993
+  },
+  "diffusor": {
+   "m": 1.2145345582021274,
+   "cg": [
+    1.8373691093647596e-14,
+    -47.933585452217955,
+    538.5722909670525
+   ],
+   "W": 11.91458401596287,
+   "h_cg": 0.12106641454778205,
+   "h_top": 0.28400000000000003,
+   "d_min": 0.08142770903294752,
+   "tilt_deg": 33.92426811972368,
+   "f_tip": 3.4161171848606755,
+   "f_slide": 3.574375204788861,
+   "n_clamp": 31.202412074291438,
+   "sf_clamp": 3.204880435586352,
+   "f_slide_clamped": 123.57437520478885,
+   "sf_slide_clamped": 2.471487504095777
   }
+ },
+ "austritt": {
+  "m_ring": 49.64466890615979,
+  "m_manschette_halb": 9.487151141313731,
+  "eng": 5.0,
+  "eng0": 4.0,
+  "d_sm": 2.9999999999999933,
+  "tol": {
+   "unterlegplatte": 0.5,
+   "setzen": 0.3,
+   "betrieb": 0.4337313278939898,
+   "sattel": 0.3,
+   "druck": 0.3
+  },
+  "s_al": 1.83373132789399,
+  "s_un": 2.4579466911600716,
+  "sag_thin": 2.3094109794032027,
+  "margin": 2.9000000000000057,
+  "ax_need": 1.661545188997434,
+  "ax_stop": 2.854309336266775,
+  "w_strip": 43.799999999999976,
+  "l_strip": 283.2920126165683,
+  "x_lug": 105.25,
+  "r_lug": 105.4237398470445,
+  "ueber": 62.673751399566186,
+  "z_lug_end": 664.0,
+  "h_free": 117.90118551207132,
+  "res": {
+   "kanal|None": {
+    "phi": 0.9999993942164648,
+    "q": 0.29999981826493943,
+    "dp": 249.9997057427675,
+    "inc": 1.5630070460126433e-05,
+    "valid": true,
+    "v_mess": 29.999981826493936,
+    "p_welle": 121.5859102885424
+   },
+   "kanal|0.0": {
+    "phi": 1.0350432561111127,
+    "q": 0.3105129768333338,
+    "dp": 223.81041079110372,
+    "inc": -0.8937421589438664,
+    "valid": true,
+    "v_mess": 31.051297683333374,
+    "p_welle": 115.90530125407379
+   },
+   "kanal|0.5": {
+    "phi": 1.0796926651995942,
+    "q": 0.32390779955987825,
+    "dp": 189.3345922764086,
+    "inc": -2.00270012666636,
+    "valid": true,
+    "v_mess": 32.39077995598782,
+    "p_welle": 107.697179619616
+   },
+   "kanal|0.7": {
+    "phi": 1.0994039441370844,
+    "q": 0.3298211832411253,
+    "dp": 173.84965060890823,
+    "inc": -2.4818443260102336,
+    "valid": true,
+    "v_mess": 32.98211832411253,
+    "p_welle": 103.72756028621825
+   },
+   "kanal|0.9": {
+    "phi": 1.1204221080917762,
+    "q": 0.3361266324275329,
+    "dp": 157.229148729114,
+    "inc": -2.9858358234761733,
+    "valid": true,
+    "v_mess": 33.61266324275328,
+    "p_welle": 99.261274547864
+   },
+   "wk|None": {
+    "phi": 0.9599509846323624,
+    "q": 0.2879852953897087,
+    "dp": 278.58832772614994,
+    "inc": 1.0471074442159143,
+    "valid": true,
+    "v_mess": 28.79852953897086,
+    "p_welle": 127.25755978545398
+   },
+   "wk|0.0": {
+    "phi": 0.9911882798226016,
+    "q": 0.2973564839467805,
+    "dp": 256.42651108708674,
+    "inc": 0.22801875460034093,
+    "valid": true,
+    "v_mess": 29.735648394678044,
+    "p_welle": 122.90880465756825
+   },
+   "wk|0.5": {
+    "phi": 1.030312279643395,
+    "q": 0.3090936838930185,
+    "dp": 227.3982806577847,
+    "inc": -0.7742942858161214,
+    "valid": true,
+    "v_mess": 30.909368389301843,
+    "p_welle": 116.71130490082824
+   },
+   "wk|0.7": {
+    "phi": 1.0473259905717074,
+    "q": 0.3141977971715122,
+    "dp": 214.43012462203933,
+    "inc": -1.2021074055238117,
+    "valid": true,
+    "v_mess": 31.419779717151215,
+    "p_welle": 113.75573073576571
+   },
+   "wk|0.9": {
+    "phi": 1.065263092608887,
+    "q": 0.3195789277826661,
+    "dp": 200.5821337502694,
+    "inc": -1.6479190143938949,
+    "valid": true,
+    "v_mess": 31.957892778266604,
+    "p_welle": 110.46876699235544
+   },
+   "frei|None": {
+    "phi": 1.0506079989112171,
+    "q": 0.31518239967336514,
+    "dp": 211.90879851563528,
+    "inc": -1.2840780000477334,
+    "valid": true,
+    "v_mess": 31.51823996733651,
+    "p_welle": 113.16742251710589
+   },
+   "frei|0.0": {
+    "phi": 1.0918263684883704,
+    "q": 0.3275479105465111,
+    "dp": 179.8166221203973,
+    "inc": -2.298395129883464,
+    "valid": true,
+    "v_mess": 32.75479105465111,
+    "p_welle": 105.27867090372638
+   },
+   "frei|0.5": {
+    "phi": 1.1458631442843576,
+    "q": 0.34375894328530726,
+    "dp": 137.0305235253821,
+    "inc": -3.5864515585169694,
+    "valid": true,
+    "v_mess": 34.37589432853072,
+    "p_welle": 93.53278196287401
+   },
+   "frei|0.7": {
+    "phi": 1.1704399708980426,
+    "q": 0.3511319912694128,
+    "dp": 117.50747611162001,
+    "inc": -4.156996430067789,
+    "valid": true,
+    "v_mess": 35.113199126941275,
+    "p_welle": 87.66361610169673
+   },
+   "frei|0.9": {
+    "phi": 1.1972218041275324,
+    "q": 0.3591665412382597,
+    "dp": 96.30415410930851,
+    "inc": -4.76808274159624,
+    "valid": true,
+    "v_mess": 35.916654123825964,
+    "p_welle": 80.89273663891592
+   }
+  },
+  "rg": {
+   "q1": 189.67614884606067,
+   "q3": 142.91382905007214,
+   "q4": 40.990860577026076,
+   "dp_stufen": 45.1104097501885,
+   "verlust_stufen": 1.6519100458000295,
+   "cp": 0.49922445158288364,
+   "ar": 1.8672119131206355,
+   "stat": 116.45648768132074,
+   "verlust": 32.22880058771386,
+   "gewinn": 116.45648768132074,
+   "p_ein": -93.10867274765367,
+   "p_gitter": -116.45648768132074
+  },
+  "q_leak": 3.537309286101592e-06,
+  "kf": 1.0968930594861164,
+  "valid": [
+   0.82,
+   1.36
+  ],
+  "d_s1": 0.2999999999999727,
+  "d_s2": 0.29835656861043347,
+  "d_rig": 2.9999999999999885
  },
  "schwingung_konst": {
   "f_rot": 91.66666666666667,
@@ -1442,10 +1874,10 @@
   "thrust_n": 4.4
  },
  "explosion": {
-  "n_samples": 9534,
-  "n_bool": 10217,
+  "n_samples": 10813,
+  "n_bool": 10641,
   "collisions": 0,
-  "min_gap": 6.1577392578125
+  "min_gap": 4.22131380331963
  },
- "params_hash": "e13dfe6c62213e0c"
+ "params_hash": "fd084e5cfc66d231"
 }

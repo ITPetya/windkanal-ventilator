@@ -118,6 +118,8 @@ QUELLEN_LISTE = {
     "Bericht": "docs/Auslegungsbericht.md (Begruendungen, Variantenvergleiche).",
     "VDE": "DIN VDE 0100-430 / IEC 60364-4-43 (Schutz bei Ueberstrom), Herstellertabellen der Sicherungen.",
     "Konvention": "Konstruktionsregel des Projekts (params/parameters.py, Kommentar an der Stelle).",
+    "SovranKlomp": "Sovran, G.; Klomp, E. D.: Experimentally determined optimum geometries for rectilinear diffusers with rectangular, conical or annular cross-section. In: Fluid Mechanics of Internal Flow, Elsevier, Amsterdam 1967, S. 270-319.",
+    "Timoshenko": "Timoshenko, S. P.; Gere, J. M.: Theory of Elastic Stability. 2. Aufl., McGraw-Hill, New York 1961, Kap. 7 (Knicken von Ringen und Boegen).",
 }
 
 
@@ -1119,7 +1121,138 @@ def build(R):
               breiten="nr")
 
     # ======================================================================
-    k = Kapitel(13, "Pruefergebnisse",
+    # Rev. 7: Austrittsdiffusor
+    au = R.get("austritt")
+    if au:
+        AD, AR, SA, MS, LA = P.AUSTRITTSDIFFUSOR, P.ANSCHLUSSRING, P.DIFFUSORSATTEL, P.MANSCHETTE, P.AUSTRITT
+        k = Kapitel(13, "Austrittsdiffusor (Rev. 7)",
+                    "Hinter dem unveraenderten Schutzgitter 09 gewinnt ein Diffusor Ø161 -> Ø220 (2θ = 12°) einen Teil "
+                    "des Staudrucks am Auslass zurueck (A1 der Messeinrichtung). Der Anschlussring 34 sitzt mit den "
+                    "Gitterschrauben auf dem Ventilator; der Diffusor (35/36) steht auf eigenen Saetteln (37/38) und "
+                    "beruehrt den Ventilator nicht: den Spalt zwischen Stutzen und Muffe ueberbrueckt eine lose "
+                    "Silikonmanschette.")
+        rg = au["rg"]
+        res = au["res"]
+        r_k0, r_k7 = res["wk|None"], res[f"wk|{AD['eta']}"]
+        q_op = r_k7["q"]
+        k.nachweis("Rueckgewinn des Austrittsdiffusors",
+                   "Wie viel Druck gewinnt der Diffusor zurueck, und wie tief ist der Unterdruck hinter dem Gitter?") \
+            .g("Q", q_op, "m³/s", "Betriebspunkt Windkanal mit Diffusor (unten)", 3) \
+            .g("q_1", rg["q1"], "Pa", "Staudruck am Gitteraustritt Ø150", 0) \
+            .g('A_"aus"/A_"ein"', rg["ar"], "", f"Kegel Ø{f(AD['d_in'], 0)} -> Ø{f(AD['d_out'], 0)}, 2θ = {f(AD['two_theta'], 0)}°", 2) \
+            .g('eta_D', AD["eta"], "", "Rueckgewinnungsgrad des Kegels", 2,
+               annahme=("Rueckgewinnungsgrad des Austrittsdiffusors 0,70 (Nabennachlauf, Gitter davor)",
+                        "Sovran/Klomp: sauberer Zulauf ca. 0,8; Messeinrichtung ANNAHME 30",
+                        "Austrittsdiffusor: Geschwindigkeit in der Messstrecke mit und ohne Diffusor messen (Rueckgewinnungsgrad)")) \
+            .such("statischer Anstieg (= Minderung des Anlagenbedarfs), Unterdruck am Gitter und am Diffusoreintritt") \
+            .formel('Delta p_"Stufe" = 2 q sigma (1 - sigma) , quad Delta p_"Kegel" = eta_D (1 - (A_"ein"/A_"aus")^2) q_"ein" , quad p_"Gitter" = -(Delta p_"Stufen" + Delta p_"Kegel")',
+                    "Idelchik", "SovranKlomp") \
+            .ein(f'Delta p_"Stufen" = {v(rg["dp_stufen"], 1, "Pa")} , quad Delta p_"Kegel" = {v(rg["cp"], 3)} dot {v(rg["q3"], 1, "Pa")} = {v(rg["stat"] - rg["dp_stufen"], 1, "Pa")}') \
+            .erg(f'Delta p_"Gewinn" = {v(rg["gewinn"], 0, "Pa")} , quad p_"Gitter" = {v(rg["p_gitter"], 0, "Pa")} , quad p_"ein" = {v(rg["p_ein"], 0, "Pa")}') \
+            .bew("informativ", None,
+                 f"Die Stufen Ø150 -> Ø155,2 -> Ø161 (Stutzen, Versatzreserve) gewinnen selbst {f(rg['dp_stufen'], 0)} Pa "
+                 f"und kosten {f(rg['verlust_stufen'], 1)} Pa. Ohne Diffusor geht q_1 ganz verloren; mit Diffusor bleiben "
+                 f"q_aus = {f(rg['q4'], 0)} Pa und {f(rg['verlust'], 0)} Pa Diffusorverlust.")
+        rows = []
+        lbl = dict(kanal="Vorgabe-Anlage 250 Pa", wk="Windkanal-Modell (Kap. 2)", frei="ohne Kanal (Einlaufschutz)")
+        for kind in ("wk", "kanal", "frei"):
+            for eta in ("None",) + tuple(str(e) for e in AD["eta_range"]):
+                r = res[f"{kind}|{eta}"]
+                rows.append([lbl[kind] if eta == "None" else "", "ohne" if eta == "None" else f"η_D {f(float(eta), 1)}",
+                             f(r["phi"], 3), f(r["q"] * 1e3, 0), f(r["dp"], 0), f(r["inc"], 1), f(r["v_mess"], 1),
+                             f(r["p_welle"], 0)])
+        k.tabelle("Betriebspunkte bei Nenndrehzahl mit und ohne Austrittsdiffusor (Empfindlichkeit η_D)",
+                  ["Anlage", "Diffusor", "φ", "Q [l/s]", "Δp_t [Pa]", "Fehlanstr. [°]", "v_Mess [m/s]", "P_Welle [W]"], rows,
+                  fuss=f"Kennfeld Kap. 5, gueltig φ {f(au['valid'][0], 2)}-{f(au['valid'][1], 2)}: alle Punkte darin. "
+                       f"η_D = 0: Kegel abgeloest, es bleiben nur die Stufen. Der Diffusor senkt den Anlagenbedarf, "
+                       f"φ steigt; die Fehlanstroemung wird leicht negativ (weiter weg vom Abriss), Leistung und Strom sinken.")
+        tol = au["tol"]
+        k.nachweis("Spalt Stutzen / Muffe (beruehrungsfrei)",
+                   "Reicht der Spalt von 3 mm, damit Ventilator und Diffusor sich nie beruehren?") \
+            .g('s_r', AD["gap_r"], "mm", "Spalt radial (CAD)", 1) \
+            .g('f_"Daempfer"', sw["sag"], "mm", "Einfederung Ventilator (Kap. 10)", 2) \
+            .g('f_"1,2"', au["sag_thin"], "mm", "Einfederung bei Daempferwand 1,2 mm (Steifigkeit ~ t³)", 2) \
+            .g('t_i', au["s_al"], "mm", "Unterlegplatte/2 " + f(tol["unterlegplatte"], 1) + ", Setzen " + f(tol["setzen"], 1)
+               + ", Betrieb " + f(tol["betrieb"], 2) + ", Sattel " + f(tol["sattel"], 1) + ", Druck " + f(tol["druck"], 1), 2,
+               annahme=("Toleranzen am Uebergang: Setzen 0,3 mm, Rundheit Druck 0,3 mm, Betrieb = Anlaufmoment + 0,1 mm",
+                        "Pruefring 10 (Rundheit), Kap. 10 (Verschiebung unter Moment)")) \
+            .such("Toleranzkette ausgerichtet (Summe) und nicht nachgestellt (RSS mit f_1,2)") \
+            .formel('s_r >= sum t_i , quad s_r >= sqrt(f_"1,2"^2 + sum t_i^2)', "Konvention") \
+            .ein(f'{v(AD["gap_r"], 1, "mm")} >= {v(au["s_al"], 2, "mm")} , quad {v(AD["gap_r"], 1, "mm")} >= {v(au["s_un"], 2, "mm")}') \
+            .erg(f'"Reserve" {v(AD["gap_r"] - max(au["s_al"], au["s_un"]), 2, "mm")}') \
+            .bew("s_r >= Kette", AD["gap_r"] >= max(au["s_al"], au["s_un"]),
+                 f"Axial {f(AD['gap_ax'], 1)} mm >= {f(au['ax_need'], 1)} mm (Schub, Waermedehnung 361 mm x 20 K, Stellen). "
+                 f"Diffusoreintritt Ø{f(AD['d_in'], 0)} gegen Stutzen Ø{f(2 * LA['r_st_i'], 1)}: {f(au['margin'], 2)} mm Reserve, "
+                 "auch beim groessten Versatz keine Kante gegen den Strom. Nach dem Aufstellen mit Unterlegplatten "
+                 "ausrichten (Spalt rundum gleich, Montageanleitung).")
+        ms, mu_ = sw["manschette"], sw["manschette_up"]
+        k.nachweis("Manschette: Steifigkeit und Unterdruck",
+                   "Ueberbrueckt die Manschette die Daempfer, und zieht der Unterdruck sie in den Strom?") \
+            .g("t", P.COUPLING["skin_t"], "mm", "Silikon 40 Shore A (Rest der Hautplatte)", 1) \
+            .g("E", P.COUPLING["skin_e_mpa"], "MPa", "Gent, wie die Haut (Kap. 10)", 2) \
+            .g("c", ms["c"], "mm", "Sehne zwischen Wulst und Muffe", 1) \
+            .g("s", ms["s"], "mm", f"Bogen = Sehne + {f(MS['slack'], 0)} mm (lose Schlaufe)", 1) \
+            .g("p", ms["p"], "Pa", "Unterdruck am Gitter bei 1,1·Q (Reserve)", 0) \
+            .such("Steifigkeit axial/quer, Durchbiegung, Beuldruck der Schlaufe") \
+            .formel('D = (E t^3)/(12(1-nu^2)) , quad k = (12 D)/s^3 dot 2 pi R , quad w = (p s^4)/(384 D) , quad p_"kr" = (3 D)/rho^3',
+                    "Roark", "Timoshenko") \
+            .ein(f'D = {v(ms["D"], 3, "N mm")} , quad R = {v(ms["R"], 1, "mm")} , quad rho = {v(ms["rho"], 1, "mm")}') \
+            .erg(f'k_"ax" = {v(ms["k_ax"], 2, "N/mm")} , quad k_"quer" = {v(ms["k_rad"], 2, "N/mm")} , quad w = {v(ms["w"], 2, "mm")} , quad S_"Beul" = {v(ms["sf_beul"], 0)}') \
+            .bew("k_ax <= 10, k_quer <= 1 N/mm (Antwort 3.5); S_Beul >= 3", mu_["k_ax"] <= 10 and mu_["k_rad"] <= 1 and ms["sf_beul"] >= 3,
+                 f"Obere Schaetzung (dynamisch x {f(P.COUPLING['skin_dyn_factor'], 1)}) {f(mu_['k_ax'], 2)} / {f(mu_['k_rad'], 2)} N/mm, "
+                 "weniger als 1 % der Kupplungshaut. Die Schlaufe liegt ausserhalb des Stutzens; selbst eingedrueckt laege "
+                 f"sie auf dem Stutzen, nie im Strom ({f(AR['overlap'], 0)} mm Ueberdeckung). Zwei Streifen "
+                 f"{f(au['w_strip'], 0)} x {f(au['l_strip'], 0)} mm aus dem Rest der Platte, Stoesse ueberlappt und mit Sil-Poxy "
+                 "verklebt; dicht, solange beide Kabelbinder sitzen.")
+        f_n, f_u = max(sw["nom"]["f"]), max(sw["up"]["f"])
+        k.nachweis("Zusatzmasse auf den Daempfern",
+                   "Was aendern Anschlussring und halbe Manschette an Eigenfrequenzen und Lastverteilung?") \
+            .g('m_"R"', au["m_ring"], "g", "Anschlussring 34 (CAD)", 0) \
+            .g('m_"M"', au["m_manschette_halb"], "g", "halbe Manschette", 0) \
+            .g("m", sw["m"], "kg", "abgestuetzte Masse neu (Kap. 10)", 2) \
+            .such("hoechste Eigenfrequenz, Schwerpunkt gegen Daempfermitte, Lastanteil vorn") \
+            .formel('"Starrkoerpermodell wie Kap. 10, mit Manschettenfeder"', "Bericht") \
+            .ein(f'z_S = {v(sw["cg"][2], 1, "mm")} , quad z_"Daempfer" = {v(P.STAND["damper_z_center"], 1, "mm")}') \
+            .erg(f'f_"max" = {v(f_n, 1, "Hz")} ("obere Schaetzung" {v(f_u, 1, "Hz")}) , quad "vorn" {v(sw["share_front"] * 100, 0, "%")}') \
+            .bew("f_max nominal < 30 Hz, |z_S - z_D| <= 5 mm, Lastanteil 40-60 %",
+                 f_n < 30 and abs(sw["cg"][2] - P.STAND["damper_z_center"]) <= 5 and 0.4 <= sw["share_front"] <= 0.6,
+                 "Kippen, Rutschen und Daempferspannung des Geraets sind in Kap. 10 mit der neuen Masse gerechnet "
+                 f"(Gitterschrauben M3 x 12: Einschraubtiefe {f(au['eng'], 1)} mm statt {f(au['eng0'], 1)} mm).")
+        k.text(f"Der Kuehlstrom (Kap. 8) wird hinter dem Leitrad entnommen und hinter der Schaufelwurzel zurueckgegeben; "
+               f"beide Stellen liegen in der Stufe vor dem Gitter. Der Unterdruck hinter dem Gitter ({f(rg['p_gitter'], 0)} Pa) "
+               f"senkt den Druck an Ein- und Austritt gleich und aendert den Kuehlstrom nicht. Mit dem hoeheren φ steigt "
+               f"der Hutzenanteil (~ C_a²) um den Faktor {f(au['kf'], 2)}, die Fliehkraftpumpe bleibt; die Verlustleistung "
+               f"sinkt mit der Wellenleistung ({f(r_k0['p_welle'], 0)} -> {f(r_k7['p_welle'], 0)} W im Windkanal). "
+               "Ungedichtete gedruckte Fugen hinter dem Rotor (Gitterflansch, Anschlussring) lassen bei 0,05 mm Spalt "
+               f"nur {f(au['q_leak'] * 1e3, 4)} l/s durch. Der Fingerschutz bleibt das unveraenderte Gitter 09 "
+               f"(Schlitz 12 mm, Abstand zum Rotor >= 100 mm {Q('ISO13857')}); Ring und Diffusor liegen stromab.",
+               "Kuehlstrom, Dichtheit, Fingerschutz")
+        df = sw["diffusor"]
+        k.nachweis("Diffusor auf den Saetteln: Kippen und Anstossen",
+                   "Steht der Diffusor sicher, auch wenn jemand im Vorbeigehen dagegen stoesst?") \
+            .g("m", df["m"], "kg", "Diffusor, Saettel, Fuesse, halbe Manschette", 2) \
+            .g('a', df["d_min"] * 1000, "mm", "kleinster Hebel Schwerpunkt -> Kippkante", 0) \
+            .g('h_S', df["h_cg"] * 1000, "mm", "Schwerpunkt ueber dem Tisch", 0) \
+            .g("F", MS["bump_n"], "N", "Anstossen am hoechsten Punkt", 0,
+               annahme=("Anstossen beim Vorbeigehen: 50 N waagerecht am hoechsten Punkt", "wie die waagerechte Last am Not-Aus (Rev. 6)")) \
+            .g('h_F', df["h_top"] * 1000, "mm", "hoechster Punkt (Austritt)", 0) \
+            .g('F_Z', MS["clamp_n"], "N", "Haltekraft je Zwinge", 0,
+               annahme=("Haltekraft einer kleinen Schraubzwinge 100 N", "handfest; kleine Zwingen 300-1000 N")) \
+            .such("Kippwinkel, Kipp- und Rutschkraft ohne Zwingen, Zwingenkraft fuer F") \
+            .formel('tan alpha = a/h_S , quad F_"Kipp" = (m g a)/h_F , quad N_Z = (F h_F - m g a)/(2 b)', "Gross") \
+            .ein(f'alpha = {v(df["tilt_deg"], 0, "°")} , quad F_"Kipp" = {v(df["f_tip"], 1, "N")} , quad F_"Rutsch" = {v(df["f_slide"], 1, "N")}') \
+            .erg(f'N_Z = {v(df["n_clamp"], 0, "N")} , quad S_Z = {v(df["sf_clamp"], 1)} , quad S_"Rutsch" = {v(df["sf_slide_clamped"], 1)}') \
+            .bew("alpha >= 10°; mit Zwingen S_Z >= 2, S_Rutsch >= 1,5", df["tilt_deg"] >= 10 and df["sf_clamp"] >= 2 and df["sf_slide_clamped"] >= 1.5,
+                 f"Ohne Befestigung kippt der leichte Diffusor schon bei {f(df['f_tip'], 1)} N: jeder Sattel hat deshalb "
+                 "zwei Laschen mit Langloch Ø4,5 an den Aussenecken hinten (Zwinge von der Tischkante, Klebepad oder "
+                 f"Holzschrauben auf eine Grundplatte). Die Langloecher liegen ab x = {f(au['x_lug'], 1)} mm am Rand des "
+                 f"Diffusorumrisses (r <= {f(au['r_lug'], 1)} mm): ueber der Zwingenbacke sind {f(au['h_free'], 0)} mm frei, "
+                 f"auch wenn der Austritt bis {f(au['ueber'], 0)} mm ueber die Tischkante ragt. Der Tisch ist die feste Seite, "
+                 "die Daempfer werden nicht ueberbrueckt. Kippt er trotzdem, reisst die Manschette am Stutzen ab; der "
+                 "Ventilator bleibt stehen.")
+
+    # ======================================================================
+    k = Kapitel(14, "Pruefergebnisse",
                 "Ergebnis von scripts/pruefskript.py an den erzeugten Bauteilen und der Baugruppe "
                 "(out/pruefergebnis.json) und Messwerte am gedruckten Pruefkoerper.")
     ok_n = sum(1 for c in R["summary"] if c["ok"])
@@ -1137,7 +1270,7 @@ def build(R):
         ["Durchdringungen", str(R["explosion"]["collisions"])], ["kleinster Abstand bei 100 %", f"{f(R['explosion']['min_gap'], 1)} mm"]])
 
     # ======================================================================
-    k = Kapitel(14, "Offene Punkte und Annahmen",
+    k = Kapitel(15, "Offene Punkte und Annahmen",
                 "Alle in diesem Dokument verwendeten ANNAHMEN (automatisch gesammelt) und was noch gemessen "
                 "werden muss.")
     k.tabelle("Noch durch Messung zu bestaetigen", ["Kap.", "Was / wie"],

@@ -772,23 +772,6 @@
    "note": ""
   },
   {
-   "id": "t_austrittsdiffusor",
-   "name": "Austrittsdiffusor (Platzhalter)",
-   "file": "assets/systeme/glb/t_austrittsdiffusor.glb",
-   "process": "noch nicht konstruiert",
-   "material": "PLATZHALTER",
-   "bbox_mm": {
-    "x": 225.8,
-    "y": 225.9,
-    "z": 393.0
-   },
-   "systems": [
-    "turbine"
-   ],
-   "placeholder": true,
-   "note": "Konzeptmasse (Schnittstellen.md A1), wird Ventilatorteil"
-  },
-  {
    "id": "k_einlauf",
    "name": "Einlaufglocke (Platzhalter)",
    "file": "assets/systeme/glb/k_einlauf.glb",

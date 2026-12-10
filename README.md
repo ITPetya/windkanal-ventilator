@@ -22,7 +22,10 @@ Kaltgeraetekabel, der Not-Aus ist ein Zwischenstecker in der Zuleitung
 Mit dem Diffusor ist der Ventilator nur ueber eine kurze Kupplung
 verbunden: eine 1-mm-Silikonhaut als glatte Kanalwand, geschuetzt (nicht
 gestuetzt) von verzweigten 68D-Adern; ohne Kanal laeuft er nur mit
-Einlaufschutz (Duese 31 + Gitter 32). Bericht Abschnitt 16/17, Schaltplan
+Einlaufschutz (Duese 31 + Gitter 32). Rev. 7: hinter dem Schutzgitter ein
+**Austrittsdiffusor** (Ø161 -> Ø220, 2θ = 12°, Teile 34-39) auf eigenen
+Saetteln, nur ueber eine lose Silikonmanschette mit dem Ventilator
+verbunden (Bericht 17.8). Bericht Abschnitt 16/17, Schaltplan
 `docs/Elektroschema.md`.
 **230-V-Verdrahtung im Steuerkasten nur durch oder unter Abnahme einer
 Elektrofachkraft.**
@@ -301,6 +304,19 @@ und hier markiert. Nach dem Messen nur den Parameter aendern und
 | Not-Aus-Zwischenstecker | `NOTAUS["kabel_ein"]`, `["steckdose"]`, `["abgang_v"]` | An welcher Seite treten Zuleitung und Steckdose aus, in welcher Hoehe; passen sie durch die 40-mm-Aussparungen im Rand (`NOTAUS_PLATTE["rim_gap"]`)? | Zuleitung vorn, Steckdose hinten, 20 mm hoch |
 | Not-Aus-Zwischenstecker | `NOTAUS["screw_len"]`, `["kg"]` | Gewinde in den Befestigungsloechern (M3? Tiefe), Masse | M3, ca. 5,5 mm Einschraubtiefe (M3 x 12); 0,35 kg |
 | Geraetefuesse auf dem Tisch | `MU_FLOOR` (scripts/schwingung.py) | Haftreibung: Geraet mit Not-Aus-Platte auf die Tischplatte stellen, Platte langsam schraeg stellen bis es rutscht, mu = tan(Winkel). Der Not-Aus-Nachweis braucht mu >= ca. 0,33 | 0,3 |
+
+## Austrittsdiffusor messen (Rev. 7, Messliste)
+
+Werte aus der Inbetriebnahme am Windkanal (Montageanleitung 37a); nach dem
+Messen den Parameter aendern und `python scripts/generate_all.py` laufen
+lassen.
+
+| Messung | Parameter | Wie | Annahme / Erwartung |
+|---|---|---|---|
+| Rueckgewinnungsgrad des Diffusors | `AUSTRITTSDIFFUSOR["eta"]` | gleiche Drehzahl (Gas fest), Geschwindigkeit in der Messstrecke oder Volumenstrom **ohne und mit** Diffusor; η_D aus der Tabelle "Betriebspunkte" (Berechnungen Kap. 13) interpolieren | 0,70; v_Mess 28,8 -> 31,4 m/s |
+| Spalt Stutzen / Muffe | `AUSTRITTSDIFFUSOR["gap_r"]` | Ø3-Stab rundum, nach dem Setzen und nach dem Lauf | 2,5-3,5 mm, nirgends Beruehrung |
+| Klopftest mit Manschette | - | wie Schritt 37, Manschette angelegt | Eigenfrequenzen wie ohne Manschette |
+| Haltekraft der Zwingen | `MANSCHETTE["clamp_n"]` | nur pruefen: Sattel mit der Hand seitlich anstossen, nichts bewegt sich | 100 N je Zwinge |
 
 ## Mobiler 3D-Viewer
 

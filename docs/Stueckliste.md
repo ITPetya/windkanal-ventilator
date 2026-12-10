@@ -1,4 +1,4 @@
-# Stueckliste (Rev. 6)
+# Stueckliste (Rev. 7)
 
 Begrenzungsquader und Massen aus `scripts/pruefskript.py` (tatsaechlich
 berechnet). Toleranzklassen nach Auslegungsbericht Abschnitt 11.
@@ -37,6 +37,14 @@ Pruefskript nach dem Nachtrag.
 am Geraet neben dem Steuerkasten (Bedienseite); Steuerkasten 22 mit zweitem
 Nutblock hinten an der Bedienseite, Fuss hinten aussen 10 mm nach innen;
 Fuesse 29 jetzt 12 (4 Fussplatte, 4 Kasten, 4 Not-Aus-Platte). 32 Teilnummern.
+**Rev. 7:** Austrittsdiffusor als Ventilatorteil (A1 der Messeinrichtung):
+Anschlussring 34 auf dem unveraenderten Schutzgitter 09 (Gitterschrauben
+**M3 x 12 statt M3 x 8**), Austrittsdiffusor vorn/hinten 35/36 (Ø161 ->
+Ø220, 2θ = 12°), Diffusorsattel vorn/hinten 37/38, Unterlegplatten 39,
+Silikonmanschette aus dem Rest der Hautplatte. Fuesse 29 jetzt 16 (dazu 2
+je Sattel). Saettel mit je 2 Laschen (Langloch Ø4,5) fuer Zwinge, Klebepad
+oder Holzschrauben. Unterlegplatten 39: 48 (36 fuer die Nennhoehe unter
+Fuessen und Laschen, 12 zum Stellen). 38 Teilnummern.
 
 > **230-V-Verdrahtung im Steuerkasten (Einbaustecker -> Netzteil) nur durch eine
 > Elektrofachkraft oder unter ihrer Abnahme.** Vor dem ersten Einschalten
@@ -74,12 +82,18 @@ Fuesse 29 jetzt 12 (4 Fussplatte, 4 Kasten, 4 Not-Aus-Platte). 32 Teilnummern.
 | 26 | Kabelkanal_Deckel | 4 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) - Rasthaken in PLA bruchempfindlich | ISO 2768-m | 80 x 34,3 x 5,2 | 5,17 g | Oberseite unten | keine |
 | 27 | Zugentlastung | 2 | FDM (P2S) | PETG | ISO 2768-m | 32 x 12 x 11,9 | 1,74 g | Grundplatte unten | keine |
 | 28 | Beruehrungsschutz_230V | 1 | FDM (P2S) | PETG (rot oder mit Aufkleber "230 V") | ISO 2768-m | 93,5 x 59,3 x 48,8 | 27,4 g | Oberseite unten | keine |
-| 29 | Fuss | 12 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | Ø24 x 8 | 1,89 g | Kontaktflaeche unten, 100 % Infill | keine (4 Fussplatte, 4 Kasten, 4 Not-Aus-Platte; nur Stand, keine Daempfung) |
+| 29 | Fuss | 16 | FDM (P2S, AMS) | **TPU for AMS 68D** | ISO 2768-m | Ø24 x 8 | 1,89 g | Kontaktflaeche unten, 100 % Infill | keine (4 Fussplatte, 4 Kasten, 4 Not-Aus-Platte, 4 Diffusorsaettel; nur Stand, keine Daempfung) |
 | 30 | Pruefteil_C14_Ausschnitt | 1 | FDM (P2S) | PETG | ISO 2768-m | 192 x 52,8 x 3 | 20,7 g | liegend | Einbaustecker probeweise einrasten (1,5 / 2,0 / 2,5 mm) |
 | 31 | Einlaufduese (Einlaufschutz, Rev. 5) | 1 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 216,3 x 216,3 x 30 | 326,6 g | Flansch unten | 8 Einsaetze Flansch + 6 Einsaetze Stirn; nur fuer Betrieb ohne Kanal statt Kupplung |
 | 32 | Einlaufgitter (Einlaufschutz, Rev. 5) | 1 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 216,3 x 216,3 x 8 | 115,8 g | Stirn unten, Lamellen mit voller Dicke auf dem Bett | Schlitz 8 mm; 6x M3 x 12 auf die Duese |
 
 | 33 | Notaus_Platte (Rev. 6) | 1 | FDM (P2S) | PETG | ISO 2768-m | 173,8 x 90,8 x 16,5 | 147,4 g | Unterseite unten | 2 Senkungen M3 von unten; Schiene + Rastnocken fuer den Nutblock des Kastens; 4 Fusssockel |
+| 34 | Anschlussring (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 176 x 161,6 x 42,4 | 49,6 g | Flansch unten | mit den 6 Gitterschrauben (jetzt M3 x 12 ISO 4762) auf das Schutzgitter 09; Grat innen am Flansch entfernen |
+| 35 | Austrittsdiffusor_vorn (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 214 x 214 x 181,7 | 416,2 g | Muffe unten | 6 Einsaetze M3 in den Teilungsflansch; Dichtband 5 x 3 in die Nut |
+| 36 | Austrittsdiffusor_hinten (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 229,2 x 229,2 x 179,7 | 351,9 g | Teilungsflansch unten | 6x M3 x 10 ISO 4762 in 35 |
+| 37 | Diffusorsattel_vorn (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 237 x 123,6 x 64 | 208,3 g | Grundplatte unten | 2 Fuesse 29; 2 Laschen mit Langloch Ø4,5 (Zwinge, Klebepad oder Holzschraube) |
+| 38 | Diffusorsattel_hinten (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 237 x 115,2 x 64 | 193,7 g | Grundplatte unten | wie 37; kegeliger Bogen = Anschlag nach vorn, Halteband (Kabelbinder) durch die Schlitze |
+| 39 | Unterlegplatte (Rev. 7) | 48 | FDM (P2S) | PETG | ISO 2768-m | Ø28 x 1 | 0,76 g | liegend | Loch Ø4,6; 3 je Fuss, 6 je Lasche (Nennhoehe), 12 zum Stellen |
 
 ¹ Alternative: SLA Tough-Resin. FDM/PETG als Standard, da auf dem P2S druckbar.
 
@@ -115,15 +129,22 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | Litze LiYY 2 x 0,25 mm² bzw. LiYCY 2 x 0,25 geschirmt | 0,5 m + Laenge Kasten -> Ventilator | kaufen | Signal im Kasten und GX12-Kabel zum Regler-Signalkabel |
 | Kabelbinder 2,5 mm | 10 | kaufen | Zugentlastung an den Bruecken im Kastenboden und an den Kabelkanaelen (AWG 12), Wandler |
 | Aufkleber "Achtung 230 V" und "Netzteil vor dem ersten Einschalten auf 230 V stellen" | 1 / 2 | kaufen | Haube 28; neben dem Einbaustecker und auf dem Kastendeckel |
-| Gewindeeinsatz M3 x 5,7 mm (Heatset, Messing) | 66 | **vorhanden/bestellt** | 6 Einlaufmodul + 17 Stator-Heckmodul + 6 Nabe + 8 Klemmring 14 + 8 Klemmring 15 + 8 Ventilatortraeger + 7 Kastendeckel + 2 Haube + 4 Fussplatte (Daempfer); dazu 14 fuer den Einlaufschutz (8 Duese Flansch + 6 Stirn) |
+| Gewindeeinsatz M3 x 5,7 mm (Heatset, Messing) | 66 (+6 Rev. 7) | **vorhanden/bestellt** | 6 Einlaufmodul + 17 Stator-Heckmodul + 6 Nabe + 8 Klemmring 14 + 8 Klemmring 15 + 8 Ventilatortraeger + 7 Kastendeckel + 2 Haube + 4 Fussplatte (Daempfer); dazu 14 fuer den Einlaufschutz (8 Duese Flansch + 6 Stirn) |
 | Zylinderschraube M3 x 10 | 4 + 7 + 4 | **vorhanden/bestellt** | Daempfer unten an die Fussplatte; Kastendeckel; Ventilatortraeger an die Anschraubaugen |
-| Zylinderschraube M3 x 8 (+ Mutter M3 fuer die Kanaele) | 8 + 8; 2; 18 | **vorhanden/bestellt** | Kabelkanaele (2 je Kanal); Haube 28; Motoradapter in Statornabe 4, Schutzgitter 6, Daempfer oben 4, Zugentlastungen 4 |
+| Zylinderschraube M3 x 8 (+ Mutter M3 fuer die Kanaele) | 8 + 8; 2; 18 | **vorhanden/bestellt** | Kabelkanaele (2 je Kanal); Haube 28; Motoradapter in Statornabe 4, Schutzgitter 6 (Rev. 7: M3 x 12, s. unten), Daempfer oben 4, Zugentlastungen 4 |
 | Senkschraube M3 x 6 / M3 x 12 (ISO 10642) | 6 / 3 | **vorhanden/bestellt** | Spinner 3, Heckkegel 3 (radial) / Rotoradapter an Nabe |
 | Zylinderschraube M3 x 12 | 10 + 6 + 8 | **vorhanden/bestellt** | Einlauf/Stator-Heck 6, Motor an Motoradapter 4; Einlaufgitter auf Duese 6; Duese an Einlauf 8 |
 | Zylinderschraube M3 x 14 | 8 + 4 | **vorhanden/bestellt** | Einlauf-Vorderflansch + Krone 17 in Klemmring 15; Laufrad an Glockenstirn |
 | Schrauben Diffusorflansch M3 | 8 | **vorhanden/bestellt** | durch Krone 16 in Klemmring 14; Laenge = Diffusorflanschdicke + 8 mm (bei 6 mm: M3 x 14) |
 | Zylinderstift Ø3 x 12 (ISO 8734) | 2 + 2 | **vorhanden/bestellt** | Klemmring 15 / Krone 17 / Einlaufmodul; Einlaufduese |
 | **Silikonplatte 500 x 500 x 1,0 mm, 40 Shore A** | 1 | **vorhanden** (gekauft) | **Haut**: Streifen **38,2 x 467 mm** (462 mm + 5 mm Schaeftung), reicht fuer ca. 10 Streifen (Ersatz und Klebetest); 3 % Umfangs-, 7 % Axialvordehnung; nicht auf den Adern verklebt (Bericht 16.1) |
+| **Rev. 7 Austrittsdiffusor:** Zylinderschraube **ISO 4762 M3 x 12** (A2 oder 8.8) | 6 | kaufen | **ersetzen die 6x M3 x 8 am Schutzgitter 09**: durch Anschlussring 34 (3 mm) und Gitterflansch (4 mm) in die Einsaetze des Stator-Heckmoduls, Einschraubtiefe 5,0 mm (Einsatz 5,7, Sackloch 6,2) |
+| Zylinderschraube **ISO 4762 M3 x 10** + Gewindeeinsatz M3 x 5,7 | 6 + 6 | kaufen (Einsaetze: vorhanden) | Teilung Austrittsdiffusor 36 -> 35 (Flansch 36 5 mm, 5 mm im Einsatz) |
+| Silikonmanschette: **2 Streifen ca. 44 x 285 mm** aus dem Rest der Silikonplatte 500 x 500 x 1,0 mm (40 Shore A), Stoesse 15 mm ueberlappt, Sil-Poxy | 1 Ring | **vorhanden** (Restplatte) | Spalt Stutzen 34 / Muffe 35, lose Schlaufe +5 mm |
+| **Loesbarer Kabelbinder 7,6 x 750 mm** (wiederverwendbar) | 1 (+1) | kaufen | Manschette am Stutzen, werkzeuglos loesbar |
+| Kabelbinder 4,8 x 500 mm | 2 (+2) | kaufen | Manschette an der Muffe (zwei zusammengesteckt, Ø >= 175 mm) |
+| Dichtband 5 x 3 mm (wie Dichtnuten) | ca. 0,65 m | aus dem vorhandenen Band | Nut im Teilungsflansch 35 |
+| Befestigung der Saettel 37/38 an den 4 Laschen (Langloch Ø4,5), **wahlweise**: kleine Schraubzwinge (Spannweite >= 60 mm, ca. 100 N handfest) / doppelseitiges Montageklebepad 19 x 19 mm / Holzschraube 4 x 20 Halbrundkopf + Scheibe 4,3 | 4 | kaufen | von der Tischkante bzw. auf eine Grundplatte (Montageanleitung 8.3b Schritt 6) |
 | **Smooth-On Sil-Poxy** (elastischer Silikonkleber) | 1 Tube | kaufen | **Schaeftstoss der Haut** (Rev. 5 Nachtrag, statt Sekundenkleber); 24 h aushaerten |
 | Primer **Loctite SF 770** + Sekundenkleber **Loctite 406** | wenig | kaufen | nur Sitz der Haut in den Kronen 16/17 (ungedehnt); Klebetest Montageanleitung 31a |
 | Isopropanol | wenig | kaufen | Klebeflaechen entfetten |

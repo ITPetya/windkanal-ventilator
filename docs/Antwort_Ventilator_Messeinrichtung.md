@@ -5,6 +5,17 @@ Stand Etappe M0 mit Nachtrag vom 9.12.2026), Abschnitt 3 und 5.
 Ventilatorstand: **Rev. 6** (Commit 9e81bbe, Pruefskript 133/133).
 Datum: 9.12.2026.
 
+> **Nachtrag 10.12.2026 (Rev. 7):** A1 ist jetzt ein **Ventilatorteil**.
+> Der Austrittsdiffusor gehoert zum Ventilator und hat eigene
+> Teilnummern: **34** Anschlussring (mit den 6 Gitterschrauben, jetzt
+> M3 x 12 ISO 4762), **35/36** Austrittsdiffusor vorn/hinten (Ø161 ->
+> Ø220, 2θ = 12°), **37/38** Diffusorsattel vorn/hinten auf 4 Fuessen 29 (Laschen fuer Zwinge, Klebepad oder Holzschrauben),
+> **39** Unterlegplatten (±3 mm) und eine Silikonmanschette als Kaufteil.
+> Abschnitt 3 bleibt als Pruefung der Auflagen stehen; die Auflagen sind in
+> Rev. 7 umgesetzt (Stueckliste, Montageanleitung 8.3b, Berechnungen
+> Kap. 13). In `messeinrichtung/` wird nichts geaendert; der Platzhalter im
+> Systemviewer entfaellt.
+
 Diese Antwort aendert kein Bauteil. Wo eine Aenderung sinnvoll waere, ist
 sie nur beschrieben; sie braucht die Freigabe des Projektverantwortlichen.
 
@@ -96,9 +107,9 @@ Ankuendigung in dieser Datei. Es ist keine geplant.
 
 ## 3. A1: Austrittsdiffusor hinter dem Schutzgitter 09
 
-**Ergebnis: Freigabe mit den Auflagen in 3.7.** Der Ventilator bekommt
-keine Teilnummer dafuer; der Austrittsdiffusor ist ein Teil der
-Messeinrichtung. Die Pruefung im Einzelnen:
+**Ergebnis: Freigabe mit den Auflagen in 3.8.** (Stand 9.12.: Teil der
+Messeinrichtung. **Seit Rev. 7 ist der Austrittsdiffusor Ventilatorteil
+34-39**, siehe Nachtrag oben.) Die Pruefung im Einzelnen:
 
 ### 3.1 Kennfeld und Fehlanstroemung
 

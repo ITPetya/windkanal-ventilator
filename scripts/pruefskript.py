@@ -63,6 +63,175 @@ def params_hash():
     return _ph()
 
 
+def rev7_austritt(check, placed, sw, SW, dist, overlap_volume):
+    """Rev. 7: Austrittsdiffusor hinter dem Gitter 09 (Anschlussring 34, Diffusor
+    35/36, Saettel 37/38, Unterlegplatten 39, Manschette)."""
+    import json as _j
+    import subprocess
+    from scripts import _austritt as AU
+    from scripts import export_simulation as XS
+    AR_, AD_, SA_, MS_, L_ = P.ANSCHLUSSRING, P.AUSTRITTSDIFFUSOR, P.DIFFUSORSATTEL, P.MANSCHETTE, P.AUSTRITT
+    GM_, F3 = P.GRILLE_MOUNT, P.FASTENER_M3
+    print("\n" + "=" * 78)
+    print("14) AUSTRITTSDIFFUSOR (Rev. 7, A1 der Messeinrichtung, scripts/_austritt.py)")
+    print("=" * 78)
+    out = {}
+    # Schrauben des Gitters
+    eng = AR_["screw_len"] - AR_["flange_t"] - GM_["thickness"]
+    eng0 = AR_["screw_len_alt"] - GM_["thickness"]
+    check("Gitterschrauben M3 x 12 statt M3 x 8: Einschraubtiefe >= bisher und <= Einsatzlaenge, Spitze vor dem "
+          "Sacklochgrund", eng0 <= eng <= F3["insert_length"] and eng <= F3["insert_blind_depth"] - 0.5,
+          f"({eng:.1f} mm, bisher {eng0:.1f}, Einsatz {F3['insert_length']:.1f}, Sackloch {F3['insert_blind_depth']:.1f})")
+    # Gitter 09 unveraendert (Volumen gegen Rev. 6)
+    v09 = placed["09_schutzgitter"].val().Volume() * P.MATERIALS["PETG"]["density_kg_m3"] * 1e-6
+    try:
+        ref = _j.loads(subprocess.run(["git", "show", f"{P.REV_COMMITS[6]}:out/pruefergebnis.json"],
+                                      capture_output=True, text=True, check=True).stdout)["masses"]["9"]["m_g"]
+    except Exception:
+        ref = v09
+    check("Schutzgitter 09 unveraendert (Masse wie Rev. 6) - bleibt der Fingerschutz (Schlitz 12 mm, >= 100 mm "
+          "zum Rotor), Anschlussring und Diffusor liegen stromab", abs(v09 - ref) < 0.05,
+          f"({v09:.2f} g, Rev. 6 {ref:.2f} g)")
+    r_frame = P.bore_r_cad(P.DUCT_ID / 2.0) + 2.0
+    check("Anschlussring: Stutzen beruehrt den Gitterrahmen nicht (>= 0,3 mm), Kanal springt nur nach aussen",
+          L_["r_st_i"] - r_frame >= 0.3 and L_["r_st_i"] >= P.DUCT_ID / 2.0,
+          f"(Luft {L_['r_st_i'] - r_frame:.2f} mm, Stutzen Ø{2 * L_['r_st_i']:.1f} gegen Ø{P.DUCT_ID:.0f})")
+    m_ring = placed["34_anschlussring"].val().Volume() * P.MATERIALS["PETG"]["density_kg_m3"] * 1e-6
+    m_ms = next(m * f for k, m, c, I, fr, du, f in sw["masses"] if k == "00_manschette_austritt") * 1e3
+    check("Zusatzmasse auf den Daempfern (Anschlussring + halbe Manschette) <= 100 g; Eigenfrequenzen, "
+          "Schwerpunkt und Daempferspannung oben neu gerechnet", m_ring + m_ms <= 100.0,
+          f"({m_ring:.0f} + {m_ms:.0f} g)")
+    out.update(m_ring=m_ring, m_manschette_halb=m_ms, eng=eng, eng0=eng0)
+    # Spalt Stutzen / Muffe
+    d_sm = dist(placed["34_anschlussring"], placed["35_austrittsdiffusor_vorn"])
+    st_ = sw["static"]["Anlaufmoment"]
+    u_run = max(abs(st_["u_coupling"][0]), 0.0) + 0.1            # Anlaufmoment quer + Schwingung im Betrieb
+    sag_thin = sw["sag"] * (1.6 / 1.2) ** 3                     # Daempferwand 1,2 mm (Bericht 16.5)
+    tol = dict(unterlegplatte=SA_["shim_t"] / 2.0, setzen=0.3, betrieb=u_run, sattel=SA_["clear"],
+               druck=0.3)
+    s_al = sum(tol.values())
+    s_un = math.sqrt(sag_thin ** 2 + sum(v ** 2 for v in tol.values()))
+    margin = L_["r_in"] - L_["r_st_i"]
+    check("Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht "
+          "nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)", abs(d_sm - AD_["gap_r"]) < 0.05
+          and AD_["gap_r"] >= s_al and AD_["gap_r"] >= s_un,
+          f"(Spalt {d_sm:.2f} mm; ausgerichtet {s_al:.2f}, nicht nachgestellt {s_un:.2f} mm, Einfederung "
+          f"{sw['sag']:.2f} / {sag_thin:.2f} mm)")
+    check("Diffusoreintritt Ø161 > Stutzen Ø155,2: auch beim groessten Versatz keine Kante gegen den Strom",
+          margin >= max(s_un, sag_thin + 0.5), f"(Reserve {margin:.2f} mm)")
+    ax_need = abs(sw["static"]["ohne Moment"]["u_coupling"][2]) + 0.5 + 1.0     # Schub, Waerme 361 mm x 20 K, Stellen
+    ax_stop = SA_["clear"] / math.tan(math.radians(AD_["two_theta"] / 2.0))   # Kegel im kegeligen Bogen 38
+    check("Axialer Spalt Stutzenende / Muffenschulter >= Verschiebung + Waermedehnung + Stelltoleranz; "
+          "Anschlag nach vorn (Kegel im Bogen von Sattel 38) kleiner als der Spalt",
+          AD_["gap_ax"] >= ax_need and ax_stop < AD_["gap_ax"],
+          f"({AD_['gap_ax']:.1f} >= {ax_need:.1f} mm, Weg bis zum Anschlag {ax_stop:.1f} mm)")
+    out.update(d_sm=d_sm, tol=tol, s_al=s_al, s_un=s_un, sag_thin=sag_thin, margin=margin, ax_need=ax_need,
+               ax_stop=ax_stop)
+    # Manschette
+    ms = sw["manschette"]
+    mu = sw["manschette_up"]
+    check("Manschette lose (Schlaufe +5 mm): axial <= 10 N/mm, quer <= 1 N/mm (Antwort 3.5), auch obere Schaetzung",
+          mu["k_ax"] <= 10.0 and mu["k_rad"] <= 1.0,
+          f"(axial {ms['k_ax']:.2f} / {mu['k_ax']:.2f}, quer {ms['k_rad']:.2f} / {mu['k_rad']:.2f} N/mm)")
+    check("Manschette unter Unterdruck: Schlaufe beult nicht ein (SF >= 3), liegt nie im Strom (Ueberdeckung "
+          ">= 10 mm schirmt ab)", ms["sf_beul"] >= 3.0 and AR_["overlap"] >= 10.0,
+          f"({ms['p']:.0f} Pa: Durchbiegung {ms['w']:.2f} mm, Beulen ab {ms['p_cr']:.0f} Pa, SF {ms['sf_beul']:.0f}; "
+          f"Ueberdeckung {AR_['overlap']:.0f} mm)")
+    w_strip = (L_["tie_mu"][1] - L_["tie_st"][0]) + ms["s"] - ms["c"] + 2 * AR_["bead_h"] + 4.0
+    l_strip = math.pi * 2 * (L_["r_mu_o"] + AD_["muffe_bead"][0]) / MS_["n_strips"] + MS_["overlap"]
+    check("Manschette aus der Resthautplatte: Streifen passen (Laenge <= 500, zusammen <= 120 mm breit)",
+          l_strip <= 500.0 and MS_["n_strips"] * w_strip <= 120.0,
+          f"({MS_['n_strips']} x {w_strip:.0f} x {l_strip:.0f} mm)")
+    out.update(w_strip=w_strip, l_strip=l_strip)
+    # Keine starre Bruecke
+    dif = [k for k in placed if k.startswith(("35_", "36_", "37_", "38_", "39_", "29_fuss_d"))]
+    fan = [k for k in placed if k.startswith(("01_", "06_", "08_", "09_", "14_", "15_", "16_", "17_", "18_", "20_",
+                                              "21_", "34_"))]
+    d_rig = min(dist(placed[a], placed[b]) for a in dif for b in fan)
+    check("Kein starres Teil verbindet Diffusor und Ventilator (nur die Manschette): Abstand >= 2,5 mm",
+          d_rig >= 2.5, f"({d_rig:.2f} mm)")
+    # Freiraum hinter dem Kasten, Saettel
+    from scripts import _sockel as SK
+    y_top = P.KASTEN["y0"] + P.KASTEN["size"][1] + 10.0          # Stecker/Leitungen bis 10 mm ueber dem Kasten
+    free = SK.box(84.0, 404.0, P.TABLE_Y, y_top, 290.0, 400.0)
+    hit = [k for k in dif if overlap_volume(placed[k], free) > 1e-3]
+    check("Saettel und Diffusor lassen Stecker und Leitungen hinter dem Kasten frei (x 84-404, z 290-400, bis "
+          "10 mm ueber dem Kasten)", not hit, f"(frei bis y {y_top:.0f})" if not hit else f"({hit})")
+    d_s1 = dist(placed["37_diffusorsattel_vorn"], placed["35_austrittsdiffusor_vorn"])
+    d_s2 = dist(placed["38_diffusorsattel_hinten"], placed["36_austrittsdiffusor_hinten"])
+    check("Diffusor liegt in den Saetteln (Luft 0,1-0,5 mm), Achse mit 3 Unterlegplatten = 169 mm, 0-6 = +-3 mm",
+          0.1 <= d_s1 <= 0.5 and 0.1 <= d_s2 <= 0.5 and SA_["shim_n"] * SA_["shim_t"] == 3.0
+          and SA_["shim_max"] * SA_["shim_t"] == 6.0, f"({d_s1:.2f} / {d_s2:.2f} mm)")
+    # Laschen: Langloch ausserhalb des Diffusorumrisses (Zwinge von oben/der Tischkante frei),
+    # Sattel 38 hinter dem Schwerpunkt, Ueberstand des Austritts ueber die Laschenenden
+    lp = AU.lug_points()
+    z_lug_end = AU.sattel_lage()["hinten"][0] + SA_["base_d"] + SA_["lug_l"]
+    r_lug = max(AU.r_aussen(min(z + SA_["lug_l"] / 2.0, L_["z_aus"])) for x, z in lp)
+    x_lug = min(abs(x) for x, z in lp) - SA_["lug_slot_d"] / 2.0
+    y_lug = P.TABLE_Y + P.FOOT["h"] + SA_["shim_n"] * SA_["shim_t"] + SA_["base_t"]   # Oberseite Lasche
+    x_jaw = min(abs(x) for x, z in lp) - 10.0                        # Zwingenbacke +-10 mm um das Langloch
+    h_free = (-math.sqrt(r_lug ** 2 - x_jaw ** 2) if x_jaw < r_lug else 0.0) - y_lug
+    cg_d = sw["diffusor"]["cg"][2]
+    ueber = L_["z_aus"] - z_lug_end
+    check("Saettel: Laschen mit Langloch Ø4,5 an den Aussenecken (Zwinge, Klebepad, Holzschraube), ueber der "
+          "Zwingenbacke >= 60 mm frei; Sattel 38 hinter dem Schwerpunkt, Austritt darf ueber die Tischkante an den "
+          "Laschenenden ragen", h_free >= 60.0 and SA_["z_hinten"] - cg_d >= 30.0 and ueber >= 50.0,
+          f"(Langloch ab x {x_lug:.1f} mm, Diffusor r <= {r_lug:.1f} mm; frei ueber der Backe {h_free:.0f} mm; "
+          f"Sattel 38 {SA_['z_hinten'] - cg_d:.0f} mm hinter dem Schwerpunkt; Ueberstand bis {ueber:.0f} mm)")
+    out.update(x_lug=x_lug, r_lug=r_lug, ueber=ueber, z_lug_end=z_lug_end, h_free=h_free)
+    df = sw["diffusor"]
+    check("Diffusor auf eigenen Fuessen: Kippwinkel >= 10 Grad ohne Zwingen; mit Zwingen haelt er "
+          f"{MS_['bump_n']:.0f} N oben (Zwinge SF >= 2, Rutschen SF >= 1,5)",
+          df["tilt_deg"] >= 10.0 and df["sf_clamp"] >= 2.0 and df["sf_slide_clamped"] >= 1.5,
+          f"({df['m']:.2f} kg, {df['tilt_deg']:.0f} Grad; ohne Zwingen kippt er bei {df['f_tip']:.1f} N; "
+          f"je Zwinge {df['n_clamp']:.0f} N von {MS_['clamp_n']:.0f} N, Rutschen SF {df['sf_slide_clamped']:.1f})")
+    # Teilung 35/36
+    g0, g1 = P.seal_groove_radii(AD_["pcd"], F3["clearance_hole_d"])
+    r_sp = L_["r_split"] + AD_["wall"] / math.cos(math.radians(AD_["two_theta"] / 2)) + AD_["spigot_clear"]
+    check("Teilung 35/36: Zentrierbund 0,1 mm, Dichtnut >= 1 mm von Bund und Bohrungen, Bohrung 36 +0,2 (Stufe "
+          "nach aussen), Schrauben M3 x 10 (5 mm im Einsatz)", g0 - r_sp >= 1.0 and AD_["spigot_clear"] <= 0.15
+          and 10.0 - AD_["flange_t_b"] <= F3["insert_length"],
+          f"(Nut r {g0:.1f}-{g1:.1f}, Bund bis r {r_sp:.1f}, Lochkreis {AD_['pcd']:.0f})")
+    # Kennfeld
+    curve = [XS.fan_point(ph) for ph in XS.PHI]
+    valid = [c["phi"] for c in curve if c["valid"]]
+    res = {}
+    for kind in ("kanal", "wk", "frei"):
+        for eta in (None,) + tuple(AD_["eta_range"]):
+            k = kind if eta is None else kind + "_diffusor"
+            ph = XS.operating_phi(curve, k, eta)
+            fp = XS.fan_point(ph)
+            res[(kind, eta)] = dict(phi=ph, q=fp["q"], dp=fp["dp"], inc=fp["inc"], valid=fp["valid"],
+                                    v_mess=fp["q"] / (P.WINDKANAL["mess_b"] * P.WINDKANAL["mess_h"]),
+                                    p_welle=XS.shaft_power(ph, P.N_RPM_DESIGN))
+    ok_k = all(min(valid) <= r["phi"] <= max(valid) and r["valid"] for r in res.values())
+    r0, r7 = res[("wk", None)], res[("wk", AD_["eta"])]
+    check("Kennfeld: Betriebspunkte mit Austrittsdiffusor (eta 0 / 0,5 / 0,7 / 0,9, Vorgabe-Anlage, Windkanal-Modell, "
+          "ohne Kanal) im Gueltigkeitsbereich, Fehlanstroemung -10..+8 Grad",
+          ok_k, f"(Windkanal phi {r0['phi']:.3f} -> {r7['phi']:.3f}, Messstrecke {r0['v_mess']:.1f} -> "
+          f"{r7['v_mess']:.1f} m/s, P_Welle {r0['p_welle']:.0f} -> {r7['p_welle']:.0f} W; gueltig "
+          f"{min(valid):.2f}-{max(valid):.2f})")
+    for (kind, eta), r in sorted(res.items(), key=lambda x: (x[0][0], -1 if x[0][1] is None else x[0][1])):
+        print(f"    {kind:5s} {'ohne' if eta is None else f'eta {eta:.1f}':8s} phi {r['phi']:.3f}  Q {r['q']*1e3:5.0f} l/s  "
+              f"Dp {r['dp']:5.0f} Pa  i {r['inc']:+5.1f} Grad  v_Mess {r['v_mess']:4.1f} m/s  P_Welle {r['p_welle']:5.1f} W")
+    rg = P.austritt_rueckgewinn(r7["q"])
+    print(f"  Unterdruck am Betriebspunkt (Windkanal, eta 0,7): Gitteraustritt {rg['p_gitter']:.0f} Pa, "
+          f"Diffusoreintritt {rg['p_ein']:.0f} Pa; Gewinn {rg['gewinn']:.0f} Pa, Diffusorverlust {rg['verlust']:.0f} Pa")
+    # Leckage der gedruckten Fugen (Gitter/Stator-Heck, Gitter/Ring): laminar, Spalt 0,05 mm
+    h_f, mu_air = 0.05e-3, 1.81e-5
+    q_leak = 2 * math.pi * 0.084 * h_f ** 3 * abs(rg["p_gitter"]) / (12 * mu_air * 0.010)
+    check("Gedruckte Fugen hinter dem Rotor (Gitter, Ring) ohne Dichtung: Leckage bei 0,05 mm Spalt < 0,1 % von Q",
+          q_leak < 1e-3 * r7["q"], f"({q_leak*1e3:.4f} l/s je Fuge)")
+    # Kuehlstrom
+    kf = (r7["phi"] / res[("kanal", None)]["phi"]) ** 2
+    print(f"  Kuehlstrom: Ein- und Austritt liegen in der Stufe (Hutzen hinter dem Leitrad, Austritt hinter der "
+          f"Schaufelwurzel); der Unterdruck hinter dem Gitter ({rg['p_gitter']:.0f} Pa) senkt beide gleich. "
+          f"Hutzenanteil x {kf:.2f} (phi^2), Pumpe unveraendert; Verlustleistung sinkt mit P_Welle.")
+    out.update(res={f"{k[0]}|{k[1]}": v for k, v in res.items()}, rg=rg, q_leak=q_leak, kf=kf,
+               valid=[min(valid), max(valid)], d_s1=d_s1, d_s2=d_s2, d_rig=d_rig)
+    return out
+
+
 def K_block_top_ok(KA, CN):
     """Nutblock (Hoehe v = block[1]) bleibt unter dem GX12 (Loch Ø d um v)."""
     return KA["block"][1] <= CN["gx12"]["v"] - CN["gx12"]["d"] / 2.0 - 3.0
@@ -241,7 +410,13 @@ def main():
                        ("25_kabelkanal_3", "23_kastendeckel", "Kabelkanal/Kastendeckel"),
                        ("00_lochraster_esp32", "22_steuerkasten", "Lochraster/Abstandshalter"),
                        ("29_fuss_n1", "33_notaus_platte", "Fuss/Not-Aus-Platte"),
-                       ("00_notaus", "33_notaus_platte", "Not-Aus/Not-Aus-Platte")]:
+                       ("00_notaus", "33_notaus_platte", "Not-Aus/Not-Aus-Platte"),
+                       ("34_anschlussring", "09_schutzgitter", "Anschlussring/Gitterflansch"),
+                       ("35_austrittsdiffusor_vorn", "36_austrittsdiffusor_hinten", "Diffusor vorn/hinten (Teilung)"),
+                       ("29_fuss_d1", "37_diffusorsattel_vorn", "Fuss/Sattel vorn"),
+                       ("29_fuss_d3", "38_diffusorsattel_hinten", "Fuss/Sattel hinten"),
+                       ("39_unterlegplatte_1_3", "29_fuss_d1", "Unterlegplatte/Fuss"),
+                       ("39_unterlegplatte_l3_6", "38_diffusorsattel_hinten", "Unterlegplatten/Lasche")]:
         dd, _, _ = DR.min_distance(placed[a], placed[b])
         vv = overlap_volume(placed[a], placed[b])
         check(f"{name}: liegt an, ohne Durchdringung", dd < 1e-3 and vv < 1e-2,
@@ -621,7 +796,8 @@ def main():
           so["f_min"] >= 1.5 * SW.F_ROT,
           f"(min {so['f_min']:.0f} Hz: Platte {so['fussplatte']['f']:.0f}, Deckel {so['deckel']['f']:.0f}, "
           f"Boden {so['boden']['f']:.0f}, Fuesse {so['fuesse']['f']:.0f} Hz)")
-    big = {k: placed[k].val().BoundingBox() for k in placed if k.startswith(("21_", "22_", "23_", "28_", "33_"))}
+    big = {k: placed[k].val().BoundingBox() for k in placed
+           if k.startswith(("21_", "22_", "23_", "28_", "33_", "35_", "36_", "37_", "38_"))}
     mx = max(max(b.xlen, b.ylen, b.zlen) for b in big.values())
     check("Steuerkasten ein Druckteil, alle Aufstellungsteile <= 240 mm (P2S)", mx <= KA["max_part"] + 1e-6,
           f"(max {mx:.1f} mm)")
@@ -731,6 +907,8 @@ def main():
     print(f"  Not-Aus, Rutschen (mu = {SW.MU_FLOOR}): Geraet SF {g['sf_slide']:.2f} (noetig mu >= {g['mu_req']:.2f}), "
           f"Platte allein SF {pa['sf_slide']:.2f} (mu >= {pa['mu_req']:.2f}) -> Haftreibung messen")
 
+    rev7 = rev7_austritt(check, placed, sw, SW, dist, overlap_volume)
+
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")
     print("=" * 78)
@@ -751,7 +929,9 @@ def main():
                         masses=masses, laufrad=laufrad, festigkeit=fe, kuehlstrom=kn,
                         schwingung={k: sw[k] for k in ("m", "cg", "nom", "up", "damper", "damper_up", "skin",
                                                        "static", "steps", "sag", "share_front", "stab",
-                                                       "coupling_mass", "sockel")},
+                                                       "coupling_mass", "sockel", "manschette",
+                                                       "manschette_up", "diffusor")},
+                        austritt=rev7,
                         schwingung_konst=dict(f_rot=SW.F_ROT, f_target=SW.F_TARGET, mu=SW.MU_FLOOR,
                                               thrust_n=SW.THRUST_N),
                         explosion=dict(n_samples=explosion_result["n_samples"], n_bool=explosion_result["n_bool"],

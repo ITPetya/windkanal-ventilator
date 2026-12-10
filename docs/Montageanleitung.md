@@ -1,4 +1,4 @@
-# Montageanleitung (Rev. 6)
+# Montageanleitung (Rev. 7)
 
 Sicherheitshinweis vorab: Sicherheit hat in diesem Projekt Vorrang vor
 Wirkungsgrad. Den Probelauf (Schritt 36, Stufe 6) nicht ohne Abdeckung und
@@ -18,7 +18,10 @@ TPU for AMS 68D), die Daempferelemente 18, den Ventilatortraeger 20 und die
 **Fussplatte (21)**, Achse 169 mm ueber dem Tisch. Daneben steht ein
 **Steuerkasten (22)** mit Netzteil LRS-350-24 und Steuerung, der
 werkzeuglos angesteckt wird. Neu sind ausserdem Einlaufduese und
-Einlaufgitter (31/32) fuer den Betrieb ohne Kanal.
+Einlaufgitter (31/32) fuer den Betrieb ohne Kanal. Rev. 7 bringt den
+**Austrittsdiffusor** (34-39) hinter dem Schutzgitter: er steht auf eigenen
+Saetteln und ist mit dem Ventilator nur ueber eine lose Silikonmanschette
+verbunden (Abschnitt 8.3b).
 
 > **230-V-Verdrahtung nur durch oder unter Abnahme einer
 > Elektrofachkraft.** Vor dem ersten Einschalten den 115/230-V-Schalter
@@ -411,6 +414,77 @@ laufen. Er ersetzt die Kupplung am Einlauf-Vorderflansch:
 - Zum Anschluss an den Kanal: Duese abschrauben, Kupplung montieren
   (Schritt 34).
 
+### 8.3b Austrittsdiffusor (Rev. 7, Teile 34-39)
+
+Der Diffusor (Ø161 -> Ø220, 2θ = 12°) gewinnt einen Teil des Staudrucks am
+Auslass zurueck. **Er beruehrt den Ventilator nicht**: Die Muffe sitzt mit
+3 mm Spalt rundum ueber dem Stutzen des Anschlussrings, den Spalt schliesst
+eine lose Silikonmanschette. Kein starres Teil darf Diffusor und Ventilator
+verbinden (sonst sind die Daempfer ueberbrueckt).
+
+1. **Anschlussring (34) an das Gitter:** Die 6 Schrauben M3 x 8 des
+   Schutzgitters (09) heraus, Ring mit dem Flansch auf das Gitter legen
+   (Augen ueber den Bohrungen), **6x Zylinderschraube ISO 4762 M3 x 12**
+   durch Ring und Gitter in die Einsaetze des Stator-Heckmoduls, ueber
+   Kreuz handfest (0,5 N·m). Einschraubtiefe 5,0 mm (vorher 4,0 mm), die
+   Spitze bleibt 1,2 mm vor dem Sacklochgrund. Gitter und Stator-Heckmodul
+   bleiben unveraendert.
+2. **Diffusor zusammenbauen:** Dichtband 5 x 3 in die Nut am
+   Teilungsflansch von 35, Teil 36 mit der Tasche ueber den Zentrierbund
+   schieben, **6x Zylinderschraube ISO 4762 M3 x 10** in die Einsaetze von
+   35, ueber Kreuz. Innen tastet man an der Teilung nur eine Stufe nach
+   aussen (Bohrung 36 +0,2 mm), keine Kante gegen den Strom.
+3. **Saettel aufstellen:** je 2 Fuesse (29) in die Sockel von Sattel 37
+   (vorn) und 38 (hinten), unter jeden Fuss **3 Unterlegplatten (39)**:
+   das ist die Nennhoehe (Achse 169 mm). 0-6 Platten je Fuss = ±3 mm.
+   Sattel 37 unter das gerade Stueck (ca. 30 mm hinter der Muffe), Sattel
+   38 unter den Kegel ca. 215 mm dahinter (Steg zu Steg 188 mm). Beide
+   Laschen zeigen nach hinten. Der Austritt darf bis ca. 60 mm ueber die
+   Tischkante ragen; die Laschenenden von Sattel 38 bleiben auf dem Tisch.
+4. **Diffusor einlegen**, die Saettel mit Diffusor so an den Ventilator
+   schieben, dass zwischen Stutzenende und Muffenschulter **4 mm** axial
+   frei sind (Lehre: 4-mm-Inbusschluessel). Der Kegel im kegeligen Bogen
+   von Sattel 38 ist der Anschlag nach vorn: Der Diffusor kann hoechstens
+   2,9 mm nach vorn rutschen, dann klemmt er im Bogen (weniger als die
+   4 mm). Halteband (Kabelbinder 4,8 mm) durch die beiden Schlitze von
+   Sattel 38 ueber den Diffusor legen und leicht anziehen.
+5. **Ausrichten (nach dem Setzen des Ventilators, mindestens 1 h nach dem
+   Aufstellen):** Spalt Stutzen/Muffe rundum mit einem Ø3-Stab oder
+   Bohrerschaft (3,0 mm) pruefen - oben, unten, links, rechts muss er
+   leicht durchgehen und nirgends klemmen. Hoehe mit Unterlegplatten,
+   seitlich durch Verschieben der Saettel. Ziel: Spalt ueberall 2,5-3,5 mm.
+6. **Saettel festlegen:** Jeder Sattel hat hinten an beiden Aussenecken
+   eine **Lasche mit Langloch Ø4,5** (4 Laschen). Unter jede Lasche so
+   viele Unterlegplatten wie unter den Fuss daneben **plus 3** (Fusshoehe
+   3 mm), dann wahlweise:
+   - **kleine Schraubzwinge** von der Tischkante (die Laschen liegen
+     am Rand des Diffusorumrisses, ueber der Backe sind > 100 mm frei; auch wenn der
+     Austritt ueber die Kante ragt, reicht die Zwinge an Sattel 38),
+   - **Klebepad** (doppelseitig, z. B. Montageklebepad 19 x 19 mm) unter
+     dem Unterlegplattenstapel jeder Lasche, oder
+   - **Holzschraube Ø4** (z. B. 4 x 20 Halbrundkopf + Scheibe) durch
+     Langloch und Unterlegplatten in eine Grundplatte (Holz/Spanplatte),
+     2 je Sattel. Das Langloch (10 mm in Laengsrichtung) laesst die axiale
+     Lage stellen.
+   Ohne Befestigung kippt der leichte Diffusor schon bei ca. 4 N am
+   Austritt; befestigt haelt er einen Stoss von 50 N (Berechnungen Kap. 13).
+   Nie den Diffusor am Ventilator oder an der Fussplatte festmachen.
+7. **Manschette:** zwei Streifen ca. 44 x 285 mm aus dem Rest der
+   Silikonplatte (1,0 mm, 40 Shore A) schneiden, zu einem Ring legen, die
+   Stoesse 15 mm ueberlappen und mit Sil-Poxy verkleben (24 h). Ring ueber
+   Stutzen und Muffe ziehen, **lose als Schlaufe** (ca. 5 mm laenger als der
+   Abstand, nicht spannen). Stutzenseite: **loesbarer Kabelbinder 7,6 mm**
+   zwischen den Wuelsten des Stutzens; Muffenseite: Kabelbinder 4,8 mm
+   (zwei zusammengesteckt, Ø >= 175 mm) zwischen den Wuelsten der Muffe.
+   Die Manschette darf den Spalt nicht zuziehen: Schritt 5 danach
+   wiederholen.
+8. **Abnehmen (werkzeuglos):** loesbaren Kabelbinder am Stutzen oeffnen,
+   Manschette vom Stutzen streifen, Diffusor nach hinten abziehen. Der
+   Ring bleibt am Gitter; der Ventilator laeuft dann wie Rev. 6.
+
+Der Fingerschutz bleibt das Schutzgitter 09: Es bleibt immer
+angeschraubt, auch mit Diffusor.
+
 ### 8.4 Pruefung und Inbetriebnahme
 
 35. **Elektrik pruefen** nach `docs/Elektroschema.md` Abschnitt 6
@@ -472,6 +546,18 @@ laufen. Er ersetzt die Kupplung am Einlauf-Vorderflansch:
     den Daempfern muessen unter 30 Hz liegen (Bericht Abschnitt 16).
     Liegen sie hoeher, ist das 68D-Material steifer als angenommen:
     Daempfer mit duennerer Wand (`params.DAMPER["t"]`) nachdrucken.
+37a. **Austrittsdiffusor messen (Rev. 7):** am Windkanal bei gleicher
+    Drehzahl (Gasvorgabe fest, z. B. Nenndrehzahl) die **Geschwindigkeit
+    in der Messstrecke** (Prandtlrohr/Anemometer) oder den Volumenstrom
+    messen, **einmal ohne und einmal mit Diffusor** (Abnehmen Schritt 8 in
+    8.3b, Anschlussring bleibt dran). Erwartung (Windkanal-Modell):
+    v_Mess ca. 28,8 m/s ohne, 31,4 m/s mit Diffusor (η_D 0,70); bei
+    η_D = 0 nur 29,7 m/s. Den Rueckgewinnungsgrad aus dem Anstieg
+    zurueckrechnen (Berechnungen Kap. 13, Tabelle Betriebspunkte) und in
+    `P.AUSTRITTSDIFFUSOR["eta"]` eintragen. Vor und nach dem Lauf den Spalt
+    Stutzen/Muffe pruefen (8.3b Schritt 5) und den Klopftest (37) mit
+    angelegter Manschette wiederholen: die Eigenfrequenzen duerfen sich
+    nicht merklich aendern.
 38. **Stufe 2 (Messtechnik, spaeter):** DS18B20 im Motoradapter
     (Schritt 8a) dauernd mitschreiben, Abschaltung bei 60 °C; beim
     Hochlauf die Schwingbeschleunigung (ADXL345) ueber der Drehzahl

@@ -42,6 +42,9 @@ DE_HALLER_MIN = 0.65
 DIFFUSION_MAX = 0.60
 INC_MIN, INC_MAX = -10.0, 8.0
 VIEW_SLOWDOWN = 100          # Darstellung im 3D-Modell 1:100 verlangsamt
+SYSTEMS = {"kanal": "mit Windkanal", "frei": "ohne Kanal (Einlaufschutz)",
+           "kanal_diffusor": "mit Windkanal + Austrittsdiffusor (Rev. 7)",
+           "frei_diffusor": "ohne Kanal + Austrittsdiffusor (Rev. 7)"}
 
 ML = P.MEANLINE
 ST = ML.stations
@@ -98,19 +101,29 @@ def fan_point(phi):
                 D_max=max(r["D"] for r in rows), valid=valid)
 
 
-def system_dp(q, kind):
-    if kind == "kanal":
-        return P.DP_T_DESIGN * (q / Q_D) ** 2
-    e = P.einlaufschutz_verlust(q)
-    return e["gitter"] + e["duese"] + 0.5 * RHO * (q / A_DUCT) ** 2
+def system_dp(q, kind, eta=None):
+    """Anlagenbedarf. Rev. 7: "..._diffusor" mit Austrittsdiffusor hinter dem
+    Gitter: der Staudruck am Auslass wird zum Teil zurueckgewonnen
+    (P.austritt_rueckgewinn, Rueckgewinnungsgrad eta ANNAHME)."""
+    base = kind.replace("_diffusor", "")
+    if base == "kanal":
+        dp = P.DP_T_DESIGN * (q / Q_D) ** 2
+    elif base == "wk":                         # Windkanal-Modell (Berechnungen Kap. 1-2)
+        dp = P.windkanal_verluste(q)["gesamt"] if q > 0 else 0.0
+    else:
+        e = P.einlaufschutz_verlust(q)
+        dp = e["gitter"] + e["duese"] + 0.5 * RHO * (q / A_DUCT) ** 2
+    if kind.endswith("_diffusor") and q > 0:
+        dp -= P.austritt_rueckgewinn(q, eta)["gewinn"]
+    return dp
 
 
-def operating_phi(curve, kind):
+def operating_phi(curve, kind, eta=None):
     """Schnittpunkt Ventilator-/Anlagenkennlinie bei Nenndrehzahl (beide
     skalieren mit n^2, der Schnittpunkt-phi ist drehzahlunabhaengig)."""
     prev = None
     for c in curve:
-        d = c["dp"] - system_dp(c["q"], kind)
+        d = c["dp"] - system_dp(c["q"], kind, eta)
         if prev is not None and prev[1] > 0 >= d:
             f = prev[1] / (prev[1] - d)
             return prev[0]["phi"] + f * (c["phi"] - prev[0]["phi"])
@@ -139,7 +152,7 @@ def voltage_limit(phi, r_motor):
 def main():
     curve = [fan_point(p) for p in PHI]
     valid = [c["phi"] for c in curve if c["valid"]]
-    phi_op = {k: operating_phi(curve, k) for k in ("kanal", "frei")}
+    phi_op = {k: operating_phi(curve, k) for k in SYSTEMS}
     M = P.MOTOR
     limits = dict(
         n_nominal=N_D, n_overspeed=N_D * P.N_OVERSPEED_FACTOR, n_slider_max=6600.0,
@@ -166,12 +179,13 @@ def main():
         valid_phi=[min(valid), max(valid)] if valid else None,
         validity=dict(de_haller_min=DE_HALLER_MIN, diffusion_max=DIFFUSION_MAX,
                       incidence_deg=[INC_MIN, INC_MAX], incidence_loss_per_deg2=INCIDENCE_LOSS),
-        systems=dict(
-            kanal=dict(label="mit Windkanal", q=[c["q"] for c in curve],
-                       dp=[round(system_dp(c["q"], "kanal"), 2) for c in curve], phi_op=phi_op["kanal"]),
-            frei=dict(label="ohne Kanal (Einlaufschutz)", q=[c["q"] for c in curve],
-                      dp=[round(system_dp(c["q"], "frei"), 2) for c in curve], phi_op=phi_op["frei"]),
-        ),
+        systems={k: dict(label=lbl, q=[c["q"] for c in curve],
+                         dp=[round(system_dp(c["q"], k), 2) for c in curve], phi_op=phi_op[k])
+                 for k, lbl in SYSTEMS.items()},
+        austrittsdiffusor=dict(eta=P.AUSTRITTSDIFFUSOR["eta"],
+                               annahme="Rueckgewinnungsgrad des Kegels ANNAHME (Messeinrichtung, ANNAHME 30)",
+                               phi_eta={str(e): {k: operating_phi(curve, k, e) for k in ("kanal_diffusor", "frei_diffusor")}
+                                        for e in P.AUSTRITTSDIFFUSOR["eta_range"]}),
         power=dict(p_kuehl_design_w=P.kuehlstrom_leistung_w(), p_radseite_design_w=P.DRUCKBUDGET["p_radseite_w"]),
         eta=dict(stufe_design=P.ETA_STUFE, gitter=P.ETA_GITTER, spalt=P.ETA_SPALT_ABSCHLAG,
                  motor=P.ETA_MOTOR, regler=P.ETA_REGLER, netzteil=P.ETA_NETZTEIL,
@@ -196,7 +210,8 @@ def main():
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=float))
     op = fan_point(phi_op["kanal"])
     print(f"Simulation: {len(curve)} Punkte, gueltig phi {data['valid_phi']}, "
-          f"Betriebspunkt Kanal phi {phi_op['kanal']:.3f} ({op['dp']:.0f} Pa), frei phi {phi_op['frei']:.3f}; "
+          f"Betriebspunkt Kanal phi {phi_op['kanal']:.3f} ({op['dp']:.0f} Pa), frei phi {phi_op['frei']:.3f}, "
+          f"mit Austrittsdiffusor {phi_op['kanal_diffusor']:.3f} / {phi_op['frei_diffusor']:.3f}; "
           f"Spannungsgrenze Kanal {limits['n_voltage']['kanal']:.0f} / frei {limits['n_voltage']['frei']:.0f} 1/min "
           f"(R_max: {limits['n_voltage_rmax']['kanal']:.0f} / {limits['n_voltage_rmax']['frei']:.0f})")
     print(f"  -> {OUT.relative_to(ROOT)}")

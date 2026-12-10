@@ -95,7 +95,8 @@ def main():
         "17_aderkrone_ventilator", "18_daempferelement", "20_ventilatortraeger",
         "21_fussplatte", "22_steuerkasten", "23_kastendeckel",
         "25_kabelkanal", "26_kabelkanal_deckel", "27_zugentlastung", "28_beruehrungsschutz_230v",
-        "29_fuss", "33_notaus_platte")}
+        "29_fuss", "33_notaus_platte", "34_anschlussring", "35_austrittsdiffusor_vorn",
+        "36_austrittsdiffusor_hinten", "37_diffusorsattel_vorn", "38_diffusorsattel_hinten", "39_unterlegplatte")}
     KA, K = P.COUPLING_AX, P.COUPLING
 
     for k in ("einlauf_start", "containment_start", "containment_end", "spinner_tip",
@@ -220,6 +221,40 @@ def main():
                           foot.translate((x, P.TABLE_Y, z)), 0.0, **sock))
     parts.append(part("00_notaus", "Notaus_Zwischenstecker", "Kaufteil", "KAUFTEIL", 27, SK.notaus_koerper(), 0.0,
                       purchased=True, color=(0.8, 0.1, 0.1, 1.0), **sock))
+    # --- Rev. 7: Austrittsdiffusor (A1 der Messeinrichtung) ---
+    from scripts import _austritt as AU
+    SA = P.DIFFUSORSATTEL
+    parts.append(part("34_anschlussring", "Anschlussring", "FDM", "PETG", 11, m["34_anschlussring"].build(), 0.0,
+                      color=(0.3, 0.3, 0.3, 1.0)))
+    parts.append(part("00_manschette_austritt", "Manschette_Austrittsdiffusor", "Kaufteil", "GUMMI", 30,
+                      AU.manschette(), 0.0, purchased=True, mass_fraction=0.5, color=(0.85, 0.3, 0.2, 1.0)))
+    dif = dict(diffusor=True)
+    lightblue = (0.55, 0.7, 0.85, 1.0)
+    parts += [
+        part("35_austrittsdiffusor_vorn", "Austrittsdiffusor_vorn", "FDM", "PETG", 29,
+             m["35_austrittsdiffusor_vorn"].build(), 0.0, color=lightblue, **dif),
+        part("36_austrittsdiffusor_hinten", "Austrittsdiffusor_hinten", "FDM", "PETG", 29,
+             m["36_austrittsdiffusor_hinten"].build(), 0.0, color=lightblue, **dif),
+        part("37_diffusorsattel_vorn", "Diffusorsattel_vorn", "FDM", "PETG", 28,
+             m["37_diffusorsattel_vorn"].build(), 0.0, color=(0.45, 0.47, 0.5, 1.0), **dif),
+        part("38_diffusorsattel_hinten", "Diffusorsattel_hinten", "FDM", "PETG", 28,
+             m["38_diffusorsattel_hinten"].build(), 0.0, color=(0.45, 0.47, 0.5, 1.0), **dif),
+    ]
+    shim = m["39_unterlegplatte"].build()
+    y_f = P.TABLE_Y + SA["shim_n"] * SA["shim_t"]
+    for i, (x, z) in enumerate(AU.foot_points()):
+        parts.append(part(f"29_fuss_d{i+1}", f"Fuss_Diffusorsattel_{i+1}", "FDM", "TPU68D", 28,
+                          foot.translate((x, y_f, z)), 0.0, **dif))
+        for j in range(SA["shim_n"]):
+            parts.append(part(f"39_unterlegplatte_{i+1}_{j+1}", f"Unterlegplatte_{i+1}_{j+1}", "FDM", "PETG", 28,
+                              shim.translate((x, P.TABLE_Y + j * SA["shim_t"], z)), 0.0,
+                              color=(0.6, 0.6, 0.6, 1.0), group=f"unterleg_f{i+1}", **dif))
+    # Unterlegplatten unter den Laschen: so viele wie unter den Fuessen + Fusshoehe
+    for i, (x, z) in enumerate(AU.lug_points()):
+        for j in range(SA["shim_n"] + SA["lug_shims"]):
+            parts.append(part(f"39_unterlegplatte_l{i+1}_{j+1}", f"Unterlegplatte_Lasche_{i+1}_{j+1}", "FDM", "PETG", 28,
+                              shim.translate((x, P.TABLE_Y + j * SA["shim_t"], z)), 0.0,
+                              color=(0.6, 0.6, 0.6, 1.0), group=f"unterleg_l{i+1}", **dif))
     duct, lid = m["25_kabelkanal"].build(), m["26_kabelkanal_deckel"].build()
     for i, (ax, fix, a0, v0) in enumerate(P.DUCT["segments"]):
         for key, shp, nm in (("25_kabelkanal", duct, "Kabelkanal"), ("26_kabelkanal_deckel", lid, "Kabelkanal_Deckel")):

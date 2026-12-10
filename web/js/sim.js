@@ -239,7 +239,7 @@ export function initSimulation(ctx) {
     const rows = [
       ["Volumenstrom", `${fmt(op.q, 3)} m³/s`, `${fmt(op.q * 1000, 0)} l/s`],
       ["Druck Δp_t", `${fmt(op.dp, 0)} Pa`, op.valid ? "im Gültigkeitsbereich" : "außerhalb Gültigkeit"],
-      ["Messstrecke 100×100", `${fmt(op.v_test, 1)} m/s`, sys === "kanal" ? "mittlere Geschwindigkeit" : "nur mit Kanal"],
+      ["Messstrecke 100×100", `${fmt(op.v_test, 1)} m/s`, sys.startsWith("kanal") ? "mittlere Geschwindigkeit" : "nur mit Kanal"],
       ["Wellenleistung", `${fmt(op.pShaft, 0)} W`, `η_Stufe ${fmt(op.eta_s, 3)}, η_Vent ${fmt(op.etaVent, 3)}`],
       ["Elektr. Leistung DC", `${fmt(op.pDc, 0)} W`, `Netz ${fmt(op.pAc, 0)} W · η_DC ${fmt(op.etaDc, 3)}, η_AC ${fmt(op.etaAc, 3)}`],
       ["Strom Motor", `${fmt(op.i, 1)} A`, `Dauer ${D.motor.i_cont} A`],

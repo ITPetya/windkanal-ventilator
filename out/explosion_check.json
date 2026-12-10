@@ -1,10 +1,10 @@
 {
-  "n_samples": 9534,
-  "n_parts": 62,
-  "n_bool": 10217,
+  "n_samples": 10813,
+  "n_parts": 108,
+  "n_bool": 10641,
   "collisions": 0,
-  "snap_pairs": 18,
-  "snap_max_mm3": 88.7,
-  "min_gap_mm": 6.16,
-  "min_gap_part": "00_netzteil"
+  "snap_pairs": 24,
+  "snap_max_mm3": 1545.5,
+  "min_gap_mm": 4.22,
+  "min_gap_part": "39_unterlegplatte_2_1"
 }
