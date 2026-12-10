@@ -437,3 +437,128 @@ Grund: Das ist der Fehler, der sonst mit Sicherheit passiert, und er
 fällt im Betrieb nicht auf. Eine falsch gedeutete Berührung heißt, dass
 ein Punkt mit Kraftnebenschluss als gültig in die Polare geht, und das
 ist nach Konzept 4.4 die gefährlichste Fehlerart im ganzen Aufbau.
+
+---
+
+# Nachtrag 10.12.2026: Versuchskammer und Fanggitter
+
+Neue Anforderung von dir: Die Messstrecke soll gegen eine einfache
+Versuchskammer tauschbar sein, das Fanggitter wird ein eigenes
+Zwischenteil, der Tausch soll als Einheit gehen, und die Winkelangaben
+der Polare müssen für die Viewer-Sitzung lesbar sein. Was ich dabei
+entschieden habe:
+
+### E25: Das Gitter wird ein Paket aus zwei Druckteilen, nicht ein Ring
+
+Teil 123 (Rahmen, 12 mm) mit umlaufender Falznut, Teil 126
+(Klemmplatte, 8 mm), Gewebe dazwischen, zusammen 20 mm Baulänge mit dem
+Flanschbild der Handteile.
+
+Grund: Das Gewebe muss **formschlüssig** gehalten werden. Im 100-g-Fall
+zieht es seine Ränder mit 1808 N nach innen; eine Reibklemmung mit acht
+M3 in gedrucktem PETG bräuchte dafür 750 N je Schraube, und das hält
+kein Gewindeeinsatz in Kunststoff. Mit dem abgekanteten Rand in der Nut
+trägt die 2,2 mm starke Innenwand 8 MPa Schub gegen 30 bis 40 MPa
+Festigkeit, ohne jede Reibung. Zwei Teile sind nötig, weil eine
+geschlossene Nut mit einem Deckel verschlossen werden muss; eine Nut
+allein gibt das Gewebe wieder her, sobald niemand dagegen drückt.
+
+### E26: Die Einbuße von 1,5 m/s wird ausgewiesen, nicht weggerechnet
+
+Am neuen Ort sieht das Gitter den vollen Messstreckenstaudruck statt
+32 % davon. Dazu kommt, dass der offene Anteil f jetzt gerechnet ist
+(0,894 aus Masche 22 und Draht 1,2) und nicht mehr angenommen (0,92).
+Zusammen: 75 statt 19 Pa, und die Höchstgeschwindigkeit fällt von 30,1
+auf 28,6 m/s.
+
+Grund und Folge: Das ist der Preis deiner Vorgabe, nicht ein Fehler,
+und er gehört sichtbar in das Konzept (3.1 Punkt 1, 3.7a) statt in eine
+Fußnote. Wichtiger ist die Folge: Nachtrag N1 hatte Re = 7,5·10⁴
+gewählt, weil im Abriss noch 28,7 m/s da waren; jetzt sind es 27,4 m/s.
+**Damit ist Re = 7,5·10⁴ über die ganze Polare nicht mehr haltbar.** Ich
+habe die Arbeits-Reynoldszahl trotzdem **nicht** geändert, weil sie den
+ganzen Bericht betrifft und weil es zwei Wege gibt: 7,0·10⁴ (eine Zeile
+in `konfig.py`) oder 6000 1/min am Ventilator (Änderungswunsch A5). Das
+ist eine Entscheidung für dich, sie steht in der Liste der offenen
+Punkte.
+
+### E27: Weichgeglühter Draht wird zur Bedingung, nicht zur Empfehlung
+
+Der 100-g-Fall dehnt die tragenden Drähte um 24,9 %. Hartgezogener
+Edelstahldraht hat 2 bis 3 % Bruchdehnung und reißt dabei sicher.
+
+Grund: Ohne diese Angabe wäre der Prallnachweis wertlos, und man sieht
+am Gewebe nicht, welchen Zustand es hat. Deshalb: Kostenliste Pos. 20
+ausdrücklich "weichgeglüht, A ≥ 30 %", ANNAHME 45, und Messliste 23
+(Werkstoffangabe verlangen oder einen Einzeldraht bis zum Bruch
+ziehen). Wenn der Draht die 30 % nicht hat, bleibt Masche 16 oder Draht
+Ø1,6; das kostet weitere 0,7 m/s.
+
+### E28: Der Fehler in den Zentrierstiften ist korrigiert, mit Prüfung
+
+Beim Übertragen des Flanschbilds auf das Fanggitter ist aufgefallen,
+dass die Zentrierstifte seit M1 auf (±48, ±48) stehen. Der Kanal ist
+100 x 100, also |y| und |z| kleiner als 50: **die Bohrungen lagen im
+Kanal und haben nie Material getroffen.** Im Modell war die Zentrierung
+da, am Teil nicht. Nachgewiesen mit einem Volumenvergleich (Differenz
+0,000 mm³), korrigiert auf die Flanschecken (±60, ±60), und das
+Prüfskript hat jetzt einen Block, der für jedes Stiftloch prüft, dass
+es wirklich im Material liegt, 1,5 mm von Kanalwand und Flanschkante
+weg ist, keine Schraube und keine Dichtnut schneidet.
+
+Grund: Das ist genau die Fehlerart, die an einem Netz oder einer
+Zeichnung nicht auffällt und erst beim Zusammenbau kostet. Dieselbe
+Prüfung hat auch gezeigt, dass die Maßskizze drei Schrauben je Seite
+gezeichnet hat, während das Modell zwei je Seite auf ±30 hat. Beides
+steht jetzt an einer Stelle (`params.flanschloecher()`), aus der
+Modell, Zeichnung und Anforderungsliste lesen.
+
+### E29: Versperrung wird auf 10 % begrenzt, mit Zahlen statt Gefühl
+
+Ein Objekt in der Kammer wirkt doppelt: Der Ventilator liefert weniger
+(die Kammer wird zum Widerstand) und am Objekt vorbei steigt die
+Geschwindigkeit mit 1/(1-B). Gerechnet für die Fälle 5, 10 und 20 %:
+28,5 / 28,2 / 27,3 m/s im Kanal, aber 30,0 / 31,3 / 34,1 m/s am Objekt,
+und damit 45 / 49 / 58 J Aufprallenergie bei 100 g.
+
+Grund für die Grenze: Der Prallnachweis des Gitters reicht bis 45 J
+(24,9 % Dehnung). Bei 20 % Versperrung wären es 58 J und über 29 %
+Dehnung, also außerhalb des Nachweises. 10 % sind 1000 mm² Stirnfläche,
+also ein Objekt von 40 x 25 mm; das ist für ein Modellauto im Maßstab
+1:64 realistisch und lässt noch 4 % Luft in der Energie.
+
+### E30: Der Tausch als Einheit ist geprüft, aber nicht gebaut
+
+Antwort auf deine Frage: So wie die Messeinrichtung jetzt gezeichnet
+ist, geht der Tausch **nicht** mit wenigen Schrauben. Es sind 24
+Schrauben und 22 Leitungen und Schläuche, und das Portal steht auf dem
+Tisch und nicht auf dem Kanal, also ist die Flucht Schneckenrad zu
+Modellwelle danach nicht mehr von selbst richtig. Die **Kalibrierung**
+der Waage bleibt dagegen gültig (sie ist eine Eigenschaft von Zelle und
+Rahmen, und der Rahmen wird nicht geöffnet), der **Nullpunkt** wird
+ohnehin vor jedem Lauf neu genommen.
+
+Was fehlt, steht als Vorschlag P1 bis P4 in
+`Anforderungen_Messstrecke.md`: eine gemeinsame Grundplatte für Kanal-
+und Portalfüße, zwei Zentrierstifte im Tisch, Messknoten und
+Druckumschalter auf die Platte, vier statt acht Schrauben je Flansch
+für den schnellen Tausch. Damit wären es 4 Schrauben, 8 Flanschschrauben
+und 3 Leitungen.
+
+Grund, es nicht zu bauen: Du hast geschrieben "nichts umkonstruieren
+ohne meine Freigabe", und P1 ändert das Lochbild der Teile 115 und 125.
+
+### E31: Der Winkelplan wird erzeugt, nicht abgeschrieben
+
+`scripts/viewer_polare.py` schreibt `out/polare.json` aus
+`messrechner/konfig.py`, den Firmware-Festwerten und
+`params/parameters.py`: Bereich -10 bis +20 Grad, Schritt 1 Grad, beide
+Zweige, 61 Punkte, Stellzeit 0,3 s, Haltezeit 13 s, 14 min je Polare,
+Drehachse und die Liste der mitdrehenden Teile.
+
+Grund: Die Viewer-Sitzung arbeitet auf `main` und sieht
+`messeinrichtung/` nicht. Eine abgeschriebene Zahl in zwei Zweigen
+veraltet garantiert; eine erzeugte Datei, die mit
+`git show messeinrichtung:messeinrichtung/out/polare.json` lesbar ist,
+nicht. Dieselben Zahlen stehen zusätzlich in Worten in `Montage.md` 4a
+und `Schnittstellen.md` 6, damit man sie auch ohne Werkzeug findet.

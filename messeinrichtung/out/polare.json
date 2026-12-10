@@ -1,0 +1,143 @@
+{
+  "quelle": "messeinrichtung/scripts/viewer_polare.py",
+  "stand": "M3",
+  "hinweis": "Alpha ist der Anstellwinkel des Modells. Positiv heisst: Nase dreht gegen den Uhrzeigersinn, von oben gesehen (Rechtssystem, Drehung um +z).",
+  "alpha": {
+    "von": -10.0,
+    "bis": 20.0,
+    "schritt": 1.0,
+    "beide_zweige": true,
+    "anzahl_punkte": 61,
+    "folge": [
+      -10.0,
+      -9.0,
+      -8.0,
+      -7.0,
+      -6.0,
+      -5.0,
+      -4.0,
+      -3.0,
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      19.0,
+      18.0,
+      17.0,
+      16.0,
+      15.0,
+      14.0,
+      13.0,
+      12.0,
+      11.0,
+      10.0,
+      9.0,
+      8.0,
+      7.0,
+      6.0,
+      5.0,
+      4.0,
+      3.0,
+      2.0,
+      1.0,
+      0.0,
+      -1.0,
+      -2.0,
+      -3.0,
+      -4.0,
+      -5.0,
+      -6.0,
+      -7.0,
+      -8.0,
+      -9.0,
+      -10.0
+    ],
+    "grenzen_hardware": {
+      "min": -12.0,
+      "max": 22.0,
+      "quelle": "firmware Festwerte.h"
+    }
+  },
+  "zeiten_s": {
+    "stellzeit_je_schritt": 0.3,
+    "einschwingen": 8.0,
+    "mittelung": 5.0,
+    "haltezeit": 13.0,
+    "je_punkt": 13.3,
+    "nullpunkt_vor_dem_lauf": 3.0,
+    "regelgeduld": 60.0,
+    "polare_gesamt": 811.0
+  },
+  "drehachse": {
+    "x_mm": 70.0,
+    "y_mm": 0.0,
+    "achse": "z",
+    "hinweis": "senkrechte Modellwelle, Mitte Messstrecke"
+  },
+  "dreht_mit": [
+    "m108_beispielprofil",
+    "m106_endscheibe_oben",
+    "m107_endscheibe_unten",
+    "m201_modellwelle_8h6",
+    "m118_schneckenrad"
+  ],
+  "steht_fest": [
+    "m101_messstreckenmodul_a",
+    "m102_messstreckenmodul_b",
+    "m113_messrahmen",
+    "m114_festrahmen",
+    "m110_gehaeuse_unterschale",
+    "m111_gehaeuse_oberschale",
+    "m112_gehaeuse_deckel",
+    "m115_portalfuss",
+    "m116_portalstrebe",
+    "m117_portalquerhaupt"
+  ],
+  "traverse": {
+    "punkte": 41,
+    "bereich_mm": 45.0,
+    "hinweg_alle_winkel": true,
+    "rueckweg_alphas": [
+      -8.0,
+      -4.0,
+      0.0,
+      4.0,
+      8.0,
+      12.0,
+      16.0
+    ],
+    "dreht_mit": [
+      "m120_traversenarm"
+    ],
+    "drehachse": {
+      "x_mm": 250.0,
+      "y_mm": 0.0,
+      "achse": "z"
+    },
+    "hinweis": "Der Traversenarm schwenkt um +-13 Grad, die Sondenspitze faehrt damit +-22,5 mm quer durch den Nachlauf."
+  },
+  "geschwindigkeit": {
+    "v_ms": 28.6,
+    "q_pa": 492.0,
+    "hinweis": "Betriebspunkt Variante B bei 5500 1/min mit dem Fanggitter am Austritt der Messstrecke (scripts/konzept_rechnung.py Abschnitt 1)."
+  }
+}

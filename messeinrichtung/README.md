@@ -42,7 +42,10 @@ messeinrichtung/
   scripts/konzept_rechnung.py - alle Zahlen des Konzepts (Druckbilanz,
                              Betriebspunkt, Kraefte, Wandkorrekturen,
                              Unsicherheiten, Eigenfrequenzen, Fangsicherung)
-  scripts/1xx_*.py         - je ein Bauteil (101 bis 125) mit Begruendung
+  scripts/viewer_polare.py - Winkelplan der Polare als out/polare.json
+                             (Bereich, Schritt, Haltezeit, mitdrehende
+                             Teile) fuer die Viewer-Sitzung
+  scripts/1xx_*.py         - je ein Bauteil (101 bis 126) mit Begruendung
                              der Form im Kopf der Datei
   scripts/_bau.py, _messstrecke.py, _gehaeuse.py - gemeinsame Bausteine
   scripts/baugruppe.py     - alle Teile und Kaufteile in Einbaulage
@@ -83,6 +86,7 @@ source .venv/bin/activate          # Umgebung des Hauptprojekts
 python messeinrichtung/scripts/konzept_rechnung.py   # nur Standardbibliothek
 python messeinrichtung/scripts/pruefskript.py        # braucht CadQuery
 python messeinrichtung/scripts/generate_all.py       # braucht CadQuery
+python messeinrichtung/scripts/viewer_polare.py      # nur Standardbibliothek
 ```
 
 Messrechner starten (ohne Hardware, nur Standardbibliothek):
@@ -167,4 +171,4 @@ mit `scripts/pruefe_handteile.py` (`docs/Pruefung_Handteile.md`).
 | Profilwechsel | 60 bis 90 s, Formschluss ueber eine Zunge 20 x 4,4 mm in der Endscheibe und zwei Stahlstaebe Ø3 in der Spannweite (M1: Stifte und durchgehende Welle sind bei c = 40 mm nicht baubar) |
 | Nachlaufmessung | Defizit gegen den Kammertotaldruck, ein Sensor +-500 Pa (Konzept 5) |
 | Kosten | 522 Euro zwingend (M1: 49 mehr, Filament und Aluprofile), 21 Euro spart Zeit, 40 Euro nur schoen (Kamera, spaeter); Schneckensatz und Pruefgewichte gestrichen; kein SLS |
-| Druckteile | 25 Teile, 3925 cm3, etwa 3,5 kg PETG (ohne die vier Einlegeschalen 2,7 kg), groesstes Teil 244 mm |
+| Druckteile | 27 Teile, 3992 cm3, etwa 3,5 kg PETG (ohne die vier Einlegeschalen 2,7 kg), groesstes Teil 244 mm |

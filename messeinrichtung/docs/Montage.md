@@ -19,8 +19,9 @@ Haupt-README; ohne `libgl1` bricht CadQuery beim Import ab).
 
 ## 1. Was gedruckt wird
 
-3925 cm3 Material, obere Grenze **4,98 kg PETG** (mit 100 % Füllung
-gerechnet). Davon entfallen 924 cm3 auf die Module 101 und 102, die
+3992 cm3 Material, obere Grenze **5,07 kg PETG** (mit 100 % Füllung
+gerechnet; Rev. 2: 27 Teile, das Fanggitter 123 und 126 kommt mit
+122 cm3 hinzu, der alte Klemmring mit 55 cm3 fällt weg). Davon entfallen 924 cm3 auf die Module 101 und 102, die
 seit dem 10.12.2026 von Hand gezeichnet werden und hier nur noch
 Referenz sind; die Handzeichnung wird ungefähr dasselbe Material
 brauchen. Mit den Füllungen aus der Tabelle unten sind etwa **3,5 kg**
@@ -62,7 +63,8 @@ großen Druck die Elefantenfußkompensation im Slicer prüfen.
 | 120 | Traversenarm | 1 | liegend, Druckleitung senkrecht zur Bettebene | 0,12 | 3 (1,2) | massiv | Nein. Die Leitung Ø1,3 nach dem Druck mit einem 1,2-mm-Bohrer von Hand durchstoßen und mit Druckluft prüfen |
 | 121 | Traversenlager | 1 | stehend, Deckenseite unten | 0,20 | 4 (1,6) | 25 % | Decke des Motorträgers ist eine Brücke von 28 mm: entweder Stützen oder im Slicer als Brücke zulassen |
 | 122 | Kalibrierkreuz | 1 | stehend, Kreuz unten, Zunge oben | 0,16 | 4 (1,6) | 40 % | Nein |
-| 123 | Klemmring Fangsicherung | 1 | liegend, Dichtnut oben | 0,20 | 4 (1,6) | 30 % | Nein. Die Drahtrillen liegen unten, erste Schicht langsam |
+| 123 | Fanggitter Rahmen | 1 | **stehend, Dichtnutseite unten** | 0,20 | 4 (1,6) | 40 % | Nein. Stehend sind Falznut und Kanal senkrechte Schlitze; die Innenwand der Falznut ist nur 2,2 mm stark und soll die Last **quer zu den Schichten** tragen, also Füllung 40 % und mindestens 4 Wandlinien |
+| 126 | Fanggitter Klemmplatte | 1 | stehend, Taschenseite oben | 0,20 | 4 (1,6) | 30 % | Nein |
 | 124 | Einlegeschale a (mit Nase) | 2 | liegend, Nase flach | 0,20 | 3 (1,2) | 10 % | Nein. Nur für den Wandversuch nach A4, Druck kann warten |
 | 124 | Einlegeschale b | 2 | liegend | 0,20 | 3 (1,2) | 10 % | Nein |
 | 125 | Fuss Messstrecke | 2 | stehend, Fußplatte unten | 0,20 | 4 (1,6) | 15 % | **Ja, innen im Hohlkasten** (Decke 62 x 82 mm, von außen nicht sichtbar) |
@@ -219,11 +221,29 @@ anschrauben, Druckleitung oben anschließen.
 (Sondenspitze bei X = 150 auf ±22,5 mm in Y), Druckleitung dicht
 (Schlauch zuhalten, Sensor muss stehen bleiben).
 
-**S12 Fangsicherung und Anschluss.**
-Drahtgitter in die Rillen des Klemmrings 123 legen, Ring zwischen
-Modul B und Austrittsdiffusor setzen, Dichtband in seine Nut.
-*Prüfung:* Gitter straff, Masche überall unter 25 mm, kein Draht im
-Kanalquerschnitt lose.
+**S12 Fanggitter als Zwischenteil (Teile 123 und 126, Rev. 2).**
+1. Gewebe **124 x 124 mm** zuschneiden (Blechschere, Kanten entgraten;
+   das Gewebe ist weichgeglüht, ANNAHME 45).
+2. Rand **8 mm umlaufend um 90 Grad abkanten**: Gewebe mit einer
+   geraden Leiste auf 108 mm Breite in den Schraubstock, Rand mit einem
+   Holzklotz umlegen. Die Falze zeigen alle **in dieselbe Richtung**
+   (nach stromauf), die Ecken werden ausgeklinkt, nicht gefaltet.
+3. Falz in die Nut von Teil **123** stecken (von der stromabwärtigen
+   Seite), bis das Gewebe plan aufliegt.
+4. Flachdichtung 1 mm auflegen, Teil **126** aufsetzen, zwei
+   Zentrierstifte Ø3 einsetzen.
+5. Das Paket zwischen Austrittsflansch (Messstrecke oder
+   Versuchskammer) und Auslass setzen, Dichtband in die Nut von 123,
+   acht M3 x 35 mit **1,0 Nm** anziehen, kreuzweise.
+
+*Prüfung:* Gewebe straff und plan (kein Durchhang über 2 mm), Falz
+rundum in der Nut (mit einer Taschenlampe gegen die Nut leuchten),
+hinter der Gitterebene **40 mm frei** im Auslass, Dichtheit über
+Druckkanal 3.
+
+*Achtung:* Nach einem Aufprall ist das Gewebe plastisch gedehnt
+(Durchbiegung bleibt sichtbar). Dann **ersetzen**, nicht nachspannen
+(`Konzept.md` 3.7a).
 
 ---
 
@@ -240,6 +260,34 @@ Kanalquerschnitt lose.
    Anschlagkontakt unter 10 mN.
 7. **Steifigkeit Portal:** Weg am Querhaupt unter 0,2 mm bei 50 N.
 8. **Höhe und Lage:** Achse 169 ± 1 mm, Kanal auf 0,5 Grad waagerecht.
+
+---
+
+## 4a. Winkelplan der Polare (auch für die Viewer-Simulation)
+
+Diese Zahlen bestimmen, was die Mechanik können muss, und sie sind
+gleichzeitig die Vorgabe für die Darstellung der Simulation. Sie stehen
+maschinenlesbar in **`out/polare.json`** (erzeugt von
+`scripts/viewer_polare.py`, von jedem Zweig aus lesbar mit
+`git show messeinrichtung:messeinrichtung/out/polare.json`).
+
+| Angabe | Wert |
+|---|---|
+| Winkelbereich α | **-10 bis +20 Grad** |
+| Schritt | **1,0 Grad**, 31 Winkel |
+| Zweige | **hin und zurück** (Hysterese), zusammen 61 Punkte |
+| Stellzeit je Schritt | **0,3 s** (177,78 Schritte je Grad, Rampe 2000 Schritte/s, 8000 Schritte/s²) |
+| Haltezeit je Winkel | **13,0 s** = 8 s einschwingen + 5 s mitteln |
+| Dauer einer Polare | **etwa 14 min** (ohne die Nachlauftraversen) |
+| Hardwaregrenzen | -12 bis +22 Grad (Firmware), dort steht der Endanschlag |
+| Drehachse | senkrecht (z), bei x = 70 mm, y = 0 |
+| dreht mit | Profil 108, **Endscheibe oben 106 und unten 107**, Modellwelle 201, Schneckenrad 118 |
+| steht fest | Kanal 101/102, Portal 115 bis 117, Gehäuse 110 bis 112, Waagenrahmen 113/114 |
+| Traverse | 41 Punkte über 45 mm (Schwenk ±13 Grad um x = 250 mm); auf dem Hinweg bei jedem Winkel, auf dem Rückweg nur bei α = -8, -4, 0, 4, 8, 12, 16 Grad |
+
+Vorzeichen: α positiv heißt, die Nase dreht **gegen den Uhrzeigersinn,
+von oben gesehen** (Drehung um +z). Die Endscheiben drehen mit dem
+Profil; der 0,6-mm-Spalt zur Kanalwand bleibt dabei überall gleich.
 
 ---
 
@@ -268,7 +316,7 @@ Liste dort noch nicht nachgezogen:
 
 | Posten | Konzept | M1 | Grund |
 |---|---|---|---|
-| Filament | 1,5 kg, 30 Euro | **3,5 kg, 70 Euro** (mit Einlegeschalen 4,3 kg) | gerechnetes Volumen aller 25 Teile, 3925 cm3 |
+| Filament | 1,5 kg, 30 Euro | **3,5 kg, 70 Euro** (mit Einlegeschalen 4,3 kg) | gerechnetes Volumen aller 27 Teile, 3992 cm3 |
 | Portal | gedruckt, 0 Euro | **2 Aluprofile 30 x 60 x 447 mit Zubehör, 25 Euro** | gedruckt 7,7-fach weicher, 1,1 kg Filament und 20 h Druckzeit |
 | Winkelantrieb | NEMA17 | **NEMA14**, gleicher Preis | Gehäuse nur 108 mm breit, Moment 2 mNm |
 

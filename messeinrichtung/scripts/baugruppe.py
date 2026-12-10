@@ -37,7 +37,8 @@ MODULE = {
     119: ("119_schnecke", [{}]),
     120: ("120_traversenarm", [{}]),
     121: ("121_traversenlager", [{}]),
-    123: ("123_klemmring_fangsicherung", [{}]),
+    123: ("123_fanggitter_rahmen", [{}]),
+    126: ("126_fanggitter_klemmplatte", [{}]),
     125: ("125_fuss_messstrecke", [dict(x=P.X_MODEL),
                                    dict(x=P.X_MODEL + P.MS["module_length"])]),
 }

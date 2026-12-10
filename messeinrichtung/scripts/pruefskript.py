@@ -24,6 +24,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from params import parameters as P      # noqa: E402
+from scripts import _bau as B           # noqa: E402
 from scripts import baugruppe           # noqa: E402
 
 TOL = 1e-3
@@ -171,7 +172,64 @@ def main(schnell=False):
            f"Druckring 1 bei X = {P.X_TAP_REF:.0f} liegt vor der "
            f"Endscheibentasche (ab X = {P.X_MODEL - P.ENDSCHEIBE['pocket_d'] / 2:.1f})")
 
-    print("\n6/6  Mindestwaende")
+    print("\n6/7  Zentrierstifte und Flanschbild")
+    F = P.MS_FLANGE
+    r_st = F["dowel_d"] / 2.0
+    kanal_halb = max(P.MS["w"], P.MS["h"]) / 2.0
+    # Der Fehler, den dieser Block fuer immer ausschliessen soll: die
+    # Stiftloecher standen bis Rev. 2 auf (+-48, +-48) und lagen damit
+    # **im Kanal** (100 x 100). Sie haben nie Material getroffen, und das
+    # faellt an einem Netz oder an einer Zeichnung nicht auf.
+    flanschplatte = (B.quader(0.0, F["thickness"], -F["outer"] / 2, F["outer"] / 2,
+                              -F["outer"] / 2, F["outer"] / 2)
+                     .cut(B.kanal_innen(-1.0, F["thickness"] + 1.0)))
+    for (a, b) in F["dowel_at"]:
+        stift = B.zylinder_x(0.0, F["dowel_depth"], F["dowel_d"], a, b)
+        try:
+            v = flanschplatte.val().intersect(stift.val()).Volume()
+        except Exception:                                  # noqa: BLE001
+            v = 0.0
+        soll = math.pi * r_st ** 2 * F["dowel_depth"]
+        pruefe(v > 0.95 * soll,
+               f"Stiftloch ({a:+.0f}, {b:+.0f}) liegt im Flanschmaterial "
+               f"({100 * v / soll:.0f} % des Lochvolumens)")
+        pruefe(max(abs(a), abs(b)) > kanal_halb + 1.5,
+               f"Stiftloch ({a:+.0f}, {b:+.0f}) hat {max(abs(a), abs(b)) - kanal_halb:.1f} mm "
+               f"Abstand zur Kanalwand (gefordert > 1,5)")
+        pruefe(max(abs(a), abs(b)) + r_st < F["outer"] / 2 - 1.5,
+               f"Stiftloch ({a:+.0f}, {b:+.0f}) bleibt {F['outer'] / 2 - max(abs(a), abs(b)) - r_st:.1f} mm "
+               f"von der Flanschkante entfernt (gefordert > 1,5)")
+        for (ba, bb2) in B.flanschlochkreis(F["bolt_rect"]):
+            abstand = math.hypot(a - ba, b - bb2)
+            pruefe(abstand > (F["dowel_d"] + F["bolt_d"]) / 2 + 1.5,
+                   f"Stiftloch ({a:+.0f}, {b:+.0f}) zu Schraube ({ba:+.0f}, {bb2:+.0f}): "
+                   f"{abstand:.1f} mm", hart=abstand < (F["dowel_d"] + F["bolt_d"]) / 2 + 0.5)
+        # Dichtnut: Band um das Rechteck groove_rect, Breite groove_w
+        nut_innen = (F["groove_rect"] - P.SEAL["groove_w"]) / 2.0
+        nut_aussen = (F["groove_rect"] + P.SEAL["groove_w"]) / 2.0
+        r_quad = max(abs(a), abs(b))
+        pruefe(r_quad - r_st > nut_aussen + 0.8 or r_quad + r_st < nut_innen - 0.8,
+               f"Stiftloch ({a:+.0f}, {b:+.0f}) schneidet die Dichtnut nicht "
+               f"(Nut {nut_innen:.1f} bis {nut_aussen:.1f}, Loch {r_quad - r_st:.1f} "
+               f"bis {r_quad + r_st:.1f})")
+    # Falznut des Fanggitters: Innenwand traegt den Zug des Gewebes
+    FA = P.FANG
+    falz_innen = (FA["falz_rect"] - FA["falz_w"]) / 2.0
+    web = falz_innen - kanal_halb
+    pruefe(web >= 2.0,
+           f"Innenwand der Falznut {web:.1f} mm (gefordert >= 2,0)")
+    pruefe(FA["falz_w"] >= 2 * FA["draht_d_stark"] + 0.2,
+           f"Falznut {FA['falz_w']:.1f} mm nimmt Gewebe Ø{FA['draht_d_stark']:.1f} "
+           f"(Dicke {2 * FA['draht_d_stark']:.1f} mm) auf")
+    pruefe(FA["tasche_t"] >= 2 * FA["draht_d_stark"],
+           f"Tasche in Teil 126 {FA['tasche_t']:.1f} mm >= Gewebedicke "
+           f"{2 * FA['draht_d_stark']:.1f} mm")
+    pruefe((FA["gewebe_rect"] - FA["falz_rect"]) / 2 >= FA["falz_tiefe"],
+           f"Zuschnitt {FA['gewebe_rect']:.0f} mm gibt "
+           f"{(FA['gewebe_rect'] - FA['falz_rect']) / 2:.0f} mm Falzhoehe "
+           f"(gefordert {FA['falz_tiefe']:.0f})")
+
+    print("\n7/7  Mindestwaende")
     import params.profil as profil
     c = P.PROFIL["chord"]
     for xr in P.PROFIL["stab_x_rel"]:

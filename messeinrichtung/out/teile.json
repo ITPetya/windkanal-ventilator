@@ -12,7 +12,7 @@
         132.0,
         134.0
       ],
-      "volumen_cm3": 474.6,
+      "volumen_cm3": 474.4,
       "masse_g": 603.0,
       "gueltig": true,
       "datei": "101_Messstreckenmodul_A_FDM_PETG_x1.step"
@@ -28,7 +28,7 @@
         132.0,
         132.0
       ],
-      "volumen_cm3": 449.1,
+      "volumen_cm3": 448.9,
       "masse_g": 570.0,
       "gueltig": true,
       "datei": "102_Messstreckenmodul_B_FDM_PETG_x1.step"
@@ -355,19 +355,19 @@
     },
     {
       "nr": 123,
-      "name": "Klemmring_Fangsicherung",
+      "name": "Fanggitter_Rahmen",
       "qty": 1,
       "material": "PETG",
       "process": "FDM",
       "bbox": [
-        8.0,
+        12.0,
         132.0,
         132.0
       ],
-      "volumen_cm3": 55.0,
-      "masse_g": 70.0,
+      "volumen_cm3": 72.1,
+      "masse_g": 92.0,
       "gueltig": true,
-      "datei": "123_Klemmring_Fangsicherung_FDM_PETG_x1.step"
+      "datei": "123_Fanggitter_Rahmen_FDM_PETG_x1.step"
     },
     {
       "nr": 124,
@@ -416,10 +416,26 @@
       "masse_g": 314.0,
       "gueltig": true,
       "datei": "125_Fuss_Messstrecke_FDM_PETG_x2.step"
+    },
+    {
+      "nr": 126,
+      "name": "Fanggitter_Klemmplatte",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        8.0,
+        132.0,
+        132.0
+      ],
+      "volumen_cm3": 50.0,
+      "masse_g": 64.0,
+      "gueltig": true,
+      "datei": "126_Fanggitter_Klemmplatte_FDM_PETG_x1.step"
     }
   ],
-  "volumen_gesamt_cm3": 3925.0,
-  "masse_gesamt_g": 4984.0,
+  "volumen_gesamt_cm3": 3992.0,
+  "masse_gesamt_g": 5069.0,
   "bauraum": [
     256.0,
     256.0,

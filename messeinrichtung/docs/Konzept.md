@@ -16,7 +16,7 @@ eingearbeitet sind:
 | A4 | Maßstabsversuch bei Re 3,4·10⁴ ist in einem ungünstigen Bereich | 3.3 |
 
 **Nachtrag M1 vom 9.12.2026:** Die Mechanik ist konstruiert
-(`scripts/`, 25 Teile, Prüfskript ohne Fehler). Beim Konstruieren sind
+(`scripts/`, 27 Teile, Prüfskript ohne Fehler). Beim Konstruieren sind
 sieben Festlegungen dieses Konzepts gefallen oder korrigiert worden,
 zwei davon waren schlicht falsch. Die Liste steht in **Abschnitt 16**,
 die Montage und der Druck in `Montage.md`. Die betroffenen Stellen
@@ -28,6 +28,17 @@ Ablöseblase ist richtiggestellt (3.3). **Als Rechenbezug gilt seit dem
 Nachtrag v = 30,1 m/s und q = 542 Pa** (Variante B mit
 Rückgewinnungsgrad 0,70) statt der früheren 30,9 m/s und 571 Pa; alle
 Zahlen im Dokument sind darauf umgestellt.
+
+> **Rev. 2 (10.12.), Fanggitter als Zwischenteil.** Seit das Fanggitter
+> am Austritt der Messstrecke sitzt und nicht mehr am Diffusoraustritt
+> (3.7a), ist der wirkliche Betriebspunkt **v = 28,6 m/s und
+> q = 492 Pa**. Die Zahlen in 3.2 bis 11 sind weiter mit 30,1 m/s und
+> 542 Pa gerechnet und bleiben so stehen: sie sind damit der
+> **Auslegungsfall**, der 9 % über dem wirklichen Betrieb liegt, und
+> alles, was damit bemessen wurde (Zellen, Drucksensor, Anschläge,
+> Steifigkeiten), ist auf der sicheren Seite. Die laufenden Zahlen
+> stehen in `out/konzept.json`; wo die 9 % eine Entscheidung ändern,
+> steht es ausdrücklich dort (3.1 Punkt 1, 3.7a, Nachtrag N1).
 
 Alle Zahlen in diesem Dokument kommen aus
 `messeinrichtung/scripts/konzept_rechnung.py` (Aufruf
@@ -117,10 +128,14 @@ als Schnittpunkt von Anlagen- und Ventilatorkennlinie bei 5500 1/min:
 
 | Variante | Kontraktion | Siebe | Diffusor 2θ | Austrittsdiffusor | Druckbedarf | φ | **v Messstrecke** | q | Baulänge |
 |---|---|---|---|---|---|---|---|---|---|
-| **A** kompakt, Ventilator unverändert | 6,25 (250 x 250) | 2 | 9 Grad | nein | 289 Pa | 0,945 | **28,3 m/s** | 482 Pa | 1423 mm |
-| **B** empfohlen: A + Austrittsdiffusor | 6,25 | 2 | 9 Grad | Ø220, 333 mm | 249 Pa | 1,002 | **30,1 m/s** | 542 Pa | 1756 mm |
-| **C** kurz und sparsam | 4,0 (200 x 200) | 1 | 14 Grad | nein | 301 Pa | 0,927 | **27,8 m/s** | 464 Pa | 1205 mm |
-| **D** hohe Strömungsgüte | 9,0 (300 x 300) | 3 | 9 Grad | Ø220, 333 mm | 243 Pa | 1,010 | **30,3 m/s** | 551 Pa | 1858 mm |
+| **A** kompakt, Ventilator unverändert | 6,25 (250 x 250) | 2 | 9 Grad | nein | 315 Pa | 0,904 | **27,1 m/s** | 441 Pa | 1443 mm |
+| **B** empfohlen: A + Austrittsdiffusor | 6,25 | 2 | 9 Grad | Ø220, 333 mm | 283 Pa | 0,954 | **28,6 m/s** | 492 Pa | 1776 mm |
+| **C** kurz und sparsam | 4,0 (200 x 200) | 1 | 14 Grad | nein | 325 Pa | 0,888 | **26,6 m/s** | 426 Pa | 1225 mm |
+| **D** hohe Strömungsgüte | 9,0 (300 x 300) | 3 | 9 Grad | Ø220, 333 mm | 278 Pa | 0,961 | **28,8 m/s** | 499 Pa | 1878 mm |
+
+(Stand Rev. 2: Fanggitter am Austritt der Messstrecke, 75 Pa statt
+19 Pa, und 20 mm mehr Baulänge. Vor Rev. 2 standen hier 28,3 / 30,1 /
+27,8 / 30,3 m/s.)
 
 B und D sind mit **Rückgewinnungsgrad 0,70** des Austrittsdiffusors
 gerechnet (Punkt 6 unten, **ANNAHME 30**), nicht mit dem idealen Wert.
@@ -135,19 +150,31 @@ Druckbilanz im Einzelnen, Variante A (Pa am Betriebspunkt):
 | Düse, Reibung | ζ = 0,03 auf den Messstreckenstaudruck (**ANNAHME 3**) | 14,5 | 5,0 % |
 | Messstrecke, Reibung | λ·L/d_h·q, λ = 0,018 (**ANNAHME 4**), L = 280 mm | 24,3 | 8,4 % |
 | Profil, c = 40 mm, c_d = 0,02 | c_d·q·c·b/A | 3,9 | 1,3 % |
-| Nachlauftraverse, verkleidet | c_D = 0,25 auf 2 x 3 x 100 mm (**ANNAHME 5**) | 7,2 | 2,5 % |
-| Diffusor 100 x 100 auf Ø150, AR 1,77 | K_Reibung + K_Expansion + K_Übergang (Idelchik, **ANNAHME 6**) | 39,2 | 13,6 % |
-| Fangsicherung Ø150, f = 0,92 | ζ = 0,112 (Idelchik, Drahtgitter) | 17,2 | 6,0 % |
-| **Austrittsenergie Ø150** | ½ρv² | **154,4** | **53,5 %** |
-| **Summe** | | **289** | |
+| Nachlauftraverse, verkleidet | c_D = 0,25 auf 2 x 3 x 100 mm (**ANNAHME 5**) | 6,6 | 2,1 % |
+| **Fanggitter 100 x 100, f = 0,894** | ζ = 1,3(1-f) + ((1-f)/f)² = 0,152 (Idelchik), **voller Messstreckenstaudruck** | **67,0** | **21,2 %** |
+| Diffusor 100 x 100 auf Ø150, AR 1,77 | K_Reibung + K_Expansion + K_Übergang (Idelchik, **ANNAHME 6**) | 35,8 | 11,4 % |
+| **Austrittsenergie Ø150** | ½ρv² | **141,2** | **44,8 %** |
+| **Summe** | | **315** | |
+
+Die Zahlen sind Variante A bei 5500 1/min, Stand Rev. 2 (Fanggitter in
+der Messstrecke). Vor Rev. 2 stand das Gitter am Diffusoraustritt und
+kostete dort 17,2 Pa statt 67 Pa; die Summe war 289 Pa und v = 28,3
+statt 27,1 m/s. Der Posten ist damit von 6 % auf 21 % des Druckbedarfs
+gewachsen und nach der Austrittsenergie der zweitgrößte.
 
 **Daraus folgt:**
 
-1. **Das Ziel 30 m/s ist mit dem Kanal, wie er geplant ist, knapp nicht
-   erreichbar (28,3 m/s), mit einem Austrittsdiffusor am Ventilator
-   gerade erreichbar (30,1 m/s).** Der Zielbereich 20 bis 30 m/s ist in
-   beiden Fällen abgedeckt, nach unten durch Gasrücknahme bis etwa
-   12 m/s (darunter wird der Staudruck für die Waage zu klein).
+1. **Das Ziel 30 m/s ist nicht erreichbar, seit das Fanggitter in der
+   Messstrecke sitzt: 27,1 m/s ohne und 28,6 m/s mit Austrittsdiffusor
+   am Ventilator** (vor Rev. 2: 28,3 und 30,1 m/s). Der Zielbereich
+   endet damit bei 28,6 m/s statt 30; nach unten reicht er durch
+   Gasrücknahme bis etwa 12 m/s (darunter wird der Staudruck für die
+   Waage zu klein). Das ist der Preis der Vorgabe, dass das Gitter in
+   beiden Betriebsarten schützen soll (3.7a); es ist eine Vorgabe und
+   keine Rechenungenauigkeit, und sie ist mit 1,5 m/s bezahlt. Was zu
+   entscheiden ist: Arbeits-Reynoldszahl auf 7,0·10⁴ senken (mein
+   Vorschlag) oder 6000 1/min am Ventilator erlauben
+   (Änderungswunsch A4).
 2. **Mehr als die Hälfte der Ventilatorarbeit geht als
    Austrittsenergie verloren.** Ein kurzer gedruckter Austrittsdiffusor
    Ø150 auf Ø220 hinter dem bestehenden Schutzgitter senkt den
@@ -189,9 +216,9 @@ Druckbilanz im Einzelnen, Variante A (Pa am Betriebspunkt):
 
    | 2θ | Länge | η = 1,0 | η = 0,7 | η = 0,4 | η = 0 |
    |---|---|---|---|---|---|
-   | 16 Grad | 249 mm | 30,9 m/s | 29,9 m/s | 28,9 m/s | 27,8 m/s |
-   | 12 Grad | 333 mm | 31,1 m/s | **30,1 m/s** | 29,1 m/s | 28,0 m/s |
-   | kein Diffusor | 0 mm | | 28,3 m/s | | |
+   | 16 Grad | 249 mm | 29,3 m/s | 28,5 m/s | 27,6 m/s | 26,6 m/s |
+   | 12 Grad | 333 mm | 29,5 m/s | **28,6 m/s** | 27,8 m/s | 26,8 m/s |
+   | kein Diffusor | 0 mm | | 27,1 m/s | | |
 
    Der Unterschied zwischen 12 und 16 Grad ist mit 0,2 m/s belanglos,
    der zwischen η = 1,0 und η = 0 beträgt 3,1 m/s. Entscheidend ist
@@ -472,14 +499,18 @@ SLS-Rotorschaufeln sicher.
 | gedruckte Lamelle 2 x 10 mm PETG, 150 mm Spannweite | elastisch aufnehmbare Arbeit etwa **0,15 J**, bricht bei 14 J. **Nicht geeignet.** |
 | Edelstahldraht Ø1,2 mm, Masche 20 bis 25 mm, 5 Drähte tragen | Durchbiegung **21 mm**, Dehnung 4,0 %, hält (Membranwirkung, R_e = 400 MPa **ANNAHME 10**) |
 
-**Festlegung:** Fangsicherung ist ein **Stahldrahtgitter** (Kaufteil,
-kein Druckteil), kuppelförmig 20 mm nach stromab gewölbt, in einem
-gedruckten Klemmring **am Diffusoraustritt** (Ø150), nicht am
+**Festlegung (bis Rev. 1):** Fangsicherung ist ein **Stahldrahtgitter**
+(Kaufteil, kein Druckteil), kuppelförmig 20 mm nach stromab gewölbt, in
+einem gedruckten Klemmring **am Diffusoraustritt** (Ø150), nicht am
 Diffusoreintritt. Begründung: am Austritt ist die Geschwindigkeit
 17 m/s statt 30 m/s, der Druckverlust 19 Pa statt 61 Pa, und hinter dem
 Gitter sind noch 109 mm freier Weg bis zur Rotorvorderkante, in die das
 Gitter sich durchbiegen kann. Dass ein abgerissenes Teil dafür den
 Diffusor durchfliegt, ist hinnehmbar: der Diffusor ist ein Druckteil.
+
+**Diese Festlegung ist mit Rev. 2 überholt**, weil die Messstrecke
+gegen eine Versuchskammer tauschbar sein soll und das Gitter in beiden
+Varianten schützen muss. Siehe 3.7a.
 
 Die Hauptsicherung ist aber nicht das Gitter, sondern die
 **Formschlüssigkeit des Profilhalters**: Die Modellwelle geht durch das
@@ -493,6 +524,77 @@ Weiter: Der Kanal erzeugt mit 0,3 m³/s und dem Ventilator einen
 Geräuschpegel, der **Gehörschutz** nötig machen kann (am Ventilator
 nicht gemessen, **ANNAHME 11**, bei der Inbetriebnahme mit einer
 Handy-App abschätzen und notieren).
+
+---
+
+### 3.7a Fanggitter als eigenes Zwischenteil (Rev. 2, 10.12.)
+
+**Vorgabe.** Die Messstrecke soll gegen eine einfache Versuchskammer
+tauschbar sein; hinter der Kammer muss ein Gitter sitzen, und es soll
+beim Tausch eingebaut bleiben. Damit kann das Gitter nicht mehr am
+Diffusoraustritt hängen, sondern muss **vor** die Tauschstelle, also
+zwischen Austrittsflansch (Messstrecke oder Kammer) und Auslass.
+
+**Ausführung.** Zwei Druckteile mit dem Flanschbild der Handteile:
+**123 Fanggitter_Rahmen** (12 mm) mit umlaufender Falznut und **126
+Fanggitter_Klemmplatte** (8 mm). Das Gewebe (124 x 124 mm, Rand 8 mm um
+90 Grad abgekantet) hängt mit dem Falz in der Nut; die Klemmplatte
+presst es gegen eine 1-mm-Flachdichtung. Maße und Begründungen stehen
+in `docs/Anforderungen_Messstrecke.md` Abschnitt N.
+
+**Warum Formschluss und nicht Klemmung.** Beim Aufprall zieht das
+gespannte Gewebe seine Ränder nach innen; im 100-g-Fall sind das
+4 x 452 N = 1808 N. Eine Reibklemmung mit acht M3 in gedrucktem PETG
+bräuchte dafür über 6000 N Schraubenkraft, also 750 N je M3 in
+Kunststoff. Das hält nicht. Der Falz in der Nut braucht keine
+Reibung: der Zug drückt gegen die 2,2 mm starke Innenwand der Nut,
+8 MPa Schub gegen 30 bis 40 MPa Festigkeit.
+
+**Was es kostet.** Am Diffusoraustritt sah das Gitter 32 % des
+Messstreckenstaudrucks, jetzt 100 %, und der offene Anteil ist
+gerechnet statt angenommen (0,894 statt 0,92):
+
+| | Ort alt (Ø150) | Ort neu (100 x 100) |
+|---|---|---|
+| ζ | 0,112 | 0,152 |
+| Δp (Variante B) | 19 Pa | **75 Pa** |
+| v bei 5500 1/min | 30,1 m/s | **28,6 m/s** |
+| v im Abriss (c_d = 0,30) | 28,7 m/s | **27,4 m/s** |
+| Re bei c = 40 mm | 79 400 | 75 500 |
+
+**Folge für die Arbeits-Reynoldszahl.** Nachtrag N1 hatte Re = 7,5·10⁴
+(28,4 m/s) gewählt, weil im Abriss noch 28,7 m/s zur Verfügung standen.
+Jetzt sind es im Abriss 27,4 m/s, also **Re = 7,5·10⁴ ist über die
+ganze Polare nicht mehr haltbar**. Haltbar ist **Re = 7,0·10⁴**
+(26,5 m/s, 3 % Reserve im Abriss). Vorschlag: auf 7,0·10⁴ gehen, in
+`messrechner/konfig.py` eine Zeile (`re_soll`). Alternative: der
+Ventilator darf dauerhaft 6000 1/min drehen, dann sind es 31 m/s und
+7,5·10⁴ bleibt mit Reserve; das ist Änderungswunsch A4 in
+`docs/Schnittstellen.md`. **Ich habe nichts geändert**, weil die Wahl
+der Reynoldszahl den ganzen Bericht betrifft.
+
+**Prallnachweis, zwei Fälle** (`scripts/konzept_rechnung.py` 7):
+
+| Fall | E_kin | tragende Drähte | Durchbiegung | Dehnung | hält? |
+|---|---|---|---|---|---|
+| Profil 30 g, 30,1 m/s | 13,6 J | 4 | 19 mm | 7,5 % | ja |
+| Gegenstand 100 g, 30 m/s | **45 J** | 4 | **35 mm** | **24,9 %** | nur weichgeglüht (A ≥ 30 %) |
+
+Zwei Dinge sind daran wichtig und waren vorher nicht im Dokument:
+
+1. **Die Bruchdehnung des Drahtes wird zum Maß.** Hartgezogener
+   Edelstahldraht hat A = 2 bis 3 % und reißt bei 24,9 % Dehnung
+   sicher. Bestellt wird **weichgeglüht** (ANNAHME 45, beim Kauf
+   belegen lassen, Messliste 23).
+2. **Hinter der Gitterebene müssen 40 mm frei bleiben.** Stößt das
+   Gewebe vorher an, wird aus der Membran ein Biegebalken und es reißt.
+   8 mm liefert die Klemmplatte, 32 mm muss der Auslass hergeben
+   (Anforderung N7).
+
+Was das Gitter **nicht** kann: Teile kleiner als die Masche (22 mm)
+gehen durch. Dagegen hilft nur die Vorschrift, in der Kammer nur
+einstückige Objekte zu verwenden
+(`Anforderungen_Messstrecke.md` O8).
 
 ---
 
@@ -1423,9 +1525,11 @@ Begründung:
                                          |
                     Nachlauftraverse, Dreharm r = 100 mm, 1 Sonde
                                          |
+                       [Fanggitter 123 + 126: Gewebe 100x100,
+                        Draht Ø1,2, Masche 22, Zwischenteil 20 mm]
+                                         |
                        [Diffusor 100x100 -> Ø150, 2theta 9 Grad]
                                          |   <- Entlastungsschlauch vom Gehaeuse
-                       [Fangsicherung: Stahldrahtgitter Ø150]
                                          |
                        [Kupplung: Silikonhaut, vorhanden]
                                          |
@@ -1444,7 +1548,7 @@ Begründung:
 | Was | Entscheidung | Abschnitt |
 |---|---|---|
 | Kanalvariante | **B** (Kontraktion 6,25, 2 Siebe, Diffusor 2θ = 9 Grad, Austrittsdiffusor am Ventilator) | 3.1 |
-| erreichbare Geschwindigkeit | 12 bis 30,1 m/s, geregelt auf konstante Reynoldszahl | 3.1, 10.2 |
+| erreichbare Geschwindigkeit | 12 bis **28,6 m/s** (Rev. 2, Fanggitter in der Messstrecke; vorher 30,1), geregelt auf konstante Reynoldszahl | 3.1, 3.7a, 10.2 |
 | Profiltiefe | **40 mm** (entschieden, Frage 1) | 3.3 |
 | Arbeits-Reynoldszahl | **7,5·10⁴** (28,4 m/s), zweite Polare 5·10⁴ nur für die Endauswahl | 3.1, Frage 9 |
 | Modellachse | **senkrecht**, Waage hängend darüber | 4.1 |
@@ -1513,7 +1617,7 @@ der Vielkanalrechen.
 | 17 | Stahldraht Ø0,5 (Pendel), Dyneema 0,2 mm, **O-Ring-Schnur Ø2 für die Fenster (M1)** | 12 | Angelbedarf, Dichtungshandel |
 | 18 | PMMA 3 mm: Fenster Messstrecke 2 x 102 x 102 und Gehäusedeckel 70 x 70 (M1: kleiner, rundes Fenster) | 16 | Modulor, Kunststoffhandel |
 | 19 | Edelstahlgewebe Sieb, Draht 0,2 mm, f = 0,6, 2 Stück 300 x 300 | 25 | Haberkorn, Spoerl |
-| 20 | Edelstahl-Drahtgitter Fangsicherung, Masche 20 bis 25, Draht 1,2 mm | 15 | Metallhandel |
+| 20 | Edelstahl-Drahtgitter Fanggitter, Masche 22, Draht 1,2 mm, **weichgeglüht (A ≥ 30 %)**, 200 x 200 mm (Zuschnitt 124 x 124, Rest als Ersatz) | 15 | Metallhandel |
 | 21 | Edelstahlrohr 1,2 x 0,3 (Sonde), Silikonschlauch 2 x 4 mm, 3 m (auch Entlastungsschlauch) | 14 | Modellbau, Laborbedarf |
 | 22 | Messingröhrchen Ø1,5 (Wanddruck) und Ø3 (Kammersonde) | 7 | Modellbau |
 | 23 | Neodymmagnet + Aluminiumblech (Wirbelstromdämpfer) | 6 | Amazon |
@@ -1521,7 +1625,7 @@ der Vielkanalrechen.
 | 25 | Silikonfolie 0,3 mm (Manschetten der Portalfüße, 3.8) | 6 | Modellbau, Amazon |
 | 26 | Aluminiumklebeband und Litze (Berührungserkennung, 4.4) | 4 | Baumarkt |
 | 27 | Gewindeeinsätze M3 (etwa 60), Schrauben, Kniehebelspanner (2) | 30 | Amazon, Reichelt |
-| 28 | **Filament PETG und PLA, 3,5 kg** (M1: gerechnet aus allen 25 Teilen, 3925 cm3; ohne Einlegeschalen 2,7 kg). Die Messstrecke wird seit dem 10.12. von Hand gezeichnet; ihre 0,9 kg bleiben in der Rechnung, weil sie trotzdem gedruckt wird | 70 | vorhanden oder Bambu |
+| 28 | **Filament PETG und PLA, 3,5 kg** (M1: gerechnet aus allen 27 Teilen, 3992 cm3; ohne Einlegeschalen 2,7 kg). Die Messstrecke wird seit dem 10.12. von Hand gezeichnet; ihre 0,9 kg bleiben in der Rechnung, weil sie trotzdem gedruckt wird | 70 | vorhanden oder Bambu |
 | 29 | **Aluminiumprofil 30 x 60 Nut 8, 2 x 447 mm, mit Nutsteinen und Schrauben (M1, Portal)** | 25 | Motedis, Dold |
 | | **Summe Stufe 1** | **522** | |
 
@@ -1595,7 +1699,7 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 7 | Formfaktor der Dickenverteilung Λ = 0,40 bei t/c = 0,12 | Barlow/Rae/Pope geben Λ als Funktion der Dickenverteilung; Zahlenwert ist zu belegen, siehe Messliste |
 | 8 | Nachlaufbreite 0,15 c eine Profiltiefe hinter der Hinterkante | wird bei der ersten Traverse gemessen und ersetzt |
 | 9 | Waage: Messrahmen 0,9 kg, mit Drehgestell 1,2 kg; Zellensteifigkeit 10 N/mm (500 g) bzw. 3 N/mm (100 g) | aus der Nenndurchbiegung handelsüblicher Zellen geschätzt; bestimmt die Eigenfrequenzen (3.6) **und das Spaltbudget (4.4)**, deshalb als erstes nachmessen |
-| 10 | Fanggitterdraht R_e = 400 MPa, 5 Drähte tragen, Membranwirkung | unlegierter Stahldraht; Nachweis ist eine Abschätzung, kein Versuch |
+| 10 | Fanggitterdraht R_e = 400 MPa, Membranwirkung, tragende Drähte = Spannweite / Masche (Rev. 2: 4 statt 5, weil die Spannweite 100 mm statt 150 mm ist) | unlegierter Stahldraht; Nachweis ist eine Abschätzung, kein Versuch |
 | 11 | Geräuschpegel des Kanals | nicht gemessen; bei der Inbetriebnahme abschätzen, Gehörschutz bereitlegen |
 | 12 | Druckzeit eines Profils 45 bis 75 min | begründet die Entscheidung gegen den Vielkanalrechen; beim ersten Profil messen |
 | 13 | Schlauchleitung zur Drucksonde dämpft über etwa 50 Hz | nur für das relative Turbulenzmaß wichtig, nicht für Mittelwerte |
@@ -1630,6 +1734,9 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 42 | AS5048A zieht 15 mA | Datenblatt prüfen; geht nur in die Bilanz des 3,3-V-Zweigs ein, Reserve ist reichlich |
 | 43 | SDP810 zieht 6 mA je Sensor | wie 42 |
 | 44 | Phasenströme 0,3 A (NEMA14, Winkel) und 0,5 A (NEMA17, Traverse) reichen | gerechnet: nötig sind unter 2 mNm gegen 30 mNm bei 0,3 A. Am Treiber einstellen und bei der Inbetriebnahme prüfen, ob eine Fahrt Schritte verliert (Geber gegen Schrittzähler) |
+| 45 | Fanggittergewebe **weichgeglüht**, Bruchdehnung A ≥ 30 % | der 100-g-Fall dehnt den Draht um 24,9 % (3.7a); hartgezogen (A = 2 bis 3 %) reißt er. Beim Kauf Werkstoffangabe verlangen, sonst Zugversuch an einem Einzeldraht (Messliste 23) |
+| 46 | Widerstandsbeiwert eines Testobjekts in der Kammer c_d = 0,45 (Kugel, stumpfer Körper) | nur für die Abschätzung des Druckverlusts bei Versperrung; ein Modellauto liegt zwischen 0,3 und 0,5 |
+| 47 | Durchflusszahl eines Leckspalts 0,62 (scharfkantige Blende) | für die Spaltgrenze 20 mm² der Versuchskammer (Anforderungen O5); Standardwert, Fehler hier ändert die Grenze nur um Faktor 1,2 |
 
 ---
 
@@ -1662,6 +1769,10 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 20 | **M2: hält die Traverse ohne Haltestrom?** Sonde auf 20 mm, 28 m/s, nach 5 min Lage ablesen | Winkelgeber der Traverse | ANNAHME 39; wenn nicht, bleibt der Treiber während der Traverse bestromt und die Kräfte werden vorher gemessen |
 | 21 | **M3: dRe/dGas am fertigen Kanal** (Gas in 5-Prozent-Schritten von 20 auf 70 %, je 20 s mitteln) | Messrechner, Staudruck | Verstärkungen des Reynolds-Reglers (`konfig.Regler`); gerechnet sind 1100 je Prozent |
 | 22 | **M3: Anfahrzeit und Überschwingen des Reglers** bei Sollsprung von Re 5·10⁴ auf 1·10⁵ | Messrechner | prüft `kp`, `ki`, `geduld_s`; in der Simulation 20 s ohne Überschwingen |
+| 23 | **Bruchdehnung des Fanggitterdrahts**: Werkstoffangabe des Lieferanten, sonst ein Einzeldraht 150 mm im Schraubstock bis zum Bruch ziehen und die Längung messen | Messschieber | ANNAHME 45; unter 30 % hält das Gitter den 100-g-Fall nicht, dann Masche 16 oder Draht Ø1,6 (dann 0,7 m/s weniger) |
+| 24 | **Maschenweite und Drahtdurchmesser des gelieferten Gewebes** (10 Maschen messen, durch 10 teilen) | Messschieber | geht quadratisch in den offenen Anteil f und damit in den Druckverlust (3.7a); 1 mm Abweichung in der Masche sind 5 Pa |
+| 25 | **Druckverlust des Fanggitters**: Staudruck in der Messstrecke mit und ohne eingelegtes Gewebe bei gleichem Gas | Staudrucksensor | prüft ζ = 0,152 (Idelchik) am Bau; erwartet sind 75 Pa bei 492 Pa Staudruck |
+| 26 | **Dichtheit der Versuchskammer** bei 620 Pa Unterdruck, Rauchprobe an allen Fugen und am Deckel | Druckkanal 3, Räucherstäbchen | Anforderung O5, Grenze 20 mm² Spaltfläche (0,14 % des Volumenstroms) |
 
 **Was ich beschaffen muss:** Abschnitt 12, Stufe 1 (Pos. 1 bis 28,
 522 Euro), danach Stufe 2 (21 Euro). Zeitkritisch, weil möglicherweise

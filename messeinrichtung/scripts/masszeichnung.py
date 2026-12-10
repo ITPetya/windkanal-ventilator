@@ -79,10 +79,11 @@ def draufsicht(ax):
     # Schrauben- und Stiftbild der drei Flanschebenen
     for xf in (F["thickness"] / 2, L - F["thickness"] / 2,
                L + F["thickness"] / 2, GES - F["thickness"] / 2):
-        for y in (-F["bolt_rect"] / 2, 0.0, F["bolt_rect"] / 2):
+        # von oben gesehen liegen die acht Schrauben auf y = +-30 und +-60
+        for y in sorted({a for a, _ in P.flanschloecher()}):
             ax.add_patch(Circle((xf, y), F["bolt_d"] / 2, fill=False, **DUENN))
-        for sy in (-1, 1):
-            ax.add_patch(Circle((xf, sy * F["dowel_pos"]), F["dowel_d"] / 2,
+        for (a, b) in F["dowel_at"]:
+            ax.add_patch(Circle((xf, a), F["dowel_d"] / 2,
                                 fill=True, color="0.3"))
     # Fenstertaschen (in beiden Seitenwaenden, Mitte der Module)
     for xm in (L / 2, L + L / 2):
@@ -115,8 +116,8 @@ def draufsicht(ax):
     hinweis(ax, (WD["row_x0"] + 5 * WD["row_dx"], HW),
             "12 x Ø0,6, Teilung 8 mm,\nMessingroehrchen Ø1,5 eingeklebt", 10, 26)
     hinweis(ax, (P.X_TRAVERSE_PIVOT, 0), "Ø10,4 Traversenachse\nmit O-Ring 10 x 2", 10, -46)
-    hinweis(ax, (F["thickness"] / 2, F["dowel_pos"]),
-            "2 x Stift Ø3 diagonal\nauf ±48 (Bohrung Ø3,1)", -70, 26)
+    hinweis(ax, (F["thickness"] / 2, F["dowel_at"][0][0]),
+            "2 x Stift Ø3 diagonal in den Ecken\n(+60,+60) und (-60,-60), Bohrung Ø3,1", -70, 26)
     rahmen(ax, "Draufsicht (Blick von oben, Stroemung nach rechts)")
 
 
@@ -178,21 +179,19 @@ def flanschschnitt(ax):
     ax.add_patch(Rectangle((-F["groove_rect"] / 2, -F["groove_rect"] / 2),
                            F["groove_rect"], F["groove_rect"], fill=False, **DUENN))
     ax.add_patch(Rectangle((-HW, -HW), 2 * HW, 2 * HW, fill=False, **KANTE))
-    for sx in (-1, 0, 1):
-        for sy in (-1, 0, 1):
-            if sx == 0 and sy == 0:
-                continue
-            ax.add_patch(Circle((sx * F["bolt_rect"] / 2, sy * F["bolt_rect"] / 2),
-                                F["bolt_d"] / 2, fill=False, **KANTE))
-    for s in (-1, 1):
-        ax.add_patch(Circle((s * F["dowel_pos"], s * F["dowel_pos"]),
-                            F["dowel_d"] / 2, fill=True, color="0.3"))
+    # die acht Schrauben an ihren wirklichen Stellen: zwei je Seite auf
+    # +-30, keine in den Ecken (params.flanschloecher)
+    for (a, b) in P.flanschloecher():
+        ax.add_patch(Circle((a, b), F["bolt_d"] / 2, fill=False, **KANTE))
+    for (a, b) in F["dowel_at"]:
+        ax.add_patch(Circle((a, b), F["dowel_d"] / 2, fill=True, color="0.3"))
     ax.plot([-HF - 6, HF + 6], [0, 0], **MITTE)
     ax.plot([0, 0], [-HF - 6, HF + 6], **MITTE)
     mass(ax, (-HF, HF), (HF, HF), "132", 12)
     mass(ax, (-F["bolt_rect"] / 2, HF), (F["bolt_rect"] / 2, HF), "120 Lochkreisrechteck", 24)
     mass(ax, (-HW, -HF), (HW, -HF), "100", 12, seite=-1)
-    mass(ax, (HF, -F["dowel_pos"]), (HF, F["dowel_pos"]), "96 = 2 x 48", 12, waagerecht=False)
+    mass(ax, (HF, -F["dowel_at"][0][1]), (HF, F["dowel_at"][0][1]),
+         "120 = 2 x 60 (Stifte)", 12, waagerecht=False)
     hinweis(ax, (F["bolt_rect"] / 2, F["bolt_rect"] / 2), "8 x Ø3,4 durchgehend,\nM3 mit Mutter", 14, 12)
     hinweis(ax, (F["groove_rect"] / 2, 0), "Dichtnut 5,5 x 1,5\nauf Rechteck 108,\nnur stromaufwaerts", 16, -28)
     hinweis(ax, (-HW, -HW), "Kanal 100 x 100,\nEcken 1 mm gefast", -60, -24)
@@ -218,7 +217,13 @@ def main(ziel):
              "Diese Zeichnung ist aus params/parameters.py erzeugt "
              "(scripts/masszeichnung.py); sie ist damit automatisch auf dem Stand des Modells.",
              fontsize=7, va="top")
-    pathlib.Path(ziel).parent.mkdir(parents=True, exist_ok=True)
+    # Ziel immer relativ zu messeinrichtung/, nicht zum Arbeitsverzeichnis:
+    # sonst landet die Zeichnung dort, wo man das Skript gerade aufruft.
+    zp = pathlib.Path(ziel)
+    if not zp.is_absolute():
+        zp = pathlib.Path(__file__).resolve().parent.parent / zp
+    ziel = str(zp)
+    zp.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(ziel)
     print("geschrieben:", ziel)
 

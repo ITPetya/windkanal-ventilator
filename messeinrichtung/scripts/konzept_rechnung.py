@@ -31,6 +31,8 @@ NU = 1.516e-5               # m^2/s, 20 C (params/aero.py)
 G = 9.80665
 
 A_MS = 0.100 * 0.100        # m^2, Messstrecke 100 x 100 mm (Vorgabe)
+FANG_DRAHT = 1.2            # mm, gewaehltes Fanggitter (params.FANG)
+FANG_MASCHE = 22.0          # mm
 H_MS = 0.100                # m, Messstreckenhoehe = Spannweite
 D_DUCT = 0.150              # m, Kanal am Ventilator (FLANGE_DIFFUSOR)
 A_DUCT = math.pi * D_DUCT ** 2 / 4.0
@@ -91,6 +93,18 @@ def gitter_zeta_runddraht(f_open):
     return sieb_zeta(f_open)
 
 
+def gitter_f_offen(masche_mm, draht_mm):
+    """Offene Flaeche eines gewebten Quadratgitters aus der Geometrie:
+    f = ((M - d) / M)^2 mit M = Maschenweite von Drahtmitte zu Drahtmitte.
+
+    Das Konzept hatte f = 0,92 gesetzt; geometrisch sind es bei
+    M = 22 mm und d = 1,2 mm nur 0,894. Der Unterschied kostet 5 Pa und
+    wird hier nicht mehr geschaetzt, sondern gerechnet.
+    """
+    f = ((masche_mm - draht_mm) / masche_mm) ** 2
+    return f
+
+
 def diffusor_k(ar, two_theta_deg, lam=0.02, k_trans=0.02):
     """Diffusorverlust, auf den Eintrittsstaudruck bezogen (Idelchik-Form):
        K = K_reibung + K_expansion + K_uebergang
@@ -119,27 +133,27 @@ def diffusor_k(ar, two_theta_deg, lam=0.02, k_trans=0.02):
 KANAL_VARIANTEN = dict(
     A=dict(label="A kompakt (Ventilator unveraendert)", contraction=6.25,
            siebe=2, f_sieb=0.60, wabe=0.30, glocke=0.05, duese=0.03,
-           l_ms=0.28, lam_ms=0.018, two_theta=9.0, fang_f=0.92,
+           l_ms=0.28, lam_ms=0.018, two_theta=9.0, fang_f=0.92, fang_ort="messstrecke", fang_f_geo=0.894,
            austritt_diffusor=None, austritt_two_theta=12.0),
     B=dict(label="B empfohlen (A + Austrittsdiffusor)", contraction=6.25,
            siebe=2, f_sieb=0.60, wabe=0.30, glocke=0.05, duese=0.03,
-           l_ms=0.28, lam_ms=0.018, two_theta=9.0, fang_f=0.92,
+           l_ms=0.28, lam_ms=0.018, two_theta=9.0, fang_f=0.92, fang_ort="messstrecke", fang_f_geo=0.894,
            austritt_diffusor=0.220, austritt_two_theta=12.0,
            austritt_eta=0.70),
     C=dict(label="C kurz und sparsam", contraction=4.0, siebe=1, f_sieb=0.60,
            wabe=0.30, glocke=0.05, duese=0.03, l_ms=0.25, lam_ms=0.018,
-           two_theta=14.0, fang_f=0.92, austritt_diffusor=None,
+           two_theta=14.0, fang_f=0.92, fang_ort="messstrecke", fang_f_geo=0.894, austritt_diffusor=None,
            austritt_two_theta=12.0),
     D=dict(label="D hohe Stroemungsguete (Kontraktion 9)", contraction=9.0,
            siebe=3, f_sieb=0.60, wabe=0.30, glocke=0.05, duese=0.03,
-           l_ms=0.28, lam_ms=0.018, two_theta=9.0, fang_f=0.92,
+           l_ms=0.28, lam_ms=0.018, two_theta=9.0, fang_f=0.92, fang_ort="messstrecke", fang_f_geo=0.894,
            austritt_diffusor=0.220, austritt_two_theta=12.0,
            austritt_eta=0.70),
 )
 
 
 def kanal_budget(cfg, q, cd_modell=0.02, traverse=True, austritt_eta=None,
-                 c_modell=0.040):
+                 c_modell=0.040, versperrung=0.0, cd_objekt=0.45):
     """Druckbedarf der Anlage (Pa) bei Volumenstrom q (m^3/s).
 
     Anlage = alle Totaldruckverluste vor dem Ventilator + kinetische
@@ -167,16 +181,34 @@ def kanal_budget(cfg, q, cd_modell=0.02, traverse=True, austritt_eta=None,
         # Traversenarm + Haltestab, verkleidet: cd 0.25, 2 x 3 mm x 100 mm
         a_tr = 2 * 0.003 * 0.100
         items.append(("Nachlauftraverse (verkleidet)", 0.25 * q_ms * a_tr / A_MS))
+    if versperrung > 0.0:
+        # Gegenstand in der Versuchskammer: Widerstand des Koerpers, bezogen
+        # auf den Kanalquerschnitt. A_objekt / A_MS ist genau die Versperrung.
+        # cd_objekt ist auf die Stirnflaeche bezogen und auf die *erhoehte*
+        # Geschwindigkeit im versperrten Querschnitt angesetzt (Kontinuitaet),
+        # deshalb der Faktor 1/(1-B)^2.
+        dp_obj = (cd_objekt * q_ms * versperrung / (1.0 - versperrung) ** 2)
+        items.append((f"Gegenstand in der Kammer (B={100*versperrung:.0f} %, "
+                      f"cd={cd_objekt:.2f})", dp_obj))
+    # Fanggitter als Zwischenteil am Austritt der Messstrecke (100 x 100).
+    # Vorher stand es am Diffusoraustritt Ø150; dort war der Staudruck nur
+    # 32 % so gross. Die Entscheidung und der Preis stehen in Konzept 3.7.
+    if cfg.get("fang_ort", "diffusoraustritt") == "messstrecke":
+        f_fang = cfg.get("fang_f_geo", gitter_f_offen(22.0, 1.2))
+        z_fang_ms = gitter_zeta_runddraht(f_fang)
+        items.append((f"Fanggitter 100x100 (f={f_fang:.3f}, "
+                      f"zeta={z_fang_ms:.3f})", z_fang_ms * q_ms))
     # Diffusor 100x100 -> Ø150
     ar = A_DUCT / A_MS
     dif = diffusor_k(ar, cfg["two_theta"])
     items.append((f"Diffusor (AR={ar:.2f}, 2theta={cfg['two_theta']:.0f} Grad)",
                   dif["k"] * q_ms))
-    # Fangsicherung am Diffusoraustritt (Ø150)
     q_duct = q_dyn(q / A_DUCT)
-    z_fang = gitter_zeta_runddraht(cfg["fang_f"])
-    items.append((f"Fangsicherung Ø150 (f={cfg['fang_f']:.2f}, zeta={z_fang:.3f})",
-                  z_fang * q_duct))
+    if cfg.get("fang_ort", "diffusoraustritt") == "diffusoraustritt":
+        # Fangsicherung am Diffusoraustritt (Ø150), alter Stand
+        z_fang = gitter_zeta_runddraht(cfg["fang_f"])
+        items.append((f"Fangsicherung Ø150 (f={cfg['fang_f']:.2f}, "
+                      f"zeta={z_fang:.3f})", z_fang * q_duct))
     # Austritt hinter dem Ventilator
     if cfg["austritt_diffusor"]:
         d2 = cfg["austritt_diffusor"]
@@ -199,20 +231,23 @@ def kanal_budget(cfg, q, cd_modell=0.02, traverse=True, austritt_eta=None,
 
 
 def betriebspunkt(cfg, n, pts, cd_modell=0.02, traverse=True,
-                  austritt_eta=None, c_modell=0.040):
+                  austritt_eta=None, c_modell=0.040, versperrung=0.0,
+                  cd_objekt=0.45):
     """Schnittpunkt Anlagen-/Ventilatorkennlinie (Bisektion)."""
     lo, hi = 0.05, 0.45
     for _ in range(80):
         mid = 0.5 * (lo + hi)
         need = kanal_budget(cfg, mid, cd_modell, traverse,
-                            austritt_eta, c_modell)["total"]
+                            austritt_eta, c_modell, versperrung,
+                            cd_objekt)["total"]
         have = fan_dp(mid, n, pts)
         if have > need:
             lo = mid
         else:
             hi = mid
     q = 0.5 * (lo + hi)
-    b = kanal_budget(cfg, q, cd_modell, traverse, austritt_eta, c_modell)
+    b = kanal_budget(cfg, q, cd_modell, traverse, austritt_eta, c_modell,
+                     versperrung, cd_objekt)
     b["q"] = q
     b["dp"] = fan_dp(q, n, pts)
     b["phi"] = q / Q_DESIGN
@@ -363,14 +398,67 @@ def welle_biegung(d_mm, l_mm, f_n, e_mpa=210000.0):
 # ---------------------------------------------------------------------------
 # 7. Fangsicherung
 # ---------------------------------------------------------------------------
-def fang(m_kg, v, n_draehte=5, d_draht_mm=1.2, l_mm=150.0, rp_mpa=400.0):
+def fang(m_kg, v, n_draehte=5, d_draht_mm=1.2, l_mm=150.0, rp_mpa=400.0,
+         masche_mm=None, vorwoelbung_mm=0.0):
+    """Prallnachweis des Fanggitters (Membranmodell).
+
+    Ein Draht der Spannweite L, der um delta ausgebeult wird, nimmt die
+    Arbeit W = 2 T delta^2 / L auf (T = Zugkraft im Draht, hier die
+    Kraft an der Streckgrenze). Bei n tragenden Draehten entsprechend
+    n-fach. Daraus die noetige Ausbeulung:
+
+        delta = sqrt(E_kin * L / (2 n T) + vorwoelbung^2)
+
+    Die Dehnung der Drahtsehne ist eps = 2 (delta^2 - vorwoelbung^2)/L^2.
+    Die Vorwoelbung schafft also Platz, aber keine Dehnungsreserve: sie
+    kuerzt nur den Weg, den das Gitter noch nach hinten braucht.
+
+    Bestehen heisst: eps < Bruchdehnung des Drahtes (weiches
+    Edelstahlgewebe 1.4301 geglueht: A > 30 %; hartgezogen: 2 bis 3 %,
+    dann haelt es *nicht*) und der freie Raum hinter dem Gitter ist
+    groesser als delta.
+
+    Wird `masche_mm` angegeben, wird die Zahl der tragenden Draehte aus
+    Spannweite und Maschenweite gerechnet statt vorgegeben: ueber der
+    Trefferstelle tragen die Draehte, die der Koerper ueberdeckt, plus
+    die beiden Nachbarn.
+    """
     ekin = 0.5 * m_kg * v * v
     a = math.pi * d_draht_mm ** 2 / 4.0
     t_y = rp_mpa * a                             # N Zugkraft je Draht
-    # Membranwirkung: W = 2*n*T*delta^2/L
-    delta = math.sqrt(ekin * 1000.0 * l_mm / (2.0 * n_draehte * t_y))
-    dehnung = 2.0 * delta ** 2 / l_mm ** 2
-    return dict(ekin=ekin, t_y=t_y, delta_mm=delta, dehnung_pct=100 * dehnung)
+    if masche_mm:
+        n_draehte = max(2, int(l_mm / masche_mm))
+    delta = math.sqrt(ekin * 1000.0 * l_mm / (2.0 * n_draehte * t_y)
+                      + vorwoelbung_mm ** 2)
+    dehnung = 2.0 * (delta ** 2 - vorwoelbung_mm ** 2) / l_mm ** 2
+    return dict(ekin=ekin, t_y=t_y, n_draehte=n_draehte, delta_mm=delta,
+                dehnung_pct=100 * dehnung, raum_mm=delta)
+
+
+def fanggitter_optionen(q_ms, faelle=((0.030, 30.1), (0.100, 30.0)),
+                        l_mm=100.0, bruchdehnung_pct=30.0,
+                        optionen=((1.2, 22.0), (1.2, 16.0), (1.6, 25.0),
+                                  (1.6, 16.0), (2.0, 25.0))):
+    """Gitteroptionen fuer das Zwischenteil: Druckverlust gegen Prallreserve.
+
+    q_ms ist der Staudruck am Ort des Gitters (Austritt der Messstrecke,
+    also der volle Messstreckenstaudruck). Rueckgabe je Option: offene
+    Flaeche, zeta, Druckverlust und je Lastfall Ausbeulung und Dehnung.
+    """
+    reihen = []
+    for d, m in optionen:
+        f = gitter_f_offen(m, d)
+        z = gitter_zeta_runddraht(f)
+        zeile = dict(draht=d, masche=m, f=f, zeta=z, dp=z * q_ms, faelle=[])
+        for mass, v in faelle:
+            r = fang(mass, v, d_draht_mm=d, l_mm=l_mm, masche_mm=m)
+            r["haelt"] = r["dehnung_pct"] < bruchdehnung_pct
+            r["m_kg"] = mass
+            r["v"] = v
+            zeile["faelle"].append(r)
+        zeile["haelt"] = all(x["haelt"] for x in zeile["faelle"])
+        reihen.append(zeile)
+    return reihen
 
 
 
@@ -387,6 +475,8 @@ def baulaenge(cfg, l_fan=345.0, l_kupplung=49.0):
              ("Beruhigungskammer mit Wabe und Sieben", 0.8 * b),
              ("Duese (L = Eintrittsseite)", 1.0 * b),
              ("Messstrecke", cfg["l_ms"] * 1000.0),
+             # Rev. 2: Fanggitter als Zwischenteil, Teile 123 und 126
+             ("Fanggitter (Zwischenteil)", 20.0),
              (f"Diffusor (2theta={cfg['two_theta']:.0f} Grad)", l_dif),
              ("Kupplung", l_kupplung),
              ("Ventilator (Einlaufmodul bis Gitter)", l_fan)]
@@ -884,6 +974,59 @@ def main():
     print("  Gedruckte Lamelle 2 x 10 mm PETG, 150 mm Spannweite: "
           "elastisch aufnehmbare Arbeit ca. 0,15 J -> bricht. "
           "Also Stahldraht, nicht gedruckt.")
+
+    print("\n  Rev. 2: Gitter als Zwischenteil am Austritt der Messstrecke")
+    print("  (Spannweite 100 mm statt 150, voller Staudruck statt 32 %).")
+    B_cfg = KANAL_VARIANTEN["B"]
+    alt_b = betriebspunkt(B_cfg, N_NOM, pts)
+    out["fanggitter"] = dict(v_alt=alt_b["v_ms"], optionen=[])
+    print(f"  Vergleich: Gitter am Diffusoraustritt -> v = {alt_b['v_ms']:.2f} m/s")
+    print("    Draht/Masche  f      zeta   dp      v      Re_max   "
+          "30 g (13,6 J)        100 g (45 J)")
+    for z in fanggitter_optionen(alt_b["q_ms"]):
+        cfg = dict(B_cfg)
+        cfg["fang_ort"] = "messstrecke"
+        cfg["fang_f_geo"] = z["f"]
+        b = betriebspunkt(cfg, N_NOM, pts)
+        dp = [pa for n_, pa in b["items"] if "Fanggitter" in n_][0]
+        re_max = b["v_ms"] * 0.040 / NU
+        f30, f100 = z["faelle"]
+        print(f"    Ø{z['draht']:.1f}/{z['masche']:.0f} mm  {z['f']:.3f}  "
+              f"{z['zeta']:.3f}  {dp:4.0f} Pa  {b['v_ms']:5.2f}  {re_max:7.0f}  "
+              f"n={f30['n_draehte']} d={f30['delta_mm']:4.1f} e={f30['dehnung_pct']:4.1f} %  "
+              f"n={f100['n_draehte']} d={f100['delta_mm']:4.1f} e={f100['dehnung_pct']:4.1f} %")
+        out["fanggitter"]["optionen"].append(dict(
+            draht_mm=z["draht"], masche_mm=z["masche"], f_offen=z["f"],
+            zeta=z["zeta"], dp_pa=dp, v_ms=b["v_ms"], re_max=re_max,
+            dehnung_30g_pct=f30["dehnung_pct"], dehnung_100g_pct=f100["dehnung_pct"],
+            raum_100g_mm=f100["delta_mm"]))
+    print("  Bewertung: Die Dehnung muss unter der Bruchdehnung des Drahtes")
+    print("  bleiben. Geglueht (1.4301, A > 30 %) halten alle Optionen den")
+    print("  100-g-Fall; hartgezogener Draht (A = 2 bis 3 %) haelt keine.")
+    print("  Gewaehlt: Ø1,2 / Masche 22 (Kaufteil des Konzepts), weil nur")
+    print("  damit Re = 7,5e4 noch erreichbar bleibt. Bedingung: geglueht.")
+
+    print("\n--- 7b. Versuchskammer: Versperrung ---------------------------------")
+    cfg = dict(B_cfg)
+    cfg["fang_ort"] = "messstrecke"
+    cfg["fang_f_geo"] = gitter_f_offen(FANG_MASCHE, FANG_DRAHT)
+    out["versperrung"] = []
+    print("    B      A_Objekt   v_Kanal  v_am_Objekt  q       Bedarf   E_kin(100 g)")
+    for vers in (0.0, 0.05, 0.10, 0.20):
+        b = betriebspunkt(cfg, N_NOM, pts, traverse=False, versperrung=vers)
+        v_lokal = b["v_ms"] / (1.0 - vers)
+        ekin = 0.5 * 0.100 * v_lokal ** 2
+        print(f"    {100*vers:4.0f} % {10000*vers:7.0f} mm2 {b['v_ms']:7.2f} "
+              f"{v_lokal:10.2f} {b['q_ms']:8.0f} {b['total']:7.0f} {ekin:10.1f} J")
+        out["versperrung"].append(dict(b=vers, a_mm2=10000 * vers, v_kanal=b["v_ms"],
+                                       v_objekt=v_lokal, q_pa=b["q_ms"],
+                                       bedarf_pa=b["total"], ekin_j=ekin))
+    print("  Die Geschwindigkeit am Objekt steigt mit 1/(1-B), der Volumenstrom")
+    print("  sinkt leicht: bei 10 % Versperrung verliert der Kanal 2,2 % Tempo,")
+    print("  das Objekt sieht aber 8,6 % mehr (31,3 statt 28,8 m/s). Bei 20 %")
+    print("  sind es 34,1 m/s und 58 J Aufprallenergie bei 100 g, also mehr,")
+    print("  als das Gitter nachgewiesen hat. Deshalb Grenze 10 % in den")
+    print("  Anforderungen (Stirnflaeche 1000 mm2) und Objektmasse 100 g.")
 
     print("\n--- 8. Statischer Druck in der Messstrecke --------------------------")
     # Verluste bis zur Messstrecke + Staudruck

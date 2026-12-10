@@ -85,9 +85,35 @@ MS_FLANGE = dict(
     groove_rect=108.0,         # Nutmitte; Nut 5,5 breit -> 51,25 bis 56,75
     dowel_d=3.1,
     dowel_depth=6.5,
-    dowel_pos=48.0,            # zwei Stifte diagonal, (+48,+48) und (-48,-48)
+    # Zwei Stifte diagonal, in den **Ecken** des Flansches. Rev. 2:
+    # vorher stand hier dowel_pos = 48, also (+-48, +-48) - und das liegt
+    # im Kanal (100 x 100, also |y| und |z| < 50). Die Bohrungen haben
+    # deshalb nie Material getroffen: die Zentrierung war im Modell
+    # vorhanden, am Teil aber nicht. Gefunden beim Entwurf des
+    # Fanggitters, Nachweis in `pruefskript.py` ("Stiftloch ohne
+    # Material"). Die Schrauben sitzen auf (+-30, +-60) und (+-60, +-30),
+    # die Ecken sind also frei; bei (+-60, +-60) bleiben 6 mm zur
+    # Flanschkante und 1,7 mm zur Dichtnut.
+    dowel_at=((60.0, 60.0), (-60.0, -60.0)),
     cone=12.0,                 # 45-Grad-Stützkegel 132 -> 108, stützfrei
 )
+
+def flanschloecher(rect=None, n=8):
+    """Die acht Flanschschrauben: zwei je Seite, auf +-rect/4 von der Mitte.
+
+    Eine Stelle fuer alle: `scripts/_bau.py`, `scripts/masszeichnung.py`
+    und `docs/Anforderungen_Messstrecke.md` (B3) muessen dieselben acht
+    Punkte nennen. In den **Ecken** sitzt keine Schraube; dort sind die
+    Zentrierstifte (`MS_FLANGE["dowel_at"]`).
+    """
+    assert n == 8, "nur 8 Schrauben vorgesehen"
+    rect = MS_FLANGE["bolt_rect"] if rect is None else rect
+    s_, q = rect / 2.0, rect / 4.0
+    pos = []
+    for v in (-q, q):
+        pos += [(v, s_), (v, -s_), (s_, v), (-s_, v)]
+    return pos
+
 
 # Lage der Einbauten, gemessen von X = 0
 X_MODEL = 70.0                 # Drehachse des Modells (= c/4), Mitte Modul A
@@ -431,8 +457,27 @@ KALIBRIER = dict(arm_steps=(0.0, 50.0, 100.0), rolle="Kugellager 683",
                  gewicht_auftrieb_g=510.0, gewicht_widerstand_g=15.0,
                  gewicht_moment_g=31.0)
 
-FANG = dict(draht_d=1.2, masche=22.0, dome=20.0, ring_t=8.0,
-            ring_od=FLANGE_DIFFUSOR["outer_d"], klemm_breite=10.0)
+# Fanggitter (Konzept 3.7, Rev. 2). Aus dem Klemmring am Diffusoraustritt
+# (Ø150) ist ein eigenstaendiges Zwischenteil mit dem Flanschbild der
+# Handteile geworden: es sitzt zwischen dem Austrittsflansch der
+# Messstrecke (oder der Versuchskammer) und dem Auslass und bleibt beim
+# Tausch drin. Preis dieser Verlegung: der Staudruck am Gitter steigt von
+# 0,32 q_ms auf 1,0 q_ms, der Druckverlust von 19 auf 75 Pa und die
+# Hoechstgeschwindigkeit sinkt von 30,1 auf 28,6 m/s
+# (scripts/konzept_rechnung.py, Abschnitt 7).
+FANG = dict(
+    draht_d=1.2, masche=22.0,        # Gewebe Normalbetrieb (Kaufteil)
+    draht_d_stark=1.6, masche_stark=25.0,   # starke Einlage fuer die Kammer
+    rahmen_t=12.0,                   # Teil 123, x = 280 .. 292
+    platte_t=8.0,                    # Teil 126, x = 292 .. 300
+    falz_rect=108.0,                 # Mitte der Falznut (also +-54)
+    falz_w=3.6,                      # nimmt Gewebe bis Ø1,6 (Dicke 2 d)
+    falz_tiefe=8.0,                  # Falzhoehe des Gewebes
+    gewebe_rect=124.0,               # Zuschnitt: 124 x 124, Falz bei +-54
+    tasche_rect=112.0,               # Tasche in Teil 126 fuer die Gewebedicke
+    tasche_t=3.4,                    # Dicke des Gewebes 2 x 1,6 plus Luft
+    flachdichtung_t=1.0,             # Flachdichtung zwischen 123 und 126
+)
 
 SCHALE = dict(thickness=12.5, length=MS["length"], height=MS["h"],
               h_reduced=75.0)
@@ -501,9 +546,12 @@ PARTS = [
          note="Hebel im Kanal, Sondenhalter"),
     dict(nr=121, name="Traversenlager", process="FDM", material="PETG", qty=1),
     dict(nr=122, name="Kalibrierkreuz", process="FDM", material="PETG", qty=1),
-    dict(nr=123, name="Klemmring_Fangsicherung", process="FDM", material="PETG", qty=1),
+    dict(nr=123, name="Fanggitter_Rahmen", process="FDM", material="PETG", qty=1,
+         note="Zwischenteil, haelt das Gewebe im Falz"),
     dict(nr=124, name="Einlegeschale", process="FDM", material="PETG", qty=4),
     dict(nr=125, name="Fuss_Messstrecke", process="FDM", material="PETG", qty=2),
+    dict(nr=126, name="Fanggitter_Klemmplatte", process="FDM", material="PETG",
+         qty=1, note="Zwischenteil, klemmt das Gewebe gegen 123"),
 ]
 
 # ---------------------------------------------------------------------------

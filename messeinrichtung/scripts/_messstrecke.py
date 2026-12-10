@@ -55,8 +55,7 @@ def flansch_features(s, x0):
         s = s.cut(B.zylinder_x(x0 - 1.0, T + 2.0, F["bolt_d"], a, b))
         s = s.cut(B.zylinder_x(x0 + L - T - 1.0, T + 2.0, F["bolt_d"], a, b))
     s = s.cut(B.dichtnut_quadrat_x(x0, F["groove_rect"], nach_minus=False))
-    d = F["dowel_pos"]
-    for (a, b) in ((d, d), (-d, -d)):
+    for (a, b) in F["dowel_at"]:
         s = s.cut(B.zylinder_x(x0, F["dowel_depth"], F["dowel_d"], a, b))
         s = s.cut(B.zylinder_x(x0 + L - F["dowel_depth"], F["dowel_depth"],
                                F["dowel_d"], a, b))

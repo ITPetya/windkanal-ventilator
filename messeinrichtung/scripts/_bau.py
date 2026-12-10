@@ -106,14 +106,11 @@ def einsatzloch_y(y_face, nach_minus, x, z, d=None, tiefe=None):
 
 def flanschlochkreis(rect, n=8):
     """Positionen der n Schrauben auf einem quadratischen Lochkreis
-    (2 je Seite, symmetrisch). Rückgabe [(a, b)] in Flanschebene."""
-    assert n == 8, "nur 8 Schrauben vorgesehen"
-    s = rect / 2.0
-    q = rect / 4.0
-    pos = []
-    for v in (-q, q):
-        pos += [(v, s), (v, -s), (s, v), (-s, v)]
-    return pos
+    (2 je Seite, symmetrisch). Rückgabe [(a, b)] in Flanschebene.
+
+    Die Rechnung steht in `params.flanschloecher`, damit Zeichnung,
+    Modell und Anforderungsliste nicht auseinanderlaufen koennen."""
+    return P.flanschloecher(rect, n)
 
 
 def dichtnut_quadrat(ebene_z, mitte_rect, w=None, d=None, nach_unten=False):

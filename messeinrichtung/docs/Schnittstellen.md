@@ -86,11 +86,15 @@ Weitere Auflagen an den **Diffusor**, die aus der Messung folgen:
 - Innenwand glatt, keine Rippen oder Schraubenköpfe im Strom. Der
   Diffusor sitzt unmittelbar hinter der Nachlaufmessung; eine Störung
   dort verändert den statischen Druck an der Traversenstation.
-- Der Diffusor muss **zerlegbar oder opferbar** sein: ein abgerissenes
-  Profil fliegt durch ihn hindurch, bis es am Fanggitter hängt
-  (`Konzept.md` 3.7).
-- Der Klemmring für das Fanggitter sitzt am **Austritt** des Diffusors
-  (Ø150); der Diffusor braucht dort nur den Flansch nach F1.
+- Seit Rev. 2 sitzt das **Fanggitter vor** dem Diffusor, als eigenes
+  Zwischenteil am Austrittsflansch der Messstrecke (`Konzept.md` 3.7a).
+  Der Diffusor ist damit **nicht** mehr opferbar gefordert: ein
+  abgerissenes Profil erreicht ihn gar nicht mehr.
+- Dafür braucht der Diffusor zwei Dinge: den Eintrittsflansch nach B
+  (132 x 132, 8 x Ø3,4 auf 120, Stifte in den Ecken) und **40 mm
+  freien Weg hinter der Gitterebene** ohne Streben, Rippen oder
+  Tüllen; dort wölbt sich das Gewebe im Lastfall 35 mm hinein
+  (Anforderung N7).
 - Der Diffusor trägt die Schlauchtülle für den Entlastungsschlauch des
   Waagengehäuses (siehe Tabelle oben). Sie muss innen bündig und
   gratfrei sein, sonst erzeugt sie einen Nachlauf in der Messebene
@@ -185,8 +189,10 @@ Portal neu (etwa 400 g Filament).
 
 **Zustand: offen.** Bitte bestätigen, dass `FLANGE_DIFFUSOR` (Ø190,
 8 x M3, Lochkreis 172, Dicke 6 mm, innen Ø150) und die Dichtnut nach
-Auslegungsbericht 10a so bleiben. Davon hängen der Diffusorflansch und
-der Klemmring der Fangsicherung ab.
+Auslegungsbericht 10a so bleiben. Davon hängt der Diffusorflansch ab.
+(Der Klemmring der Fangsicherung hing früher auch daran; seit Rev. 2
+sitzt das Fanggitter als Zwischenteil am Austritt der Messstrecke und
+braucht diesen Flansch nicht mehr, `Konzept.md` 3.7a.)
 
 ### A4: Resonanzlauf-Daten, sobald sie vorliegen
 
@@ -196,6 +202,33 @@ Sperrbereiche gefunden werden, brauche ich die Liste der
 Sperrdrehzahlen. Der Messrechner muss die Geschwindigkeitsregelung
 anders führen, wenn ein Gaswert in einen Sperrbereich fällt
 (`Steuerung-API.md`, `warn`-Bits 8 und 16, Feld `adj`).
+
+### A5: Darf der Ventilator dauerhaft 6000 1/min drehen?
+
+**Zustand: offen, neu am 10.12.** Seit das Fanggitter in der
+Messstrecke sitzt (Vorgabe "beim Tausch gegen die Versuchskammer
+eingebaut bleiben", `Konzept.md` 3.7a), kostet es 75 statt 19 Pa. Bei
+Nenndrehzahl 5500 1/min bleiben damit **28,6 m/s** statt 30,1 m/s, im
+Abriss (c_d = 0,30) 27,4 m/s. Die Arbeits-Reynoldszahl 7,5·10⁴ braucht
+28,4 m/s über die ganze Polare und ist damit nicht mehr haltbar.
+
+Gerechnet (`scripts/konzept_rechnung.py`, Affinität Q ~ n, Δp ~ n²):
+
+| Drehzahl | v Messstrecke | Re bei c = 40 mm | φ |
+|---|---|---|---|
+| 5500 1/min (Nenn) | 28,6 m/s | 75 500 | 0,954 |
+| 6000 1/min | etwa 31,2 m/s | etwa 82 000 | etwa 1,04 |
+| 6600 1/min (Prüfmodus) | 34,3 m/s | 90 500 | 1,145 |
+
+**Frage:** Ist ein **Dauerbetrieb bei 6000 1/min** zulässig (Lager,
+Motorstrom, Resonanz, Festigkeit des Rotors)? Wenn ja, wäre die
+Einbuße des Fanggitters vollständig ausgeglichen und 7,5·10⁴ bliebe
+mit Reserve. Wenn nein, senke ich die Arbeits-Reynoldszahl auf
+7,0·10⁴; das ist kein Beinbruch, muss aber im Bericht stehen.
+Gebraucht wird dafür nur eine Aussage, keine Änderung an Hardware oder
+Firmware. Der Gasgrenzwert, den die Steuerung heute setzt (71,6 %),
+bleibt davon unberührt: ich frage nach der Drehzahlgrenze, nicht nach
+einer neuen Gasfreigabe.
 
 ---
 
@@ -255,3 +288,52 @@ nicht angeboten.
 | H3 | Der Einlaufschutz (Teile 31, 32) wird im Kanalbetrieb nicht verwendet; dort sitzt die Kupplung. Er bleibt für den Betrieb ohne Kanal sinnvoll. |
 | H4 | Das Auslassgitter (Teil 09) kostet mit der neuen, druckbaren Lamellenform 31 Pa, also 12 % der Ventilatorarbeit. Mit dem Austrittsdiffusor A1 ließe es sich auf den größeren Austrittsquerschnitt Ø220 verlegen, wo es bei 7,9 m/s nur noch etwa 7 Pa kostet. Das wäre ein weiterer Gewinn von etwa 24 Pa, verlangt aber ein neues Gitter und einen neuen Fingerschutznachweis. **Nicht beantragt**, nur notiert. |
 | H5 | Der Nabennachlauf hinter dem Statorheck füllt die Mitte des Austritts und ist der Grund, warum der Austrittsdiffusor A1 nur mit einem Rückgewinnungsgrad von 0,70 gerechnet wird. Ein angesetzter **Nabenkegel** (Heckkegel am Statorheck, Länge etwa 1,5 x Nabendurchmesser, gedruckt, hohl) würde den Nachlauf verkleinern und damit sowohl den Austrittsverlust des Ventilators allein als auch die Wirksamkeit des Diffusors verbessern. Wie viel, kann ich ohne CFD nicht sagen. **Nicht beantragt**, nur notiert; wir messen den Rückgewinnungsgrad und melden das Ergebnis zurück. |
+
+---
+
+## 6. Angaben für die Viewer-Sitzung (Simulation der Polare)
+
+Die Viewer-Sitzung arbeitet auf dem Zweig `main` und sieht den Ordner
+`messeinrichtung/` nicht. Alle Zahlen, die sie für die Darstellung der
+Polare braucht, liegen deshalb maschinenlesbar im Zweig
+`messeinrichtung` und sind von jedem Zweig aus lesbar:
+
+```bash
+git show messeinrichtung:messeinrichtung/out/polare.json
+```
+
+Erzeugt wird die Datei von `scripts/viewer_polare.py` aus den Quellen,
+die den Ablauf wirklich bestimmen (`messrechner/konfig.py`,
+`firmware/lib/kern/Festwerte.h`, `params/parameters.py`), damit sie
+nicht veralten kann. Inhalt in Worten:
+
+| Angabe | Wert | Quelle |
+|---|---|---|
+| Winkelbereich | **-10 bis +20 Grad** | `konfig.Ablauf.alpha_von/alpha_bis` |
+| Schritt | **1,0 Grad** | `konfig.Ablauf.alpha_schritt` |
+| Zweige | **hin und zurück**, 61 Punkte | `konfig.Ablauf.beide_zweige` |
+| Haltezeit je Winkel | **13,0 s** (8 s einschwingen + 5 s mitteln) | `konfig.Regler.einschwingen_s`, `Ablauf.mittelungszeit_s` |
+| Stellzeit für 1 Grad | **0,3 s** (Rampe 2000 Schritte/s, 8000 Schritte/s²) | Firmware, 177,78 Schritte je Grad |
+| Dauer einer Polare | **etwa 14 min** ohne Traversen | gerechnet |
+| Drehachse | senkrecht, x = 70 mm, y = 0 (Mitte Modul A) | `params.X_MODEL` |
+| dreht mit | Profil (108), **beide Endscheiben** (106, 107), Modellwelle (201), Schneckenrad (118) | 4.1 |
+| steht fest | Kanal, Portal, Gehäuse, Waagenrahmen | - |
+| Traverse | 41 Punkte über 45 mm, Schwenk ±13 Grad um x = 250 mm; auf dem Rückweg nur bei α = -8, -4, 0, 4, 8, 12, 16 Grad | `konfig.Ablauf.traverse_*` |
+| Betriebspunkt | v = 28,6 m/s, q = 492 Pa (Rev. 2) | `Konzept.md` 3.1 |
+
+Vorzeichen: α positiv heißt Nase gegen den Uhrzeigersinn, von oben
+gesehen (Drehung um +z im Rechtssystem). Die Endscheiben drehen **mit**
+dem Profil, sie sind keine feststehenden Wände; genau dafür haben sie
+den 0,6-mm-Spalt zur Kanalwand.
+
+**Zwei Hinweise, die die Darstellung betreffen:**
+
+1. Zwischen Austrittsflansch und Auslass sitzt seit Rev. 2 das
+   **Fanggitter als Zwischenteil** (Teile 123 und 126, zusammen
+   20 mm). Der Auslass und damit der Ventilator rücken um 20 mm nach
+   stromab.
+2. Die Flanschschrauben sitzen **zwei je Seite auf ±30 mm**, die
+   Zentrierstifte in den **Ecken (±60, ±60)**. Falls im Viewer oder in
+   der Handzeichnung noch drei Schrauben je Seite oder Stifte auf
+   (±48, ±48) stehen: das war falsch, Stifte auf ±48 liegen im Kanal
+   (`Anforderungen_Messstrecke.md` B3 und B4).

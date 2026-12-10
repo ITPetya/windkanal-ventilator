@@ -46,8 +46,8 @@ das ist in der Spalte Grund vermerkt.
 |---|---|---|---|---|---|
 | B1 | Flanschaußenmaß | 132,0 x 132,0 mm | ±0,5 | Kanalachse | Platz für Dichtnut (108) plus Bohrung plus Rand; mehr kostet nur Bauraum |
 | B2 | Flanschdicke | 7,0 mm | ±0,3 | Flanschfläche | Mindestdicke für M3-Gewindeeinsätze und für die Nut |
-| B3 | Schrauben | 8 x Ø3,4 durchgehend, auf dem Rechteck 120 x 120 mm, je Seite 3 (Ecken geteilt) | ±0,2 Lage | Kanalachse | M3 x 25 mit Mutter; durchgeschraubt, weil beide Seiten gleich sind |
-| B4 | Zentrierstifte | 2 x Bohrung Ø3,1 x 6,5 tief, diagonal bei (+48, +48) und (-48, -48) | ±0,1 Lage, H8 im Durchmesser | Kanalachse | ersetzt den Zentrierbund; erzwingt die Lage auf 0,05 mm und macht den Zusammenbau wiederholbar. **Nach dem Druck reiben** |
+| B3 | Schrauben | 8 x Ø3,4 durchgehend auf dem Rechteck 120 x 120 mm, **zwei je Seite auf ±30 mm von der Mitte**, also bei (±30, ±60) und (±60, ±30). **In den Ecken sitzt keine Schraube.** | ±0,2 Lage | Kanalachse | M3 x 25 mit Mutter; durchgeschraubt, weil beide Seiten gleich sind. Die acht Punkte stehen als Rechnung in `params.flanschloecher()`, danach zeichnen Modell und Maßskizze |
+| B4 | Zentrierstifte | 2 x Bohrung Ø3,1 x 6,5 tief, diagonal **in den Ecken bei (+60, +60) und (-60, -60)** | ±0,1 Lage, H8 im Durchmesser | Kanalachse | ersetzt den Zentrierbund; erzwingt die Lage auf 0,05 mm und macht den Zusammenbau wiederholbar. **Nach dem Druck reiben.** Bis Rev. 2 stand hier (±48, ±48), und das liegt **im Kanal** (100 x 100): die Bohrungen hätten kein Material getroffen. Gefunden beim Entwurf des Fanggitters, `scripts/pruefskript.py` prüft es jetzt (Block 6/7) |
 | B5 | Dichtnut | 5,5 x 1,5 mm, umlaufend auf dem Rechteck 108 x 108 mm | ±0,2 | Kanalachse | Moosgummiband 5 x 3 mm, wie am Ventilator (`params.SEAL`) |
 | B6 | Lage der Nut | **nur auf der stromaufwärtigen Flanschfläche** jedes Teils | - | Strömungsrichtung | sonst treffen an einem Stoß zwei Nuten aufeinander oder keine |
 | B7 | Abstand Nut zu Bohrung | ≥ 1,5 mm | min | - | sonst reißt die Nutwand beim Anziehen |
@@ -171,3 +171,186 @@ die Liste oben da.
 Nach dem Druck gelten die Abnahmekriterien aus `Montage.md` 4,
 besonders: Wandstufe ≤ 0,2 mm (Fluchtlehre), Endscheibenspalt
 0,8 ±0,15 mm rundum, Dichtheit -14 Pa im Waagengehäuse.
+
+---
+
+# Teil 2: Tauschbarkeit (Stand 10.12., Anforderung "Versuchskammer")
+
+Neue Vorgabe: Die Messstrecke soll gegen eine **einfache Versuchskammer**
+tauschbar sein, in die man Gegenstände stellt (Modellauto). Hinter der
+Kammer sitzt ein **Fanggitter**, damit nichts in den Ventilator fliegt.
+Der Tausch soll mit wenigen Schrauben gehen.
+
+Daraus werden drei Abschnitte: **N** das Fanggitter (mein Teil, schon
+gezeichnet), **O** die Versuchskammer (deine Handzeichnung), **P** der
+Tausch als Einheit (Vorschlag, nicht gebaut).
+
+## N. Fanggitter als Zwischenteil (Teile 123 und 126, Druckteile von mir)
+
+Das Gitter war bisher ein Klemmring **am Diffusoraustritt** (Ø150). Es
+ist jetzt ein eigenständiges Zwischenteil zwischen dem Austrittsflansch
+(Messstrecke **oder** Kammer) und dem Auslass und bleibt beim Tausch
+eingebaut.
+
+| Nr | Merkmal | Maß | Toleranz | Bezug | Grund |
+|---|---|---|---|---|---|
+| N1 | Aufbau | zwei Druckteile: **123 Rahmen** (12 mm) und **126 Klemmplatte** (8 mm), Gewebe dazwischen | - | - | das Gewebe muss formschlüssig gehalten werden, Klemmen allein reicht nicht (Nachweis unten) |
+| N2 | Baulänge | 20,0 mm gesamt | ±0,3 | Flanschflächen | der Auslass und damit der Ventilator rücken um 20 mm nach stromab; das ist beim Tischmaß zu berücksichtigen |
+| N3 | Flanschbild | identisch B1 bis B9 (132 x 132, 8 x Ø3,4 auf 120, Nut 5,5 x 1,5 auf 108 stromaufwärts, Stifte in den Ecken) | wie B | Kanalachse | ein Stoß wie jeder andere; die Kammer braucht nichts Eigenes |
+| N4 | Gewebe | Edelstahl 1.4301, Draht Ø1,2 mm, Masche 22 mm, **weichgeglüht (A ≥ 30 %)**, Zuschnitt 124 x 124 mm, Rand 8 mm um 90 Grad nach stromauf abgekantet | Zuschnitt ±1 | - | der Falz greift in die Nut von Teil 123; hartgezogener Draht (A = 2 bis 3 %) reißt im 100-g-Fall, siehe Nachweis |
+| N5 | Falznut | 3,6 x 8 mm umlaufend auf dem Rechteck 108, in der stromabwärtigen Fläche von 123 | ±0,2 | Kanalachse | nimmt Gewebe bis Ø1,6; die 2,2 mm starke Innenwand nimmt den Zug auf (8 MPa Schub gegen 30 bis 40 MPa) |
+| N6 | Flachdichtung | 1 mm Moosgummi- oder Gummiplatte 132 x 132 mit Ausschnitt 112 und 8 Löchern, zwischen 123 und 126 | - | - | eine Schnurnut ist hier nicht möglich: Lochkreis 120 und Gewebetasche 112 lassen keinen Platz |
+| N7 | Freiraum stromab | **≥ 40 mm hinter der Gitterebene frei**, davon 8 mm in Teil 126 und 32 mm im Auslass; keine Streben, Rippen oder Sonden dort | min | Gitterebene (x = 292) | das Gewebe wölbt sich im 100-g-Fall 35 mm nach stromab; stößt es vorher an, reißt es |
+| N8 | Schutzwirkung | hält Teile **größer als die Masche (22 mm)**; kleinere Bruchstücke gehen durch | - | - | muss die Kammer über O8 ausschließen |
+| N9 | Anziehen | 8 x M3 mit 1,0 Nm; Dichtkraft 130 N auf 432 mm Nutumfang, also 16 N je Schraube | - | - | die Haltekraft ist klein (620 Pa auf 0,01 m² sind 6,2 N); die Schrauben pressen die Dichtung, sie halten nicht den Druck |
+
+**Druckverlust, der Preis dieser Verlegung.** Am Diffusoraustritt sah
+das Gitter nur 32 % des Messstreckenstaudrucks, am Austritt der
+Messstrecke sieht es 100 %:
+
+| | Ort alt (Ø150) | Ort neu (100 x 100) |
+|---|---|---|
+| offener Anteil f | 0,92 (**war eine Annahme**) | **0,894** (gerechnet: ((22-1,2)/22)²) |
+| ζ (Idelchik) | 0,112 | 0,152 |
+| Δp | 19 Pa | **75 Pa** |
+| v bei 5500 1/min (Variante B) | 30,1 m/s | **28,6 m/s** |
+| Re bei c = 40 mm | 79 400 | **75 500** |
+
+Das ist eine echte Einbuße: **30 m/s sind mit dem Gitter an dieser
+Stelle bei Nenndrehzahl nicht mehr erreichbar**, der Zielbereich endet
+bei 28,6 m/s. Die Arbeits-Reynoldszahl 7,5·10⁴ (c = 40 mm) wird noch
+erreicht, aber nur mit 0,7 % Luft, und das ist weniger als die
+Unsicherheit der Druckbilanz. Drei Wege, einer ist zu wählen:
+
+1. **28,6 m/s annehmen** und die Polare bei Re = 7,0·10⁴ fahren
+   (v = 26,5 m/s, 8 % Luft). Kostet nichts, ist mein Vorschlag.
+2. **Ventilator auf 6000 1/min** fahren dürfen (dann 31 m/s). Das ist
+   eine Frage an das Ventilatorprojekt, als Änderungswunsch A4 in
+   `docs/Schnittstellen.md` gestellt.
+3. **Gröberes Gewebe** (Masche 25 statt 22) bringt 0,1 m/s und lässt
+   größere Bruchstücke durch. Nicht empfohlen.
+
+**Prallnachweis** (`scripts/konzept_rechnung.py`, Abschnitt 7;
+Membranmodell W = 2nTδ²/L, R_e = 400 MPa, **ANNAHME 10**):
+
+| Fall | Energie | tragende Drähte | Durchbiegung | Dehnung | Bewertung |
+|---|---|---|---|---|---|
+| Profil 30 g bei 28,6 m/s | 13,6 J (bei 30,1 m/s) | 4 | 19 mm | 7,5 % | hält, auch hartgezogen grenzwertig, geglüht sicher |
+| Gegenstand 100 g bei 30 m/s | **45 J** | 4 | **35 mm** | **24,9 %** | hält **nur weichgeglüht** (A ≥ 30 %); hartgezogen reißt das Gewebe |
+| Gegenstand 100 g, 20 % Versperrung | 58 J | 4 | > 40 mm | > 29 % | **nicht nachgewiesen** -> deshalb Grenze 10 % in O7 |
+
+Der Draht ist also ein Maß, nicht nur ein Kaufteil: **Bruchdehnung A
+beim Kauf prüfen** (Messliste). Nach einem Aufprall ist das Gewebe
+plastisch gedehnt und wird **ersetzt**, nicht nachgespannt.
+
+**Offener Punkt zur Vorgabe:** Du hast "132 mm, 8 x M3, Zentrierbund,
+Dichtnut" geschrieben. Einen **Zentrierbund gibt es in diesem
+Flanschbild nicht**; seit M1 zentrieren zwei Stifte Ø3 (B4, Begründung
+in `docs/Schnittstellen.md` 2: ein gedruckter Bund wird beim Schrumpfen
+oval und zentriert dann schlechter als zwei geriebene Bohrungen). Das
+Fanggitter hat das Stiftbild, keinen Bund. Wenn du den Bund willst,
+müssen alle vier Stöße geändert werden, dann sag es jetzt.
+
+## O. Versuchskammer (Handzeichnung, `konstruktion-hand/04_messstrecke/`)
+
+| Nr | Merkmal | Maß | Toleranz | Bezug | Grund |
+|---|---|---|---|---|---|
+| O1 | Flansche | eintritts- und austrittsseitig identisch B1 bis B9 | wie B | Kanalachse | nur so passt die Kammer an Düse und Fanggitter, ohne etwas anderes zu ändern |
+| O2 | Baulänge | **280,0 mm**, wie die Messstrecke | ±1,0 | Flanschflächen | sonst wandern Auslass, Kupplung und Ventilator; die Silikonhaut der Kupplung verträgt nur wenige Millimeter |
+| O3 | Innenquerschnitt | 100 x 100 mm **durchgehend**, Eckfasen 1 mm wie A2 | ±0,5 | Kanalachse | eine Aufweitung kostet viel: 120 x 120 kosten 102 Pa und 2,6 m/s, 150 x 150 kosten 192 Pa und **5,4 m/s** (Borda-Carnot plus Einschnürung, Rechnung unten). Wenn du mehr Platz willst, dann mit langen Übergängen (≤ 7 Grad), nicht mit einer Stufe |
+| O4 | Zugang | Deckel oder Seitentür, lichte Öffnung ≥ 90 x 90 mm, mit umlaufender Dichtung (Moosgummi 5 x 3) und **zwei Kniehebelspannern** (Pos. 27 der Kostenliste, vorhanden) | - | - | ein Modellauto muss hineinpassen und die Hand dazu; der Unterdruck zieht den Deckel **an**, die Spanner sichern ihn nur gegen Herunterfallen beim Öffnen |
+| O5 | Dichtheit | dicht bei **620 Pa Unterdruck**; Summe aller Spalte ≤ 20 mm² | - | - | 20 mm² sind 0,14 % des Volumenstroms und damit unter der Messunsicherheit; 50 mm² wären 0,35 % und pfeifen hörbar. Prüfung wie K1 über Druckkanal 3, zusätzlich Rauchprobe an den Fugen bei halbem Gas |
+| O6 | Fenster | mindestens eine Seite durchsichtig, PMMA 3 mm, Dichtung wie G | - | - | man will sehen, was man tut; gleiche Scheibe wie die Messstrecke (Pos. 18) |
+| O7 | Stirnfläche eines Objekts | **≤ 1000 mm²** (10 % Versperrung), z. B. 40 x 25 mm | max | Kanalquerschnitt 10 000 mm² | siehe Tabelle unten: bei 10 % sieht das Objekt schon 8,6 % mehr Wind, bei 20 % reicht der Prallnachweis des Gitters nicht mehr |
+| O8 | Objekt | **≤ 100 g**, **ein Stück** (keine abnehmbaren Räder oder Teile < 22 mm), kein Metall über 30 g | max | - | 100 g bei 30 m/s sind 45 J, das ist der Nachweis des Gitters (N4). Teile kleiner als die Masche gehen durch. Ein harter Metallkörper trifft punktuell und kann einen Draht durchschneiden, statt sich aufzufangen |
+| O9 | Befestigung | mindestens **1 x M4-Gewindeeinsatz** in der Bodenmitte, besser 4 auf einem Raster 50 x 50 mm; Einsatz hält ≥ 50 N in jeder Richtung; alternativ Stift Ø6 x 15 mm im Boden | ±1,0 Lage | Kammermitte | der Luftwiderstand ist klein (0,22 N bei 1000 mm²), aber ein kippendes Objekt reißt mit einem Vielfachen; 50 N sind Faktor 200 auf die Strömungskraft |
+| O10 | Boden | ebene Fläche ≥ 120 x 90 mm, Bodenverdickung für die Einsätze (wie I2) | ±0,3 | Kanalachse | Material für M4 und eine Auflage, die nicht federt |
+| O11 | lose aufgestellte Objekte | nur **≤ 20 g** und mit Standfläche ≥ 3 x Schwerpunkthöhe | - | - | darunter kippt es nicht; schwerere Objekte werden geschraubt oder gesteckt (O9) |
+| O12 | keine Einbauten der Messeinrichtung | Kammer braucht **keine** Endscheibentaschen, Wellendurchführung, Waagenanschluss, Traversendurchführung, Druckbohrungen | - | - | sie misst nichts; das macht sie einfach. Ein Druckkanal für die Dichtheitsprüfung (O5) ist aber nützlich |
+| O13 | Material, Druck, Füße | wie K1 bis K5 und I1 bis I4 (Achshöhe 169 mm) | wie K, I | Tischplatte | die Kammer sitzt auf demselben Tisch in derselben Höhe |
+
+**Versperrung, gerechnet** (`konzept_rechnung.py` Abschnitt 7b,
+Variante B bei 5500 1/min, ohne Traverse, mit Fanggitter):
+
+| Versperrung | Stirnfläche | v im Kanal | v am Objekt | q | E_kin bei 100 g |
+|---|---|---|---|---|---|
+| 0 % | 0 | 28,80 m/s | 28,80 m/s | 498 Pa | 41 J |
+| 5 % | 500 mm² | 28,51 m/s | 30,01 m/s | 488 Pa | 45 J |
+| **10 %** | **1000 mm²** | 28,17 m/s | 31,29 m/s | 476 Pa | 49 J |
+| 20 % | 2000 mm² | 27,26 m/s | 34,07 m/s | 446 Pa | 58 J |
+
+Lesart: Der Ventilator liefert etwas weniger Volumenstrom (die Kammer
+wird zum Widerstand), aber am Objekt vorbei muss dieselbe Luft durch
+einen engeren Spalt, also steigt dort die Geschwindigkeit mit 1/(1-B).
+Beides zusammen macht die Zahlen in Spalte 3 und 4. Bei 20 % liegt die
+Aufprallenergie über dem Nachweis des Gitters, deshalb O7.
+
+**Was passiert, wenn sich ein Objekt löst** (der Fall, der eintreten
+wird):
+
+1. Das Objekt wird in 10 bis 20 ms auf Strömungsgeschwindigkeit
+   beschleunigt und trifft das Fanggitter 300 mm weiter mit bis zu
+   45 J.
+2. Das Gewebe wölbt sich bis 35 mm nach stromab und hält (N4), wenn der
+   Draht weichgeglüht ist. Das Objekt bleibt zwischen Gitter und
+   Kammeraustritt liegen, der Ventilator bleibt unberührt.
+3. Der Druckverlust springt (das Objekt versperrt jetzt das Gitter),
+   der Messrechner sieht q einbrechen und bricht über die Grenze
+   `q_min_pa = 50` ab. **Eine eigene Erkennung gibt es nicht**: in der
+   Kammer sind keine Sensoren, und das ist eine Lücke, die man wissen
+   muss. Wer die Kammer fährt, bleibt daneben und fährt das Gas
+   herunter.
+4. Danach: Ventilator aus, Gitter ausbauen, **Gewebe ersetzen** (es ist
+   plastisch gedehnt), Auslass und Rotor auf Kratzer ansehen, erst dann
+   weiterfahren.
+5. Nicht gedeckt: ein Objekt, das in Teile unter 22 mm zerbricht. Dann
+   gehen die Teile durch das Gitter in den Ventilator. Deshalb O8
+   (ein Stück, kein Metall, keine angeschraubten Kleinteile).
+
+## P. Tausch als Einheit (Prüfung und Vorschlag, **nicht gebaut**)
+
+Gefragt war: Lässt sich die ganze Messeinrichtung (Messstrecke mit
+Portal, Waage, Gehäuse, Traverse) mit wenigen Schrauben als Einheit
+herausnehmen, ohne die Waage neu zu justieren oder zu kalibrieren?
+
+**Antwort: so wie sie jetzt gezeichnet ist, nein.** Zu lösen wären
+heute:
+
+| Was | Anzahl | Problem beim Wiedereinbau |
+|---|---|---|
+| Holzschrauben der Kanalfüße (Teil 125) | 8 | Lage auf dem Tisch nur durch Anreißen wiederherstellbar |
+| Holzschrauben der Portalfüße (Teil 115) | 8 | **das Portal steht auf dem Tisch, nicht auf dem Kanal**; nach dem Wiedereinbau stimmt die Flucht Schneckenrad zu Modellwelle nicht mehr von selbst |
+| Flanschschrauben Düse und Fanggitter | 2 x 8 | unkritisch |
+| Druckschläuche (12 Wandbohrungen, Referenz, Sonde, Entlastung) | etwa 15 | jeder Schlauch einzeln, Verwechslungsgefahr |
+| Leitungen (3 Zellen, Winkelgeber, 2 Motoren, Berührung) | 7 | Stecker sind da, aber einzeln |
+
+Das sind 24 Schrauben und 22 Leitungen und Schläuche, und danach muss
+die Achshöhe (I3) und der Endscheibenspalt (0,8 ±0,15 mm) neu
+eingestellt werden. **Die Kalibrierung der Waage** (Newton je
+Zählschritt) bleibt dagegen gültig: sie ist eine Eigenschaft von Zelle
+und Messrahmen, und der Rahmen wird nicht geöffnet. Der **Nullpunkt**
+wird ohnehin vor jedem Lauf neu genommen (`Ablauf.nullpunkt_s`).
+
+**Vorschlag (vier Änderungen, Freigabe nötig):**
+
+| Nr | Vorschlag | Wirkung | Kosten |
+|---|---|---|---|
+| P1 | **Eine Grundplatte** (Multiplex 12 mm, etwa 480 x 260 mm) trägt Kanalfüße **und** Portalfüße. Beides wird auf die Platte geschraubt, die Platte auf den Tisch | Portal und Kanal verlieren ihre Lage zueinander nie; aus 16 Holzschrauben werden 4 | 8 Euro, Teile 115 und 125 bekommen ein anderes Lochbild |
+| P2 | **Zwei Zentrierstifte Ø8 im Tisch** plus ein Anschlag an der Vorderkante, die Platte fällt darauf | Achshöhe und axiale Lage kommen auf ±0,3 mm zurück, das ist das Spiel, das der Flansch hat | 2 Euro |
+| P3 | **Druckumschalter und Messknoten auf die Grundplatte**, nicht auf den Tisch. Dann verlassen die Einheit nur: ein Schlauch (Referenz), ein USB-Kabel, ein Entlastungsschlauch | aus 22 Leitungen werden 3 | 0 Euro, aber eine Änderung am Elektroaufbau (`Elektroschema_Messknoten.md`) |
+| P4 | **Vier statt acht Schrauben** je Flansch für den schnellen Tausch (die anderen vier Löcher bleiben) | Dichtkraft 130 N verteilt auf 4 Schrauben sind 33 N je Schraube, für M3 harmlos. Nach dem Tausch Dichtheitsprüfung | 0 Euro |
+
+Damit wäre der Tausch: 4 Schrauben Grundplatte, 8 Schrauben an zwei
+Flanschen, 3 Leitungen. Das ist "ein paar Schrauben", und die
+Prüfliste danach ist kurz:
+
+1. Achshöhe 169 ±1 mm nachmessen (Messschieber auf die Tischplatte).
+2. Endscheibenspalt rundum 0,8 ±0,15 mm (Fühlerlehre).
+3. Wandstufe am Stoß mit der Fluchtlehre (Teil 103) ≤ 0,2 mm.
+4. Dichtheitsprüfung über Druckkanal 3.
+5. Nullwinkel mit der Nullwinkellehre (Teil 105) prüfen.
+6. Wiederholprüfung: ein Punkt bei α = 0 und 20 m/s gegen den letzten
+   Lauf. Mehr als 2 % Abweichung in c_l heißt: nachkalibrieren.
+
+**Nicht umkonstruiert.** P1 bis P4 sind Vorschläge; Teile 115 und 125
+bleiben wie sie sind, bis du zustimmst.
