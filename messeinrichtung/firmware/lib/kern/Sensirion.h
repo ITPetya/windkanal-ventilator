@@ -7,7 +7,7 @@
 //
 // Skalierung: Der SDP810-500Pa liefert den Differenzdruck als
 // vorzeichenbehaftete 16-bit-Zahl, die durch den Skalierungsfaktor 60
-// geteilt wird (Pa). ANNAHME 35: Faktor und Startbefehl sind am Sensor
+// geteilt wird (Pa). ANNAHME 40: Faktor und Startbefehl sind am Sensor
 // zu pruefen, der Sensor liefert den Faktor im dritten Wort mit.
 #pragma once
 

@@ -1623,6 +1623,13 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 35 | Querkalibrierung des Nachlaufsensors gegen den Staudrucksensor auf 0,5 % | beide einmal an dasselbe Bohrungspaar legen; geht direkt in die c_d-Unsicherheit der Variante D ein (Abschnitt 5) |
 | 36 | Die druckabhängige Nullpunktverschiebung der Waage ist wiederholbar | nur dann fängt das Tara-Kennfeld über v sie auf (3.8); Streuung bei der Inbetriebnahme messen (Messliste 14) |
 | 37 | Gedruckte Schnecken halten ein Schuljahr | Vorgabe aus der Antwort auf M0; nach 50 Polaren Spiel und Zahnbild prüfen (Messliste 15), Stahlsatz steht als Stufe 2 bereit |
+| 38 | Reibzahl PETG auf PETG trocken µ = 0,2 bis 0,4 | trägt die Selbsthemmung des Schneckentriebs (`params.selbsthemmung`); Abnahme M1-7 in `Montage.md`: Hand am Rad |
+| 39 | Die Nachlauftraverse bleibt ohne Haltestrom stehen (Lagerreibung 2 x 686 plus O-Ring gegen den Sondenwiderstand von wenigen mN) | M2: die Treiber sind im Messtakt stromlos. Prüfen: Sonde auf 20 mm stellen, Ventilator auf 28 m/s, nach 5 min Lage am Winkelgeber ablesen |
+| 40 | SDP810-500Pa: Startbefehl 0x361E, Skalierungsfaktor 60 je Pa | Datenblatt prüfen; der Sensor liefert den Faktor im dritten Wort mit, die Firmware nimmt diesen Wert, wenn er plausibel ist (`firmware/lib/kern/Sensirion.h`) |
+| 41 | ESP32-DevKitC zieht ohne WLAN 60 mA, in der Spitze 120 mA | begrenzt die USB-Versorgung des Knotens; mit einem USB-Messadapter nachmessen (Elektroschema Messknoten, Prüfschritt 2) |
+| 42 | AS5048A zieht 15 mA | Datenblatt prüfen; geht nur in die Bilanz des 3,3-V-Zweigs ein, Reserve ist reichlich |
+| 43 | SDP810 zieht 6 mA je Sensor | wie 42 |
+| 44 | Phasenströme 0,3 A (NEMA14, Winkel) und 0,5 A (NEMA17, Traverse) reichen | gerechnet: nötig sind unter 2 mNm gegen 30 mNm bei 0,3 A. Am Treiber einstellen und bei der Inbetriebnahme prüfen, ob eine Fahrt Schritte verliert (Geber gegen Schrittzähler) |
 
 ---
 
@@ -1645,11 +1652,16 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 11 | Geräuschpegel bei 20 und 30 m/s | Handy-App | ANNAHME 11, Gehörschutz |
 | 12 | Einfluss des Endspalts: ein Messpunkt mit abgeklebtem Spalt | Klebeband | ANNAHME 18 |
 | 13 | Geschwindigkeit mit und ohne Austrittsdiffusor bei gleicher Drehzahl | Kanal 1 | ANNAHME 30, Rückgewinnungsgrad; entscheidet, ob der Diffusor bleibt |
-| 14 | **M1: acht Messungen an der fertigen Mechanik** (Wandstufe, Endscheibenspalt, Profilbiegung, Portalsteifigkeit, Reibmoment der Labyrinthbuchse, Selbsthemmung der gedruckten Schnecke, Gehäuseleckage, Zungensitz) | siehe `Montage.md` 5, Tabelle M1-1 bis M1-8 | prüfen, ob die gerechneten Spiele und Steifigkeiten stimmen |
+| 14a | **M1: acht Messungen an der fertigen Mechanik** (Wandstufe, Endscheibenspalt, Profilbiegung, Portalsteifigkeit, Reibmoment der Labyrinthbuchse, Selbsthemmung der gedruckten Schnecke, Gehäuseleckage, Zungensitz) | siehe `Montage.md` 5, Tabelle M1-1 bis M1-8 | prüfen, ob die gerechneten Spiele und Steifigkeiten stimmen |
 | 14 | Gehäusedruck im Betrieb, dann mit abgeklemmtem Entlastungsschlauch; danach Tara-Kennfeld über v von 12 bis 30 m/s, dreimal | Kanal 4, Waage | ANNAHME 32 und 36, Nachtrag A1 |
 | 15 | Spiel und Zahnbild der gedruckten Schnecke nach etwa 50 Polaren | Messschieber, Winkelgeber | ANNAHME 37 |
 | 16 | Wandkorrektur-Nachweis: dasselbe Profil mit und ohne Einlegeschalen (h = 100 und 75 mm) bei Re 6·10⁴ | komplette Messkette | 3.3 Versuch 1, der eigentliche Nachweis der Korrekturrechnung |
 | 17 | Berührungsprüfung: Anstellwinkel bei stehendem Ventilator durchfahren und das Modell von Hand nachdrücken | Berührungserkennung | 4.4, prüft den Spalt an jeder Winkelstellung |
+| 18 | **M2: elf Prüfschritte am Messknoten** (Durchgang, Spannungen, Rohwerte und Streuung je Zelle, Geber über eine ganze Umdrehung, Berührung, Fensterschalter, Drucksensoren bei 0 Pa, Ruhestrom der Treiber, Drehrichtungen, Geber gegen Schrittzähler, Dauerlauf) | siehe `Elektroschema_Messknoten.md` 8 | Inbetriebnahme der Elektronik; die Streuung je Zelle ist der Vergleichswert für alle späteren Messungen |
+| 19 | **M2: Rauschen der Zellen mit und ohne Netzteil am Messrechner**, und mit und ohne gestecktes 12-V-Netzteil | Messknoten, 30 s Mittelung | Masseschleife über Schutzleiter und USB; entscheidet, ob der Messrechner am Akku laufen muss |
+| 20 | **M2: hält die Traverse ohne Haltestrom?** Sonde auf 20 mm, 28 m/s, nach 5 min Lage ablesen | Winkelgeber der Traverse | ANNAHME 39; wenn nicht, bleibt der Treiber während der Traverse bestromt und die Kräfte werden vorher gemessen |
+| 21 | **M3: dRe/dGas am fertigen Kanal** (Gas in 5-Prozent-Schritten von 20 auf 70 %, je 20 s mitteln) | Messrechner, Staudruck | Verstärkungen des Reynolds-Reglers (`konfig.Regler`); gerechnet sind 1100 je Prozent |
+| 22 | **M3: Anfahrzeit und Überschwingen des Reglers** bei Sollsprung von Re 5·10⁴ auf 1·10⁵ | Messrechner | prüft `kp`, `ki`, `geduld_s`; in der Simulation 20 s ohne Überschwingen |
 
 **Was ich beschaffen muss:** Abschnitt 12, Stufe 1 (Pos. 1 bis 28,
 522 Euro), danach Stufe 2 (21 Euro). Zeitkritisch, weil möglicherweise

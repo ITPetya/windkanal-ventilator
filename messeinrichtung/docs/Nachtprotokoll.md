@@ -5,8 +5,85 @@ Kostenliste, Etappe M3, wenn Zeit bleibt M2. Entscheidungen treffe ich
 selbst und schreibe sie hier auf. Angehalten habe ich nur, wo etwas
 nicht umkehrbar gewesen wäre.
 
-**Die Zusammenfassung steht am Ende der Datei**, damit das Protokoll in
-der Reihenfolge der Arbeit lesbar bleibt.
+---
+
+## Zusammenfassung
+
+Fünf Teile, fünf Commits auf `messeinrichtung`, einer auf `main`
+(nur `konstruktion-hand/AENDERUNGSWUENSCHE.md`, wie abgesprochen).
+
+### Fertig
+
+| Teil | Ergebnis |
+|---|---|
+| 1 | **Handteile geprüft.** Alle drei STL (Einlauf, Beruhigungskammer, Düse) sind **keine Bauteile**, sondern aus Graubildern erzeugte Höhenfelder: keine einzige geneigte Fläche, Höhen auf 25/64 mm gerastert, nicht wasserdicht, und alle drei größer als der Bauraum 256 mm. Fünf unabhängige Belege in `docs/Pruefung_Handteile.md`, dazu was den Befund widerlegen würde. Prüfung ist ein Skript (`scripts/pruefe_handteile.py`), also am Freitag für Messstrecke und Auslass wiederholbar. Sieben Änderungswünsche in `konstruktion-hand/AENDERUNGSWUENSCHE.md` |
+| 2 | **Anforderungen an die handgezeichnete Messstrecke**, 13 Gruppen A bis M mit Maß, Toleranz, Bezugskante und Grund (`docs/Anforderungen_Messstrecke.md`), dazu eine bemaßte Zeichnung in drei Ansichten als PDF, erzeugt aus den Parametern (`scripts/masszeichnung.py`). Die STEP von 101/102 ist als Importvorlage genannt; 101/102 sind in README und `Montage.md` als Referenz gekennzeichnet, nicht gelöscht |
+| 3 | **Kostenliste** in drei Stufen bereinigt: Stufe 1 **522 Euro**, Stufe 2 **21 Euro**, Stufe 3 40 Euro. Schneckengetriebe gedruckt, Prüfgewichte selbst wiegen, Kamera später, jeweils mit der Bedingung, unter der doch gekauft wird |
+| 4 | **Etappe M3: Messrechner und Weboberfläche**, nur Standardbibliothek. Regelung auf konstante Reynoldszahl, Ablaufsteuerung mit Hin- und Rückweg, Wandkorrekturen und deren Umkehrung, Nachlaufauswertung nach Jones, Datenformat mit Prüfung, Simulationsquelle mit Rauschen, Drift und Übersprechen, Oberfläche mit den sieben Tabs, Ventilator-API gegen eine nachgebaute Firmware über HTTP geprüft, XFOIL vorbereitet mit eigenem Panelverfahren als Rückfall. **93 Tests** (`docs/Messrechner.md`) |
+| 5 | **Etappe M2: Elektroschema und Firmware des Messknotens**, soweit ohne Hardware möglich. Schema nur Kleinspannung mit Begründung je Pin, Stückliste, elf Prüfschritte (`docs/Elektroschema_Messknoten.md`). Firmware übersetzt ohne Warnung (332 kByte Flash, 26 kByte RAM), **191 Prüfungen** der hardwareunabhängigen Logik, Gegenstelle im Messrechner gegen eine nachgebaute Firmware über ein Pseudoterminal geprüft (`firmware/README.md`) |
+
+Oberfläche starten: `cd messeinrichtung && python -m messrechner.server --sim`,
+dann `http://localhost:8088`. Im Tab **Ablauf** Zeitraffer 0,05
+eintragen, dann läuft eine ganze Polare in etwa einer Minute durch.
+
+### Offen
+
+- **Der Windkanal selbst.** Solange die drei Handteile Höhenfelder
+  sind, passt nichts zusammen. Messstrecke und Auslass kommen am
+  Freitag; die Prüfung läuft dann auf Knopfdruck.
+- **Alles, was Hardware braucht**: Register und Zeiten der Treiber,
+  Drehrichtungen, Referenzfahrt, Kalibrierung der Waage (die Oberfläche
+  führt durch die neun Schritte, die Eingabe der Messwerte fehlt).
+  Liste in `firmware/README.md` Abschnitt 6.
+- **XFOIL** ist nicht übersetzt (kein `gfortran` auf dieser Maschine).
+  Sobald `xfoil` im Pfad liegt, nimmt der Messrechner es von allein.
+- **Optimierer**: der Stammbaum zeigt bisher nur die Messreihen. Er
+  war nicht Teil dieses Auftrags.
+- **Etappe M4** (Bericht, Kalibrieranleitung, Viewer) und **M5**
+  (Einlauf, Diffusor) sind unberührt.
+
+### Was du entscheiden musst
+
+1. **Die sieben Änderungswünsche** in
+   `konstruktion-hand/AENDERUNGSWUENSCHE.md`, vor allem Nr. 2: die drei
+   Bild-STL durch richtige Volumenkörper mit STEP ersetzen. Ohne das
+   ist der Kanal nicht baubar, und zwar unabhängig davon, wer ihn
+   zeichnet.
+2. **Tischlänge und Tischbreite** (Frage 3 aus M0) und **Budgetgrenze**
+   (Frage 7). Beides blockiert nichts mehr, aber die Kostenliste nennt
+   522 Euro für Stufe 1, und wenn die Grenze darunter liegt, muss ich
+   streichen, nicht du.
+3. **Vorführtermin.** Wenn einer feststeht, sag ihn: die Oberfläche mit
+   Simulationsbetrieb ist schon vorführbar, der Rest nicht.
+4. **Messrechner am Akku oder am Netz** (Messung 19): das entscheidet
+   sich erst nach der Rauschmessung, aber es kann heißen, dass ein
+   Laptop statt des Raspberry Pi besser ist.
+
+### Was du kaufen musst
+
+Unverändert `docs/Konzept.md` Abschnitt 12, **Stufe 1, 522 Euro**.
+Zuerst die fünf zeitkritischen Positionen (Drucksensoren, Edelstahl-
+gewebe, Winkelgeber, zusammen 131 Euro). Die Elektrik des Messknotens
+ist darin enthalten; die vollständige Stückliste mit Stückzahlen steht
+jetzt in `docs/Elektroschema_Messknoten.md` Abschnitt 7. Neu
+dazugekommen ist nichts.
+
+### Was du messen musst
+
+Die Messliste in `docs/Konzept.md` Abschnitt 14 ist um fünf Punkte
+gewachsen (18 bis 22). Die drei wichtigsten:
+
+- **Streuung jeder Wägezelle** direkt nach dem Aufbau des Knotens, bei
+  stehendem Ventilator. Das ist der Vergleichswert für jede spätere
+  Messung; ohne ihn merkt man nicht, wenn etwas schlechter wird.
+- **dRe/dGas am fertigen Kanal** (Messung 21). Davon hängen die
+  Verstärkungen des Reynolds-Reglers ab; gerechnet sind 1100 je
+  Prozent Gas.
+- **Rauschen mit und ohne Netzteil am Messrechner** (Messung 19),
+  Masseschleife über Schutzleiter und USB.
+
+Dazu sechs neue Annahmen (39 bis 44), alle in der Liste in Abschnitt 13
+mit der Prüfung, die sie erledigt.
 
 ---
 
@@ -299,7 +376,7 @@ abgeschaltet.
 Auf die Messliste gehört: Stromeinstellung je Achse (Zielwerte 0,3 A
 für den NEMA14 am Winkelantrieb, 0,5 A für den NEMA17 an der Traverse)
 und die Frage, ob die Traverse ohne Haltestrom stehen bleibt
-(ANNAHME 34).
+(ANNAHME 39).
 
 ### E21: Keine Fremdbibliothek in der Firmware
 

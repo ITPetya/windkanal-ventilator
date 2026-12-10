@@ -87,11 +87,11 @@ einfacher und sicherer als jede Freigabelogik.
 
 | Verbraucher | Spannung | Strom | Quelle der Zahl |
 |---|---|---|---|
-| ESP32-DevKitC, WLAN **aus** | 5 V | 60 mA typ., 120 mA Spitze | Datenblatt ESP32, Dauerbetrieb ohne Funk (ANNAHME 36, am Geraet messen) |
+| ESP32-DevKitC, WLAN **aus** | 5 V | 60 mA typ., 120 mA Spitze | Datenblatt ESP32, Dauerbetrieb ohne Funk (ANNAHME 41, am Geraet messen) |
 | 3 x HX711 mit Bruecke je 1000 Ohm | 3,3 V | 3 x (1,5 + 3,3) = 14 mA | HX711-Datenblatt 1,5 mA, Bruecke 3,3 V / 1000 Ohm |
-| AS5048A | 3,3 V | 15 mA | Datenblatt (ANNAHME 37) |
+| AS5048A | 3,3 V | 15 mA | Datenblatt (ANNAHME 42) |
 | BME280 | 3,3 V | < 1 mA | Datenblatt, Dauerbetrieb mit Filter |
-| 3 x SDP810 | 3,3 V | 3 x 6 = 18 mA | ANNAHME 38, Datenblatt pruefen |
+| 3 x SDP810 | 3,3 V | 3 x 6 = 18 mA | ANNAHME 43, Datenblatt pruefen |
 | TCA9548A und Pull-ups | 3,3 V | < 2 mA | - |
 | **Summe am USB** | 5 V | **etwa 120 mA** | 60 mA + 50 mA / 0,85 (LDO-Verluste sind Waerme, kein Strom) |
 | NEMA14 am TMC2209, 0,3 A je Phase | 12 V | 0,25 A | Rechnung unten |
@@ -287,7 +287,7 @@ Kleinspannung, also ohne Elektrofachkraft, aber in dieser Reihenfolge:
 ## 9. Was dieses Schema offen laesst
 
 - **Stromeinstellung der TMC2209** (Potentiometer oder VREF): wird am
-  Geraet eingestellt, Zielwert 0,3 A bzw. 0,5 A je Phase. Die Zahl
+  Geraet eingestellt, Zielwert 0,3 A bzw. 0,5 A je Phase (ANNAHME 44). Die Zahl
   steht auf der Messliste, weil sie vom Motor abhaengt, den es dann
   wirklich gibt.
 - **UART der Treiber**: verdrahtet, nicht benutzt

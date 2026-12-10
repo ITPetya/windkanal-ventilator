@@ -143,7 +143,7 @@ die Firmware EN zurueck. Das ist nicht Energiesparen: ein Haltestrom
 heizt das Waagengehaeuse, und Waerme im Gehaeuse ist Nullpunktdrift.
 Halten muss nichts: der Schneckentrieb ist selbsthemmend
 (`params.selbsthemmung`), die Traverse haelt ueber Lagerreibung und
-O-Ring (ANNAHME 34, zu messen).
+O-Ring (ANNAHME 39, zu messen).
 
 ## 6. Was geprueft ist und was nicht
 

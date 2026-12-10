@@ -20,7 +20,7 @@ constexpr double TRAVERSE_SWEEP_GRAD = 13.0; // params.TRAVERSE["sweep"]
 // Schritte je Grad Modellwinkel: Getriebe mal Schritte je Motorumdrehung.
 constexpr double SCHRITTE_JE_GRAD_ALPHA =
     SCHNECKE_UEBER * MIKROSCHRITTE / MOTOR_SCHRITT_GRAD;      // 177,78
-// Die Traverse laeuft ohne Getriebe auf der Welle Ø6 (ANNAHME 34).
+// Die Traverse laeuft ohne Getriebe auf der Welle Ø6 (ANNAHME 39).
 constexpr double SCHRITTE_JE_GRAD_TRAVERSE =
     MIKROSCHRITTE / MOTOR_SCHRITT_GRAD;                        // 8,89
 
