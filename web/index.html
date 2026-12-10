@@ -18,6 +18,14 @@
 
 <canvas id="viewer"></canvas>
 
+<div id="systemBar" class="system-bar" hidden>
+  <button class="sys-btn active" data-sys="alle">Alles</button>
+  <button class="sys-btn" data-sys="kanal">Windkanal</button>
+  <button class="sys-btn" data-sys="mess">Messeinrichtung</button>
+  <button class="sys-btn" data-sys="turbine">Turbine</button>
+</div>
+<p id="systemHint" class="system-hint" hidden></p>
+
 <div id="loading">
   <div class="spinner"></div>
   <div>Lade Baugruppe…</div>
@@ -32,6 +40,7 @@
     <dt>Verfahren</dt><dd id="infoProcess">—</dd>
     <dt>Begrenzungsquader</dt><dd id="infoBbox">—</dd>
     <dt>Montageschritt</dt><dd id="infoOrder">—</dd>
+    <dt id="infoNoteDt" hidden>Hinweis</dt><dd id="infoNote" hidden>—</dd>
   </dl>
 </div>
 

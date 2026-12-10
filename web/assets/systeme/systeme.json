@@ -1,0 +1,860 @@
+{
+ "generated_by": "scripts/export_viewer_systeme.py",
+ "quelle_messeinrichtung": "messeinrichtung",
+ "x0_messeinrichtung": -566.1,
+ "systeme": [
+  {
+   "id": "alle",
+   "name": "Alles"
+  },
+  {
+   "id": "kanal",
+   "name": "Windkanal"
+  },
+  {
+   "id": "mess",
+   "name": "Messeinrichtung"
+  },
+  {
+   "id": "turbine",
+   "name": "Turbine"
+  }
+ ],
+ "parts": [
+  {
+   "id": "m101_messstreckenmodul_a",
+   "name": "101 Messstreckenmodul_A",
+   "file": "assets/systeme/glb/m101_messstreckenmodul_a.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 132.0,
+    "y": 134.0,
+    "z": 140.0
+   },
+   "systems": [
+    "mess",
+    "kanal"
+   ],
+   "placeholder": false,
+   "note": "KI-Referenz fuer die Handzeichnung der Messstrecke"
+  },
+  {
+   "id": "m102_messstreckenmodul_b",
+   "name": "102 Messstreckenmodul_B",
+   "file": "assets/systeme/glb/m102_messstreckenmodul_b.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 132.0,
+    "y": 132.0,
+    "z": 140.0
+   },
+   "systems": [
+    "mess",
+    "kanal"
+   ],
+   "placeholder": false,
+   "note": "KI-Referenz fuer die Handzeichnung der Messstrecke"
+  },
+  {
+   "id": "m104_fensterrahmen_1",
+   "name": "104 Fensterrahmen_1",
+   "file": "assets/systeme/glb/m104_fensterrahmen_1.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 6.0,
+    "y": 110.0,
+    "z": 120.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m104_fensterrahmen_2",
+   "name": "104 Fensterrahmen_2",
+   "file": "assets/systeme/glb/m104_fensterrahmen_2.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 6.0,
+    "y": 110.0,
+    "z": 120.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m106_endscheibe_oben",
+   "name": "106 Endscheibe_oben",
+   "file": "assets/systeme/glb/m106_endscheibe_oben.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 80.0,
+    "y": 6.0,
+    "z": 79.9
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m107_endscheibe_unten",
+   "name": "107 Endscheibe_unten",
+   "file": "assets/systeme/glb/m107_endscheibe_unten.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 80.0,
+    "y": 6.0,
+    "z": 79.9
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m108_beispielprofil",
+   "name": "108 Beispielprofil",
+   "file": "assets/systeme/glb/m108_beispielprofil.glb",
+   "process": "FDM",
+   "material": "PLA",
+   "bbox_mm": {
+    "x": 5.0,
+    "y": 108.0,
+    "z": 40.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m109_labyrinthbuchse",
+   "name": "109 Labyrinthbuchse",
+   "file": "assets/systeme/glb/m109_labyrinthbuchse.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 36.0,
+    "y": 40.0,
+    "z": 36.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m110_gehaeuse_unterschale",
+   "name": "110 Gehaeuse_Unterschale",
+   "file": "assets/systeme/glb/m110_gehaeuse_unterschale.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 128.0,
+    "y": 108.0,
+    "z": 144.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m111_gehaeuse_oberschale",
+   "name": "111 Gehaeuse_Oberschale",
+   "file": "assets/systeme/glb/m111_gehaeuse_oberschale.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 128.0,
+    "y": 105.0,
+    "z": 140.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m112_gehaeuse_deckel",
+   "name": "112 Gehaeuse_Deckel",
+   "file": "assets/systeme/glb/m112_gehaeuse_deckel.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 128.0,
+    "y": 8.0,
+    "z": 140.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m113_messrahmen",
+   "name": "113 Messrahmen",
+   "file": "assets/systeme/glb/m113_messrahmen.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 83.0,
+    "y": 122.0,
+    "z": 102.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m114_festrahmen",
+   "name": "114 Festrahmen",
+   "file": "assets/systeme/glb/m114_festrahmen.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 93.0,
+    "y": 32.0,
+    "z": 100.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m115_portalfuss_1",
+   "name": "115 Portalfuss_1",
+   "file": "assets/systeme/glb/m115_portalfuss_1.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 90.0,
+    "y": 42.0,
+    "z": 90.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m115_portalfuss_2",
+   "name": "115 Portalfuss_2",
+   "file": "assets/systeme/glb/m115_portalfuss_2.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 90.0,
+    "y": 42.0,
+    "z": 90.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m116_portalstrebe_1",
+   "name": "116 Portalstrebe_1",
+   "file": "assets/systeme/glb/m116_portalstrebe_1.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 140.0,
+    "y": 31.0,
+    "z": 30.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m116_portalstrebe_2",
+   "name": "116 Portalstrebe_2",
+   "file": "assets/systeme/glb/m116_portalstrebe_2.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 140.0,
+    "y": 31.0,
+    "z": 30.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m117_portalquerhaupt",
+   "name": "117 Portalquerhaupt",
+   "file": "assets/systeme/glb/m117_portalquerhaupt.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 244.0,
+    "y": 22.0,
+    "z": 110.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m118_schneckenrad",
+   "name": "118 Schneckenrad",
+   "file": "assets/systeme/glb/m118_schneckenrad.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 21.4,
+    "y": 10.0,
+    "z": 21.9
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m119_schnecke",
+   "name": "119 Schnecke",
+   "file": "assets/systeme/glb/m119_schnecke.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 16.0,
+    "y": 16.0,
+    "z": 47.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m120_traversenarm",
+   "name": "120 Traversenarm",
+   "file": "assets/systeme/glb/m120_traversenarm.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 14.0,
+    "y": 12.0,
+    "z": 99.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m121_traversenlager",
+   "name": "121 Traversenlager",
+   "file": "assets/systeme/glb/m121_traversenlager.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 48.0,
+    "y": 61.0,
+    "z": 40.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m123_klemmring_fangsicherung",
+   "name": "123 Klemmring_Fangsicherung",
+   "file": "assets/systeme/glb/m123_klemmring_fangsicherung.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 132.0,
+    "y": 132.0,
+    "z": 8.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m125_fuss_messstrecke_1",
+   "name": "125 Fuss_Messstrecke_1",
+   "file": "assets/systeme/glb/m125_fuss_messstrecke_1.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 110.0,
+    "y": 107.0,
+    "z": 110.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m125_fuss_messstrecke_2",
+   "name": "125 Fuss_Messstrecke_2",
+   "file": "assets/systeme/glb/m125_fuss_messstrecke_2.glb",
+   "process": "FDM",
+   "material": "PETG",
+   "bbox_mm": {
+    "x": 110.0,
+    "y": 107.0,
+    "z": 110.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m201_modellwelle_8h6",
+   "name": "Modellwelle_8h6",
+   "file": "assets/systeme/glb/m201_modellwelle_8h6.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 8.0,
+    "y": 142.0,
+    "z": 8.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m202_lager_608_1",
+   "name": "Lager_608_1",
+   "file": "assets/systeme/glb/m202_lager_608_1.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 22.0,
+    "y": 7.0,
+    "z": 22.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m202_lager_608_2",
+   "name": "Lager_608_2",
+   "file": "assets/systeme/glb/m202_lager_608_2.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 22.0,
+    "y": 7.0,
+    "z": 22.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m203_stab_3_0.25",
+   "name": "Stab_3_0.25",
+   "file": "assets/systeme/glb/m203_stab_3_0.25.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 3.0,
+    "y": 100.0,
+    "z": 3.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m203_stab_3_0.4",
+   "name": "Stab_3_0.4",
+   "file": "assets/systeme/glb/m203_stab_3_0.4.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 3.0,
+    "y": 100.0,
+    "z": 3.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m204_zelle_500_1",
+   "name": "Zelle_500_1",
+   "file": "assets/systeme/glb/m204_zelle_500_1.glb",
+   "process": "Kaufteil",
+   "material": "ELEKTRONIK",
+   "bbox_mm": {
+    "x": 12.7,
+    "y": 12.7,
+    "z": 80.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m204_zelle_500_2",
+   "name": "Zelle_500_2",
+   "file": "assets/systeme/glb/m204_zelle_500_2.glb",
+   "process": "Kaufteil",
+   "material": "ELEKTRONIK",
+   "bbox_mm": {
+    "x": 12.7,
+    "y": 12.7,
+    "z": 80.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m205_zelle_100",
+   "name": "Zelle_100",
+   "file": "assets/systeme/glb/m205_zelle_100.glb",
+   "process": "Kaufteil",
+   "material": "ELEKTRONIK",
+   "bbox_mm": {
+    "x": 12.7,
+    "y": 55.0,
+    "z": 12.7
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m206_motor_nema14",
+   "name": "Motor_NEMA14",
+   "file": "assets/systeme/glb/m206_motor_nema14.glb",
+   "process": "Kaufteil",
+   "material": "KAUFTEIL",
+   "bbox_mm": {
+    "x": 35.2,
+    "y": 35.2,
+    "z": 28.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m207_alu_30x60_-1",
+   "name": "Alu_30x60_-1",
+   "file": "assets/systeme/glb/m207_alu_30x60_-1.glb",
+   "process": "Kaufteil",
+   "material": "ALU",
+   "bbox_mm": {
+    "x": 60.0,
+    "y": 447.0,
+    "z": 30.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m207_alu_30x60_1",
+   "name": "Alu_30x60_1",
+   "file": "assets/systeme/glb/m207_alu_30x60_1.glb",
+   "process": "Kaufteil",
+   "material": "ALU",
+   "bbox_mm": {
+    "x": 60.0,
+    "y": 447.0,
+    "z": 30.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m208_pmma_fenster_1",
+   "name": "PMMA_Fenster_1",
+   "file": "assets/systeme/glb/m208_pmma_fenster_1.glb",
+   "process": "Kaufteil",
+   "material": "PMMA",
+   "bbox_mm": {
+    "x": 3.0,
+    "y": 102.0,
+    "z": 102.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m208_pmma_fenster_2",
+   "name": "PMMA_Fenster_2",
+   "file": "assets/systeme/glb/m208_pmma_fenster_2.glb",
+   "process": "Kaufteil",
+   "material": "PMMA",
+   "bbox_mm": {
+    "x": 3.0,
+    "y": 102.0,
+    "z": 102.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m209_traversenachse_6x1",
+   "name": "Traversenachse_6x1",
+   "file": "assets/systeme/glb/m209_traversenachse_6x1.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 6.0,
+    "y": 87.0,
+    "z": 6.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m210_zugstab_6_-1",
+   "name": "Zugstab_6_-1",
+   "file": "assets/systeme/glb/m210_zugstab_6_-1.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 6.0,
+    "y": 212.0,
+    "z": 6.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m210_zugstab_6_1",
+   "name": "Zugstab_6_1",
+   "file": "assets/systeme/glb/m210_zugstab_6_1.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 6.0,
+    "y": 212.0,
+    "z": 6.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m211_stabgelenk_1",
+   "name": "Stabgelenk_1",
+   "file": "assets/systeme/glb/m211_stabgelenk_1.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 30.0,
+    "y": 0.6,
+    "z": 0.6
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m211_stabgelenk_2",
+   "name": "Stabgelenk_2",
+   "file": "assets/systeme/glb/m211_stabgelenk_2.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 30.0,
+    "y": 0.6,
+    "z": 0.6
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m211_stabgelenk_3",
+   "name": "Stabgelenk_3",
+   "file": "assets/systeme/glb/m211_stabgelenk_3.glb",
+   "process": "Kaufteil",
+   "material": "STAHL",
+   "bbox_mm": {
+    "x": 0.6,
+    "y": 0.6,
+    "z": 30.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": false,
+   "note": ""
+  },
+  {
+   "id": "m130_austrittsdiffusor",
+   "name": "Austrittsdiffusor A1 (Platzhalter)",
+   "file": "assets/systeme/glb/m130_austrittsdiffusor.glb",
+   "process": "noch nicht konstruiert",
+   "material": "PLATZHALTER",
+   "bbox_mm": {
+    "x": 225.8,
+    "y": 225.9,
+    "z": 393.0
+   },
+   "systems": [
+    "mess"
+   ],
+   "placeholder": true,
+   "note": "Zugesagt (Schnittstellen.md A1), Konzeptmasse"
+  },
+  {
+   "id": "k_einlauf",
+   "name": "Einlaufglocke (Platzhalter)",
+   "file": "assets/systeme/glb/k_einlauf.glb",
+   "process": "noch nicht als Volumenkoerper im Repo",
+   "material": "PLATZHALTER",
+   "bbox_mm": {
+    "x": 381.0,
+    "y": 381.0,
+    "z": 62.5
+   },
+   "systems": [
+    "kanal"
+   ],
+   "placeholder": true,
+   "note": "Konzeptmasse der Messeinrichtung, wird durch die Handkonstruktion ersetzt"
+  },
+  {
+   "id": "k_beruhigungskammer",
+   "name": "Beruhigungskammer (Platzhalter)",
+   "file": "assets/systeme/glb/k_beruhigungskammer.glb",
+   "process": "noch nicht als Volumenkoerper im Repo",
+   "material": "PLATZHALTER",
+   "bbox_mm": {
+    "x": 256.0,
+    "y": 256.0,
+    "z": 200.0
+   },
+   "systems": [
+    "kanal"
+   ],
+   "placeholder": true,
+   "note": "Konzeptmasse der Messeinrichtung, wird durch die Handkonstruktion ersetzt"
+  },
+  {
+   "id": "k_duese",
+   "name": "Duese (Platzhalter)",
+   "file": "assets/systeme/glb/k_duese.glb",
+   "process": "noch nicht als Volumenkoerper im Repo",
+   "material": "PLATZHALTER",
+   "bbox_mm": {
+    "x": 256.0,
+    "y": 256.0,
+    "z": 250.0
+   },
+   "systems": [
+    "kanal"
+   ],
+   "placeholder": true,
+   "note": "Konzeptmasse der Messeinrichtung, wird durch die Handkonstruktion ersetzt"
+  },
+  {
+   "id": "k_diffusor",
+   "name": "Diffusor (Platzhalter)",
+   "file": "assets/systeme/glb/k_diffusor.glb",
+   "process": "noch nicht als Volumenkoerper im Repo",
+   "material": "PLATZHALTER",
+   "bbox_mm": {
+    "x": 155.9,
+    "y": 155.7,
+    "z": 236.1
+   },
+   "systems": [
+    "kanal"
+   ],
+   "placeholder": true,
+   "note": "Konzeptmasse der Messeinrichtung, wird durch die Handkonstruktion ersetzt"
+  }
+ ]
+}

@@ -342,6 +342,22 @@ source .venv/bin/activate
 python scripts/export_viewer_assets.py
 ```
 
+Ansichtswahl **Alles / Windkanal / Messeinrichtung / Turbine** (oben im
+Viewer): Die Teile der Messeinrichtung und des Windkanals kommen aus
+`web/assets/systeme/` (eigener Ordner, damit `export_viewer_assets.py`
+sie nicht loescht). Neu erzeugen, wenn sich die Messeinrichtung oder die
+Handkonstruktion geaendert hat:
+
+```bash
+python scripts/export_viewer_systeme.py --mess ../wk-mess/messeinrichtung
+```
+
+Die Messeinrichtung wird aus ihren eigenen Koordinaten in die des
+Ventilators umgerechnet (Diffusoraustritt auf dem Diffusorflansch,
+z = -50). Handteile aus `konstruktion-hand/` werden nur uebernommen,
+wenn sie geschlossene Volumenkoerper in Ventilatorkoordinaten sind;
+sonst steht dort ein durchsichtiger Platzhalter mit den Konzeptmassen.
+
 Lokal testen (ohne systemd):
 
 ```bash

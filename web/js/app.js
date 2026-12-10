@@ -125,6 +125,11 @@ function loadPart(meta) {
 
       const caps = [];
       for (const mesh of meshes) {
+        if (meta.placeholder || mesh.material.transparent) {
+          // Durchsichtige Huellen (Platzhalter, PMMA) sollen nichts dahinter verdecken
+          mesh.material.depthWrite = false;
+          mesh.renderOrder = 5;
+        }
         mesh.material.clippingPlanes = activeClipPlanes;
         mesh.material.clipShadows = false;
         group.add(mesh);
@@ -146,6 +151,7 @@ function loadPart(meta) {
       }
 
       assemblyGroup.add(group);
+      if (!meta.systems) meta.systems = ["turbine"];
       parts.push({ meta, group, meshes, caps, visible: true });
       resolve();
     }, undefined, reject);
@@ -154,24 +160,67 @@ function loadPart(meta) {
 
 let explosionStages = [];
 
-async function loadAll(manifest) {
+let allOrdered = [];
+
+async function loadAll(manifest, extra) {
   explosionStages = (manifest.explosion && manifest.explosion.stages) || [];
   const ordered = [...manifest.parts].sort((a, b) => a.montage_order - b.montage_order);
-  for (const meta of ordered) {
-    try {
-      await loadPart(meta);
-    } catch (e) {
-      console.error("Konnte Bauteil nicht laden:", meta.id, e);
-    }
-  }
-  applySectionState();
-  frameCamera();
-  buildPartsList(ordered);
+  // Zusatzteile (Messeinrichtung, Windkanal) aus assets/systeme/systeme.json,
+  // erzeugt von scripts/export_viewer_systeme.py; sie haben keine Montagenummer
+  // und keine Explosionswege.
+  const extraParts = (extra && extra.parts) || [];
+  allOrdered = [...ordered, ...extraParts];
+  await Promise.all(allOrdered.map((meta) => loadPart(meta).catch((e) => {
+    console.error("Konnte Bauteil nicht laden:", meta.id, e);
+  })));
+  document.getElementById("systemBar").hidden = extraParts.length === 0;
+  applySystem(currentSystem);
   document.getElementById("loading").hidden = true;
 }
 
+/* ---------------------------------------------------------------------
+ * Ansichtswahl: Alles / Windkanal / Messeinrichtung / Turbine
+ * ------------------------------------------------------------------- */
+
+let currentSystem = "alle";
+const SYSTEM_HINT = {
+  kanal: "Durchsichtig: Platzhalter mit Konzeptmaßen, bis die Handkonstruktion als Volumenkörper im Repo liegt. Messstrecke: KI-Referenz.",
+  mess: "Austrittsdiffusor: Platzhalter, noch nicht konstruiert. Messstrecke 101/102: KI-Referenz für die Handzeichnung.",
+};
+
+function inSystem(p) {
+  return currentSystem === "alle" || p.meta.systems.includes(currentSystem);
+}
+
+function applySystem(sys) {
+  currentSystem = sys;
+  document.querySelectorAll("#systemBar .sys-btn").forEach((b) =>
+    b.classList.toggle("active", b.dataset.sys === sys));
+  for (const p of parts) p.group.visible = inSystem(p) && p.visible;
+  const hint = document.getElementById("systemHint");
+  const anyPlaceholder = parts.some((p) => inSystem(p) && p.meta.placeholder);
+  hint.textContent = SYSTEM_HINT[sys] || (anyPlaceholder ? "Durchsichtige Teile sind Platzhalter." : "");
+  hint.hidden = !hint.textContent;
+  buildPartsList(allOrdered.filter((m) => {
+    const p = parts.find((q) => q.meta.id === m.id);
+    return p && inSystem(p);
+  }));
+  applySectionState();
+  frameCamera();
+}
+
+document.querySelectorAll("#systemBar .sys-btn").forEach((b) =>
+  b.addEventListener("click", () => applySystem(b.dataset.sys)));
+
+function visibleBounds() {
+  const box = new THREE.Box3();
+  for (const p of parts) if (p.group.visible) box.expandByObject(p.group);
+  if (box.isEmpty()) box.setFromObject(assemblyGroup);
+  return box;
+}
+
 function frameCamera() {
-  modelBounds = new THREE.Box3().setFromObject(assemblyGroup);
+  modelBounds = visibleBounds();
   const sphere = new THREE.Sphere();
   modelBounds.getBoundingSphere(sphere);
   const center = sphere.center;
@@ -232,6 +281,8 @@ const MATERIAL_SWATCH = {
   STAHLBLECH_VERZINKT: "#c3cad0", KAUFTEIL: "#2a2c30",
   TPU68D: "#2f6f8f", GUMMI: "#dbdbd1",
   ELEKTRONIK: "#1a7338",
+  PLA: "#e6732a", ALU: "#c7ccd3", STAHL: "#b3b8bf", PMMA: "#bfe6ff",
+  HAND: "#ccbd9e", PLATZHALTER: "#73ccf2",
 };
 
 function buildPartsList(ordered) {
@@ -242,6 +293,7 @@ function buildPartsList(ordered) {
     if (!partObj) continue;
 
     const li = document.createElement("li");
+    if (meta.placeholder) li.classList.add("placeholder");
 
     const swatch = document.createElement("span");
     swatch.className = "swatch";
@@ -254,7 +306,7 @@ function buildPartsList(ordered) {
 
     const cb = document.createElement("input");
     cb.type = "checkbox";
-    cb.checked = true;
+    cb.checked = partObj.visible;
     cb.addEventListener("change", () => {
       partObj.group.visible = cb.checked;
       partObj.visible = cb.checked;
@@ -266,11 +318,11 @@ function buildPartsList(ordered) {
 }
 
 document.getElementById("partsShowAll").addEventListener("click", () => {
-  for (const p of parts) p.group.visible = true;
+  for (const p of parts) if (inSystem(p)) { p.group.visible = true; p.visible = true; }
   document.querySelectorAll("#partsList input[type=checkbox]").forEach((c) => (c.checked = true));
 });
 document.getElementById("partsHideAll").addEventListener("click", () => {
-  for (const p of parts) p.group.visible = false;
+  for (const p of parts) if (inSystem(p)) { p.group.visible = false; p.visible = false; }
   document.querySelectorAll("#partsList input[type=checkbox]").forEach((c) => (c.checked = false));
 });
 
@@ -285,7 +337,10 @@ function showInfo(partObj) {
   document.getElementById("infoProcess").textContent = m.process;
   document.getElementById("infoBbox").textContent =
     `${m.bbox_mm.x} × ${m.bbox_mm.y} × ${m.bbox_mm.z} mm`;
-  document.getElementById("infoOrder").textContent = `${m.montage_order}`;
+  document.getElementById("infoOrder").textContent = m.montage_order != null ? `${m.montage_order}` : "—";
+  const noteDt = document.getElementById("infoNoteDt"), noteDd = document.getElementById("infoNote");
+  noteDd.textContent = m.note || "";
+  noteDt.hidden = noteDd.hidden = !m.note;
   openSheet("infoCard");
 }
 
@@ -410,9 +465,11 @@ sectionAxisBtns.forEach((btn) => {
  * Start
  * ------------------------------------------------------------------- */
 
-fetch("assets/parts.json")
-  .then((r) => r.json())
-  .then((manifest) => loadAll(manifest))
+Promise.all([
+  fetch("assets/parts.json").then((r) => r.json()),
+  fetch("assets/systeme/systeme.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+])
+  .then(([manifest, extra]) => loadAll(manifest, extra))
   .catch((e) => {
     console.error(e);
     document.getElementById("loading").textContent = "Fehler beim Laden der Baugruppe.";
