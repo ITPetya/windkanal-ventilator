@@ -234,3 +234,129 @@ Grund: Ein Ventilator, der nach einem Netzaussetzer von allein wieder
 anläuft, ist eine Gefahr, und zwar genau dann, wenn jemand deshalb an
 der Anlage steht. Der Not-Aus des Ventilators bleibt unangetastet, das
 hier ist nur die Kleinspannungsseite.
+
+### E18: Der Messknoten spricht über USB, nicht über WLAN
+
+Der Knoten hängt am USB-Kabel des Messrechners und schickt JSON-Zeilen
+bei 921600 Baud. Kein WLAN, kein eigener Webserver im Knoten.
+
+Gründe, in der Reihenfolge ihres Gewichts:
+
+1. **Der Ventilator hat schon ein WLAN.** Ein zweiter Knoten im selben
+   Raum, der auf demselben Kanal funkt, wäre eine neue Fehlerquelle
+   mitten in der Messung. Fällt die Verbindung während einer Mittelung
+   aus, ist der Punkt verloren.
+2. **Die Mittelung braucht gleichmäßige Takte.** Die Zellen laufen mit
+   80 Werten je Sekunde; der Knoten mittelt selbst und schickt nur das
+   Ergebnis. Über USB ist die Verzögerung konstant, über WLAN nicht.
+3. Das Kabel ist sowieso da: der Knoten wird darüber auch versorgt
+   (E19).
+4. Man kann mitlesen. `pio device monitor` zeigt das Protokoll im
+   Klartext, und das spart bei der Fehlersuche mehr Zeit, als die
+   Bandbreite kostet (300 Zeichen je Datensatz, 10 Hz, also 3 kByte/s
+   von 92 kByte/s).
+
+Preis: Der Messrechner muss neben der Messstrecke stehen. Das tut er
+ohnehin, weil dort bedient wird.
+
+### E19: Zwei Versorgungen, ein Sternpunkt, Motoren abschaltbar
+
+ESP32 und alle Sensoren hängen an den 5 V des USB-Kabels (etwa 120 mA);
+die beiden Schrittmotoren hängen an einem Steckernetzteil 12 V / 2 A.
+Die Massen treffen sich an **einem** Punkt auf der Knotenplatine.
+
+Grund: Die TMC2209 ziehen Stromspitzen im Kilohertzbereich. Die
+Waagenbrücken liefern Millivolt. Beides an einem Netzteil wäre
+vermeidbares Rauschen. Dazu kommt ein Vorteil, der beim Aufschreiben
+erst aufgefallen ist und den Ausschlag gegeben hat: **zur Kalibrierung
+zieht man das Steckernetzteil.** Dann gibt es im ganzen Aufbau keine
+Stellenergie mehr, und die Waage hängt an einem System, das sich nicht
+bewegen kann. Das ist einfacher und sicherer als jede Freigabelogik in
+Software.
+
+Der ruhige 3,3-V-Zweig für die Zellen kommt aus einem eigenen Linear-
+regler, nicht aus dem 3V3 des DevKits. Zusätzlicher Grund für 3,3 V an
+den HX711 statt der üblichen 5 V: die Datenleitungen gehen damit direkt
+auf den ESP32, ohne Pegelwandler. Dass die Brückenspannung dabei von
+4,3 auf 3,0 V sinkt, kostet nichts, weil der HX711 verhältnisbildend
+arbeitet: 500 g Messbereich bleiben bei 3,0 V Erregung mit etwa
+8 mg auflösbar, also 0,08 mN gegen 2,5 mN Rauschen aus der Mechanik.
+
+### E20: TMC2209 im Standalone-Betrieb, UART verdrahtet und ungenutzt
+
+Mikroschritte über die Jumper MS1 und MS2 (16), Strom über das
+Potentiometer. Die UART-Leitungen sind verdrahtet (GPIO16 und 17 mit
+1 kOhm in Reihe), werden aber nicht benutzt.
+
+Grund: Für die Register des TMC2209 (IHOLD_IRUN, CHOPCONF, Aufbau und
+Prüfsumme der Datagramme) habe ich kein Datenblatt zur Hand, und der
+Auftrag ist eindeutig: keine erfundenen Datenblattwerte. **Erfundene
+Registerwerte sind schlimmer als ein Jumper**, weil sie aussehen wie
+eine Einstellung. Was UART brächte, braucht der Knoten nicht: die
+Endschalter sind da, und die Treiber werden nach jeder Fahrt ganz
+abgeschaltet.
+
+Auf die Messliste gehört: Stromeinstellung je Achse (Zielwerte 0,3 A
+für den NEMA14 am Winkelantrieb, 0,5 A für den NEMA17 an der Traverse)
+und die Frage, ob die Traverse ohne Haltestrom stehen bleibt
+(ANNAHME 34).
+
+### E21: Keine Fremdbibliothek in der Firmware
+
+HX711, AS5048A, BME280, SDP810 und TCA9548A sind selbst geschrieben,
+zusammen etwa 350 Zeilen.
+
+Gründe: Erstens hat der Knoten drei HX711 mit **gemeinsamem Takt**, die
+gleichzeitig gelesen werden müssen; die üblichen Bibliotheken takten je
+Modul und lesen zeitversetzt, was bei einer schwingenden Waage genau
+das Falsche ist. Zweitens ist jede Abhängigkeit ein Grund, warum am
+Prüfungstag nichts übersetzt. Drittens muss die Rechnung ohne Hardware
+prüfbar sein, und dafür muss sie im eigenen Code liegen.
+
+Die Umrechnung des BME280 ist dabei absichtlich **nicht**
+umgeschrieben, sondern 1:1 die Ganzzahlvariante aus dem Datenblatt. Die
+Reihenfolge der Verschiebungen gehört zum Verfahren.
+
+### E22: Trennung in `lib/kern` und `src/hal`, geprüft mit Zig
+
+In `lib/kern` steht die Rechnung (Mittelwert, Entprellung, Winkel,
+Zellen, Rampe, Überwachung, Protokoll, Sensorumrechnung), in `src/hal`
+stehen die Register. `kern` kennt weder Arduino noch Wire noch SPI und
+läuft deshalb auf dem Rechner: 191 Prüfungen, Laufzeit unter einer
+Sekunde.
+
+Dafür fehlte ein Übersetzer: auf dieser Maschine ist **kein g++
+installiert**, und ein Systempaket nachzuinstallieren hätte außerhalb
+des Projekts geändert. Lösung ohne Systemeingriff: `pip install
+ziglang` in die bestehende Umgebung des Projekts, Zig bringt einen
+vollständigen C++-Übersetzer mit. `test/run_host_tests.sh` nimmt, was
+da ist: g++, clang++ oder Zig. Auf einer normalen Maschine läuft
+derselbe Test mit `pio test -e native`.
+
+Ebenfalls in die Umgebung installiert: PlatformIO 6.2 (für
+`pio run`). Beides sind Werkzeuge, keine Projektänderung; die Firmware
+selbst hat keine Abhängigkeit darüber hinaus.
+
+### E23: Beide Berührungsringe auf einem Eingang
+
+Die Ringe in Decke und Boden liegen parallel auf GPIO32, der
+Traversenarm auf GPIO15.
+
+Grund: Für die Messung zählt nur, **dass** eine Scheibe anliegt, nicht
+welche; ein ungültiger Punkt ist in beiden Fällen ungültig. Welche
+Tasche es ist, findet man bei der Inbetriebnahme mit dem Finger, und
+genau so ist die Prüfung in Konzept 4.4 auch beschrieben. Der freie Pin
+bleibt damit für etwas übrig, das ihn wirklich braucht; am ESP32 sind
+es nach Abzug von Flash-, Strapping- und Nur-Eingang-Pins nur 20.
+
+### E24: Die Flaggenbits werden gegen die Firmware geprüft
+
+`messknoten.FLAGGE` in Python und `Flagge` in
+`firmware/lib/kern/Sicherheit.h` müssen dieselben Bits sein. Statt es
+in einen Kommentar zu schreiben, liest ein Test die Header-Datei und
+vergleicht beide Listen in beide Richtungen.
+
+Grund: Das ist der Fehler, der sonst mit Sicherheit passiert, und er
+fällt im Betrieb nicht auf. Eine falsch gedeutete Berührung heißt, dass
+ein Punkt mit Kraftnebenschluss als gültig in die Polare geht, und das
+ist nach Konzept 4.4 die gefährlichste Fehlerart im ganzen Aufbau.

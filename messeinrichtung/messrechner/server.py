@@ -52,8 +52,13 @@ class Anlage:
 
     def __init__(self, k: konfig.Konfig):
         self.k = k
-        self.knoten = messknoten.SimMessknoten() if k.simulation else \
-            messknoten.HardwareMessknoten("")
+        if k.simulation:
+            self.knoten = messknoten.SimMessknoten()
+        else:
+            self.knoten = messknoten.HardwareMessknoten(
+                k.messknoten.geraet, k.messknoten.baud,
+                k.messknoten.zeitlimit_s, k.messknoten.n_je_zaehler)
+            self.knoten.anmelden()
         if k.ventilator.aktiv and not k.simulation:
             self.vent = ventilator.Client(k.ventilator.basis,
                                           k.ventilator.passwort,
@@ -309,11 +314,15 @@ def main():
     p.add_argument("--hardware", action="store_true",
                    help="echter Messknoten und echter Ventilator")
     p.add_argument("--ventilator", default=None, help="Adresse der Steuerung")
+    p.add_argument("--knoten", default=None,
+                   help="serielle Schnittstelle des Messknotens, z. B. /dev/ttyUSB0")
     a = p.parse_args()
     k = konfig.Konfig.laden(a.konfig)
     k.simulation = not a.hardware
     if a.ventilator:
         k.ventilator.basis = a.ventilator
+    if a.knoten:
+        k.messknoten.geraet = a.knoten
     server, anlage = starte(k, a.port)
     hafen = server.server_address[1]
     print(f"Messrechner auf http://localhost:{hafen}")

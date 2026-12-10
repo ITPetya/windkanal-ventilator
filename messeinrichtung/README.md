@@ -28,6 +28,9 @@ messeinrichtung/
                              konstruktion-hand/ mit Urteil
   docs/Messrechner.md      - Etappe M3: Messrechner und Weboberflaeche
                              starten, Tabs, Regelung, Datenformat, Tests
+  docs/Elektroschema_Messknoten.md - Etappe M2: Verdrahtung, Pinbelegung,
+                             Sicherungen, Pruefung vor dem Einschalten
+                             (nur Kleinspannung)
   docs/Nachtprotokoll.md   - Entscheidungen der Nachtsitzung
   docs/Montage.md          - Etappe M1: Druckempfehlungen je Teil,
                              Kaufteile, Montagereihenfolge mit Pruefung
@@ -61,7 +64,13 @@ messeinrichtung/
     datenformat.py         - Schreiben, Lesen und Pruefen der Messreihen
     server.py              - HTTP-Server und Schnittstelle der Oberflaeche
     web/                   - Oberflaeche (ein HTML, ein CSS, ein JS)
-    tests/                 - 75 Tests, Aufruf siehe docs/Messrechner.md
+    tests/                 - 93 Tests, Aufruf siehe docs/Messrechner.md
+  firmware/                - Etappe M2, Firmware des Messknotens (ESP32)
+    lib/kern/              - Rechnung, hardwareunabhaengig, 191 Pruefungen
+    src/, src/hal/         - Schleife und Treiber (HX711, AS5048A,
+                             TMC2209, BME280, SDP810, TCA9548A)
+    test/                  - Tests auf dem Rechner, ohne Hardware
+    README.md              - Protokoll, Aufbau, was geprueft ist
   out/konzept.json         - Ergebnis des Rechenskripts
   out/teile.json           - Masse, Volumen und Dateinamen aller Teile
   out/messreihen/          - gemessene oder simulierte Messreihen
@@ -82,6 +91,14 @@ Messrechner starten (ohne Hardware, nur Standardbibliothek):
 cd messeinrichtung
 python -m messrechner.server --sim        # dann http://localhost:8088
 python -m unittest discover -s messrechner/tests -t .
+```
+
+Firmware des Messknotens uebersetzen und pruefen (braucht PlatformIO):
+
+```bash
+cd messeinrichtung/firmware
+pio run -e esp32_messknoten      # uebersetzt, 25 % Flash, 8 % RAM
+test/run_host_tests.sh           # 191 Pruefungen der Logik, ohne Hardware
 ```
 
 `konzept_rechnung.py` braucht nur die Standardbibliothek und liest die
@@ -112,7 +129,16 @@ mit `scripts/pruefe_handteile.py` (`docs/Pruefung_Handteile.md`).
       Montagereihenfolge in `docs/Montage.md`. Sieben Festlegungen des
       Konzepts haben sich dabei geaendert, zwei davon waren falsch:
       `docs/Konzept.md` Abschnitt 16.
-- [ ] M2 Elektronik und Firmware des Messknotens
+- [~] **M2 Elektronik und Firmware** (soweit ohne Hardware moeglich):
+      Elektroschema des Messknotens (nur Kleinspannung, zwei getrennte
+      Versorgungen, ein Sternpunkt), Pinbelegung mit Begruendung,
+      Stueckliste, Pruefliste vor dem ersten Einschalten; Firmware
+      uebersetzt (ESP32-DevKitC V4, Arduino, 332 kByte Flash) mit 191
+      Pruefungen der hardwareunabhaengigen Logik; Gegenstelle im
+      Messrechner (`messrechner.HardwareMessknoten`) gegen eine
+      nachgebaute Firmware ueber ein Pseudoterminal geprueft. Offen:
+      alles, was Hardware braucht (Register, Zeiten, Drehrichtungen),
+      siehe `firmware/README.md` Abschnitt 6.
 - [x] **M3 Messrechner** (soweit ohne Hardware moeglich): Regelung auf
       konstante Reynoldszahl, Ablaufsteuerung mit Hin- und Rueckweg,
       Wandkorrekturen und deren Umkehrung, Nachlaufauswertung,

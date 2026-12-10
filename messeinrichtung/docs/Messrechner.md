@@ -26,8 +26,9 @@ Nützliche Schalter:
 |---|---|
 | `--port 9000` | anderer Port |
 | `--sim` | Simulationsbetrieb (Vorgabe) |
-| `--hardware` | echter Messknoten und echte Ventilatorsteuerung (ab M2) |
+| `--hardware` | echter Messknoten und echte Ventilatorsteuerung |
 | `--ventilator http://windkanal.local` | Adresse der Steuerung |
+| `--knoten /dev/ttyUSB0` | serielle Schnittstelle des Messknotens |
 | `--konfig meine.json` | Konfiguration aus einer Datei |
 
 Eine Messreihe startet man im Tab **Ablauf**: Profil, Reynoldszahl,
@@ -154,7 +155,7 @@ cd messeinrichtung
 python -m unittest discover -s messrechner/tests -t .
 ```
 
-75 Tests, Laufzeit etwa 80 s. Sie prüfen unter anderem:
+93 Tests, Laufzeit etwa 80 s. Sie prüfen unter anderem:
 
 - die Wandkorrektur gegen die Tabelle in `Konzept.md` 3.3 und gegen
   ihre eigene Umkehrung,
@@ -170,12 +171,22 @@ python -m unittest discover -s messrechner/tests -t .
   offenem Fenster, bei falschem Gehäusedruck, bei nicht erreichbarer
   Reynoldszahl und auf Wunsch des Bedieners,
 - dass die gemessene Polare die eingesetzte Wahrheit auf 3 Prozent
-  trifft.
+  trifft,
+- den Hardware-Messknoten gegen eine nachgebaute Firmware über ein
+  Pseudoterminal: Anmelden, Kennlinien setzen, Rohwerte in Newton,
+  Warten auf den Stillstand, durchgerutschtes Schneckenrad,
+  Bootmeldungen des ESP32, schweigender Knoten,
+- dass die Flaggenbits in `messknoten.FLAGGE` mit
+  `firmware/lib/kern/Sicherheit.h` übereinstimmen (der Test liest die
+  Header-Datei).
 
 ## 9. Was noch fehlt
 
-- **Messknoten-Hardware** (`messknoten.HardwareMessknoten`): Etappe M2.
-  Die Schnittstelle steht, es sind sechs Methoden.
+- **Messknoten-Hardware**: Die Gegenstelle ist geschrieben
+  (`messknoten.HardwareMessknoten`, Protokoll in `firmware/README.md`)
+  und gegen eine nachgebaute Firmware geprüft. Was fehlt, ist der
+  Knoten selbst; alles Hardwarenahe steht in
+  `firmware/README.md`, Abschnitt 6.
 - **Kalibrierung**: Die Oberfläche führt durch die Schritte, die
   Eingabe der Messwerte und das Bestimmen der Matrix kommen mit der
   Hardware.

@@ -1179,6 +1179,15 @@ Die Zellenversorgung bekommt einen eigenen, ruhigen 3,3-V-Zweig; die
 Schrittmotoren hängen am 12-V-Zweig. Gemeinsamer Sternpunkt der Masse
 am Messknoten. Schema im Stil von `docs/Elektroschema.md` in Etappe M2.
 
+**Stand M2** (`docs/Elektroschema_Messknoten.md`, `firmware/`): Das
+Schema liegt vor, die Firmware ist übersetzt und geprüft, soweit es
+ohne Hardware geht. Zwei Festlegungen weichen von diesem Abschnitt ab
+und sind dort begründet: Der ESP32 und die Sensoren hängen am
+**USB-Kabel des Messrechners**, das Steckernetzteil 12 V versorgt nur
+die Motoren (damit ist die Waage bei gezogenem Netzteil ohne jede
+Stellenergie); und der Knoten spricht **JSON-Zeilen über USB** statt
+über WLAN.
+
 ### 10.2 Messrechner und Ansteuerung des Ventilators
 
 Python auf dem vorhandenen Raspberry Pi (dort läuft schon der Viewer)

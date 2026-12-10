@@ -54,6 +54,18 @@ class Ablauf:
 
 
 @dataclass
+class Messknoten:
+    """Hardware-Messknoten (Etappe M2). Nur im Hardwarebetrieb benutzt."""
+    geraet: str = "/dev/ttyUSB0"      # unter Windows z. B. COM3
+    baud: int = 921600
+    zeitlimit_s: float = 2.0
+    # Newton je Zählschritt je Zelle, aus der Kalibrierung. Die Vorgabe
+    # 1,0 ist absichtlich falsch: ohne Kalibrierung sollen die Zahlen
+    # unbrauchbar aussehen und nicht plausibel.
+    n_je_zaehler: tuple = (1.0, 1.0, 1.0)
+
+
+@dataclass
 class Grenzen:
     """Abbruchbedingungen (Konzept 10.2, Punkt 6)."""
     q_min_pa: float = 50.0
@@ -70,6 +82,7 @@ class Konfig:
     ventilator: Ventilator = field(default_factory=Ventilator)
     regler: Regler = field(default_factory=Regler)
     ablauf: Ablauf = field(default_factory=Ablauf)
+    messknoten: Messknoten = field(default_factory=Messknoten)
     grenzen: Grenzen = field(default_factory=Grenzen)
     simulation: bool = True
     datenverzeichnis: str = "out/messreihen"
