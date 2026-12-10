@@ -1,0 +1,254 @@
+"""Druckfreigabe: erzeugt druckfreigabe/Platte_N/ mit Druckanweisung (PDF),
+stl/ (in Drucklage) und stp/ (Einbaulage) fuer alle freigegebenen Teile,
+dazu druckfreigabe.zip mit genau derselben Struktur.
+
+Freigegeben = konstruiert und von keiner offenen Messung oder Entscheidung
+mehr abhaengig. Der Status aller Teile steht in docs/Bauteilstatus.md.
+
+Aufruf: python scripts/druckfreigabe.py
+"""
+import datetime
+import pathlib
+import shutil
+import zipfile
+
+import matplotlib
+import numpy as np
+import trimesh
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.collections import PolyCollection  # noqa: E402
+from reportlab.lib import colors  # noqa: E402
+from reportlab.lib.pagesizes import A4  # noqa: E402
+from reportlab.lib.styles import ParagraphStyle  # noqa: E402
+from reportlab.lib.units import mm  # noqa: E402
+from reportlab.pdfbase import pdfmetrics  # noqa: E402
+from reportlab.pdfbase.ttfonts import TTFont  # noqa: E402
+from reportlab.platypus import (Image, Paragraph, SimpleDocTemplate, Spacer,  # noqa: E402
+                                Table, TableStyle)
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PARTS = ROOT / "out" / "parts"
+OUT = ROOT / "druckfreigabe"
+BED, GAP, EDGE = 256.0, 8.0, 4.0
+DATUM = "11.12.2026"
+REV = "Rev. 7"
+
+ROT = {
+    "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
+    "kopf": trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]),       # Oberseite (+y) aufs Bett
+    "achse": np.eye(4),                                                           # stromauf (-z) aufs Bett
+    "achse_umgekehrt": trimesh.transformations.rotation_matrix(np.pi, [1, 0, 0]),  # stromab (+z) aufs Bett
+}
+
+# Teil: Nr, Datei-Praefix, Name, Lage (Rotation), Text Lage, Schicht, Waende, Infill, Stuetzen, Hinweise, Nacharbeit
+T = {
+    "11": dict(name="Pruefstueck Flansch", rot="flach", lage="liegend", schicht="0,20 mm", waende="3 (1,2 mm)",
+               infill="20 %", stuetzen="Nein", hinweis="Testteil fuer Gewindeeinsaetze.",
+               nacharbeit="Einsatz probeweise einschmelzen (Temperatur und Tiefe pruefen, bevor die grossen Teile drankommen)."),
+    "19": dict(name="Zentrierlehre (Montagehilfe)", rot="achse", lage="stehend, Griffsteg unten", schicht="0,20 mm",
+               waende="3 (1,2 mm)", infill="100 %", stuetzen="Nein", hinweis="PETG oder PLA.", nacharbeit="keine"),
+    "20": dict(name="Ventilatortraeger", rot="flach", lage="liegend", schicht="0,20 mm", waende="4 (1,6 mm)",
+               infill="40 %", stuetzen="Nein", hinweis="",
+               nacharbeit="8 Gewindeeinsaetze M3: 4 Daempfer (unten), 4 Zugentlastungen (oben)."),
+    "23": dict(name="Kastendeckel", rot="kopf", lage="Oberseite unten (Rippen oben)", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="30 % Gyroid oder Kubisch", stuetzen="Nein",
+               hinweis="Rippen 17 x 2 mm stehen senkrecht.", nacharbeit="keine (Aufkleber \"230 V\")"),
+    "29": dict(name="Fuss", rot="flach", lage="Kontaktflaeche (Riffelung) unten, Zapfen oben", schicht="0,16 mm",
+               waende="massiv", infill="100 %", stuetzen="Nein",
+               hinweis="TPU for AMS 68D. Widerhaken am Zapfen 45 Grad angefast. Langsam drucken wie TPU ueblich.",
+               nacharbeit="keine"),
+    "31": dict(name="Einlaufduese (Einlaufschutz)", rot="achse_umgekehrt", lage="stehend, Flansch unten",
+               schicht="0,20 mm", waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
+               hinweis="PETG oder PLA. Nur fuer den Betrieb ohne Kanal (Probelauf). Die Ellipse oeffnet sich nach oben.",
+               nacharbeit="8 Einsaetze im Flansch, 6 Einsaetze an der Stirn."),
+    "33": dict(name="Not-Aus-Platte", rot="flach", lage="Unterseite unten", schicht="0,20 mm",
+               waende="4 (1,6 mm), Rand 6 Linien (2,4 mm)", infill="40 % Gyroid oder Kubisch", stuetzen="Nein",
+               hinweis="Senkungen 90 Grad an der Unterseite sind stuetzfrei. Schiene muss leicht in den Nutblock "
+                       "des Kastens gleiten.", nacharbeit="Grat am Rastnocken entfernen."),
+    "34": dict(name="Anschlussring", rot="achse", lage="Flansch unten (Stutzen nach oben)", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="100 %", stuetzen="Nein", hinweis="Wuelste mit 45-Grad-Flanken.",
+               nacharbeit="Grat innen an der Flanschkante entfernen (liegt am Gitter an). Montage mit den 6 "
+                          "Gitterschrauben, jetzt M3 x 12 ISO 4762."),
+    "35": dict(name="Austrittsdiffusor vorn", rot="achse", lage="Muffe unten (Kegel waechst nach oben)",
+               schicht="0,20 mm", waende="3 (1,2 mm)", infill="15 %", stuetzen="Nein",
+               hinweis="Brim 5 mm (hohes, duennes Teil). Hoehe 182 mm, vor dem Druck die Slicer-Vorschau pruefen.",
+               nacharbeit="6 Einsaetze M3 in den Teilungsflansch, Dichtband 5 x 3 in die Nut."),
+    "36": dict(name="Austrittsdiffusor hinten", rot="achse", lage="Teilungsflansch unten", schicht="0,20 mm",
+               waende="3 (1,2 mm)", infill="15 %", stuetzen="Nein", hinweis="Brim 5 mm empfohlen.",
+               nacharbeit="Mit 6 x M3 x 10 ISO 4762 an Teil 35."),
+    "37": dict(name="Diffusorsattel vorn", rot="flach", lage="Grundplatte unten (Steg steht)", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="30 % Gyroid oder Kubisch", stuetzen="Nein",
+               hinweis="Laschen mit Langloch liegen flach auf dem Bett.", nacharbeit="2 Fuesse 29 einsetzen."),
+    "38": dict(name="Diffusorsattel hinten", rot="flach", lage="Grundplatte unten (Steg steht)", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="30 % Gyroid oder Kubisch", stuetzen="Nein",
+               hinweis="Wie 37.", nacharbeit="2 Fuesse 29 einsetzen."),
+    "39": dict(name="Unterlegplatte", rot="flach", lage="liegend", schicht="0,20 mm", waende="massiv",
+               infill="100 %", stuetzen="Nein", hinweis="1 mm dick, Loch Ø4,6.", nacharbeit="keine"),
+}
+
+# Platten: Titel, Material, [(Nr, Anzahl auf dieser Platte)]
+PLATTEN = [
+    ("Ventilatortraeger und Not-Aus-Platte", "PETG", [("20", 1), ("33", 1)]),
+    ("Kastendeckel", "PETG", [("23", 1)]),
+    ("Austrittsdiffusor vorn", "PETG", [("35", 1)]),
+    ("Austrittsdiffusor hinten", "PETG", [("36", 1)]),
+    ("Diffusorsaettel und Unterlegplatten", "PETG", [("37", 1), ("38", 1), ("39", 21)]),
+    ("Anschlussring und Unterlegplatten", "PETG", [("34", 1), ("39", 19)]),
+    ("Einlaufduese", "PETG oder PLA", [("31", 1)]),
+    ("Zentrierlehre, Pruefstueck Flansch, Unterlegplatten", "PETG (Zentrierlehre auch PLA)", [("19", 1), ("11", 1), ("39", 8)]),
+    ("Fuesse", "TPU for AMS 68D", [("29", 16)]),
+]
+
+
+def quelle(nr, ext):
+    f = sorted(PARTS.glob(f"{nr}_*.{ext}"))
+    assert f, (nr, ext)
+    return f[0]
+
+
+def drucklage(nr):
+    m = trimesh.load(str(quelle(nr, "stl")))
+    m.apply_transform(ROT[T[nr]["rot"]])
+    m.apply_translation(-m.bounds[0])
+    return m
+
+
+def anordnen(items):
+    """Einfache Regalpackung auf dem Bett. items: [(nr, mesh, anzahl)] -> [(nr, mesh_verschoben)]"""
+    out = []
+    x = y = EDGE
+    zeile_h = 0.0
+    grosse = sorted([i for i in items if i[2] == 1], key=lambda i: -i[1].extents[1])
+    kleine = [i for i in items if i[2] > 1]
+    for nr, m, _ in grosse:
+        w, h = m.extents[:2]
+        if x + w > BED - EDGE + 1e-6:
+            x, y, zeile_h = EDGE, y + zeile_h + GAP, 0.0
+        mm_ = m.copy(); mm_.apply_translation([x, y, 0]); out.append((nr, mm_))
+        x += w + GAP; zeile_h = max(zeile_h, h)
+    # kleine Teile in die freien Flaechen (Raster), Kollision gegen Quader der grossen Teile
+    boxes = [o[1].bounds for o in out]
+    for nr, m, n in kleine:
+        w, h = m.extents[:2]
+        gesetzt = 0
+        yy = EDGE
+        while yy + h <= BED - EDGE and gesetzt < n:
+            xx = EDGE
+            vorher = gesetzt
+            while xx + w <= BED - EDGE and gesetzt < n:
+                frei = all(xx + w + 4 <= b[0][0] or xx - 4 >= b[1][0] or yy + h + 4 <= b[0][1] or yy - 4 >= b[1][1]
+                           for b in boxes)
+                if frei:
+                    mm_ = m.copy(); mm_.apply_translation([xx, yy, 0]); out.append((nr, mm_))
+                    boxes.append(mm_.bounds); gesetzt += 1
+                    xx += w + 4
+                else:
+                    xx += 4
+            yy += (h + 4) if gesetzt > vorher else 4
+        assert gesetzt == n, f"Teil {nr}: nur {gesetzt} von {n} passen"
+    for nr, m in out:
+        b = m.bounds
+        assert b[1][0] <= BED + 1e-6 and b[1][1] <= BED + 1e-6, (nr, b)
+    return out
+
+
+def bild(layout, pfad):
+    fig, ax = plt.subplots(figsize=(5.2, 5.2))
+    ax.add_patch(plt.Rectangle((0, 0), BED, BED, fill=False, lw=1.2, ec="#444"))
+    farben = plt.cm.tab10.colors
+    nrs = []
+    for nr, m in layout:
+        if nr not in nrs:
+            nrs.append(nr)
+        c = farben[nrs.index(nr) % 10]
+        top = m.triangles[m.face_normals[:, 2] > 0.3][:, :, :2]
+        ax.add_collection(PolyCollection(top, facecolors=[c], edgecolors="none", alpha=0.85))
+        cx, cy = m.bounds.mean(axis=0)[:2]
+        if m.extents[0] > 40:
+            ax.text(cx, cy, nr, ha="center", va="center", fontsize=11, weight="bold", color="black")
+    ax.set_xlim(-4, BED + 4); ax.set_ylim(-4, BED + 4); ax.set_aspect("equal")
+    ax.set_xticks([0, 64, 128, 192, 256]); ax.set_yticks([0, 64, 128, 192, 256])
+    ax.tick_params(labelsize=7); ax.set_title("Lage auf dem Bett (Draufsicht, 256 x 256 mm)", fontsize=9)
+    fig.tight_layout(); fig.savefig(pfad, dpi=160); plt.close(fig)
+
+
+def pdf(nummer, titel, material, inhalt, layout, ordner):
+    pdfmetrics.registerFont(TTFont("DV", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
+    pdfmetrics.registerFont(TTFont("DVB", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
+    H1 = ParagraphStyle("h1", fontName="DVB", fontSize=16, leading=20, spaceAfter=2)
+    H2 = ParagraphStyle("h2", fontName="DVB", fontSize=11, leading=14, spaceBefore=8, spaceAfter=3)
+    P = ParagraphStyle("p", fontName="DV", fontSize=8.6, leading=11.4)
+    S = ParagraphStyle("s", fontName="DV", fontSize=7.8, leading=10)
+    png = ordner / "_layout.png"
+    bild(layout, png)
+    el = [Paragraph(f"Druckanweisung Platte {nummer}: {titel}", H1),
+          Paragraph(f"Windkanal-Ventilator, {REV}, freigegeben am {DATUM}. Material: <b>{material}</b>. "
+                    "Drucker Bambu Lab P2S oder gleichwertig (Bauraum 256 x 256 mm), Düse 0,4 mm.", P),
+          Spacer(1, 4)]
+    kopf = ["Nr", "Bauteil", "Anz.", "Lage auf dem Bett", "Schicht", "Wände", "Infill", "Stützen"]
+    rows = [kopf]
+    for nr, n in inhalt:
+        t = T[nr]
+        rows.append([nr, Paragraph(t["name"], S), str(n), Paragraph(t["lage"], S), t["schicht"],
+                     Paragraph(t["waende"], S), Paragraph(t["infill"], S), t["stuetzen"]])
+    tab = Table(rows, colWidths=[9 * mm, 36 * mm, 10 * mm, 42 * mm, 15 * mm, 26 * mm, 24 * mm, 14 * mm], repeatRows=1)
+    tab.setStyle(TableStyle([("FONT", (0, 0), (-1, 0), "DVB", 8), ("FONT", (0, 1), (-1, -1), "DV", 8),
+                             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e6ebf2")),
+                             ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#999999")),
+                             ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    el += [tab, Spacer(1, 6), Image(str(png), width=95 * mm, height=95 * mm)]
+    el.append(Paragraph("Dateien", H2))
+    el.append(Paragraph("<b>stl/</b>: je Bauteil eine Datei, bereits in Drucklage gedreht. Teile mit Anzahl über 1 "
+                        "im Slicer vervielfachen. <b>stp/</b>: Konstruktion in Einbaulage, zum Nachmessen.", P))
+    el.append(Paragraph("Hinweise je Bauteil", H2))
+    for nr, _ in inhalt:
+        t = T[nr]
+        txt = t["hinweis"] or "keine"
+        el.append(Paragraph(f"<b>{nr} {t['name']}</b>: {txt} <b>Nacharbeit:</b> {t['nacharbeit']}", P))
+    el.append(Paragraph("Allgemein", H2))
+    for s in ["Im Slicer <b>X-Y-Lochkompensation = 0</b> lassen. Die Schrumpfung ist im CAD schon vorgehalten.",
+              "Die Teile haben an der Bettseite eine 0,4-mm-Fase gegen Elefantenfuß. Keine zusätzliche Kompensation.",
+              "Überhänge sind aus der Geometrie abgeschätzt, nicht simuliert: vor großen Teilen die Slicer-Vorschau prüfen.",
+              "Bett sauber, PETG mit Kleber oder Texturplatte nach Herstellerangabe. Erste Schicht langsam.",
+              "Gewindeeinsätze M3 mit dem Lötkolben einschmelzen, senkrecht und bündig. Vorher am Prüfstück 11 üben."]:
+        el.append(Paragraph("• " + s, P))
+    el.append(Paragraph("Nach dem Druck", H2))
+    el.append(Paragraph("Gedruckt am ____________  von ____________  Drucker ____________  Material/Farbe ____________", P))
+    el.append(Spacer(1, 3))
+    el.append(Paragraph("Danach in GitHub den Status der Teile in <b>docs/Bauteilstatus.md</b> von "
+                        "<b>freigegeben</b> auf <b>gedruckt</b> setzen (mit Datum).", P))
+    SimpleDocTemplate(str(ordner / f"Druckanweisung_Platte_{nummer}.pdf"), pagesize=A4,
+                      leftMargin=14 * mm, rightMargin=14 * mm, topMargin=12 * mm, bottomMargin=12 * mm,
+                      title=f"Druckanweisung Platte {nummer}", author="Windkanal-Projekt").build(el)
+    png.unlink()
+
+
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    for i, (titel, material, inhalt) in enumerate(PLATTEN, start=1):
+        ordner = OUT / f"Platte_{i}"
+        (ordner / "stl").mkdir(parents=True)
+        (ordner / "stp").mkdir()
+        items = []
+        for nr, n in inhalt:
+            m = drucklage(nr)
+            name = f"{nr}_{T[nr]['name'].split(' (')[0].replace(' ', '_')}"
+            m.export(str(ordner / "stl" / f"{name}.stl"))
+            shutil.copy(quelle(nr, "step"), ordner / "stp" / f"{name}.stp")
+            items.append((nr, m, n))
+        layout = anordnen(items)
+        pdf(i, titel, material, inhalt, layout, ordner)
+        print(f"Platte {i}: {titel} ({len(layout)} Teile)")
+    z = ROOT / "druckfreigabe.zip"
+    with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in sorted(OUT.rglob("*")):
+            if f.is_file():
+                zf.write(f, f.relative_to(OUT))
+    print(z, z.stat().st_size // 1024, "kB")
+
+
+if __name__ == "__main__":
+    main()

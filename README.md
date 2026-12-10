@@ -41,6 +41,7 @@ eine dokumentierte Schnittstelle fuer den Messrechner. Einstieg:
 ## Projektstruktur
 
 ```
+druckfreigabe/     Freigegebene Druckteile je Druckplatte (PDF, stl, stp), Status in docs/Bauteilstatus.md
 konstruktion-hand/ Handkonstruktion des Windkanals (Einlauf, Kammer, Duese,
                    Messstrecke, Auslass) als STL/STEP; fuer KI-Sitzungen nur lesen
 docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergleich Rev. 2
