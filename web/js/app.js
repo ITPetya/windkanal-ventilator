@@ -185,7 +185,7 @@ async function loadAll(manifest, extra) {
 let currentSystem = "alle";
 const SYSTEM_HINT = {
   kanal: "Durchsichtig: Platzhalter mit Konzeptmaßen, bis die Handkonstruktion als Volumenkörper im Repo liegt. Messstrecke: KI-Referenz.",
-  mess: "Austrittsdiffusor: Platzhalter, noch nicht konstruiert. Messstrecke 101/102: KI-Referenz für die Handzeichnung.",
+  mess: "Messstrecke 101/102: KI-Referenz für die Handzeichnung.",
 };
 
 function inSystem(p) {

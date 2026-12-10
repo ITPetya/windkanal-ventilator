@@ -200,9 +200,13 @@ def main():
                 note="KI-Referenz fuer die Handzeichnung der Messstrecke" if ref else "")
         else:
             add(f"m{nr}_{name.lower()}", name, mesh, KAUF_MAT.get(nr, "KAUFTEIL"), "Kaufteil", ["mess"])
-    add("m130_austrittsdiffusor", "Austrittsdiffusor A1 (Platzhalter)",
-        cq_to_mesh(austrittsdiffusor_viewer()), "PLATZHALTER", "noch nicht konstruiert",
-        ["mess"], note="Zugesagt (Schnittstellen.md A1), Konzeptmasse", placeholder=True)
+    # Austrittsdiffusor A1: gehoert zur Turbine (Ventilatorsitzung). Platzhalter nur,
+    # solange es dort noch kein eigenes Bauteil gibt (Name enthaelt "austrittsdiffusor").
+    vent = json.loads((ROOT / "web" / "assets" / "parts.json").read_text(encoding="utf-8"))
+    if not any("austrittsdiffusor" in q["id"].lower() for q in vent["parts"]):
+        add("t_austrittsdiffusor", "Austrittsdiffusor (Platzhalter)",
+            cq_to_mesh(austrittsdiffusor_viewer()), "PLATZHALTER", "noch nicht konstruiert",
+            ["turbine"], note="Konzeptmasse (Schnittstellen.md A1), wird Ventilatorteil", placeholder=True)
 
     # Windkanal: Handteile, sonst Platzhalter
     hand = handteile()

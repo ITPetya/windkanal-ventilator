@@ -772,9 +772,9 @@
    "note": ""
   },
   {
-   "id": "m130_austrittsdiffusor",
-   "name": "Austrittsdiffusor A1 (Platzhalter)",
-   "file": "assets/systeme/glb/m130_austrittsdiffusor.glb",
+   "id": "t_austrittsdiffusor",
+   "name": "Austrittsdiffusor (Platzhalter)",
+   "file": "assets/systeme/glb/t_austrittsdiffusor.glb",
    "process": "noch nicht konstruiert",
    "material": "PLATZHALTER",
    "bbox_mm": {
@@ -783,10 +783,10 @@
     "z": 393.0
    },
    "systems": [
-    "mess"
+    "turbine"
    ],
    "placeholder": true,
-   "note": "Zugesagt (Schnittstellen.md A1), Konzeptmasse"
+   "note": "Konzeptmasse (Schnittstellen.md A1), wird Ventilatorteil"
   },
   {
    "id": "k_einlauf",
