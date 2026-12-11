@@ -252,7 +252,7 @@ def main():
     z = ROOT / "druckfreigabe.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(OUT.rglob("*")):
-            if f.is_file() and "_zurueckgezogen" not in f.parts:
+            if f.is_file() and "_zurueckgezogen" not in f.parts and not f.name.endswith(".gcode.3mf"):
                 zf.write(f, f.relative_to(OUT))
     print(z, z.stat().st_size // 1024, "kB")
 
