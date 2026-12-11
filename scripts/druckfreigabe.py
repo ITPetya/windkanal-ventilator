@@ -59,7 +59,7 @@ T = {
                waende="massiv", infill="100 %", stuetzen="Nein",
                hinweis="TPU for AMS 68D. Widerhaken am Zapfen 45 Grad angefast. Langsam drucken wie TPU ueblich.",
                nacharbeit="keine"),
-    "31": dict(name="Einlaufduese (Einlaufschutz)", rot="achse_umgekehrt", lage="stehend, Flansch unten",
+    "31": dict(name="Einlaufduese (Einlaufschutz)", rot="achse", lage="stehend, Flansch unten",
                schicht="0,20 mm", waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
                hinweis="PETG oder PLA. Nur fuer den Betrieb ohne Kanal (Probelauf). Die Ellipse oeffnet sich nach oben.",
                nacharbeit="8 Einsaetze im Flansch, 6 Einsaetze an der Stirn."),
