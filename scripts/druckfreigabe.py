@@ -90,15 +90,16 @@ T = {
 
 # Platten: Titel, Material, [(Nr, Anzahl auf dieser Platte)]
 PLATTEN = [
-    ("Ventilatortraeger und Not-Aus-Platte", "PETG", [("20", 1), ("33", 1)]),
-    ("Kastendeckel", "PETG", [("23", 1)]),
-    ("Austrittsdiffusor vorn", "PETG", [("35", 1)]),
-    ("Austrittsdiffusor hinten", "PETG", [("36", 1)]),
-    ("Diffusorsaettel und Unterlegplatten", "PETG", [("37", 1), ("38", 1), ("39", 21)]),
-    ("Anschlussring und Unterlegplatten", "PETG", [("34", 1), ("39", 19)]),
-    ("Einlaufduese", "PETG oder PLA", [("31", 1)]),
-    ("Zentrierlehre, Pruefstueck Flansch, Unterlegplatten", "PETG (Zentrierlehre auch PLA)", [("19", 1), ("11", 1), ("39", 8)]),
-    ("Fuesse", "TPU for AMS 68D", [("29", 16)]),
+    (1, "Ventilatortraeger und Not-Aus-Platte", "PETG", [("20", 1), ("33", 1)]),
+    # Platte 2 (Kastendeckel 23) am 11.12.2026 zurueckgezogen: Display wird integriert.
+    (3, "Austrittsdiffusor vorn", "PETG", [("35", 1)]),
+    (4, "Austrittsdiffusor hinten", "PETG", [("36", 1)]),
+    (5, "Diffusorsaettel und Unterlegplatten", "PETG", [("37", 1), ("38", 1), ("39", 21)]),
+    (6, "Anschlussring und Unterlegplatten", "PETG", [("34", 1), ("39", 19)]),
+    (7, "Einlaufduese", "PETG oder PLA", [("31", 1)]),
+    (8, "Zentrierlehre, Pruefstueck Flansch, Unterlegplatten", "PETG (Zentrierlehre auch PLA)",
+     [("19", 1), ("11", 1), ("39", 8)]),
+    (9, "Fuesse", "TPU for AMS 68D", [("29", 16)]),
 ]
 
 
@@ -226,12 +227,18 @@ def pdf(nummer, titel, material, inhalt, layout, ordner):
 
 
 def main():
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    for i, (titel, material, inhalt) in enumerate(PLATTEN, start=1):
-        ordner = OUT / f"Platte_{i}"
-        (ordner / "stl").mkdir(parents=True)
-        (ordner / "stp").mkdir()
+    # Nur erzeugte Inhalte ersetzen (PDF, stl/, stp/). Alles andere in den
+    # Plattenordnern (z. B. gesliced .gcode.3mf vom Team) bleibt erhalten.
+    OUT.mkdir(exist_ok=True)
+    for nummer, titel, material, inhalt in PLATTEN:
+        ordner = OUT / f"Platte_{nummer}"
+        ordner.mkdir(exist_ok=True)
+        for sub in ("stl", "stp"):
+            if (ordner / sub).exists():
+                shutil.rmtree(ordner / sub)
+            (ordner / sub).mkdir()
+        for alt in ordner.glob("Druckanweisung_Platte_*.pdf"):
+            alt.unlink()
         items = []
         for nr, n in inhalt:
             m = drucklage(nr)
@@ -240,12 +247,12 @@ def main():
             shutil.copy(quelle(nr, "step"), ordner / "stp" / f"{name}.stp")
             items.append((nr, m, n))
         layout = anordnen(items)
-        pdf(i, titel, material, inhalt, layout, ordner)
-        print(f"Platte {i}: {titel} ({len(layout)} Teile)")
+        pdf(nummer, titel, material, inhalt, layout, ordner)
+        print(f"Platte {nummer}: {titel} ({len(layout)} Teile)")
     z = ROOT / "druckfreigabe.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(OUT.rglob("*")):
-            if f.is_file():
+            if f.is_file() and "_zurueckgezogen" not in f.parts:
                 zf.write(f, f.relative_to(OUT))
     print(z, z.stat().st_size // 1024, "kB")
 

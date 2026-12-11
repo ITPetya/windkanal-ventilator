@@ -42,7 +42,7 @@ Stand: 11.12.2026, Rev. 7
 | 20 | Ventilatorträger | freigegeben | Platte 1 |
 | 21 | Fußplatte | gedruckt | 09./10.12.2026, PETG (bitte bestätigen) |
 | 22 | Steuerkasten | konstruiert | wartet auf Kaufteilmaße (C14, XT60, GX12, ESP32, DC/DC) |
-| 23 | Kastendeckel | freigegeben | Platte 2 |
+| 23 | Kastendeckel | konstruiert | Freigabe (Platte 2) am 11.12.2026 zurückgezogen: 4,0-Zoll-Touchdisplay wird integriert, noch nicht gedruckt |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
 | 27 | Zugentlastung x 2 | konstruiert | wartet auf Außendurchmesser der Motorkabel |
