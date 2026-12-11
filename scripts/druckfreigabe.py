@@ -44,7 +44,7 @@ ROT = {
 
 # Teil: Nr, Datei-Praefix, Name, Lage (Rotation), Text Lage, Schicht, Waende, Infill, Stuetzen, Hinweise, Nacharbeit
 T = {
-    "11": dict(name="Pruefstueck Flansch", rot="flach", lage="liegend", schicht="0,20 mm", waende="3 (1,2 mm)",
+    "11": dict(name="Pruefstueck Flansch", rot="achse", lage="liegend (flach, Fase unten)", schicht="0,20 mm", waende="3 (1,2 mm)",
                infill="20 %", stuetzen="Nein", hinweis="Testteil fuer Gewindeeinsaetze.",
                nacharbeit="Einsatz probeweise einschmelzen (Temperatur und Tiefe pruefen, bevor die grossen Teile drankommen)."),
     "19": dict(name="Zentrierlehre (Montagehilfe)", rot="achse", lage="stehend, Griffsteg unten", schicht="0,20 mm",
