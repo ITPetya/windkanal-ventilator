@@ -149,6 +149,12 @@ std::string Config::toJson(bool include_secrets) const {
     n["ota_pass"] = net.ota_pass;
   }
 
+  JsonObject g = doc["guards"].to<JsonObject>();
+  g["enabled"] = guards.enabled;
+  g["closed_means_mounted"] = guards.closed_means_mounted;
+  g["open_confirm_ms"] = guards.open_confirm_ms;
+  g["close_confirm_ms"] = guards.close_confirm_ms;
+
   JsonArray b = doc["blocked"].to<JsonArray>();
   for (const BlockedRange& range : blocked.all()) {
     JsonObject e = b.add<JsonObject>();
@@ -259,6 +265,15 @@ bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) 
     sensors.ina_max_current_a = c["ina_max_current_a"] | sensors.ina_max_current_a;
     sensors.blade_count = c["blade_count"] | sensors.blade_count;
     sensors.simulate = c["simulate"] | sensors.simulate;
+  }
+
+  JsonObjectConst g = doc["guards"].as<JsonObjectConst>();
+  if (!g.isNull()) {
+    guards.enabled = g["enabled"] | guards.enabled;
+    guards.closed_means_mounted =
+        g["closed_means_mounted"] | guards.closed_means_mounted;
+    guards.open_confirm_ms = g["open_confirm_ms"] | guards.open_confirm_ms;
+    guards.close_confirm_ms = g["close_confirm_ms"] | guards.close_confirm_ms;
   }
 
   JsonObjectConst n = doc["net"].as<JsonObjectConst>();

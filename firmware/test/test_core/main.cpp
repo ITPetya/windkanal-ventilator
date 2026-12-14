@@ -5,8 +5,9 @@
 //
 //   pio test -e native
 // oder direkt:
-//   g++ -std=gnu++17 -Ilib/core -Itest test/test_core/*.cpp lib/core/*.cpp \
+//   g++ -std=gnu++17 -Ilib/core -Itest test/test_core/*.cpp lib/core/*.cpp
 //       -I<pfad-zu-ArduinoJson/src> -o /tmp/wk && /tmp/wk
+//   (eine Zeile; der Umbruch hier ist nur fuer die Lesbarkeit)
 // =====================================================================
 #include <cstdio>
 
@@ -30,6 +31,10 @@ void run_release_tests();
 void run_release_config_tests();
 void run_display_tests();
 void run_credentials_tests();
+void run_gasgrenze_tests();
+void run_guards_tests();
+void run_release_safety_tests();
+void run_display_hazard_tests();
 
 int main() {
   std::printf("\n=== Unit-Tests Windkanal-Ventilatorsteuerung ===\n\n");
@@ -52,6 +57,10 @@ int main() {
   run_release_config_tests();
   run_display_tests();
   run_credentials_tests();
+  run_gasgrenze_tests();
+  run_guards_tests();
+  run_release_safety_tests();
+  run_display_hazard_tests();
 
   std::printf("\n-----------------------------------------------\n");
   std::printf("%d Pruefungen, %d Fehler\n", wktest::checks(), wktest::failures());

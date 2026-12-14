@@ -6,8 +6,9 @@
 // Bewusst ohne Unity/GoogleTest: dadurch laufen die Tests mit
 //   pio test -e native
 // und genauso mit jedem C++17-Compiler direkt:
-//   g++ -std=gnu++17 -Ilib/core -Itest test/test_core/*.cpp \
+//   g++ -std=gnu++17 -Ilib/core -Itest test/test_core/*.cpp
 //       lib/core/*.cpp -o /tmp/t && /tmp/t
+//   (eine Zeile; der Umbruch hier ist nur fuer die Lesbarkeit)
 // (ArduinoJson wird fuer die JSON-Tests gebraucht; ohne sie laesst sich
 //  mit -DWK_NO_JSON uebersetzen.)
 // =====================================================================

@@ -96,7 +96,7 @@ void run_release_tests() {
 
   WK_CASE("Anfordern allein gibt noch nichts frei") {
     Rig r;
-    CHECK(r.gate.request("Handy Jonas", r.t));
+    CHECK(r.gate.request("Handy im Labor", r.t));
     CHECK(r.gate.state() == ReleaseState::Requested);
     // Das ist der Kern der ganzen Sache: Die Anforderung aus der
     // Oberflaeche erzeugt KEINE Freigabe.
@@ -105,11 +105,11 @@ void run_release_tests() {
 
   WK_CASE("Der Name des Anfordernden steht in der Nachfrage") {
     Rig r;
-    r.gate.request("Handy Jonas", r.t);
+    r.gate.request("Handy im Labor", r.t);
     const auto p = r.gate.prompt(r.t);
     CHECK(p.active);
     CHECK(!p.is_reconfirm);
-    CHECK(p.who == "Handy Jonas");
+    CHECK(p.who == "Handy im Labor");
   }
 
   WK_CASE("Ein Anfordernder ohne Namen heisst 'unbekannt'") {
@@ -727,5 +727,147 @@ void run_release_config_tests() {
     // Zahlen fuellen, die hier schon stehen.
     CHECK(json.find("running_min") != std::string::npos);
     CHECK(json.find("running_max") != std::string::npos);
+  }
+}
+
+// =====================================================================
+// Berstgefahr und Schutzeinrichtungen
+//
+// Beides kam mit der Veroeffentlichung dazu. Der Rotor besteht aus
+// 3D-gedruckten Teilen; wer ihn nachbaut, soll vor jeder Freigabe
+// daran erinnert werden, und wer Reedkontakte nachruestet, soll sich
+// darauf verlassen koennen.
+// =====================================================================
+void run_release_safety_tests() {
+  std::printf("Freigabe: Berstgefahr und Schutzeinrichtungen\n");
+
+  // --- Berstgefahr ---------------------------------------------------
+
+  WK_CASE("Ohne bestaetigte Berstgefahr keine Anforderung") {
+    Rig r;
+    CHECK(!r.gate.request("Messrechner", r.t, false));
+    CHECK(r.gate.state() == ReleaseState::NoJob);
+    const ReleaseGate::Note n = r.gate.takeNote();
+    CHECK(n.valid);
+    CHECK(n.warn);
+    CHECK(n.code == "release.hazard_unack");
+  }
+
+  WK_CASE("Mit Bestaetigung geht die Anforderung durch") {
+    Rig r;
+    CHECK(r.gate.request("Messrechner", r.t, true));
+    CHECK(r.gate.state() == ReleaseState::Requested);
+  }
+
+  WK_CASE("Eine abgelehnte Anforderung blockiert die naechste nicht") {
+    // Sonst waere ein vergessenes Feld im Messrechnerprogramm ein
+    // Geraet, das sich bis zum Neustart nicht mehr anfordern laesst.
+    Rig r;
+    CHECK(!r.gate.request("Messrechner", r.t, false));
+    r.gate.takeNote();
+    CHECK(r.gate.request("Messrechner", r.t, true));
+  }
+
+  // --- Schutzeinrichtungen -------------------------------------------
+
+  WK_CASE("Offene Schutzeinrichtungen lassen nicht anfordern") {
+    Rig r;
+    r.gate.setGuardsOk(false);
+    CHECK(!r.gate.request("Handy im Labor", r.t));
+    CHECK(r.gate.state() == ReleaseState::NoJob);
+    const ReleaseGate::Note n = r.gate.takeNote();
+    CHECK(n.valid);
+    CHECK(n.warn);
+    CHECK(n.code == "release.guards_open");
+  }
+
+  WK_CASE("Oeffnen im Stillstand loescht die Freigabe") {
+    Rig r;
+    r.gate.request("Handy im Labor", r.t);
+    r.gate.confirm(r.t);
+    CHECK(r.gate.releaseGranted());
+    r.gate.setGuardsOk(false);
+    r.tick(0);
+    CHECK(!r.gate.releaseGranted());
+    CHECK(r.gate.lastEnd() == ReleaseEnd::GuardsOpen);
+  }
+
+  WK_CASE("Oeffnen im Lauf faehrt mit der normalen Rampe herunter") {
+    // Keine Notbremsung. Reedkontakte koennen kleben und Leitungen
+    // stoeren; eine Notbremsung waere haeufiger als der Fall, fuer den
+    // sie gedacht ist. Das Blech haelt den Rotor, nicht die Rampe.
+    Rig r;
+    r.gate.request("Handy im Labor", r.t);
+    r.gate.confirm(r.t);
+    r.gate.noteStarted(r.t);
+    r.tick(1000);
+    CHECK(r.gate.state() == ReleaseState::GrantedRunning);
+
+    r.gate.setGuardsOk(false);
+    r.tick(0);
+    CHECK(r.gate.wantsRampDown());
+    CHECK(!r.gate.releaseGranted());
+    CHECK(r.gate.lastEnd() == ReleaseEnd::GuardsOpen);
+
+    // Die Freigabe erlischt erst mit dem Stillstand, nicht durch eine
+    // Frist - sonst risse sie mitten in der Rampe ab.
+    r.tick(30000);
+    CHECK(r.gate.wantsRampDown());
+    r.gate.noteStopped(r.t);
+    CHECK(!r.gate.wantsRampDown());
+    CHECK(r.gate.state() == ReleaseState::NoJob);
+  }
+
+  WK_CASE("Wieder geschlossen heisst nicht wieder freigegeben") {
+    // Die Freigabe kommt nicht von selbst zurueck. Jemand muss sie neu
+    // anfordern und am Geraet bestaetigen - genau dann sieht naemlich
+    // wieder jemand hin.
+    Rig r;
+    r.gate.request("Handy im Labor", r.t);
+    r.gate.confirm(r.t);
+    r.gate.setGuardsOk(false);
+    r.tick(0);
+    CHECK(!r.gate.releaseGranted());
+    r.gate.setGuardsOk(true);
+    r.tick(5000);
+    CHECK(!r.gate.releaseGranted());
+    CHECK(r.gate.state() == ReleaseState::NoJob);
+    CHECK(r.gate.request("Handy im Labor", r.t));
+  }
+
+  WK_CASE("Der Grund steht im Protokoll, nicht nur die Wirkung") {
+    // Fehlende Anzeige und offene Schutzeinrichtungen enden beide mit
+    // einer erloschenen Freigabe. Beim Nachlesen ist der Unterschied
+    // genau das, was man braucht.
+    Rig a;
+    a.gate.request("x", a.t);
+    a.gate.confirm(a.t);
+    a.gate.setGuardsOk(false);
+    a.tick(0);
+    CHECK(std::string(releaseEndCode(a.gate.lastEnd())) == "guards_open");
+
+    Rig b;
+    b.gate.request("x", b.t);
+    b.gate.confirm(b.t);
+    b.display = false;
+    b.tick(5000);
+    CHECK(std::string(releaseEndCode(b.gate.lastEnd())) == "display_lost");
+  }
+
+  WK_CASE("Stopp in der Oberflaeche behaelt Vorrang") {
+    // Auch wenn gerade wegen der Schutzeinrichtungen heruntergefahren
+    // wird: Ein Stopp aus der Oberflaeche bleibt der kuerzeste Weg und
+    // wird nicht von der Rampe ueberstimmt.
+    Rig r;
+    r.gate.request("x", r.t);
+    r.gate.confirm(r.t);
+    r.gate.noteStarted(r.t);
+    r.gate.setGuardsOk(false);
+    r.tick(0);
+    CHECK(r.gate.wantsRampDown());
+    r.gate.webStop(r.t);
+    CHECK(!r.gate.wantsRampDown());
+    CHECK(r.gate.state() == ReleaseState::NoJob);
+    CHECK(r.gate.lastEnd() == ReleaseEnd::StoppedByWeb);
   }
 }

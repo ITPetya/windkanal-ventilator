@@ -64,6 +64,7 @@ const char* releaseEndCode(ReleaseEnd e) {
     case ReleaseEnd::Fault: return "fault";
     case ReleaseEnd::DisplayLost: return "display_lost";
     case ReleaseEnd::Restart: return "restart";
+    case ReleaseEnd::GuardsOpen: return "guards_open";
   }
   return "?";
 }
@@ -88,6 +89,8 @@ const char* releaseEndText(ReleaseEnd e) {
       return "Anzeige meldet sich nicht mehr";
     case ReleaseEnd::Restart:
       return "Neustart der Steuerung";
+    case ReleaseEnd::GuardsOpen:
+      return "Schutzeinrichtungen nicht montiert";
   }
   return "?";
 }
@@ -160,7 +163,24 @@ void ReleaseGate::end(ReleaseEnd why, uint32_t t_ms) {
   }
 }
 
-bool ReleaseGate::request(const std::string& who, uint32_t t_ms) {
+bool ReleaseGate::request(const std::string& who, uint32_t t_ms,
+                          bool hazard_ack) {
+  // Ohne bestaetigte Berstgefahr keine Anforderung. Zuerst geprueft,
+  // weil es die billigste Pruefung ist und die wichtigste Aussage.
+  if (!hazard_ack) {
+    note(true, "release.hazard_unack",
+         "Freigabe ohne Bestaetigung der Berstgefahr angefordert - "
+         "abgelehnt");
+    return false;
+  }
+  // Schutzeinrichtungen offen: Es hat keinen Sinn, jemanden am Geraet
+  // bestaetigen zu lassen, was ohnehin nicht gefahren werden darf.
+  if (!guards_ok_) {
+    note(true, "release.guards_open",
+         "Freigabe angefordert, aber die Schutzeinrichtungen sind nicht "
+         "montiert - abgelehnt");
+    return false;
+  }
   // Eine zweite Anforderung waehrend einer laufenden waere nur ein
   // neuer Zeitgeber auf demselben Dialogfeld - und ein Weg, die Frist
   // beliebig zu verlaengern, ohne dass jemand hinsieht.
@@ -272,6 +292,21 @@ void ReleaseGate::update(uint32_t t_ms) {
     note(true, "release.display_lost",
          "Anzeige meldet sich nicht mehr - Freigabe erloschen");
     end(ReleaseEnd::DisplayLost, t_ms);
+    return;
+  }
+
+  // Schutzeinrichtungen: wie die Anzeige behandelt, mit einem
+  // Unterschied in der Begruendung. Eine fehlende Anzeige heisst "es
+  // kann niemand bestaetigen"; offene Schutzeinrichtungen heissen "es
+  // darf nicht gefahren werden". Das Ergebnis ist dasselbe, der
+  // Protokolleintrag nicht - und beim Nachlesen ist genau das der
+  // Unterschied, den man braucht.
+  if (!guards_ok_ && state_ != ReleaseState::NoJob &&
+      state_ != ReleaseState::Lapsing) {
+    note(true, "release.guards_open",
+         "Schutzeinrichtungen offen - Freigabe erloschen, Ventilator "
+         "faehrt mit der normalen Rampe herunter");
+    end(ReleaseEnd::GuardsOpen, t_ms);
     return;
   }
 

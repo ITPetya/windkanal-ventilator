@@ -3,6 +3,7 @@
 #include "WebServerApp.h"
 
 #include "Credentials.h"
+#include "ProjectInfo.h"
 
 #include <ArduinoJson.h>
 #include <ArduinoOTA.h>
@@ -327,7 +328,13 @@ std::string WebServerApp::telemetryJson() {
   {
     const ReleaseGate& g = app_->release();
     const uint32_t now_ms = millis();
-    JsonObject rel = doc["release"].to<JsonObject>();
+    // --- Schutzeinrichtungen -----------------------------------------
+  JsonObject gd = doc["guards"].to<JsonObject>();
+  gd["enabled"] = app_->config().guards.enabled;
+  gd["mounted"] = app_->guards().mounted();
+  gd["raw_closed"] = app_->guards().rawClosed();
+
+  JsonObject rel = doc["release"].to<JsonObject>();
     rel["state"] = toString(g.state());
     rel["text"] = releaseStateText(g.state());
     rel["granted"] = g.releaseGranted();
@@ -483,6 +490,27 @@ std::string WebServerApp::infoJson() {
   JsonDocument doc;
   const SensorDiagnostics& d = app_->sensors().diagnostics();
   const RuntimeStats& r = app_->stats();
+
+  // --- Projekt und Lizenz -------------------------------------------
+  // Steht in /api/info, damit die Oberflaeche Titel, Version und
+  // BETA-Kennzeichen nicht selbst kennen muss - sonst muesste man sie
+  // bei jeder Version an zwei Stellen nachziehen.
+  JsonObject prj = doc["project"].to<JsonObject>();
+  prj["name"] = project::name();
+  prj["name_en"] = project::nameEn();
+  prj["version"] = project::version();
+  prj["beta"] = project::isBeta();
+  prj["beta_tag"] = project::betaTag();
+  prj["beta_notice_de"] = project::betaNoticeDe();
+  prj["beta_notice_en"] = project::betaNoticeEn();
+  prj["license"] = project::license();
+  prj["url"] = project::url();
+
+  // Die freigegebene Gasgrenze, damit die Oberflaeche sie benennen
+  // kann statt sie nachzurechnen.
+  JsonObject appr = doc["approved"].to<JsonObject>();
+  appr["throttle_pct"] = Limits::kApprovedThrottlePct;
+  appr["rpm"] = Limits::kApprovedRpm;
 
   doc["firmware"] = std::string(__DATE__) + " " + __TIME__;
   doc["chip"] = ESP.getChipModel();
@@ -1109,8 +1137,31 @@ void WebServerApp::handleCommand(AsyncWebServerRequest* request,
     // Wer anfordert, erscheint namentlich auf der Anzeige. Ohne Namen
     // steht dort "unbekannt" - das ist ehrlicher als ein erfundener.
     const std::string who = strField(o, "who");
-    if (gate.request(who.empty() ? clientName(request) : who, now)) {
+
+    // Berstgefahr: muss mitgeschickt werden, sonst keine Anforderung.
+    //
+    // Das Feld heisst nicht "ok" oder "ack", sondern nennt die Gefahr
+    // beim Namen. Wer es in ein Messrechnerprogramm schreibt, hat es
+    // gelesen - und das ist der ganze Zweck.
+    const bool hazard_ack = o["hazard_ack"].is<bool>()
+                                ? o["hazard_ack"].as<bool>()
+                                : false;
+
+    if (gate.request(who.empty() ? clientName(request) : who, now,
+                     hazard_ack)) {
       res = CommandResult::accept();
+    } else if (!hazard_ack) {
+      res = CommandResult::reject(
+          "Berstgefahr nicht bestaetigt. Der Rotor besteht aus "
+          "3D-gedruckten Teilen und kann zerbersten. Nur mit "
+          "montiertem Containmentblech, vollstaendig verschlossenem "
+          "Gehaeuse und Schutzgittern an Einlass und Auslass "
+          "einschalten. Nicht in der Rotorebene aufhalten. "
+          "Zum Bestaetigen \"hazard_ack\": true mitschicken.");
+    } else if (!gate.guardsOk()) {
+      res = CommandResult::reject(
+          "Schutzeinrichtungen nicht montiert - keine Freigabe "
+          "moeglich");
     } else if (!gate.displayPresent(now)) {
       res = CommandResult::reject(
           "Anzeige am Steuerkasten meldet sich nicht - keine Freigabe "

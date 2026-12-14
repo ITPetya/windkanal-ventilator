@@ -47,6 +47,24 @@ float Config::throttleLimitPct(bool test_mode) const {
   }
 
   if (pct > limits.throttle_max_pct) pct = limits.throttle_max_pct;
+
+  // --- Die freigegebene Grenze, zuletzt und ohne Ausnahme ------------
+  //
+  // Alles darueber kam aus Werten, die in der Oberflaeche stehen:
+  // throttle_at_nominal_pct, n_nominal_rpm, motor_kv, supply_v,
+  // throttle_max_pct. Jeder davon konnte die Grenze anheben. Diese
+  // Zeilen stehen deshalb NACH allen anderen und kennen keinen
+  // Sonderfall.
+  //
+  // Im Pruefmodus gilt dieselbe Zahl mal overspeed_factor - der
+  // Ueberdrehzahl-Test ist ausdruecklich freigegeben, aber auch er
+  // rechnet von der freigegebenen Grenze aus und nicht von einer
+  // Wunschdrehzahl.
+  const float approved =
+      test_mode ? Limits::kApprovedThrottlePct * limits.overspeed_factor
+                : Limits::kApprovedThrottlePct;
+  if (pct > approved) pct = approved;
+
   if (pct > Limits::kAbsMaxThrottlePct) pct = Limits::kAbsMaxThrottlePct;
   if (pct < limits.throttle_min_pct) pct = limits.throttle_min_pct;
   return pct;
@@ -122,6 +140,24 @@ void Config::validate(std::vector<std::string>* notes) {
     }
   }
   // Der Anlaufstoss darf die Gasgrenze nicht aushebeln.
+  // Wer ueber die freigegebene Grenze hinaus will, bekommt kein
+  // stilles Begrenzen, sondern eine Anmerkung im Ereignisprotokoll.
+  // throttleLimitPct() haelt die Grenze ohnehin ein - aber jemand, der
+  // 90 % eintraegt und 71,6 % bekommt, soll erfahren warum und nicht
+  // glauben, die Eingabe sei angekommen.
+  // throttle_max_pct wird hier absichtlich NICHT angemerkt. Das Feld
+  // deckt auch den Pruefmodus ab (85,9 % bei 1,2-facher Drehzahl), muss
+  // also ueber der normalen Grenze liegen - eine Anmerkung dazu waere
+  // auf den Vorgabewerten immer da und damit wertlos. Begrenzt wird es
+  // ohnehin in throttleLimitPct().
+  if (L.throttle_at_nominal_pct > Limits::kApprovedThrottlePct &&
+      notes != nullptr) {
+    notes->push_back(
+        "gemessenes Gas bei Nenndrehzahl liegt ueber der freigegebenen "
+        "Gasgrenze - die Nenndrehzahl wird unter Last nicht erreicht, "
+        "und das bleibt so");
+  }
+
   const float lim = throttleLimitPct(false);
   if (L.throttle_start_pct > lim) {
     L.throttle_start_pct = lim;
@@ -271,6 +307,22 @@ void Config::validate(std::vector<std::string>* notes) {
       notes->push_back("Sprache unbekannt, auf \"de\" gesetzt");
     }
     net.language = "de";
+  }
+
+  // --- Schutzeinrichtungen ------------------------------------------
+  // Die Entprellzeiten in Grenzen, und die Richtung erhalten: schnell
+  // sperren, langsam freigeben. Waere es umgekehrt eingetragen, wuerde
+  // ein flatternder Kontakt zwischen "frei" und "gesperrt" springen.
+  clampNote(guards.open_confirm_ms, 20u, 2000u, "guards.open_confirm", notes);
+  clampNote(guards.close_confirm_ms, 100u, 10000u, "guards.close_confirm",
+            notes);
+  if (guards.close_confirm_ms < guards.open_confirm_ms) {
+    guards.close_confirm_ms = guards.open_confirm_ms;
+    if (notes != nullptr) {
+      notes->push_back(
+          "guards.close_confirm war kuerzer als open_confirm - "
+          "angeglichen, sonst flattert ein wackelnder Kontakt");
+    }
   }
 
   blocked.sanitize();

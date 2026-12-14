@@ -41,9 +41,25 @@ constexpr int kMargin = 8;
 // Grosszuegig: Am Kasten wird mit dem Finger gedrueckt, nicht mit einem
 // Stift, und unter Umstaenden mit Handschuhen.
 constexpr int kDlgX = 40;
-constexpr int kDlgY = 70;
+// Das Dialogfeld ist mit dem Berstgefahr-Hinweis hoeher geworden: Es
+// traegt jetzt zwei Zeilen mehr. Vorher 70..250, jetzt 56..304 - also
+// fast die ganze Hoehe, aber immer noch unter der Statuszeile (46).
+constexpr int kDlgY = 56;
 constexpr int kDlgW = 400;
-constexpr int kDlgH = 180;
+constexpr int kDlgH = 248;
+
+// --- Zeilen im Dialogfeld, als Abstand von kDlgY ---------------------
+//
+// Diese Werte stehen hier und nicht zweimal im Quelltext. Treiber und
+// Vorschau zeichnen dasselbe Feld; liefen die Zahlen auseinander, saehe
+// die Vorschau richtig aus und das Geraet falsch - und die Vorschau
+// gibt es gerade, damit das nicht passiert.
+constexpr int kDlgPadX = 14;
+constexpr int kDlgTitleY = 10;     ///< Schriftgroesse 2
+constexpr int kDlgWhoY = 32;       ///< Schriftgroesse 2
+constexpr int kDlgHazard1Y = 58;   ///< Schriftgroesse 2
+constexpr int kDlgHazard2Y = 76;   ///< Schriftgroesse 2
+constexpr int kDlgDetailY = 100;   ///< Schriftgroesse 3
 constexpr int kBtnH = 56;
 constexpr int kBtnY = kDlgY + kDlgH - 70;
 constexpr int kBtnOkX = kDlgX + 20;
@@ -59,7 +75,7 @@ constexpr int kCharW = 6;
 /// Wie viele Zeichen bei Groesse 2 in das Dialogfeld passen.
 /// Gerechnet und nicht geraten: Der Name des Anfordernden ragte sonst
 /// ueber den Rand hinaus (aufgefallen an test/display_preview.sh).
-constexpr int kPromptTextW = kDlgW - 2 * 14;
+constexpr int kPromptTextW = kDlgW - 2 * kDlgPadX;
 constexpr std::size_t kPromptMaxChars = kPromptTextW / (kCharW * 2);
 
 /// Liegt ein Druck in dieser Flaeche?
@@ -74,6 +90,19 @@ static_assert(kBtnOkX + kBtnOkW <= kBtnNoX,
               "Bestaetigen und Ablehnen duerfen sich nicht ueberlappen");
 static_assert(kBtnY + kBtnH <= kDlgY + kDlgH,
               "Die Schaltflaechen muessen im Dialogfeld liegen");
+// Die Berstgefahr-Zeilen duerfen weder in die Schaltflaechen noch
+// uebereinander laufen. Schriftgroesse 3 ist 21 Pixel hoch.
+static_assert(kDlgDetailY + 21 <= kBtnY - kDlgY,
+              "Die Restzeit laeuft in die Schaltflaechen");
+static_assert(kDlgHazard2Y + 14 <= kDlgDetailY,
+              "Die zweite Gefahrenzeile laeuft in die Restzeit");
+static_assert(kDlgHazard1Y + 14 <= kDlgHazard2Y,
+              "Die Gefahrenzeilen ueberlappen");
+static_assert(kDlgWhoY + 14 <= kDlgHazard1Y,
+              "Der Geraetename laeuft in die Gefahrenzeile");
+static_assert(kDlgY >= kStatusH,
+              "Das Dialogfeld verdeckt die Statuszeile");
+
 static_assert(kDlgX + kDlgW <= kWidth && kDlgY + kDlgH <= kHeight,
               "Das Dialogfeld muss auf die Anzeige passen");
 static_assert(kValuesTop + 8 * kLineH <= kHeight - 16,

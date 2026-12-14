@@ -63,6 +63,7 @@ enum class ReleaseEnd : uint8_t {
   Fault,           ///< Stoerung
   DisplayLost,     ///< Anzeige meldet sich nicht mehr
   Restart,         ///< Neustart der Steuerung
+  GuardsOpen,      ///< Schutzeinrichtungen nicht montiert
 };
 
 const char* releaseEndCode(ReleaseEnd e);
@@ -131,7 +132,19 @@ class ReleaseGate {
   /// der Anzeige erscheint. Gibt false zurueck, wenn gerade keine
   /// Anforderung moeglich ist (es laeuft schon eine, oder es besteht
   /// bereits eine Freigabe).
-  bool request(const std::string& who, uint32_t t_ms);
+  /// `hazard_ack` ist die Bestaetigung der Berstgefahr.
+  ///
+  /// Warum das hier verlangt wird und nicht nur in der Oberflaeche:
+  /// Ein Dialogfeld im Browser ist ein Hinweis fuer den, der ihn sieht.
+  /// Die Anforderung kann aber auch aus einem Messrechnerprogramm
+  /// kommen, und das sieht keine Dialogfelder. Wenn der Hinweis
+  /// etwas bedeuten soll, muss er Teil der Anforderung sein - ein Feld,
+  /// das ein Programm bewusst setzen muss.
+  ///
+  /// Das ersetzt kein Schutzblech. Es stellt nur sicher, dass niemand
+  /// behaupten kann, er habe von der Berstgefahr nichts gewusst.
+  bool request(const std::string& who, uint32_t t_ms,
+               bool hazard_ack = true);
 
   /// Bestaetigung an der Anzeige. Gilt fuer die Erstanforderung wie
   /// fuer die Nachbestaetigung. false, wenn gerade nichts zu
@@ -162,6 +175,14 @@ class ReleaseGate {
   /// Vorgabe aus). Dann wird das Lebenszeichen nicht verlangt und die
   /// Bestaetigung darf auch aus der Oberflaeche kommen.
   void setAllowWithoutDisplay(bool allow) { allow_without_display_ = allow; }
+
+  /// Zustand der Schutzeinrichtungen von aussen hereinreichen.
+  ///
+  /// true heisst: montiert, oder der Eingang ist abgeschaltet. Siehe
+  /// Guards.h - die Entprellung und die Entscheidung "abgeschaltet
+  /// heisst frei" stehen dort, nicht hier.
+  void setGuardsOk(bool ok) { guards_ok_ = ok; }
+  bool guardsOk() const { return guards_ok_; }
   bool allowWithoutDisplay() const { return allow_without_display_; }
 
   /// Fristen setzen (aus der Konfiguration, bereits begrenzt).
@@ -229,6 +250,11 @@ class ReleaseGate {
   uint32_t display_seen_ms_ = 0;   ///< letztes Lebenszeichen
   bool display_ever_seen_ = false;
   bool allow_without_display_ = false;
+
+  /// Schutzeinrichtungen in Ordnung. Vorgabe true, weil der Eingang in
+  /// der Vorgabe abgeschaltet ist - wer ihn einschaltet, reicht den
+  /// wirklichen Zustand herein.
+  bool guards_ok_ = true;
   std::string who_;
 
   Note note_{};

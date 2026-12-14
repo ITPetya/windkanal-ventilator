@@ -17,6 +17,7 @@
 #include <cstdint>
 
 #include "BootInfo.h"
+#include "Guards.h"
 #include "ReleaseGate.h"
 #include "DisplayModel.h"
 #include "hal/DisplayPanel.h"
@@ -122,6 +123,7 @@ class App {
   /// `releaseGateActive()`.
   ReleaseGate& release() { return release_; }
   const ReleaseGate& release() const { return release_; }
+  const GuardInput& guards() const { return guards_; }
 
   /// Ob die Freigabe ueber die Anzeige laeuft. In einem Programm ohne
   /// WK_WITH_DISPLAY bleibt die Freigabe wie bisher: in der
@@ -135,6 +137,7 @@ class App {
   /// jedem Regelschritt aufgerufen; oeffentlich, damit die Tests der
   /// Anwendung sie einzeln aufrufen koennen.
   void applyRelease(uint32_t now);
+  void drainGuardNotes(uint32_t now);
 
   /// Konfiguration speichern und an alle Module weitergeben.
   bool applyAndSaveConfig();
@@ -157,6 +160,10 @@ class App {
   EventLog log_{200};
   FanController ctrl_;
   ReleaseGate release_{};
+
+  /// Eingang "Schutzeinrichtungen montiert". In der Vorgabe
+  /// abgeschaltet und dann ohne Wirkung (Guards.h).
+  GuardInput guards_{};
 
   /// Energiezaehler. Wird im Regelschritt integriert, nicht in der
   /// Anzeige - sonst haenge der Wert an der Bildrate.

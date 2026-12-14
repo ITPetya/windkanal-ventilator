@@ -298,6 +298,11 @@ Screen DisplayModel::build(const DisplayInput& in, uint32_t t_ms) const {
     s.prompt_seconds = (in.prompt.remaining_ms + 999) / 1000;
     s.prompt_detail = "noch " + num(static_cast<float>(s.prompt_seconds), 0) +
                       " s";
+    // Berstgefahr, Kurzform. Steht bei JEDER Bestaetigung da, auch bei
+    // der Nachbestaetigung im Lauf - gerade dann, denn dann dreht der
+    // Rotor schon.
+    s.prompt_hazard1 = "BERSTGEFAHR - Rotor gedruckt";
+    s.prompt_hazard2 = "Blech, Gehaeuse, Gitter?";
     // 1 Hz: lange genug, um lesbar zu bleiben, auffaellig genug, um
     // nicht uebersehen zu werden.
     s.blink_on = ((t_ms / 500u) % 2u) == 0u;

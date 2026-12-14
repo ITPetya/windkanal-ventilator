@@ -339,21 +339,31 @@ void DisplayPanel::drawPrompt(const Screen& s) {
   for (int i = 0; i < 3; ++i) {
     g_lcd->drawRect(kDlgX + i, kDlgY + i, kDlgW - 2 * i, kDlgH - 2 * i, accent);
   }
-  g_lcd->fillRect(kDlgX + 4, kDlgY + 8, kDlgW - 8, 78, kBg);
+  // Textbereich bis kurz vor die Schaltflaechen loeschen. Die Hoehe
+  // folgt dem Layout und ist nicht mehr von Hand eingetragen - sonst
+  // bleibt beim naechsten Umbau eine halbe Zeile stehen.
+  g_lcd->fillRect(kDlgX + 4, kDlgY + 8, kDlgW - 8, kBtnY - kDlgY - 12, kBg);
   g_lcd->setTextSize(2);
   g_lcd->setTextColor(accent, kBg);
-  g_lcd->setCursor(kDlgX + 14, kDlgY + 12);
+  g_lcd->setCursor(kDlgX + kDlgPadX, kDlgY + kDlgTitleY);
   g_lcd->print(s.prompt_title.c_str());
   if (!s.prompt_who.empty()) {
     // Eigene Zeile. In einer Zeile mit dem Titel ragte der Name ueber
     // den Rand des Dialogfelds hinaus.
     g_lcd->setTextColor(kFg, kBg);
-    g_lcd->setCursor(kDlgX + 14, kDlgY + 34);
+    g_lcd->setCursor(kDlgX + kDlgPadX, kDlgY + kDlgWhoY);
     g_lcd->print(s.prompt_who.c_str());
   }
+  // Berstgefahr in Warnfarbe, nicht in der Akzentfarbe des Felds -
+  // sonst geht sie in der Umrandung unter.
+  g_lcd->setTextColor(kBad, kBg);
+  g_lcd->setCursor(kDlgX + kDlgPadX, kDlgY + kDlgHazard1Y);
+  g_lcd->print(s.prompt_hazard1.c_str());
+  g_lcd->setCursor(kDlgX + kDlgPadX, kDlgY + kDlgHazard2Y);
+  g_lcd->print(s.prompt_hazard2.c_str());
   g_lcd->setTextSize(3);
   g_lcd->setTextColor(kFg, kBg);
-  g_lcd->setCursor(kDlgX + 14, kDlgY + 62);
+  g_lcd->setCursor(kDlgX + kDlgPadX, kDlgY + kDlgDetailY);
   g_lcd->print(s.prompt_detail.c_str());
 }
 

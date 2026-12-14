@@ -69,10 +69,13 @@ void run_stufe1_tests() {
   WK_CASE("Gasgrenze aus KV, Spannung und Nenndrehzahl") {
     Config cfg;
     cfg.features = Features::none();
-    // 100 * 5500 / (320 * 24) = 71,615 %
-    CHECK_NEAR(cfg.throttleLimitPct(false), 71.615f, 0.01);
-    // Pruefmodus: 1,2 * 5500 = 6600 -> 85,94 %
-    CHECK_NEAR(cfg.throttleLimitPct(true), 85.938f, 0.01);
+    // Gerechnet waeren es 100 * 5500 / (320 * 24) = 71,615 %.
+    // Freigegeben und damit gueltig sind 71,6 % - abgerundet, also
+    // nach unten, also auf die sichere Seite.
+    CHECK_NEAR(cfg.throttleLimitPct(false), Limits::kApprovedThrottlePct, 0.01);
+    // Pruefmodus: 1,2 * 71,6 % = 85,92 %
+    CHECK_NEAR(cfg.throttleLimitPct(true),
+               Limits::kApprovedThrottlePct * cfg.limits.overspeed_factor, 0.01);
     // Beides unter der harten Grenze von 90 %
     CHECK(cfg.throttleLimitPct(true) < cfg.limits.throttle_max_pct);
   }
@@ -84,24 +87,43 @@ void run_stufe1_tests() {
     // die als rechnerisch belastbar gilt.
     const float n_from_gas =
         cfg.pid.motor_kv * cfg.pid.supply_v * cfg.throttleLimitPct(false) / 100.0f;
-    CHECK_NEAR(n_from_gas, cfg.limits.n_nominal_rpm, 1.0);
+    // 2 1/min Toleranz: Die freigegebene Grenze ist auf 71,6 %
+    // abgerundet, das sind 5498,9 statt 5500 1/min. Die fehlende
+    // Umdrehung ist der Preis des Abrundens und gewollt.
+    CHECK_NEAR(n_from_gas, cfg.limits.n_nominal_rpm, 2.0);
     CHECK(cfg.limits.n_max_normal_rpm > cfg.limits.n_nominal_rpm);
   }
 
-  WK_CASE("gemessene Gasstellung ueberschreibt die Rechnung") {
+  // Dieser Fall hat sich mit der Veroeffentlichung umgedreht.
+  //
+  // Vorher: "gemessene Gasstellung ueberschreibt die Rechnung" - wer
+  // am Aufbau 82 % fuer die Nenndrehzahl mass, bekam 82 % Gasgrenze.
+  // Das war fuer ein Einzelstueck sinnvoll gedacht: Unter Last kostet
+  // das Laufrad Drehzahl, also braucht es mehr Gas.
+  //
+  // Jetzt gilt: Die freigegebene Grenze von 71,6 % wird nicht
+  // ueberschritten, auch nicht durch eine Messung. Die Folge ist
+  // ausdruecklich in Kauf genommen - der Ventilator erreicht unter
+  // Last die Nenndrehzahl nicht. Bei einem Rotor aus 3D-gedruckten
+  // Teilen ist "etwas langsamer als gedacht" die richtige Richtung.
+  WK_CASE("gemessene Gasstellung hebt die freigegebene Grenze nicht an") {
     Config cfg;
     cfg.limits.throttle_at_nominal_pct = 82.0f;   // am Aufbau gemessen
-    CHECK_NEAR(cfg.throttleLimitPct(false), 82.0f, 0.01);
-    // Pruefmodus skaliert linear: 82 * 1,2 = 98,4 -> von der harten
-    // Grenze (90 %) gekappt.
-    CHECK_NEAR(cfg.throttleLimitPct(true), 90.0f, 0.01);
+    CHECK_NEAR(cfg.throttleLimitPct(false), Limits::kApprovedThrottlePct, 0.01);
+    // Auch der Pruefmodus rechnet von der freigegebenen Grenze aus.
+    CHECK_NEAR(cfg.throttleLimitPct(true),
+               Limits::kApprovedThrottlePct * cfg.limits.overspeed_factor, 0.01);
   }
 
   WK_CASE("Spannungsangabe wirkt auf die Gasgrenze") {
     Config cfg;
     cfg.pid.supply_v = 12.0f;   // halbe Spannung -> doppeltes Gas noetig
-    // 100 * 5500 / (320 * 12) = 143 % -> von der harten Grenze gekappt
-    CHECK_NEAR(cfg.throttleLimitPct(false), cfg.limits.throttle_max_pct, 0.01);
+    // 100 * 5500 / (320 * 12) = 143 %. Gekappt wird das jetzt von der
+    // FREIGEGEBENEN Grenze (71,6 %), nicht mehr von throttle_max_pct
+    // (90 %) - die niedrigere der beiden gewinnt, und das ist der
+    // Sinn der Sache.
+    CHECK_NEAR(cfg.throttleLimitPct(false), Limits::kApprovedThrottlePct, 0.01);
+    CHECK(cfg.throttleLimitPct(false) < cfg.limits.throttle_max_pct);
   }
 
   WK_CASE("Stufe 1 startet in der Gasvorgabe") {
@@ -165,7 +187,8 @@ void run_stufe1_tests() {
     r.arm_and_start();
     r.run(30.0);
     CHECK(r.throttle <= r.cfg.throttleLimitPct(false) + 1e-3f);
-    CHECK_NEAR(r.ctrl.status().throttle_limit_pct, 71.615f, 0.01);
+    CHECK_NEAR(r.ctrl.status().throttle_limit_pct,
+               Limits::kApprovedThrottlePct, 0.01);
   }
 
   WK_CASE("Pruefmodus hebt in Stufe 1 allein die Gasgrenze") {

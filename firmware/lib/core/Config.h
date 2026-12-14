@@ -17,6 +17,7 @@
 
 #include "BlockedRanges.h"
 #include "Features.h"
+#include "Guards.h"
 #include "Pid.h"
 #include "ProjectInfo.h"
 #include "RampLimiter.h"
@@ -91,6 +92,41 @@ struct Limits {
   float throttle_at_nominal_pct = 0.0f;
 
   // --- Absolute Obergrenzen (nicht ueber die Oberflaeche aenderbar) --
+
+  /// **Die freigegebene Gasgrenze. Diese Zahl ist die Zusage dieses
+  /// Projekts, und sie wird von keiner Einstellung ueberschritten.**
+  ///
+  /// Woher sie kommt: Nenndrehzahl laut Auslegung 5500 1/min bei
+  /// KV 320 und 24 V, also rechnerisch 5500 / (320 * 24) = 71,6 %.
+  /// Die Messung ohne Laufrad ergab bei 71,5 % genau 5421 1/min - mit
+  /// Laufrad wird es weniger, die Zahl liegt also auf der sicheren
+  /// Seite.
+  ///
+  /// Bei 100 % waeren es hochgerechnet rund 7800 1/min. Der Rotor
+  /// besteht aus 3D-gedruckten Teilen. Der Abstand zwischen 71,6 % und
+  /// 100 % ist kein Reglerspielraum, sondern der Grund, warum das
+  /// Laufrad ganz bleibt.
+  ///
+  /// **Warum das hier als feste Zahl steht und nicht in der
+  /// Konfiguration:** Bis zur Veroeffentlichung war die Grenze aus
+  /// `throttle_max_pct`, `throttle_at_nominal_pct`, `n_nominal_rpm`,
+  /// `motor_kv` und `supply_v` gerechnet - alles Werte, die in der
+  /// Oberflaeche stehen. Wer `throttle_max_pct` auf 95 stellte, bekam
+  /// 95 % Gas und damit rund 7400 1/min, ohne dass irgendetwas
+  /// widersprochen haette. Fuer ein Einzelstueck, das sein Erbauer
+  /// bedient, war das vertretbar. Fuer ein Projekt zum Nachbauen ist
+  /// es das nicht.
+  ///
+  /// Wer einen anderen Rotor hat, aendert diese Zahl im Quelltext,
+  /// uebersetzt neu und weiss dann, was er getan hat. Genau das ist
+  /// der Unterschied zu einem Eingabefeld.
+  static constexpr float kApprovedThrottlePct = 71.6f;
+
+  /// Drehzahl, auf die sich die freigegebene Gasgrenze bezieht.
+  /// Steht hier, damit die Oberflaeche "71,6 % = 5500 1/min" schreiben
+  /// kann, ohne es nachzurechnen.
+  static constexpr float kApprovedRpm = 5500.0f;
+
   static constexpr float kAbsMaxRpm = 6600.0f;
   static constexpr float kAbsMaxCurrentA = 20.0f;
   static constexpr float kAbsMaxTempC = 85.0f;
@@ -231,6 +267,9 @@ struct Config {
   NetConfig net{};
   BlockedRanges blocked{};
   ReleaseConfig release{};
+
+  /// Eingang "Schutzeinrichtungen montiert" (Stufe 2, Vorgabe aus).
+  GuardConfig guards{};
 
   /// Gemessene Gas-Drehzahl-Kennlinie (ohne Laufrad). Dient der
   /// Anzeige und der Abschaetzung - NICHT der Gasgrenze, s. dort.

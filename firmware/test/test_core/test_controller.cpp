@@ -391,26 +391,38 @@ void run_controller_tests() {
 
   WK_CASE("Gasvorgabe: Drehzahlbegrenzung greift ein") {
     Rig r;
-    // Gemessene Gasstellung fuer die Nenndrehzahl eintragen: Damit
-    // steigt die Gasgrenze auf 90 % und der Begrenzer bekommt
-    // ueberhaupt etwas zu tun (90 % -> 6912 1/min im Modell).
-    r.cfg.limits.throttle_at_nominal_pct = 90.0f;
-    r.ctrl.applyConfig();
+    // Damit der Begrenzer ueberhaupt etwas zu tun bekommt, muss die
+    // Maschine schneller sein, als die Konfiguration glaubt.
+    //
+    // Frueher wurde dafuer die Gasgrenze angehoben
+    // (throttle_at_nominal_pct = 90). Das geht nicht mehr: Die
+    // freigegebene Grenze von 71,6 % laesst sich durch keine
+    // Einstellung ueberschreiten.
+    //
+    // Stattdessen wird jetzt der MOTOR schneller gemacht, nicht die
+    // Grenze hoeher. Das ist auch der realistischere Fall: ein falsch
+    // eingetragenes KV, eine hoehere Versorgungsspannung als
+    // angenommen. 110 statt 76,8 1/min je Prozent heisst, dass die
+    // erlaubten 71,6 % rechnerisch 7876 1/min ergaeben - weit ueber
+    // der Abschaltdrehzahl. Genau dafuer gibt es den Begrenzer.
+    r.plant.K = 110.0f;
     r.ctrl.setMode(ControlMode::Throttle, r.t);
-    CHECK(r.ctrl.setThrottleSetpoint(90.0f, r.t).ok);
+    CHECK(r.ctrl.setThrottleSetpoint(71.0f, r.t).ok);
     r.arm_and_start();
     r.run(30.0);
     // Der Begrenzer muss unter die Abschaltdrehzahl (6300) drosseln
     CHECK(r.ctrl.status().state != FanState::Fault);
     CHECK(r.plant.n < 6300.0f);
-    CHECK(r.throttle < 90.0f);
+    CHECK(r.throttle < 71.0f);
   }
 
   WK_CASE("Gasvorgabe: ueber der gerechneten Grenze wird abgewiesen") {
     Rig r;
     r.ctrl.setMode(ControlMode::Throttle, r.t);
-    // 100 * 5500 / (320 * 24) = 71,6 %
-    CHECK_NEAR(r.cfg.throttleLimitPct(false), 71.615f, 0.01);
+    // Die freigegebene Grenze, abgerundet auf 71,6 %
+    // (100 * 5500 / (320 * 24) = 71,615 %).
+    CHECK_NEAR(r.cfg.throttleLimitPct(false),
+               Limits::kApprovedThrottlePct, 0.01);
     const CommandResult res = r.ctrl.setThrottleSetpoint(80.0f, r.t);
     CHECK(!res.ok);
     CHECK(res.reason.find("Gasgrenze") != std::string::npos);

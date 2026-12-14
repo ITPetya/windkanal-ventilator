@@ -148,8 +148,8 @@ void run_totband_tests() {
     // Die Kennlinie wuerde fuer 5500 1/min mehr Gas vorschlagen ...
     const float aus_kennlinie = cfg.curve.pctFor(cfg.limits.n_nominal_rpm);
     CHECK(aus_kennlinie > 72.0f);     // rund 72,5 %
-    // ... die Grenze bleibt trotzdem bei 71,6 % aus der Rechnung.
-    CHECK_NEAR(cfg.throttleLimitPct(false), 71.615f, 0.01);
+    // ... die Grenze bleibt trotzdem bei den freigegebenen 71,6 %.
+    CHECK_NEAR(cfg.throttleLimitPct(false), Limits::kApprovedThrottlePct, 0.01);
     CHECK(cfg.throttleLimitPct(false) < aus_kennlinie);
   }
 
@@ -332,5 +332,103 @@ void run_totband_tests() {
     CHECK_NEAR(b.limits.throttle_min_run_pct, a.limits.throttle_min_run_pct,
                0.001);
     CHECK_NEAR(b.limits.throttle_start_pct, a.limits.throttle_start_pct, 0.001);
+  }
+}
+
+// =====================================================================
+// Die freigegebene Gasgrenze
+//
+// Angelass: Vor der Veroeffentlichung war die Gasgrenze aus Werten
+// gerechnet, die alle in der Oberflaeche stehen. Wer throttle_max_pct
+// auf 95 stellte, bekam 95 % Gas - rund 7400 1/min bei einem Rotor aus
+// 3D-gedruckten Teilen. Diese Tests halten fest, dass das nicht mehr
+// geht, auf keinem der Wege.
+// =====================================================================
+void run_gasgrenze_tests() {
+  std::printf("Freigegebene Gasgrenze\n");
+
+  WK_CASE("Die Vorgabe liegt auf der freigegebenen Grenze") {
+    Config c;
+    CHECK_NEAR(c.throttleLimitPct(false), Limits::kApprovedThrottlePct, 0.05);
+  }
+
+  WK_CASE("throttle_max_pct hebt die Grenze nicht an") {
+    Config c;
+    c.limits.throttle_max_pct = 95.0f;
+    c.validate();
+    CHECK(c.throttleLimitPct(false) <= Limits::kApprovedThrottlePct + 0.05f);
+    // Eine Anmerkung gibt es hier bewusst nicht: throttle_max_pct deckt
+    // auch den Pruefmodus ab und muss darum ueber der normalen Grenze
+    // liegen. Eine Anmerkung waere schon auf den Vorgabewerten da.
+  }
+
+  WK_CASE("Eine gemessene Gasstellung hebt die Grenze nicht an") {
+    // Der realistische Fall: Unter Last braucht 5500 1/min mehr Gas als
+    // im Leerlauf, etwa 78 %. Die Versuchung waere, die Grenze
+    // mitzuziehen. Die Antwort des Projekts ist: Dann dreht der
+    // Ventilator eben langsamer als die Nenndrehzahl - und das ist die
+    // sichere Seite.
+    Config c;
+    c.limits.throttle_at_nominal_pct = 78.0f;
+    c.validate();
+    CHECK(c.throttleLimitPct(false) <= Limits::kApprovedThrottlePct + 0.05f);
+  }
+
+  WK_CASE("Eine erfundene Nenndrehzahl hebt die Grenze nicht an") {
+    Config c;
+    c.limits.n_max_test_rpm = 6600.0f;
+    c.limits.n_max_normal_rpm = 6600.0f;
+    c.limits.n_nominal_rpm = 6500.0f;
+    c.validate();
+    CHECK(c.throttleLimitPct(false) <= Limits::kApprovedThrottlePct + 0.05f);
+  }
+
+  WK_CASE("Auch eine hoehere Versorgungsspannung hebt sie nicht an") {
+    Config c;
+    c.pid.supply_v = 30.0f;
+    c.validate();
+    CHECK(c.throttleLimitPct(false) <= Limits::kApprovedThrottlePct + 0.05f);
+  }
+
+  WK_CASE("Und ein hoeheres KV auch nicht") {
+    Config c;
+    c.pid.motor_kv = 500.0f;
+    c.validate();
+    CHECK(c.throttleLimitPct(false) <= Limits::kApprovedThrottlePct + 0.05f);
+  }
+
+  WK_CASE("Der Pruefmodus rechnet von der freigegebenen Grenze aus") {
+    Config c;
+    c.validate();
+    const float test_lim = c.throttleLimitPct(true);
+    CHECK_NEAR(test_lim,
+               Limits::kApprovedThrottlePct * c.limits.overspeed_factor, 0.1);
+    // ... und bleibt unter der harten Schranke.
+    CHECK(test_lim <= Limits::kAbsMaxThrottlePct);
+    // ... und liegt ueber der normalen Grenze, sonst waere der
+    // Ueberdrehzahl-Test sinnlos.
+    CHECK(test_lim > c.throttleLimitPct(false));
+  }
+
+  WK_CASE("Die Grenze laesst sich auch per JSON nicht anheben") {
+    // Der Weg, der die Oberflaeche umgeht: eine Konfiguration direkt
+    // in das Geraet schreiben.
+    Config c;
+    std::vector<std::string> notes;
+    const bool ok = c.fromJson(
+        "{\"limits\":{\"throttle_max_pct\":99,\"throttle_at_nominal_pct\":95,"
+        "\"n_nominal_rpm\":6400},\"pid\":{\"motor_kv\":600,\"supply_v\":48}}",
+        &notes);
+    CHECK(ok);
+    c.validate();
+    CHECK(c.throttleLimitPct(false) <= Limits::kApprovedThrottlePct + 0.05f);
+  }
+
+  WK_CASE("Die freigegebene Grenze passt zur freigegebenen Drehzahl") {
+    // Wenn jemand eine der beiden Zahlen aendert und die andere
+    // vergisst, faellt es hier auf: 5500 / (320 * 24) = 71,6 %.
+    const float computed =
+        100.0f * Limits::kApprovedRpm / (320.0f * 24.0f);
+    CHECK_NEAR(Limits::kApprovedThrottlePct, computed, 0.2);
   }
 }

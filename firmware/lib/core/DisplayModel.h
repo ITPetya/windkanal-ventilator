@@ -82,6 +82,19 @@ struct Screen {
   /// (test/display_preview.sh), nicht am Geraet.
   std::string prompt_who;
   std::string prompt_detail; ///< "noch 23 s"
+
+  /// Kurzform des Berstgefahr-Hinweises, zwei Zeilen zu je hoechstens
+  /// kPromptMaxChars Zeichen.
+  ///
+  /// Warum so kurz: Der volle Hinweis hat 230 Zeichen. In das
+  /// Dialogfeld passen zwei Zeilen zu 31. Den vollen Text in winziger
+  /// Schrift hineinzuquetschen hiesse, ihn unlesbar zu machen - und
+  /// einen Hinweis, den niemand liest, haette man auch weglassen
+  /// koennen. Die lange Fassung steht in der Oberflaeche, wo sie
+  /// hinpasst und wo sie beim Anfordern bestaetigt wird. Hier steht
+  /// das, was jemand im Vorbeigehen noch aufnimmt.
+  std::string prompt_hazard1;
+  std::string prompt_hazard2;
   uint32_t prompt_seconds = 0;
   bool blink_on = false;     ///< aktueller Blinkzustand
 

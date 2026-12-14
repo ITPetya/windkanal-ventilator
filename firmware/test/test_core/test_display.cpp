@@ -22,12 +22,6 @@ namespace {
 const std::string kStrich = "\xE2\x80\x93";   // Gedankenstrich, UTF-8
 
 /// Sucht eine Zeile. Nicht gefunden = leere Kennung.
-ValueLine find(const Screen& s, const std::string& key) {
-  for (const ValueLine& v : s.values) {
-    if (v.key == key) return v;
-  }
-  return ValueLine{};
-}
 
 /// Alle Seiten einsammeln, damit auch Werte auf Seite 2 pruefbar sind.
 std::vector<ValueLine> allLines(DisplayModel& m, const DisplayInput& in) {
@@ -507,5 +501,67 @@ void run_display_tests() {
                                StatusColor::Blue,   StatusColor::Green,
                                StatusColor::Yellow, StatusColor::Red};
     for (StatusColor c : all) CHECK(std::string(toString(c)) != "?");
+  }
+}
+
+// =====================================================================
+// Berstgefahr im Dialogfeld
+// =====================================================================
+void run_display_hazard_tests() {
+  std::printf("Anzeige: Berstgefahr im Dialogfeld\n");
+
+  WK_CASE("Der Hinweis steht bei jeder Anforderung") {
+    Config cfg;
+    DisplayModel m(cfg);
+    DisplayInput in;
+    in.prompt.active = true;
+    in.prompt.is_reconfirm = false;
+    in.prompt.who = "Geraet 192.168.1.42";
+    in.prompt.remaining_ms = 47000;
+    const Screen s = m.build(in, 0);
+    CHECK(s.prompt);
+    CHECK(!s.prompt_hazard1.empty());
+    CHECK(!s.prompt_hazard2.empty());
+    CHECK(s.prompt_hazard1.find("BERSTGEFAHR") != std::string::npos);
+  }
+
+  WK_CASE("Und auch bei der Nachbestaetigung im Lauf") {
+    // Gerade dann: Da dreht der Rotor schon.
+    Config cfg;
+    DisplayModel m(cfg);
+    DisplayInput in;
+    in.prompt.active = true;
+    in.prompt.is_reconfirm = true;
+    in.prompt.remaining_ms = 17000;
+    const Screen s = m.build(in, 0);
+    CHECK(s.prompt_hazard1.find("BERSTGEFAHR") != std::string::npos);
+    CHECK(!s.prompt_hazard2.empty());
+  }
+
+  WK_CASE("Die Zeilen passen in das Dialogfeld") {
+    // Der Fehler, den die PNG-Vorschau schon einmal gefunden hat: Text,
+    // der ueber den Rahmen hinauslaeuft. Hier als Test, damit es nicht
+    // vom Hinsehen abhaengt.
+    Config cfg;
+    DisplayModel m(cfg);
+    DisplayInput in;
+    in.prompt.active = true;
+    in.prompt.who = "Geraet 192.168.1.42";
+    const Screen s = m.build(in, 0);
+    CHECK(s.prompt_hazard1.size() <= kPromptMaxChars);
+    CHECK(s.prompt_hazard2.size() <= kPromptMaxChars);
+    CHECK(s.prompt_who.size() <= kPromptMaxChars);
+    CHECK(s.prompt_title.size() <= kPromptMaxChars);
+  }
+
+  WK_CASE("Ohne Dialogfeld steht da nichts") {
+    Config cfg;
+    DisplayModel m(cfg);
+    DisplayInput in;
+    in.prompt.active = false;
+    const Screen s = m.build(in, 0);
+    CHECK(!s.prompt);
+    CHECK(s.prompt_hazard1.empty());
+    CHECK(s.prompt_hazard2.empty());
   }
 }

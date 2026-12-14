@@ -97,6 +97,19 @@ void App::begin() {
   release_.setTimings(cfg_.release.timings);
   release_.setAllowWithoutDisplay(cfg_.release.allow_without_display);
   release_.begin(millis());
+  guards_.begin(cfg_.guards, millis());
+#if WK_TARGET_ESP32
+  if (cfg_.guards.enabled) {
+    // Kein interner Pull-up auf GPIO34-39 - der 10-kOhm-Widerstand
+    // gehoert nach aussen (Pins.h). pinMode(INPUT) ist hier also alles,
+    // was zu tun ist; INPUT_PULLUP waere eine stille Luege.
+    pinMode(pins::GUARDS, INPUT);
+    log_.info("guards.enabled",
+              "Eingang Schutzeinrichtungen eingeschaltet (GPIO" +
+                  std::to_string(pins::GUARDS) + ")",
+              millis());
+  }
+#endif
   drainReleaseNotes(millis());
 }
 
@@ -291,6 +304,30 @@ void App::unlock() {
 }
 
 void App::applyRelease(uint32_t now) {
+  // --- Schutzeinrichtungen zuerst lesen ------------------------------
+  //
+  // Vor release_.update(), damit die Freigabe im selben Takt auf einen
+  // offenen Kontakt reagiert und nicht erst 100 ms spaeter.
+  //
+  // Auf dem Geraet wird der Pin gelesen; ohne Hardware (Rechnertests,
+  // Simulation) kommt nichts - und "nichts" heisst bei eingeschaltetem
+  // Eingang "offen", nicht "in Ordnung". Deshalb wird im
+  // Simulationsbetrieb gemeldet, dass die Kontakte geschlossen sind:
+  // Sonst liesse sich eine Anlage mit eingeschaltetem Eingang nicht
+  // mehr am Schreibtisch pruefen, und man schaltete ihn zum Pruefen ab
+  // - also genau dann, wenn es darauf ankaeme.
+#if WK_TARGET_ESP32
+  if (cfg_.guards.enabled) {
+    if (cfg_.sensors.simulate) {
+      guards_.setRaw(cfg_.guards.closed_means_mounted, now);
+    } else {
+      guards_.setRaw(digitalRead(pins::GUARDS) == LOW, now);
+    }
+  }
+#endif
+  release_.setGuardsOk(guards_.mounted());
+  drainGuardNotes(now);
+
   release_.update(now);
 
   const FanState fs = ctrl_.status().state;
@@ -347,6 +384,16 @@ void App::drainReleaseNotes(uint32_t now) {
     log_.warn(n.code, n.text, now);
   } else {
     log_.info(n.code, n.text, now);
+  }
+}
+
+void App::drainGuardNotes(uint32_t now) {
+  const GuardInput::Note n = guards_.takeNote();
+  if (!n.valid) return;
+  if (n.warn) {
+    log_.warn(n.code, n.text_de, now);
+  } else {
+    log_.info(n.code, n.text_de, now);
   }
 }
 
@@ -470,6 +517,10 @@ bool App::applyAndSaveConfig() {
   sensors_.applyConfig();
   release_.setTimings(cfg_.release.timings);
   release_.setAllowWithoutDisplay(cfg_.release.allow_without_display);
+  guards_.setConfig(cfg_.guards);
+#if WK_TARGET_ESP32
+  if (cfg_.guards.enabled) pinMode(pins::GUARDS, INPUT);
+#endif
   csv_.setCapacity(cfg_.net.csv_rows);
   return storage_.saveConfig(cfg_, log_);
 }

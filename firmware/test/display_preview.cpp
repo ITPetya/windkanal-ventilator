@@ -148,6 +148,17 @@ const Glyph kFont[] = {
   {'%', {0x23,0x13,0x08,0x64,0x62}},
   {'=', {0x14,0x14,0x14,0x14,0x14}},
   {'?', {0x02,0x01,0x51,0x09,0x06}},
+  {',', {0x00,0x50,0x30,0x00,0x00}},
+  {';', {0x00,0x56,0x36,0x00,0x00}},
+  {'+', {0x08,0x08,0x3E,0x08,0x08}},
+  {'<', {0x08,0x14,0x22,0x41,0x00}},
+  {'>', {0x00,0x41,0x22,0x14,0x08}},
+  {'\'', {0x00,0x07,0x00,0x00,0x00}},
+  {'"', {0x07,0x00,0x07,0x00,0x00}},
+  {'*', {0x14,0x08,0x3E,0x08,0x14}},
+  {'[', {0x00,0x7F,0x41,0x41,0x00}},
+  {']', {0x00,0x41,0x41,0x7F,0x00}},
+  {'_', {0x40,0x40,0x40,0x40,0x40}},
 };
 
 const uint8_t* glyphFor(char c) {
@@ -184,6 +195,24 @@ void drawText(Image& img, int x, int y, const std::string& t, int size,
             if ((g[col] >> row) & 1) {
               img.rect(cx + col * size, y + row * size, size, size, c);
             }
+          }
+        }
+      } else {
+        // Fehlendes Zeichen als Kaestchen, nicht als Luecke.
+        //
+        // Vorher wurde hier gar nichts gezeichnet. Das kostete beinahe
+        // den Berstgefahr-Hinweis: "Blech, Gehaeuse, Gitter?" erschien
+        // in der Vorschau als "Blech  Gehaeuse  Gitter?", weil die
+        // Schrift kein Komma hatte - und es sah aus, als sei das so
+        // gewollt.
+        //
+        // Eine Vorschau, die stillschweigend etwas weglaesst, ist
+        // schlimmer als keine: Sie sieht nach Pruefung aus. Das
+        // Kaestchen ist haesslich und genau deshalb richtig.
+        for (int col = 0; col < 5; ++col) {
+          for (int row = 0; row < 7; ++row) {
+            const bool edge = col == 0 || col == 4 || row == 0 || row == 6;
+            if (edge) img.rect(cx + col * size, y + row * size, size, size, c);
           }
         }
       }
@@ -331,11 +360,19 @@ Image render(const Screen& s) {
     for (int i = 0; i < 3; ++i) {
       img.frame(kDlgX + i, kDlgY + i, kDlgW - 2 * i, kDlgH - 2 * i, accent);
     }
-    drawText(img, kDlgX + 14, kDlgY + 12, s.prompt_title, 2, accent);
+    drawText(img, kDlgX + kDlgPadX, kDlgY + kDlgTitleY, s.prompt_title, 2,
+             accent);
     if (!s.prompt_who.empty()) {
-      drawText(img, kDlgX + 14, kDlgY + 34, s.prompt_who, 2, kFg);
+      drawText(img, kDlgX + kDlgPadX, kDlgY + kDlgWhoY, s.prompt_who, 2, kFg);
     }
-    drawText(img, kDlgX + 14, kDlgY + 62, s.prompt_detail, 3, kFg);
+    // Berstgefahr in Warnfarbe, nicht in der Akzentfarbe des Felds -
+    // sonst geht sie in der Umrandung unter.
+    drawText(img, kDlgX + kDlgPadX, kDlgY + kDlgHazard1Y, s.prompt_hazard1, 2,
+             kBad);
+    drawText(img, kDlgX + kDlgPadX, kDlgY + kDlgHazard2Y, s.prompt_hazard2, 2,
+             kBad);
+    drawText(img, kDlgX + kDlgPadX, kDlgY + kDlgDetailY, s.prompt_detail, 3,
+             kFg);
     img.rect(kBtnOkX, kBtnY, kBtnOkW, kBtnH, kGood);
     img.rect(kBtnNoX, kBtnY, kBtnNoW, kBtnH, kBad);
     drawText(img, kBtnOkX + (kBtnOkW - textWidth("Bestaetigen", 2)) / 2,

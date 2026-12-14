@@ -70,6 +70,31 @@ constexpr int TOUCH_CS = 33;
 constexpr int TOUCH_IRQ = 39;
 constexpr bool TOUCH_IRQ_INTERNAL_PULLUP = false;
 
+// --- Schutzeinrichtungen montiert (Stufe 2, Vorgabe abgeschaltet) ----
+//
+// Reihenschaltung von Reedkontakten an Containmentblech und
+// Schutzgittern, gegen Masse. Alle geschlossen = LOW = montiert.
+//
+// **GPIO35 ist der letzte freie Pin dieses Aufbaus.** Nach ESC, I2C,
+// Hall, INA-Alert, 1-Wire, Anzeige, Touch und RGB-LED bleiben nur noch
+// GPIO35 und die Strapping-Pins. Dass ausgerechnet dieser hier
+// gebraucht wird, ist kein Zufall, sondern passt: GPIO35 kann nur
+// Eingang sein, und genau das wird gebraucht.
+//
+// **Kein interner Pull-up.** GPIO34 bis 39 haben keinen - wie bei
+// TOUCH_IRQ muss er nach aussen, 10 kOhm nach 3V3. Ohne ihn
+// schwimmt der Eingang, und ein schwimmender Eingang liest je nach
+// Tageslaune "montiert". Deshalb meldet die Firmware einen Eingang,
+// von dem nichts kommt, wie "offen" und nicht wie "in Ordnung"
+// (Guards.h).
+//
+// Der Eingang ist in der Vorgabe ABGESCHALTET. Stufe 1 hat die
+// Kontakte nicht; ein Eingang, der nicht angeschlossen ist, darf nichts
+// sperren, sonst faehrt der fertige Aufbau nach diesem Update nicht
+// mehr.
+constexpr int GUARDS = 35;
+constexpr bool GUARDS_INTERNAL_PULLUP = false;
+
 // --- Zustandsanzeige -------------------------------------------------
 // RGB-LED, gemeinsame Kathode, je 330 Ohm in Reihe.
 constexpr int LED_R = 4;
@@ -185,6 +210,26 @@ static_assert(LCD_CS < 34 && LCD_DC < 34 && LCD_RST < 34 && LCD_BL < 34 &&
                   LCD_SCK < 34 && LCD_MOSI < 34 && TOUCH_CS < 34 &&
                   LED_R < 34 && LED_G < 34 && LED_B < 34,
               "Ein Ausgang auf GPIO34-39 kann nicht treiben");
+
+// Der Eingang der Schutzeinrichtungen darf mit nichts zusammenfallen.
+// Er ist der letzte freie Pin - umso wichtiger, dass das hier geprueft
+// wird und nicht beim Loeten auffaellt.
+static_assert(GUARDS != ESC_PWM && GUARDS != I2C_SDA && GUARDS != I2C_SCL &&
+                  GUARDS != HALL && GUARDS != ONEWIRE &&
+                  GUARDS != INA_ALERT,
+              "Schutzeinrichtungs-Eingang kollidiert mit Stufe 1");
+static_assert(GUARDS != LCD_SCK && GUARDS != LCD_MOSI && GUARDS != LCD_MISO &&
+                  GUARDS != LCD_CS && GUARDS != LCD_DC && GUARDS != LCD_RST &&
+                  GUARDS != LCD_BL && GUARDS != TOUCH_CS &&
+                  GUARDS != TOUCH_IRQ && GUARDS != LED_R &&
+                  GUARDS != LED_G && GUARDS != LED_B,
+              "Schutzeinrichtungs-Eingang kollidiert mit der Anzeige");
+static_assert(GUARDS >= 34,
+              "Der Schutzeinrichtungs-Eingang soll ein reiner Eingang "
+              "sein - er wird nie getrieben");
+static_assert(!GUARDS_INTERNAL_PULLUP,
+              "GPIO34-39 haben keinen internen Pull-up; der 10-kOhm-"
+              "Widerstand gehoert nach aussen");
 
 // Hinweis: Der Not-Aus ist ein Zwischenstecker in der Netzzuleitung.
 // Bei Not-Aus ist die ganze Anlage stromlos, der ESP32 eingeschlossen.
