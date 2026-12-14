@@ -52,6 +52,8 @@ void FanController::begin(uint32_t t_ms) {
   throttle_request_ = 0.0f;
   throttle_out_ = 0.0f;
   overspeed_offset_pct_ = 0.0f;
+  adjust_logged_request_ = -1.0f;
+  adjust_logged_target_ = -1.0f;
   pending_fault_ = Fault{};
   stopping_due_to_fault_ = false;
   energized_since_ms_ = 0;
@@ -265,6 +267,8 @@ CommandResult FanController::setMode(ControlMode mode, uint32_t t_ms) {
   }
   mode_ = mode;
   throttle_request_ = 0.0f;
+  adjust_logged_request_ = -1.0f;
+  adjust_logged_target_ = -1.0f;
   pid_.reset(0.0f);
   log_.info("cmd.mode", std::string("Betriebsart: ") + toString(mode), t_ms);
   return CommandResult::accept();
@@ -293,10 +297,38 @@ CommandResult FanController::setSpeedSetpoint(float n_rpm, uint32_t t_ms) {
         "im erlaubten Bereich gibt es keine zulaessige Drehzahl");
   }
   if (snap.adjusted) {
-    log_.warn("setpoint.adjusted",
-              "Sollwert " + fmt("%.0f", n_rpm) + " 1/min liegt im Sperrbereich - " +
-                  "verschoben auf " + fmt("%.0f", snap.n_rpm) + " 1/min",
-              t_ms);
+    // Nur protokollieren, wenn es etwas Neues zu sagen gibt. Ein
+    // Messrechner haelt seinen Sollwert ueber Minuten und schickt ihn
+    // dabei zweimal je Sekunde (Schnittstellen.md B2); die Verschiebung
+    // ist dann ein Zustand, kein Ereignis. Zwei Warnungen je Sekunde
+    // wuerden das Ringpuffer-Protokoll in 75 s leerraeumen und die
+    // Vorgeschichte einer Stoerung mitnehmen - also genau das
+    // vernichten, wofuer das Protokoll da ist.
+    //
+    // Neu ist es, wenn sich der Wunsch um mindestens 1 % der
+    // Nenndrehzahl aendert ODER die Firmware auf eine andere Drehzahl
+    // ausweicht. Die zweite Bedingung ist die wichtigere: Sie faengt
+    // den Fall, dass ein neu eingetragener Sperrbereich den Sollwert
+    // woanders hinschiebt, obwohl der Wunsch derselbe blieb.
+    const float tol_rpm = 0.01f * cfg_.limits.n_nominal_rpm;
+    const bool same_request =
+        adjust_logged_request_ >= 0.0f &&
+        std::fabs(n_rpm - adjust_logged_request_) < tol_rpm;
+    const bool same_target =
+        std::fabs(snap.n_rpm - adjust_logged_target_) < 1.0f;
+    if (!(same_request && same_target)) {
+      log_.warn("setpoint.adjusted",
+                "Sollwert " + fmt("%.0f", n_rpm) + " 1/min liegt im Sperrbereich - " +
+                    "verschoben auf " + fmt("%.0f", snap.n_rpm) + " 1/min",
+                t_ms);
+      adjust_logged_request_ = n_rpm;
+      adjust_logged_target_ = snap.n_rpm;
+    }
+  } else {
+    // Sollwert wieder frei: Das Gedaechtnis wird geloescht, damit die
+    // naechste Verschiebung wieder eine Zeile bekommt.
+    adjust_logged_request_ = -1.0f;
+    adjust_logged_target_ = -1.0f;
   }
   return CommandResult::accept();
 }

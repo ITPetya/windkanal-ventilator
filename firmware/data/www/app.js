@@ -324,7 +324,13 @@ function applyTelemetry(d) {
       (d.test_mode ? limits.n_nominal_rpm * (limits.overspeed_factor || 1.2)
                    : limits.n_nominal_rpm)
     : 0;
-  $('thrHint').innerHTML = features.speed
+  // Im Simulationsbetrieb geht nichts an den Regler hinaus. Das gehoert
+  // dorthin, wo das Gas eingestellt wird - nicht nur oben ins Abzeichen.
+  const simHint = features.simulate
+    ? '<b>Simulationsbetrieb:</b> Der Reglerausgang bleibt im Leerlauf ' +
+      '(1000 µs), ein angeschlossener Motor läuft nicht an. '
+    : '';
+  $('thrHint').innerHTML = simHint + (features.speed
     ? 'Diagnosebetriebsart: Sperrbereiche werden hier nicht erzwungen. ' +
       'Drehzahlbegrenzung und alle Abschaltungen bleiben wirksam.'
     : 'Grenze <b>' + fmt(d.thr_limit, 1) + ' %</b> entspricht rechnerisch ' +
@@ -333,7 +339,7 @@ function applyTelemetry(d) {
         : limits.n_nominal_rpm) : 0) + ' 1/min</b> ' +
       '(KV ' + fmt(limits.motor_kv || 320) + ', ohne Last gerechnet – mit ' +
       'Laufrad wird es weniger). Aktuell etwa <b>' + fmt(n_calc) +
-      ' 1/min</b>, <i>gerechnet, nicht gemessen</i>.';
+      ' 1/min</b>, <i>gerechnet, nicht gemessen</i>.');
 
   // Slider nachziehen, solange der Finger nicht darauf liegt
   if (!spSlider._dragging && d.n_req > 0) {

@@ -21,6 +21,7 @@ void run_resonance_tests();
 void run_config_tests();
 void run_sha256_tests();
 void run_integration_tests();
+void run_messrechner_tests();
 
 int main() {
   std::printf("\n=== Unit-Tests Windkanal-Ventilatorsteuerung ===\n\n");
@@ -36,6 +37,7 @@ int main() {
   run_config_tests();
   run_sha256_tests();
   run_integration_tests();
+  run_messrechner_tests();
 
   std::printf("\n-----------------------------------------------\n");
   std::printf("%d Pruefungen, %d Fehler\n", wktest::checks(), wktest::failures());

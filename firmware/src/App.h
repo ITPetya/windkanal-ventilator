@@ -92,6 +92,9 @@ class App {
   RuntimeStats stats_{};
 
   SemaphoreHandle_t mutex_ = nullptr;
+  /// Stellwert des vorigen Regeltakts, fuer das Streckenmodell.
+  float last_throttle_pct_ = 0.0f;
+
   uint32_t last_csv_ms_ = 0;
   bool resonance_saved_ = true;
 };

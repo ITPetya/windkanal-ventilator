@@ -111,9 +111,23 @@ void App::controlStep() {
     return;
   }
 
-  sensors_.update(now, esc_.lastPercent(), kControlDt);
+  // Das Streckenmodell bekommt den Stellwert des VORIGEN Takts - so wie
+  // der Regler ihn an den ESC gegeben hat. Nicht `esc_.lastPercent()`:
+  // Im Simulationsbetrieb steht der Pin still (s. unten), das Modell
+  // wuerde dann nie anlaufen.
+  sensors_.update(now, last_throttle_pct_, kControlDt);
   const float throttle = ctrl_.update(sensors_.snapshot(), now, kControlDt);
-  esc_.writePercent(throttle);
+  last_throttle_pct_ = throttle;
+
+  // Im Simulationsbetrieb bleibt der Ausgang im Leerlauf - die Regel
+  // und ihre Begruendung stehen bei escOutputPercent() in Types.h,
+  // damit sie auf dem Rechner geprueft werden kann.
+  //
+  // `esc_us` in der Telemetrie zeigt dabei weiter den echten
+  // Pinzustand (1000 us), `thr` den gerechneten Stellwert. Die
+  // Abweichung ist gewollt und der verlaesslichste Hinweis darauf,
+  // dass nichts hinausgeht.
+  esc_.writePercent(escOutputPercent(throttle, sensors_.simulating()));
   runner_.update(now, sensors_.snapshot(), ctrl_.status());
   if (runner_.hasResult() && resonance_saved_ && !runner_.active()) {
     resonance_saved_ = false;   // beim naechsten Durchlauf speichern
@@ -160,7 +174,21 @@ void App::controlStep() {
 }
 
 void App::setSimulate(bool on) {
+  const bool changed = (sensors_.simulating() != on);
   sensors_.setSimulate(on);
+  if (changed) {
+    if (on) {
+      log_.warn("sim.on",
+                "Simulationsbetrieb EIN - alle Messwerte sind gerechnet, "
+                "der Reglerausgang bleibt im Leerlauf (1000 us)",
+                millis());
+    } else {
+      log_.info("sim.off",
+                "Simulationsbetrieb aus - Messwerte und Reglerausgang "
+                "wieder echt",
+                millis());
+    }
+  }
   // Im Simulationsbetrieb liefert das Modell alle Messgroessen, also
   // sind auch Drehzahlregelung und Resonanzlauf verfuegbar - sonst
   // liesse sich die Oberflaeche ohne Hardware nicht bedienen.
