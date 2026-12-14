@@ -92,7 +92,7 @@ def stages(keys):
         dict(name="Beruehrungsschutz 230 V", keys=["28_beruehrungsschutz_230v", "25_kabelkanal_2",
                                                    "26_kabelkanal_deckel_2"], dir=Y),
         dict(name="Kanaldeckel Boden", keys=["26_kabelkanal_deckel_1"], dir=Y),
-        dict(name="Lochraster mit ESP32", keys=["00_lochraster_esp32", "00_display_stecker"], dir=Y),
+        dict(name="ESP32-Platine mit Wannenstecker", keys=["00_lochraster_esp32", "00_display_stecker"], dir=Y),
         dict(name="DC/DC-Wandler", keys=["00_dcdc"], dir=Y),
         dict(name="Kabelkanal Boden", keys=["25_kabelkanal_1"], dir=Y),
         dict(name="Netzteil", keys=["00_netzteil"], dir=Y),

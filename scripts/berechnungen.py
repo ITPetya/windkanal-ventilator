@@ -792,10 +792,10 @@ def build(R):
     m_r = P.MOTOR["bell_mount_count"] * fv * RA["bell_mu"] * P.MOTOR["bell_mount_pcd"] / 2000.0
     a_th = math.pi * 3.0 * RA["bell_screw_engage"] * 0.6
     f_strip = RA["bell_tau_alu"] * a_th
-    k.nachweis("Glockenverschraubung 4 x M3 auf Lochkreis 12 (Rev. 8)", "Uebertraegt die Verschraubung des "
+    k.nachweis("Glockenverschraubung 4 x M3 auf Lochkreis 12 (Rev. 8, Schrauben Rev. 10)", "Uebertraegt die Verschraubung des "
                "Rotoradapters mit der Glockenstirn das groesste Motormoment, und haelt das kurze Gewinde in der Glocke?") \
         .g("K_V", P.MOTOR["kv"], "1/(min V)", "Motor", 0).g('I_"max"', RA["i_peak_a"], "A", "Dauer-/Grenzstrom", 0) \
-        .g('M_"A"', RA["bell_torque_nm"], "N m", "Anzugsmoment", 1, annahme=("Anzugsmoment 0,4 N·m, Loctite 243", "kurzes Gewinde in der Glocke, Gewindetiefe ANNAHME 3 mm")) \
+        .g('M_"A"', RA["bell_torque_nm"], "N m", "Anzugsmoment", 1, annahme=("Anzugsmoment 0,4 N·m, Loctite 243", "Gewindetiefe der Glocke gemessen 8 mm, Einschraubtiefe 7 mm")) \
         .g("mu", RA["bell_mu"], "", "PA12/Alu", 2, annahme=("Reibwert 0,2 PA12 auf Alu", "")) \
         .g("l_e", RA["bell_screw_engage"], "mm", "Einschraubtiefe", 1) \
         .g('tau_"Al"', RA["bell_tau_alu"], "MPa", "Glocke", 0, annahme=("Scherfestigkeit Glocke 100 MPa", "Alu, unterer Wert")) \
@@ -806,7 +806,8 @@ def build(R):
         .erg(f'M_"R"/M_"max" = {v(m_r / m_pk, 1)} , quad F_"aus"/F_V = {v(f_strip / fv, 1)}') \
         .bew(">= 2", m_r / m_pk >= 2.0 and f_strip / fv >= 2.0,
              "Zusaetzlich zentriert und traegt die Welle Ø4 in der Sackbohrung. Anzugsmoment nicht ueberschreiten: "
-             "das Gewinde in der Glocke ist kurz (2,5 mm eingeschraubt, Gewindetiefe ANNAHME 3 mm).")
+             f"Rev. 10: {f(RA['bell_screw_engage'], 1)} mm eingeschraubt (ISO 4762 M3 x {f(RA['bell_screw_len'], 0)}), "
+             f"Gewindetiefe gemessen {f(P.MOTOR['bell_screw_max_depth'], 0)} mm, Schraubenspitze >= 1 mm vor dem Grund (Wicklung).")
 
     # ======================================================================
     k = Kapitel(7, "Containment (Bruchstueck-Energie, Stahlblech 1,0 mm, 2 Halbschalen)",
@@ -1181,19 +1182,22 @@ def build(R):
              "Uebertemperaturschutz des Netzteils ab.")
     ab = SKm.display_ablesung()
     B = P.BEDIENPLATZ
-    k.tabelle("Touchdisplay: flach im Deckel oder schraege Konsole (Ablesbarkeit vom Bedienplatz)",
-              ["Fall", "Winkel zur Displaynormalen", "Kennwerte (40 px)", "kleinster Text (24 px)"],
-              [[f"sitzend, flach (Auge {f(B['eye_seated'], 0)} mm ueber dem Tisch)", f"{f(ab['seated_flach']['theta'], 0)}°",
-                f"{f(ab['seated_flach']['arcmin'][0], 0)}'", f"{f(ab['seated_flach']['arcmin'][1], 0)}'"],
-               [f"stehend, flach (Auge {f(B['eye_standing'], 0)} mm)", f"{f(ab['standing_flach']['theta'], 0)}°",
-                f"{f(ab['standing_flach']['arcmin'][0], 0)}'", f"{f(ab['standing_flach']['arcmin'][1], 0)}'"],
-               [f"sitzend, Konsole {f(B['console_deg'], 0)}°", f"{f(ab['seated_konsole']['theta'], 0)}°",
-                f"{f(ab['seated_konsole']['arcmin'][0], 0)}'", f"{f(ab['seated_konsole']['arcmin'][1], 0)}'"],
-               ["Grenze", f"<= {f(B['view_max_deg'], 0)}° (IPS)", ">= 20'", ">= 16' (ISO 9241-303)"]],
-              fuss=f"Entscheidung: flach im Deckel. Alle Werte innerhalb der Grenzen, wenn das Panel IPS ist (ANNAHME, "
-                   f"Messliste); der Deckel bleibt ein Druckteil ohne Stuetzen, nichts steht ueber, die kurze "
-                   f"Touch-Bestaetigung geht auf einer waagerechten Flaeche am sichersten. Bei einem TN-Panel "
-                   f"(nur ca. 40°) waere eine Konsole noetig. Bedienplatz {f(B['dist_edge'], 0)} mm vor der Kastenkante (ANNAHME).")
+    D_ = P.DISPLAY
+    rows = []
+    for pos, lab in (("seated", f"sitzend (Auge {f(B['eye_seated'], 0)} mm ueber dem Tisch)"),
+                     ("standing", f"stehend (Auge {f(B['eye_standing'], 0)} mm)")):
+        for nm, lab2 in (("flach", "flach (Vergleich)"), ("geneigt", f"geneigt {f(D_['tilt_deg'], 0)}° (Ausfuehrung)")):
+            x = ab[f"{pos}_{nm}"]
+            rows.append([f"{lab}, {lab2}", f"{f(x['theta'], 0)}°", f"{f(x['arcmin'][0], 0)}'", f"{f(x['arcmin'][1], 0)}'"])
+    rows.append(["Grenze", f"<= {f(B['view_max_tn_deg'], 0)}° (auch TN)", ">= 20'", ">= 16' (ISO 9241-303)"])
+    k.tabelle("Touchdisplay: flach oder zum Bediener geneigt (Ablesbarkeit vom Bedienplatz, Rev. 10)",
+              ["Fall", "Winkel zur Displaynormalen", "Kennwerte (40 px)", "kleinster Text (24 px)"], rows,
+              fuss=f"Rev. 10: Paneltyp (IPS oder TN) unbekannt. Flach laege der Blick sitzend "
+                   f"{f(ab['seated_flach']['theta'], 0)}° von der Normalen - fuer TN zu viel. Um {f(D_['tilt_deg'], 0)}° "
+                   f"zum Bediener geneigt sind es hoechstens {f(ab['theta_max'], 0)}° (sitzend und stehend), gut fuer beide "
+                   f"Paneltypen. Das Display liegt versenkt unter der Deckelplatte, vorn eine Rampe {f(D_['ramp_deg'], 0)}° "
+                   f"(flacher als der Blick sitzend, {f(ab['elev_seated'], 0)}°), Druck ohne Stuetzen. Bedienplatz "
+                   f"{f(B['dist_edge'], 0)} mm vor der Kastenkante (ANNAHME).")
     k.text("230-V-Verdrahtung nur durch oder unter Abnahme einer Elektrofachkraft; Pruefung nach DIN VDE 0701-0702 "
            "(docs/Elektroschema.md Abschnitt 6). Diese Rechnung ist eine Bemessung, keine Pruefung.")
 
@@ -1402,9 +1406,31 @@ def build(R):
             .bew("k_ax <= 10, k_quer <= 1 N/mm (Antwort 3.5); S_Beul >= 3", mu_["k_ax"] <= 10 and mu_["k_rad"] <= 1 and ms["sf_beul"] >= 3,
                  f"Obere Schaetzung (dynamisch x {f(P.COUPLING['skin_dyn_factor'], 1)}) {f(mu_['k_ax'], 2)} / {f(mu_['k_rad'], 2)} N/mm, "
                  "weniger als 1 % der Kupplungshaut. Die Schlaufe liegt ausserhalb des Stutzens; selbst eingedrueckt laege "
-                 f"sie auf dem Stutzen, nie im Strom ({f(AR['overlap'], 0)} mm Ueberdeckung). Zwei Streifen "
-                 f"{f(au['w_strip'], 0)} x {f(au['l_strip'], 0)} mm aus dem Rest der Platte, Stoesse ueberlappt und mit Sil-Poxy "
-                 "verklebt; dicht, solange beide Kabelbinder sitzen.")
+                 f"sie auf dem Stutzen, nie im Strom ({f(AR['overlap'], 0)} mm Ueberdeckung). Rev. 10: zwei Bogenteile "
+                 f"(Kegelmantel-Abwicklung, Breite {f(au['w_strip'], 1)} mm, Sehne aussen {f(au['l_strip'], 0)} mm) aus dem Rest der "
+                 "Platte, Stoesse ueberlappt und mit Sil-Poxy verklebt; dicht, solange beide Kabelbinder sitzen.")
+        from scripts import _manschette as MZ
+        zs = MZ.zuschnitt()
+        bl = MZ.belegung(zs)
+        k.nachweis("Manschette: Zuschnitt als Kegelmantel-Abwicklung (Rev. 10)",
+                   "Welcher Kreisbogenring passt auf Stutzen (34) und Muffe (35) ohne Falten unter den Kabelbindern?") \
+            .g("a", zs["a"], "mm", "Mittelflaeche am Stutzen (r_st + t/2)", 1) \
+            .g("b", zs["b"], "mm", "Mittelflaeche an der Muffe (r_mu + t/2)", 1) \
+            .g("l", zs["l_tc"], "mm", "Abstand der Binderzonen entlang des Streifens (mit Schlaufe +5 mm)", 1) \
+            .g("B", zs["w"], "mm", "Streifenbreite", 1) \
+            .such("Oeffnungswinkel, Radien, Winkel je Haelfte") \
+            .formel('theta = 2 pi (b - a)/l , quad R_a = a l/(b - a) , quad R_i = R_a - e , quad R_o = R_i + B , quad '
+                    'phi = theta/2 + Delta s/R_i', "Bericht") \
+            .ein(f'theta = 2 pi dot {v(zs["b"] - zs["a"], 1, "mm")}/{v(zs["l_tc"], 1, "mm")} = {v(zs["theta_deg"], 2)} "°" , '
+                 f'quad R_a = {v(zs["R_a"], 1, "mm")}') \
+            .erg(f'R_i = {v(zs["ri"], 1, "mm")} , quad R_o = {v(zs["ro"], 1, "mm")} , quad phi = {v(zs["phi_deg"], 2)} "°"') \
+            .bew("Umfang passt in beiden Binderzonen", max(abs(zs["edge_st"]), abs(zs["edge_mu"])) <= 7.0 and bl["ok"],
+                 f"e = {f(zs['e_st'], 1)} mm vom Rand bis zur Mitte der Binderzone. An den Raendern bleiben "
+                 f"{f(abs(zs['edge_st']), 1)} mm (gedehnt bzw. ueberzaehlig), der gerade Streifen hatte {f(zs['straight_excess'], 0)} mm "
+                 f"Falten am Stutzen. Der Scheitel der Schlaufe wird um {f(zs['strain_top'] * 100, 0)} % gedehnt (Silikon 40 Shore A, "
+                 f"Umfangskraft ca. {f(P.COUPLING['skin_e_mpa'] * zs['strain_top'] * P.COUPLING['skin_t'], 2)} N/mm, vernachlaessigbar). "
+                 f"Beide Teile verschachtelt {f(bl['w_arcs'], 0)} x {f(bl['h_arcs'], 0)} mm, daneben {bl['n_haut']} Hautstreifen "
+                 "auf der Platte 500 x 500. Schablone: docs/pdf/Manschette_Schablone.pdf.")
         f_n, f_u = max(sw["nom"]["f"]), max(sw["up"]["f"])
         k.nachweis("Zusatzmasse auf den Daempfern",
                    "Was aendern Anschlussring und halbe Manschette an Eigenfrequenzen und Lastverteilung?") \
@@ -1521,8 +1547,8 @@ def build(R):
                 "werden muss.")
     k.tabelle("Noch durch Messung zu bestaetigen", ["Kap.", "Was / wie"],
               [[o["kap"], o["text"]] for o in sorted(OFFEN + [
-                  dict(kap=4, text="Motormasse: Lochbilder, Reglerteil, Flash/Reverse-Lage (README Motor vermessen)"),
-                  dict(kap=11, text="Kaufteile vermessen: XT60-Ausschnitt/Lochabstand, GX12-Wand, ESP32, DC/DC (README)"),
+                  dict(kap=4, text="Motor: axiale Lage von Flash-Anschluss und Reverse-Schalter am Mantel des Reglerteils (Klaerungsliste A3)"),
+                  dict(kap=11, text="Kaufteile: C14-Wand im Pruefteil 30 (B1), Lage ESP32-Modul auf der Platine (B5a), Hoehe DC/DC (B6a); Display: Querabstand der Loecher, Glas (C2)"),
                   dict(kap=11, text="Plug and Play: Ausschnitt und Wanddicke Einbau-Stecker Mini-Fit Jr. 39-01-2066, Stiftkontakt 16 AWG, "
                                     "Kastentemperatur ohne Luefter im Dauerlauf messen"),
                   dict(kap=14, text="Adapter: Gehaeuse-Ø des eigenen EDF bzw. Stutzen des Rohrventilators messen, Kennlinie eintragen")],

@@ -17,7 +17,7 @@ Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufg
 Rückfrage geändert; nötige Änderungen werden eine neue Teilnummer oder Revision.
 Nach dem Druck hier auf **gedruckt** setzen.
 
-Stand: 14.12.2026, Rev. 9 (Variante Plug and Play, Adapter für gekaufte Antriebe, Warnschild; Rev. 8: Motor gemessen 12.12.2026)
+Stand: 14.12.2026, Rev. 10 (Messwerte Motor, Kaufteile Steuerkasten, Display; Manschette als Kegelabwicklung)
 Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 
 ## Turbine (Ventilator, Steuerung)
@@ -28,9 +28,9 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 02 | Spinner | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 03 | Nabe (SLS) | konstruiert | Motormaße gemessen, Teil unverändert; wartet auf Prüfstück 13, sonst nur noch `base_length` (Achslage) |
 | 04 | Schaufel Rotor x 9 (SLS) | konstruiert | wartet auf Prüfstück 13 |
-| 05 | Rotoradapter (SLS) | konstruiert | Rev. 8 neu: Lochkreis 12, Sackbohrung für die Welle (6 mm), Mittelbohrung Ø3 zum Auswuchten, M3 x 14 mit 2,5 mm Einschraubtiefe; hängt nur noch an der Gewindetiefe der Glocke (ANNAHME 3 mm) |
+| 05 | Rotoradapter (SLS) | konstruiert | Rev. 10: Gewindetiefe Glocke gemessen 8 mm, jetzt ISO 4762 M3 x 16 mit 7,0 mm Einschraubtiefe (Senkung 6,0 mm); wartet auf Entscheidung D8 (7,0 oder 7,5 mm) und Prüfstück 13 (SLS-Bestellung mit 03, 04) |
 | 06 | Stator-Heckmodul | freigegeben | Platte 11, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 07 | Motoradapter | konstruiert | Lochbild 4 x M3 auf Lochkreis 25 bestätigt, Teil unverändert; hängt nur noch an Gewindetiefe Grundplatte (ANNAHME 3 mm) und Lage Flash-Anschluss/Reverse-Schalter (Mittelfenster) |
+| 07 | Motoradapter | konstruiert | Rev. 10: Gewindetiefe Grundplatte 4 mm (M3 x 12 greift 3 mm), Teil unverändert; Flash/Reverse sitzen am Mantel im drehenden Nabenmantel, Fenster in 07 nicht möglich (D9); kann nach Bestätigung von D9 freigegeben werden |
 | 08 | Heckkegel | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 09 | Schutzgitter | gedruckt | PLA |
 | 10 | Prüfring Gehäusebohrung | gedruckt | vermessen, Schrumpfvorhalt +0,15 mm umgesetzt |
@@ -45,12 +45,12 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 19 | Zentrierlehre | freigegeben | Platte 8 |
 | 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
 | 21 | Fußplatte | freigegeben | Platte 15 (noch nicht gedruckt) |
-| 22 | Steuerkasten | konstruiert | wartet auf Kaufteilmaße (C14, XT60, GX12, ESP32, DC/DC) |
-| 23 | Kastendeckel | konstruiert | **zur Freigabe vorgeschlagen (14.12.2026)**, wartet auf Bestätigung der Displaymaße: 4,0-Zoll-Touchdisplay flach mit Blende, 4 Pfosten M2,5, Rahmenrippen, Zugentlastung; Platine, Glas, Bauhöhe, Pinzahl (12-pol. Platzhalter) ANNAHME; noch nicht gedruckt |
+| 22 | Steuerkasten | konstruiert | Rev. 10: GX16-8 (D-Loch), XT60 25 mm, ESP32-Platine 40 x 60 auf 4 Abstandshaltern M3, DC/DC auf 2 Augen M3 (47); wartet auf B1 (C14-Wand, Prüfteil 30) und B5a (Lage ESP32-Modul, USB-Öffnung) |
+| 23 | Kastendeckel | konstruiert | Rev. 10: Display 4.0 TFT SPI 18 Grad zum Bediener geneigt, versenkt mit Rampe, 4 Pfosten M3, Flachkabel 14-pol.; wartet auf Querabstand der Löcher (C2a, ANNAHME 55) und Glasmaß (C2c); noch nicht gedruckt |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
 | 27 | Zugentlastung x 2 | freigegeben | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 28 | Berührungsschutz 230 V | konstruiert | wartet auf Einbautiefe C14 |
+| 28 | Berührungsschutz 230 V | konstruiert | Rev. 10: C14-Bautiefe gemessen (30 mm mit Leitungen), passt unverändert (18 mm frei bis zur Haubenwand); Freigabe mit 22 |
 | 29 | Fuß x 16 (TPU) | freigegeben | Platte 9 |
 | 30 | Prüfteil C14-Ausschnitt | freigegeben | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
 | 31 | Einlaufdüse (Einlaufschutz) | gedruckt | Platte 7, gedruckt bis 14.12.2026 |
@@ -62,7 +62,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 37 | Diffusorsattel vorn | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
 | 38 | Diffusorsattel hinten | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
 | 39 | Unterlegplatte x 48 | freigegeben | 21 von 48 gedruckt (Platte 5, bis 14.12.2026); offen: Platte 6 (19), Platte 8 (8) |
-| 40 | Steuerkasten 24 V (Variante Plug and Play, Rev. 9) | konstruiert | statt 22 + 28 bei externem Tischnetzteil GST280A24; wartet auf Kaufteilmaße Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Ausschnitt, Wanddicke) sowie XT60, GX12, ESP32, DC/DC wie 22 |
+| 40 | Steuerkasten 24 V (Variante Plug and Play, Rev. 9) | konstruiert | statt 22 + 28 bei externem Tischnetzteil GST280A24; Rev. 10 wie 22 (GX16-8, XT60, ESP32-Platine, DC/DC); wartet auf Kaufteilmaße Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Ausschnitt, Wanddicke) und B5a |
 | 41 | Warnschild Berstgefahr (Rev. 9) | konstruiert | flach gedruckt (gelb, Schrift schwarz per Filamentwechsel), auf H1 in der Rotorebene geklebt; Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf`; kann freigegeben werden |
 | 42-44 | Halter Schutzkontakte | konzept | `docs/Konzept_Schutzkontakte.md`, noch nicht konstruiert |
 | H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, Blech 1,0 mm S235JR oder verzinkt, Zuschnitt je 281,9 x 109 mm, Laschen beim Einbau seitlich (STEP um -90° um die Achse gedreht), nach hinten gegen den Stützkegel; Teilfuge nachgewiesen (Berechnungen Kap. 7). Vorhandenes Blech 530 x 110 reicht nur für eine Halbschale. Wünsche Nr. 12-14 in `AENDERUNGSWUENSCHE.md` |

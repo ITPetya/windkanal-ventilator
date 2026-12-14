@@ -545,7 +545,7 @@ Steifigkeit bei.
 dem Ventilator; ins Geraet geht nur ein Kaltgeraetekabel, der Not-Aus ist
 ein Zwischenstecker in der Zuleitung. Netzteil LRS-350-24 mit C14-
 Einbaustecker (Schalter, T 5 A H), Beruehrungsschutz IP2X, klassisches
-ESP32-DevKit, DC/DC, XT60 und GX12. Hinweis: das LRS-350 hat einen
+ESP32-DevKit, DC/DC, XT60 und GX16. Hinweis: das LRS-350 hat einen
 eingebauten temperaturgesteuerten Luefter, keine reine Konvektion; der
 Sockel fuehrt ihm die Luft von oben zu (Bericht 17.4).
 
@@ -575,7 +575,7 @@ Sockel fuehrt ihm die Luft von oben zu (Bericht 17.4).
 | **Teilenummern / Druckteile (Stueck)** | **27 / 49** | **30 / 49** |
 | Druckmasse gesamt | 2407 g | ca. 3039 g |
 | Kaufteile entfallen | - | Alu-Profile, Winkel, Nutensteine, Gummifuesse, GST360 mit Mini-Fit, Relais mit Treiber, Not-Aus-Taster, ATO 20 A, Kabelverschraubungen, Latexfolie |
-| Kaufteile neu | - | LRS-350-24, C14 mit Schalter/Sicherung, T5A (2), Not-Aus-Zwischenstecker, GX12, Aderleitung 1,0 mm², Flachsteckhuelsen, Gabelkabelschuhe, M5-Einsaetze, Silikonplatte |
+| Kaufteile neu | - | LRS-350-24, C14 mit Schalter/Sicherung, T5A (2), Not-Aus-Zwischenstecker, GX16, Aderleitung 1,0 mm², Flachsteckhuelsen, Gabelkabelschuhe, M5-Einsaetze, Silikonplatte |
 
 Die Druckmasse steigt um ca. 630 g, das Geraet wird aber 1,3 kg
 leichter (kein Alu-Gestell, leichteres Netzteil). Die Standsicherheit

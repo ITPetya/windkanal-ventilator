@@ -176,7 +176,17 @@
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
-   "name": "Lochraster/Abstandshalter: liegt an, ohne Durchdringung",
+   "name": "ESP32-Platine/Abstandshalter: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "DC/DC/Augen (Rev. 10): liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Wannenstecker/ESP32-Platine (Rev. 10): liegt an, ohne Durchdringung",
    "ok": true,
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
@@ -438,12 +448,17 @@
   {
    "name": "Glockenschrauben auf Lochkreis 12: Koepfe Ø5,5 frei (Steg zwischen den Senkungen Ø6 >= 1,5 mm), Restwand Durchgangsloch/Wellenbohrung und Senkung/Mittelbohrung Ø3 >= 1,5 mm (SLS), Kopfsenkung >= 2 mm vor der Wellenbohrung",
    "ok": true,
-   "detail": "(Kopfabstand 2.99 mm, Steg Senkungen 2.49 mm, Restwand 2.27 / 1.50 mm, Senkungsgrund z -4.5 / Sackbohrung ab z 0.0)"
+   "detail": "(Kopfabstand 2.99 mm, Steg Senkungen 2.49 mm, Restwand 2.27 / 1.50 mm, Senkungsgrund z -2.0 / Sackbohrung ab z 0.0)"
   },
   {
-   "name": "Glockenschraube M3 x 14: Einschraubtiefe 2,0 mm bis Gewindetiefe - 0,5 mm (ANNAHME 3 mm, Wicklung dahinter: nie durchschrauben), Kopf ganz versenkt",
+   "name": "Rev. 10 Glockenschraube ISO 4762 M3 x 16: Einschraubtiefe >= 2 d (Alu), auch bei groesster Schraube und tiefster Senkung >= 0,4 mm vor dem Gewindegrund (gemessen 8 mm, Wicklung dahinter), Kopf ganz versenkt",
    "ok": true,
-   "detail": "(Einschraubtiefe 2.5 mm von max. 3.0 mm, Kopf 0.5 mm unter der Zapfenstirn)"
+   "detail": "(Einschraubtiefe 7.0 mm = 2.33 d, hoechstens 7.55 von 8.0 mm; Vorgabe 2,5 d = 7,5 mm wuerde bis 8.05 mm reichen; Kopf 3.0 mm unter der Zapfenstirn)"
+  },
+  {
+   "name": "Rev. 10 Motorschrauben ISO 4762 M3 x 12 durch 07: Einschraubtiefe >= 1 d, groesste Schraube >= 0,4 mm vor dem Gewindegrund (gemessen 4 mm)",
+   "ok": true,
+   "detail": "(Klemmlaenge 9 mm, Einschraubtiefe 3.0 mm, hoechstens 3.55 von 4.0 mm)"
   },
   {
    "name": "Welle Ø4 in der Sackbohrung: ganzer Ueberstand 6 mm traegt, Luft am Wellenende >= 0,5 mm, Fuehrungslaenge >= 1 d",
@@ -461,9 +476,14 @@
    "detail": "(0.0 µm)"
   },
   {
-   "name": "Flash-Anschluss und Reverse-Schalter im Mittelfenster (durch die Statornabe erreichbar)",
+   "name": "Rev. 10 Flash-Anschluss / Reverse-Schalter am Mantel des Reglerteils (gemessen 90 / 190 Grad von den Kabeln): liegen im mitdrehenden Nabenmantel 05, Ueberstand frei (>= 1 mm radial zum Magnetring), Zugang vor dem Einbau oder bei abgenommenem Laufrad",
    "ok": true,
-   "detail": "(Fenster r = 8.0 mm, ANNAHME-Lage pruefen)"
+   "detail": "(Reglerteil z 120.9-137.9, Mantel bis z 139.4; Modellwinkel Flash 315 Grad, Reverse 215 Grad, Kabel 45 Grad; radial 1.5 mm bei 1 mm Ueberstand ANNAHME)"
+  },
+  {
+   "name": "Rev. 10 Reglerteil 17 mm (gemessen): drehende Glocke endet vor dem stehenden Teil, Abstand Glocke zu 06/07 >= 1 mm; Achslage unveraendert (aus der Gesamtlaenge)",
+   "ok": true,
+   "detail": "(Glocke bis z 120.4, Reglerteil ab z 120.9; Glocke - 06/07 6.5 mm)"
   },
   {
    "name": "Kabelkanal Fuellgrad <= 45 %",
@@ -598,7 +618,7 @@
   {
    "name": "Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
    "ok": true,
-   "detail": "(10760 Stellungen, 14005 Schnitttests)"
+   "detail": "(10763 Stellungen, 14141 Schnitttests)"
   },
   {
    "name": "Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
@@ -608,7 +628,7 @@
   {
    "name": "Explosion bei 100 %: jedes Teil steht frei (Abstand >= 3 mm)",
    "ok": true,
-   "detail": "(min 4.2 mm, 39_unterlegplatte_2_1)"
+   "detail": "(min 3.7 mm, 00_netzteil)"
   },
   {
    "name": "Achshoehe 150-170 mm ueber dem Tisch (Parameter AXIS_HEIGHT)",
@@ -643,7 +663,7 @@
   {
    "name": "Eigenfrequenzen Aufstellung >= 1,5 x Drehfrequenz (Fussplatte, Kastendeckel, Boden, Kasten auf Fuessen)",
    "ok": true,
-   "detail": "(min 147 Hz: Platte 160, Deckel 147, Boden 174, Fuesse 1996 Hz)"
+   "detail": "(min 147 Hz: Platte 160, Deckel 147, Boden 174, Fuesse 1999 Hz)"
   },
   {
    "name": "Steuerkasten ein Druckteil, alle Aufstellungsteile <= 240 mm (P2S)",
@@ -671,9 +691,9 @@
    "detail": "(2.2 mm)"
   },
   {
-   "name": "C14: >= 15 mm frei hinter dem Einbaustecker, Sicherungslade aussen ziehbar",
+   "name": "C14 (Rev. 10 gemessen: Koerper 18,5 mm, mit Flachsteckern und Leitungen 30 mm): >= 10 mm frei dahinter, alles unter der Haube 28, Sicherungslade aussen ziehbar",
    "ok": true,
-   "detail": "(frei)"
+   "detail": "(frei; Leitungen bis w 206, Haube vorn bei w 188)"
   },
   {
    "name": "C14-Ausschnitt in der Wanddicke des Pruefteils (1,5/2,0/2,5 mm)",
@@ -681,9 +701,19 @@
    "detail": "(2.0 mm, Ausschnitt 47.4 x 27.7 mm)"
   },
   {
-   "name": "GX12: Wanddicke <= zulaessige Wand (ANNAHME 4 mm, messen)",
+   "name": "GX16-8 (Rev. 10 gemessen): Wand <= Gewindelaenge - Mutter - nicht nutzbares Gewinde, D-Loch mit Abflachung (Verdrehsicherung)",
    "ok": true,
-   "detail": "(2.5 <= 4.0 mm, Loch Ø12.2)"
+   "detail": "(2.5 <= 4.0 mm, Loch Ø16.7 / 14.7 mm)"
+  },
+  {
+   "name": "XT60 (Rev. 10 gemessen): Ausschnitt >= 19 x 12 mm, Lochabstand 25, Steg Loch/Ausschnitt >= 1 mm",
+   "ok": true,
+   "detail": "(19.2 x 12.2 mm, Steg 1.35 mm; Senkung Ø6.2 schneidet den Ausschnitt aussen auf 0.20 mm an)"
+  },
+  {
+   "name": "Rev. 10 DC/DC (gemessen 24 x 43, Ausleger 56, Loecher 47): 2 Augen M3 im Abstand 47, Freiraum 56 x 24 + 1 mm Luft frei",
+   "ok": true,
+   "detail": "(Freiraum 56 x 24 x 15 mm Bauteilhoehe ANNAHME; frei)"
   },
   {
    "name": "Geraetesicherung T5A: Nennstrom >= 1,25 x Eingangsstrom (230 V), Einschaltstoss <= 0,3 I2t",
@@ -696,12 +726,17 @@
    "detail": "(20.4 A <= 25 A)"
   },
   {
-   "name": "ESP32-Antenne am Kastenrand (<= 5 mm zur Wand), >= 30 mm vom Netzteil, kein Metall darueber",
+   "name": "Rev. 10 ESP32-Platine 40 x 60 (gemessen): 4 Abstandshalter M3 im Lochbild 34 x 54, USB-Seite vorn",
    "ok": true,
-   "detail": "(Rand 2.1 mm, Netzteil 74 mm, Metall darueber: keins)"
+   "detail": "(Platine u 192-232, Modul mittig ANNAHME)"
   },
   {
-   "name": "USB von aussen erreichbar: Buchse <= 3 mm hinter der Vorderwand, Oeffnung 12 x 9 mm",
+   "name": "ESP32-Antenne nahe am Kastenrand (<= 10 mm zur Wand; Rev. 10: Modul mittig auf der 40-mm-Platine), >= 30 mm vom Netzteil, kein Metall darueber",
+   "ok": true,
+   "detail": "(Rand 7.6 mm, Netzteil 69 mm, Metall darueber: keins)"
+  },
+  {
+   "name": "USB von aussen erreichbar: Buchse <= 3 mm hinter der Vorderwand, Oeffnung 16 x 10 mm",
    "ok": true,
    "detail": "(2.0 mm)"
   },
@@ -718,37 +753,37 @@
   {
    "name": "Warmluft nicht in den Ventilatoreinlass und nicht auf den ESP32: Abluft hinten, Netzteil hinten/innen",
    "ok": true,
-   "detail": "(Abluft Rueckwand z 290, Einlass z -30; Netzteil bis u 130, Lochraster ab u 182)"
+   "detail": "(Abluft Rueckwand z 290, Einlass z -30; Netzteil bis u 130, Lochraster ab u 192)"
   },
   {
    "name": "Display, Flachkabel und Stecker vollstaendig im Kleinspannungsbereich: >= 10 mm zur 230-V-Haube 28, zum Einbaustecker und zu den Netzteilklemmen 1-3",
    "ok": true,
-   "detail": "(Haube 19.8, C14 30.3, Klemmen_1_3 29.0 mm)"
+   "detail": "(Haube 11.1, C14 31.0, Klemmen_1_3 30.0 mm)"
   },
   {
-   "name": "Blende: Anzeige-/Touchflaeche frei (>= 0,3 mm Rand), Glaskante abgedeckt (>= 0,3 mm), Glas mit 0,3-1,0 mm Luft zur Blende (kein Druck), Pfosten neben dem Glas (>= 0,3 mm)",
+   "name": "Blende (Rev. 10, geneigt): Anzeige-/Touchflaeche frei (>= 0,3 mm), Glaskante hinten und seitlich abgedeckt (>= 0,3 mm), hintere Glaskante 0,3-1,0 mm unter der Platte, Pfosten neben dem Glas (>= 0,3 mm)",
    "ok": true,
-   "detail": "(Rand 0.50, Glas abgedeckt 0.50, Luft 0.8, Pfosten/Glas 0.50 mm)"
+   "detail": "(frei 0.30, abgedeckt hinten 0.41 / seitlich 0.45, Luft 0.8, Pfosten/Glas 0.35 mm; Glas 95.5 ANNAHME)"
   },
   {
-   "name": "Display liegt auf den Pfosten an, ohne Durchdringung; >= 3 mm zu allen Teilen im Kasten",
+   "name": "Display liegt auf den 4 Pfosten an, ohne Durchdringung; >= 3 mm zu allen Teilen im Kasten",
    "ok": true,
-   "detail": "(Deckel 0.000 mm / 0.000 mm3; naechstes 22_steuerkasten 4.0 mm)"
+   "detail": "(Deckel 0.000 mm / 0.000 mm3; naechstes 28_beruehrungsschutz_230v 11.1 mm)"
   },
   {
-   "name": "Displayschrauben M2,5 x 6: Einschraubtiefe >= 3 mm, Kernloch tief genug, Deckel oben geschlossen",
+   "name": "Displayschrauben M3 x 8 (Rev. 10, vorher M2,5): Einschraubtiefe >= 2 d in PETG, Kernloch tief genug, Pfosten lang genug, Deckel oben geschlossen (>= 1,0 mm)",
    "ok": true,
-   "detail": "(Einschraubtiefe 4.4 mm, Kernloch 6.8 mm, Restwand oben 1.5 mm)"
+   "detail": "(Einschraubtiefe 6.4 mm, Kernloch 7.4 mm, Pfosten 8.0-25.8 mm, Restwand oben 1.7 mm)"
   },
   {
-   "name": "Flachkabel lang genug zum Abnehmen des Deckels (Weg + Anheben), Zugentlastung am Deckel, Stecker im Kasten",
+   "name": "Flachkabel 14-pol. lang genug zum Abnehmen des Deckels (Weg + Anheben), Zugentlastung am Deckel, Wannenstecker 2 x 7 auf der ESP32-Platine",
    "ok": true,
-   "detail": "(200 mm >= 85 + 100 mm; 12-polig Platzhalter)"
+   "detail": "(250 mm >= 57 + 100 mm; Display 14-pol. 1 x 14)"
   },
   {
-   "name": "Ablesbarkeit flach im Deckel vom Bedienplatz (IPS-Panel ANNAHME): Blickwinkel <= 60 Grad, Kennwerte >= 20', kleinster Text >= 16' (ISO 9241-303)",
+   "name": "Ablesbarkeit, Display 18 Grad zum Bediener geneigt (Panel IPS oder TN unbekannt): Blickwinkel <= 35 Grad (auch TN), Kennwerte >= 20', kleinster Text >= 16' (ISO 9241-303); Rampe flacher als der Blick (vordere Anzeigekante sichtbar)",
    "ok": true,
-   "detail": "(sitzend 47 Grad / 33' / 20', stehend 33 Grad / 30' / 18'; Konsole 30 Grad: 17 Grad)"
+   "detail": "(sitzend 31 Grad / 40' / 24', stehend 16 Grad / 33' / 20'; flach waeren es 49 / 34 Grad; Rampe 40 < Blick 41 Grad)"
   },
   {
    "name": "Lueftung Steuerkasten mit Display (Netzteil-Luefter, ANNAHME 2 l/s): Kasten <= 20 K ueber Raum, Display <= 60 Grad C auch bei 1,2 n und 30 Grad C Raum",
@@ -771,14 +806,14 @@
    "detail": "(Spiel 0.5 mm, Rand 10 mm hoch, Aussparung 40 mm)"
   },
   {
-   "name": "Not-Aus-Platte laesst USB, C14, XT60, GX12 (Stecker + Zugang) frei: >= 3 mm",
+   "name": "Not-Aus-Platte laesst USB, C14, XT60, GX16 (Stecker + Zugang) frei: >= 3 mm",
    "ok": true,
-   "detail": "(USB 74, C14 41, XT60 28, GX12 8 mm)"
+   "detail": "(USB 74, C14 41, XT60 28, GX16 5 mm)"
   },
   {
-   "name": "Nutblock im Kasten: nur aussen an der Wand angesetzt (Wand nicht geschwaecht), >= 5 mm vor dem Bodenkanal (Leitungen zum GX12), unter dem GX12",
+   "name": "Nutblock im Kasten: nur aussen an der Wand angesetzt (Wand nicht geschwaecht), >= 5 mm vor dem Bodenkanal (Leitungen zum GX16), unter dem GX16",
    "ok": true,
-   "detail": "(8 mm; Block bis v 18, GX12 ab v 23.9)"
+   "detail": "(8 mm; Block bis v 18, GX16 ab v 21.6)"
   },
   {
    "name": "Not-Aus: 100 N senkrecht + 50 N waagerecht (Bedienrichtung) am Pilz: Geraet kippt nicht, Sicherheit >= 1,5",
@@ -831,9 +866,14 @@
    "detail": "(128 Pa: Durchbiegung 0.10 mm, Beulen ab 3739 Pa, SF 29; Ueberdeckung 12 mm)"
   },
   {
-   "name": "Manschette aus der Resthautplatte: Streifen passen (Laenge <= 500, zusammen <= 120 mm breit)",
+   "name": "Rev. 10 Manschette als Kegelmantel-Abwicklung: Umfang passt in beiden Binderzonen (Rest <= 7 mm je Rand statt 31 mm Falten), Schlaufe +5 mm, 2 Haelften mit 15 mm Ueberlappung",
    "ok": true,
-   "detail": "(2 x 44 x 283 mm)"
+   "detail": "(R_i 484.5 / R_a 528.3 mm, Breite 43.8 mm, je Haelfte 30.99 Grad inkl. 1.77 Grad Ueberlappung; gerader Streifen haette 31 mm zu viel; Scheitel der Schlaufe 8 % gedehnt)"
+  },
+  {
+   "name": "Manschette aus der Silikonplatte 500 x 500: beide Bogenteile verschachtelt neben >= 8 Hautstreifen 38.2 x 467",
+   "ok": true,
+   "detail": "(Bogenteile 282 x 109 mm, Versatz 47.4 mm; Platz fuer 9 Hautstreifen)"
   },
   {
    "name": "Kein starres Teil verbindet Diffusor und Ventilator (nur die Manschette): Abstand >= 2,5 mm",
@@ -888,7 +928,7 @@
   {
    "name": "Einbau-Stecker Mini-Fit Jr.: Wand am Ausschnitt = Rastohren-Mass, Gehaeuse frei im Kasten, Stecker von aussen zugaenglich (Not-Aus-Platte >= 3 mm), >= 10 mm neben der XT60",
    "ok": true,
-   "detail": "(Wand 1.6 mm ANNAHME, Zugang 46 mm, XT60 31 mm)"
+   "detail": "(Wand 1.6 mm ANNAHME, Zugang 46 mm, XT60 29 mm)"
   },
   {
    "name": "Tischnetzteil GST280A24: Nennpunkt <= 70 % Last, 1,2 n (Probelauf) <= 100 %; GST220A24 reicht fuer 1,2 n nicht",
@@ -975,7 +1015,7 @@
     60.0,
     52.400000000000006
    ],
-   "m_g": 28.63233777805227
+   "m_g": 28.43846695380652
   },
   "6": {
    "name": "Stator_Heckmodul",
@@ -1179,7 +1219,7 @@
     236.0,
     77.0
    ],
-   "m_g": 475.2232073446261
+   "m_g": 474.8719187864168
   },
   "23": {
    "name": "Kastendeckel",
@@ -1189,9 +1229,9 @@
    "dims": [
     238.00000020000002,
     236.00000020000004,
-    26.000000099999994
+    30.000000099999994
    ],
-   "m_g": 239.62381350467422
+   "m_g": 240.84939638388113
   },
   "25": {
    "name": "Kabelkanal",
@@ -1383,7 +1423,7 @@
     236.0,
     77.0
    ],
-   "m_g": 477.7562628287965
+   "m_g": 477.4049742705607
   },
   "41": {
    "name": "Warnschild_Berstgefahr",
@@ -1399,11 +1439,11 @@
   }
  },
  "laufrad": {
-  "m_g": 139.70914881060006,
+  "m_g": 139.51527798635425,
   "cg": [
-   -3.021905923719547e-06,
-   4.547966701191802e-05,
-   77.98033153218194
+   -3.026105172691328e-06,
+   4.554286568519786e-05,
+   77.96119716199722
   ]
  },
  "festigkeit": {
@@ -1539,20 +1579,20 @@
   }
  },
  "schwingung": {
-  "m": 2.6773129155325077,
+  "m": 2.677119044708262,
   "cg": [
-   0.652348882613259,
-   -9.42789276044367,
-   146.63241563544457
+   0.652396124223907,
+   -9.428575506825078,
+   146.64137611522514
   ],
   "nom": {
    "f": [
-    6.6705154615239435,
-    16.058190968138767,
-    16.390440549400996,
-    17.457233166213943,
-    19.809670627369243,
-    24.548911290036525
+    6.670574837768544,
+    16.058233897547744,
+    16.390953042296495,
+    17.457489618721663,
+    19.810752651129313,
+    24.54975935738643
    ],
    "names": [
     "x quer",
@@ -1565,12 +1605,12 @@
   },
   "up": {
    "f": [
-    8.766405219979866,
-    19.792020931904727,
-    22.109461775304762,
-    24.554152353445314,
-    25.867084106089955,
-    33.95312872750146
+    8.766495495451379,
+    19.792861991474336,
+    22.109710347514564,
+    24.554219732875413,
+    25.86829337194218,
+    33.954254981259
    ],
    "names": [
     "x quer",
@@ -1613,39 +1653,39 @@
    "torque_nmm": 1193.6620731892149,
    "ohne Moment": {
     "u": [
-     0.007583310256203727,
-     -0.861428448274184,
-     -0.17023406451848813,
-     0.0007345797506418133,
-     2.2752997659831634e-05,
-     -0.00012328610772341714
+     0.00758342996083524,
+     -0.8613837617858122,
+     -0.17022576568122472,
+     0.0007349270959092109,
+     2.2752997659831496e-05,
+     -0.00012328610772341662
     ],
     "u_coupling": [
-     0.004840486507368089,
-     -0.7352703256400319,
-     -0.16329368251284418
+     0.004840486507368069,
+     -0.7351594323207398,
+     -0.1632816060979453
     ],
-    "sigma": 4.56213145319316,
-    "roll_deg": -0.007063773645147024,
-    "u_circ": 0.009345086965435019
+    "sigma": 4.5621119212530274,
+    "roll_deg": -0.007063773645146995,
+    "u_circ": 0.00934508696543498
    },
    "Anlaufmoment": {
     "u": [
-     -0.5207307347901707,
-     -0.8558253608824942,
-     -0.16919998990403964,
-     0.0007345797506418133,
-     -0.0015624028016512231,
-     0.008465810219450755
+     -0.5207389546675906,
+     -0.8557802686313781,
+     -0.1691916161814631,
+     0.0007349270959092109,
+     -0.001562402801651222,
+     0.008465810219450759
     ],
     "u_coupling": [
-     -0.33238651862643476,
-     -0.7352703256400318,
-     -0.16329368251284418
+     -0.33238651862643454,
+     -0.73515943232074,
+     -0.16328160609794526
     ],
-    "sigma": 6.783448706943325,
-    "roll_deg": 0.48505519573324957,
-    "u_circ": 0.6417084146343672
+    "sigma": 6.783429175003194,
+    "roll_deg": 0.48505519573324973,
+    "u_circ": 0.6417084146343675
    }
   },
   "steps": [
@@ -1674,59 +1714,59 @@
     "hi": 0.3000000000000028
    }
   ],
-  "sag": 1.0020972469315987,
-  "share_front": 0.47975064895811864,
+  "sag": 1.002024682601105,
+  "share_front": 0.4796817221905758,
   "stab": {
-   "m": 5.342352856158265,
+   "m": 5.336868050487086,
    "cg": [
-    99.95302749429753,
-    -73.34972788011592,
-    160.7847874347818
+    99.72519171391379,
+    -73.39969072328665,
+    160.75275246707525
    ],
-   "h": 95.65027211988408,
+   "h": 95.60030927671335,
    "torque": 1.193662073189215,
-   "d_min": 0.10768855797828843,
-   "tilt_deg": 48.388132072500966,
-   "sf_thrust": 8.666643550210795,
-   "sf_torque": 7.198460439014555,
-   "sf_both": 7.1082345331875905,
-   "sf_slide": 3.5733055581076756,
+   "d_min": 0.10764902194895926,
+   "tilt_deg": 48.39254954974129,
+   "sf_thrust": 8.657681190459115,
+   "sf_torque": 7.18107703026888,
+   "sf_both": 7.100883757224942,
+   "sf_slide": 3.5696369710417026,
    "ohne_kasten": {
-    "m": 3.026467454771894,
+    "m": 3.0201083547797185,
     "cg": [
-     4.507725875070692,
-     -26.169026614689695,
-     144.96495416606913
+     3.776708457859721,
+     -26.10079934617341,
+     144.82622828432585
     ],
-    "h": 142.8309733853103,
+    "h": 142.8992006538266,
     "torque": 1.193662073189215,
-    "d_min": 0.06749227412492931,
-    "tilt_deg": 25.292255711798084,
-    "sf_thrust": 4.430487059954138,
-    "sf_torque": 1.6787177488315215,
-    "sf_both": 1.6787177488315215,
-    "sf_slide": 2.024294027134928
+    "d_min": 0.06777670845785973,
+    "tilt_deg": 25.374860312032478,
+    "sf_thrust": 4.415650629757701,
+    "sf_torque": 1.6822502860508723,
+    "sf_both": 1.6822502860508723,
+    "sf_slide": 2.020040656390161
    },
    "notaus": {
     "geraet": {
-     "m": 5.342352856158265,
-     "W": 52.40848151891258,
+     "m": 5.336868050487086,
+     "W": 52.354675575278314,
      "h_pilz": 0.1045,
-     "sf_tip": 9.883737648115725,
-     "d_cg": 0.16395302749429755,
+     "sf_tip": 9.87976637237937,
+     "d_cg": 0.16372519171391378,
      "d_p": 0.4305,
-     "sf_slide": 0.9144508891134755,
-     "mu_req": 0.3280657316554619
+     "sf_slide": 0.9141280534516699,
+     "mu_req": 0.3281815921382409
     },
     "geraet_alle": {
-     "m": 5.342352856158265,
-     "W": 52.40848151891258,
+     "m": 5.336868050487086,
+     "W": 52.354675575278314,
      "h_pilz": 0.1045,
-     "sf_tip": 2.597392080545579,
-     "d_cg": 0.11477373463182332,
+     "sf_tip": 2.5964192929937417,
+     "d_cg": 0.11479471911243666,
      "d_p": 0.07540392266389181,
-     "sf_slide": 0.9144508891134755,
-     "mu_req": 0.3280657316554619
+     "sf_slide": 0.9141280534516699,
+     "mu_req": 0.3281815921382409
     },
     "platte": {
      "m": 0.504957788632726,
@@ -1764,7 +1804,7 @@
     "b": 187.0
    },
    "deckel": {
-    "f": 146.9521853324192,
+    "f": 146.73444685962616,
     "a": 233.5,
     "b": 235.5
    },
@@ -1775,10 +1815,10 @@
    },
    "fuesse": {
     "k": 72382.29473870885,
-    "f": 1996.000483279554,
-    "m": 1.8408199731799604
+    "f": 1998.875161069183,
+    "m": 1.8355290383330267
    },
-   "f_min": 146.9521853324192
+   "f_min": 146.73444685962616
   },
   "manschette": {
    "D": 0.18642803877703207,
@@ -1843,18 +1883,18 @@
   "tol": {
    "unterlegplatte": 0.5,
    "setzen": 0.3,
-   "betrieb": 0.43238651862643473,
+   "betrieb": 0.4323865186264345,
    "sattel": 0.3,
    "druck": 0.3
   },
   "s_al": 1.8323865186264348,
-  "s_un": 2.5197630690976762,
-  "sag_thin": 2.375341622356383,
+  "s_un": 2.519600923924853,
+  "sag_thin": 2.3751696180174346,
   "margin": 2.9000000000000057,
-  "ax_need": 1.6632936825128442,
+  "ax_need": 1.6632816060979452,
   "ax_stop": 2.854309336266775,
   "w_strip": 43.799999999999976,
-  "l_strip": 283.2920126165683,
+  "l_strip": 282.2923749962105,
   "x_lug": 105.25,
   "r_lug": 105.4237398470445,
   "ueber": 62.673751399566186,
@@ -2028,10 +2068,10 @@
   "thrust_n": 4.4
  },
  "explosion": {
-  "n_samples": 10760,
-  "n_bool": 14005,
+  "n_samples": 10763,
+  "n_bool": 14141,
   "collisions": 0,
-  "min_gap": 4.22131380331963
+  "min_gap": 3.6577392578125
  },
- "params_hash": "05cbfad87a572740"
+ "params_hash": "5f3adfef916a808e"
 }

@@ -1,40 +1,32 @@
 # Klärungsliste
 
-Stand 14.12.2026, Rev. 9. Was noch gemessen, entschieden oder geliefert werden muss, und welche Teile daran hängen.
+Stand 14.12.2026, Rev. 10. Was noch gemessen, entschieden oder geliefert werden muss, und welche Teile daran hängen.
 
-Grundlage: Sensitivitätsprüfung am 14.12.2026. Jeder offene Wert wurde im Modell verändert, alle noch nicht freigegebenen Teile neu erzeugt und verglichen. Teile, deren Form sich dabei nicht ändert, sind freigegeben (Platten 10 bis 14). Ausnahme: Teile, bei denen der Wert zwar nicht die Form, aber die Passung prüft (unten als „Prüfung“ markiert).
+Rev. 10 hat die Messwerte vom 14.12.2026 eingearbeitet (Auslegungsbericht Abschnitt 21). Erledigte Punkte stehen
+unten in Abschnitt F. Freigegebene Teile waren davon nicht betroffen.
 
 ## A. Messen am Motor (BULLET 4108-320)
 
 | Nr | Was | Wie | Annahme jetzt | Betrifft |
 |---|---|---|---|---|
-| A1 | Gewindetiefe Glockenstirn (oben, 4 x M3) | Zahnstocher bis Grund, Markierung, messen; oder M3-Schraube vorsichtig bis zum ersten Widerstand, Überstand messen. Nie mit Kraft. | 3,0 mm | 05 Rotoradapter (Schraubenlänge, Prüfung), SLS-Bestellung |
-| A2 | Gewindetiefe Grundplatte (unten, 4 x M3) | wie A1 | 3,0 mm | 07 Motoradapter (Schraubenlänge, Prüfung) |
-| A3 | Lage Flash-Anschluss und Reverse-Schalter auf der Unterseite | Radius von der Mitte und Winkel zu einem der unteren Löcher | r = 5 mm | 07 Motoradapter (Fenster, Prüfung) |
-| A4 | Länge des stehenden hinteren Teils, Gesamtlänge | Messschieber; Gesamtlänge laut Händler 35,9 mm bestätigen | 12,0 mm | nur Freigang-Prüfung, keine Formänderung |
+| A3 | Axiale Lage von Flash-Anschluss und Reverse-Schalter am Mantel des Reglerteils (Winkel sind gemessen: 90 / 190 Grad im Uhrzeigersinn von den Kabeln) und ihr Überstand über Ø47 | Messschieber: Abstand von der Grundplatte bis Mitte Anschluss/Schalter; Überstand über den Mantel | ganze Höhe des Reglerteils (0–17 mm), Überstand 1 mm | nur Zugang und Freigang zum Magnetring von 05 (1,5 mm radial), keine Formänderung. Bitte bestätigen: Die Kabel treten an der Unterseite axial aus, mittig zwischen zwei Befestigungslöchern (so gedeutet) |
 
 ## B. Kaufteile im Steuerkasten
 
 | Nr | Was | Wie | Betrifft |
 |---|---|---|---|
-| B1 | C14 im Prüfteil 30: welches Feld (1,5 / 2,0 / 2,5 mm) rastet sauber, passt der Ausschnitt 47,2 x 27,5 | Einsetzen, Spiel und Rastung beurteilen | 22 Steuerkasten |
-| B2 | C14 Einbautiefe hinter der Wand bis Ende Flachstecker | Messschieber | 28 Berührungsschutz (Prüfung), 22 |
-| B3 | XT60-Einbaubuchse: Typ (XT60BE-F oder XT60E-F), Lochabstand, Ausschnitt | Messschieber | 22, 40 |
-| B4 | GX12-8: Gewinde-Ø, nutzbare Gewindelänge (= max. Wanddicke) | Messschieber | 22, 40 |
-| B5 | ESP32-DevKitC: Länge x Breite, USB an welcher Schmalseite | Messschieber | 22, 40 |
-| B6 | DC/DC 24 auf 5 V: Entscheidung stärkerer Wandler (mind. 3 A empfohlen, Display), dann Maße L x B x H und Löcher | Messschieber | 22, 40 |
-| B7 | Lochrasterplatine: Größe | Messschieber | 22, 40 |
+| B1 | C14 im Prüfteil 30 (jetzt Platte 15): welches Feld (1,5 / 2,0 / 2,5 mm) rastet sauber, passt der Ausschnitt 47,2 x 27,5 | Prüfteil drucken, einsetzen, Spiel und Rastung beurteilen | 22 Steuerkasten (`INLET["panel_t"]` bleibt ANNAHME 2,0 mm bis zum Ergebnis) |
+| B5a | Lage und Größe des ESP32-Moduls auf der Platine 40 x 60 (Modell: ESP32-DevKitC 54,4 x 27,9 mittig zwischen den Löchern) und Höhe der USB-Buchse | Messschieber: Abstand Modulrand zur langen Platinenkante, Modul über der Platine | USB-Öffnung in 22 und 40 (jetzt 16 x 10 mm mit Reserve) |
+| B6a | DC/DC: Bauteilhöhe über der Platinenunterseite | Messschieber | Freiraum (ANNAHME 15 mm, darüber viel Platz) |
 
 ## C. Display
 
 | Nr | Was | Betrifft |
 |---|---|---|
-| C1 | Foto der Rückseite mit Beschriftung der Stiftleiste (Controller, Touch) | Firmware, Verdrahtungsplan |
-| C2 | Platine L x B, Glas außen L x B, Höhe über und unter der Platine, Lage der Stiftleiste | 23 Kastendeckel |
-| C3 | Lochdurchmesser der Befestigung (geplant M2,5-Pfosten, gemessen Ø3) | 23 |
-| C4 | IPS oder TN (Blickwinkel; TN braucht eine schräge Konsole) | 23 |
-| C5 | Eigene RGB-LED vorhanden oder nur Farbdisplay? (16 oder 13 Adern) | Stecker im Kasten, Verdrahtungsplan |
-| C6 | Hintergrundlicht: Transistor auf dem Modul vorhanden? Sonst MOSFET auf der Adapterplatine | Adapterplatine Deckel |
+| C2a | Querabstand der Befestigungslöcher (Mitte–Mitte) | 23 Kastendeckel (Pfosten), ANNAHME 55 mm |
+| C2b | Platinenlänge nachmessen: gemessen 118 mm, auf dem Foto sitzen die Löcher aber nahe am Rand (eher 108 mm bei 102 mm Lochabstand) | 23 (nur Hülle, 118 bleibt als Reserve) |
+| C2c | Glas außen L x B und Höhe über der Platine (Pfosten Ø5,8 auf 102 brauchen Glas ≤ 95,6 mm lang) | 23, ANNAHME 95,5 x 62 / 4,5 mm |
+| C4 | IPS oder TN | nur Information: mit 18 Grad Neigung reicht beides |
 
 ## D. Entscheidungen und Lieferungen
 
@@ -47,9 +39,32 @@ Grundlage: Sensitivitätsprüfung am 14.12.2026. Jeder offene Wert wurde im Mode
 | D5 | Containmentblech: Material (S235JR geölt/lackiert oder verzinkt) | H1 |
 | D6 | Handteile Einlauf, Kammer, Düse neu als Volumenkörper (STEP und STL aus dem Bauteil, nicht aus der Zeichnung) exportieren; Messstrecke, Auslass, Versuchskammer zeichnen | Windkanal |
 | D7 | Fußplatte 21 und Prüfteil 30 als gedruckt bestätigen | Bauteilstatus |
+| D8 | Glockenschrauben: Einschraubtiefe 7,0 mm (2,3 d, 1 mm Reserve zum 8-mm-Gewindegrund) bestätigen oder 7,5 mm (2,5 d, Reserve 0,5 mm) wählen | 05 Rotoradapter (nur Senkungstiefe) |
+| D9 | Flash-Anschluss / Reverse-Schalter: Zugang nur vor dem Einbau oder bei abgenommenem Laufrad (Fenster in 07 sind nicht möglich, Bericht 21.3) – so akzeptiert? | 05, 07 |
 
 ## E. Wer was danach macht
 
-- A1 bis A4, B1 bis B7, C2 bis C4: Werte an die Turbinen-Sitzung, ein Auftrag, danach Freigabe von 07, 22 (bzw. 40), 23, 28 und Bestellung SLS 03, 04, 05.
-- C1, C5, C6: an die Software-Sitzung (Pins, Stecker) und in den Verdrahtungsplan.
-- D2, D3: vor der SLS-Bestellung.
+- A3, B5a, B6a, C2a–C2c: Werte eintragen (`params/parameters.py`), `python scripts/generate_all.py`; danach Freigabe von 07, 22 (bzw. 40), 23, 28 und Bestellung SLS 03, 04, 05.
+- B1: nach dem Druck von Platte 15 `INLET["panel_t"]` setzen.
+- D2, D3, D8: vor der SLS-Bestellung.
+
+## F. Erledigt (Rev. 10, gemessen 14.12.2026)
+
+| Nr | Ergebnis | Folge |
+|---|---|---|
+| A1 | Gewindetiefe Glockenstirn 8 mm | 05: ISO 4762 M3 x 16, Einschraubtiefe 7,0 mm, Senkung 6,0 mm tief |
+| A2 | Gewindetiefe Grundplatte 4 mm | 07: M3 x 12 bleibt, 3,0 mm Einschraubtiefe; keine Formänderung |
+| A3 | Flash 90 Grad, Reverse 190 Grad im Uhrzeigersinn von den Kabeln, am Mantel | Modell 315 / 215 Grad; Zugang vor dem Einbau (Montageanleitung Schritt 5) |
+| A4 | Reglerteil ca. 17 mm | nur Freigang (Glocke endet 17,5 mm vor der Grundplatte), keine Formänderung |
+| B2 | C14: Körper 18,5 mm, mit Flachsteckern und Leitungen 30 mm | 18 mm Platz bis zur Haube 28, Haube unverändert |
+| B3 | XT60: Lochabstand 25 mm, Ausschnitt mind. 19 x 12 mm | 22, 40 |
+| B4 | Rundstecker ist **GX16-8**: Ø16,5, Abflachung 14,5, Wand max. 4,0 mm | D-Loch in 22, 40; alle Bezeichnungen GX12 -> GX16 |
+| B5 | ESP32 auf Lochrasterplatine 40 x 60, Löcher 34 x 54, USB an der 40-mm-Seite | 4 Abstandshalter M3, Wannenstecker 2 x 7 gewinkelt an der inneren Kante |
+| B6 | DC/DC 24 x 43, Ausleger 56, Löcher 47 | 2 Augen mit Einsatz M3 |
+| B7 | keine separate Lochrasterplatine | Lochraster entfällt als eigenes Teil |
+| C1 | Foto der Rückseite: Stiftleiste 1 x 14, Touch-Controller XPT2046, SD-Halter | Elektroschema X5 |
+| C2 | Platine 118 x 62, Löcher Ø3,2 (M3), Längsabstand 102 bestätigt | Pfosten M3, Display um 18 Grad geneigt |
+| C3 | Löcher Ø3,2 | Pfosten für M3 statt M2,5 |
+| C5 | 14 Pins, keine eigene RGB-LED | Flachbandkabel 14-pol. |
+| C6 | Transistor Q1 für die Hintergrundbeleuchtung auf dem Modul (Foto) | kein MOSFET auf der ESP32-Platine nötig (Software prüft) |
+| – | Manschette Austrittsdiffusor (Nachtrag): Kegelmantel-Abwicklung statt geradem Streifen | Schablone `docs/pdf/Manschette_Schablone.pdf` |

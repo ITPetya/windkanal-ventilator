@@ -14,8 +14,8 @@ Es gibt zwei Varianten der Stromversorgung:
 
 Verdrahtung im Steuerkasten (22) neben dem Ventilator: Kaltgeraete-
 Einbaustecker mit Schalter und Sicherung, Netzteil Mean Well LRS-350-24,
-DC/DC-Wandler, ESP32-DevKit auf Lochraster, Steckverbinder zum Ventilator
-(XT60 und GX12-8 in der Rueckwand). Mechanische Lage: `scripts/_sockel.py`,
+DC/DC-Wandler, ESP32 auf seiner Lochrasterplatine 40 x 60, Steckverbinder zum Ventilator
+(XT60 und GX16-8 in der Rueckwand). Mechanische Lage: `scripts/_sockel.py`,
 Teile 21-30 und 33 (Not-Aus-Platte, Rev. 6). Parameter: `params/parameters.py` (`KASTEN`, `PSU`, `INLET`,
 `HOOD`, `CTRL`, `CONN`, `ELECTRICS`, `NOTAUS`).
 Datenblaetter: Mean Well LRS-350-SPEC (Stand 2025-09-12) und
@@ -24,7 +24,7 @@ Installationsanleitung "Enclosed Type".
 Dieses Schema ersetzt den Rev.-4-Stand mit Netzteil GST360, Leistungs-
 relais und Not-Aus am Geraet. **Stufe 2** (Strommessung INA226 mit Shunt,
 Sensoren Hall/ADXL345/DS18B20) ist mechanisch vorbereitet (Platz,
-Befestigungspunkte, freie Pins der GX12-8), aber nicht bestueckt.
+Befestigungspunkte, freie Pins der GX16-8), aber nicht bestueckt.
 
 > **230-V-Verdrahtung nur durch eine Elektrofachkraft oder unter ihrer
 > Abnahme.** Vor dem ersten Einschalten: Wahlschalter 115/230 V am Netzteil
@@ -63,8 +63,8 @@ Befestigungspunkte, freie Pins der GX12-8), aber nicht bestueckt.
     |                                  5 V -+  +- GND                                 |
     |                                       |  |                                      |
     |                                 [A1] Lochraster: ESP32-DevKit 5V/GND            |
-    |                                       GPIO25 --[R1 330 Ohm]-- [X3] GX12-8 Pin 1 --+
-    |                                       GND -------------------- [X3] GX12-8 Pin 2
+    |                                       GPIO25 --[R1 330 Ohm]-- [X3] GX16-8 Pin 1 --+
+    |                                       GND -------------------- [X3] GX16-8 Pin 2
     |
  USB (Micro-USB am DevKit) durch die Vorderwand, ohne Demontage erreichbar
 ```
@@ -138,9 +138,9 @@ typ. >= 20 A), Dauer der Einschaltstromspitze (hier 3 ms).
 | XT60 -> Motor | <= 14,6 A | Silikon 12 AWG (am Motor, 600 mm) | 3,3 mm² | XT60 |
 | Netzteil +V (8), -V (5) -> F2 -> DC/DC | < 0,3 A | LiYY | 0,5 mm² | Gabelkabelschuh M3,5 / Schraubklemme |
 | DC/DC -> Lochraster (5 V, GND) | < 0,5 A | LiYY | 0,5 mm² | Schraubklemme 5 mm |
-| ESP32 GPIO25 -> 330 Ohm -> GX12, GND | Signal | LiYY 2 x 0,25 verdrillt | 0,25 mm² | Loetkelch GX12 |
-| GX12 -> Regler (Puls, GND) | Signal | LiYY 2 x 0,25 / Servokabel | 0,25 mm² | GX12-Kabelstecker |
-| Reserve Stufe 2: Sensoren | Signal | LiYCY 8 x 0,25 geschirmt | 0,25 mm² | GX12-8 Pins 3-8 |
+| ESP32 GPIO25 -> 330 Ohm -> GX16, GND | Signal | LiYY 2 x 0,25 verdrillt | 0,25 mm² | Loetkelch GX16 |
+| GX16 -> Regler (Puls, GND) | Signal | LiYY 2 x 0,25 / Servokabel | 0,25 mm² | GX16-Kabelstecker |
+| Reserve Stufe 2: Sensoren | Signal | LiYCY 8 x 0,25 geschirmt | 0,25 mm² | GX16-8 Pins 3-8 |
 
 Spannungsfall bei 14,6 A: 2 x 0,25 m AWG 12 = 0,04 V; Motorleitung
 2 x 0,6 m = 0,09 V; zusammen < 1 % von 24 V.
@@ -157,17 +157,17 @@ Spannungsfall bei 14,6 A: 2 x 0,25 m AWG 12 = 0,04 V; Motorleitung
   vor der Haube. AWG 12 laeuft im Kabelkanal 25 Nr. 2 **oben auf der
   Haube** zur XT60 in der Rueckwand (Kabelbinder am Kanalende). Die
   DC/DC-Zuleitung laeuft frei im Steuerraum zur Mulde (Kabelbinder an der
-  Bruecke), die Signale im Bodenkanal 25 Nr. 1 vom Lochraster zur GX12-8.
+  Bruecke), die Signale im Bodenkanal 25 Nr. 1 vom Lochraster zur GX16-8.
 - 230-V- und SELV-Leitungen werden nicht zusammen gefuehrt; die Haube
   trennt sie raeumlich.
 - Vom Kasten zum Ventilator: Kanaele 25 Nr. 3/4 auf dem Kastendeckel,
   dann je eine lose Schlaufe zu den Zugentlastungen 27 am
   Ventilatortraeger (Motor und Signal getrennt). Die Schlaufe darf die
   Schwingungsentkopplung nicht ueberbruecken.
-- Abnehmen ohne Werkzeug: nur GX12-8 und XT60 ziehen, dann den Kasten
+- Abnehmen ohne Werkzeug: nur GX16-8 und XT60 ziehen, dann den Kasten
   nach Loesen des Rastarms von der Fussplatte abziehen.
 
-### 4.1 Belegung GX12-8 (X3), Stufe 1 und Stufe 2
+### 4.1 Belegung GX16-8 (X3), Stufe 1 und Stufe 2
 
 Eine 8-polige Buchse fuer alle Signale; die Motorleistung geht nur ueber
 die XT60. GPIO fuer den klassischen ESP32 (esp32dev), Pull-ups auf dem
@@ -186,7 +186,7 @@ Lochraster.
 
 Der INA226 mit Shunt sitzt in Stufe 2 im Kasten (Mulde und Shunt-Augen im
 Steuerraum) und haengt am selben I2C-Bus. Er braucht keinen Pin der
-GX12-8. ANNAHME: Der ADXL345 laeuft in Stufe 2 ueber I2C, nicht ueber SPI,
+GX16-8. ANNAHME: Der ADXL345 laeuft in Stufe 2 ueber I2C, nicht ueber SPI,
 weil SPI nicht ueber die 8-polige Buchse reicht. Die Abtastrate sinkt
 dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 (92-275 Hz).
@@ -203,10 +203,11 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 | F1 | Geraetesicherung | T 5 A H 250 V, 5 x 20 mm (2 Stueck: eingesetzt + Ersatz) |
 | G1 | Netzteil | Mean Well LRS-350-24 |
 | F2 | DC/DC-Sicherung | Mini-Flachsicherung 2 A + Inline-Halter 0,5-1 mm² |
-| U1 | DC/DC | Step-down 24 -> 5 V, >= 1 A (ANNAHME Modul 43 x 21 x 14 mm, `CTRL["dcdc"]`) |
-| A1 | Steuerung | ESP32-DevKit (klassisch, ANNAHME DevKitC V4 54,4 x 27,9 mm, `CTRL["esp_board"]`) in 2 Buchsenleisten 1 x 19 auf Lochraster 50 x 70 mm; darauf R1 330 Ohm und Schraubklemmen 5 mm (5 V, GND, Signal) |
+| U1 | DC/DC | Step-down 24 -> 5 V, der vorhandene (Rev. 10 gemessen: Platine 24 x 43, Ausleger mit 2 Loechern M3 im Abstand 47; Hoehe ANNAHME 15 mm), auf 2 Augen mit Gewindeeinsatz |
+| A1 | Steuerung | ESP32 auf Lochrasterplatine 40 x 60 mm geloetet (Rev. 10 gemessen; Loecher 34 x 54, USB an einer 40-mm-Seite); darauf R1 330 Ohm, Schraubklemmen 5 mm (5 V, GND, Signal) und Wannenstecker 2 x 7 (gewinkelt) fuer das Display |
+| X5 | Display | Modul "4.0 TFT SPI 480X320 V1.1" (Stiftleiste 1 x 14: T_IRQ, T_DO, T_DIN, T_CS, T_CLK, SDO(MISO), LED, SCK, SDI(MOSI), DC/RS, RESET, CS, GND, VCC); Flachbandkabel 14-pol. zu A1 (Buchsengehaeuse 1 x 14 am Display, Pfostenbuchse 2 x 7 an A1). Hintergrundlicht ueber Transistor Q1 auf dem Modul, Touch-Controller XPT2046 auf dem Modul (Foto `docs/img/display_rueckseite.jpg`); Pinbelegung am ESP32 legt die Steuerungssoftware fest |
 | X2 | XT60 Einbaubuchse | **Amass XT60BE-F bzw. XT60E-F** (female, Netzteilseite), Flansch mit **2 M3-Senkschrauben + Muttern** (Lieferumfang): von aussen durch Senkungen Ø3,1 / 90° auf Ø6,7, Muttern innen; Koerperausschnitt 16,2 x 8,4, Lochabstand 23 mm, Wand am Ausschnitt 2,5 mm - **ANNAHME**, nach Lieferung messen (`CONN["xt60"]`, README "Kaufteile vermessen"). Litzen vor dem Einbau anloeten |
-| X3 | GX12-8 | Einbaubuchse Ø12 in der Rueckwand, Belegung Abschnitt 4.1 (Stufe 1: Pin 1 Puls, Pin 2 GND); Loch 12,2 mm, Wand 2,5 mm (ANNAHME max. 4 mm, messen) |
+| X3 | GX16-8 | Einbaubuchse in der Rueckwand (Rev. 10 gemessen, bis Rev. 9 als GX12 gefuehrt), Belegung Abschnitt 4.1 (Stufe 1: Pin 1 Puls, Pin 2 GND); D-Loch Ø16,7 mit Abflachung 14,7 (Verdrehsicherung), Wand 2,5 mm (max. 4,0 mm) |
 | - | Kleinteile | vollisolierte Flachsteckhuelsen 4,8 (3), isolierte Gabelkabelschuhe M3,5 fuer 0,5-1,5 mm² (5) und 4-6 mm² (2), Kabelbinder, Schrumpfschlauch, Aufkleber "230 V" und "Netzteil auf 230 V stellen" |
 
 ---
@@ -289,8 +290,8 @@ noch 24 V. Rechnung: `scripts/_plugplay.py`, Berechnungen Kap. 11, Prüfskript 1
     |  -V: 3 x 16 AWG ---- [K3] Hebelklemme 5-fach --- AWG 14 -> [X2] XT60 (-)
     |                                              --- 0,5 mm2 -> [U1] DC/DC (-)
     |
- Ab hier wie Budget-Variante: DC/DC 24 -> 5 V, ESP32-DevKit auf Lochraster, Display im Deckel 23,
- GX12-8 (Signale), XT60 -> Motor BULLET 4108-320 (Regler integriert)
+ Ab hier wie Budget-Variante: DC/DC 24 -> 5 V, ESP32-Platine 40 x 60, Display im Deckel 23,
+ GX16-8 (Signale), XT60 -> Motor BULLET 4108-320 (Regler integriert)
 ```
 
 **Not-Aus.** Der Not-Aus-Zwischenstecker trennt das Tischnetzteil vom Netz. Die

@@ -218,7 +218,7 @@ def main():
              purchased=True, color=(0.72, 0.74, 0.76, 1.0), **sock),
         part("00_c14_einbaustecker", "C14_Einbaustecker_Schalter_Sicherung", "Kaufteil", "ELEKTRONIK", 22,
              c14, 0.0, purchased=True, color=(0.1, 0.1, 0.1, 1.0), **sock),
-        part("00_lochraster_esp32", "Lochraster_ESP32_DevKit", "Kaufteil", "ELEKTRONIK", 23, perf, 0.0,
+        part("00_lochraster_esp32", "ESP32_Platine_40x60", "Kaufteil", "ELEKTRONIK", 23, perf, 0.0,
              purchased=True, color=(0.1, 0.45, 0.25, 1.0), group="lochraster", **sock),
         part("00_dcdc", "DC_DC_24V_5V", "Kaufteil", "ELEKTRONIK", 23, dcdc, 0.0,
              purchased=True, color=(0.1, 0.25, 0.6, 1.0), **sock),
@@ -230,7 +230,7 @@ def main():
         # Flachkabel zum Wannenstecker auf der Lochrasterplatine (Masse/Lage ANNAHME)
         part("00_display", "Touchdisplay_4_Zoll", "Kaufteil", "ELEKTRONIK", 26, SK.display_body(), 0.0,
              purchased=True, color=(0.05, 0.06, 0.08, 1.0), group="kastendeckel", **sock),
-        part("00_display_stecker", "Wannenstecker_2x6_Display", "Kaufteil", "ELEKTRONIK", 23,
+        part("00_display_stecker", "Wannenstecker_2x7_Display", "Kaufteil", "ELEKTRONIK", 23,
              SK.display_plug_box(), 0.0, purchased=True, color=(0.15, 0.15, 0.15, 1.0), group="lochraster",
              **sock),
     ]

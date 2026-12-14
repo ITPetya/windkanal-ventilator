@@ -49,9 +49,9 @@ Strapping-Pin. Der Pull-up 10 kOhm und das RC-Glied 1 kOhm / 100 nF kommen auf d
 Lochrasterplatine. Ob GPIO35 frei ist, wird in der Software festgelegt
 (`firmware/src/hal/Pins.h`).
 
-**Leitung und Stecker.** Die GX12-8 in der Rückwand ist in Ausbaustufe 2 voll
+**Leitung und Stecker.** Die GX16-8 in der Rückwand ist in Ausbaustufe 2 voll
 belegt (Elektroschema 4.1). Die Schleife bekommt deshalb einen **eigenen
-3-poligen Rundsteckverbinder GX12-3** in der Rückwand. Pin 1 ist die Schleife,
+3-poligen Rundsteckverbinder GX16-3** in der Rückwand. Pin 1 ist die Schleife,
 Pin 2 GND, Pin 3 bleibt frei. Ein vertauschter Stecker kann damit nichts
 überbrücken. Den Platz dafür bekommt erst eine spätere Revision von Steuerkasten 22
 bzw. 40; heute wird keiner der beiden Kästen geändert. Leitung: LiYY 2 x 0,25 mm²
@@ -98,7 +98,7 @@ Hinweise zu den Einbauorten:
 |---|---|---|
 | Reedsensor, Schließer, im Kunststoffgehäuse mit Kabel, ca. 20 x 6 x 3 mm, ≥ 10 W / 0,5 A, Ansprechabstand ≥ 10 mm mit Ø6-Magnet | 3 (+1) | vergossene Bauform, kein loses Glasröhrchen (Bruchgefahr bei Schwingungen) |
 | Scheibenmagnet Ø6 x 3 mm, N45, vernickelt | 4 (+2) | 2K-Epoxid |
-| Rundsteckverbinder GX12-3, Einbaubuchse und Kabelstecker | 1 | eigener Stecker für die Schleife |
+| Rundsteckverbinder GX16-3, Einbaubuchse und Kabelstecker | 1 | eigener Stecker für die Schleife |
 | LiYY 2 x 0,25 mm², ca. 2 m; Schrumpfschlauch; Widerstände 10 kOhm, 1 kOhm; Kondensator 100 nF | – | Lochrasterplatine |
 | Halter 42–44 (PETG, neu) | je 1 | noch nicht konstruiert |
 
@@ -143,5 +143,5 @@ braucht einen größeren Steuerkasten.
 1. Bestätigen, dass auf 31 und H1 je ein Magnet geklebt werden darf.
 2. Reedsensor auswählen, Ansprechabstand mit dem Ø6-Magneten messen.
 3. Halter 42–44 konstruieren (Klemmung auf dem Flanschrand, Abdeckung) und
-   GX12-3 in die nächste Revision von Steuerkasten 22/40 aufnehmen.
+   GX16-3 in die nächste Revision von Steuerkasten 22/40 aufnehmen.
 4. Software: Punkte aus Abschnitt 5 umsetzen.

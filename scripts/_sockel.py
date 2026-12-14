@@ -8,8 +8,8 @@ Fussplatte:
 
                  Fussplatte     | Steuerkasten (ein Druckteil, 236 x 238 x 80)
     hinten   +--------------+   +-----------------+------------+--------+
-             |  Daempfer    |   | Netzteil-       | 230-V-Haube| GX12   |  Rueckwand:
-             |              |   | klemmen 9..4 |B|  C14        | XT60   |  C14, XT60, GX12
+             |  Daempfer    |   | Netzteil-       | 230-V-Haube| GX16   |  Rueckwand:
+             |              |   | klemmen 9..4 |B|  C14        | XT60   |  C14, XT60, GX16
              |              |===|  (SELV)      |3..1           | Kanal  |
              |  (Ventilator |   | Netzteil        +------------+        |
              |   darueber)  |   | LRS-350-24      Reserve Stufe 2 Kanal |
@@ -339,30 +339,52 @@ def lid_blocks():
 
 
 def perf_box():
+    """ESP32-Platine 40 x 60 (Rev. 10, zugleich Lochraster): u x w, USB-Seite vorn."""
     pu, pw = CT["perf"]
     u1 = CT["perf_u1"]
-    w0 = W + CT["usb_set_back"] + 1.5
+    w0 = W + CT["usb_set_back"] + CT["usb_overhang"]
     v0 = FL + CT["standoff_h"]
     return (X(u1 - pu), X(u1), Y(v0), Y(v0 + 1.6), Z(w0), Z(w0 + pw))
 
 
 def perf_holes_uw():
     x0, x1, _, _, z0, z1 = perf_box()
-    e = CT["perf_hole_edge"]
-    return [(x - X0, z - Z0) for x in (x0 + e, x1 - e) for z in (z0 + e, z1 - e)]
+    hu, hw = CT["perf_holes"]
+    xc, zc = (x0 + x1) / 2.0, (z0 + z1) / 2.0
+    return [(xc + su * hu / 2 - X0, zc + sw * hw / 2 - Z0) for su in (-1, 1) for sw in (-1, 1)]
+
+
+def esp_u():
+    """Modulmitte in u: mittig auf der Platine zwischen den Loechern (ANNAHME)."""
+    return CT["perf_u1"] - CT["perf"][0] / 2.0
 
 
 def esp_box():
     L, Wd = CT["esp_board"]
-    y0 = perf_box()[3] + CT["header_h"]
+    y0 = perf_box()[3] + CT["esp_gap"]
     w0 = W + CT["usb_set_back"]
-    return (X(CT["esp_u"] - Wd / 2), X(CT["esp_u"] + Wd / 2), y0, y0 + 1.6 + 3.2, Z(w0), Z(w0 + L))
+    return (X(esp_u() - Wd / 2), X(esp_u() + Wd / 2), y0, y0 + 1.6 + 3.2, Z(w0), Z(w0 + L))
 
 
 def dcdc_box():
+    """Freiraum DC/DC (mit Auslegern 56 x 24, Hoehe ab Boden inkl. Augen)."""
     lu, lw, h = CT["dcdc"]
     u, w = CT["dcdc_uw"]
-    return (X(u - lu / 2), X(u + lu / 2), Y(FL + 1.5), Y(FL + 1.5 + h), Z(w - lw / 2), Z(w + lw / 2))
+    return (X(u - lu / 2), X(u + lu / 2), Y(FL + CT["dcdc_boss_h"]), Y(FL + h), Z(w - lw / 2), Z(w + lw / 2))
+
+
+def dcdc_holes_uw():
+    u, w = CT["dcdc_uw"]
+    return [(u - CT["dcdc_holes"] / 2.0, w), (u + CT["dcdc_holes"] / 2.0, w)]
+
+
+def esp_plug_box():
+    """Wannenstecker 2 x 7 gewinkelt an der inneren Laengskante der ESP32-Platine + Pfostenbuchse (-u)."""
+    x0, _, _, y1, _, _ = perf_box()
+    ou, lw, h = CT["plug_size"]
+    u_edge = x0 - X0
+    w = CT["plug_w"]
+    return (X(u_edge - ou - CT["plug_idc"]), X(u_edge + 4.0), y1, y1 + h, Z(w - lw / 2), Z(w + lw / 2))
 
 
 def duct_place(seg):
@@ -419,7 +441,7 @@ def kasten(variante="netz"):
     variante="24v": Teil 40 (Plug and Play, Rev. 9): ohne Netzteil-Augen, ohne C14 und ohne
     Haubenaugen; an der Stelle des C14 der Einbau-Stecker fuer das Tischnetzteil
     (P.PLUGPLAY), zusaetzliche Kabelbinder-Bruecke fuer Zuleitung und Sicherungshalter F3.
-    Aussenmasse, Schiene, Rastarm, Not-Aus-Nutblock, Deckelbloecke, Steuerraum, XT60, GX12
+    Aussenmasse, Schiene, Rastarm, Not-Aus-Nutblock, Deckelbloecke, Steuerraum, XT60, GX16
     und Lueftungsschlitze sind gleich: Deckel 23 und Not-Aus-Platte 33 passen unveraendert."""
     netz = variante == "netz"
     assert variante in ("netz", "24v")
@@ -450,13 +472,16 @@ def kasten(variante="netz"):
         m = m.union(lvcyl(u, w, 10.0, FL - 0.5, hb + 0.5))
         m = m.cut(lvcyl(u, w, 4.5, -1, FL + hb + 2))
         m = m.cut(lvcyl(u, w, 8.0, -1, 3.0 + 1))
-    # Lochraster-Abstandshalter (M2,5 selbstschneidend)
+    # Rev. 10: Abstandshalter der ESP32-Platine (Lochbild 34 x 54) mit Gewindeeinsatz M3
     for (u, w) in perf_holes_uw():
-        m = m.union(lvcyl(u, w, 6.0, FL - 0.5, CT["standoff_h"] + 0.5)).cut(
-            lvcyl(u, w, CT["perf_hole_d"], FL, CT["standoff_h"] + 1))
-    # DC/DC-Mulde und Reserve Stufe 2 (INA226-Mulde, Shunt-Augen fuer M4-Einsaetze)
-    for (bu_, bw_, cu, cw) in ((CT["dcdc"][0], CT["dcdc"][1]) + tuple(CT["dcdc_uw"]),
-                               (CT["ina"][0], CT["ina"][1]) + tuple(CT["ina_uw"])):
+        m = m.union(lvcyl(u, w, CT["standoff_d"], FL - 0.5, CT["standoff_h"] + 0.5)).cut(
+            lvcyl(u, w, M3["insert_hole_d"], FL + CT["standoff_h"] - M3["insert_blind_depth"], M3["insert_blind_depth"] + 1))
+    # Rev. 10: DC/DC auf 2 Augen mit Gewindeeinsatz M3 im Abstand 47 (Ausleger), Freiraum 56 x 24 + Luft
+    for (u, w) in dcdc_holes_uw():
+        m = m.union(lvcyl(u, w, 8.0, FL - 0.5, CT["dcdc_boss_h"] + 0.5)).cut(
+            lvcyl(u, w, M3["insert_hole_d"], FL + CT["dcdc_boss_h"] - 4.5, 5.0))
+    # Reserve Stufe 2 (INA226-Mulde, Shunt-Augen fuer M4-Einsaetze)
+    for (bu_, bw_, cu, cw) in ((CT["ina"][0], CT["ina"][1]) + tuple(CT["ina_uw"]),):
         rim = lbox(cu - bu_ / 2 - 2, cu + bu_ / 2 + 2, FL - 0.5, FL + 3, cw - bw_ / 2 - 2, cw + bw_ / 2 + 2)
         rim = rim.cut(lbox(cu - bu_ / 2 - 0.3, cu + bu_ / 2 + 0.3, FL, FL + 4, cw - bw_ / 2 - 0.3, cw + bw_ / 2 + 0.3))
         rim = rim.cut(lbox(cu - 6, cu + 6, FL, FL + 4, cw - bw_ / 2 - 3, cw + bw_ / 2 + 3))
@@ -496,9 +521,8 @@ def kasten(variante="netz"):
         u0, u1, v0, v1 = socket_cut_uv()
         m = m.cut(lbox(u0, u1, v0, v1, SW - W - 1, SW + 1))
         m = m.cut(lbox(u0 - 4, u1 + 4, v0 - 4, v1 + 4, SW - W - 0.01, SW - P.PLUGPLAY["socket_wall_t"]))
-    # GX12 (8-polig) und XT60 in der Rueckwand
-    g = CN["gx12"]
-    m = m.cut(lzcyl(g["u"], g["v"], g["d"], SW - W - 1, W + 2))
+    # GX16-8 (D-Loch, Abflachung oben) und XT60 in der Rueckwand
+    m = m.cut(gx16_hole())
     xt = CN["xt60"]
     m = m.cut(lbox(xt["u"] - xt["cut"][0] / 2, xt["u"] + xt["cut"][0] / 2, xt["v"] - xt["cut"][1] / 2,
                    xt["v"] + xt["cut"][1] / 2, SW - W - 1, SW + 1))
@@ -516,7 +540,7 @@ def kasten(variante="netz"):
         m = m.cut(cq.Workplane("XY").add(cone))
     # USB (Vorderwand)
     uw, uh = CT["usb_opening"]
-    m = m.cut(lbox(CT["esp_u"] - uw / 2, CT["esp_u"] + uw / 2, CT["usb_v"] - uh / 2, CT["usb_v"] + uh / 2,
+    m = m.cut(lbox(esp_u() - uw / 2, esp_u() + uw / 2, CT["usb_v"] - uh / 2, CT["usb_v"] + uh / 2,
                    -1, W + 1).edges("|Z").fillet(2.0))
     # Lueftung: Boden unter dem Netzteil, Rueckwand oben ueber den Klemmen 4-9 (Abluft nach hinten)
     keep = [a for (a, _) in psu_holes_uw()] + [u for (u, _) in K["feet_uw"]]
@@ -525,6 +549,15 @@ def kasten(variante="netz"):
     m = m.cut(_slots_floor(us, 50.0, 170.0))
     m = m.cut(_slots_rear([22.0 + 7.0 * i for i in range(10)], 44.0, 60.0))
     return m
+
+
+def gx16_hole():
+    """D-Loch fuer den GX16-8 in der Rueckwand: Ø d + Spiel, Abflachung oben auf flat + Spiel."""
+    g = CN["gx16"]
+    r = (g["d"] + g["clear"]) / 2.0
+    hole = lzcyl(g["u"], g["v"], 2 * r, SW - W - 1, W + 2)
+    v_flat = g["v"] - r + g["flat"] + g["clear"]
+    return hole.cut(lbox(g["u"] - r - 1, g["u"] + r + 1, v_flat, g["v"] + r + 1, SW - W - 2, SW + 2))
 
 
 def socket_cut_uv():
@@ -566,80 +599,112 @@ def hood():
 
 
 def display_geom():
-    """Lage des Touchdisplays im Deckel (Rev. 8), Kasten-lokal u/v/w.
-    Display quer: lange Seite in w. Glas unter der Blende mit gap_glass Luft,
-    Platine auf 4 Pfosten am Deckel."""
+    """Lage des Touchdisplays im Deckel (Rev. 10), Kasten-lokal u/v/w.
+    Display quer (lange Seite in w), um tilt_deg zum Bediener (+u) geneigt. Lokale Achsen: a (in der
+    Displayebene, + zum Bediener), n (Displaynormale, + zum Betrachter), w. Ursprung O = Mitte der
+    Glasoberflaeche. Umrechnung: u = uc + a cos t + n sin t, v = vO - a sin t + n cos t.
+    Die hintere Glaskante (a = -Glas/2) liegt gap_glass unter der Deckelplatte."""
     D = P.DISPLAY
+    t = math.radians(D["tilt_deg"])
     uc, wc = D["center_uw"]
-    glass_top = VT - D["gap_glass"]
-    pcb_top = glass_top - D["glass_h"]
-    pcb_bot = pcb_top - D["pcb_t"]
-    pu, pw = D["pcb"][1], D["pcb"][0]
+    ga = D["glass"][1] / 2.0
+    vO = VT - D["gap_glass"] - ga * math.sin(t)
+
+    def uv(a, n):
+        return uc + a * math.cos(t) + n * math.sin(t), vO - a * math.sin(t) + n * math.cos(t)
+
     m = D["opening_margin"]
-    fin0, fin1 = uc - pu / 2 - D["frame_clear"], uc + pu / 2 + D["frame_clear"]
-    rw = D["relief_w"] / 2.0
-    w_rel = wc - pw / 2 - D["relief_bar"][0] / 2 - 1.5     # Steg zwischen Deckelrippe w 60 und Platine
+    aa = D["active"][1] / 2.0
+    n_pcb = -D["glass_h"]                       # Platinenvorderseite
+    n_back = n_pcb - D["pcb_t"]                 # Platinenrueckseite
+    pa, pw = D["pcb"][1] / 2.0, D["pcb"][0] / 2.0
+    # Oeffnung in der Deckelplatte: hinten ueber der Anzeigekante, vorn bis zur Oberkante der Rampe
+    u_far = uv(-aa, 0.0)[0] - m
+    ub, vb = uv(aa + m, D["gap_glass"])         # Unterkante der Rampe (Sichtkante) knapp ueber dem Glas
+    rho = math.radians(D["ramp_deg"])
+    u_e = ub + (SV - vb) / math.tan(rho)
+    corners = [uv(sa * pa, n) for sa in (-1, 1) for n in (0.0, n_back - D["back_h"])]
+    u_min = min(c[0] for c in corners)
+    fc, ft = D["frame_clear"], D["frame_t"]
+    holes_an = [(sa * D["holes"][1] / 2.0, wc + sw * D["holes"][0] / 2.0) for sa in (-1, 1) for sw in (-1, 1)]
+    w_hdr = wc - pw + D["header_edge"] + 1.27
     return dict(
-        uc=uc, wc=wc, glass_top=glass_top, pcb_top=pcb_top, pcb_bot=pcb_bot, back_bot=pcb_bot - D["back_h"],
-        opening=(uc - D["active"][1] / 2 - m, uc + D["active"][1] / 2 + m,
-                 wc - D["active"][0] / 2 - m, wc + D["active"][0] / 2 + m),
-        glass=(uc - D["glass"][1] / 2, uc + D["glass"][1] / 2, wc - D["glass"][0] / 2, wc + D["glass"][0] / 2),
-        pcb=(uc - pu / 2, uc + pu / 2, wc - pw / 2, wc + pw / 2),
-        holes=[(uc + su * D["holes"][1] / 2, wc + sw * D["holes"][0] / 2) for su in (-1, 1) for sw in (-1, 1)],
-        frame_u=(fin0 - D["frame_t"], fin0, fin1, fin1 + D["frame_t"]),
-        frame_w=(K["lid_rib_pos"][0] - K["lid_rib_t"] / 2, K["lid_rib_pos"][2] + K["lid_rib_t"] / 2),
-        relief_posts=[(uc - rw, w_rel), (uc + rw, w_rel)], relief_w=w_rel,
-        header=(uc, wc - pw / 2 + D["header_w_off"]),
+        t=t, uc=uc, wc=wc, vO=vO, uv=uv, n_pcb=n_pcb, n_back=n_back,
+        opening=(u_far, u_e, wc - D["active"][0] / 2 - m, wc + D["active"][0] / 2 + m),
+        ramp=dict(ub=ub, vb=vb, ue=u_e, rho=rho),
+        frame_far=(u_min - fc - ft, u_min - fc),
+        frame_w=(wc - pw - fc - ft, wc - pw - fc, wc + pw + fc, wc + pw + fc + ft),
+        holes_an=holes_an,
+        header_an=(0.0, w_hdr),
+        relief_posts=[(uc + sd * D["relief_w"] / 2.0, wc - pw - fc - ft - D["relief_bar"][0] / 2.0 - 0.5)
+                      for sd in (-1, 1)],
     )
 
 
+def _disp_local(solid):
+    """Koerper in lokalen Displaykoordinaten (x = a, y = n, z = w - wc) an die Einbaulage bringen."""
+    g = display_geom()
+    return (solid.rotate((0, 0, 0), (0, 0, 1), -P.DISPLAY["tilt_deg"])
+            .translate((X(g["uc"]), Y(g["vO"]), Z(g["wc"]))))
+
+
 def display_body():
-    """Display als Kaufteil (Huellkoerper): Glas, Platine, Bauteile darunter, Pfostenbuchse."""
+    """Display als Kaufteil (Huellkoerper): Glas, Platine mit Loechern, Bauteile/SD-Halter darunter,
+    Stiftleiste 1 x 14 mit gesteckter Buchse an der vorderen kurzen Seite."""
     D, g = P.DISPLAY, display_geom()
-    u0, u1, w0, w1 = g["glass"]
-    m = lbox(u0, u1, g["pcb_top"], g["glass_top"], w0, w1)
-    u0, u1, w0, w1 = g["pcb"]
-    pcb = lbox(u0, u1, g["pcb_bot"], g["pcb_top"], w0, w1)
-    for (u, w) in g["holes"]:
-        pcb = pcb.cut(lvcyl(u, w, D["hole_d"], g["pcb_bot"] - 1, D["pcb_t"] + 2))
+    ga, gw = D["glass"][1] / 2.0, D["glass"][0] / 2.0
+    pa, pw = D["pcb"][1] / 2.0, D["pcb"][0] / 2.0
+    m = box(-ga, ga, g["n_pcb"], 0.0, -gw, gw)
+    pcb = box(-pa, pa, g["n_back"], g["n_pcb"], -pw, pw)
+    for (a, w) in g["holes_an"]:
+        pcb = pcb.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(D["hole_d"] / 2.0, D["pcb_t"] + 2,
+                                                                   cq.Vector(a, g["n_back"] - 1, w - g["wc"]),
+                                                                   cq.Vector(0, 1, 0))))
     m = m.union(pcb)
-    # Bauteile unter der Platine, innerhalb der Pfostenlage
-    m = m.union(lbox(g["uc"] - D["holes"][1] / 2 + 4, g["uc"] + D["holes"][1] / 2 - 4, g["back_bot"], g["pcb_bot"],
-                     g["wc"] - D["holes"][0] / 2 + 8, g["wc"] + D["holes"][0] / 2 - 4))
-    hu, hw = g["header"]
-    m = m.union(lbox(hu - 9.0, hu + 9.0, g["pcb_bot"] - 9.0, g["pcb_bot"], hw - 3.0, hw + 3.0))   # Pfostenbuchse
-    return m
+    hu, hw = D["holes"][1] / 2.0, D["holes"][0] / 2.0
+    m = m.union(box(-hu + 3, hu - 3, g["n_back"] - D["back_h"], g["n_back"], -hw + 4, hw - 4))
+    _, w_hdr = g["header_an"]
+    L = D["header_pins"] * 2.54 / 2.0 + 1.0
+    m = m.union(box(-L, L, g["n_back"] - D["header_h"], g["n_back"], w_hdr - g["wc"] - 2.5, w_hdr - g["wc"] + 2.5))
+    return _disp_local(m)
 
 
 def display_plug_box():
-    """Wannenstecker 2 x 6 auf der Lochrasterplatine (ANNAHME Lage)."""
-    D = P.DISPLAY
-    (u, w), (su, sw, h) = D["plug_uw"], D["plug_size"]
-    v0 = perf_box()[3] - Y0
-    return lbox(u - su / 2, u + su / 2, v0, v0 + h, w - sw / 2, w + sw / 2)
+    """Wannenstecker 2 x 7 (gewinkelt) mit Pfostenbuchse auf der ESP32-Platine (Rev. 10)."""
+    return box(*esp_plug_box())
+
+
+def header_bottom():
+    """Unterkante der Display-Stiftleiste mit Buchse (u, v, w), Kasten-lokal."""
+    D, g = P.DISPLAY, display_geom()
+    _, w_hdr = g["header_an"]
+    u, v = g["uv"](0.0, g["n_back"] - D["header_h"])
+    return u, v, w_hdr
 
 
 def display_ribbon_envelope():
-    """Raum, den das Flachkabel zwischen Zugentlastung und Wannenstecker einnimmt (fuer die Abstandspruefung)."""
-    D, g = P.DISPLAY, display_geom()
-    (u, w), (_, sw, h) = D["plug_uw"], D["plug_size"]
-    v0 = perf_box()[3] - Y0 + h
+    """Raum, den das Flachkabel zwischen Wannenstecker und Display-Stiftleiste einnimmt."""
+    D = P.DISPLAY
+    x0, x1, y0, y1, z0, z1 = esp_plug_box()
+    hu, hv, hw = header_bottom()
     half = D["ribbon_w"] / 2 + 2.0
-    return lbox(min(u, g["uc"]) - half, max(u, g["uc"]) + half, v0, g["pcb_bot"] - 9.0,
-                w - sw / 2, g["header"][1] + 3.0)
+    u_p = x0 - X0
+    return lbox(min(u_p, hu) - half, max(u_p, hu) + half, y1 - Y0, hv, z0 - Z0, hw + 3.0)
 
 
 def display_ribbon_path():
-    """Laenge Pfostenbuchse Display -> Schlaufe am Steg -> Wannenstecker (mm)."""
+    """Laenge Display-Stiftleiste -> Schlaufe am Steg -> Wannenstecker (mm)."""
     D, g = P.DISPLAY, display_geom()
-    (u, w), (_, _, h) = D["plug_uw"], D["plug_size"]
-    v_plug = perf_box()[3] - Y0 + h
-    v_idc = g["pcb_bot"] - 9.0
-    down1 = v_idc - (D["relief_v"] - 3.0)                      # hinunter bis unter den Steg
-    loop = math.pi * 3.0 + 2 * D["relief_bar"][1]            # Schlaufe um den Steg
-    run = math.hypot(g["header"][1] - w, g["uc"] - u)
-    down2 = (D["relief_v"] - 3.0) - v_plug
-    return down1 + loop + run + down2
+    x0, _, y0, y1, z0, z1 = esp_plug_box()
+    hu, hv, hw = header_bottom()
+    (ru0, rw), (ru1, _) = g["relief_posts"]
+    ru = 0.5 * (ru0 + ru1)
+    rv = D["relief_v"]
+    up = math.sqrt((hw - rw) ** 2 + (hv - rv) ** 2 + (hu - ru) ** 2)
+    loop = math.pi * 3.0 + 2 * D["relief_bar"][1]
+    u_p, v_p, w_p = x0 - X0, (y0 + y1) / 2.0 - Y0, (z0 + z1) / 2.0 - Z0
+    run = math.sqrt((rw - w_p) ** 2 + (ru - u_p) ** 2 + (rv - v_p) ** 2)
+    return up + loop + run
 
 
 def vent_areas():
@@ -670,33 +735,9 @@ def lid():
         m = m.union(lbox(u - rt / 2, u + rt / 2, VT - rh, VT, W + 12, K["lid_rib_wmax"]))
     for w in K["lid_rib_pos"]:
         m = m.union(lbox(W + 12, SU - W - 12, VT - rh, VT, w - rt / 2, w + rt / 2))
-    # Rev. 8: Touchdisplay. Im Displayfeld ersetzen Rahmenrippen die Deckelrippen (Platine dazwischen),
-    # Ausschnitt mit Fase in der Blende, 4 Pfosten fuer die Platine, Steg fuer die Zugentlastung.
-    D, g = P.DISPLAY, display_geom()
-    fu0, fi0, fi1, fu1 = g["frame_u"]
-    fw0, fw1 = g["frame_w"]
-    m = m.cut(lbox(fi0, fi1, VT - rh - 1, VT, fw0 + rt, fw1 - rt))
-    m = m.union(lbox(fu0, fi0, VT - rh, VT, fw0, fw1)).union(lbox(fi1, fu1, VT - rh, VT, fw0, fw1))
-    ou0, ou1, ow0, ow1 = g["opening"]
-    c = D["opening_chamfer"]
-    m = m.cut(lbox(ou0, ou1, VT - 1, SV + 1, ow0, ow1))
-    cham = cq.Solid.makeLoft([
-        cq.Wire.makePolygon([cq.Vector(X(ou0), Y(SV - c), Z(ow0)), cq.Vector(X(ou1), Y(SV - c), Z(ow0)),
-                             cq.Vector(X(ou1), Y(SV - c), Z(ow1)), cq.Vector(X(ou0), Y(SV - c), Z(ow1))], close=True),
-        cq.Wire.makePolygon([cq.Vector(X(ou0 - c - 0.5), Y(SV + 0.5), Z(ow0 - c - 0.5)),
-                             cq.Vector(X(ou1 + c + 0.5), Y(SV + 0.5), Z(ow0 - c - 0.5)),
-                             cq.Vector(X(ou1 + c + 0.5), Y(SV + 0.5), Z(ow1 + c + 0.5)),
-                             cq.Vector(X(ou0 - c - 0.5), Y(SV + 0.5), Z(ow1 + c + 0.5))], close=True)])
-    m = m.cut(cq.Workplane("XY").add(cham))
-    for (u, w) in g["holes"]:
-        m = m.union(lvcyl(u, w, D["post_d"], g["pcb_top"], VT - g["pcb_top"] + 0.5))
-        m = m.cut(lvcyl(u, w, D["post_hole_d"], g["pcb_top"] - 1, VT - g["pcb_top"] + 1 + D["post_hole_into_lid"]))
-    bt, bh = D["relief_bar"]
-    rv = D["relief_v"]
-    (pu0, pw_), (pu1, _) = g["relief_posts"]
-    for pu in (pu0, pu1):
-        m = m.union(lbox(pu - 1.5, pu + 1.5, rv, VT, pw_ - bt / 2, pw_ + bt / 2))
-    m = m.union(lbox(pu0, pu1, rv, rv + bh, pw_ - bt / 2, pw_ + bt / 2))
+    # Rev. 10: Displayfeld (geneigtes Display, Rampe, Rahmen, Pfosten M3)
+    add, cut, bores = display_mount()
+    m = m.cut(display_field_cut()).cut(cut).union(add).cut(bores)
     for (u, w) in lid_blocks():
         m = m.cut(lvcyl(u, w, M3["clearance_hole_d"], VT - 1, K["lid_t"] + 2))
         m = m.cut(lvcyl(u, w, 6.2, SV - 1.8, 2))
@@ -716,6 +757,84 @@ def lid():
         if h > 8 and all(abs(u - ur) > 4.0 for ur in K["lid_rib_pos"]):
             m = m.cut(lbox(u - SLOT / 2, u + SLOT / 2, VT - rh - 1, SV + 1, fw - h, fw + h).edges("|Y").fillet(1.49))
     return m
+
+
+def display_field_cut():
+    """Raum unter der Deckelplatte, in dem die Deckelrippen fuer das Displayfeld entfallen."""
+    g = display_geom()
+    f0, _ = g["frame_far"]
+    _, wi0, wi1, _ = g["frame_w"]
+    r = g["ramp"]
+    u1 = r["ue"] + P.DISPLAY["ramp_t"] / math.sin(r["rho"]) + 1.0
+    return lbox(f0, u1, 0.0, VT, wi0, wi1)
+
+
+def post_bore_len():
+    """Kernloch ab 1 mm vor der Pfostenstirn: Platine + Einschraubtiefe + 1 mm Luft."""
+    D = P.DISPLAY
+    return 1.0 + D["screw_len"] - D["pcb_t"] + 1.0
+
+
+def display_posts():
+    """Lage der Pfosten: (a, w, Laenge ab Platinenvorderseite) - Laenge bis in die Deckelplatte."""
+    D, g = P.DISPLAY, display_geom()
+    out = []
+    for (a, w) in g["holes_an"]:
+        _, v0 = g["uv"](a, g["n_pcb"])
+        out.append((a, w, (VT - v0) / math.cos(g["t"]) + D["post_into_lid"]))
+    return out
+
+
+def display_mount():
+    """Rev. 10: Displayfeld im Deckel. Oeffnung mit Fase in der Platte, Rampe vorn (Sichtkante), Rahmenwaende
+    hinten und an den Stirnseiten (ersetzen die Rippen), 4 Pfosten senkrecht zur Displayebene mit Kernloch
+    fuer M3, Steg fuer die Zugentlastung des Flachkabels. Liefert (Zugabe, Oeffnung, Kernloecher)."""
+    D, g = P.DISPLAY, display_geom()
+    rh = K["lid_ribs_h"]
+    f0, f1 = g["frame_far"]
+    wo0, wi0, wi1, wo1 = g["frame_w"]
+    r = g["ramp"]
+    rt = D["ramp_t"]
+    u_back = r["ue"] + rt / math.sin(r["rho"])
+    add = lbox(f0, f1, VT - rh, VT + 0.01, wo0, wo1)                       # Wand hinten
+    add = add.union(lbox(f0, u_back, VT - rh, VT + 0.01, wo0, wi0))        # Stirnwaende
+    add = add.union(lbox(f0, u_back, VT - rh, VT + 0.01, wi1, wo1))
+    # Rampe (Querschnitt u/v, ueber die ganze Rahmenbreite)
+    ms, mc = math.sin(r["rho"]), math.cos(r["rho"])
+    pts = [(r["ub"], r["vb"]), (r["ue"], SV), (u_back, SV), (r["ub"] + rt * ms, r["vb"] - rt * mc)]
+    ramp = (cq.Workplane("XY").polyline([(X(u), Y(v)) for (u, v) in pts]).close()
+            .extrude(wo1 - wo0).translate((0, 0, Z(wo0))))
+    # Oeffnung mit Fase (wird vor der Rampe abgezogen)
+    ou0, ou1, ow0, ow1 = g["opening"]
+    c = D["opening_chamfer"]
+    cut = lbox(ou0, ou1, VT - 1, SV + 1, ow0, ow1)
+    cham = cq.Solid.makeLoft([
+        cq.Wire.makePolygon([cq.Vector(X(ou0), Y(SV - c), Z(ow0)), cq.Vector(X(ou1), Y(SV - c), Z(ow0)),
+                             cq.Vector(X(ou1), Y(SV - c), Z(ow1)), cq.Vector(X(ou0), Y(SV - c), Z(ow1))], close=True),
+        cq.Wire.makePolygon([cq.Vector(X(ou0 - c - 0.5), Y(SV + 0.5), Z(ow0 - c - 0.5)),
+                             cq.Vector(X(ou1 + c + 0.5), Y(SV + 0.5), Z(ow0 - c - 0.5)),
+                             cq.Vector(X(ou1 + c + 0.5), Y(SV + 0.5), Z(ow1 + c + 0.5)),
+                             cq.Vector(X(ou0 - c - 0.5), Y(SV + 0.5), Z(ow1 + c + 0.5))], close=True)])
+    cut = cut.union(cq.Workplane("XY").add(cham))
+    # Pfosten senkrecht zur Displayebene: von der Platinenvorderseite bis in die Deckelplatte
+    posts, bores = None, None
+    for (a, w, L) in display_posts():
+        pc = cq.Workplane("XY").add(cq.Solid.makeCylinder(D["post_d"] / 2.0, L, cq.Vector(a, g["n_pcb"], w - g["wc"]),
+                                                          cq.Vector(0, 1, 0)))
+        hc = cq.Workplane("XY").add(cq.Solid.makeCylinder(D["post_hole_d"] / 2.0, post_bore_len(),
+                                                          cq.Vector(a, g["n_pcb"] - 1.0, w - g["wc"]),
+                                                          cq.Vector(0, 1, 0)))
+        posts = pc if posts is None else posts.union(pc)
+        bores = hc if bores is None else bores.union(hc)
+    posts = _disp_local(posts).cut(lbox(-10, SU + 10, SV, SV + 30, -10, SW + 10))
+    # Zugentlastung: zwei Pfosten vor der vorderen Stirnwand, Steg bei relief_v
+    bt, bh = D["relief_bar"]
+    rv = D["relief_v"]
+    (pu0, pw_), (pu1, _) = g["relief_posts"]
+    for pu in (pu0, pu1):
+        add = add.union(lbox(pu - 1.5, pu + 1.5, rv, VT + 0.01, pw_ - bt / 2, pw_ + bt / 2))
+    add = add.union(lbox(pu0, pu1, rv, rv + bh, pw_ - bt / 2, pw_ + bt / 2))
+    return add.union(ramp).union(posts), cut, _disp_local(bores)
 
 
 def foot():
@@ -777,8 +896,8 @@ def masses_purchased():
 
 
 def display_ablesung():
-    """Blickwinkel und Zeichengroesse vom Bedienplatz (Rev. 8): flach im Deckel und zum Vergleich
-    auf einer um console_deg zum Bediener geneigten Konsole."""
+    """Blickwinkel und Zeichengroesse vom Bedienplatz (Rev. 10): flach (Vergleich) und um tilt_deg zum Bediener
+    geneigt (Ausfuehrung). Dazu die Sicht ueber die Rampe auf die vordere Anzeigekante."""
     D, B, g = P.DISPLAY, P.BEDIENPLATZ, display_geom()
     h_lid = FO["h"] + SV                                   # Deckeloberseite ueber dem Tisch
     horiz = B["dist_edge"] + (SU - g["uc"])                # Auge -> Displaymitte waagerecht
@@ -788,12 +907,15 @@ def display_ablesung():
         vert = B[f"eye_{pos}"] - h_lid
         dist = math.hypot(horiz, vert)
         elev = math.degrees(math.atan2(vert, horiz))         # Blickhoehe ueber der Deckelebene
-        for name, tilt in (("flach", 0.0), ("konsole", B["console_deg"])):
+        out[f"elev_{pos}"] = elev
+        for name, tilt in (("flach", 0.0), ("geneigt", D["tilt_deg"])):
             theta = abs(90.0 - elev - tilt)                   # Winkel zur Displaynormalen
             arc = [h * mm_px * math.cos(math.radians(theta)) / dist * 180 / math.pi * 60 for h in D["font_px"]]
             out[f"{pos}_{name}"] = dict(theta=theta, dist=dist, arcmin=arc)
-    fl = [out["seated_flach"], out["standing_flach"]]
-    out["ok_flach"] = (max(x["theta"] for x in fl) <= B["view_max_deg"]
-                       and min(x["arcmin"][0] for x in fl) >= B["char_min_arcmin"][0]
-                       and min(x["arcmin"][1] for x in fl) >= B["char_min_arcmin"][1])
+    ge = [out["seated_geneigt"], out["standing_geneigt"]]
+    out["theta_max"] = max(x["theta"] for x in ge)
+    out["ok"] = (out["theta_max"] <= B["view_max_tn_deg"]
+                 and min(x["arcmin"][0] for x in ge) >= B["char_min_arcmin"][0]
+                 and min(x["arcmin"][1] for x in ge) >= B["char_min_arcmin"][1])
+    out["ramp_ok"] = D["ramp_deg"] <= min(out["elev_seated"], out["elev_standing"]) - 1.0
     return out

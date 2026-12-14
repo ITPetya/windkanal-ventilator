@@ -4,7 +4,7 @@ Wie Teil 22, aber fuer ein externes 24-V-Tischnetzteil (Mean Well GST280A24-C6P)
 kein Netzteil LRS im Kasten, kein C14, kein Beruehrungsschutz 28, keine 230 V im Geraet.
 In der Rueckwand an der Stelle des C14 der Einbau-Stecker Molex Mini-Fit Jr. 39-01-2066
 fuer den Ausgangsstecker des Tischnetzteils; dahinter Flachsicherung F3 (15 A) im
-Inline-Halter und Hebelklemmen. Steuerraum, XT60, GX12-8, Lueftung, Schiene, Rastarm,
+Inline-Halter und Hebelklemmen. Steuerraum, XT60, GX16-8, Lueftung, Schiene, Rastarm,
 Not-Aus-Nutblock und Deckelbloecke wie Teil 22: Deckel 23 (mit Display) und
 Not-Aus-Platte 33 passen unveraendert. Schaltplan: docs/Elektroschema.md Abschnitt 8.
 Koordinaten = Baugruppe (Lage wie Teil 22). Gedruckt mit dem Boden auf dem Bett."""

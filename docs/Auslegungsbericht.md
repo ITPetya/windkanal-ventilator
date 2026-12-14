@@ -468,7 +468,7 @@ einer als Ersatz):
 | Gehaeuse | Ø47 mm x 35,9 mm, Welle Ø4 mm |
 | Stator | Ø40,6 mm, Hoehe 8 mm, 24 Nuten, 22 Pole (11 Polpaare) |
 | Masse | 196 g inkl. Kabel; Motor- und Signalkabel je 600 mm |
-| Bedienung | Reverse-Schalter (Drehrichtung), Flash-Anschluss an der Gehaeuseunterseite |
+| Bedienung | Reverse-Schalter (Drehrichtung) und Flash-Anschluss am Mantel des Reglerteils (Rev. 10 gemessen) |
 
 **Datenquelle:** Haendlerangaben D-Power / Derkum Modellbau (Artikel
 BT4108320). Ein Massblatt liegt nicht vor. **Nicht angegeben und deshalb
@@ -486,6 +486,9 @@ und Kopfsenkungen Ø6 auf Lochkreis 12 (Steg 2,5 mm); M3 x 14 greift
 durchschrauben, dahinter liegt die Wicklung. Nachweis der Verschraubung
 (Moment, Ausreissen im Alu-Gewinde) in den Berechnungen Kap. 6. Alle
 anderen Teile (01, 02, 03, 06, 07, 08) bleiben geometrisch gleich.
+**Rev. 10 (gemessen 14.12.2026):** Gewindetiefen 8 mm (Glocke) und 4 mm
+(Grundplatte), Reglerteil 17 mm, Flash-Anschluss und Reverse-Schalter am
+Mantel; Folgen in Abschnitt 21.
 
 **Leistungsreserve (Rev. 5):** P_DC = 143 W im Nennpunkt, 246 W bei
 1,2-facher Drehzahl, also 23 % bzw. 39 % der Maximalleistung 630 W. Strom
@@ -750,6 +753,9 @@ Stifte und Dichtnut):
   Einlaufschutz ist also guenstiger als der blanke Flansch.
 
 ## 10b. Kastendeckel mit Touchdisplay (Rev. 8)
+
+> Rev. 10: Display gemessen und um 18° zum Bediener geneigt, Pfosten M3,
+> Stiftleiste 14-polig; der Stand unten ist Rev. 8. Aktuell: Abschnitt 21.6.
 
 Ein 4,0-Zoll-Touchdisplay im Kastendeckel 23 zeigt die Kennwerte und
 nimmt die Freigabe per Touch entgegen. Gegeben: Anzeigeflaeche ca. 94,0 x
@@ -1421,7 +1427,7 @@ Nachtrag, Achse 238 mm) durch eine flache **Fussplatte 21** und einen
   Nutende. Verriegelung: ein **Rastarm** im Schienenblock (2,4 mm,
   24 mm frei, durch Schlitze freigeschnitten) mit Zahn 1,4 mm hinter
   einem Nocken auf der Schiene. Loesen: Arm an der Griffmulde anheben,
-  Kasten nach hinten abziehen. Danach sind nur **GX12-8 und XT60** zu
+  Kasten nach hinten abziehen. Danach sind nur **GX16-8 und XT60** zu
   ziehen; Werkzeug ist nicht noetig.
 - **Netzteil LRS-350-24** an der Ventilatorseite des Kastens, laengs zur
   Achse, auf 4 Augen 5 mm ueber dem Boden (Luft unter dem Netzteil,
@@ -1443,7 +1449,7 @@ Nachtrag, Achse 238 mm) durch eine flache **Fussplatte 21** und einen
   darueber (Deckel PETG). Daneben die DC/DC-Mulde, Reserve fuer Stufe 2
   (INA226-Mulde, 2 Shunt-Augen M4) und eine Bodenrippe neben dem Netzteil.
 - **Rueckwand:** C14, **XT60** (AWG 12 von Klemme 9/4 im Kanal oben auf der
-  Haube) und **GX12-8** (alle Signale, Stufe 1 und 2; Belegung
+  Haube) und **GX16-8** (alle Signale, Stufe 1 und 2; Belegung
   `docs/Elektroschema.md` 4.1).
 - **Kastendeckel 23** auf 7 Einsaetzen M3, Rippen 17 x 2 mm im Raster
   60 mm. Schlitzfeld 3 mm ueber dem Netzteilluefter; 22 mm frei ueber dem
@@ -1489,7 +1495,7 @@ integrals), L/N/PE 1,0 mm² ohne Knick zu den Klemmen 1-3, PE an FG
 (Netzteilgehaeuse). AWG 12 von Klemme 9/4 zur XT60; die Strombegrenzung
 des Netzteils (max. 140 % = 20,4 A) schuetzt AWG 12 (16-25 A) und XT60
 (30 A). DC/DC ueber eigene 2-A-Sicherung von Klemme 8/5. Signal GPIO25 ueber
-330 Ohm an GX12-8 Pin 1, getrennt von der Leistung (XT60). 230 V liegt nur unter der
+330 Ohm an GX16-8 Pin 1, getrennt von der Leistung (XT60). 230 V liegt nur unter der
 Haube 28, SELV verlaesst das Netzteil an den Klemmen 4-9 davor.
 
 **230-V-Verdrahtung nur durch oder unter Abnahme einer
@@ -1600,9 +1606,9 @@ Nutblock der Ventilatorseite an der Kastenmitte in x und z gespiegelt: ein
 v 0-18) mit Nut, Rastarm und Griffmulde in der Rueckwand; die Platte traegt
 die Schiene im Fussplatten-Profil mit Rastnocken. Der Block ist nur innen
 an die Wand angesetzt (Wand nicht geschwaecht), endet 8 mm vor dem
-Bodenkanal (Leitungen zum GX12) und bleibt unter dem GX12. Der Kastenfuss
+Bodenkanal (Leitungen zum GX16) und bleibt unter dem GX16. Der Kastenfuss
 hinten aussen sitzt dafuer 10 mm weiter innen (u 212). USB, C14, XT60 und
-GX12 bleiben frei (kleinster Abstand 8 mm zum GX12-Stecker).
+GX16 bleiben frei (kleinster Abstand 8 mm zum GX16-Stecker).
 
 **Not-Aus auf der Platte.** 2x M3 x 12 Senkkopf (ISO 10642) von unten,
 Senkung 90° auf Ø6,8 in 6,5 mm Plattendicke: Kopf 0,4 mm versenkt, 4,8 mm
@@ -1743,7 +1749,7 @@ der Parameterdatei bzw. dem Pruefskript beider Staende.
 | Aufstellung / Achshoehe | Elektroniksockel unter dem Ventilator / 238 mm | **Fussplatte + steckbarer Steuerkasten / 169 mm** |
 | Geraet gesamt / Kippen (Schub, Moment, beides) / Rutschen | 4,38 kg / 4,4, 4,2, 2,1 / 2,9 | **4,69 kg / 7, 5,3, 5,3 / 3,1** |
 | Hoechste Starrkoerper-Eigenfrequenz | 26,2 Hz | 25,3 Hz |
-| Signalstecker | GX12-3 + GX16-8 | **eine GX12-8** (Stufe 1: Puls, GND) |
+| Signalstecker | GX16-3 + GX16-8 | **eine GX16-8** (Stufe 1: Puls, GND) |
 | XT60-Befestigung | 2 Blechschrauben 2,2 | **2 M3-Senkschrauben + Muttern** |
 | Hautschaeftung | Sekundenkleber | **Sil-Poxy** (Sitz in den Kronen weiter SF 770 + 406) |
 | Steuerung | ESP32-S3 (Umstellung beschrieben, offen) | **ESP32-DevKitC V4**, Ausbaustufe 1 ohne Sensoren (Teilprojekt Steuerung) |
@@ -1858,3 +1864,121 @@ Auslassgitter. Sie sitzen in Klemmhaltern auf Flanschrändern, sodass kein
 freigegebenes Teil geändert wird. Die Schleife ist eine Plausibilitätsfunktion,
 keine Sicherheitsfunktion nach EN ISO 13849. Details:
 `docs/Konzept_Schutzkontakte.md`.
+
+## 21. Rev. 10: gemessene Werte eingearbeitet
+
+Grundlage: Messungen vom 14.12.2026 (Klärungsliste A1–A4, B1–B7, Display).
+Freigegebene Teile sind nicht betroffen: 01, 02, 06, 08, 15, 17, 21, 27, 30
+und alle übrigen Teile in `druckfreigabe/` bleiben geometrisch gleich.
+
+**21.1 Glockenverschraubung (A1, Rotoradapter 05).** Gewindetiefe der
+Glockenstirn 8 mm. Vorgabe: Einschraubtiefe mindestens 2,5 d (7,5 mm) und
+deutlich unter 8 mm. Beides zugleich geht mit realen Toleranzen nicht: Die
+Länge einer ISO 4762 M3 x 16 schwankt um ±0,35 mm (js15), der Senkungsgrund
+im SLS-Teil um etwa ±0,2 mm, und am Grund eines Sackgewindes läuft das Gewinde
+über etwa eine Steigung (0,5 mm) aus. 7,5 mm Sollmaß könnten also bis 8,05 mm
+reichen und die Wicklung berühren. **Gewählt: Einschraubtiefe =
+min(2,5 d; 8 mm − 1,0 mm Reserve) = 7,0 mm (2,33 d)** mit ISO 4762 M3 x 16;
+die Kopfsenkung im Zapfen wird 6,0 mm tief (vorher 3,5 mm), der Senkungsgrund
+liegt weiter 2 mm vor der Wellenbohrung. Größte Einschraubtiefe 7,55 mm, also
+0,45 mm vor dem Gewindegrund. Für Aluminium sind 2 d üblich; die Verschraubung
+hat damit fast dreimal mehr Gewinde als in Rev. 8 (Berechnungen Kap. 6). Soll
+es genau 2,5 d sein, genügt `ROTOR_ADAPTER["bell_screw_reserve"] = 0.5`.
+
+**21.2 Motor an 07 (A2).** Gewindetiefe der Grundplatte 4 mm. Die vorhandenen
+ISO 4762 M3 x 12 greifen durch Auge und Scheibe (9 mm) 3,0 mm ein, größte
+3,55 mm. Das bleibt so; 07 ändert sich dadurch nicht.
+
+**21.3 Flash-Anschluss und Reverse-Schalter (A3).** Gemessen: Flash-Anschluss
+90°, Reverse-Schalter 190°, beide im Uhrzeigersinn von den Kabeln, Blick auf
+die Unterseite; beide sitzen am **Mantel** des stehenden Reglerteils, nicht an
+der Stirn. *Deutung:* Die Kabel treten an der Unterseite axial aus, auf der
+Mitte zwischen zwei benachbarten Befestigungslöchern („rechtwinklig zu den
+unteren Löchern“: senkrecht zur Verbindungslinie zweier Löcher). Modell: Löcher
+von 07 bei 0/90/180/270° (Winkel von +x nach +y); der Motor wird so eingesetzt,
+dass die Kabel zur Kabelstrebe zeigen (Strebe bei 13,8°), das ergibt Kabel bei
+45°. Blick auf die Unterseite heißt von hinten nach vorn: x rechts, y oben, der
+Uhrzeigersinn ist die negative Drehrichtung. **Flash-Anschluss bei 315°
+(unten rechts zur Bedienseite), Reverse-Schalter bei 215° (unten links).**
+
+*Fenster in 07 sind nicht möglich.* Der Reglerteil (17 mm, z 120,9–137,9)
+liegt ganz im mitdrehenden Nabenmantel des Rotoradapters 05 (bis z 139,4,
+Magnetring 2,5 mm radial um den Motor). Der Motoradapter 07 ist nur die
+Scheibe Ø48 in der Statornabe (z 137,9–146,9) und hat um den Reglerteil keine
+Wand. Ein radiales Fenster müsste durch den drehenden Mantel 05, das
+Containmentblech und das Einlaufmodul 01 (freigegeben) gehen. Deshalb gilt:
+Reverse-Schalter und Firmware vor dem Einbau einstellen (Montageanleitung
+Schritt 5); später nur bei abgenommenem Laufrad (Spinner, Glockenschrauben,
+Laufrad nach vorn). Das Mittelfenster Ø16 in 07 bleibt für Kabel und
+Kühlluft. Offen: axiale Lage beider Teile am Mantel (ANNAHME ganze Höhe
+0–17 mm) und Überstand über Ø47 (ANNAHME 1 mm, radial bleiben 1,5 mm zum
+Magnetring).
+
+**21.4 Reglerteil 17 mm (A4).** Die Achslage hängt an der Gesamtlänge
+(35,9 mm), nicht am Reglerteil: kein Teil ändert die Form. Die drehende
+Glocke endet jetzt 17,5 mm vor der Grundplatte (vorher 12,5 mm); der
+kleinste Abstand drehend/stehend bleibt am Mantelende (1,5 mm axial).
+
+**21.5 Steuerkasten 22 und 40.** C14: Körper 18,5 mm, mit Flachsteckern und
+Leitungen 30 mm hinter der Wand; bis zur Haubenwand 28 bleiben 18 mm (≥ 10 mm
+frei gefordert), Haube 28 unverändert. XT60: Lochabstand 25 mm, Ausschnitt
+19,2 x 12,2 mm (mind. 19 x 12 + 0,2). Rundstecker **GX16-8** (vorher als GX12
+geführt): D-Loch Ø16,7 mit Abflachung oben auf 14,7 mm (Verdrehsicherung, druckt
+als Brücke), Wand 2,5 mm ≤ 4,0 mm (8,5 Gewinde − 2,5 Mutter − 2 nicht nutzbar).
+ESP32-Platine 40 x 60 (zugleich die Lochrasterplatine) auf 4 Abstandshaltern
+mit Gewindeeinsatz M3 im Lochbild 34 x 54, USB vorn; das Modul liegt mittig
+zwischen den Löchern (ANNAHME), die USB-Öffnung ist deshalb 16 x 10 mm. Der
+Display-Stecker ist ein **gewinkelter Wannenstecker 2 x 7** an der inneren
+Längskante: Die Pins passen in die 6 mm neben dem Modul, der Kragen steht über
+die Kante, die Pfostenbuchse wird von der Seite gesteckt. DC/DC (der
+vorhandene, 24 x 43, Ausleger 56) auf 2 Augen mit Einsatz M3 im Abstand 47,
+Freiraum 56 x 24 x 15 mm (Höhe ANNAHME) + 1 mm Luft; Lage u 161 / w 23,5 (hinter den Deckelbloecken, senkrecht herausnehmbar), damit
+er neben Netzteil, Bodenrippe und Display-Stecker liegt.
+
+**21.6 Kastendeckel 23: Display geneigt.** Modul „4.0 TFT SPI 480X320 V1.1“:
+Platine 118 x 62, Löcher Ø3,2 auf 102 (bestätigt) x 55 (ANNAHME), Stiftleiste
+1 x 14 an der vorderen kurzen Seite, SD-Halter und flache SMD-Bauteile hinten;
+auf dem Foto sind Transistor Q1 für die Hintergrundbeleuchtung und der
+Touch-Controller XPT2046 zu sehen. Ob das Panel IPS oder TN ist, ist unbekannt.
+Flach im Deckel läge der Blick sitzend 49°, stehend 34° von der
+Displaynormalen: für IPS gut, für TN zu viel (Kontrastverlust und
+Farbumkehr meist ab 40–45° von oben/unten). **Neigung 18° zum Bediener:**
+sitzend 31°, stehend 16°, beide unter 35° und damit für beide Paneltypen
+gut; die Zeichen erscheinen größer (40 px: 40' bzw. 33'; 24 px: 24' bzw.
+20', Grenze 16'). Mehr Neigung würde stehend an Vorteil verlieren und den
+Deckel tiefer machen; 15–20° ist der Bereich, in dem sitzend und stehend
+zugleich gewinnen.
+
+*Einbau:* Das Display liegt unter der Deckelplatte, die hintere Glaskante
+0,8 mm darunter. Vorn führt eine Rampe mit 40° (flacher als der Blick
+sitzend, 41°) von der Deckeloberseite auf die vordere Glaskante, sodass die
+ganze Anzeigefläche sichtbar bleibt. Gedruckt mit der Oberseite auf dem Bett
+ist die Rampe ein Überhang von 50° (ohne Stützen). 4 Pfosten Ø5,8 stehen
+senkrecht zur Displayebene (8 bzw. 26 mm lang), Kernloch Ø2,6, ISO 4762 M3 x 8
+(6,4 mm Einschraubtiefe). Ein Rahmen (hinten und an den Stirnseiten) ersetzt im
+Displayfeld die Deckelrippen. Mitte u 167 / w 116: Die Rampe endet vor den
+Deckelblöcken, die Platine liegt 11 mm vor der 230-V-Haube 28.
+
+*Verbindung:* Flachbandkabel 14-pol. (Raster 1,27, 250 mm). Am Display ein
+Buchsengehäuse 1 x 14 mit Crimpkontakten auf der Stiftleiste, an der
+ESP32-Platine eine Pfostenbuchse 2 x 7 auf dem Wannenstecker; dazwischen eine
+Zugentlastung (Steg vor der vorderen Rahmenwand, Kabelbinder).
+
+**21.7 Manschette Austrittsdiffusor.** Die Manschette sitzt auf zwei
+Durchmessern: Stutzen 34 (außen Ø158,4) und Muffe 35 (außen Ø168,4). Der
+gerade Streifen war auf den Muffenumfang zugeschnitten und warf am Stutzen
+31 mm Umfang als Falten unter den Kabelbinder (Mittelfläche: 2π · 5 mm). Neu
+ist ein **Kreisbogenring als Kegelmantel-Abwicklung**, deren Umfang in der
+Mitte beider Kabelbinderzonen genau passt (`scripts/_manschette.py`):
+θ = 2π (b − a)/l mit a = 79,7 mm, b = 84,7 mm (Mittelfläche) und l = 30,8 mm
+(Abstand der Binderzonen entlang des Streifens, mit Schlaufe +5 mm).
+Ergebnis: R innen 484,5 mm, R außen 528,3 mm, Breite 43,8 mm, Ring 58,4°,
+**2 Hälften zu je 31,0°** (davon 1,8° = 15 mm Überlappung am Innenrand). Die
+Schätzung im Auftrag (ca. 371/415 mm, 40°) setzte einen größeren
+Radiusunterschied an; mit 5 mm Radiusunterschied wird der Bogen flacher. An
+den Rändern bleiben ±6,6 mm Umfang (innerhalb der Binderzone verteilt), der
+Scheitel der Schlaufe wird um 8 % gedehnt (40 Shore A, ca. 0,14 N/mm,
+vernachlässigbar). Beide Teile passen verschachtelt (282 x 109 mm) neben 9
+Hautstreifen 38,2 x 467 auf die Platte 500 x 500. Zuschneideschablone 1:1:
+`docs/pdf/Manschette_Schablone.pdf` (A3, A4-Kacheln mit Passkreuzen und
+100-mm-Prüfmaß, Anleitung mit Schnur und Nagel).

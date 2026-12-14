@@ -258,7 +258,7 @@ der Manschette zieht mit weniger als 1 N.
 Der Diffusorkoerper selbst kollidiert nicht: Er beginnt hinter z = 344,
 der Steuerkasten endet bei z = 290 und die Not-Aus-Platte (Rev. 6) bei
 z = 300. In der Rueckwand des Kastens sitzen aber C14 (x 217-267), XT60
-und GX12. Dazu kommen die Leitungen zum Ventilator und das
+und GX16. Dazu kommen die Leitungen zum Ventilator und das
 Kaltgeraetekabel vom Not-Aus um die hintere Kastenecke.
 
 **Auflage:** Fuesse und Gestell des Austrittsdiffusors bleiben ausserhalb
