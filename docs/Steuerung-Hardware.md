@@ -138,8 +138,8 @@ Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert.
 | E9 | Temperatur | DS18B20 (wasserdichte Ausfuehrung) | am Motoradapter/Motorunterseite |
 | E10 | Pegelanpassung | 330 Ohm (ESC), **10 kOhm Pull-down (ESC-Pin nach GND)**, 2x 4,7 kOhm (I2C), 4,7 kOhm (1-Wire), 10 kOhm (Hall, ALERT) | der ESC-Pull-down haelt die Leitung waehrend des Bootens definiert |
 | E11 | Entstoerung | 470 µF/35 V Elko + 100 nF am Motoranschluss | nahe am Regler |
-| E12 | 24 V -> 5 V | DC/DC-Wandler, >= 1 A, galvanisch nicht getrennt ausreichend | eigene 2-A-Sicherung in der Zuleitung |
-| E13 | Sicherungen | T 5 A H 5 x 20 im Einbaustecker; 2 A Mini-Flachsicherung DC/DC | Hauptleitung AWG 12 durch die Strombegrenzung des Netzteils geschuetzt |
+| E12 | 24 V -> 5 V | DC/DC-Wandler, **>= 2 A**, galvanisch nicht getrennt ausreichend | eigene **3-A**-Sicherung in der Zuleitung; mit Anzeige 240 mA Mittel / 570 mA Spitze, s. `docs/Display-Konzept.md` Abschnitt 2.5 |
+| E13 | Sicherungen | T 5 A H 5 x 20 im Einbaustecker; 3 A Mini-Flachsicherung DC/DC | Hauptleitung AWG 12 durch die Strombegrenzung des Netzteils geschuetzt |
 | E14 | Motorstecker | XT60 (Einbaubuchse in der Anschlussplatte des Sockels) | Ventilator ohne Werkzeug trennbar; Signal getrennt ueber GX12 |
 
 ---
