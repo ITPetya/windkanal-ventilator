@@ -14,20 +14,20 @@ Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufg
 ausdrückliche Rückfrage; nötige Änderungen werden eine neue Teilnummer oder Revision.
 Nach dem Druck hier auf **gedruckt** setzen.
 
-Stand: 11.12.2026, Rev. 7
+Stand: 14.12.2026, Rev. 8 (Motor gemessen 12.12.2026: Glocke 4 x M3 auf Lochkreis 12, Welle 6 mm vor der Stirn, Grundplatte 4 x M3 auf Lochkreis 25)
 
 ## Turbine (Ventilator, Steuerung)
 
 | Nr | Bauteil | Status | Platte / Bemerkung |
 |---|---|---|---|
-| 01 | Einlaufmodul | konstruiert | wartet auf Motormaße (Achslage) |
-| 02 | Spinner | konstruiert | wartet auf Motormaße |
-| 03 | Nabe (SLS) | konstruiert | wartet auf Prüfstück 13 und Motormaße |
+| 01 | Einlaufmodul | konstruiert | Motormaße gemessen, Teil unverändert; hängt nur noch an `base_length` (ANNAHME 12 mm, Achslage) |
+| 02 | Spinner | konstruiert | Motormaße gemessen, Teil unverändert (Freigang Welle/Spinner geprüft); hängt nur noch an `base_length` (Achslage) |
+| 03 | Nabe (SLS) | konstruiert | Motormaße gemessen, Teil unverändert; wartet auf Prüfstück 13, sonst nur noch `base_length` (Achslage) |
 | 04 | Schaufel Rotor x 9 (SLS) | konstruiert | wartet auf Prüfstück 13 |
-| 05 | Rotoradapter (SLS) | konstruiert | wartet auf Motormaße (Lochbild, Welle) |
-| 06 | Stator-Heckmodul | konstruiert | wartet auf Motormaße (Achslage) |
-| 07 | Motoradapter | konstruiert | wartet auf Lochbild des Motors |
-| 08 | Heckkegel | konstruiert | wartet auf Motormaße |
+| 05 | Rotoradapter (SLS) | konstruiert | Rev. 8 neu: Lochkreis 12, Sackbohrung für die Welle (6 mm), Mittelbohrung Ø3 zum Auswuchten, M3 x 14 mit 2,5 mm Einschraubtiefe; hängt nur noch an der Gewindetiefe der Glocke (ANNAHME 3 mm) |
+| 06 | Stator-Heckmodul | konstruiert | Motormaße gemessen, Teil unverändert; hängt nur noch an `base_length` (Achslage) und Flash-Anschluss/Reverse-Schalter (Lage ANNAHME, Kabel-Langloch) |
+| 07 | Motoradapter | konstruiert | Lochbild 4 x M3 auf Lochkreis 25 bestätigt, Teil unverändert; hängt nur noch an Gewindetiefe Grundplatte (ANNAHME 3 mm) und Lage Flash-Anschluss/Reverse-Schalter (Mittelfenster) |
+| 08 | Heckkegel | konstruiert | Motormaße gemessen, Teil unverändert; hängt nur noch an `base_length` (Achslage) |
 | 09 | Schutzgitter | gedruckt | PLA |
 | 10 | Prüfring Gehäusebohrung | gedruckt | vermessen, Schrumpfvorhalt +0,15 mm umgesetzt |
 | 11 | Prüfstück Flansch | freigegeben | Platte 8 |
@@ -42,7 +42,7 @@ Stand: 11.12.2026, Rev. 7
 | 20 | Ventilatorträger | freigegeben | Platte 1 |
 | 21 | Fußplatte | gedruckt | 09./10.12.2026, PETG (bitte bestätigen) |
 | 22 | Steuerkasten | konstruiert | wartet auf Kaufteilmaße (C14, XT60, GX12, ESP32, DC/DC) |
-| 23 | Kastendeckel | konstruiert | Freigabe (Platte 2) am 11.12.2026 zurückgezogen: 4,0-Zoll-Touchdisplay wird integriert, noch nicht gedruckt |
+| 23 | Kastendeckel | konstruiert | **zur Freigabe vorgeschlagen (14.12.2026)**, wartet auf Bestätigung der Displaymaße: 4,0-Zoll-Touchdisplay flach mit Blende, 4 Pfosten M2,5, Rahmenrippen, Zugentlastung; Platine, Glas, Bauhöhe, Pinzahl (12-pol. Platzhalter) ANNAHME; noch nicht gedruckt |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
 | 27 | Zugentlastung x 2 | konstruiert | wartet auf Außendurchmesser der Motorkabel |
@@ -58,7 +58,7 @@ Stand: 11.12.2026, Rev. 7
 | 37 | Diffusorsattel vorn | freigegeben | Platte 5 |
 | 38 | Diffusorsattel hinten | freigegeben | Platte 5 |
 | 39 | Unterlegplatte x 48 | freigegeben | Platten 5 (21), 6 (19), 8 (8) |
-| H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, verzinktes Blech 1,0 mm, Zuschnitt je ca. 285 x 109 mm, Laschen beim Einbau seitlich |
+| H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, Blech 1,0 mm S235JR oder verzinkt, Zuschnitt je 281,9 x 109 mm, Laschen beim Einbau seitlich (STEP um -90° um die Achse gedreht), nach hinten gegen den Stützkegel; Teilfuge nachgewiesen (Berechnungen Kap. 7). Vorhandenes Blech 530 x 110 reicht nur für eine Halbschale. Wünsche Nr. 12-14 in `AENDERUNGSWUENSCHE.md` |
 
 ## Windkanal (Handkonstruktion, `konstruktion-hand/`)
 

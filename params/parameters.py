@@ -543,26 +543,29 @@ MOTOR = dict(
     aussteuerung_max=0.97,    # ANNAHME, groesste Aussteuerung des Reglers
     bell_od=47.0,             # mm, Gehaeuse-Ø (Haendler)
     body_length=35.9,         # mm, Gehaeuselaenge (Haendler)
-    shaft_d=4.0,              # mm (Haendler)
+    shaft_d=4.0,              # mm (Haendler; gemessen 12.12.2026: Ø4 bestaetigt)
     stator_d=40.6, stator_h=8.0, nuten=24, pole=22,
     gewicht_g=196.0,          # inkl. Kabel
     kabel_laenge_mm=600.0,    # Motor- und Signalkabel je 600 mm
-    # --- ANNAHMEN, am Motor messen -------------------------------------
-    base_length=12.0,         # mm, stehender hinterer Gehaeuseteil (Regler + Montageflaeche)
+    # --- gemessen 12.12.2026 (Motor BULLET 4108-320 am Projekt) ---------
+    shaft_front=6.0,          # mm, Wellenueberstand vor der Glockenstirn, gemessen 12.12.2026 (vorher ANNAHME 15)
+    bell_mount_pcd=12.0,      # mm, Lochkreis Glockenstirn, gemessen 12.12.2026: 8,5 mm zwischen benachbarten
+                              # Loechern -> 8,5 / sin 45 Grad = 12,0 (vorher ANNAHME 19)
+    bell_mount_count=4,       # gemessen 12.12.2026
+    bell_mount_thread="M3",   # gemessen 12.12.2026: Schrauben-Aussen-Ø 2,9 mm = M3
+    bell_mount_spacing_meas=8.5,   # mm, gemessener Abstand benachbarter Loecher (Pruefskript: Lochkreis passt)
+    base_mount_pcd=25.0,      # mm, Lochkreis Grundplatte (Montageflaeche hinten), bestaetigt 12.12.2026
+    base_mount_count=4,       # bestaetigt 12.12.2026
+    base_mount_thread="M3",   # bestaetigt 12.12.2026
+    # --- weiter ANNAHMEN, am Motor messen ------------------------------
+    base_length=12.0,         # mm, ANNAHME: stehender hinterer Gehaeuseteil (Regler + Montageflaeche)
     base_od=47.0,             # mm, Ø stehender Teil
-    shaft_front=15.0,         # mm, Wellenueberstand vor der Glockenstirn
     shaft_rear=0.0,           # mm, Wellenstummel hinten
-    bell_mount_pcd=19.0,      # mm, Lochkreis Glockenstirn
-    bell_mount_count=4,
-    bell_mount_thread="M3",
-    bell_screw_max_depth=3.0, # mm, Einschraubtiefe Glockenstirn
-    base_mount_pcd=25.0,      # mm, Lochkreis Grundplatte (Montageflaeche hinten)
-    base_mount_count=4,
-    base_mount_thread="M3",
-    base_screw_max_depth=3.0, # mm
-    flash_port_r=5.0,         # mm, Lage Flash-Anschluss auf der Gehaeuseunterseite (Radius)
+    bell_screw_max_depth=3.0, # mm, ANNAHME: Gewindetiefe Glockenstirn (dahinter die Wicklung: nie durchschrauben)
+    base_screw_max_depth=3.0, # mm, ANNAHME: Gewindetiefe Grundplatte
+    flash_port_r=5.0,         # mm, ANNAHME: Lage Flash-Anschluss auf der Gehaeuseunterseite (Radius)
     flash_port_deg=0.0,
-    reverse_switch_r=5.0,     # mm, Lage Reverse-Schalter (Radius, 0 = mittig)
+    reverse_switch_r=5.0,     # mm, ANNAHME: Lage Reverse-Schalter (Radius, 0 = mittig)
     reverse_switch_deg=180.0,
 )
 
@@ -660,17 +663,37 @@ ROTOR_ADAPTER = dict(
     hub_bolt_pcd=42.0,        # mm, 3x M3-Senkschrauben von hinten in Einsaetze der Nabe
     hub_bolt_count=3,
     hub_countersink_d=6.5,    # mm, Senkkopf buendig: die Glockenstirn liegt an der Platte
-    bell_counterbore_d=6.0,   # mm, Kopfsenkung der Glockenschrauben im Zapfen
-    bell_counterbore_depth=4.0,
+    bell_counterbore_d=6.0,   # mm, Kopfsenkung der Glockenschrauben im Zapfen (Kopf ISO 4762 M3: Ø5,5)
+    # Rev. 8: Glockenschrauben M3 x 14 (vorhanden) auf Lochkreis 12: Kopfsitz so tief, dass die
+    # Schraube nur bell_screw_engage in die Glocke greift (< Gewindetiefe, Wicklung dahinter)
+    bell_screw_len=14.0,      # mm, Zylinderschraube ISO 4762 M3 x 14
+    bell_screw_engage=2.5,    # mm, Einschraubtiefe in der Glocke (Gewindetiefe ANNAHME 3,0 - 0,5 Reserve)
+    shaft_tip_clear=1.0,      # mm, Luft Wellenende / Grund der Sackbohrung
+    balance_hole_d=3.0,       # mm, Mittelbohrung von vorn bis zur Sackbohrung: Auswuchtdorn Ø3 (+ Huelse 4 x 0,5
+                              # in der Wellenbohrung); Wand zu den Kopfsenkungen 1,5 mm (SLS-Mindestwand)
+    # Senkung von vorn: Plattendicke + Zapfen - (Schraubenlaenge - Einschraubtiefe)
+    bell_counterbore_depth=None,   # wird unten aus Schraubenlaenge und Einschraubtiefe berechnet
     magnet_d=2.1,             # mm, Tasche fuer Drehzahlmagnet Ø2 x 2 (Hall-Sensor)
     magnet_depth=2.0,
     # Rev. 5: Kuehlluft-Austritt ueber die Taschen der Deckplatte (KUEHLUNG),
     # die 8 Mantelbohrungen von Rev. 3 entfallen
     # Erleichterung (Rev. 3): 3 Taschen von hinten in der Deckplatte
-    pocket_r_in=12.7,         # mm, ausserhalb der Glockenschrauben (r 9,5 + 1,7 + 1,5)
+    pocket_r_in=12.7,         # mm, ausserhalb der Glockenschrauben (Rev. 3 fuer Lochkreis 19; Rev. 8 Lochkreis 12:
+                              # r 6 + 1,7 + 1,5 = 9,2 < 12,7, Taschen bleiben, Kuehlnut r 6,5-13 bleibt)
     pocket_skin=1.5,          # mm, Restwand vorn (SLS-Mindestwand)
     pocket_wall=1.5,          # mm, Wand zum Mantel und um die Schraubenaugen
 )
+
+# Rev. 8: Glockenverschraubung (Nachweis Berechnungen Kap. 6)
+ROTOR_ADAPTER.update(
+    bell_torque_nm=0.4,       # Anzugsmoment M3 in die Glocke (ANNAHME: kurzes Gewinde 2,5 mm im Alu, mit Loctite 243)
+    bell_mu=0.2,              # Reibwert PA12 / Alu (ANNAHME)
+    bell_k_nut=0.2,           # Anzugsbeiwert (F_V = M / (K d))
+    bell_tau_alu=100.0,       # MPa, Scherfestigkeit Glocke (ANNAHME Alu-Guss/-Knet, unterer Wert)
+    i_peak_a=40.0,            # A, Dauerstrom = Strombegrenzung des Reglers (Anlauf, Bremsen)
+)
+ROTOR_ADAPTER["bell_counterbore_depth"] = (ROTOR_ADAPTER["plug_len"] + ROTOR_ADAPTER["plate_t"]
+                                           - (ROTOR_ADAPTER["bell_screw_len"] - ROTOR_ADAPTER["bell_screw_engage"]))
 
 # Rev. 3: kein separater Regler (im Motor integriert). Ansteuerung und Messkette:
 CONTROL = dict(
@@ -709,6 +732,30 @@ CONTAINMENT = dict(
     # length: wird in Abschnitt 7c aus Nabenlaenge + 2 mittleren Sehnen berechnet
 )
 CONTAINMENT["shoulder_height"] = max(CONTAINMENT["shoulder_height"], CONTAINMENT["sheet_thickness"] + 1.0)
+
+# Rev. 8: Das Blech ist eine Handkonstruktion (konstruktion-hand/Containmentblech.stp, NUR LESEN):
+# 2 Halbschalen innen Ø158, 1,0 mm, Laschen 20 mm (Biegung 92 Grad), Spalt 3 mm, je Lasche
+# 3 x Ø3,5, verschraubt mit 6 x M3 x 8 ISO 4762 + Mutter. Abwicklung je 281,9 x 109 mm.
+# Im STEP liegen die Laschen oben/unten (y), eingebaut seitlich (links/rechts): um die Achse
+# gedreht. rot_deg = -90: Schraubenkoepfe oben, Muttern unten (Schluessel von oben).
+# Die Werte unten beschreiben das Handteil (gemessen am STEP); das Pruefskript vergleicht sie
+# mit der Datei und meldet Abweichungen.
+CONTAINMENT_HAND = dict(
+    file="konstruktion-hand/Containmentblech.stp",
+    rot_deg=-90.0,
+    id=158.0, t=1.0, width=109.0,
+    lug_len=20.0, lug_r_out=99.0, gap=3.0, bend_deg=92.0, bend_ri=1.0,
+    holes_per_lug=3, hole_d=3.5, hole_r=88.96, hole_z=(-45.0, 0.0, 45.0),   # z relativ zur Blechmitte
+    blank=(281.9, 109.0),
+    screw="Zylinderschraube ISO 4762 M3 x 8 (8.8, verzinkt)", screw_len=8.0, screw_n=6,
+    nut="Sechskantmutter ISO 4032 M3 (8, verzinkt)", nut_h=2.4, nut_n=6, thread_pitch=0.5,
+    material="S235JR blank (lackiert/geoelt) oder verzinktes Stahlblech DX51D+Z, 1,0 mm",
+    re_mpa=235.0,             # ANNAHME Streckgrenze S235JR (DX51D+Z: 140-300, ungünstiger Fall 140 -> Pruefskript)
+    re_min_mpa=140.0,         # unterer Wert DX51D+Z
+    screw_rp_mpa=640.0,       # 8.8: Rp0,2 = 640 MPa
+    screw_as=5.03,            # mm2, Spannungsquerschnitt M3
+    head_d=5.5, nut_af=5.5,   # Kopf-Ø ISO 4762 M3, Schluesselweite Mutter
+)
 
 # Rev. 5: einheitliche Dichtnut an allen Dichtstellen fuer selbstklebendes
 # Moosgummi-/Schaumstoffband 5 x 3 mm (Diffusor/Krone A, Krone B/Einlauf,
@@ -1033,6 +1080,67 @@ CONN = dict(
     xt60=dict(u=204.0, v=62.0, cut=(16.2, 8.4), holes=23.0, hole_d=3.1, csk_d=6.7,
               csk_deg=90.0, wall_t=2.5, nut_af=5.5),
     gx12=dict(u=218.0, v=30.0, d=12.2, pins=8, wall_max=4.0),              # ANNAHME Loch 12,2, Wand <= 4 mm (messen)
+)
+
+# ---------------------------------------------------------------------------
+# Rev. 8: 4,0-Zoll-Touchdisplay im Kastendeckel 23 (Kennwerte, Bestaetigung der Freigabe).
+# Flach im Deckel (Begruendung Bericht Abschnitt 10b, Pruefskript Abschnitt 13a), quer liegend:
+# lange Seite in w (von der Bedienseite aus links-rechts), Oberkante der Anzeige zur Ventilatorseite.
+# Gemessen/gegeben: Anzeigeflaeche und Lochbild. Alles andere ANNAHME (Messliste, README).
+# Display von innen gegen die Blende geschraubt: 4 Pfosten am Deckel, Platine liegt auf den
+# Pfosten, das Glas hat gap_glass Luft zur Blende (kein Druck auf das Glas).
+# ---------------------------------------------------------------------------
+DISPLAY = dict(
+    name="4,0-Zoll-TFT mit Touch (Kennwerte, Freigabe bestaetigen)",
+    active=(94.0, 60.5),      # mm, Anzeigeflaeche (gegeben), lange Seite in w
+    holes=(102.0, 55.0),      # mm, 4 Loecher Ø3 (gegeben)
+    hole_d=3.0,
+    # --- ANNAHMEN, am Display messen ---
+    pcb=(108.0, 62.0),        # mm, Platine (w x u) ANNAHME
+    pcb_t=1.6,
+    glass=(96.0, 63.0),       # mm, Glas mit Touch, Aussenmass (w x u) ANNAHME (Pfosten Ø5 auf 102 muessen daneben passen)
+    glass_h=4.5,              # mm, Glas + Touch + Hintergrundbeleuchtung ueber der Platine ANNAHME
+    back_h=8.0,               # mm, Bauteile/Stiftleiste unter der Platine ANNAHME
+    mass_g=60.0,              # g ANNAHME
+    power_w=1.0,              # W, Hintergrundbeleuchtung + Logik ANNAHME (aus dem 5-V-Wandler)
+    t_max_c=60.0,             # Grad C, Betriebstemperatur obere Grenze ANNAHME (guenstige TFT: 60-70)
+    panel="IPS",              # ANNAHME: IPS (Blickwinkel +-80 Grad); bei TN nur bis ca. 40 Grad -> Konsole noetig
+    resolution=(480, 320),    # px ANNAHME
+    font_px=(40, 24),         # px, Ziffernhoehe Kennwerte / kleinster Text (Vorgabe an die Software)
+    header_pins=12,           # Platzhalter, Pinzahl aus der Software-Sitzung (docs/Display-Konzept.md, software-1212)
+    header_w_off=4.0,         # mm, Stiftleiste von der vorderen Platinenkante (w-) ANNAHME
+    # --- Konstruktion (Deckel) ---
+    center_uw=(190.0, 122.0), # Mitte, Kasten-lokal: Bedienseite, zwischen den Deckelrippen w 60 / 180
+    opening_margin=0.5,       # mm je Seite um die Anzeigeflaeche (Touchflaeche frei)
+    opening_chamfer=1.5,      # mm, 45-Grad-Fase aussen (Finger erreicht den Rand)
+    gap_glass=0.8,            # mm, Luft Glas / Blende (mit Scheiben M2,5 auf 0,3-1 mm einstellen)
+    post_d=5.0, post_hole_d=2.2,   # Pfosten, M2,5 selbstschneidend (Kunststoffschraube)
+    post_hole_into_lid=1.5,   # mm, Kernloch reicht so weit in die Deckelplatte (Deckel oben bleibt geschlossen)
+    screw="Kunststoffschraube M2,5 x 6 (selbstschneidend fuer Thermoplaste)", screw_len=6.0,
+    frame_t=2.0, frame_clear=1.0,  # Rahmenrippen um die Platine (ersetzen die Deckelrippen im Displayfeld)
+    # Zugentlastung Flachkabel: Steg zwischen zwei Pfosten am Deckel, Kabel als Schlaufe + Kabelbinder
+    relief_w=21.0, relief_bar=(3.0, 2.0), relief_v=54.0,
+    ribbon="Flachbandkabel 12-pol., Raster 1,27 mm (15,2 mm breit), 200 mm, 2 x Pfostenbuchse 2 x 6",
+    ribbon_len=200.0, ribbon_w=15.2,
+    plug_uw=(192.5, 40.0),    # Wannenstecker 2 x 6 auf der Lochrasterplatine (Streifen neben dem ESP32) ANNAHME
+    plug_size=(8.9, 25.4, 9.0),   # u x w x Hoehe
+    lift_reserve=100.0,       # mm, Deckel so weit anheben, dass man den Stecker erreicht
+)
+# Bedienplatz (ANNAHME, fuer die Ablesbarkeit): Bediener an der Bedienseite (+x) des Kastens
+BEDIENPLATZ = dict(
+    eye_seated=450.0, eye_standing=700.0,   # mm ueber dem Tisch
+    dist_edge=350.0,                         # mm, Auge waagerecht vor der Kastenkante (Bedienseite)
+    view_max_deg=60.0,                       # Grenze fuer IPS (Kontrast >= 10 bis ca. 80 Grad), mit Reserve
+    char_min_arcmin=(20.0, 16.0),            # ISO 9241-303: >= 16', bevorzugt 20-22'
+    console_deg=30.0,                        # Vergleich: schraege Konsole
+)
+# Lueftung Steuerkasten (Rev. 8, mit Display): Netzteil-Luefter + Schlitze
+KASTEN_WAERME = dict(
+    t_amb_max=30.0,           # Grad C, Raum im Sommer ANNAHME
+    q_fan_ls=2.0,             # l/s, wirksamer Luftstrom des Netzteil-Luefters im Kasten ANNAHME (frei ca. 4 l/s)
+    cd=0.6,                   # Ausflusszahl der Schlitze
+    dt_box_max=20.0,          # K, zulaessige Kastenuebertemperatur (Netzteil-Derating ab 50 Grad C)
+    dt_self=5.0,              # K, Eigenerwaermung des Displays ueber der Kastenluft ANNAHME
 )
 
 # Kabelkanal 2-Kammer (Leistung | Signal) mit Clip-Deckel, alle Abschnitte gleich (Teil 25/26)
@@ -1613,7 +1721,8 @@ MATERIALS = dict(
     ALU=dict(density_kg_m3=2700.0, process="Kaufteil (Alu-Profil 20x20)"),
     ELEKTRONIK=dict(density_kg_m3=400.0, process="Kaufteil"),   # Ersatzdichte Huellquader (ANNAHME)
     TOUGH_RESIN=dict(density_kg_m3=1100.0, process="SLA"),
-    STAHLBLECH_VERZINKT=dict(density_kg_m3=7850.0, rm_mpa=300.0, process="Blech, gerollt"),
+    STAHLBLECH_VERZINKT=dict(density_kg_m3=7850.0, rm_mpa=300.0, process="Blech, 2 Halbschalen (Handkonstruktion)"),
+    STAHL=dict(density_kg_m3=7850.0, process="Kaufteil (Normteil Stahl 8.8)"),
 )
 
 STAHL_FESTIGKEIT_SF_MIN = 4.0
@@ -1669,8 +1778,8 @@ PARTS = [
 # 12. Berechnungsdokumentation (docs/pdf, scripts/berechnungen.py)
 # ---------------------------------------------------------------------------
 
-REVISION = 7                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev7.pdf
-REVISION_LABEL = "Rev. 7 (Austrittsdiffusor)"
+REVISION = 8                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev8.pdf
+REVISION_LABEL = "Rev. 8 (Motor gemessen, Containment H1, Touchdisplay)"
 # Revisionsvergleich: Parameterdatei dieser Commits wird aus git gelesen
 REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e", 5: "0d1f9e1", 6: "9e81bbe"}
 

@@ -47,6 +47,7 @@ MATERIAL_STYLE = {
     "TPU68D": dict(color=[0.18, 0.44, 0.56, 1.0], metallic=0.0, roughness=0.7),
     "GUMMI": dict(color=[0.86, 0.86, 0.82, 1.0], metallic=0.0, roughness=0.8),   # Silikonhaut
     "ELEKTRONIK": dict(color=[0.10, 0.45, 0.22, 1.0], metallic=0.1, roughness=0.6),
+    "STAHL": dict(color=[0.55, 0.56, 0.58, 1.0], metallic=0.9, roughness=0.3),
 }
 
 

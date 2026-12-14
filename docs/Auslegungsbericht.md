@@ -470,11 +470,19 @@ einer als Ersatz):
 **Datenquelle:** Haendlerangaben D-Power / Derkum Modellbau (Artikel
 BT4108320). Ein Massblatt liegt nicht vor. **Nicht angegeben und deshalb
 als ANNAHME parametriert** (`params.MOTOR`, bis zur Messung, Anleitung in
-`README.md` "Motor vermessen"): Lochbild der Grundplatte (4x M3,
-Lochkreis 25), Befestigung an der Glocke (4x M3, Lochkreis 19),
-Einschraubtiefen (3 mm), Laenge des stehenden hinteren Gehaeuseteils mit
-Regler (12 mm), Wellenueberstand vorn (15 mm), Lage von Flash-Anschluss
-und Reverse-Schalter (Radius 5 mm), Innenwiderstand (0,05 Ω).
+`README.md` "Motor vermessen"): Einschraubtiefen (3 mm), Laenge des
+stehenden hinteren Gehaeuseteils mit Regler (12 mm), Lage von
+Flash-Anschluss und Reverse-Schalter (Radius 5 mm), Innenwiderstand
+(0,05 Ω). **Gemessen am 12.12.2026 (Rev. 8):** Glockenstirn 4x M3 auf
+Lochkreis 12,0 (8,5 mm zwischen benachbarten Loechern; vorher ANNAHME 19),
+Wellenueberstand 6,0 mm (vorher 15), Welle Ø4 und Grundplatte 4x M3 auf
+Lochkreis 25 bestaetigt. Folge: Rotoradapter 05 mit Sackbohrung fuer die
+Welle (1 mm Luft am Wellenende), Mittelbohrung Ø3 fuer den Auswuchtdorn
+und Kopfsenkungen Ø6 auf Lochkreis 12 (Steg 2,5 mm); M3 x 14 greift
+2,5 mm ein, 0,5 mm vor dem Grund der angenommenen 3-mm-Gewinde - nie
+durchschrauben, dahinter liegt die Wicklung. Nachweis der Verschraubung
+(Moment, Ausreissen im Alu-Gewinde) in den Berechnungen Kap. 6. Alle
+anderen Teile (01, 02, 03, 06, 07, 08) bleiben geometrisch gleich.
 
 **Leistungsreserve (Rev. 5):** P_DC = 143 W im Nennpunkt, 246 W bei
 1,2-facher Drehzahl, also 23 % bzw. 39 % der Maximalleistung 630 W. Strom
@@ -664,6 +672,27 @@ nur hinter einer zusaetzlichen, provisorischen Schutzabdeckung.
 
 ## 10. Containment: Geometrie und Blechzuschnitt
 
+> **Rev. 8: Handkonstruktion H1** (`konstruktion-hand/Containmentblech.stp`,
+> freigegeben) ersetzt das gerollte Blech mit Ueberlappung: zwei
+> Halbschalen innen Ø158, 1,0 mm, Breite 109 mm, je zwei 92°-Laschen
+> 20 mm mit 3 mm Spalt und 3 x Ø3,5, verbunden mit 6 x M3 x 8 ISO 4762 +
+> Mutter. Einbau mit den Laschen **seitlich** (STEP um −90° um die Achse
+> gedreht), Koepfe oben. Die Halbschalen liegen **hinten am Stuetzkegel**
+> an (z = 20,9-129,9); so decken 109 mm die geforderten z = 21,5-129,5 ab
+> (auf der vorderen Schulter fehlte hinten 1 mm). Neu nachgewiesen
+> (Berechnungen Kap. 7): die Teilfuge. Ein Treffer im Blech wird als
+> Umfangskraft T = F_s/2 = 2,83 kN an die Laschen weitergegeben; sie
+> biegen sich vor den Schrauben auf (Fliessmoment 6,4 N·m bei Re 235),
+> die Schraube traegt dabei 0,81 kN (SF 3,8, bei Re 140 6,4); der Spalt
+> oeffnet sich hoechstens 3,5 mm (5,9 mm bei Re 140). Ein Treffer genau
+> auf den 3-mm-Spalt trifft die PETG-Wand dahinter (SF 8,3). Das
+> vorhandene Blech 530 x 110 reicht nur fuer eine Halbschale (2 x 281,9 =
+> 564 mm). Freigang seitlich zu Ventilatortraeger 20, Steuerkasten,
+> Kabelstrebe und Austrittsdiffusor ≥ 5 mm (Pruefskript). Wuensche an die
+> Handkonstruktion: `konstruktion-hand/AENDERUNGSWUENSCHE.md` Nr. 12-14.
+> Der folgende Text beschreibt den Stand Rev. 5 (Lage und Laenge gelten
+> weiter).
+
 - Laufrad (Nabe mit Schaufeln, axial gleich lang): L = 39 mm, in der
   Baugruppe z = 56-95 mm
 - Zugabe vor/hinter dem Laufrad je eine mittlere Sehne c̄ = 34,5 mm
@@ -716,6 +745,52 @@ Stifte und Dichtnut):
   **19 Pa**. Ein
   scharfkantiger Eintritt ohne Duese (ζ ≈ 0,5) kostete **84 Pa**. Der
   Einlaufschutz ist also guenstiger als der blanke Flansch.
+
+## 10b. Kastendeckel mit Touchdisplay (Rev. 8)
+
+Ein 4,0-Zoll-Touchdisplay im Kastendeckel 23 zeigt die Kennwerte und
+nimmt die Freigabe per Touch entgegen. Gegeben: Anzeigeflaeche ca. 94,0 x
+60,5 mm, 4 Loecher Ø3 auf 102,0 x 55,0 mm. **ANNAHME** (`params.DISPLAY`,
+README "Touchdisplay messen"): Platine 108 x 62 x 1,6, Glas 96 x 63,
+Glasoberkante 4,5 mm ueber der Platine, 8 mm Bauteile darunter, 60 g, 1 W,
+bis 60 °C, IPS-Panel, Stiftleiste 12-polig (Platzhalter bis
+`docs/Display-Konzept.md` der Software-Sitzung).
+
+**Einbau:** Ausschnitt 61,5 x 95 mm (Anzeigeflaeche + 0,5 mm je Seite)
+mit 1,5-mm-Fase als Blende; Touchflaeche frei. Das Display wird von innen
+auf 4 Pfosten Ø5 geschraubt (M2,5 x 6, Kunststoffschrauben, Kernloch
+Ø2,2); die Pfosten sind so lang, dass zwischen Glas und Blende 0,8 mm
+Luft bleiben - kein Druck aufs Glas (Toleranz mit Scheiben 0,5 mm
+einstellbar). Die Deckelrippen sind im Displayfeld durch zwei
+Rahmenrippen ersetzt, die das Glas seitlich fuehren (1 mm Luft).
+Mittelpunkt u = 190, w = 122 im Kasten: **ganz im Kleinspannungsbereich**,
+Abstand zur 230-V-Haube 28 und zu den 230-V-Leitungen ≥ 10 mm
+(Pruefskript 13a).
+
+**Verbindung:** Flachbandkabel 12-pol. 200 mm von der Stiftleiste ueber
+eine Zugentlastung (zwei Pfosten mit Steg, Kabelbinder) zum Wannenstecker
+2 x 6 auf der Lochrasterplatine; Weg 85 mm + 100 mm Hubreserve zum
+Abnehmen des Deckels. Der Kasten 22 aendert sich nicht.
+
+**Flach oder schraege Konsole:** Bedienplatz 350 mm vor der Kastenkante,
+Auge sitzend 450 mm, stehend 700 mm ueber dem Tisch (**ANNAHME**). Flach
+im Deckel liegt die Blickrichtung 47° (sitzend) bzw. 33° (stehend) von der
+Displaynormalen; 40-px-Kennwerte erscheinen unter 33' bzw. 30', 24-px-Text
+unter 20' bzw. 18' (Grenze 16' nach ISO 9241-303). Eine 30°-Konsole
+braechte sitzend 17°, ist aber ein zusaetzliches, ueberstehendes Teil mit
+Stuetzen im Druck und weicher bei der Touch-Bestaetigung. **Entscheidung:
+flach**, unter der Bedingung IPS-Panel (Blickwinkel ±80°); ein TN-Panel
+(ca. ±40°) wuerde die Konsole erfordern.
+
+**Lueftung:** Waerme im Kasten = Netzteilverlust + Steuerung + Display:
+23,9 W im Nennpunkt, 38,8 W bei 1,2 n (Display ca. 4 %). Mit dem
+Netzteil-Luefter (wirksam 2 l/s, **ANNAHME**) steigt die Kastenluft um
+10 K bzw. 17 K ≤ 20 K; das Display erreicht hoechstens 51,6 °C ≤ 60 °C
+(Raum 30 °C, Eigenerwaermung 5 K). Ohne Luefter fuehren die Schlitze
+(Boden 2864 mm², Rueckwand 461 mm², Deckel 901 mm²) bei 20 K nur 5,5 W
+ab: **der Netzteil-Luefter ist noetig**; faellt er aus, schaltet der
+Uebertemperaturschutz des Netzteils ab. Kastentemperatur im Dauerlauf
+messen (Messliste).
 
 ## 11. Toleranzkonzept und Spitzenspiel
 
@@ -1002,8 +1077,14 @@ Laufrad (Nabe + 9 Schaufeln + Rotoradapter + Spinner): **139,8 g**
 | 30 | Pruefteil C14-Ausschnitt | FDM | 192 × 52,8 × 3 | 20,7 g |
 | 31 / 32 | Einlaufduese / Einlaufgitter (Rev. 5) | FDM | 216,3 × 216,3 × 30 / 8 | 326,6 / 115,8 g |
 
-**Ausdruecklich NICHT geprueft:** die tatsaechlichen Motormasse
-(Lochbilder, Reglerteil, Lage Flash/Reverse - ANNAHME bis zur Messung);
+**Rev. 8:** Motormasse gemessen (Glocke Lk 12, Welle 6 mm), Containment
+als Handteil H1 mit Teilfuge, Kastendeckel mit Touchdisplay: **175/175
+bestanden** (14.12.2026; Einzelwerte in den Berechnungen, Kap.
+Pruefergebnisse).
+
+**Ausdruecklich NICHT geprueft:** die restlichen Motormasse
+(Gewindetiefen, Reglerteil, Lage Flash/Reverse - ANNAHME bis zur Messung);
+die Displaymasse ausser Anzeigeflaeche und Lochbild (ANNAHME);
 Rundheit/Koaxialitaet der gedruckten Bohrung am Einlaufmodul selbst (nur
 aus dem losen Pruefring abgeschaetzt, Abschnitt 11); Festigkeit nur als
 Handrechnung; Kuehlluftstrom und Temperaturen nur abgeschaetzt (Messung
@@ -1029,7 +1110,7 @@ Sicherung nicht aus Datenblaettern belegt.
 | 7 | Minderumlenkung nach Carter, m = 0,23 + κ2/500 | Standardkorrelation fuer Kreisbogengitter |
 | 8 | Solidity Rotor 1,30 → 0,70, Stator 1,35 → 0,80; Z = 9 / 13 | uebliche Werte, D < 0,45; teilerfremd |
 | 9 | Drehrichtung im Uhrzeigersinn (von der Einlaufseite) | Festlegung; Schaufeln, Montageanleitung und Reverse-Schalter am Motor danach |
-| 10 | Motor D-Power BULLET 4108-320: Haendlerangaben (KV, Ø47 x 35,9, Welle Ø4, 40 A, 630 W). Lochbilder (Grundplatte 4x M3 Lk 25, Glocke 4x M3 Lk 19), Einschraubtiefen 3 mm, Laenge Reglerteil 12 mm, Wellenueberstand 15 mm, Lage Flash/Reverse r = 5 mm, R_i = 0,05 Ω | **ANNAHME** bis zur Messung (README "Motor vermessen"), alles in `params.MOTOR` |
+| 10 | Motor D-Power BULLET 4108-320: Haendlerangaben (KV, Ø47 x 35,9, Welle Ø4, 40 A, 630 W). **Gemessen 12.12.2026:** Grundplatte 4x M3 Lk 25, Glocke 4x M3 Lk 12, Wellenueberstand 6 mm. **Weiter ANNAHME:** Einschraubtiefen 3 mm, Laenge Reglerteil 12 mm, Lage Flash/Reverse r = 5 mm, R_i = 0,05 Ω | README "Motor vermessen", alles in `params.MOTOR` |
 | 11 | Blech R_m ≈ 300 MPa, τ ≈ 180 MPa; Dicke 0,75 mm | typischer Wert; Dicke wegen schwererer Schaufel erhoeht (Abschnitt 9) |
 | 12 | PA12 R_m = 48 MPa | typischer SLS-PA12-Datenblattwert |
 | 13 | Schaufel-/Nabensegmentmasse aus CAD: 4,88 g / 7,47 g | Abschnitt 9, 12 |
@@ -1063,6 +1144,10 @@ Sicherung nicht aus Datenblaettern belegt.
 | 41 | Not-Aus: Befestigungsloecher mit M3-Gewinde, ca. 5,5 mm Einschraubtiefe (M3 x 12 Senkkopf) | messen, sonst Schraubenlaenge anpassen |
 | 42 | Lastfall Not-Aus 100 N senkrecht + 50 N waagerecht in Bedienrichtung am Pilz | Vorgabe des Auftrags (kraeftiger Schlag) |
 | 43 | Reibbeiwert Fuss/Tisch 0,3 auch fuer den Not-Aus-Nachweis | konservativ; Rutschen erst unter mu 0,33 - Neigungsversuch |
+| 44 | Glockenschrauben: Anzugsmoment 0,4 N·m, μ 0,2, Scherfestigkeit Alu 100 MPa, Spitzenstrom 40 A (Rev. 8) | Gewinde nur 2,5 mm im Alu; Berechnungen Kap. 6 |
+| 45 | Containment H1: Re 235 MPa (S235JR), untere Grenze 140 MPa (weiches verzinktes Blech); Schraube 8.8 Rp 640 MPa (Rev. 8) | Laschenbiegung und Schraubenkraft, Berechnungen Kap. 7 |
+| 46 | Touchdisplay: Platine 108 x 62 x 1,6, Glas 96 x 63, Glas 4,5 mm ueber der Platine, 8 mm darunter, 60 g, 1 W, bis 60 °C, IPS, Stiftleiste 12-pol. (Rev. 8) | nur Anzeigeflaeche und Lochbild gegeben; README "Touchdisplay messen" |
+| 47 | Bedienplatz 350 mm vor dem Kasten, Auge 450/700 mm ueber dem Tisch; Netzteil-Luefter wirksam 2 l/s im Kasten, Raum ≤ 30 °C (Rev. 8) | Ablesbarkeit und Lueftung, Abschnitt 10b |
 
 ## 16. Schwingungsentkopplung und Kupplung (Rev. 4 mit Nachtrag)
 

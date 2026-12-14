@@ -117,6 +117,7 @@ QUELLEN_LISTE = {
     "Pruefskript": "scripts/pruefskript.py: Geometrie-, Kollisions- und Rechennachweise an den erzeugten Bauteilen (out/pruefergebnis.json).",
     "Bericht": "docs/Auslegungsbericht.md (Begruendungen, Variantenvergleiche).",
     "VDE": "DIN VDE 0100-430 / IEC 60364-4-43 (Schutz bei Ueberstrom), Herstellertabellen der Sicherungen.",
+    "VDI": "VDI-Waermeatlas, 11. Aufl., Springer 2013 (Waermebilanz durchstroemter Gehaeuse, Auftriebslueftung).",
     "Konvention": "Konstruktionsregel des Projekts (params/parameters.py, Kommentar an der Stelle).",
     "SovranKlomp": "Sovran, G.; Klomp, E. D.: Experimentally determined optimum geometries for rectilinear diffusers with rectangular, conical or annular cross-section. In: Fluid Mechanics of Internal Flow, Elsevier, Amsterdam 1967, S. 270-319.",
     "Timoshenko": "Timoshenko, S. P.; Gere, J. M.: Theory of Elastic Stability. 2. Aufl., McGraw-Hill, New York 1961, Kap. 7 (Knicken von Ringen und Boegen).",
@@ -781,9 +782,34 @@ def build(R):
                    f"σ = (3+ν)/8·ρω²r² {Q('Roark')}; Kerbfaktor 3 an den Kuehlluft-Austritten. Kleinste Sicherheit "
                    f"{f(fe['sf_min'], 1)} >= {f(FE.SF_MIN, 0)}.")
 
+    RA = P.ROTOR_ADAPTER
+    kt_ = 60.0 / (2 * math.pi * P.MOTOR["kv"])
+    m_pk = kt_ * RA["i_peak_a"]
+    fv = RA["bell_torque_nm"] / (RA["bell_k_nut"] * 0.003)
+    m_r = P.MOTOR["bell_mount_count"] * fv * RA["bell_mu"] * P.MOTOR["bell_mount_pcd"] / 2000.0
+    a_th = math.pi * 3.0 * RA["bell_screw_engage"] * 0.6
+    f_strip = RA["bell_tau_alu"] * a_th
+    k.nachweis("Glockenverschraubung 4 x M3 auf Lochkreis 12 (Rev. 8)", "Uebertraegt die Verschraubung des "
+               "Rotoradapters mit der Glockenstirn das groesste Motormoment, und haelt das kurze Gewinde in der Glocke?") \
+        .g("K_V", P.MOTOR["kv"], "1/(min V)", "Motor", 0).g('I_"max"', RA["i_peak_a"], "A", "Dauer-/Grenzstrom", 0) \
+        .g('M_"A"', RA["bell_torque_nm"], "N m", "Anzugsmoment", 1, annahme=("Anzugsmoment 0,4 N·m, Loctite 243", "kurzes Gewinde in der Glocke, Gewindetiefe ANNAHME 3 mm")) \
+        .g("mu", RA["bell_mu"], "", "PA12/Alu", 2, annahme=("Reibwert 0,2 PA12 auf Alu", "")) \
+        .g("l_e", RA["bell_screw_engage"], "mm", "Einschraubtiefe", 1) \
+        .g('tau_"Al"', RA["bell_tau_alu"], "MPa", "Glocke", 0, annahme=("Scherfestigkeit Glocke 100 MPa", "Alu, unterer Wert")) \
+        .such("Spitzenmoment, Reibmoment, Ausreisskraft je Gewinde") \
+        .formel('M_"max" = 60/(2 pi K_V) I_"max" , quad F_V = M_"A"/(0","2 d) , quad M_"R" = 4 F_V mu r , quad F_"aus" = tau_"Al" pi d l_e dot 0","6', "Gross") \
+        .ein(f'M_"max" = {v(kt_, 4, "N m/A")} dot {v(RA["i_peak_a"], 0, "A")} = {v(m_pk, 2, "N m")} , quad F_V = {v(RA["bell_torque_nm"], 1, "N m")}/(0","2 dot {v(0.003, 3, "m")}) = {v(fv, 0, "N")}') \
+        .ein(f'M_"R" = 4 dot {v(fv, 0, "N")} dot {v(RA["bell_mu"], 1)} dot {v(P.MOTOR["bell_mount_pcd"] / 2000, 3, "m")} = {v(m_r, 2, "N m")} , quad F_"aus" = {v(f_strip, 0, "N")}') \
+        .erg(f'M_"R"/M_"max" = {v(m_r / m_pk, 1)} , quad F_"aus"/F_V = {v(f_strip / fv, 1)}') \
+        .bew(">= 2", m_r / m_pk >= 2.0 and f_strip / fv >= 2.0,
+             "Zusaetzlich zentriert und traegt die Welle Ø4 in der Sackbohrung. Anzugsmoment nicht ueberschreiten: "
+             "das Gewinde in der Glocke ist kurz (2,5 mm eingeschraubt, Gewindetiefe ANNAHME 3 mm).")
+
     # ======================================================================
-    k = Kapitel(7, "Containment (Bruchstueck-Energie, Stahlblech 1,0 mm)",
-                "Grobe Energieabschaetzung, kein Nachweis nach einer Containment-Norm.")
+    k = Kapitel(7, "Containment (Bruchstueck-Energie, Stahlblech 1,0 mm, 2 Halbschalen)",
+                "Grobe Energieabschaetzung, kein Nachweis nach einer Containment-Norm. Rev. 8: Das Blech ist eine "
+                "Handkonstruktion (konstruktion-hand/Containmentblech.stp): 2 Halbschalen innen Ø158, Laschen 20 mm "
+                "mit je 3 x Ø3,5, verschraubt mit 6 x M3 x 8 ISO 4762 und Mutter, Spalt 3 mm, Laschen seitlich.")
     CT = P.CONTAINMENT
     m_b = fe["m_blade_g"] / 1000
     r_b = fe["r_cg_mm"] / 1000
@@ -828,11 +854,55 @@ def build(R):
         .bew(f">= {f(CT['sf_min'], 0)}", E_bl / E_max >= CT["sf_min"],
              "Membran-/Beuldehnung (guenstig) und Aufreissen am Ueberlapp (unguenstig) nicht erfasst. Betrieb nur mit Blech, "
              "Probelauf 1,2 n hinter zusaetzlicher Abdeckung.")
-    CB = P.CONTAINMENT_BLANK
-    k.tabelle("Containment-Geometrie", ["Groesse", "Wert"], [
-        ["Blechzuschnitt (nach dem Rollen)", f"{f(CB['blank_width'], 1)} x {f(CB['blank_height'], 1)} mm aus {f(CT['order_size'][0], 0)} x {f(CT['order_size'][1], 0)} mm"],
+    from scripts import _containment_hand as CHM
+    CH = P.CONTAINMENT_HAND
+    fg = CHM.fuge(E_max)
+    fl = CHM.fuge(E_max, re_mpa=CH["re_min_mpa"])
+    k.nachweis("Teilfuge: Umfangskraft, Laschenbiegung, Schrauben", "Haelt die verschraubte Teilfuge die Kraft, "
+               "mit der ein Bruchstueck das Blech hoechstens belastet, und was passiert, wenn die Laschen nachgeben?") \
+        .g('F_"s"', fg["f_s"], "N", "Nachweis 7.3 (Durchstanzkraft)", 0) \
+        .g("b", CH["width"], "mm", "Laschenlaenge = Blechbreite (STEP)", 0) \
+        .g("e", fg["e"], "mm", "Blechmitte r 79,5 -> Schraubenachse r 88,96 (STEP)", 2) \
+        .g('R_"e"', fg["re"], "MPa", "Streckgrenze", 0, annahme=("Blech S235JR, R_e 235 MPa (DX51D+Z: 140 MPa unterer Wert)", "Werkstoff der Handkonstruktion: S235JR oder verzinkt")) \
+        .g('k_V, k_U', fg["k_v"], "", "Verfestigung / ungleiche Verteilung 1,5", 1, annahme=("Verfestigung 1,2; ungleiche Aufteilung auf die 3 Schrauben 1,5", "grobe Faktoren")) \
+        .g('F_"0,2"', fg["f_y"], "N", "M3 8.8: 640 MPa · 5,03 mm²", 0) \
+        .such("Fugenkraft T, Fliessgrenze der Laschen T_p, Schraubenkraft F_Schr, Sicherheit") \
+        .formel('T = F_"s"/2 , quad M_"p" = R_"e" b t^2/4 , quad T_"p" = 2 M_"p"/e , quad F_"Schr" = k_U min(T, k_V T_"p")/3', "Gross") \
+        .ein(f'T = {v(fg["f_s"], 0, "N")}/2 = {v(fg["t_max"], 0, "N")} , quad M_"p" = {v(fg["re"], 0, "N/mm²")} dot {v(CH["width"], 0, "mm")} dot ({v(CH["t"], 1, "mm")})^2/4 = {v(fg["m_p"], 0, "N mm")}') \
+        .ein(f'T_"p" = 2 dot {v(fg["m_p"], 0)}/{v(fg["e"], 2)} = {v(fg["t_p"], 0, "N")} < T quad "-> die Laschen biegen auf, bevor das Blech durchstanzt"') \
+        .ein(f'F_"Schr" = {v(fg["k_u"], 1)} dot {v(fg["f_joint"], 0, "N")}/3 = {v(fg["f_screw"], 0, "N")}') \
+        .erg(f'S = min(F_"0,2", F_"Durchzug")/F_"Schr" = {v(fg["sf_screw"], 1)} quad (R_e 140: {v(fl["sf_screw"], 1)})') \
+        .bew(">= 2", min(fg["sf_screw"], fl["sf_screw"]) >= 2.0,
+             f"Kopf bzw. Mutter (Ø5,5) zieht erst bei τ·π·5,5·t = {f(fg['f_pull'], 0)} N durch die Lasche. Die Laschen "
+             "begrenzen als Fliessgelenk die Schraubenkraft: die Fuge oeffnet sich, sie reisst nicht.")
+    k.nachweis("Teilfuge: Oeffnung, wenn die ganze Energie dort ankommt", "Wie weit oeffnet sich eine Fuge, wenn die "
+               "Bewegungsenergie des Bruchstuecks ganz in die Laschenbiegung geht?") \
+        .g('E_"max"', E_max, "J", "Nachweise 7.1/7.2", 2).g('M_"p"', fg["m_p"], "N mm", "je Lasche", 0).g("e", fg["e"], "mm", "", 2) \
+        .such("Biegewinkel phi, Oeffnung Delta s") \
+        .formel('phi = E_"max"/(2 M_"p") , quad Delta s = 2 e sin phi', "Gross") \
+        .ein(f'phi = {v(E_max * 1000, 0, "N mm")}/(2 dot {v(fg["m_p"], 0, "N mm")}) = {v(fg["phi_deg"], 1)}°') \
+        .erg(f'Delta s = {v(fg["ds"], 1, "mm")} quad (R_e 140: {v(fl["ds"], 1, "mm")})') \
+        .bew("<= 10 mm", max(fg["ds"], fl["ds"]) <= 10.0,
+             "Obere Schranke: tatsaechlich verteilt sich die Energie auf Durchbeulen, Band und beide Fugen. Die Fuge "
+             "bleibt geschlossen verschraubt, das Bruchstueck bleibt im Blech.")
+    k.nachweis("Treffer auf den Spalt der Teilfuge", "Haelt die Gehaeusewand hinter dem 3-mm-Spalt ein Bruchstueck "
+               "auf, das genau dort trifft?") \
+        .g('tau_"PETG"', fg["tau_petg"], "MPa", "Scherfestigkeit gedruckt", 0, annahme=("PETG gedruckt τ 20 MPa", "Schichthaftung, konservativ")) \
+        .g('t_"W"', fg["t_w"], "mm", "Wand Einlaufmodul", 1).g("d", P.CONTAINMENT["impact_d"], "mm", "Kontakt", 0) \
+        .such("Arbeitsvermoegen der Wand") \
+        .formel('E_"PETG" approx tau_"PETG" pi d t_"W" dot 2 t_"W"', "Gross") \
+        .ein(f'E_"PETG" = {v(fg["tau_petg"], 0, "N/mm²")} dot pi dot {v(P.CONTAINMENT["impact_d"], 0, "mm")} dot {v(fg["t_w"], 0, "mm")} dot 2 dot {v(fg["t_w"] / 1000, 3, "m")} = {v(fg["e_petg"], 1, "J")}') \
+        .erg(f'E_"PETG"/E_"max" = {v(fg["sf_petg"], 1)}') \
+        .bew(">= 2", fg["sf_petg"] >= 2.0, "Der Kontakt Ø10 ist breiter als der Spalt (3 mm + 2 Biegeradien): das Bruchstueck "
+             "stuetzt sich zusaetzlich auf beide Laschenwurzeln, die radial in ihrer Ebene sehr steif sind.")
+    sc = CHM.schraube()
+    k.tabelle("Containment-Geometrie (Handkonstruktion, Rev. 8)", ["Groesse", "Wert"], [
+        ["Halbschalen", f"2 x innen Ø{f(CH['id'], 0)}, t = {f(CH['t'], 1)} mm, Breite {f(CH['width'], 0)} mm, Laschen {f(CH['lug_len'], 0)} mm, Biegung {f(CH['bend_deg'], 0)}°"],
+        ["Zuschnitt je Halbschale", f"{f(CH['blank'][0], 1)} x {f(CH['blank'][1], 0)} mm; vorhandenes Blech {f(CT['order_size'][0], 0)} x {f(CT['order_size'][1], 0)} mm reicht fuer eine"],
+        ["Verschraubung", f"{CH['screw_n']} x {CH['screw']} + {CH['nut']}; Klemmlaenge {f(sc['grip'], 0)} mm, Ueberstand {f(sc['over'], 1)} mm"],
+        ["Lage", "Laschen seitlich (links/rechts), Koepfe oben; nach hinten gegen den Stuetzkegel geschoben"],
         ["Schulter", f"{f(CT['shoulder_height'], 1)} mm (>= t + 1 mm)"],
-        ["Abdeckung Laufrad + je eine mittlere Sehne", "Pruefskript: OK" if any("Containment-Bereich" in c["name"] and c["ok"] for c in R["summary"]) else "Pruefskript: FEHLER"],
+        ["Abdeckung Laufrad + je eine mittlere Sehne", "Pruefskript: OK" if any("mittlere Sehne ab" in c["name"] and c["ok"] for c in R["summary"]) else "Pruefskript: FEHLER"],
     ])
 
     # ======================================================================
@@ -1083,6 +1153,44 @@ def build(R):
         ["Netzteil -> XT60 -> Motor", f"{f(mn['i'], 1)} A (max. {f(i_olp, 1)} A)", f"AWG {EL['dc_awg']} ({f(EL['dc_mm2'], 1)} mm²)", "Strombegrenzung Netzteil"],
         ["Netzteil -> DC/DC", "< 0,25 A", f"{f(EL['dcdc_mm2'], 1)} mm²", f"{f(EL['fuse_dcdc_a'], 0)} A (F2)"],
         ["Signal ESP32 -> Regler", "mA", f"{f(EL['signal_mm2'], 2)} mm²", f"{f(EL['signal_r'], 0)} Ω in Reihe"]])
+    # --- Rev. 8: Touchdisplay im Kastendeckel ---
+    from scripts import _kasten_waerme as KWm
+    from scripts import _sockel as SKm
+    kwn, kwo = KWm.rechnung(P.POWER["p_dc_w"]), KWm.rechnung(P.POWER_OVERSPEED["p_dc_w"])
+    KWp = P.KASTEN_WAERME
+    k.nachweis("Lueftung Steuerkasten mit Touchdisplay (Rev. 8)", "Wie warm wird der Kasten mit dem Display im "
+               "Deckel, und bleibt das Display unter seiner Betriebsgrenze?") \
+        .g('P_"DC"', kwo["p_out"], "W", "Motor 1,2 n + Steuerung + Display", 0) \
+        .g('eta_"NT"', P.PSU["eff"], "", "LRS-350-24", 2) \
+        .g('P_"Disp"', kwo["p_d"], "W", "Display", 1, annahme=("Display 1 W (Beleuchtung + Logik)", "4-Zoll-TFT, 5 V")) \
+        .g('dot V', KWp["q_fan_ls"], "l/s", "Netzteil-Luefter im Kasten", 1, annahme=("Luefterstrom 2 l/s im Kasten", "frei ca. 4 l/s, Haelfte wirksam", "Kastentemperatur im Dauerlauf messen")) \
+        .g('T_"R"', KWp["t_amb_max"], "°C", "Raum", 0, annahme=("Raum hoechstens 30 °C", "")) \
+        .g('T_"max"', kwo["t_max"], "°C", "Display", 0, annahme=("Display bis 60 °C", "guenstige TFT 60-70 °C", "Datenblatt des Displays")) \
+        .such("Waerme im Kasten, Uebertemperatur, Displaytemperatur") \
+        .formel('P = P_"DC" (1/eta_"NT" - 1) + P_"St" + P_"Disp" , quad Delta T = P/(rho c_p dot V) , quad T_"Disp" = T_"R" + Delta T + Delta T_"eigen"', "VDI") \
+        .ein(f'P = {v(kwo["p_out"], 0, "W")} dot (1/{v(P.PSU["eff"], 2)} - 1) + {v(kwo["p_st"], 0)} + {v(kwo["p_d"], 0)} = {v(kwo["p_in_box"], 1, "W")} quad ("Nennpunkt" {v(kwn["p_in_box"], 1, "W")})') \
+        .ein(f'Delta T = {v(kwo["p_in_box"], 1, "W")}/({v(1.16, 2, "kg/m³")} dot {v(1007, 0, "J/(kg K)")} dot {v(KWp["q_fan_ls"] / 1000, 3, "m³/s")}) = {v(kwo["dt_fan"], 1, "K")} quad ("Nennpunkt" {v(kwn["dt_fan"], 1, "K")})') \
+        .erg(f'T_"Disp" = {v(KWp["t_amb_max"], 0)} + {v(kwo["dt_fan"], 1)} + {v(KWp["dt_self"], 0)} = {v(kwo["t_disp"], 1, "°C")}') \
+        .bew(f"Delta T <= {f(KWp['dt_box_max'], 0)} K, T_Disp <= {f(kwo['t_max'], 0)} °C", kwo["ok"] and kwn["ok"],
+             f"Das Display bringt {f(kwn['disp_share'] * 100, 0)} % der Waerme im Kasten. Ohne Luefter fuehren die Schlitze "
+             f"(A_eff {f(kwn['a_eff'], 0)} mm², Kaminhoehe {f(kwn['h'], 0)} mm) bei 20 K nur {f(kwn['p_nat_max'], 1)} W ab: "
+             "im Betrieb laeuft der thermisch gesteuerte Netzteil-Luefter; faellt er aus, schaltet der "
+             "Uebertemperaturschutz des Netzteils ab.")
+    ab = SKm.display_ablesung()
+    B = P.BEDIENPLATZ
+    k.tabelle("Touchdisplay: flach im Deckel oder schraege Konsole (Ablesbarkeit vom Bedienplatz)",
+              ["Fall", "Winkel zur Displaynormalen", "Kennwerte (40 px)", "kleinster Text (24 px)"],
+              [[f"sitzend, flach (Auge {f(B['eye_seated'], 0)} mm ueber dem Tisch)", f"{f(ab['seated_flach']['theta'], 0)}°",
+                f"{f(ab['seated_flach']['arcmin'][0], 0)}'", f"{f(ab['seated_flach']['arcmin'][1], 0)}'"],
+               [f"stehend, flach (Auge {f(B['eye_standing'], 0)} mm)", f"{f(ab['standing_flach']['theta'], 0)}°",
+                f"{f(ab['standing_flach']['arcmin'][0], 0)}'", f"{f(ab['standing_flach']['arcmin'][1], 0)}'"],
+               [f"sitzend, Konsole {f(B['console_deg'], 0)}°", f"{f(ab['seated_konsole']['theta'], 0)}°",
+                f"{f(ab['seated_konsole']['arcmin'][0], 0)}'", f"{f(ab['seated_konsole']['arcmin'][1], 0)}'"],
+               ["Grenze", f"<= {f(B['view_max_deg'], 0)}° (IPS)", ">= 20'", ">= 16' (ISO 9241-303)"]],
+              fuss=f"Entscheidung: flach im Deckel. Alle Werte innerhalb der Grenzen, wenn das Panel IPS ist (ANNAHME, "
+                   f"Messliste); der Deckel bleibt ein Druckteil ohne Stuetzen, nichts steht ueber, die kurze "
+                   f"Touch-Bestaetigung geht auf einer waagerechten Flaeche am sichersten. Bei einem TN-Panel "
+                   f"(nur ca. 40°) waere eine Konsole noetig. Bedienplatz {f(B['dist_edge'], 0)} mm vor der Kastenkante (ANNAHME).")
     k.text("230-V-Verdrahtung nur durch oder unter Abnahme einer Elektrofachkraft; Pruefung nach DIN VDE 0701-0702 "
            "(docs/Elektroschema.md Abschnitt 6). Diese Rechnung ist eine Bemessung, keine Pruefung.")
 

@@ -1,10 +1,10 @@
 {
- "revision": 7,
- "revision_label": "Rev. 7 (Austrittsdiffusor)",
- "commit": "1fed924",
- "commit_text": "1fed924 + Aenderungen",
- "datum": "10.12.2026",
- "params_hash": "fd084e5cfc66d231",
+ "revision": 8,
+ "revision_label": "Rev. 8 (Motor gemessen, Containment H1, Touchdisplay)",
+ "commit": "5a1169e",
+ "commit_text": "5a1169e + Aenderungen",
+ "datum": "14.12.2026",
+ "params_hash": "5603d5e0eaa7790e",
  "kapitel": [
   {
    "nr": 1,
@@ -1316,7 +1316,7 @@
       "Rev. 4",
       "Rev. 5",
       "Rev. 6",
-      "Rev. 7"
+      "Rev. 8"
      ],
      "zeilen": [
       [
@@ -2297,13 +2297,84 @@
      ],
      "fuss": "Formeln: Zug σ = F/A; Abscheren τ = F/A gegen R_m/√3; Nabenring unter radialen Einzellasten (Ringzug T = Z·F/2π, Biegemoment M = F·R/2·(1/sin(π/Z) − Z/π)) [Roark]; rotierende Scheibe σ = (3+ν)/8·ρω²r² [Roark]; Kerbfaktor 3 an den Kuehlluft-Austritten. Kleinste Sicherheit 8,1 >= 4.",
      "breiten": null
+    },
+    {
+     "typ": "nachweis",
+     "nr": "6.4",
+     "titel": "Glockenverschraubung 4 x M3 auf Lochkreis 12 (Rev. 8)",
+     "aufgabe": "Uebertraegt die Verschraubung des Rotoradapters mit der Glockenstirn das groesste Motormoment, und haelt das kurze Gewinde in der Glocke?",
+     "gegeben": [
+      [
+       "K_V",
+       "320",
+       "1/(min V)",
+       "Motor"
+      ],
+      [
+       "I_\"max\"",
+       "40",
+       "A",
+       "Dauer-/Grenzstrom"
+      ],
+      [
+       "M_\"A\"",
+       "0,4",
+       "N m",
+       "Anzugsmoment - ANNAHME"
+      ],
+      [
+       "mu",
+       "0,20",
+       "",
+       "PA12/Alu - ANNAHME"
+      ],
+      [
+       "l_e",
+       "2,5",
+       "mm",
+       "Einschraubtiefe"
+      ],
+      [
+       "tau_\"Al\"",
+       "100",
+       "MPa",
+       "Glocke - ANNAHME"
+      ]
+     ],
+     "gesucht": "Spitzenmoment, Reibmoment, Ausreisskraft je Gewinde",
+     "formel": [
+      "M_\"max\" = 60/(2 pi K_V) I_\"max\" , quad F_V = M_\"A\"/(0\",\"2 d) , quad M_\"R\" = 4 F_V mu r , quad F_\"aus\" = tau_\"Al\" pi d l_e dot 0\",\"6"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "M_\"max\" = \"0,0298 N m/A\" dot \"40 A\" = \"1,19 N m\" , quad F_V = \"0,4 N m\"/(0\",\"2 dot \"0,003 m\") = \"667 N\"",
+      "M_\"R\" = 4 dot \"667 N\" dot \"0,2\" dot \"0,006 m\" = \"3,20 N m\" , quad F_\"aus\" = \"1414 N\""
+     ],
+     "ergebnis": "M_\"R\"/M_\"max\" = \"2,7\" , quad F_\"aus\"/F_V = \"2,1\"",
+     "grenzwert": ">= 2",
+     "ok": true,
+     "bewertung": "Zusaetzlich zentriert und traegt die Welle Ø4 in der Sackbohrung. Anzugsmoment nicht ueberschreiten: das Gewinde in der Glocke ist kurz (2,5 mm eingeschraubt, Gewindetiefe ANNAHME 3 mm).",
+     "annahmen": [
+      {
+       "text": "Anzugsmoment 0,4 N·m, Loctite 243",
+       "grund": "kurzes Gewinde in der Glocke, Gewindetiefe ANNAHME 3 mm"
+      },
+      {
+       "text": "Reibwert 0,2 PA12 auf Alu",
+       "grund": ""
+      },
+      {
+       "text": "Scherfestigkeit Glocke 100 MPa",
+       "grund": "Alu, unterer Wert"
+      }
+     ]
     }
    ]
   },
   {
    "nr": 7,
-   "titel": "Containment (Bruchstueck-Energie, Stahlblech 1,0 mm)",
-   "einleitung": "Grobe Energieabschaetzung, kein Nachweis nach einer Containment-Norm.",
+   "titel": "Containment (Bruchstueck-Energie, Stahlblech 1,0 mm, 2 Halbschalen)",
+   "einleitung": "Grobe Energieabschaetzung, kein Nachweis nach einer Containment-Norm. Rev. 8: Das Blech ist eine Handkonstruktion (konstruktion-hand/Containmentblech.stp): 2 Halbschalen innen Ø158, Laschen 20 mm mit je 3 x Ø3,5, verschraubt mit 6 x M3 x 8 ISO 4762 und Mutter, Spalt 3 mm, Laschen seitlich.",
    "bloecke": [
     {
      "typ": "nachweis",
@@ -2439,16 +2510,179 @@
      ]
     },
     {
+     "typ": "nachweis",
+     "nr": "7.4",
+     "titel": "Teilfuge: Umfangskraft, Laschenbiegung, Schrauben",
+     "aufgabe": "Haelt die verschraubte Teilfuge die Kraft, mit der ein Bruchstueck das Blech hoechstens belastet, und was passiert, wenn die Laschen nachgeben?",
+     "gegeben": [
+      [
+       "F_\"s\"",
+       "5655",
+       "N",
+       "Nachweis 7.3 (Durchstanzkraft)"
+      ],
+      [
+       "b",
+       "109",
+       "mm",
+       "Laschenlaenge = Blechbreite (STEP)"
+      ],
+      [
+       "e",
+       "9,46",
+       "mm",
+       "Blechmitte r 79,5 -> Schraubenachse r 88,96 (STEP)"
+      ],
+      [
+       "R_\"e\"",
+       "235",
+       "MPa",
+       "Streckgrenze - ANNAHME"
+      ],
+      [
+       "k_V, k_U",
+       "1,2",
+       "",
+       "Verfestigung / ungleiche Verteilung 1,5 - ANNAHME"
+      ],
+      [
+       "F_\"0,2\"",
+       "3219",
+       "N",
+       "M3 8.8: 640 MPa · 5,03 mm²"
+      ]
+     ],
+     "gesucht": "Fugenkraft T, Fliessgrenze der Laschen T_p, Schraubenkraft F_Schr, Sicherheit",
+     "formel": [
+      "T = F_\"s\"/2 , quad M_\"p\" = R_\"e\" b t^2/4 , quad T_\"p\" = 2 M_\"p\"/e , quad F_\"Schr\" = k_U min(T, k_V T_\"p\")/3"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "T = \"5655 N\"/2 = \"2827 N\" , quad M_\"p\" = \"235 N/mm²\" dot \"109 mm\" dot (\"1,0 mm\")^2/4 = \"6404 N mm\"",
+      "T_\"p\" = 2 dot \"6404\"/\"9,46\" = \"1354 N\" < T quad \"-> die Laschen biegen auf, bevor das Blech durchstanzt\"",
+      "F_\"Schr\" = \"1,5\" dot \"1625 N\"/3 = \"812 N\""
+     ],
+     "ergebnis": "S = min(F_\"0,2\", F_\"Durchzug\")/F_\"Schr\" = \"3,8\" quad (R_e 140: \"6,4\")",
+     "grenzwert": ">= 2",
+     "ok": true,
+     "bewertung": "Kopf bzw. Mutter (Ø5,5) zieht erst bei τ·π·5,5·t = 3110 N durch die Lasche. Die Laschen begrenzen als Fliessgelenk die Schraubenkraft: die Fuge oeffnet sich, sie reisst nicht.",
+     "annahmen": [
+      {
+       "text": "Blech S235JR, R_e 235 MPa (DX51D+Z: 140 MPa unterer Wert)",
+       "grund": "Werkstoff der Handkonstruktion: S235JR oder verzinkt"
+      },
+      {
+       "text": "Verfestigung 1,2; ungleiche Aufteilung auf die 3 Schrauben 1,5",
+       "grund": "grobe Faktoren"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "7.5",
+     "titel": "Teilfuge: Oeffnung, wenn die ganze Energie dort ankommt",
+     "aufgabe": "Wie weit oeffnet sich eine Fuge, wenn die Bewegungsenergie des Bruchstuecks ganz in die Laschenbiegung geht?",
+     "gegeben": [
+      [
+       "E_\"max\"",
+       "2,41",
+       "J",
+       "Nachweise 7.1/7.2"
+      ],
+      [
+       "M_\"p\"",
+       "6404",
+       "N mm",
+       "je Lasche"
+      ],
+      [
+       "e",
+       "9,46",
+       "mm",
+       ""
+      ]
+     ],
+     "gesucht": "Biegewinkel phi, Oeffnung Delta s",
+     "formel": [
+      "phi = E_\"max\"/(2 M_\"p\") , quad Delta s = 2 e sin phi"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "phi = \"2411 N mm\"/(2 dot \"6404 N mm\") = \"10,8\"°"
+     ],
+     "ergebnis": "Delta s = \"3,5 mm\" quad (R_e 140: \"5,9 mm\")",
+     "grenzwert": "<= 10 mm",
+     "ok": true,
+     "bewertung": "Obere Schranke: tatsaechlich verteilt sich die Energie auf Durchbeulen, Band und beide Fugen. Die Fuge bleibt geschlossen verschraubt, das Bruchstueck bleibt im Blech.",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "7.6",
+     "titel": "Treffer auf den Spalt der Teilfuge",
+     "aufgabe": "Haelt die Gehaeusewand hinter dem 3-mm-Spalt ein Bruchstueck auf, das genau dort trifft?",
+     "gegeben": [
+      [
+       "tau_\"PETG\"",
+       "20",
+       "MPa",
+       "Scherfestigkeit gedruckt - ANNAHME"
+      ],
+      [
+       "t_\"W\"",
+       "4,0",
+       "mm",
+       "Wand Einlaufmodul"
+      ],
+      [
+       "d",
+       "10",
+       "mm",
+       "Kontakt"
+      ]
+     ],
+     "gesucht": "Arbeitsvermoegen der Wand",
+     "formel": [
+      "E_\"PETG\" approx tau_\"PETG\" pi d t_\"W\" dot 2 t_\"W\""
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "E_\"PETG\" = \"20 N/mm²\" dot pi dot \"10 mm\" dot \"4 mm\" dot 2 dot \"0,004 m\" = \"20,1 J\""
+     ],
+     "ergebnis": "E_\"PETG\"/E_\"max\" = \"8,3\"",
+     "grenzwert": ">= 2",
+     "ok": true,
+     "bewertung": "Der Kontakt Ø10 ist breiter als der Spalt (3 mm + 2 Biegeradien): das Bruchstueck stuetzt sich zusaetzlich auf beide Laschenwurzeln, die radial in ihrer Ebene sehr steif sind.",
+     "annahmen": [
+      {
+       "text": "PETG gedruckt τ 20 MPa",
+       "grund": "Schichthaftung, konservativ"
+      }
+     ]
+    },
+    {
      "typ": "tabelle",
-     "titel": "Containment-Geometrie",
+     "titel": "Containment-Geometrie (Handkonstruktion, Rev. 8)",
      "kopf": [
       "Groesse",
       "Wert"
      ],
      "zeilen": [
       [
-       "Blechzuschnitt (nach dem Rollen)",
-       "519,5 x 109,5 mm aus 530 x 110 mm"
+       "Halbschalen",
+       "2 x innen Ø158, t = 1,0 mm, Breite 109 mm, Laschen 20 mm, Biegung 92°"
+      ],
+      [
+       "Zuschnitt je Halbschale",
+       "281,9 x 109 mm; vorhandenes Blech 530 x 110 mm reicht fuer eine"
+      ],
+      [
+       "Verschraubung",
+       "6 x Zylinderschraube ISO 4762 M3 x 8 (8.8, verzinkt) + Sechskantmutter ISO 4032 M3 (8, verzinkt); Klemmlaenge 5 mm, Ueberstand 0,6 mm"
+      ],
+      [
+       "Lage",
+       "Laschen seitlich (links/rechts), Koepfe oben; nach hinten gegen den Stuetzkegel geschoben"
       ],
       [
        "Schulter",
@@ -2934,13 +3168,23 @@
        "ja"
       ],
       [
+       "Containmentblech (Handkonstruktion): 2 Halbschalen, 6 Schrauben, 6 Muttern, innen Ø158 = Gehaeuse, 1,0 mm, 109 mm breit, Spalt 3 mm, Laschen bis r 99 (STEP = Parameter)",
+       "(Ø158.0/160.0, Breite 109.0, Spalt 3.00, Laschen r 99.0, 12 Bohrungen)",
+       "ja"
+      ],
+      [
        "Glocke im Nabenmantel: radial >= 2,5 mm (auch am Magnetring)",
        "(2.50 mm am Ring, 5.00 mm am Mantel)",
        "ja"
       ],
       [
+       "Containment: Schulter >= t + 1 mm; Teilfuge haelt (Schraube und Kopf-/Mutterdurchzug SF >= 2, Fuge oeffnet sich <= 10 mm auch bei Re 140 MPa, PETG-Wand hinter dem Spalt SF >= 2)",
+       "(Schraube 812 N, SF 3.8; Oeffnung 3.5/5.9 mm; PETG SF 8.3)",
+       "ja"
+      ],
+      [
        "Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)",
-       "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.46 mm, Einfederung 0.97 / 2.31 mm)",
+       "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.51 mm, Einfederung 1.00 / 2.36 mm)",
        "ja"
       ],
       [
@@ -3083,7 +3327,7 @@
       ],
       [
        "Abgestuetzte Masse",
-       "2,60 kg, Einfederung 0,97 mm, Last vorn 47 %"
+       "2,67 kg, Einfederung 1,00 mm, Last vorn 48 %"
       ]
      ],
      "fuss": null,
@@ -3107,38 +3351,38 @@
       [
        "x quer",
        "6,7",
-       "8,9",
-       "13,60"
+       "8,8",
+       "13,71"
       ],
       [
        "y vertikal",
-       "16,2",
-       "20,2",
-       "5,67"
+       "16,1",
+       "19,9",
+       "5,70"
       ],
       [
        "Gieren um y",
-       "16,8",
-       "22,3",
-       "5,47"
+       "16,5",
+       "22,2",
+       "5,57"
       ],
       [
        "Rollen um z (Achse)",
-       "17,8",
-       "25,0",
-       "5,15"
+       "17,5",
+       "24,6",
+       "5,25"
       ],
       [
        "z axial",
-       "20,2",
-       "26,3",
-       "4,54"
+       "19,9",
+       "25,9",
+       "4,61"
       ],
       [
        "z axial",
-       "24,8",
-       "34,3",
-       "3,70"
+       "24,6",
+       "34,0",
+       "3,73"
       ]
      ],
      "fuss": null,
@@ -3158,13 +3402,13 @@
       ],
       [
        "f_\"max\"",
-       "24,8",
+       "24,6",
        "Hz",
        "nominal"
       ],
       [
        "f_\"max,o\"",
-       "34,3",
+       "34,0",
        "Hz",
        "obere Abschaetzung"
       ]
@@ -3175,9 +3419,9 @@
      ],
      "quelle": "[Gross]",
      "einsetzen": [
-      "eta = \"91,7\"/\"24,8\" = \"3,70\" , quad eta_\"o\" = \"2,67\""
+      "eta = \"91,7\"/\"24,6\" = \"3,73\" , quad eta_\"o\" = \"2,70\""
      ],
-     "ergebnis": "eta = \"3,70\"",
+     "ergebnis": "eta = \"3,73\"",
      "grenzwert": ">= 3 nominal, >= 2,5 obere Abschaetzung",
      "ok": true,
      "bewertung": "Beim Hochlauf wird der Resonanzbereich unter ca. 1800 1/min schnell durchfahren.",
@@ -3191,7 +3435,7 @@
      "gegeben": [
       [
        "m",
-       "5,26",
+       "5,33",
        "kg",
        "Geraet mit Kasten (CAD + Kaufteile)"
       ],
@@ -3203,7 +3447,7 @@
       ],
       [
        "a_\"min\"",
-       "107",
+       "108",
        "mm",
        "kleinster Hebel zur Kippkante"
       ],
@@ -3234,10 +3478,10 @@
      "einsetzen": [
       "\"alle Kippkanten der Fussplatten-/Kastenkontur, Schub auf Achshoehe\" \"169 mm\""
      ],
-     "ergebnis": "S_\"Schub\" = \"8,6\" , quad S_\"Moment\" = \"7,1\" , quad S_\"beides\" = \"7,1\" , quad S_\"Rutsch\" = \"3,5\"",
+     "ergebnis": "S_\"Schub\" = \"8,7\" , quad S_\"Moment\" = \"7,2\" , quad S_\"beides\" = \"7,1\" , quad S_\"Rutsch\" = \"3,6\"",
      "grenzwert": ">= 3 / 3 / 2 / 2",
      "ok": true,
-     "bewertung": "Ventilator allein (Kasten abgezogen): Moment-Sicherheit 1,6 -> nur mit angestecktem Kasten betreiben.",
+     "bewertung": "Ventilator allein (Kasten abgezogen): Moment-Sicherheit 1,7 -> nur mit angestecktem Kasten betreiben.",
      "annahmen": [
       {
        "text": "Reibbeiwert TPU-Fuss/Tisch 0,3",
@@ -3271,7 +3515,7 @@
       ],
       [
        "m",
-       "5,26",
+       "5,33",
        "kg",
        "Geraet mit Kasten und Not-Aus-Platte"
       ],
@@ -3294,8 +3538,8 @@
      ],
      "quelle": "[Gross]",
      "einsetzen": [
-      "S_\"Kipp\" = (\"51,6 N\" dot \"165 mm\" + \"100 N\" dot \"430 mm\")/(\"50 N\" dot \"104 mm\")",
-      "S_\"Rutsch\" = (\"0,30\" dot (\"51,6 N\" + \"100 N\"))/\"50 N\""
+      "S_\"Kipp\" = (\"52,3 N\" dot \"164 mm\" + \"100 N\" dot \"430 mm\")/(\"50 N\" dot \"104 mm\")",
+      "S_\"Rutsch\" = (\"0,30\" dot (\"52,3 N\" + \"100 N\"))/\"50 N\""
      ],
      "ergebnis": "S_\"Kipp\" = \"9,9\" , quad S_\"Rutsch\" = \"0,91\" quad (mu_\"noetig\" = \"0,33\")",
      "grenzwert": "S_Kipp >= 1,5 (Pruefskript); Rutschen informativ",
@@ -3324,7 +3568,7 @@
       ],
       [
        "Kastendeckel",
-       "155",
+       "147",
        "dto."
       ],
       [
@@ -3334,11 +3578,11 @@
       ],
       [
        "Kasten auf den Fuessen",
-       "2002",
+       "1996",
        "dto."
       ]
      ],
-     "fuss": "Kleinste Plattenfrequenz 155 Hz liegt ueber 1,5·f_rot: keine Resonanz der Aufstellung im Betrieb.",
+     "fuss": "Kleinste Plattenfrequenz 147 Hz liegt ueber 1,5·f_rot: keine Resonanz der Aufstellung im Betrieb.",
      "breiten": null
     }
    ]
@@ -3553,6 +3797,119 @@
      "breiten": null
     },
     {
+     "typ": "nachweis",
+     "nr": "11.4",
+     "titel": "Lueftung Steuerkasten mit Touchdisplay (Rev. 8)",
+     "aufgabe": "Wie warm wird der Kasten mit dem Display im Deckel, und bleibt das Display unter seiner Betriebsgrenze?",
+     "gegeben": [
+      [
+       "P_\"DC\"",
+       "263",
+       "W",
+       "Motor 1,2 n + Steuerung + Display"
+      ],
+      [
+       "eta_\"NT\"",
+       "0,88",
+       "",
+       "LRS-350-24"
+      ],
+      [
+       "P_\"Disp\"",
+       "1,0",
+       "W",
+       "Display - ANNAHME"
+      ],
+      [
+       "dot V",
+       "2,0",
+       "l/s",
+       "Netzteil-Luefter im Kasten - ANNAHME"
+      ],
+      [
+       "T_\"R\"",
+       "30",
+       "°C",
+       "Raum - ANNAHME"
+      ],
+      [
+       "T_\"max\"",
+       "60",
+       "°C",
+       "Display - ANNAHME"
+      ]
+     ],
+     "gesucht": "Waerme im Kasten, Uebertemperatur, Displaytemperatur",
+     "formel": [
+      "P = P_\"DC\" (1/eta_\"NT\" - 1) + P_\"St\" + P_\"Disp\" , quad Delta T = P/(rho c_p dot V) , quad T_\"Disp\" = T_\"R\" + Delta T + Delta T_\"eigen\""
+     ],
+     "quelle": "[VDI]",
+     "einsetzen": [
+      "P = \"263 W\" dot (1/\"0,88\" - 1) + \"2\" + \"1\" = \"38,8 W\" quad (\"Nennpunkt\" \"23,9 W\")",
+      "Delta T = \"38,8 W\"/(\"1,16 kg/m³\" dot \"1007 J/(kg K)\" dot \"0,002 m³/s\") = \"16,6 K\" quad (\"Nennpunkt\" \"10,2 K\")"
+     ],
+     "ergebnis": "T_\"Disp\" = \"30\" + \"16,6\" + \"5\" = \"51,6 °C\"",
+     "grenzwert": "Delta T <= 20 K, T_Disp <= 60 °C",
+     "ok": true,
+     "bewertung": "Das Display bringt 4 % der Waerme im Kasten. Ohne Luefter fuehren die Schlitze (A_eff 1230 mm², Kaminhoehe 78 mm) bei 20 K nur 5,5 W ab: im Betrieb laeuft der thermisch gesteuerte Netzteil-Luefter; faellt er aus, schaltet der Uebertemperaturschutz des Netzteils ab.",
+     "annahmen": [
+      {
+       "text": "Display 1 W (Beleuchtung + Logik)",
+       "grund": "4-Zoll-TFT, 5 V"
+      },
+      {
+       "text": "Luefterstrom 2 l/s im Kasten",
+       "grund": "frei ca. 4 l/s, Haelfte wirksam"
+      },
+      {
+       "text": "Raum hoechstens 30 °C",
+       "grund": ""
+      },
+      {
+       "text": "Display bis 60 °C",
+       "grund": "guenstige TFT 60-70 °C"
+      }
+     ]
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Touchdisplay: flach im Deckel oder schraege Konsole (Ablesbarkeit vom Bedienplatz)",
+     "kopf": [
+      "Fall",
+      "Winkel zur Displaynormalen",
+      "Kennwerte (40 px)",
+      "kleinster Text (24 px)"
+     ],
+     "zeilen": [
+      [
+       "sitzend, flach (Auge 450 mm ueber dem Tisch)",
+       "47°",
+       "33'",
+       "20'"
+      ],
+      [
+       "stehend, flach (Auge 700 mm)",
+       "33°",
+       "30'",
+       "18'"
+      ],
+      [
+       "sitzend, Konsole 30°",
+       "17°",
+       "46'",
+       "28'"
+      ],
+      [
+       "Grenze",
+       "<= 60° (IPS)",
+       ">= 20'",
+       ">= 16' (ISO 9241-303)"
+      ]
+     ],
+     "fuss": "Entscheidung: flach im Deckel. Alle Werte innerhalb der Grenzen, wenn das Panel IPS ist (ANNAHME, Messliste); der Deckel bleibt ein Druckteil ohne Stuetzen, nichts steht ueber, die kurze Touch-Bestaetigung geht auf einer waagerechten Flaeche am sichersten. Bei einem TN-Panel (nur ca. 40°) waere eine Konsole noetig. Bedienplatz 350 mm vor der Kastenkante (ANNAHME).",
+     "breiten": null
+    },
+    {
      "typ": "text",
      "titel": null,
      "text": "230-V-Verdrahtung nur durch oder unter Abnahme einer Elektrofachkraft; Pruefung nach DIN VDE 0701-0702 (docs/Elektroschema.md Abschnitt 6). Diese Rechnung ist eine Bemessung, keine Pruefung."
@@ -3619,7 +3976,7 @@
        "SLS",
        "PA12",
        "1",
-       "28,7",
+       "28,6",
        "rotiert (Fliehkraft, Kap. 6): SLS-PA12 nahezu isotrop, keine Schichtgrenzen quer zur Fliehkraft, gleichmaessige Masse (Auswuchten Kap. 10), Toleranz ISO 2768-f"
       ],
       [
@@ -3781,7 +4138,7 @@
        "FDM",
        "PETG",
        "1",
-       "258,8",
+       "239,6",
        "groesser als der SLS-Bauraum (238 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
       ],
       [
@@ -4162,13 +4519,13 @@
       ],
       [
        "f_\"Daempfer\"",
-       "0,97",
+       "1,00",
        "mm",
        "Einfederung Ventilator (Kap. 10)"
       ],
       [
        "f_\"1,2\"",
-       "2,31",
+       "2,36",
        "mm",
        "Einfederung bei Daempferwand 1,2 mm (Steifigkeit ~ t³)"
       ],
@@ -4185,9 +4542,9 @@
      ],
      "quelle": "[Konvention]",
      "einsetzen": [
-      "\"3,0 mm\" >= \"1,83 mm\" , quad \"3,0 mm\" >= \"2,46 mm\""
+      "\"3,0 mm\" >= \"1,83 mm\" , quad \"3,0 mm\" >= \"2,51 mm\""
      ],
-     "ergebnis": "\"Reserve\" \"0,54 mm\"",
+     "ergebnis": "\"Reserve\" \"0,49 mm\"",
      "grenzwert": "s_r >= Kette",
      "ok": true,
      "bewertung": "Axial 4,0 mm >= 1,7 mm (Schub, Waermedehnung 361 mm x 20 K, Stellen). Diffusoreintritt Ø161 gegen Stutzen Ø155,2: 2,90 mm Reserve, auch beim groessten Versatz keine Kante gegen den Strom. Nach dem Aufstellen mit Unterlegplatten ausrichten (Spalt rundum gleich, Montageanleitung).",
@@ -4269,7 +4626,7 @@
       ],
       [
        "m",
-       "2,60",
+       "2,67",
        "kg",
        "abgestuetzte Masse neu (Kap. 10)"
       ]
@@ -4280,9 +4637,9 @@
      ],
      "quelle": "[Bericht]",
      "einsetzen": [
-      "z_S = \"148,5 mm\" , quad z_\"Daempfer\" = \"144,0 mm\""
+      "z_S = \"146,9 mm\" , quad z_\"Daempfer\" = \"144,0 mm\""
      ],
-     "ergebnis": "f_\"max\" = \"24,8 Hz\" (\"obere Schaetzung\" \"34,3 Hz\") , quad \"vorn\" \"47 %\"",
+     "ergebnis": "f_\"max\" = \"24,6 Hz\" (\"obere Schaetzung\" \"34,0 Hz\") , quad \"vorn\" \"48 %\"",
      "grenzwert": "f_max nominal < 30 Hz, |z_S - z_D| <= 5 mm, Lastanteil 40-60 %",
      "ok": true,
      "bewertung": "Kippen, Rutschen und Daempferspannung des Geraets sind in Kap. 10 mit der neuen Masse gerechnet (Gitterschrauben M3 x 12: Einschraubtiefe 5,0 mm statt 4,0 mm).",
@@ -4368,7 +4725,7 @@
    "bloecke": [
     {
      "typ": "tabelle",
-     "titel": "Pruefskript [Pruefskript]: 157/157 bestanden",
+     "titel": "Pruefskript [Pruefskript]: 175/175 bestanden",
      "kopf": [
       "Nr",
       "Pruefung",
@@ -4660,660 +5017,768 @@
       ],
       [
        "48",
+       "Containmentblech (Handkonstruktion): 2 Halbschalen, 6 Schrauben, 6 Muttern, innen Ø158 = Gehaeuse, 1,0 mm, 109 mm breit, Spalt 3 mm, Laschen bis r 99 (STEP = Parameter)",
+       "(Ø158.0/160.0, Breite 109.0, Spalt 3.00, Laschen r 99.0, 12 Bohrungen)",
+       "ja"
+      ],
+      [
+       "49",
+       "Blech deckt Laufrad + je eine mittlere Sehne ab (nach hinten gegen den Stuetzkegel geschoben)",
+       "(Blech z 20.9-129.9, verlangt 21.5-129.5, Luft zur Schulter 1.4 mm)",
+       "ja"
+      ],
+      [
+       "50",
+       "Halbschalen liegen auf dem Einlaufmodul an, ohne Durchdringung (auch Schrauben/Muttern)",
+       "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)",
+       "ja"
+      ],
+      [
+       "51",
+       "Laschen, Schrauben und Muttern seitlich frei: >= 5 mm zu allen anderen Teilen (Traeger 20, Steuerkasten, Kabelstrebe/Stator-Heckmodul, Zugentlastungen, Austrittsdiffusor, Kupplung)",
+       "(06_stator_heckmodul 17.6, 20_ventilatortraeger 20.0, 17_aderkrone_ventilator 20.9, 15_klemmring_ventilator 23.9 mm)",
+       "ja"
+      ],
+      [
+       "52",
+       "Laschenschrauben M3 x 8 mit Mutter: Klemmlaenge 1 + 3 + 1 mm + Mutter 2,4 mm, Ueberstand >= 1 Gang",
+       "(Ueberstand 0.6 mm; Schraube/Mutter zum Einlaufmodul 6.8 mm)",
+       "ja"
+      ],
+      [
+       "53",
        "Diffusionszahl Rotor < 0,45 (alle Schnitte)",
        "(max 0.412)",
        "ja"
       ],
       [
-       "49",
+       "54",
        "Diffusionszahl Stator < 0,45 (alle Schnitte)",
        "(max 0.434)",
        "ja"
       ],
       [
-       "50",
+       "55",
        "de Haller Rotor >= 0,72",
        "(min 0.720)",
        "ja"
       ],
       [
-       "51",
+       "56",
        "de Haller Stator >= 0,70 (Leitrad: Diffusionszahl massgebend, Bericht 7)",
        "(min 0.711, Nabe)",
        "ja"
       ],
       [
-       "52",
+       "57",
        "Solidity Rotor Nabe 1,0-1,3 / Spitze 0,6-0,8",
        "",
        "ja"
       ],
       [
-       "53",
+       "58",
        "Schaufelzahlen teilerfremd",
        "(9/13)",
        "ja"
       ],
       [
-       "54",
+       "59",
        "Drall an der Nabe kleiner als U (beta2 > 0), Starrkoerperanteil F = VORTEX_SHARE",
        "(F = 0.40, Marge 46.2 %, beta2 Nabe 24.3 Grad)",
        "ja"
       ],
       [
-       "55",
+       "60",
        "Axialgeschwindigkeit an der Nabe hinter Rotor/Leitrad >= 0,6 C_a1 (keine Ablösezone)",
        "(C_a2 17.7, C_a3 14.2 m/s, C_a1 20.7 m/s)",
        "ja"
       ],
       [
-       "56",
+       "61",
        "Stufe - Einbauverluste = Vorgabe bei Nenndrehzahl (eta_Stufe, Abschnitt 8)",
        "(288.9 - 38.9 = 250.0 Pa bei 5500 1/min, eta_Stufe 0.721)",
        "ja"
       ],
       [
-       "57",
+       "62",
        "Auslassgitter fingersicher (ISO 13857: Schlitz <= 12 mm, Abstand zum Rotor >= 100 mm)",
        "(12 mm, 239 mm; Verlust 31.0 Pa)",
        "ja"
       ],
       [
-       "58",
+       "63",
        "Einlaufschutz fingersicher (ISO 13857: Schlitz <= 8 mm, Abstand zu bewegten Teilen >= 20 mm)",
        "(8 mm, Spinnerspitze 38 mm, Schaufeln 86 mm)",
        "ja"
       ],
       [
-       "59",
+       "64",
        "Einlaufschutz: Duese + Gitter verlieren weniger als ein scharfkantiger Eintritt",
        "(Gitter 14.0 + Duese 5.0 = 19.0 Pa gegen 84 Pa)",
        "ja"
       ],
       [
-       "60",
+       "65",
        "Simulation (Viewer): Betriebspunkt mit Kanal = Auslegungspunkt (phi 1 +- 1 %)",
        "(phi 1.000)",
        "ja"
       ],
       [
-       "61",
+       "66",
        "Simulation: beide Betriebspunkte im Gueltigkeitsbereich der Kennlinie",
        "(gueltig phi 0.82-1.36; Kanal 1.00, frei 1.05)",
        "ja"
       ],
       [
-       "62",
+       "67",
        "Spannungsgrenze unter Last (24 V, R_max) ueber der 1,2-fachen Drehzahl",
        "(6800 1/min)",
        "ja"
       ],
       [
-       "63",
+       "68",
        "Kuehlstrom ueber den Regler 2-3 l/s bei Nenndrehzahl",
        "(2.62 l/s)",
        "ja"
       ],
       [
-       "64",
+       "69",
        "Erwaermung der Kuehlluft <= 10 K bei Verlust Motor + Regler (Etappe 1)",
        "(9.7 K bei 29.0 W; 1,2 n: 13.9 K kurzzeitig)",
        "ja"
       ],
       [
-       "65",
+       "70",
        "Druckbilanz: Kuehlluft tritt am Mantelende aus, nicht ein (Leckage >= 0)",
        "(Raum hinter der Glocke +0.5 Pa, Leckage 0.18 l/s)",
        "ja"
       ],
       [
-       "66",
+       "71",
        "Einfluss auf den Ventilator <= 1 % des Drucks (Rueckstrom um das Leitrad + Hutzen)",
        "(1.52 + 0.74 Pa, Pumpleistung 0.74 W)",
        "ja"
       ],
       [
-       "67",
+       "72",
        "Austrittsdrall: Zustroemwinkel Leitrad in der Nabenschicht aendert sich <= 5 Grad",
        "(27.7 -> 30.9 Grad, c_u 14.6 gegen 9.3 m/s)",
        "ja"
       ],
       [
-       "68",
+       "73",
        "Austritte symmetrisch (Anzahl Vielfaches der Taschen) -> keine Unwucht",
        "(9 Austritte, 3 Taschen)",
        "ja"
       ],
       [
-       "69",
+       "74",
        "Pruefstueck 13: drei Nuten, Spiel je Seite aufsteigend (1/2/3 Punkte)",
        "(0.080 / 0.125 / 0.180 mm)",
        "ja"
       ],
       [
-       "70",
+       "75",
        "Schaufelfuss/-nut Spiel pro Seite im Bereich von Pruefstueck 13",
        "(0.125 mm)",
        "ja"
       ],
       [
-       "71",
+       "76",
        "Zentrierbund-Spiel im Durchmesser 0,10-0,20 mm",
        "",
        "ja"
       ],
       [
-       "72",
+       "77",
        "Schwerpunkt Laufrad auf der Achse (|x|,|y| < 0,05 mm)",
        "",
        "ja"
       ],
       [
-       "73",
+       "78",
        "Sicherheitsfaktor >= 4 an allen Nachweisstellen",
        "(min 8.1)",
        "ja"
       ],
       [
-       "74",
+       "79",
        "SLS-Mindestwand 1,5 mm an tragenden Stellen (Nabe/Rotoradapter-Taschen)",
        "",
        "ja"
       ],
       [
-       "75",
+       "80",
        "Netzteilspannung im 6S-Bereich (<= 25,2 V)",
        "(24.0 V)",
        "ja"
       ],
       [
-       "76",
+       "81",
        "Strom bei 1,2 n <= Motor-Dauerstrom und <= Netzteil",
        "(10.8 A)",
        "ja"
       ],
       [
-       "77",
+       "82",
        "Leistung bei 1,2 n <= halbe Motor-Maximalleistung",
        "(260 W / 630 W)",
        "ja"
       ],
       [
-       "78",
+       "83",
        "Aussteuerung bei Nenndrehzahl unter Last 70-85 %",
        "(74.0 %, 8.1 A)",
        "ja"
       ],
       [
-       "79",
+       "84",
        "1,2-fache Drehzahl bei 24 V unter Last erreichbar (R bis 0,15 Ohm, Aussteuerung <= 97 %)",
        "(21.4 / 22.5 V, 89 / 94 %)",
        "ja"
       ],
       [
-       "80",
+       "85",
        "Pessimistisch (eta_Stufe 0,62): 250 Pa innerhalb der Drehzahlreserve",
        "(6008 1/min, 196 W, Aussteuerung 85 %)",
        "ja"
       ],
       [
-       "81",
+       "86",
        "Glocke im Nabenmantel: radial >= 2,5 mm (auch am Magnetring)",
        "(2.50 mm am Ring, 5.00 mm am Mantel)",
        "ja"
       ],
       [
-       "82",
+       "87",
+       "Lochkreis Glocke passt zur Messung (8,5 mm zwischen benachbarten Loechern, +-0,1 mm)",
+       "(Lochkreis 12.0 -> 8.49 mm, gemessen 8.5 mm)",
+       "ja"
+      ],
+      [
+       "88",
+       "Glockenschrauben auf Lochkreis 12: Koepfe Ø5,5 frei (Steg zwischen den Senkungen Ø6 >= 1,5 mm), Restwand Durchgangsloch/Wellenbohrung und Senkung/Mittelbohrung Ø3 >= 1,5 mm (SLS), Kopfsenkung >= 2 mm vor der Wellenbohrung",
+       "(Kopfabstand 2.99 mm, Steg Senkungen 2.49 mm, Restwand 2.27 / 1.50 mm, Senkungsgrund z -4.5 / Sackbohrung ab z 0.0)",
+       "ja"
+      ],
+      [
+       "89",
+       "Glockenschraube M3 x 14: Einschraubtiefe 2,0 mm bis Gewindetiefe - 0,5 mm (ANNAHME 3 mm, Wicklung dahinter: nie durchschrauben), Kopf ganz versenkt",
+       "(Einschraubtiefe 2.5 mm von max. 3.0 mm, Kopf 0.5 mm unter der Zapfenstirn)",
+       "ja"
+      ],
+      [
+       "90",
+       "Welle Ø4 in der Sackbohrung: ganzer Ueberstand 6 mm traegt, Luft am Wellenende >= 0,5 mm, Fuehrungslaenge >= 1 d",
+       "(Bohrung 7.0 mm tief, Luft 1.0 mm)",
+       "ja"
+      ],
+      [
+       "91",
+       "Freigang Motorwelle / Spinner >= 3 mm (Welle endet im Rotoradapter)",
+       "(34.0 mm)",
+       "ja"
+      ],
+      [
+       "92",
+       "Wuchten: Rotoradapter mit Lochbild 4 x 90 Grad, Schwerpunkt auf der Achse (<= 0,01 mm)",
+       "(0.0 µm)",
+       "ja"
+      ],
+      [
+       "93",
        "Flash-Anschluss und Reverse-Schalter im Mittelfenster (durch die Statornabe erreichbar)",
        "(Fenster r = 8.0 mm, ANNAHME-Lage pruefen)",
        "ja"
       ],
       [
-       "83",
+       "94",
        "Kabelkanal Fuellgrad <= 45 %",
        "(48 von 115 mm2 = 42 %)",
        "ja"
       ],
       [
-       "84",
+       "95",
        "Strebe umschliesst den Kabelkanal (Wand >= 1,6 mm)",
        "(Restwand min 1.90 mm)",
        "ja"
       ],
       [
-       "85",
+       "96",
        "Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
-       "(max 24.8 Hz, Faktor 3.70)",
+       "(max 24.6 Hz, Faktor 3.73)",
        "ja"
       ],
       [
-       "86",
+       "97",
        "Obere Abschaetzung (Haut x1,3, 68D E_XY x1,2): Faktor >= 2,5 (Isolation wirksam)",
-       "(max 34.3 Hz, Faktor 2.67)",
+       "(max 34.0 Hz, Faktor 2.70)",
        "ja"
       ],
       [
-       "87",
+       "98",
        "Kanalwand: alle Stufen 0..0,3 mm und nur nach aussen (inkl. Toleranz)",
        "(+0.20, +0.10, +0.15, +0.20 mm)",
        "ja"
       ],
       [
-       "88",
+       "99",
        "Silikonhaut ohne Stuetze bei 300 Pa: Einbeulung <= 0,3 mm, Wand bleibt >= Diffusorradius",
        "(0.205 mm, r min 75.09 >= 75.00 mm, freie Spannweite 28 mm)",
        "ja"
       ],
       [
-       "89",
+       "100",
        "Haut bleibt umlaufend gespannt: Umfangsvorspannung >= 1,5 x Ringdruck p*R (keine Falten)",
        "(Faktor 2.24)",
        "ja"
       ],
       [
-       "90",
+       "101",
        "Adern nicht mit der Haut verbunden: radial frei (Luft - Toleranz >= 0,15 mm), lastfrei, keine Steifigkeit",
        "(Luft 0.80 mm, Toleranz 0.10 mm)",
        "ja"
       ],
       [
-       "91",
+       "102",
        "Ausrichttoleranz Kupplung: Adern bleiben bei radialem Versatz frei (Luft - Versatz - Toleranz >= 0,15 mm)",
        "(0.80 - 0.50 - 0.10 mm; Fuehlerlehre 0.3 mm muss durchgehen)",
        "ja"
       ],
       [
-       "92",
-       "Containment: Blech 1,0 mm, Schulter >= t + 1 mm, Zuschnitt aus dem bestellten Blech",
-       "(t 1.00, Schulter 2.0 mm, Zuschnitt 520 x 109.5 aus 530 x 110 mm)",
+       "103",
+       "Containment: Schulter >= t + 1 mm; Teilfuge haelt (Schraube und Kopf-/Mutterdurchzug SF >= 2, Fuge oeffnet sich <= 10 mm auch bei Re 140 MPa, PETG-Wand hinter dem Spalt SF >= 2)",
+       "(Schraube 812 N, SF 3.8; Oeffnung 3.5/5.9 mm; PETG SF 8.3)",
        "ja"
       ],
       [
-       "93",
+       "104",
        "Dichtnut 5,5 x 1,5 an allen Dichtstellen, innerhalb des Lochkreises, >= 1 mm zu den Bohrungen",
        "(Band 5 x 3, Verpressung 50 %, Modulflansch r 78.5-84.0, Zentrierbund r 78.0)",
        "ja"
       ],
       [
-       "94",
+       "105",
        "Hautvariante = weichste mit Einbeulung <= 0,3 mm ohne Stuetze (Variantenvergleich, Bericht 16.2)",
        "(Silikon 1,0 mm 40 A, ohne Stuetze, w 0.206 mm)",
        "ja"
       ],
       [
-       "95",
+       "106",
        "Adern A/B beruehren sich nicht (lichter Abstand - Verdrehung beim Anlauf >= 3 mm)",
        "(11.8 - 0.64 mm)",
        "ja"
       ],
       [
-       "96",
+       "107",
        "Aderkronen A/B axial trennbar (2 x Astspreizung + Aderbreite + 1 mm <= halbe Teilung, keine Verhakung)",
        "(22.0 <= 24.0 mm)",
        "ja"
       ],
       [
-       "97",
+       "108",
        "Aderspitzen zum Gegenbund: Luft - axiale Verschiebung >= 2 mm",
        "(4.0 - 0.16 mm)",
        "ja"
       ],
       [
-       "98",
+       "109",
        "Kupplung: Masse <= 1/3 von Rev. 3 (585 g)",
        "(147 g = 25 %)",
        "ja"
       ],
       [
-       "99",
+       "110",
        "Klemmringe PETG <= 10 mm hoch",
        "(8 mm)",
        "ja"
       ],
       [
-       "100",
+       "111",
        "Kupplung kurz: Baulaenge Diffusor -> Einlauf <= 50 mm (Rev. 3: 130,8 mm)",
        "(50.0 mm)",
        "ja"
       ],
       [
-       "101",
+       "112",
        "Daempfer: Einfederung <= 2 mm, Last vorn/hinten 40-60 %",
-       "(0.97 mm, vorn 47 %)",
+       "(1.00 mm, vorn 48 %)",
        "ja"
       ],
       [
-       "102",
+       "113",
        "Daempfer axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
-       "(Schwerpunkt z 148.5, Daempfermitte 144.0)",
+       "(Schwerpunkt z 146.9, Daempfermitte 144.0)",
        "ja"
       ],
       [
-       "103",
+       "114",
        "Daempfer-Dauerspannung (Gewicht + Schub + Unterdruckzug) <= 5 MPa (0,45 Rm_Z, Kriechen)",
-       "(4.49 MPa)",
+       "(4.54 MPa)",
        "ja"
       ],
       [
-       "104",
+       "115",
        "Daempfer-Spannung kurzzeitig mit Anlaufmoment (40 A) <= 7,8 MPa (0,7 Rm_Z)",
-       "(6.73 MPa)",
+       "(6.78 MPa)",
        "ja"
       ],
       [
-       "105",
+       "116",
        "Sockel/Traeger ohne Verbindung zur Kanalseite (Abstand > 5 mm)",
        "(58.5 mm)",
        "ja"
       ],
       [
-       "106",
+       "117",
        "ADXL345-Sockel ueber dem Leitrad (steifer Weg zum Motorlager), Platine passt",
        "(Sockel z 17-43, Leitrad z 5-40 ab Statorstirn)",
        "ja"
       ],
       [
-       "107",
+       "118",
        "DS18B20-Bohrung im Motoradapter: Wand >= 1,5 mm zu Augen/Kopfsenkungen, von der Statornabe erreichbar",
        "(Wand min 2.3 mm)",
        "ja"
       ],
       [
-       "108",
+       "119",
        "Kanalstufen steigen auch, wenn die TPU-Kronen nicht schrumpfen (Vorhalt bleibt im Mass)",
        "(75.000 -> 75.275 -> 75.300 -> 75.525 -> 75.650)",
        "ja"
       ],
       [
-       "109",
+       "120",
        "Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
-       "(10813 Stellungen, 10641 Schnitttests)",
+       "(10479 Stellungen, 13515 Schnitttests)",
        "ja"
       ],
       [
-       "110",
+       "121",
        "Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
        "(Rastverbindungen Kanaldeckel, Fuesse, Rastarm Kasten 24x elastisch, max 1546 mm3)",
        "ja"
       ],
       [
-       "111",
+       "122",
        "Explosion bei 100 %: jedes Teil steht frei (Abstand >= 3 mm)",
        "(min 4.2 mm, 39_unterlegplatte_2_1)",
        "ja"
       ],
       [
-       "112",
+       "123",
        "Achshoehe 150-170 mm ueber dem Tisch (Parameter AXIS_HEIGHT)",
        "(169 mm)",
        "ja"
       ],
       [
-       "113",
+       "124",
        "Kippen durch Schub (4,4 N auf Achshoehe), alle Kanten: Sicherheit >= 3",
-       "(SF 8.6)",
+       "(SF 8.7)",
        "ja"
       ],
       [
-       "114",
+       "125",
        "Kippen durch Anlauf-/Bremsmoment (1.19 N*m, 40 A), alle Kanten: Sicherheit >= 3",
-       "(SF 7.1)",
+       "(SF 7.2)",
        "ja"
       ],
       [
-       "115",
+       "126",
        "Kippen Moment + Schub gleichzeitig: Sicherheit >= 2",
        "(SF 7.1)",
        "ja"
       ],
       [
-       "116",
+       "127",
        "Kippwinkel (Schwerpunkt ueber die naechste Kante) >= 20 Grad in alle Richtungen",
-       "(49 Grad, Hebel 107 mm)",
+       "(48 Grad, Hebel 108 mm)",
        "ja"
       ],
       [
-       "117",
+       "128",
        "Rutschen (mu = 0,3) unter Schub: Sicherheit >= 2",
-       "(SF 3.5)",
+       "(SF 3.6)",
        "ja"
       ],
       [
-       "118",
+       "129",
        "Eigenfrequenzen Aufstellung >= 1,5 x Drehfrequenz (Fussplatte, Kastendeckel, Boden, Kasten auf Fuessen)",
-       "(min 155 Hz: Platte 160, Deckel 155, Boden 174, Fuesse 2002 Hz)",
+       "(min 147 Hz: Platte 160, Deckel 147, Boden 174, Fuesse 1996 Hz)",
        "ja"
       ],
       [
-       "119",
+       "130",
        "Steuerkasten ein Druckteil, alle Aufstellungsteile <= 240 mm (P2S)",
        "(max 238.0 mm)",
        "ja"
       ],
       [
-       "120",
+       "131",
        "Schiene/Nut: Spiel 0,1-0,5 mm, keine Durchdringung, Zahn hinter dem Nocken",
        "(0.21 mm)",
        "ja"
       ],
       [
-       "121",
+       "132",
        "Kasten beruehrt den Ventilator nicht (Daempfer werden nicht ueberbrueckt, >= 5 mm)",
        "(12.5 mm)",
        "ja"
       ],
       [
-       "122",
+       "133",
        "Netzteilluefter frei: Deckel/Rippen >= 20 mm ueber dem Netzteil, Schlitze darueber",
        "(22.0 mm)",
        "ja"
       ],
       [
-       "123",
+       "134",
        "Netzteilschrauben M4 x 8 + Scheibe 0,8 (Kopf 3 mm versenkt): Einschraubtiefe <= 3 mm (Datenblatt L = 3)",
        "(2.2 mm)",
        "ja"
       ],
       [
-       "124",
+       "135",
        "C14: >= 15 mm frei hinter dem Einbaustecker, Sicherungslade aussen ziehbar",
        "(frei)",
        "ja"
       ],
       [
-       "125",
+       "136",
        "C14-Ausschnitt in der Wanddicke des Pruefteils (1,5/2,0/2,5 mm)",
        "(2.0 mm, Ausschnitt 47.4 x 27.7 mm)",
        "ja"
       ],
       [
-       "126",
+       "137",
        "GX12: Wanddicke <= zulaessige Wand (ANNAHME 4 mm, messen)",
        "(2.5 <= 4.0 mm, Loch Ø12.2)",
        "ja"
       ],
       [
-       "127",
+       "138",
        "Geraetesicherung T5A: Nennstrom >= 1,25 x Eingangsstrom (230 V), Einschaltstoss <= 0,3 I2t",
        "(4.5 >= 4.25 A; 5.4 <= 12 A2s)",
        "ja"
       ],
       [
-       "128",
+       "139",
        "AWG 12 traegt die Netzteil-Strombegrenzung (140 %) dauernd; XT60 30 A",
        "(20.4 A <= 25 A)",
        "ja"
       ],
       [
-       "129",
+       "140",
        "ESP32-Antenne am Kastenrand (<= 5 mm zur Wand), >= 30 mm vom Netzteil, kein Metall darueber",
        "(Rand 2.1 mm, Netzteil 74 mm, Metall darueber: keins)",
        "ja"
       ],
       [
-       "130",
+       "141",
        "USB von aussen erreichbar: Buchse <= 3 mm hinter der Vorderwand, Oeffnung 12 x 9 mm",
        "(2.0 mm)",
        "ja"
       ],
       [
-       "131",
+       "142",
        "230 V und SELV getrennt: Haubenwand zwischen Klemme 3 und 4, Einbaustecker >= 10 mm von SELV",
        "(Barriere u 95.5, Wand 94.5..96.5; Abstand 18 mm)",
        "ja"
       ],
       [
-       "132",
+       "143",
        "Lueftungsschlitze <= 3 mm (IP2X: Pruefinger Ø12 kommt nicht hinein)",
        "(3.0 mm)",
        "ja"
       ],
       [
-       "133",
+       "144",
        "Warmluft nicht in den Ventilatoreinlass und nicht auf den ESP32: Abluft hinten, Netzteil hinten/innen",
        "(Abluft Rueckwand z 290, Einlass z -30; Netzteil bis u 130, Lochraster ab u 182)",
        "ja"
       ],
       [
-       "134",
+       "145",
+       "Display, Flachkabel und Stecker vollstaendig im Kleinspannungsbereich: >= 10 mm zur 230-V-Haube 28, zum Einbaustecker und zu den Netzteilklemmen 1-3",
+       "(Haube 19.8, C14 30.3, Klemmen_1_3 29.0 mm)",
+       "ja"
+      ],
+      [
+       "146",
+       "Blende: Anzeige-/Touchflaeche frei (>= 0,3 mm Rand), Glaskante abgedeckt (>= 0,3 mm), Glas mit 0,3-1,0 mm Luft zur Blende (kein Druck), Pfosten neben dem Glas (>= 0,3 mm)",
+       "(Rand 0.50, Glas abgedeckt 0.50, Luft 0.8, Pfosten/Glas 0.50 mm)",
+       "ja"
+      ],
+      [
+       "147",
+       "Display liegt auf den Pfosten an, ohne Durchdringung; >= 3 mm zu allen Teilen im Kasten",
+       "(Deckel 0.000 mm / 0.000 mm3; naechstes 22_steuerkasten 4.0 mm)",
+       "ja"
+      ],
+      [
+       "148",
+       "Displayschrauben M2,5 x 6: Einschraubtiefe >= 3 mm, Kernloch tief genug, Deckel oben geschlossen",
+       "(Einschraubtiefe 4.4 mm, Kernloch 6.8 mm, Restwand oben 1.5 mm)",
+       "ja"
+      ],
+      [
+       "149",
+       "Flachkabel lang genug zum Abnehmen des Deckels (Weg + Anheben), Zugentlastung am Deckel, Stecker im Kasten",
+       "(200 mm >= 85 + 100 mm; 12-polig Platzhalter)",
+       "ja"
+      ],
+      [
+       "150",
+       "Ablesbarkeit flach im Deckel vom Bedienplatz (IPS-Panel ANNAHME): Blickwinkel <= 60 Grad, Kennwerte >= 20', kleinster Text >= 16' (ISO 9241-303)",
+       "(sitzend 47 Grad / 33' / 20', stehend 33 Grad / 30' / 18'; Konsole 30 Grad: 17 Grad)",
+       "ja"
+      ],
+      [
+       "151",
+       "Lueftung Steuerkasten mit Display (Netzteil-Luefter, ANNAHME 2 l/s): Kasten <= 20 K ueber Raum, Display <= 60 Grad C auch bei 1,2 n und 30 Grad C Raum",
+       "(Waerme 24/39 W, davon Display 1 W; Kasten +10/+17 K, Display 52 Grad C)",
+       "ja"
+      ],
+      [
+       "152",
        "Not-Aus-Platte: Schiene in der Nut des Kastens, Spiel 0,1-0,5 mm, keine Durchdringung, Zahn hinter dem Nocken",
        "(0.21 mm)",
        "ja"
       ],
       [
-       "135",
+       "153",
        "Senkung M3 von unten: Kopf ganz versenkt, >= 3 mm Material darueber, Einschraubtiefe 4-7 mm (ANNAHME)",
        "(Kopf 0.4 mm unter der Unterseite, Material 4.8 mm, Einschraubtiefe 5.9 mm)",
        "ja"
       ],
       [
-       "136",
+       "154",
        "Rand fasst den Not-Aus seitlich (Spiel 0,3-1 mm, Randhoehe >= 8 mm, Stirnseiten offen fuer Kabel)",
        "(Spiel 0.5 mm, Rand 10 mm hoch, Aussparung 40 mm)",
        "ja"
       ],
       [
-       "137",
+       "155",
        "Not-Aus-Platte laesst USB, C14, XT60, GX12 (Stecker + Zugang) frei: >= 3 mm",
        "(USB 74, C14 41, XT60 28, GX12 8 mm)",
        "ja"
       ],
       [
-       "138",
+       "156",
        "Nutblock im Kasten: nur aussen an der Wand angesetzt (Wand nicht geschwaecht), >= 5 mm vor dem Bodenkanal (Leitungen zum GX12), unter dem GX12",
        "(8 mm; Block bis v 18, GX12 ab v 23.9)",
        "ja"
       ],
       [
-       "139",
+       "157",
        "Not-Aus: 100 N senkrecht + 50 N waagerecht (Bedienrichtung) am Pilz: Geraet kippt nicht, Sicherheit >= 1,5",
        "(SF 9.9; jede Richtung 2.6; Platte allein 0.7; Pilz 104 mm ueber dem Tisch)",
        "ja"
       ],
       [
-       "140",
+       "158",
        "Gitterschrauben M3 x 12 statt M3 x 8: Einschraubtiefe >= bisher und <= Einsatzlaenge, Spitze vor dem Sacklochgrund",
        "(5.0 mm, bisher 4.0, Einsatz 5.7, Sackloch 6.2)",
        "ja"
       ],
       [
-       "141",
+       "159",
        "Schutzgitter 09 unveraendert (Masse wie Rev. 6) - bleibt der Fingerschutz (Schlitz 12 mm, >= 100 mm zum Rotor), Anschlussring und Diffusor liegen stromab",
        "(70.31 g, Rev. 6 70.31 g)",
        "ja"
       ],
       [
-       "142",
+       "160",
        "Anschlussring: Stutzen beruehrt den Gitterrahmen nicht (>= 0,3 mm), Kanal springt nur nach aussen",
        "(Luft 0.52 mm, Stutzen Ø155.2 gegen Ø150)",
        "ja"
       ],
       [
-       "143",
+       "161",
        "Zusatzmasse auf den Daempfern (Anschlussring + halbe Manschette) <= 100 g; Eigenfrequenzen, Schwerpunkt und Daempferspannung oben neu gerechnet",
        "(50 + 9 g)",
        "ja"
       ],
       [
-       "144",
+       "162",
        "Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)",
-       "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.46 mm, Einfederung 0.97 / 2.31 mm)",
+       "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.51 mm, Einfederung 1.00 / 2.36 mm)",
        "ja"
       ],
       [
-       "145",
+       "163",
        "Diffusoreintritt Ø161 > Stutzen Ø155,2: auch beim groessten Versatz keine Kante gegen den Strom",
        "(Reserve 2.90 mm)",
        "ja"
       ],
       [
-       "146",
+       "164",
        "Axialer Spalt Stutzenende / Muffenschulter >= Verschiebung + Waermedehnung + Stelltoleranz; Anschlag nach vorn (Kegel im Bogen von Sattel 38) kleiner als der Spalt",
        "(4.0 >= 1.7 mm, Weg bis zum Anschlag 2.9 mm)",
        "ja"
       ],
       [
-       "147",
+       "165",
        "Manschette lose (Schlaufe +5 mm): axial <= 10 N/mm, quer <= 1 N/mm (Antwort 3.5), auch obere Schaetzung",
        "(axial 0.34 / 0.43, quer 0.17 / 0.22 N/mm)",
        "ja"
       ],
       [
-       "148",
+       "166",
        "Manschette unter Unterdruck: Schlaufe beult nicht ein (SF >= 3), liegt nie im Strom (Ueberdeckung >= 10 mm schirmt ab)",
        "(128 Pa: Durchbiegung 0.10 mm, Beulen ab 3739 Pa, SF 29; Ueberdeckung 12 mm)",
        "ja"
       ],
       [
-       "149",
+       "167",
        "Manschette aus der Resthautplatte: Streifen passen (Laenge <= 500, zusammen <= 120 mm breit)",
        "(2 x 44 x 283 mm)",
        "ja"
       ],
       [
-       "150",
+       "168",
        "Kein starres Teil verbindet Diffusor und Ventilator (nur die Manschette): Abstand >= 2,5 mm",
        "(3.00 mm)",
        "ja"
       ],
       [
-       "151",
+       "169",
        "Saettel und Diffusor lassen Stecker und Leitungen hinter dem Kasten frei (x 84-404, z 290-400, bis 10 mm ueber dem Kasten)",
        "(frei bis y -76)",
        "ja"
       ],
       [
-       "152",
+       "170",
        "Diffusor liegt in den Saetteln (Luft 0,1-0,5 mm), Achse mit 3 Unterlegplatten = 169 mm, 0-6 = +-3 mm",
        "(0.30 / 0.30 mm)",
        "ja"
       ],
       [
-       "153",
+       "171",
        "Saettel: Laschen mit Langloch Ø4,5 an den Aussenecken (Zwinge, Klebepad, Holzschraube), ueber der Zwingenbacke >= 60 mm frei; Sattel 38 hinter dem Schwerpunkt, Austritt darf ueber die Tischkante an den Laschenenden ragen",
        "(Langloch ab x 105.2 mm, Diffusor r <= 105.4 mm; frei ueber der Backe 118 mm; Sattel 38 61 mm hinter dem Schwerpunkt; Ueberstand bis 63 mm)",
        "ja"
       ],
       [
-       "154",
+       "172",
        "Diffusor auf eigenen Fuessen: Kippwinkel >= 10 Grad ohne Zwingen; mit Zwingen haelt er 50 N oben (Zwinge SF >= 2, Rutschen SF >= 1,5)",
        "(1.21 kg, 34 Grad; ohne Zwingen kippt er bei 3.4 N; je Zwinge 31 N von 100 N, Rutschen SF 2.5)",
        "ja"
       ],
       [
-       "155",
+       "173",
        "Teilung 35/36: Zentrierbund 0,1 mm, Dichtnut >= 1 mm von Bund und Bohrungen, Bohrung 36 +0,2 (Stufe nach aussen), Schrauben M3 x 10 (5 mm im Einsatz)",
        "(Nut r 94.3-99.8, Bund bis r 93.2, Lochkreis 205)",
        "ja"
       ],
       [
-       "156",
+       "174",
        "Kennfeld: Betriebspunkte mit Austrittsdiffusor (eta 0 / 0,5 / 0,7 / 0,9, Vorgabe-Anlage, Windkanal-Modell, ohne Kanal) im Gueltigkeitsbereich, Fehlanstroemung -10..+8 Grad",
        "(Windkanal phi 0.960 -> 1.047, Messstrecke 28.8 -> 31.4 m/s, P_Welle 127 -> 114 W; gueltig 0.82-1.36)",
        "ja"
       ],
       [
-       "157",
+       "175",
        "Gedruckte Fugen hinter dem Rotor (Gitter, Ring) ohne Dichtung: Leckage bei 0,05 mm Spalt < 0,1 % von Q",
        "(0.0035 l/s je Fuge)",
        "ja"
@@ -5365,7 +5830,7 @@
      "zeilen": [
       [
        "Stellungen / Schnitttests",
-       "10813 / 10641"
+       "10479 / 13515"
       ],
       [
        "Durchdringungen",
@@ -5453,6 +5918,14 @@
       [
        "11",
        "Datenblatt der gekauften Sicherung pruefen"
+      ],
+      [
+       "11",
+       "Kastentemperatur im Dauerlauf messen"
+      ],
+      [
+       "11",
+       "Datenblatt des Displays"
       ],
       [
        "11",
@@ -5571,6 +6044,21 @@
        "Datenblattwert XY; Z-Richtung etwas geringer -> durch SF 4 abgedeckt"
       ],
       [
+       "6",
+       "Anzugsmoment 0,4 N·m, Loctite 243",
+       "kurzes Gewinde in der Glocke, Gewindetiefe ANNAHME 3 mm"
+      ],
+      [
+       "6",
+       "Reibwert 0,2 PA12 auf Alu",
+       ""
+      ],
+      [
+       "6",
+       "Scherfestigkeit Glocke 100 MPa",
+       "Alu, unterer Wert"
+      ],
+      [
        "7",
        "Blech DX51D+Z-aehnlich, R_m 300, τ 180 MPa",
        "verzinktes Stahlband, typische Werte"
@@ -5579,6 +6067,21 @@
        "7",
        "Kontaktdurchmesser 10 mm",
        "Schaufelplattform/Nabensegment trifft mit Kante"
+      ],
+      [
+       "7",
+       "Blech S235JR, R_e 235 MPa (DX51D+Z: 140 MPa unterer Wert)",
+       "Werkstoff der Handkonstruktion: S235JR oder verzinkt"
+      ],
+      [
+       "7",
+       "Verfestigung 1,2; ungleiche Aufteilung auf die 3 Schrauben 1,5",
+       "grobe Faktoren"
+      ],
+      [
+       "7",
+       "PETG gedruckt τ 20 MPa",
+       "Schichthaftung, konservativ"
       ],
       [
        "8",
@@ -5669,6 +6172,26 @@
        "11",
        "Schmelzintegral T 5 A: 40 A²s, Pulsfaktor 0,3",
        "Herstellertabelle pruefen"
+      ],
+      [
+       "11",
+       "Display 1 W (Beleuchtung + Logik)",
+       "4-Zoll-TFT, 5 V"
+      ],
+      [
+       "11",
+       "Luefterstrom 2 l/s im Kasten",
+       "frei ca. 4 l/s, Haelfte wirksam"
+      ],
+      [
+       "11",
+       "Raum hoechstens 30 °C",
+       ""
+      ],
+      [
+       "11",
+       "Display bis 60 °C",
+       "guenstige TFT 60-70 °C"
       ],
       [
        "13",
@@ -6004,6 +6527,10 @@
   [
    "VDE",
    "DIN VDE 0100-430 / IEC 60364-4-43 (Schutz bei Ueberstrom), Herstellertabellen der Sicherungen."
+  ],
+  [
+   "VDI",
+   "VDI-Waermeatlas, 11. Aufl., Springer 2013 (Waermebilanz durchstroemter Gehaeuse, Auftriebslueftung)."
   ],
   [
    "Konvention",
@@ -6981,11 +7508,11 @@
     ]
    ]
   },
-  "ok_n": 157,
-  "n_checks": 157
+  "ok_n": 175,
+  "n_checks": 175
  },
- "ok_n": 157,
- "n_checks": 157,
+ "ok_n": 175,
+ "n_checks": 175,
  "auslegung": {
   "q": 0.3,
   "dp": 250.0,

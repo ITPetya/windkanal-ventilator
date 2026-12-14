@@ -534,6 +534,104 @@ def hood():
     return m
 
 
+def display_geom():
+    """Lage des Touchdisplays im Deckel (Rev. 8), Kasten-lokal u/v/w.
+    Display quer: lange Seite in w. Glas unter der Blende mit gap_glass Luft,
+    Platine auf 4 Pfosten am Deckel."""
+    D = P.DISPLAY
+    uc, wc = D["center_uw"]
+    glass_top = VT - D["gap_glass"]
+    pcb_top = glass_top - D["glass_h"]
+    pcb_bot = pcb_top - D["pcb_t"]
+    pu, pw = D["pcb"][1], D["pcb"][0]
+    m = D["opening_margin"]
+    fin0, fin1 = uc - pu / 2 - D["frame_clear"], uc + pu / 2 + D["frame_clear"]
+    rw = D["relief_w"] / 2.0
+    w_rel = wc - pw / 2 - D["relief_bar"][0] / 2 - 1.5     # Steg zwischen Deckelrippe w 60 und Platine
+    return dict(
+        uc=uc, wc=wc, glass_top=glass_top, pcb_top=pcb_top, pcb_bot=pcb_bot, back_bot=pcb_bot - D["back_h"],
+        opening=(uc - D["active"][1] / 2 - m, uc + D["active"][1] / 2 + m,
+                 wc - D["active"][0] / 2 - m, wc + D["active"][0] / 2 + m),
+        glass=(uc - D["glass"][1] / 2, uc + D["glass"][1] / 2, wc - D["glass"][0] / 2, wc + D["glass"][0] / 2),
+        pcb=(uc - pu / 2, uc + pu / 2, wc - pw / 2, wc + pw / 2),
+        holes=[(uc + su * D["holes"][1] / 2, wc + sw * D["holes"][0] / 2) for su in (-1, 1) for sw in (-1, 1)],
+        frame_u=(fin0 - D["frame_t"], fin0, fin1, fin1 + D["frame_t"]),
+        frame_w=(K["lid_rib_pos"][0] - K["lid_rib_t"] / 2, K["lid_rib_pos"][2] + K["lid_rib_t"] / 2),
+        relief_posts=[(uc - rw, w_rel), (uc + rw, w_rel)], relief_w=w_rel,
+        header=(uc, wc - pw / 2 + D["header_w_off"]),
+    )
+
+
+def display_body():
+    """Display als Kaufteil (Huellkoerper): Glas, Platine, Bauteile darunter, Pfostenbuchse."""
+    D, g = P.DISPLAY, display_geom()
+    u0, u1, w0, w1 = g["glass"]
+    m = lbox(u0, u1, g["pcb_top"], g["glass_top"], w0, w1)
+    u0, u1, w0, w1 = g["pcb"]
+    pcb = lbox(u0, u1, g["pcb_bot"], g["pcb_top"], w0, w1)
+    for (u, w) in g["holes"]:
+        pcb = pcb.cut(lvcyl(u, w, D["hole_d"], g["pcb_bot"] - 1, D["pcb_t"] + 2))
+    m = m.union(pcb)
+    # Bauteile unter der Platine, innerhalb der Pfostenlage
+    m = m.union(lbox(g["uc"] - D["holes"][1] / 2 + 4, g["uc"] + D["holes"][1] / 2 - 4, g["back_bot"], g["pcb_bot"],
+                     g["wc"] - D["holes"][0] / 2 + 8, g["wc"] + D["holes"][0] / 2 - 4))
+    hu, hw = g["header"]
+    m = m.union(lbox(hu - 9.0, hu + 9.0, g["pcb_bot"] - 9.0, g["pcb_bot"], hw - 3.0, hw + 3.0))   # Pfostenbuchse
+    return m
+
+
+def display_plug_box():
+    """Wannenstecker 2 x 6 auf der Lochrasterplatine (ANNAHME Lage)."""
+    D = P.DISPLAY
+    (u, w), (su, sw, h) = D["plug_uw"], D["plug_size"]
+    v0 = perf_box()[3] - Y0
+    return lbox(u - su / 2, u + su / 2, v0, v0 + h, w - sw / 2, w + sw / 2)
+
+
+def display_ribbon_envelope():
+    """Raum, den das Flachkabel zwischen Zugentlastung und Wannenstecker einnimmt (fuer die Abstandspruefung)."""
+    D, g = P.DISPLAY, display_geom()
+    (u, w), (_, sw, h) = D["plug_uw"], D["plug_size"]
+    v0 = perf_box()[3] - Y0 + h
+    half = D["ribbon_w"] / 2 + 2.0
+    return lbox(min(u, g["uc"]) - half, max(u, g["uc"]) + half, v0, g["pcb_bot"] - 9.0,
+                w - sw / 2, g["header"][1] + 3.0)
+
+
+def display_ribbon_path():
+    """Laenge Pfostenbuchse Display -> Schlaufe am Steg -> Wannenstecker (mm)."""
+    D, g = P.DISPLAY, display_geom()
+    (u, w), (_, _, h) = D["plug_uw"], D["plug_size"]
+    v_plug = perf_box()[3] - Y0 + h
+    v_idc = g["pcb_bot"] - 9.0
+    down1 = v_idc - (D["relief_v"] - 3.0)                      # hinunter bis unter den Steg
+    loop = math.pi * 3.0 + 2 * D["relief_bar"][1]            # Schlaufe um den Steg
+    run = math.hypot(g["header"][1] - w, g["uc"] - u)
+    down2 = (D["relief_v"] - 3.0) - v_plug
+    return down1 + loop + run + down2
+
+
+def vent_areas():
+    """Offene Flaechen der Lueftungsschlitze (mm^2): Boden, Rueckwand, Deckel (Netzteilluefter)."""
+    def slot(len_):
+        return len_ * SLOT - (4 - math.pi) * (SLOT / 2) ** 2
+    keep = [a for (a, _) in psu_holes_uw()] + [u for (u, _) in K["feet_uw"]]
+    us = _free([PSU["u0"] + 6.0 + 7.0 * i for i in range(16) if PSU["u0"] + 6.0 + 7.0 * i < PSU["u1"] - 5],
+               keep, 6.0)
+    floor = len(us) * slot(170.0 - 50.0)
+    rear = 10 * slot(60.0 - 44.0)
+    fu, fw = psu_fan_uw()
+    r = PSU["fan_d"] / 2.0 - 2
+    lid_a = 0.0
+    for k in range(-4, 5):
+        u = fu + 6.0 * k
+        h = math.sqrt(max(r * r - (6.0 * k) ** 2, 0.0))
+        if h > 8 and all(abs(u - ur) > 4.0 for ur in K["lid_rib_pos"]):
+            lid_a += slot(2 * h)
+    hood = 6 * slot(20.0)
+    return dict(floor=floor, rear=rear, lid=lid_a, hood=hood, n_floor=len(us))
+
+
 def lid():
     m = lbox(0, SU, VT, SV, 0, SW)
     rh, rt = K["lid_ribs_h"], K["lid_rib_t"]
@@ -541,6 +639,33 @@ def lid():
         m = m.union(lbox(u - rt / 2, u + rt / 2, VT - rh, VT, W + 12, K["lid_rib_wmax"]))
     for w in K["lid_rib_pos"]:
         m = m.union(lbox(W + 12, SU - W - 12, VT - rh, VT, w - rt / 2, w + rt / 2))
+    # Rev. 8: Touchdisplay. Im Displayfeld ersetzen Rahmenrippen die Deckelrippen (Platine dazwischen),
+    # Ausschnitt mit Fase in der Blende, 4 Pfosten fuer die Platine, Steg fuer die Zugentlastung.
+    D, g = P.DISPLAY, display_geom()
+    fu0, fi0, fi1, fu1 = g["frame_u"]
+    fw0, fw1 = g["frame_w"]
+    m = m.cut(lbox(fi0, fi1, VT - rh - 1, VT, fw0 + rt, fw1 - rt))
+    m = m.union(lbox(fu0, fi0, VT - rh, VT, fw0, fw1)).union(lbox(fi1, fu1, VT - rh, VT, fw0, fw1))
+    ou0, ou1, ow0, ow1 = g["opening"]
+    c = D["opening_chamfer"]
+    m = m.cut(lbox(ou0, ou1, VT - 1, SV + 1, ow0, ow1))
+    cham = cq.Solid.makeLoft([
+        cq.Wire.makePolygon([cq.Vector(X(ou0), Y(SV - c), Z(ow0)), cq.Vector(X(ou1), Y(SV - c), Z(ow0)),
+                             cq.Vector(X(ou1), Y(SV - c), Z(ow1)), cq.Vector(X(ou0), Y(SV - c), Z(ow1))], close=True),
+        cq.Wire.makePolygon([cq.Vector(X(ou0 - c - 0.5), Y(SV + 0.5), Z(ow0 - c - 0.5)),
+                             cq.Vector(X(ou1 + c + 0.5), Y(SV + 0.5), Z(ow0 - c - 0.5)),
+                             cq.Vector(X(ou1 + c + 0.5), Y(SV + 0.5), Z(ow1 + c + 0.5)),
+                             cq.Vector(X(ou0 - c - 0.5), Y(SV + 0.5), Z(ow1 + c + 0.5))], close=True)])
+    m = m.cut(cq.Workplane("XY").add(cham))
+    for (u, w) in g["holes"]:
+        m = m.union(lvcyl(u, w, D["post_d"], g["pcb_top"], VT - g["pcb_top"] + 0.5))
+        m = m.cut(lvcyl(u, w, D["post_hole_d"], g["pcb_top"] - 1, VT - g["pcb_top"] + 1 + D["post_hole_into_lid"]))
+    bt, bh = D["relief_bar"]
+    rv = D["relief_v"]
+    (pu0, pw_), (pu1, _) = g["relief_posts"]
+    for pu in (pu0, pu1):
+        m = m.union(lbox(pu - 1.5, pu + 1.5, rv, VT, pw_ - bt / 2, pw_ + bt / 2))
+    m = m.union(lbox(pu0, pu1, rv, rv + bh, pw_ - bt / 2, pw_ + bt / 2))
     for (u, w) in lid_blocks():
         m = m.cut(lvcyl(u, w, M3["clearance_hole_d"], VT - 1, K["lid_t"] + 2))
         m = m.cut(lvcyl(u, w, 6.2, SV - 1.8, 2))
@@ -618,3 +743,26 @@ def masses_purchased():
         esp32=esp_box(),
         dcdc=dcdc_box(),
     )
+
+
+def display_ablesung():
+    """Blickwinkel und Zeichengroesse vom Bedienplatz (Rev. 8): flach im Deckel und zum Vergleich
+    auf einer um console_deg zum Bediener geneigten Konsole."""
+    D, B, g = P.DISPLAY, P.BEDIENPLATZ, display_geom()
+    h_lid = FO["h"] + SV                                   # Deckeloberseite ueber dem Tisch
+    horiz = B["dist_edge"] + (SU - g["uc"])                # Auge -> Displaymitte waagerecht
+    mm_px = D["active"][1] / D["resolution"][1]            # Zeichenhoehe laeuft in u (kurze Seite)
+    out = dict(h_lid=h_lid, horiz=horiz, mm_px=mm_px)
+    for pos in ("seated", "standing"):
+        vert = B[f"eye_{pos}"] - h_lid
+        dist = math.hypot(horiz, vert)
+        elev = math.degrees(math.atan2(vert, horiz))         # Blickhoehe ueber der Deckelebene
+        for name, tilt in (("flach", 0.0), ("konsole", B["console_deg"])):
+            theta = abs(90.0 - elev - tilt)                   # Winkel zur Displaynormalen
+            arc = [h * mm_px * math.cos(math.radians(theta)) / dist * 180 / math.pi * 60 for h in D["font_px"]]
+            out[f"{pos}_{name}"] = dict(theta=theta, dist=dist, arcmin=arc)
+    fl = [out["seated_flach"], out["standing_flach"]]
+    out["ok_flach"] = (max(x["theta"] for x in fl) <= B["view_max_deg"]
+                       and min(x["arcmin"][0] for x in fl) >= B["char_min_arcmin"][0]
+                       and min(x["arcmin"][1] for x in fl) >= B["char_min_arcmin"][1])
+    return out
