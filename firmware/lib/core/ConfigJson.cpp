@@ -175,6 +175,9 @@ std::string Config::toJson(bool include_secrets) const {
   rel["allow_without_display"] = release.allow_without_display;
   rel["controller"] = release.controller;
   rel["backlight_pct"] = release.backlight_pct;
+  rel["backlight_max_pct"] = Limits::kBacklightMaxPct;
+  JsonArray rtc = rel["touch_cal"].to<JsonArray>();
+  for (uint16_t v : release.touch_cal) rtc.add(v);
   // Die Grenzen mitsenden: Die Oberflaeche soll die Schieber nicht
   // selbst mit Zahlen fuellen, die hier schon stehen.
   JsonObject rl = rel["limits"].to<JsonObject>();
@@ -321,6 +324,21 @@ bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) 
     release.controller =
         std::string(rel["controller"] | release.controller.c_str());
     release.backlight_pct = rel["backlight_pct"] | release.backlight_pct;
+    // backlight_max_pct wird NICHT gelesen: Die Grenze steht im
+    // Quelltext und wird mitgesendet, damit die Oberflaeche sie
+    // anzeigen kann. Liesse sie sich zurueckschreiben, waere sie
+    // keine Grenze.
+    JsonArrayConst rtc = rel["touch_cal"].as<JsonArrayConst>();
+    if (!rtc.isNull()) {
+      release.touch_cal.clear();
+      for (JsonVariantConst v : rtc) {
+        if (v.is<unsigned>() || v.is<int>()) {
+          const long raw = v.as<long>();
+          release.touch_cal.push_back(
+              static_cast<uint16_t>(raw < 0 ? 0 : (raw > 65535 ? 65535 : raw)));
+        }
+      }
+    }
     JsonArrayConst rv = rel["values"].as<JsonArrayConst>();
     if (!rv.isNull()) {
       release.values.clear();

@@ -65,6 +65,17 @@ class App {
   /// Geht es eng zu, leidet die Bildrate - nicht die Regelung.
   void startDisplayTask();
 
+  /// Stoesst die Vierpunkt-Kalibrierung des Touch an. Gibt false
+  /// zurueck, wenn der Motor nicht gesperrt ist oder keine Anzeige da
+  /// ist. Die Kalibrierung selbst laeuft in der Anzeigetask - sie
+  /// blockiert rund eine halbe Minute, und zwei Tasks duerfen nicht
+  /// gleichzeitig auf das Panel schreiben.
+  bool requestTouchCalibration();
+
+  /// Ob eine angestossene Kalibrierung noch aussteht oder laeuft.
+  /// Ohne Anzeige immer false (Definition in App.cpp, beide Zweige).
+  bool touchCalibrationPending() const;
+
   /// Ein Anzeigeschritt. Oeffentlich, damit die Task ihn rufen kann.
   void displayStep();
 
@@ -174,6 +185,10 @@ class App {
   std::string net_ip_;
   float tunnel_mps_ = -1.0f;
 #if WK_WITH_DISPLAY
+  /// Von der seriellen Konsole gesetzt, von der Anzeigetask gelesen
+  /// und zurueckgesetzt. `volatile` reicht: ein Schreiber, ein Leser,
+  /// ein Byte.
+  volatile bool calibrate_touch_ = false;
   DisplayPanel panel_{};
   DisplayModel display_{cfg_};
   uint32_t run_started_ms_ = 0;   ///< Beginn des laufenden Laufs

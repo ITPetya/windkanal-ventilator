@@ -127,6 +127,34 @@ struct Limits {
   /// kann, ohne es nachzurechnen.
   static constexpr float kApprovedRpm = 5500.0f;
 
+  /// Obergrenze der Hintergrundbeleuchtung in Prozent.
+  ///
+  /// NICHT 100, und der Grund ist der Strom, nicht der Geschmack.
+  ///
+  /// Der DC/DC-Wandler 24 V -> 5 V ist der verbaute 1-A-Typ und wird
+  /// vorerst nicht getauscht (die Teileliste fordert laengst >= 2 A,
+  /// das Teil liegt noch nicht vor). Die Hintergrundbeleuchtung ist
+  /// der groesste einzelne Verbraucher am 5-V-Zweig: rund 120 mA
+  /// typisch, 160 mA im schlechtesten Fall bei voller Helligkeit.
+  /// Dazu der ESP32 mit Spitzen bis 350 mA beim Senden.
+  ///
+  /// Bei 70 % bleibt die Spitze bei rund 0,5 A - die Haelfte dessen,
+  /// was auf dem Wandler steht. Das ist der Abstand, den ein billiges
+  /// 1-A-Modul im geschlossenen Kasten neben einem 350-W-Netzteil
+  /// braucht: Sein Nennstrom gilt bei Raumtemperatur und mit
+  /// Kuehlflaeche, und beides ist dort nicht gegeben.
+  ///
+  /// **Diese Grenze darf steigen, sobald der >= 2-A-Wandler verbaut
+  /// ist** - anders als die Gasgrenze schuetzt sie kein Laufrad,
+  /// sondern ein Bauteil. Wer sie anhebt, traegt den Wandlertausch
+  /// in docs/Steuerung-Hardware.md Abschnitt 3 (E12) nach.
+  static constexpr float kBacklightMaxPct = 70.0f;
+
+  /// Vorgabe der Helligkeit. Gedimmt, aus demselben Grund - und weil
+  /// eine Anzeige im Kastendeckel eines abgedunkelten Messraums bei
+  /// voller Helligkeit blendet.
+  static constexpr float kBacklightDefaultPct = 60.0f;
+
   static constexpr float kAbsMaxRpm = 6600.0f;
   static constexpr float kAbsMaxCurrentA = 20.0f;
   static constexpr float kAbsMaxTempC = 85.0f;
@@ -244,8 +272,23 @@ struct ReleaseConfig {
   /// Erlaubt: "auto", "ili9486", "st7796s".
   std::string controller = "auto";
 
-  /// Helligkeit der Hintergrundbeleuchtung in Prozent.
-  float backlight_pct = 80.0f;
+  /// Helligkeit der Hintergrundbeleuchtung in Prozent. Geklemmt auf
+  /// Limits::kBacklightMaxPct - dort steht, warum.
+  float backlight_pct = Limits::kBacklightDefaultPct;
+
+  /// Kalibrierung des resistiven Touch: acht Rohwerte (vier Ecken,
+  /// je x und y), wie sie DisplayPanel::calibrateTouch liefert. Leer
+  /// heisst: die Eckwerte des Treibers. Die reichen, um die beiden
+  /// grossen Schaltflaechen im Freigabe-Dialogfeld zu treffen, aber
+  /// nicht fuer mehr.
+  ///
+  /// Warum nicht automatisch beim ersten Start kalibrieren: Eine
+  /// Kalibrierung verlangt, dass jemand vier Marken antippt. Ein
+  /// Geraet, das beim Einschalten darauf wartet, startet nicht - und
+  /// das faellt frueher oder spaeter mit angeschlossenem Motor auf.
+  /// Angestossen wird sie deshalb von Hand (serielle Konsole, Taste
+  /// `t`), und nur bei gesperrtem Motor.
+  std::vector<uint16_t> touch_cal;
 
   /// Reihenfolge der angezeigten Werte, als Kennungen. Leer heisst:
   /// die eingebaute Reihenfolge.

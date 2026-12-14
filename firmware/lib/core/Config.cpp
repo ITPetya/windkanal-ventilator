@@ -171,7 +171,20 @@ void Config::validate(std::vector<std::string>* notes) {
   if (release.timings.clamp() && notes != nullptr) {
     notes->push_back("Fristen der Freigabe auf ihre Grenzen begrenzt");
   }
-  clampNote(release.backlight_pct, 10.0f, 100.0f, "release.backlight", notes);
+  clampNote(release.backlight_pct, 10.0f, Limits::kBacklightMaxPct,
+            "release.backlight", notes);
+  // Die Kalibrierung ist entweder vollstaendig oder gar nicht da.
+  // Vier von acht Werten ergeben eine Abbildung, die irgendwohin
+  // zeigt - und zwar so, dass die Schaltflaeche "Ablehnen" dort
+  // liegen kann, wo man "Bestaetigen" drueckt.
+  if (!release.touch_cal.empty() && release.touch_cal.size() != 8) {
+    release.touch_cal.clear();
+    if (notes != nullptr) {
+      notes->push_back(
+          "release.touch_cal hat nicht acht Werte - verworfen, es "
+          "gelten die Eckwerte des Treibers");
+    }
+  }
   if (release.controller != "auto" && release.controller != "ili9486" &&
       release.controller != "st7796s") {
     release.controller = "auto";

@@ -75,11 +75,11 @@ constexpr bool TOUCH_IRQ_INTERNAL_PULLUP = false;
 // Reihenschaltung von Reedkontakten an Containmentblech und
 // Schutzgittern, gegen Masse. Alle geschlossen = LOW = montiert.
 //
-// **GPIO35 ist der letzte freie Pin dieses Aufbaus.** Nach ESC, I2C,
-// Hall, INA-Alert, 1-Wire, Anzeige, Touch und RGB-LED bleiben nur noch
-// GPIO35 und die Strapping-Pins. Dass ausgerechnet dieser hier
-// gebraucht wird, ist kein Zufall, sondern passt: GPIO35 kann nur
-// Eingang sein, und genau das wird gebraucht.
+// GPIO35 passt hier: Er kann nur Eingang sein, und genau das wird
+// gebraucht. (Bis zum Wegfall der RGB-LED war er sogar der letzte
+// freie Pin; seitdem sind GPIO4, 13 und 14 wieder Reserve. Der
+// Eingang bleibt trotzdem auf GPIO35 - er ist so verdrahtet,
+// dokumentiert und mit einem externen Pull-up in der Teileliste.)
 //
 // **Kein interner Pull-up.** GPIO34 bis 39 haben keinen - wie bei
 // TOUCH_IRQ muss er nach aussen, 10 kOhm nach 3V3. Ohne ihn
@@ -96,16 +96,33 @@ constexpr int GUARDS = 35;
 constexpr bool GUARDS_INTERNAL_PULLUP = false;
 
 // --- Zustandsanzeige -------------------------------------------------
-// RGB-LED, gemeinsame Kathode, je 330 Ohm in Reihe.
-constexpr int LED_R = 4;
-constexpr int LED_G = 13;
-constexpr int LED_B = 14;
+//
+// ES GIBT KEINE SEPARATE RGB-LED.
+//
+// In frueheren Staenden standen hier LED_R = 4, LED_G = 13, LED_B = 14.
+// Der Grund war ein Missverstaendnis: "RGB" in der Beschreibung des
+// Anzeigemoduls meinte das **Farbdisplay**, nicht eine zusaetzliche
+// Leuchtdiode. Eine solche LED war nie bestellt und nie verbaut.
+//
+// Die Zustandsfarbe traegt jetzt allein die Anzeige: die Statuszeile
+// oben faerbt sich (DisplayPanel::drawStatus, Farben in
+// DisplayLayout.h). Das ist ohnehin die bessere Anzeige - eine Farbe
+// ohne Text sagt nur, dass etwas ist, nicht was.
+//
+// **GPIO4, GPIO13 und GPIO14 sind damit frei** und die einzige
+// Reserve dieses Aufbaus. Wer sie belegt, traegt es hier ein; alle
+// drei koennen Ein- und Ausgang und haben einen internen Pull-up
+// (anders als GPIO34-39).
+//
+// Die Konstanten LED_R, LED_G, LED_B und LED_RGB sind **ersatzlos
+// entfallen** - nicht auf -1 gesetzt. Wer sie noch benutzt, bekommt
+// einen Uebersetzungsfehler und liest diesen Abschnitt. Ein stilles
+// -1 haette er uebersehen.
 
 // Summer: weiterhin nicht bestueckt (-1 = nicht vorhanden). Die
 // Stueckliste des Steuerkastens kennt keinen, und der DevKitC V4 hat
 // nur eine Betriebs-LED ohne GPIO.
 constexpr int BUZZER = -1;
-constexpr int LED_RGB = -1;        // ueberholt durch LED_R/G/B
 
 // --- LEDC-Zeitgeber --------------------------------------------------
 // DIE WICHTIGSTE FESTLEGUNG DIESER DATEI.
@@ -131,15 +148,12 @@ constexpr int LED_RGB = -1;        // ueberholt durch LED_R/G/B
 // haben eigene Zeitgeber, ein Kanal 8 stoert also Kanal 0 nicht.
 //
 // Daraus folgt die Belegung unten. Wer spaeter etwas ergaenzt, nimmt
-// einen Kanal ab 11 - und auf keinen Fall 0 oder 1, denn die haengen
+// einen Kanal ab 8 - und auf keinen Fall 0 oder 1, denn die haengen
 // am Zeitgeber des Reglersignals.
 constexpr int LEDC_CH_ESC = 0;         // -> schneller Zeitgeber 0
 constexpr int LEDC_CH_BACKLIGHT = 4;   // -> schneller Zeitgeber 2
-// Die drei Farbkanaele duerfen sich einen Zeitgeber teilen: Sie wollen
-// ohnehin dieselbe Frequenz und dieselbe Aufloesung.
-constexpr int LEDC_CH_R = 8;           // -> langsamer Zeitgeber 0
-constexpr int LEDC_CH_G = 9;           // -> langsamer Zeitgeber 0
-constexpr int LEDC_CH_B = 10;          // -> langsamer Zeitgeber 1
+// Die Kanaele 8 bis 10 trugen bis Dezember 2026 die RGB-LED. Sie ist
+// entfallen (s. oben); die Kanaele sind frei.
 
 /// Kanaele, die den Zeitgeber des Reglersignals benutzen und deshalb
 /// von niemandem sonst angefasst werden duerfen.
@@ -149,8 +163,6 @@ constexpr bool ledcChannelTouchesEsc(int channel) {
 
 constexpr unsigned LEDC_FREQ_BACKLIGHT_HZ = 5000;
 constexpr unsigned LEDC_BITS_BACKLIGHT = 10;
-constexpr unsigned LEDC_FREQ_RGB_HZ = 1000;
-constexpr unsigned LEDC_BITS_RGB = 8;
 
 // Hochfahren der Beleuchtung statt Einschalten als Sprung. Ein Sprung
 // von 0 auf rund 150 mA im selben Moment, in dem das WLAN sich
@@ -167,10 +179,6 @@ static_assert(ledcChannelTouchesEsc(LEDC_CH_ESC),
               "Der Reglerkanal soll auf Zeitgeber 0 liegen");
 static_assert(!ledcChannelTouchesEsc(LEDC_CH_BACKLIGHT),
               "Die Beleuchtung darf nicht am Zeitgeber des Reglers haengen");
-static_assert(!ledcChannelTouchesEsc(LEDC_CH_R) &&
-                  !ledcChannelTouchesEsc(LEDC_CH_G) &&
-                  !ledcChannelTouchesEsc(LEDC_CH_B),
-              "Die RGB-Kanaele duerfen nicht am Zeitgeber des Reglers haengen");
 
 // Und dass keine zwei Verbraucher auf demselben Pin liegen.
 static_assert(ESC_PWM != LCD_CS && ESC_PWM != LCD_DC && ESC_PWM != LCD_RST &&
@@ -201,14 +209,11 @@ static_assert(LCD_CS != INA_ALERT && LCD_DC != INA_ALERT &&
                   LCD_MISO != INA_ALERT && TOUCH_CS != INA_ALERT &&
                   TOUCH_IRQ != INA_ALERT,
               "Die Anzeige darf nicht auf dem INA226-Alarm liegen");
-static_assert(LED_R != LED_G && LED_G != LED_B && LED_R != LED_B,
-              "Die drei Farbpins muessen verschieden sein");
 
 // GPIO34 bis 39 koennen nicht treiben. Was dort haengt, ist ein
 // Eingang - und TOUCH_IRQ ist der einzige, der dort hingehoert.
 static_assert(LCD_CS < 34 && LCD_DC < 34 && LCD_RST < 34 && LCD_BL < 34 &&
-                  LCD_SCK < 34 && LCD_MOSI < 34 && TOUCH_CS < 34 &&
-                  LED_R < 34 && LED_G < 34 && LED_B < 34,
+                  LCD_SCK < 34 && LCD_MOSI < 34 && TOUCH_CS < 34,
               "Ein Ausgang auf GPIO34-39 kann nicht treiben");
 
 // Der Eingang der Schutzeinrichtungen darf mit nichts zusammenfallen.
@@ -221,8 +226,7 @@ static_assert(GUARDS != ESC_PWM && GUARDS != I2C_SDA && GUARDS != I2C_SCL &&
 static_assert(GUARDS != LCD_SCK && GUARDS != LCD_MOSI && GUARDS != LCD_MISO &&
                   GUARDS != LCD_CS && GUARDS != LCD_DC && GUARDS != LCD_RST &&
                   GUARDS != LCD_BL && GUARDS != TOUCH_CS &&
-                  GUARDS != TOUCH_IRQ && GUARDS != LED_R &&
-                  GUARDS != LED_G && GUARDS != LED_B,
+                  GUARDS != TOUCH_IRQ,
               "Schutzeinrichtungs-Eingang kollidiert mit der Anzeige");
 static_assert(GUARDS >= 34,
               "Der Schutzeinrichtungs-Eingang soll ein reiner Eingang "

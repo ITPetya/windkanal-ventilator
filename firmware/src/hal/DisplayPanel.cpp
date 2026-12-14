@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// SPI panel and touch driver (ILI9486 / ST7796S, XPT2046 / FT6x36).
+// SPI panel and touch driver (ST7796S / ILI9486, XPT2046).
 #include "DisplayPanel.h"
 
 #if WK_WITH_DISPLAY
@@ -8,6 +8,7 @@
 #include <Arduino.h>
 #include <LovyanGFX.hpp>
 
+#include "Config.h"
 #include "DisplayLayout.h"
 #include "Pins.h"
 
@@ -18,7 +19,12 @@ namespace {
 // ---------------------------------------------------------------------
 // Geraetebeschreibung fuer LovyanGFX
 //
-// Zwei Varianten, derselbe Bus. Unterschiede: Der ILI9486 laeuft nur
+// Das Modul ist seit Dezember 2026 bekannt: rote Platine
+// "4.0 TFT SPI 480X320 V1.1", 14-polige Stiftleiste, Touch-Controller
+// XPT2046 (resistiv), Spannungsregler U1 (VCC 5 V), Transistor Q1
+// fuer die Hintergrundbeleuchtung. Foto: docs/img/display_rueckseite.jpg.
+//
+// Zwei Panel-Varianten bleiben unterstuetzt: Der ILI9486 laeuft nur
 // bis rund 27 MHz zuverlaessig, der ST7796S bis 40. Wir fahren beide
 // mit 27 MHz - ueber 150 mm Flachbandkabel in einen Kastendeckel ist
 // das ohnehin die vernuenftigere Zahl, und die Bildrate von 5 Hz
@@ -26,9 +32,20 @@ namespace {
 // ---------------------------------------------------------------------
 constexpr int kSpiHz = 27000000;
 
+// Der XPT2046 haengt am SELBEN Bus wie das Panel, aber mit eigenem CS
+// und eigener Frequenz. 1 MHz, nicht 27: Das Datenblatt erlaubt 2,5 MHz,
+// und der Wandler braucht nach dem Anlegen der Adresse eine
+// Einschwingzeit. Wer ihn mit der Paneltaktrate faehrt, bekommt Zahlen
+// zurueck - nur nicht die richtigen, und das sieht aus wie ein
+// unkalibrierter Touch statt wie ein zu schneller Bus.
+constexpr int kTouchSpiHz = 1000000;
+
 class Lcd : public lgfx::LGFX_Device {
  public:
-  explicit Lcd(PanelKind kind) {
+  /// `with_touch` ist beim Abtasten der Kennung false: Dort wird das
+  /// Objekt nur angelegt, um 0xD3 zu lesen, und gleich wieder
+  /// verworfen. Den Touch dabei zu initialisieren waere unnoetig.
+  Lcd(PanelKind kind, bool with_touch) {
     {
       auto cfg = bus_.config();
       cfg.spi_host = VSPI_HOST;
@@ -64,16 +81,43 @@ class Lcd : public lgfx::LGFX_Device {
       cfg.readable = true;
       cfg.invert = false;
       cfg.rgb_order = false;
-      cfg.bus_shared = false;
+      // Der Touch sitzt auf demselben SPI-Bus. Damit LovyanGFX vor
+      // jedem Zugriff die Buseinstellungen wiederherstellt, muss das
+      // hier stehen - sonst liest das Panel mit der Taktrate des
+      // Touch oder umgekehrt.
+      cfg.bus_shared = true;
       panel_->config(cfg);
     }
     setPanel(panel_);
+    if (with_touch) {
+      auto cfg = touch_.config();
+      cfg.spi_host = VSPI_HOST;
+      cfg.freq = kTouchSpiHz;
+      cfg.pin_sclk = pins::LCD_SCK;
+      cfg.pin_mosi = pins::LCD_MOSI;
+      cfg.pin_miso = pins::LCD_MISO;
+      cfg.pin_cs = pins::TOUCH_CS;
+      // Der IRQ-Pin spart das staendige Abfragen ueber den Bus: Der
+      // XPT2046 zieht ihn LOW, solange gedrueckt wird. Der Pull-up
+      // sitzt extern auf der Adapterplatine (Pins.h) - GPIO39 hat
+      // keinen internen.
+      cfg.pin_int = pins::TOUCH_IRQ;
+      cfg.bus_shared = true;
+      cfg.offset_rotation = 0;
+      // x_min/x_max/y_min/y_max bleiben auf den Werten des Treibers.
+      // Sie sind eine brauchbare Naeherung fuer ein 4,0"-Modul; die
+      // genauen Werte kommen aus der Kalibrierung und stehen dann in
+      // der Konfiguration (release.touch_cal).
+      touch_.config(cfg);
+      panel_->setTouch(&touch_);
+    }
   }
 
  private:
   lgfx::Bus_SPI bus_;
   lgfx::Panel_ILI9486 panel_ili_;
   lgfx::Panel_ST7796 panel_st_;
+  lgfx::Touch_XPT2046 touch_;
   lgfx::Panel_Device* panel_ = nullptr;
 };
 
@@ -98,19 +142,6 @@ uint16_t colorOf(StatusColor c) {
   return kFg;
 }
 
-/// Kanalwerte der RGB-LED. Gedaempft: Eine LED mit vollem Strom in
-/// einem abgedunkelten Messraum ist eine Lichtquelle, kein Hinweis.
-void rgbOf(StatusColor c, uint8_t& r, uint8_t& g, uint8_t& b) {
-  switch (c) {
-    case StatusColor::White:  r = 40;  g = 40;  b = 40;  break;
-    case StatusColor::Blue:   r = 0;   g = 0;   b = 120; break;
-    case StatusColor::Green:  r = 0;   g = 110; b = 0;   break;
-    case StatusColor::Yellow: r = 140; g = 80;  b = 0;   break;
-    case StatusColor::Red:    r = 180; g = 0;   b = 0;   break;
-    case StatusColor::Off:    r = 0;   g = 0;   b = 0;   break;
-  }
-}
-
 }  // namespace
 
 const char* toString(PanelKind k) {
@@ -122,7 +153,7 @@ const char* toString(PanelKind k) {
   return "?";
 }
 
-bool DisplayPanel::begin(const std::string& wanted) {
+bool DisplayPanel::begin(const std::string& wanted, const uint16_t* cal) {
   // Von Hand eingestellt hat Vorrang. Wer den Wert eingetragen hat,
   // hatte einen Grund - vermutlich ein Modul, das sich nicht auslesen
   // laesst.
@@ -137,7 +168,7 @@ bool DisplayPanel::begin(const std::string& wanted) {
     // Erkennung: erst als ILI9486 aufsetzen, Kennung lesen, dann
     // entscheiden. Beide antworten auf 0xD3 (Read ID4) mit
     // unterschiedlichen Werten.
-    Lcd probe(PanelKind::Ili9486);
+    Lcd probe(PanelKind::Ili9486, false);
     if (!probe.init()) {
       kind_ = PanelKind::None;
       return false;
@@ -156,15 +187,22 @@ bool DisplayPanel::begin(const std::string& wanted) {
       kind_ = PanelKind::Ili9486;
       kind_read_ = true;
     } else {
-      // Nicht lesbar. ILI9486 ist bei diesen 4,0"-Modulen das
-      // haeufigere - eine Annahme, und sie steht als solche im
-      // Protokoll.
-      kind_ = PanelKind::Ili9486;
+      // Nicht lesbar. Dann gilt die Annahme - und die hat sich mit
+      // dem Foto des Moduls geaendert: Das verbaute
+      // "4.0 TFT SPI 480X320 V1.1" traegt mit grosser
+      // Wahrscheinlichkeit einen ST7796S. Bis Dezember 2026 stand
+      // hier ILI9486, weil das Modul unbekannt war.
+      //
+      // Wer ein anderes Modul einbaut und ein verschobenes oder
+      // falsch herum stehendes Bild bekommt, traegt
+      // release.controller von Hand ein; dass geraten wurde, steht
+      // im Ereignisprotokoll.
+      kind_ = PanelKind::St7796s;
       kind_read_ = false;
     }
   }
 
-  g_lcd = new Lcd(kind_);
+  g_lcd = new Lcd(kind_, true);
   if (g_lcd == nullptr || !g_lcd->init()) {
     kind_ = PanelKind::None;
     return false;
@@ -191,24 +229,60 @@ bool DisplayPanel::begin(const std::string& wanted) {
   ledcAttachPin(pins::LCD_BL, pins::LEDC_CH_BACKLIGHT);
   ledcWrite(pins::LEDC_CH_BACKLIGHT, 0);
 
-  const int rgb[3] = {pins::LED_R, pins::LED_G, pins::LED_B};
-  const int ch[3] = {pins::LEDC_CH_R, pins::LEDC_CH_G, pins::LEDC_CH_B};
-  for (int i = 0; i < 3; ++i) {
-    ledcSetup(ch[i], pins::LEDC_FREQ_RGB_HZ, pins::LEDC_BITS_RGB);
-    ledcAttachPin(rgb[i], ch[i]);
-    ledcWrite(ch[i], 0);
-  }
+  // Es gibt keine RGB-LED (Pins.h). Die Zustandsfarbe traegt die
+  // Statuszeile der Anzeige.
 
-  pinMode(pins::TOUCH_CS, OUTPUT);
-  digitalWrite(pins::TOUCH_CS, HIGH);
-  pinMode(pins::TOUCH_IRQ, INPUT);   // Pull-up sitzt extern (Pins.h)
+  // CS und IRQ des Touch gehoeren LovyanGFX - es schaltet CS selbst
+  // und liest IRQ. Hier wird nichts mehr von Hand gesetzt; ein
+  // digitalWrite(TOUCH_CS, HIGH) nach dem Initialisieren des Treibers
+  // waere ein zweiter Besitzer derselben Leitung.
+  //
+  // Kalibrierung, falls eine gespeichert ist. Ohne sie gelten die
+  // Eckwerte des Treibers - brauchbar zum Bedienen der grossen
+  // Schaltflaechen, aber nicht genau.
+  if (cal != nullptr) {
+    uint16_t params[8];
+    for (int i = 0; i < 8; ++i) params[i] = cal[i];
+    g_lcd->setTouchCalibrate(params);
+    touch_calibrated_ = true;
+  }
+  return true;
+}
+
+bool DisplayPanel::calibrateTouch(uint16_t out[8]) {
+  if (!present() || g_lcd == nullptr) return false;
+  g_lcd->fillScreen(kBg);
+  g_lcd->setTextColor(kFg, kBg);
+  g_lcd->setTextSize(2);
+  g_lcd->setTextDatum(lgfx::textdatum::middle_center);
+  g_lcd->drawString("Touch kalibrieren", kWidth / 2, kHeight / 2 - 20);
+  g_lcd->drawString("Die vier Marken antippen", kWidth / 2, kHeight / 2 + 10);
+  g_lcd->setTextDatum(lgfx::textdatum::top_left);
+  delay(1500);
+  g_lcd->calibrateTouch(out, kFg, kBg, 14);
+  touch_calibrated_ = true;
+  // Das Bild ist jetzt zerstoert; der naechste draw() muss alles neu
+  // zeichnen.
+  last_status_.clear();
+  last_detail_.clear();
+  last_page_ = -1;
+  last_prompt_ = false;
   return true;
 }
 
 void DisplayPanel::setBacklight(float pct) {
   if (!present()) return;
   if (pct < 0.0f) pct = 0.0f;
-  if (pct > 100.0f) pct = 100.0f;
+  // Obergrenze, nicht 100 %. Der DC/DC-Wandler ist mit 1 A bemessen
+  // und wird vorerst nicht getauscht; die Beleuchtung ist der groesste
+  // einzelne Verbraucher am 5-V-Zweig. Begruendung und Rechnung:
+  // Config.h bei kBacklightMaxPct und docs/Display-Konzept.md 2.5.
+  //
+  // Geklemmt wird hier UND in Config::validate(). Hier, weil dies die
+  // Stelle ist, an der der Strom tatsaechlich fliesst - ein Wert, der
+  // auf einem anderen Weg hereinkommt (Testaufbau, spaeterer
+  // Aufrufer), kommt an dieser Grenze trotzdem nicht vorbei.
+  if (pct > Limits::kBacklightMaxPct) pct = Limits::kBacklightMaxPct;
   const uint32_t max_duty = (1u << pins::LEDC_BITS_BACKLIGHT) - 1u;
   const uint32_t target = static_cast<uint32_t>(max_duty * pct / 100.0f);
 
@@ -225,16 +299,6 @@ void DisplayPanel::setBacklight(float pct) {
     ledcWrite(pins::LEDC_CH_BACKLIGHT, target);
   }
   backlight_pct_ = pct;
-}
-
-void DisplayPanel::setColor(StatusColor c) {
-  if (!present() || c == last_color_) return;
-  last_color_ = c;
-  uint8_t r = 0, g = 0, b = 0;
-  rgbOf(c, r, g, b);
-  ledcWrite(pins::LEDC_CH_R, r);
-  ledcWrite(pins::LEDC_CH_G, g);
-  ledcWrite(pins::LEDC_CH_B, b);
 }
 
 void DisplayPanel::drawStatus(const Screen& s) {
@@ -392,7 +456,6 @@ void DisplayPanel::draw(const Screen& s, bool force) {
     clearPrompt();
     drawValues(s, force);
   }
-  setColor(s.color);
 }
 
 TouchEvent DisplayPanel::poll(const Screen& s, uint32_t t_ms) {

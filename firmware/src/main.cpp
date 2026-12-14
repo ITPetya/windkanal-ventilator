@@ -35,6 +35,7 @@ uint32_t g_last_print_ms = 0;
 bool g_print_status = false;
 
 void resetUiPassword();   // weiter unten, braucht g_web
+void calibrateTouch();    // weiter unten, braucht g_app
 
 void printHelp() {
   Serial.println(F(
@@ -54,6 +55,7 @@ void printHelp() {
       "  e        letzte Ereignisse\n"
       "  c        Konfiguration als JSON\n"
       "  p        Anmeldepasswort neu wuerfeln (zweimal druecken)\n"
+      "  t        Touch kalibrieren (nur bei gesperrtem Motor)\n"
       "  ?        diese Hilfe\n"
       "-----------------------------------------------------------\n"
       "Die Konsole ist nur fuer die Inbetriebnahme. Im Betrieb wird\n"
@@ -188,6 +190,7 @@ void handleConsole() {
       Serial.println(g_app.config().toJson(false).c_str());
       return;
     case 'p': resetUiPassword(); return;
+    case 't': calibrateTouch(); return;
     case '?': printHelp(); return;
     case '\r':
     case '\n':
@@ -268,6 +271,26 @@ void handleConsole() {
 ///
 /// Zweimal druecken: Ein 'p', das versehentlich in ein Terminal
 /// geraet, soll niemanden aussperren.
+/// Vierpunkt-Kalibrierung des Touch anstossen.
+///
+/// Die Kalibrierung laeuft in der Anzeigetask (App::displayStep) und
+/// blockiert sie, bis alle vier Marken angetippt sind. Deshalb ist sie
+/// nur bei gesperrtem Motor erlaubt - App::requestTouchCalibration
+/// prueft das und prueft es gleich noch einmal, wenn es losgeht.
+void calibrateTouch() {
+  if (!g_app.requestTouchCalibration()) {
+    Serial.println(F(
+        "\n  Kalibrieren geht nur bei gesperrtem Motor und ohne\n"
+        "  laufende Freigabe - und nur, wenn eine Anzeige antwortet.\n"));
+    return;
+  }
+  Serial.println(F(
+      "\n  Kalibrierung laeuft: die vier Marken auf der Anzeige\n"
+      "  nacheinander antippen. Die acht Rohwerte stehen danach im\n"
+      "  Ereignisprotokoll (Taste `e`) und in der Konfiguration\n"
+      "  (release.touch_cal) - sie werden gespeichert.\n"));
+}
+
 void resetUiPassword() {
   static uint32_t armed_until_ms = 0;
   const uint32_t t = millis();

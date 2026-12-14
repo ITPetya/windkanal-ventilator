@@ -684,7 +684,23 @@ function applyReleaseConfig(r) {
   $('relIdle').value = secs(r.idle_ms);
   $('relRunning').value = secs(r.running_ms);
   $('relReconfirm').value = secs(r.reconfirm_ms);
-  $('relBacklight').value = r.backlight_pct !== undefined ? r.backlight_pct : 80;
+  // Die Obergrenze kommt vom Gerät (Limits::kBacklightMaxPct) - der
+  // DC/DC-Wandler ist mit 1 A knapp bemessen, und die Beleuchtung ist
+  // der größte einzelne Verbraucher am 5-V-Zweig. Stünde hier eine
+  // feste 100, ließe sich im Feld mehr einstellen, als die Firmware
+  // zulässt, und der Schieber zeigte etwas anderes als das Gerät tut.
+  const blMax = r.backlight_max_pct !== undefined ? r.backlight_max_pct : 70;
+  $('relBacklight').max = blMax;
+  $('relBacklight').value =
+      r.backlight_pct !== undefined ? r.backlight_pct : 60;
+  const blNote = $('relBacklightNote');
+  if (blNote) blNote.textContent = t('bl_max_note').replace('{m}', blMax);
+  const tc = $('relTouchCal');
+  if (tc) {
+    tc.textContent = (r.touch_cal && r.touch_cal.length === 8)
+                         ? t('touch_cal_yes')
+                         : t('touch_cal_no');
+  }
   $('relController').value = r.controller || 'auto';
   $('relNoDisplay').checked = !!r.allow_without_display;
 

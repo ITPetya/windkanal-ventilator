@@ -309,4 +309,102 @@ void run_config_tests() {
     CHECK(csv.find("running") != std::string::npos);
     CHECK(csv.find("100.0") == std::string::npos);   // herausgefallen
   }
+
+  // -------------------------------------------------------------------
+  // Anzeige: Helligkeit und Touch-Kalibrierung
+  //
+  // Die Helligkeitsgrenze schuetzt kein Laufrad, sondern den
+  // DC/DC-Wandler. Sie ist trotzdem eine Grenze, und eine Grenze, die
+  // sich ueber die Konfigurationsdatei umgehen laesst, ist keine.
+  // -------------------------------------------------------------------
+  WK_CASE("Helligkeit: Vorgabe ist gedimmt und liegt unter der Grenze") {
+    Config c;
+    CHECK(c.release.backlight_pct == Limits::kBacklightDefaultPct);
+    CHECK(c.release.backlight_pct < Limits::kBacklightMaxPct);
+    CHECK(Limits::kBacklightMaxPct < 100.0f);
+    std::vector<std::string> notes;
+    c.validate(&notes);
+    CHECK(c.release.backlight_pct == Limits::kBacklightDefaultPct);
+  }
+
+  WK_CASE("Helligkeit: validate klemmt auf die Grenze") {
+    Config c;
+    c.release.backlight_pct = 100.0f;
+    std::vector<std::string> notes;
+    c.validate(&notes);
+    CHECK(c.release.backlight_pct == Limits::kBacklightMaxPct);
+    CHECK(!notes.empty());
+  }
+
+  WK_CASE("Helligkeit: auch am Formular vorbei nicht ueber die Grenze") {
+    // Der Weg, der zaehlt: JSON direkt auf das Geraet, ohne
+    // Eingabefeld und ohne dessen max-Attribut.
+    Config c;
+    std::vector<std::string> notes;
+    CHECK(c.fromJson("{\"release\":{\"backlight_pct\":100}}", &notes));
+    CHECK(c.release.backlight_pct <= Limits::kBacklightMaxPct);
+  }
+
+  WK_CASE("Helligkeit: zu dunkel wird ebenfalls geklemmt") {
+    Config c;
+    c.release.backlight_pct = 0.0f;
+    c.validate();
+    CHECK(c.release.backlight_pct >= 10.0f);
+  }
+
+  WK_CASE("Touch-Kalibrierung: leer ist gueltig") {
+    Config c;
+    CHECK(c.release.touch_cal.empty());
+    std::vector<std::string> notes;
+    c.validate(&notes);
+    CHECK(c.release.touch_cal.empty());
+  }
+
+  WK_CASE("Touch-Kalibrierung: acht Werte bleiben stehen") {
+    Config c;
+    c.release.touch_cal = {300, 400, 310, 3800, 3900, 410, 3890, 3810};
+    std::vector<std::string> notes;
+    c.validate(&notes);
+    CHECK(c.release.touch_cal.size() == 8);
+    CHECK(c.release.touch_cal[0] == 300);
+    CHECK(c.release.touch_cal[7] == 3810);
+  }
+
+  WK_CASE("Touch-Kalibrierung: halbe Kalibrierung wird verworfen") {
+    // Vier von acht Werten ergeben eine Abbildung, die irgendwohin
+    // zeigt - und zwar moeglicherweise so, dass "Ablehnen" dort liegt,
+    // wo man "Bestaetigen" drueckt.
+    Config c;
+    c.release.touch_cal = {300, 400, 310, 3800};
+    std::vector<std::string> notes;
+    c.validate(&notes);
+    CHECK(c.release.touch_cal.empty());
+    CHECK(!notes.empty());
+  }
+
+  WK_CASE("Touch-Kalibrierung: ueberlebt JSON hin und zurueck") {
+    Config a;
+    a.release.touch_cal = {301, 402, 303, 3804, 3905, 406, 3807, 3808};
+    a.release.backlight_pct = 55.0f;
+    const std::string json = a.toJson(false);
+    Config b;
+    CHECK(b.fromJson(json));
+    CHECK(b.release.touch_cal.size() == 8);
+    CHECK(b.release.touch_cal[3] == 3804);
+    CHECK(b.release.backlight_pct == 55.0f);
+  }
+
+  WK_CASE("Die Helligkeitsgrenze laesst sich nicht zurueckschreiben") {
+    // backlight_max_pct wird gesendet, damit die Oberflaeche den
+    // Schieber begrenzen kann - gelesen wird sie nicht. Sonst stuende
+    // die Grenze in der Datei, die sie begrenzen soll.
+    Config c;
+    std::vector<std::string> notes;
+    CHECK(c.fromJson(
+        "{\"release\":{\"backlight_max_pct\":100,\"backlight_pct\":100}}",
+        &notes));
+    CHECK(c.release.backlight_pct <= Limits::kBacklightMaxPct);
+    const std::string json = c.toJson(false);
+    CHECK(json.find("backlight_max_pct") != std::string::npos);
+  }
 }

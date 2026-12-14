@@ -188,7 +188,10 @@ void displayTaskEntry(void* arg) {
 }  // namespace
 
 void App::startDisplayTask() {
-  if (!panel_.begin(cfg_.release.controller)) {
+  const uint16_t* cal = cfg_.release.touch_cal.size() == 8
+                            ? cfg_.release.touch_cal.data()
+                            : nullptr;
+  if (!panel_.begin(cfg_.release.controller, cal)) {
     // Ohne Anzeige keine Freigabe - also auch kein Betrieb. Das ist
     // eine Stoerung und keine Randnotiz.
     log_.warn("display.missing",
@@ -205,15 +208,83 @@ void App::startDisplayTask() {
                      : " (ANNAHME - Kennung nicht lesbar, ggf. "
                        "release.controller eintragen)"),
             millis());
+  if (!panel_.touchCalibrated()) {
+    log_.info("display.touch",
+              "Touch ohne gespeicherte Kalibrierung - Eckwerte des "
+              "Treibers. Reicht fuer die Schaltflaechen; genauer wird "
+              "es mit der Taste `t` an der seriellen Konsole",
+              millis());
+  }
   panel_.setBacklight(cfg_.release.backlight_pct);
   // Prioritaet 1 auf Core 0, 4 kB Stapel. Begruendung in App.h.
   xTaskCreatePinnedToCore(displayTaskEntry, "display", 4096, this, 1, nullptr,
                           0);
 }
 
+bool App::requestTouchCalibration() {
+  if (!panel_.present()) return false;
+  // Nur bei gesperrtem Motor. Die Kalibrierung blockiert die
+  // Anzeigetask, bis vier Marken angetippt sind - in dieser Zeit
+  // zeichnet sie nichts, liest keinen Touch und koennte eine
+  // Nachfrage weder zeigen noch ablehnen. Waehrend einer Fahrt waere
+  // das ein blindes Geraet.
+  bool locked = false;
+  if (lock(50)) {
+    locked = (ctrl_.status().state == FanState::Locked) &&
+             (release_.state() == ReleaseState::NoJob);
+    unlock();
+  }
+  if (!locked) return false;
+  calibrate_touch_ = true;
+  return true;
+}
+
+bool App::touchCalibrationPending() const { return calibrate_touch_; }
+
 void App::displayStep() {
   if (!panel_.present()) return;
   const uint32_t now = millis();
+
+  if (calibrate_touch_) {
+    calibrate_touch_ = false;
+    // Zustand noch einmal pruefen: Zwischen dem Anstossen und diesem
+    // Durchlauf liegen bis zu 40 ms, und in 40 ms kann jemand eine
+    // Freigabe angefordert haben.
+    bool still_locked = false;
+    if (lock(50)) {
+      still_locked = (ctrl_.status().state == FanState::Locked) &&
+                     (release_.state() == ReleaseState::NoJob);
+      unlock();
+    }
+    if (still_locked) {
+      uint16_t cal[8] = {0};
+      if (panel_.calibrateTouch(cal)) {
+        std::string text = "Touch kalibriert:";
+        if (lock(200)) {
+          cfg_.release.touch_cal.assign(cal, cal + 8);
+          unlock();
+        }
+        for (uint16_t v : cal) text += " " + std::to_string(v);
+        if (applyAndSaveConfig()) {
+          log_.info("display.touch_cal", text + " (gespeichert)", millis());
+        } else {
+          // Nicht gespeichert heisst: nach dem naechsten Neustart
+          // ist die Kalibrierung weg. Das muss dastehen, sonst
+          // kalibriert jemand dreimal und wundert sich.
+          log_.warn("display.touch_cal",
+                    text + " - NICHT gespeichert, geht beim Neustart "
+                           "verloren",
+                    millis());
+        }
+      }
+    } else {
+      log_.warn("display.touch_cal",
+                "Kalibrierung abgebrochen: der Motor ist nicht mehr "
+                "gesperrt",
+                millis());
+    }
+    return;
+  }
 
   // Lebenszeichen NUR, wenn das Panel wirklich antwortet. Daran haengt
   // die Freigabe: Ein eingefrorenes Bild sieht aus wie ein gueltiges,
@@ -291,6 +362,8 @@ void App::displayStep() {
 
 void App::startDisplayTask() {}
 void App::displayStep() {}
+bool App::requestTouchCalibration() { return false; }
+bool App::touchCalibrationPending() const { return false; }
 
 #endif  // WK_WITH_DISPLAY
 
