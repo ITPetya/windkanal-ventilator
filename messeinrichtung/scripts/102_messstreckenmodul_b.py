@@ -7,12 +7,13 @@ Enthält den Lagersitz der Traversenachse bei X = 250, den Druckring 2
 bei X = 150 (Bezugsdruck für die Nachlaufsonde) und dasselbe Fenster
 wie Modul A.
 
-REFERENZ, KEIN DRUCKTEIL (Stand 10.12.2026): Die Messstrecke wird von
-Hand gezeichnet (`konstruktion-hand/04_messstrecke/`). Dieses Modul ist
-die Vorlage dafür und bleibt die Quelle aller Maße, an denen Waage,
-Portal, Endscheibenspalt und Druckbohrungen hängen. Anforderungen an
-die Handzeichnung: `docs/Anforderungen_Messstrecke.md`. Nicht löschen:
-Baugruppe und Prüfskript rechnen mit diesem Körper.
+REFERENZ-MESSSTRECKE DER VEROEFFENTLICHUNG: Dieses Modul ist ein
+Druckteil und zugleich die Quelle aller Masse, an denen Waage, Portal,
+Endscheibenspalt und Druckbohrungen haengen. Wer die Messstrecke
+anders herstellt (von Hand gezeichnet, gefraest, geklebt), haelt sich
+an `docs/Anforderungen_Messstrecke.md` und prueft das Ergebnis mit
+`scripts/pruefe_handteile.py`. Nicht loeschen: Baugruppe und
+Pruefskript rechnen mit diesem Koerper.
 """
 
 import sys

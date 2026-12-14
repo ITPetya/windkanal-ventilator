@@ -1,11 +1,18 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
-# Prüfung der handgezeichneten Windkanalteile
+# Prüfung fremder Kanalteile: Verfahren und ein Beispiel
 
-Geprüft am 9./10.12.2026 gegen `docs/Schnittstellen.md` 2 (Stand
-Nachtrag M1), `params/parameters.py` und das Druckbudget aus
-`docs/Montage.md`. Quelle der Dateien: Branch `main`, Ordner
-`konstruktion-hand/`, gelesen mit `git show`, nichts verändert.
+Wer Einlauf, Düse, Messstrecke oder Auslass nicht aus diesem Ordner
+nimmt, sondern selbst zeichnet, muss prüfen, ob die Teile die
+Schnittstellen einhalten. Dieses Dokument zeigt das Verfahren an einem
+wirklichen Beispiel: fünf Dateien eines parallel entstandenen
+Kanalentwurfs, geprüft gegen `docs/Schnittstellen.md` 2,
+`params/parameters.py` und das Druckbudget aus `docs/Montage.md`. Die
+Dateien wurden nur gelesen, nichts verändert.
+
+**Lesehinweis für Nachbauer:** Interessant ist nicht das Urteil über
+diese fünf Dateien, sondern **was geprüft wird und warum** (Abschnitt 2
+bis 4) und die Grenzen des Verfahrens (Abschnitt 5).
 
 Prüfskript: `scripts/pruefe_handteile.py`
 Rohdaten: `out/pruefung_handteile.json`
@@ -31,7 +38,7 @@ geneigt ist**.
 
 Das ist unangenehm zu schreiben, weil die Handkonstruktion ausdrücklich
 der eigene Anteil am Projekt ist. Deshalb unten die vollständige
-Beweisführung und eine Liste dessen, was mich widerlegen würde.
+Beweisführung und eine Liste dessen, was den Befund widerlegen würde.
 
 ---
 
@@ -78,7 +85,7 @@ Fünf Befunde, die unabhängig voneinander in dieselbe Richtung zeigen:
    also als perspektivisch gesehener Kasten. Ein echtes Bauteil zeigt
    in der Draufsicht seinen Grundriss.
 
-**Was mich widerlegen würde:** eine STEP-Datei derselben Teile, oder ein
+**Was den Befund widerlegen würde:** eine STEP-Datei derselben Teile, oder ein
 STL mit geschlossenem Netz, geneigten Flächen und einem Innenkanal, der
 sich schneiden lässt. Beides würde das Prüfskript sofort anders
 bewerten. Wenn die drei Dateien nur Platzhalter oder Skizzen zum
@@ -128,7 +135,7 @@ der Hinweis darauf in der Teileliste.
    Importieren liegt als STEP in
    `out/parts/101_Messstreckenmodul_A_FDM_PETG_x1.step` und `102_...`.
 5. **Vor dem Hochladen selbst prüfen:**
-   `python messeinrichtung/scripts/pruefe_handteile.py --bild /tmp meinteil.stl`
+   `python messeinrichtung/scripts/pruefe_handteile.py --bild /tmp bauteil.stl`
    Das Skript sagt in zehn Sekunden, ob die Datei ein Bauteil ist und
    ob die Maße passen.
 

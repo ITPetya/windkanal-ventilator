@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
-# Messeinrichtung Schul-Windkanal: Konzept (Etappe M0)
+# Messeinrichtung für den Windkanal: Konzept und Nachweise
 
 Stand: Etappe M0 mit Nachtrag vom 9.12.2026. Dieses Dokument enthält die
 Größenabschätzungen, die Varianten mit Kosten, eine Empfehlung und die
@@ -174,9 +174,9 @@ gewachsen und nach der Austrittsenergie der zweitgrößte.
    Waage zu klein). Das ist der Preis der Vorgabe, dass das Gitter in
    beiden Betriebsarten schützen soll (3.7a); es ist eine Vorgabe und
    keine Rechenungenauigkeit, und sie ist mit 1,5 m/s bezahlt. Was zu
-   entscheiden ist: Arbeits-Reynoldszahl auf 7,0·10⁴ senken (mein
-   Vorschlag) oder 6000 1/min am Ventilator erlauben
-   (Änderungswunsch A4).
+   entscheiden ist: Arbeits-Reynoldszahl auf 7,0·10⁴ senken
+   (empfohlen) oder 6000 1/min am Ventilator erlauben
+   (Änderungswunsch A5).
 2. **Mehr als die Hälfte der Ventilatorarbeit geht als
    Austrittsenergie verloren.** Ein kurzer gedruckter Austrittsdiffusor
    Ø150 auf Ø220 hinter dem bestehenden Schutzgitter senkt den
@@ -236,7 +236,7 @@ gewachsen und nach der Austrittsenergie der zweitgrößte.
    raus; bei η > 0,7 lohnt sich zusätzlich ein Nabenkegel am Ventilator
    (Hinweis H5 in `Schnittstellen.md`).
 
-**Budgetvorgabe an Einlauf und Diffusor** (für die andere Sitzung oder
+**Budgetvorgabe an Einlauf und Diffusor** (für die Konstruktion des Kanals oder
 eine spätere Etappe, bezogen auf den Messstreckenstaudruck q):
 
 | Bauteil | zulässiger Verlustbeiwert | entspricht bei q = 481 Pa |
@@ -571,9 +571,10 @@ ganze Polare nicht mehr haltbar**. Haltbar ist **Re = 7,0·10⁴**
 (26,5 m/s, 3 % Reserve im Abriss). Vorschlag: auf 7,0·10⁴ gehen, in
 `messrechner/konfig.py` eine Zeile (`re_soll`). Alternative: der
 Ventilator darf dauerhaft 6000 1/min drehen, dann sind es 31 m/s und
-7,5·10⁴ bleibt mit Reserve; das ist Änderungswunsch A4 in
-`docs/Schnittstellen.md`. **Ich habe nichts geändert**, weil die Wahl
-der Reynoldszahl den ganzen Bericht betrifft.
+7,5·10⁴ bleibt mit Reserve; das ist Änderungswunsch A5 in
+`docs/Schnittstellen.md`. **Geändert wurde nichts**, weil die Wahl der
+Reynoldszahl den ganzen Bericht betrifft; der Punkt steht offen in
+`../RELEASE_CHECK.md`.
 
 **Prallnachweis, zwei Fälle** (`scripts/konzept_rechnung.py` 7):
 
@@ -1116,8 +1117,8 @@ aus PETG, Rad aus PETG, Modul 1, Achsabstand aus der Parameterdatei).
 Das ist vertretbar, weil der Winkel direkt auf der Modellwelle gemessen
 wird (Spiel ist für die Messung belanglos) und weil die Laufzeit gering
 ist: eine Polare mit 62 Winkelschritten dreht die Schnecke 62 x 20 =
-1240 Umdrehungen, ein Schuljahr mit 300 Polaren also etwa 370 000
-Umdrehungen (**ANNAHME 37**, nach 50 Polaren prüfen). Der Stahlsatz
+1240 Umdrehungen, 300 Polaren also etwa 370 000 Umdrehungen
+(**ANNAHME 37**, nach 50 Polaren prüfen). Der Stahlsatz
 steht als Stufe 2 in der Kostenliste bereit. Selbsthemmung
 heißt: **der Motor ist während der Messung stromlos.** Das löst zwei
 Probleme auf einmal, die Verlustwärme neben den Wägezellen (1 bis 3 W
@@ -1250,8 +1251,8 @@ Optional, erst wenn der Grundaufbau läuft (Reihenfolge der Empfehlung):
    Auftriebsverfahren und braucht keine Änderung am Modell, aber einen
    Druckumschalter oder 24 Sensoren. Erst sinnvoll, wenn die
    Waagenwerte angezweifelt werden.
-4. **Rauch** nur mit Absaugung und nach Rücksprache mit der Schule
-   (Rauchmelder, Raumluft). Nicht empfohlen für den Dauerbetrieb des
+4. **Rauch** nur mit Absaugung und nur, wenn der Raum es zulässt
+   (Rauchmelder, Lüftung, Hausordnung). Nicht empfohlen für den Dauerbetrieb des
    Optimierers.
 
 ---
@@ -1338,7 +1339,7 @@ oder auf einem Laptop. Ablauf nach `docs/Steuerung-API.md`:
    unplausibel, offener Fensterschalter (10.3). Abbruch heißt: `stop`,
    `disable`, Messreihe als unvollständig kennzeichnen.
 
-Offene Frage an die Firmware-Sitzung (steht in `Schnittstellen.md`):
+Offene Frage an die Firmware des Ventilators (steht in `Schnittstellen.md`):
 Nimmt `throttle` auch nicht ganzzahlige Prozentwerte an? Für eine
 ruhige Regelung werden 0,1 % gebraucht, das ist 1 µs Pulsbreite und
 von der LEDC-Auflösung (0,3 µs) gedeckt.
@@ -1397,7 +1398,7 @@ Ein Verzeichnis je Messreihe, darin `messreihe.json` (vollständig),
      "mittelungszeit_s": 5.0, "streuung_cl": 0.0031,
      "beruehrung": false, "anschlag": false, "flags": []}
   ],
-  "software": {"version": "0.1.0", "git": "...", "simulation": false},
+  "software": {"version": "0.9.0-beta", "git": "...", "simulation": false},
   "warnungen": ["Nachlauf nur bis alpha = 14 Grad ausgewertet (Abriss)"]
 }
 ```
@@ -1575,6 +1576,11 @@ Begründung:
 
 ## 12. Kosten
 
+**Maschinenlesbar und zum Bestellen:** `stueckliste/stueckliste.csv`
+(Kaufteile) und `stueckliste/fremdfertigung.csv` (was man fertigen
+lassen kann), erzeugt von `scripts/stueckliste.py`. Die Tabellen hier
+sind die Begründung dazu.
+
 Preise sind Schätzungen mit Stand Dezember 2026, **ANNAHME 23**: ±30 %,
 vor der Bestellung prüfen. Quellen: Reichelt, Conrad, Berrybase,
 Eckstein, AZ-Delivery, Amazon (Standardbauteile), Mouser oder Digikey
@@ -1589,7 +1595,7 @@ Die Liste ist nach der Antwort auf M0 in **drei Stufen** geordnet:
   Funktion.
 - **Stufe 3, nur schön:** erhöht den Vorführwert, nicht die Messung.
 
-Vier Posten der ersten Fassung sind nach deiner Vorgabe entfallen:
+Vier Posten der ersten Fassung sind nach den Sparvorgaben entfallen:
 Schneckengetriebe (gedruckt, Spiel ist durch den Geber auf der Welle
 belanglos, Laufzeit gering), Prüfgewichte (selbst hergestellt aus
 Schrauben, Muttern und Münzen, mit der Feinwaage gewogen und
@@ -1627,7 +1633,7 @@ der Vielkanalrechen.
 | 25 | Silikonfolie 0,3 mm (Manschetten der Portalfüße, 3.8) | 6 | Modellbau, Amazon |
 | 26 | Aluminiumklebeband und Litze (Berührungserkennung, 4.4) | 4 | Baumarkt |
 | 27 | Gewindeeinsätze M3 (etwa 60), Schrauben, Kniehebelspanner (2) | 30 | Amazon, Reichelt |
-| 28 | **Filament PETG und PLA, 3,5 kg** (M1: gerechnet aus allen 27 Teilen, 3992 cm3; ohne Einlegeschalen 2,7 kg). Die Messstrecke wird seit dem 10.12. von Hand gezeichnet; ihre 0,9 kg bleiben in der Rechnung, weil sie trotzdem gedruckt wird | 70 | vorhanden oder Bambu |
+| 28 | **Filament PETG und PLA, 3,5 kg** (M1: gerechnet aus allen 27 Teilen, 3992 cm3; ohne Einlegeschalen 2,7 kg). die Module 101 und 102 (0,9 kg) sind darin enthalten | 70 | vorhanden oder Bambu |
 | 29 | **Aluminiumprofil 30 x 60 Nut 8, 2 x 447 mm, mit Nutsteinen und Schrauben (M1, Portal)** | 25 | Motedis, Dold |
 | | **Summe Stufe 1** | **522** | |
 
@@ -1635,9 +1641,9 @@ Spartipp innerhalb der Stufe 1: Pos. 5 lässt sich durch einen zweiten
 XGZP6847A ersetzen (11 statt 45 Euro, Summe dann **488 Euro**). Preis:
 1 % vom Messbereich statt 0,3 %, also 1,8 % Unsicherheit in q und
 0,9 % in v statt 0,37 %. Das Ziel aus Abschnitt 2 (1 % in v) wäre damit
-gerade noch gehalten, die Wiederholbarkeit bleibt gut. Ich würde den
-guten Sensor nehmen, weil die Geschwindigkeit in **jede** Zahl eingeht,
-die wir veröffentlichen.
+gerade noch gehalten, die Wiederholbarkeit bleibt gut. Empfehlung
+trotzdem: der gute Sensor, weil die Geschwindigkeit in **jede**
+veröffentlichte Zahl eingeht.
 
 ### Stufe 2, spart Zeit
 
@@ -1648,7 +1654,7 @@ die wir veröffentlichen.
 | | **Summe Stufe 2** | **21** | |
 
 Der Schneckengetriebesatz (30 Euro) und der Prüfgewichtsatz (22 Euro)
-standen hier in der ersten Fassung und sind nach deiner Sparvorgabe
+standen hier in der ersten Fassung und sind nach den Sparvorgaben
 gestrichen:
 
 - **Schnecke und Rad bleiben gedruckt.** Das Spiel der gedruckten
@@ -1668,14 +1674,14 @@ gestrichen:
 
 | Pos | Teil | Summe | wofür |
 |---|---|---|---|
-| 32 | Kamera (Raspberry-Pi-Kamera oder Webcam) | 40 | Rauchfaden und Wollfäden im Bild, das Wirkungsvollste für die Vorführung; Halterung und Fenster sind in M1 trotzdem vorgesehen. **Nach deiner Vorgabe später**; bis dahin Handy oder vorhandene Webcam am zweiten Fenster |
+| 32 | Kamera (Raspberry-Pi-Kamera oder Webcam) | 40 | Rauchfaden und Wollfäden im Bild, das Wirkungsvollste für die Vorführung; Halterung und Fenster sind in M1 trotzdem vorgesehen. **Bewusst später**; bis dahin Handy oder vorhandene Webcam am zweiten Fenster |
 | | **Summe Stufe 3** | **40** | |
 
 **Nicht empfohlen und nicht eingeplant:** fester Nachlaufrechen mit 24
 günstigen Sensoren (260 Euro, Begründung in Abschnitt 5) und SLS-Teile
 bei Xometry (0 Euro, weil nicht gebraucht).
 
-**Summe Stufe 1 und 2: 543 Euro** (Stand nach M1 und nach deinen
+**Summe Stufe 1 und 2: 543 Euro** (Stand nach M1 und nach den
 Sparvorgaben: 49 Euro mehr bei Stufe 1, weil Filament, Aluprofile und
 Kleinteile ehrlich gerechnet sind, und 52 Euro weniger bei Stufe 2,
 weil Schneckensatz und Prüfgewichte entfallen), mit dem günstigen Sensor für Kanal 1
@@ -1728,7 +1734,7 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 34 | Ringspaltströmung laminar (Re 300 bis 700) | nachgerechnet, Re bleibt weit unter 2300; der Trägheitsanteil ist mit ζ = 1,5 plus Kammerzahl erfasst |
 | 35 | Querkalibrierung des Nachlaufsensors gegen den Staudrucksensor auf 0,5 % | beide einmal an dasselbe Bohrungspaar legen; geht direkt in die c_d-Unsicherheit der Variante D ein (Abschnitt 5) |
 | 36 | Die druckabhängige Nullpunktverschiebung der Waage ist wiederholbar | nur dann fängt das Tara-Kennfeld über v sie auf (3.8); Streuung bei der Inbetriebnahme messen (Messliste 14) |
-| 37 | Gedruckte Schnecken halten ein Schuljahr | Vorgabe aus der Antwort auf M0; nach 50 Polaren Spiel und Zahnbild prüfen (Messliste 15), Stahlsatz steht als Stufe 2 bereit |
+| 37 | Gedruckte Schnecken halten etwa 300 Polaren (370 000 Umdrehungen) | nach 50 Polaren Spiel und Zahnbild prüfen (Messliste 15), Stahlsatz steht als Stufe 2 bereit |
 | 38 | Reibzahl PETG auf PETG trocken µ = 0,2 bis 0,4 | trägt die Selbsthemmung des Schneckentriebs (`params.selbsthemmung`); Abnahme M1-7 in `Montage.md`: Hand am Rad |
 | 39 | Die Nachlauftraverse bleibt ohne Haltestrom stehen (Lagerreibung 2 x 686 plus O-Ring gegen den Sondenwiderstand von wenigen mN) | M2: die Treiber sind im Messtakt stromlos. Prüfen: Sonde auf 20 mm stellen, Ventilator auf 28 m/s, nach 5 min Lage am Winkelgeber ablesen |
 | 40 | SDP810-500Pa: Startbefehl 0x361E, Skalierungsfaktor 60 je Pa | Datenblatt prüfen; der Sensor liefert den Faktor im dritten Wort mit, die Firmware nimmt diesen Wert, wenn er plausibel ist (`firmware/lib/kern/Sensirion.h`) |
@@ -1744,7 +1750,7 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 
 ## 14. Messliste und Beschaffungsliste
 
-**Was ich messen muss (Werte, die noch ANNAHME sind):**
+**Was gemessen werden muss (Werte, die noch ANNAHME sind):**
 
 | Nr | Zu messen | Womit | Wofür |
 |---|---|---|---|
@@ -1776,12 +1782,13 @@ Positionen zuerst bestellen, zusammen 131 Euro.
 | 25 | **Druckverlust des Fanggitters**: Staudruck in der Messstrecke mit und ohne eingelegtes Gewebe bei gleichem Gas | Staudrucksensor | prüft ζ = 0,152 (Idelchik) am Bau; erwartet sind 75 Pa bei 492 Pa Staudruck |
 | 26 | **Dichtheit der Versuchskammer** bei 620 Pa Unterdruck, Rauchprobe an allen Fugen und am Deckel | Druckkanal 3, Räucherstäbchen | Anforderung O5, Grenze 20 mm² Spaltfläche (0,14 % des Volumenstroms) |
 
-**Was ich beschaffen muss:** Abschnitt 12, Stufe 1 (Pos. 1 bis 28,
-522 Euro), danach Stufe 2 (21 Euro). Zeitkritisch, weil möglicherweise
+**Was beschafft werden muss:** Abschnitt 12, Stufe 1 (Pos. 1 bis 28,
+522 Euro), danach Stufe 2 (21 Euro). Dieselbe Liste maschinenlesbar:
+`stueckliste/stueckliste.csv`. Zeitkritisch, weil möglicherweise
 aus dem Ausland: Pos. 4, 5 und 6 (Drucksensoren), Pos. 19
 (Edelstahlgewebe) und Pos. 11 (Winkelgeber), zusammen 131 Euro.
 
-**Was ich beschaffen muss, ohne dass Geld fließt:** NASA TP-2969
+**Was beschafft werden muss, ohne dass Geld fließt:** NASA TP-2969
 (Profilkoordinaten, öffentlich beim NASA Technical Reports Server) und
 die UIUC-Messdaten des Vergleichsprofils.
 
@@ -1818,28 +1825,28 @@ stehen in den genannten Abschnitten.
 
 ### 15.2 Noch nicht beantwortet, blockiert M1 aber nicht
 
-| Nr | Frage | wie ich bis zur Antwort rechne | wann es wichtig wird |
+| Nr | Frage | womit bis zur Antwort gerechnet wird | wann es wichtig wird |
 |---|---|---|---|
-| 3 | Tischlänge und Tischbreite | **Variante B**, Länge 1756 mm, Bauhöhe 600 mm, Breite 400 mm. Entschärfung: der Austrittsdiffusor (333 mm) steht auf eigenen Füßen **hinter** dem Ventilator und muss nicht auf dem Tisch stehen, er darf überhängen oder auf einem Hocker stehen. Der Kanal selbst braucht damit 1423 mm. Variante D (1858 mm) halte ich offen, sie ist nur eine andere Zahl in der Parameterdatei | erst in M5 (Einlauf), weil nur die Beruhigungskammer wächst |
+| 3 | Tischlänge und Tischbreite | **Variante B**, Länge 1756 mm, Bauhöhe 600 mm, Breite 400 mm. Entschärfung: der Austrittsdiffusor (333 mm) steht auf eigenen Füßen **hinter** dem Ventilator und muss nicht auf dem Tisch stehen, er darf überhängen oder auf einem Hocker stehen. Der Kanal selbst braucht damit 1423 mm. Variante D (1858 mm) bleibt offen, sie ist nur eine andere Zahl in der Parameterdatei | erst in M5 (Einlauf), weil nur die Beruhigungskammer wächst |
 | 7 | Obergrenze in Euro | Stufe 1 = **522 Euro** (M1), mit dem günstigen Staudrucksensor 488 Euro; Stufe 2 = 21 Euro; Stufe 3 (Kamera) = 40 Euro, später | bei der Bestellung, also sofort nach M1 |
-| 14 | Termine | keine, ich arbeite die Etappen der Reihe nach ab und committe nach jeder | sobald ein Vorführtermin feststeht, ziehe ich M3 (Oberfläche mit Simulationsbetrieb) vor, weil das ohne Hardware vorführbar ist |
+| 14 | Termine | keine; die Etappen werden der Reihe nach abgearbeitet | wer eine Vorführung braucht, zieht M3 (Oberfläche mit Simulationsbetrieb) vor: die läuft ohne Hardware |
 
-### 15.3 Neu aufgetaucht, von mir entschieden
+### 15.3 Neu aufgetaucht und hier entschieden
 
-Diese vier Punkte sind in der Rechnung des Nachtrags aufgefallen. Ich
-habe entschieden, damit M1 laufen kann; jede Entscheidung ist
-widerrufbar und keine kostet mehr als ein Druckteil.
+Diese vier Punkte sind beim Nachrechnen aufgefallen. Sie sind
+entschieden, damit die Konstruktion weitergehen konnte; jede
+Entscheidung ist widerrufbar und keine kostet mehr als ein Druckteil.
 
 **N1. Die Arbeits-Reynoldszahl wird 7,5·10⁴ und nicht 8·10⁴.**
 Mit dem Austrittsdiffusor und η = 0,70 stehen 30,1 m/s zur Verfügung,
 im Abriss (c_d = 0,30) nur noch 28,7 m/s. Für Re = 8·10⁴ bei c = 40 mm
 sind 30,3 m/s nötig, und zwar **über die ganze Polare**, auch im
 Abriss. Das geht nicht. Haltbar ist Re = 7,5·10⁴ (28,4 m/s), und das
-mit 1 % Reserve. Alternativen, falls dir 8·10⁴ wichtig ist: Profiltiefe
+mit 1 % Reserve. Alternativen, falls 8·10⁴ gebraucht wird: Profiltiefe
 auf 45 mm (dann aber Wandkorrektur 8,4 % statt 6,7 %), oder die Polare
 im Abriss mit abfallender Reynoldszahl fahren und das im Datensatz
 vermerken (schlecht, weil der Abriss genau von der Reynoldszahl
-abhängt). Ich halte 7,5·10⁴ für die ehrlichste Lösung. Der Messrechner
+abhängt). 7,5·10⁴ ist die ehrlichste Lösung. Der Messrechner
 regelt auf konstantes Re, schreibt `re_ist` und `re_streuung` mit und
 bricht den Punkt ab, wenn er die Reynoldszahl nicht halten kann.
 
@@ -1866,8 +1873,8 @@ Stabgelenke, Zellenbestückung, Modellachse senkrecht, Winkelantrieb und
 Kalibrierung bleiben genau wie in 4.1 bis 4.3 beschrieben. Neu sind
 drei Gehäuseteile, eine Labyrinthbuchse, ein Schlauch, zwei
 Silikonmanschetten und die Regel, dass das Portal getrennt vom Gehäuse
-aufgestellt wird. Deshalb halte ich hier nicht noch einmal an, sondern
-fange mit M1 an.
+aufgestellt wird. Deshalb war hier kein neuer Konzeptschritt nötig,
+sondern der Weg in die Konstruktion (M1).
 
 Was sich dagegen wirklich geändert hat, ist der **Endscheibenspalt**
 (0,25 auf 0,60 mm) samt Anschlägen und Berührungserkennung. Das ist

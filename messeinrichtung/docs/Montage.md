@@ -24,9 +24,8 @@ Haupt-README; ohne `libgl1` bricht CadQuery beim Import ab).
 3992 cm3 Material, obere Grenze **5,07 kg PETG** (mit 100 % Füllung
 gerechnet; Rev. 2: 27 Teile, das Fanggitter 123 und 126 kommt mit
 122 cm3 hinzu, der alte Klemmring mit 55 cm3 fällt weg). Davon entfallen 924 cm3 auf die Module 101 und 102, die
-seit dem 10.12.2026 von Hand gezeichnet werden und hier nur noch
-Referenz sind; die Handzeichnung wird ungefähr dasselbe Material
-brauchen. Mit den Füllungen aus der Tabelle unten sind etwa **3,5 kg**
+Referenz-Messstrecke; wer sie aus Acrylglas oder nach eigener
+Zeichnung baut, spart dieses Material. Mit den Füllungen aus der Tabelle unten sind etwa **3,5 kg**
 realistisch, ohne die vier Einlegeschalen (nur für den Wandversuch,
 0,8 kg) etwa **2,7 kg**. Die Kostenliste in `Konzept.md` 12 nannte
 1,5 kg; das war zu wenig, siehe Abschnitt 6.
@@ -74,15 +73,13 @@ großen Druck die Elefantenfußkompensation im Slicer prüfen.
 Die Lage von **108** und **119** ist nicht verhandelbar, bei allen
 anderen Teilen ist sie eine Empfehlung.
 
-**Hinweis zu 101 und 102 (Stand 10.12.2026):** Die Messstrecke wird von
-Hand gezeichnet (`konstruktion-hand/04_messstrecke/`, kommt Freitag).
-Die beiden Module hier sind **Vorlage und Massreferenz**, sie werden
-nicht gedruckt. Ihre Zeilen in der Tabelle gelten trotzdem: die
-Handzeichnung soll stehend in Stroemungsrichtung druckbar sein, sonst
-braucht sie Stuetzen im Kanal. Was die Handzeichnung enthalten muss,
-steht in `Anforderungen_Messstrecke.md`. Die Montageschritte S1 bis S3
-unten beziehen sich dann auf die handgezeichneten Module; alle Masse,
-die dort genannt sind, sind Abnahmemasse und keine Konstruktionsmasse.
+**Hinweis zu 101 und 102:** Die beiden Module sind die
+**Referenz-Messstrecke** dieser Veroeffentlichung und werden gedruckt
+wie jedes andere Teil, stehend in Stroemungsrichtung, sonst brauchen
+sie Stuetzen im Kanal. Wer die Messstrecke anders herstellt (eigene
+Zeichnung, Acrylglas, gefraest), haelt sich an
+`Anforderungen_Messstrecke.md`; die Montageschritte S1 bis S3 gelten
+dann unveraendert, und die dort genannten Masse sind Abnahmemasse.
 
 ---
 

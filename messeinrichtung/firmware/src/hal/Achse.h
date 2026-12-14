@@ -6,7 +6,7 @@
 // und MS2 auf dem Treiberbrettchen (16), Strom ueber das Potentiometer
 // bzw. VREF. Die UART-Leitungen sind verdrahtet (GPIO16/17), werden aber
 // in dieser Fassung nicht benutzt. Grund: fuer die Register des TMC2209
-// (IHOLD_IRUN, CHOPCONF, Pruefsumme der Datagramme) habe ich kein
+// (IHOLD_IRUN, CHOPCONF, Pruefsumme der Datagramme) lag kein
 // Datenblatt zur Hand, und erfundene Registerwerte sind schlimmer als
 // ein Jumper. Was UART braeuchte (StallGuard als Endschalterersatz,
 // Stromabsenkung im Stillstand), ist nicht noetig: die Endschalter sind

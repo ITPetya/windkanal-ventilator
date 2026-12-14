@@ -297,7 +297,7 @@ Kleinspannung, also ohne Elektrofachkraft, aber in dieser Reihenfolge:
 - **Ersatz des Steckernetzteils** durch den 24-V-Zweig des
   Ventilatorkastens: ausdruecklich **nicht** vorgesehen. Der Ventilator
   bleibt elektrisch getrennt, und der Messknoten soll ohne laufenden
-  Ventilator arbeiten koennen (Kalibrierung, Nullpunkt, Schulung).
+  Ventilator arbeiten koennen (Kalibrierung, Nullpunkt, Einweisung).
 - **Gehaeuse des Knotens**: offene Lochrasterplatine auf Abstandsbolzen
   in einer gedruckten Wanne. Kein Bauteil, das noetiger waere als die
   Teile, die noch fehlen.

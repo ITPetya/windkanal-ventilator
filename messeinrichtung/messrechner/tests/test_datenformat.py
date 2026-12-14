@@ -34,7 +34,7 @@ def beispielreihe():
         korrekturen=dict(verfahren="Allen/Vincenti 2D", lambda_form=0.40,
                          sigma=0.0329, angewandt=True,
                          unkorrigiert_mitgeschrieben=True),
-        software=dict(version="0.1.0", simulation=True))
+        software=dict(version="0.9.0-beta", simulation=True))
 
 
 class TestSchreibenUndLesen(unittest.TestCase):

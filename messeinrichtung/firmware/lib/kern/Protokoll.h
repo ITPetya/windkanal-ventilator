@@ -4,7 +4,7 @@
 //
 // Eine Zeile ist eine Nachricht, JSON, abgeschlossen mit \n, ueber die
 // USB-Schnittstelle (921600 Baud). Kein WLAN (Begruendung im
-// Nachtprotokoll, E18), kein Binaerformat (man muss es im Terminal
+// docs/Entscheidungen.md, E18), kein Binaerformat (man muss es im Terminal
 // mitlesen koennen, das spart bei der Fehlersuche mehr Zeit als es an
 // Bandbreite kostet: ein Datensatz ist etwa 300 Zeichen, bei 10 Hz also
 // 3 kByte/s von 92 kByte/s).

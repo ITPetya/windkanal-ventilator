@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
-"""Handgezeichnete Windkanalteile vermessen und gegen die Schnittstelle prüfen.
+"""Fremde Kanalteile vermessen und gegen die Schnittstelle prüfen.
 
 Aufruf:  python scripts/pruefe_handteile.py <datei.stl|datei.step> [...]
          python scripts/pruefe_handteile.py --json out/pruefung_handteile.json <datei> ...
 
-Das Skript ist für die Teile aus `konstruktion-hand/` gedacht (Einlauf,
-Beruhigungskammer, Düse, Messstrecke, Auslass) und ändert dort nichts.
-Es misst, was sich aus einem Netz messen lässt, und vergleicht es mit
-den Festlegungen aus `docs/Schnittstellen.md` 2 und `params/parameters.py`.
+Gedacht für Kanalteile, die nicht aus diesem Ordner kommen (Einlauf,
+Beruhigungskammer, Düse, Messstrecke, Auslass, Versuchskammer), egal ob
+selbst gezeichnet, gekauft oder übernommen. Das Skript liest nur und
+ändert nichts. Es misst, was sich aus einem Netz messen lässt, und
+vergleicht es mit den Festlegungen aus `docs/Schnittstellen.md` 2 und
+`params/parameters.py`.
 
 Jede Prüfung endet auf einem von vier Urteilen:
   ok          gemessen und innerhalb der Toleranz

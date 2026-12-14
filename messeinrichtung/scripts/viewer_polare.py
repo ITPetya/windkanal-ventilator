@@ -2,10 +2,11 @@
 # SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Winkelplan der Polare als maschinenlesbare Datei (out/polare.json).
 
-Die Viewer-Sitzung zeigt die Simulation künftig als Drehung von Profil
-und Endscheiben. Damit sie die Zahlen nicht abschreiben muss (und bei
-einer Änderung nicht veraltet), schreibt dieses Skript sie aus den
-Quellen, die sie ohnehin bestimmen:
+Wer die Messung darstellen will (3D-Viewer, Animation, Vorführung),
+zeigt die Polare als Drehung von Profil und Endscheiben. Damit die
+Zahlen dafür nirgends abgeschrieben werden müssen (und bei einer
+Änderung nicht veralten), schreibt dieses Skript sie aus den Quellen,
+die sie ohnehin bestimmen:
 
 - Winkelbereich, Schritt, Zweige, Zeiten: `messrechner/konfig.py`
   (dataclass `Ablauf`), also genau das, was der Messrechner fährt.

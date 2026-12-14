@@ -4,8 +4,9 @@
 
 Drei bemaßte Ansichten (Draufsicht, Seitenansicht, Schnitt durch den
 Flansch) der Module 101 und 102, gezeichnet aus `params/parameters.py`.
-Die Skizze ist die Vorlage für die Handzeichnung der Messstrecke; die
-vollständige Liste mit Toleranzen steht in
+Die Skizze ist für den Nachbau gedacht: Wer die Messstrecke nicht
+druckt, sondern fräst, klebt oder neu zeichnet, findet hier alle Maße
+auf einem Blatt. Die vollständige Liste mit Toleranzen steht in
 `docs/Anforderungen_Messstrecke.md`.
 
 Aufruf: python scripts/masszeichnung.py [ziel.pdf]
@@ -202,8 +203,8 @@ def flanschschnitt(ax):
 
 def main(ziel):
     fig = plt.figure(figsize=(16.5, 11.7))     # A3 quer
-    fig.suptitle("Referenz-Messstrecke 100 x 100 x 280 mm, Vorlage fuer die "
-                 "Handzeichnung  (Masse in mm, Stand M1, 10.12.2026)",
+    fig.suptitle("Referenz-Messstrecke 100 x 100 x 280 mm, Module 101 und 102 "
+                 "(Masse in mm, Version 0.9.0-beta)",
                  fontsize=10, x=0.02, ha="left")
     a1 = fig.add_axes([0.04, 0.60, 0.92, 0.32]); draufsicht(a1)
     a2 = fig.add_axes([0.04, 0.22, 0.70, 0.34]); seitenansicht(a2)

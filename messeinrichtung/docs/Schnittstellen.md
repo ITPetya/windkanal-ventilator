@@ -2,26 +2,31 @@
 <!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Schnittstellen und Änderungswünsche
 
-Dieses Dokument hält fest, wo die Messeinrichtung an fremde Bauteile
-stößt: an den **Ventilator** (andere Sitzung, CAD) und an die
-**Firmware** (andere Sitzung). Es ist der einzige Ort, an dem die
-Messeinrichtung Änderungen an fremden Teilen verlangt. Geändert wird
-außerhalb von `messeinrichtung/` nichts.
+Dieses Dokument hält fest, wo die Messeinrichtung an Teile stößt, die
+nicht zu ihr gehören: an den **Ventilator** (Mechanik) und an dessen
+**Firmware**. Es ist der einzige Ort, an dem die Messeinrichtung
+Änderungen an diesen Teilen verlangt; geändert wird außerhalb von
+`messeinrichtung/` nichts.
+
+Für Nachbauer ist der Abschnitt doppelt nützlich: Er sagt, welche
+Eigenschaften ein **beliebiger** Ventilator haben muss, damit diese
+Messeinrichtung an ihm arbeiten kann (Flansch, Drehzahl, Schnittstelle,
+Lebenszeichen), und welche Annahmen über ihn in die Rechnungen
+eingehen.
 
 Stand: Etappe M0 mit Nachtrag vom 9.12.2026. Zustände: **offen**
 (Antwort erbeten), **zugesagt**, **erledigt**, **abgelehnt**.
 
 **Nachtrag vom 9.12.2026:** Einlauf und Diffusor sind jetzt uns
 zugeordnet (Etappe M5, Antwort auf Frage 4). Abschnitt 2 bleibt
-deshalb bestehen, ist aber keine Forderung an eine andere Sitzung mehr,
-sondern unsere eigene Bauvorschrift, an die sich M1 und M5 halten
-müssen. Der Änderungswunsch A1 ist **zugesagt** und in den Maßen
+deshalb bestehen, ist aber keine Forderung nach außen mehr, sondern
+die eigene Bauvorschrift, an die sich M1 und M5 halten müssen. Der Änderungswunsch A1 ist **zugesagt** und in den Maßen
 geändert (2θ = 12 Grad statt 16, 333 statt 250 mm, dazu ein gerades
 Zwischenstück).
 
 ---
 
-## 1. Festlegungen, die ich übernehme (keine Änderung gewünscht)
+## 1. Festlegungen, die übernommen werden (keine Änderung gewünscht)
 
 | Nr | Gegenstand | Quelle | Wert |
 |---|---|---|---|
@@ -168,7 +173,7 @@ dazu kommen 19 Pa Diffusorverlust.
   erreichbare Gefahrstelle schaffen: der Austritt Ø220 ist offen, der
   Abstand zur Rotorhinterkante wächst auf über 600 mm.
 
-**Was ich von der Ventilatorsitzung brauche:** nur die Kenntnisnahme,
+**Was das Ventilatorprojekt dazu tun muss:** nur zur Kenntnis nehmen,
 dass der Austrittsdiffusor zur Messeinrichtung gehört und in
 `messeinrichtung/` eine Teilnummer bekommt. Technisch geändert werden
 muss am Ventilator nichts. Wer ihn lieber als Ventilatorteil führt,
@@ -200,8 +205,8 @@ braucht diesen Flansch nicht mehr, `Konzept.md` 3.7a.)
 
 **Zustand: offen, nicht dringend.** Falls der Ventilator einen
 Resonanzlauf durchläuft (Stufe 2) oder bei der Inbetriebnahme
-Sperrbereiche gefunden werden, brauche ich die Liste der
-Sperrdrehzahlen. Der Messrechner muss die Geschwindigkeitsregelung
+Sperrbereiche gefunden werden, wird die Liste der Sperrdrehzahlen
+gebraucht. Der Messrechner muss die Geschwindigkeitsregelung
 anders führen, wenn ein Gaswert in einen Sperrbereich fällt
 (`Steuerung-API.md`, `warn`-Bits 8 und 16, Feld `adj`).
 
@@ -225,11 +230,11 @@ Gerechnet (`scripts/konzept_rechnung.py`, Affinität Q ~ n, Δp ~ n²):
 **Frage:** Ist ein **Dauerbetrieb bei 6000 1/min** zulässig (Lager,
 Motorstrom, Resonanz, Festigkeit des Rotors)? Wenn ja, wäre die
 Einbuße des Fanggitters vollständig ausgeglichen und 7,5·10⁴ bliebe
-mit Reserve. Wenn nein, senke ich die Arbeits-Reynoldszahl auf
+mit Reserve. Wenn nein, wird die Arbeits-Reynoldszahl gesenkt auf
 7,0·10⁴; das ist kein Beinbruch, muss aber im Bericht stehen.
 Gebraucht wird dafür nur eine Aussage, keine Änderung an Hardware oder
 Firmware. Der Gasgrenzwert, den die Steuerung heute setzt (71,6 %),
-bleibt davon unberührt: ich frage nach der Drehzahlgrenze, nicht nach
+bleibt davon unberührt: gefragt ist nach der Drehzahlgrenze, nicht nach
 einer neuen Gasfreigabe.
 
 ---
@@ -289,19 +294,19 @@ nicht angeboten.
 | H2 | Die Vorgabe "Anlage = 250 Pa bei 0,30 m³/s" ist für einen echten Windkanal zu optimistisch: davon sind 173 Pa Austrittsenergie, für den ganzen Kanal blieben 77 Pa, gebraucht werden etwa 135 Pa. Der Ventilator ist dadurch nicht zu klein, der Betriebspunkt wandert nur auf φ = 0,94 (28,3 m/s statt 30 m/s). Für künftige Revisionen wäre eine Anlagenkennlinie von 290 Pa bei 0,30 m³/s die realistischere Vorgabe. |
 | H3 | Der Einlaufschutz (Teile 31, 32) wird im Kanalbetrieb nicht verwendet; dort sitzt die Kupplung. Er bleibt für den Betrieb ohne Kanal sinnvoll. |
 | H4 | Das Auslassgitter (Teil 09) kostet mit der neuen, druckbaren Lamellenform 31 Pa, also 12 % der Ventilatorarbeit. Mit dem Austrittsdiffusor A1 ließe es sich auf den größeren Austrittsquerschnitt Ø220 verlegen, wo es bei 7,9 m/s nur noch etwa 7 Pa kostet. Das wäre ein weiterer Gewinn von etwa 24 Pa, verlangt aber ein neues Gitter und einen neuen Fingerschutznachweis. **Nicht beantragt**, nur notiert. |
-| H5 | Der Nabennachlauf hinter dem Statorheck füllt die Mitte des Austritts und ist der Grund, warum der Austrittsdiffusor A1 nur mit einem Rückgewinnungsgrad von 0,70 gerechnet wird. Ein angesetzter **Nabenkegel** (Heckkegel am Statorheck, Länge etwa 1,5 x Nabendurchmesser, gedruckt, hohl) würde den Nachlauf verkleinern und damit sowohl den Austrittsverlust des Ventilators allein als auch die Wirksamkeit des Diffusors verbessern. Wie viel, kann ich ohne CFD nicht sagen. **Nicht beantragt**, nur notiert; wir messen den Rückgewinnungsgrad und melden das Ergebnis zurück. |
+| H5 | Der Nabennachlauf hinter dem Statorheck füllt die Mitte des Austritts und ist der Grund, warum der Austrittsdiffusor A1 nur mit einem Rückgewinnungsgrad von 0,70 gerechnet wird. Ein angesetzter **Nabenkegel** (Heckkegel am Statorheck, Länge etwa 1,5 x Nabendurchmesser, gedruckt, hohl) würde den Nachlauf verkleinern und damit sowohl den Austrittsverlust des Ventilators allein als auch die Wirksamkeit des Diffusors verbessern. Wie viel, ist ohne CFD nicht zu sagen. **Nicht beantragt**, nur notiert; der Rückgewinnungsgrad wird gemessen und das Ergebnis zurückgemeldet. |
 
 ---
 
-## 6. Angaben für die Viewer-Sitzung (Simulation der Polare)
+## 6. Angaben für eine Darstellung der Polare (3D-Viewer, Animation)
 
-Die Viewer-Sitzung arbeitet auf dem Zweig `main` und sieht den Ordner
-`messeinrichtung/` nicht. Alle Zahlen, die sie für die Darstellung der
-Polare braucht, liegen deshalb maschinenlesbar im Zweig
-`messeinrichtung` und sind von jedem Zweig aus lesbar:
+Wer die Messung darstellen will (3D-Viewer des Projekts, Animation,
+Vorführung), braucht den Winkelplan. Er liegt maschinenlesbar in
+`out/polare.json` und wird aus den Quellen erzeugt, die ihn wirklich
+bestimmen, damit er nicht veralten kann:
 
 ```bash
-git show messeinrichtung:messeinrichtung/out/polare.json
+python messeinrichtung/scripts/viewer_polare.py   # erzeugt out/polare.json
 ```
 
 Erzeugt wird die Datei von `scripts/viewer_polare.py` aus den Quellen,

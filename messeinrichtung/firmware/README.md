@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
-# Firmware des Messknotens (Etappe M2)
+# Firmware des Messknotens
+
+Version 0.9.0-beta (`FW_VERSION` in `src/main.cpp`). **Diese Firmware
+ist nie an echter Hardware gelaufen**: Was geprueft ist und was nicht,
+steht in Abschnitt 6 und in `../docs/Reifegrad.md`.
 
 ESP32-DevKitC V4 (WROOM-32, 4 MB Flash), Arduino-Framework auf
 ESP-IDF, PlatformIO. Die Firmware liest drei Waegezellen, drei
@@ -109,14 +113,14 @@ Drei Festlegungen dazu:
    Gedaechtnis der Entprellung haelt sie, bis der Messrechner sie
    loescht.
 3. **Kein WLAN.** Der Knoten haengt am USB-Kabel des Messrechners, das
-   er ohnehin braucht. Begruendung im Nachtprotokoll (E18).
+   er ohnehin braucht. Begruendung in docs/Entscheidungen.md (E18).
 
 ## 4. Was bewusst fehlt
 
 - **UART der TMC2209.** Die Leitungen sind verdrahtet (GPIO16/17), die
   Treiber laufen aber im Standalone-Betrieb: Mikroschritte per Jumper
   (16), Strom per Potentiometer. Grund: Fuer die Register des TMC2209
-  (IHOLD_IRUN, CHOPCONF, Pruefsumme der Datagramme) hatte ich kein
+  (IHOLD_IRUN, CHOPCONF, Pruefsumme der Datagramme) lag kein
   Datenblatt zur Hand, und **erfundene Registerwerte sind schlimmer als
   ein Jumper**. Was UART braeuchte, braucht der Knoten nicht: die
   Endschalter sind da, und die Treiber werden nach jeder Fahrt ganz

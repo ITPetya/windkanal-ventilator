@@ -318,7 +318,7 @@ void test_sensirion() {
 // ----------------------------------------------------------------- BME280
 void test_bme280() {
   gruppe = "BME280";
-  // Kalibrierwerte eines wirklichen Bausteins habe ich nicht; geprueft
+  // Kalibrierwerte eines wirklichen Bausteins liegen nicht vor; geprueft
   // wird deshalb nur, was ohne Datenblattzahlen pruefbar ist: dass die
   // Rechnung mit der Rohtemperatur steigt, dass abgeschaltete Kanaele
   // erkannt werden und dass die Feuchte begrenzt wird.

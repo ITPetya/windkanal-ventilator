@@ -1,14 +1,22 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
-# Messrechner und Weboberfläche (Etappe M3)
+# Messrechner und Weboberfläche
 
-Der Messrechner fährt die Messreihe, regelt die Geschwindigkeit,
-wertet aus, schreibt die Daten und zeigt alles in einer
-Weboberfläche. Er läuft **ohne Hardware** im Simulationsbetrieb; das
-ist bis Etappe M2 der Normalfall.
+Version 0.9.0-beta. Der Messrechner fährt die Messreihe, regelt die
+Geschwindigkeit, wertet aus, schreibt die Daten und zeigt alles in
+einer Weboberfläche. Er läuft **ohne Hardware** im Simulationsbetrieb,
+und das ist bisher der einzige erprobte Betrieb
+(`docs/Reifegrad.md`).
 
 Reine Standardbibliothek: kein pip install, keine Bibliothek aus dem
-Netz, läuft auf dem Raspberry Pi mit Python 3.11 oder neuer.
+Netz, läuft auf einem Einplatinenrechner mit Python 3.11 oder neuer.
+
+**Zweisprachig.** Oberfläche und Meldungen gibt es auf Deutsch und
+Englisch, Umschalter oben rechts (DE / EN). Die Wahl wird im Browser
+gemerkt; ohne Wahl entscheidet die Browsersprache. Die Meldungen des
+Ablaufs kommen als Paar aus beiden Sprachen über die Schnittstelle, die
+festen Texte der Oberfläche stehen in `messrechner/web/texte.js`, die
+der Software in `messrechner/texte.py`.
 
 ---
 
@@ -19,8 +27,8 @@ cd messeinrichtung
 python -m messrechner.server --sim
 ```
 
-Dann im Browser `http://localhost:8088` öffnen. Auf dem Pi von einem
-anderen Rechner aus: `http://<ip-des-pi>:8088`.
+Dann im Browser `http://localhost:8088` öffnen. Von einem anderen
+Rechner aus: `http://<ip-des-messrechners>:8088`.
 
 Nützliche Schalter:
 
@@ -31,7 +39,8 @@ Nützliche Schalter:
 | `--hardware` | echter Messknoten und echte Ventilatorsteuerung |
 | `--ventilator http://windkanal.local` | Adresse der Steuerung |
 | `--knoten /dev/ttyUSB0` | serielle Schnittstelle des Messknotens |
-| `--konfig meine.json` | Konfiguration aus einer Datei |
+| `--konfig konfig.json` | Konfiguration aus einer Datei |
+| `--ventilator-passwort …` | Passwort der Steuerung; besser über die Umgebungsvariable |
 
 Eine Messreihe startet man im Tab **Ablauf**: Profil, Reynoldszahl,
 Winkelbereich und Mittelungszeit eintragen, dann oben rechts
@@ -55,9 +64,22 @@ und im Zeitraffer 0,05 etwa eine Minute.
 
 ## 3. Ventilator: echt oder nachgebaut
 
-Die Steuerung wird über `docs/Steuerung-API.md` angesprochen, mit
+Die Steuerung wird über ihre REST-Schnittstelle angesprochen, mit
 Anmeldung, **Lebenszeichen alle 500 ms in einem eigenen Thread** und
 `throttle` statt `setpoint` (Ausbaustufe 1 hat keine Drehzahlmessung).
+
+**Das Passwort steht nirgends im Quelltext und nirgends in der
+Konfigurationsdatei.** Der Messrechner nimmt es aus der Umgebung:
+
+```bash
+export MESSRECHNER_VENTILATOR_PASSWORT='…'
+python -m messrechner.server --hardware
+```
+
+Ohne Passwort verweigert er die Anmeldung und sagt, welche beiden Wege
+es gibt. `Konfig.speichern()` entfernt das Passwort aus der Datei und
+schreibt stattdessen einen Hinweis; wer es doch einträgt, wird von der
+Umgebungsvariable überstimmt.
 
 Zum Prüfen ohne Ventilator gibt es eine Attrappe, die dieselbe
 Schnittstelle über HTTP anbietet:
@@ -67,7 +89,9 @@ python -m messrechner.ventilator_attrappe --port 8080
 python -m messrechner.server --hardware --ventilator http://127.0.0.1:8080
 ```
 
-Die Attrappe hält sich an die Regeln der echten Firmware: Token,
+Die Attrappe würfelt bei jedem Start ein **neues Passwort** und gibt
+es aus; ein festes Standardpasswort gibt es nicht. Sie hält sich an die
+Regeln der echten Firmware: Token,
 Gasgrenze 71,6 Prozent, Rampe, Ablehnung von `setpoint` in Stufe 1
 und **Watchdog**: bleibt das Lebenszeichen länger als 2 s aus, geht
 sie auf `fault = watchdog`. Genau das prüft `test_ventilator.py`.
@@ -157,7 +181,7 @@ cd messeinrichtung
 python -m unittest discover -s messrechner/tests -t .
 ```
 
-93 Tests, Laufzeit etwa 80 s. Sie prüfen unter anderem:
+102 Tests, Laufzeit etwa 80 s. Sie prüfen unter anderem:
 
 - die Wandkorrektur gegen die Tabelle in `Konzept.md` 3.3 und gegen
   ihre eigene Umkehrung,
@@ -181,6 +205,12 @@ python -m unittest discover -s messrechner/tests -t .
 - dass die Flaggenbits in `messknoten.FLAGGE` mit
   `firmware/lib/kern/Sicherheit.h` übereinstimmen (der Test liest die
   Header-Datei).
+- die Zweisprachigkeit: jeder Textschlüssel in beiden Sprachen
+  vorhanden und nicht leer, jeder in HTML und `app.js` benutzte
+  Schlüssel definiert, gleiche Platzhalter in beiden Sprachen, keine
+  deutschen Literale mehr in `app.js`,
+- dass die Anmeldung am Ventilator ohne Passwort abgelehnt wird und
+  die Meldung den Weg über die Umgebungsvariable nennt.
 
 ## 9. Was noch fehlt
 

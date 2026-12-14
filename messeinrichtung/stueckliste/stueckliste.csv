@@ -1,0 +1,36 @@
+﻿Pos;Stufe;Bezeichnung;Spezifikation;Menge;Bezugsquelle Beispiel (DE);Preis EUR;Alternative
+1;1;Wägezelle Biegebalken;500 g, TAL220B oder CZL635, 4-Leiter;2 Stück;Elektronikversand (Berrybase, Amazon);24;"jede Biegebalkenzelle 500 g mit 10 kg/mm Steifigkeit; Nenndurchbiegung prüfen (Konzept 4.3)"
+2;1;Wägezelle Biegebalken;100 g, TAL221;1 Stück;Elektronikversand (Berrybase, Amazon);13;200-g-Zelle, dann 2 % mehr Unsicherheit im Widerstand
+3;1;Wandlermodul HX711;24 bit, 80 Hz umschaltbar;3 Stück;Elektronikversand (AZ-Delivery, Eckstein);9;ADS1232 oder NAU7802, beide brauchen eigenen Treiber in der Firmware
+4;1;Differenzdrucksensor Nachlauf;±500 Pa, I2C, SDP810-500Pa, 0,2 % Messbereich;1 Stück;Distributor (Mouser, Digikey);38;"SDP31 oder SDP800-Reihe; ohne Sensirion-Sensor wird die Nachlaufmessung ungenau (Konzept 5)"
+5;1;Differenzdrucksensor Staudruck;±1000 Pa, I2C, AMS5915-0010-D oder Honeywell ABP2;1 Stück;Distributor (Mouser, Digikey);45;zweiter XGZP6847A für 11 EUR, dann 0,9 % statt 0,37 % Unsicherheit in v (Konzept 12)
+6;1;Drucksensor Dichtheit;±1000 Pa, I2C, XGZP6847A;1 Stück;Elektronikversand (Eckstein);11;"jeder I2C-Sensor ±1000 Pa; dieser Kanal misst nur Plausibilität"
+7;1;Umgebungssensor;BME280-Modul, I2C, Druck/Temperatur/Feuchte;1 Stück;Elektronikversand (AZ-Delivery);6;"BMP280 plus getrennter Feuchtesensor; Feuchte geht nur mit 0,1 % in die Dichte ein"
+8;1;I2C-Multiplexer;TCA9548A, 8 Kanäle;1 Stück;Elektronikversand (Berrybase);4;"PCA9546A; nötig, weil mehrere Sensoren dieselbe I2C-Adresse haben"
+9;1;Schrittmotoren;NEMA14 0,1 Nm (Anstellwinkel) und NEMA17 0,4 Nm (Traverse);2 Stück;Elektronikversand (Eckstein, Amazon);28;"ausgebaute Drucker-Motoren; Haltemoment und Flanschmaß müssen passen"
+10;1;Schrittmotortreiber;TMC2209, Standalone, MS1/MS2 auf 16 Mikroschritte;2 Stück;Elektronikversand (Eckstein);13;"A4988 oder DRV8825, lauter und gröber; Firmware braucht keine Änderung"
+11;1;Magnetischer Absolutgeber;AS5048A-Modul, SPI, 14 bit, mit diametralem Magnet;1 Stück;Elektronikversand (Eckstein, Mouser);12;AS5600 (I2C, 12 bit), dann 0,09 Grad Auflösung statt 0,02
+12;1;Reedkontakt und Referenzschalter;Reed für das Fenster, 2 Mikroschalter als Referenz;3 Stück;Elektronikversand (Reichelt);9;"optische Endschalter; der Fensterschalter muss ein Öffner sein (Ruhestrom)"
+13;1;Versorgung;Steckernetzteil 12 V / 2 A, DC/DC-Wandler 5 V, Linearregler 3,3 V;1 Satz;Elektronikversand (Reichelt);20;"jedes CE-geprüfte 12-V-Netzteil ab 1,5 A; keine Netzspannung im Aufbau (SICHERHEIT.md 6)"
+14;1;Aufbaumaterial Elektronik;Lochraster, Schraubklemmen, Stiftleisten, Silikonlitze, Schrumpfschlauch;1 Satz;Elektronikversand (Reichelt);30;"Platine statt Lochraster; die Pinbelegung steht in docs/Elektroschema_Messknoten.md"
+15;1;Rundmaterial Stahl und Messing;Silberstahl Ø8 h6 500 mm, Ø3 500 mm, Ø6 500 mm, Messingrohr 6 x 1;1 Satz;Technischer Handel (Maedler, Amazon);14;Ø8 h6 ist Pflicht (Lagersitz 608), der Rest geht auch als Baumarktware
+16;1;Kugellager;2 x 608-2RS (Modellwelle), 2 x 686-2RS (Traverse und Schnecke);4 Stück;Technischer Handel, Amazon;8;"jede Qualität ab ABEC-1; Reibmoment geht in die Waage ein (Messliste 14a)"
+17;1;Pendeldraht und Dichtschnur;Stahldraht Ø0,5, Dyneema 0,2 mm, O-Ring-Schnur Ø2 für die Fenster;1 Satz;Angelbedarf, Dichtungshandel;12;"Gitarrensaite statt Stahldraht; die O-Ring-Schnur muss weich sein (Shore A 40 bis 50)"
+18;1;PMMA-Scheiben;3 mm, 2 x 102 x 102 mm (Fenster) und 1 x 70 x 70 mm (Gehäusedeckel);1 Satz;Kunststoffhandel (Modulor, örtlich);16;"Polycarbonat 3 mm, bruchfester, aber kratzempfindlich; Zuschnitt beim Händler"
+19;1;Siebgewebe Beruhigungskammer;Edelstahl, Draht 0,2 mm, offener Anteil f = 0,6, 300 x 300 mm;2 Stück;Drahtgewebehandel (Haberkorn, Spoerl);25;"f = 0,55 bis 0,65 ist zulässig; engeres Sieb kostet Geschwindigkeit (Konzept 6)"
+20;1;Drahtgewebe Fanggitter;Edelstahl, Masche 22 mm, Draht Ø1,2 mm, WEICHGEGLÜHT (A ≥ 30 %), 200 x 200 mm;1 Stück;Drahtgewebehandel, Metallhandel;15;Masche 16 oder Draht Ø1,6 bei geringerer Bruchdehnung, kostet 0,7 m/s (SICHERHEIT.md 3)
+21;1;Sondenrohr und Schläuche;Edelstahlrohr 1,2 x 0,3 mm (Sonde), Silikonschlauch 2 x 4 mm, 3 m;1 Satz;Modellbau, Laborbedarf;14;"Kanüle 1,2 mm aus dem Laborbedarf; der Entlastungsschlauch darf nicht knicken"
+22;1;Messingröhrchen;Ø1,5 mm (Wanddruckbohrungen, 12 Stück) und Ø3 mm (Kammersonde);1 Satz;Modellbau;7;"Kanülen; die Röhrchen werden eingeklebt und müssen 590 Pa halten"
+23;1;Wirbelstromdämpfer;Neodymmagnet Ø20 x 5 mm und Aluminiumblech 2 mm;1 Satz;Amazon, Baumarkt;6;Kupferblech statt Aluminium, etwas stärkere Dämpfung
+24;1;Dichtband;Moosgummi 5 x 3 mm selbstklebend, 3 m;1 Rolle;Baumarkt;6;"EPDM-Dichtband gleicher Dicke; die Nut ist 5,5 x 1,5 mm (Schnittstellen F2)"
+25;1;Silikonfolie;0,3 mm, für die Manschetten der Portalfüße;1 Stück;Modellbau, Amazon;6;"Fahrradschlauch; die Manschette muss weich sein, sonst überträgt sie Kraft in die Waage"
+26;1;Berührungserkennung;Aluminiumklebeband und dünne Litze;1 Satz;Baumarkt;4;"Kupferband; beide Ringe liegen auf einem Eingang (Entscheidungen E23)"
+27;1;Verbindungselemente;Gewindeeinsätze M3 (etwa 60), Schrauben M3 und M4, 2 Kniehebelspanner;1 Satz;Amazon, Elektronikversand;30;"Einpressmuttern statt Gewindeeinsätzen; ohne Kniehebelspanner dauert der Tausch länger"
+28;1;Filament;PETG und PLA, 3,5 kg gesamt (ohne Einlegeschalen 2,7 kg);4 Rollen;Filamenthandel;70;"ASA für die Teile im Luftstrom; PLA nur für Lehren, nicht für tragende Teile"
+29;1;Aluminiumprofil Portal;30 x 60 Nut 8, 2 x 447 mm, mit Nutsteinen und Schrauben;1 Satz;Profilhandel (Motedis, Dold);25;Profil 30 x 30 doppelt, dann 40 % weniger steif (Konzept 4.2)
+30;2;Drucksensor Waagengehäuse;±1000 Pa, I2C, XGZP6847A, vierter Kanal;1 Stück;Elektronikversand (Eckstein);11;"Kanal 3 zur Abnahme umstecken; dann fehlt die dauerhafte Überwachung (Konzept 3.8)"
+31;2;Filament für Reserveteile;PETG, Bruchteile und zweite Profilserie;0,5 kg;Filamenthandel;10;entfällt, wenn Pos. 28 großzügig bestellt wird
+32;3;Kamera;Raspberry-Pi-Kamera oder USB-Webcam;1 Stück;Elektronikversand;40;"Handy am zweiten Fenster; Halterung und Fenster sind ohnehin vorgesehen"
+;1;Summe Stufe 1 (zwingend);;;;520;
+;2;Summe Stufe 2 (spart Zeit);;;;21;
+;3;Summe Stufe 3 (nur schön);;;;40;

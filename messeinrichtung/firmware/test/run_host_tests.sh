@@ -3,10 +3,10 @@
 # SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 # Tests der hardwareunabhaengigen Logik auf dem Rechner laufen lassen.
 #
-# Nimmt den ersten Uebersetzer, den es findet: g++, clang++ oder den von
-# PlatformIO mitgebrachten Zig. Grund fuer den Zig-Weg: auf dem
-# Entwicklungsrechner dieser Nachtsitzung ist kein g++ installiert, und
-# ein Systempaket nachzuinstallieren war nicht Teil des Auftrags.
+# Nimmt den ersten Uebersetzer, den es findet: g++, clang++ oder Zig.
+# Grund fuer den Zig-Weg: Zig uebersetzt C++ und laesst sich als
+# Python-Paket (ziglang) ohne Systemrechte installieren. Damit laufen
+# die Tests auch auf einem Rechner ohne g++ und ohne Administrator.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

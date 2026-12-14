@@ -1,152 +1,58 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
-# Nachtprotokoll 9. auf 10.12.2026
+# Entscheidungen und ihre Begründung
 
-Auftrag: Prüfung der Handteile, Anforderungsliste Messstrecke,
-Kostenliste, Etappe M3, wenn Zeit bleibt M2. Entscheidungen treffe ich
-selbst und schreibe sie hier auf. Angehalten habe ich nur, wo etwas
-nicht umkehrbar gewesen wäre.
+Dieses Dokument ist das Entscheidungsprotokoll der Entwicklung: Was
+festgelegt wurde, **warum**, und was die Alternative gewesen wäre. Wer
+nachbaut oder etwas ändern will, findet hier den Grund, bevor er eine
+Festlegung umwirft.
 
----
+Die Nummern E1 bis E31 sind die ursprünglichen und bleiben unverändert,
+damit Verweise aus anderen Dokumenten gültig bleiben. **E1 und E2
+fehlen**: Sie betrafen nur die Arbeitsumgebung der Entwicklung
+(Arbeitsverzeichnisse, ein nachinstalliertes Python-Paket) und sagen
+über den Aufbau nichts aus.
 
-## Zusammenfassung
-
-Fünf Teile, fünf Commits auf `messeinrichtung`, einer auf `main`
-(nur `konstruktion-hand/AENDERUNGSWUENSCHE.md`, wie abgesprochen).
-
-### Fertig
-
-| Teil | Ergebnis |
-|---|---|
-| 1 | **Handteile geprüft.** Alle drei STL (Einlauf, Beruhigungskammer, Düse) sind **keine Bauteile**, sondern aus Graubildern erzeugte Höhenfelder: keine einzige geneigte Fläche, Höhen auf 25/64 mm gerastert, nicht wasserdicht, und alle drei größer als der Bauraum 256 mm. Fünf unabhängige Belege in `docs/Pruefung_Handteile.md`, dazu was den Befund widerlegen würde. Prüfung ist ein Skript (`scripts/pruefe_handteile.py`), also am Freitag für Messstrecke und Auslass wiederholbar. Sieben Änderungswünsche in `konstruktion-hand/AENDERUNGSWUENSCHE.md` |
-| 2 | **Anforderungen an die handgezeichnete Messstrecke**, 13 Gruppen A bis M mit Maß, Toleranz, Bezugskante und Grund (`docs/Anforderungen_Messstrecke.md`), dazu eine bemaßte Zeichnung in drei Ansichten als PDF, erzeugt aus den Parametern (`scripts/masszeichnung.py`). Die STEP von 101/102 ist als Importvorlage genannt; 101/102 sind in README und `Montage.md` als Referenz gekennzeichnet, nicht gelöscht |
-| 3 | **Kostenliste** in drei Stufen bereinigt: Stufe 1 **522 Euro**, Stufe 2 **21 Euro**, Stufe 3 40 Euro. Schneckengetriebe gedruckt, Prüfgewichte selbst wiegen, Kamera später, jeweils mit der Bedingung, unter der doch gekauft wird |
-| 4 | **Etappe M3: Messrechner und Weboberfläche**, nur Standardbibliothek. Regelung auf konstante Reynoldszahl, Ablaufsteuerung mit Hin- und Rückweg, Wandkorrekturen und deren Umkehrung, Nachlaufauswertung nach Jones, Datenformat mit Prüfung, Simulationsquelle mit Rauschen, Drift und Übersprechen, Oberfläche mit den sieben Tabs, Ventilator-API gegen eine nachgebaute Firmware über HTTP geprüft, XFOIL vorbereitet mit eigenem Panelverfahren als Rückfall. **93 Tests** (`docs/Messrechner.md`) |
-| 5 | **Etappe M2: Elektroschema und Firmware des Messknotens**, soweit ohne Hardware möglich. Schema nur Kleinspannung mit Begründung je Pin, Stückliste, elf Prüfschritte (`docs/Elektroschema_Messknoten.md`). Firmware übersetzt ohne Warnung (332 kByte Flash, 26 kByte RAM), **191 Prüfungen** der hardwareunabhängigen Logik, Gegenstelle im Messrechner gegen eine nachgebaute Firmware über ein Pseudoterminal geprüft (`firmware/README.md`) |
-
-Oberfläche starten: `cd messeinrichtung && python -m messrechner.server --sim`,
-dann `http://localhost:8088`. Im Tab **Ablauf** Zeitraffer 0,05
-eintragen, dann läuft eine ganze Polare in etwa einer Minute durch.
-
-### Offen
-
-- **Der Windkanal selbst.** Solange die drei Handteile Höhenfelder
-  sind, passt nichts zusammen. Messstrecke und Auslass kommen am
-  Freitag; die Prüfung läuft dann auf Knopfdruck.
-- **Alles, was Hardware braucht**: Register und Zeiten der Treiber,
-  Drehrichtungen, Referenzfahrt, Kalibrierung der Waage (die Oberfläche
-  führt durch die neun Schritte, die Eingabe der Messwerte fehlt).
-  Liste in `firmware/README.md` Abschnitt 6.
-- **XFOIL** ist nicht übersetzt (kein `gfortran` auf dieser Maschine).
-  Sobald `xfoil` im Pfad liegt, nimmt der Messrechner es von allein.
-- **Optimierer**: der Stammbaum zeigt bisher nur die Messreihen. Er
-  war nicht Teil dieses Auftrags.
-- **Etappe M4** (Bericht, Kalibrieranleitung, Viewer) und **M5**
-  (Einlauf, Diffusor) sind unberührt.
-
-### Was du entscheiden musst
-
-1. **Die sieben Änderungswünsche** in
-   `konstruktion-hand/AENDERUNGSWUENSCHE.md`, vor allem Nr. 2: die drei
-   Bild-STL durch richtige Volumenkörper mit STEP ersetzen. Ohne das
-   ist der Kanal nicht baubar, und zwar unabhängig davon, wer ihn
-   zeichnet.
-2. **Tischlänge und Tischbreite** (Frage 3 aus M0) und **Budgetgrenze**
-   (Frage 7). Beides blockiert nichts mehr, aber die Kostenliste nennt
-   522 Euro für Stufe 1, und wenn die Grenze darunter liegt, muss ich
-   streichen, nicht du.
-3. **Vorführtermin.** Wenn einer feststeht, sag ihn: die Oberfläche mit
-   Simulationsbetrieb ist schon vorführbar, der Rest nicht.
-4. **Messrechner am Akku oder am Netz** (Messung 19): das entscheidet
-   sich erst nach der Rauschmessung, aber es kann heißen, dass ein
-   Laptop statt des Raspberry Pi besser ist.
-
-### Was du kaufen musst
-
-Unverändert `docs/Konzept.md` Abschnitt 12, **Stufe 1, 522 Euro**.
-Zuerst die fünf zeitkritischen Positionen (Drucksensoren, Edelstahl-
-gewebe, Winkelgeber, zusammen 131 Euro). Die Elektrik des Messknotens
-ist darin enthalten; die vollständige Stückliste mit Stückzahlen steht
-jetzt in `docs/Elektroschema_Messknoten.md` Abschnitt 7. Neu
-dazugekommen ist nichts.
-
-### Was du messen musst
-
-Die Messliste in `docs/Konzept.md` Abschnitt 14 ist um fünf Punkte
-gewachsen (18 bis 22). Die drei wichtigsten:
-
-- **Streuung jeder Wägezelle** direkt nach dem Aufbau des Knotens, bei
-  stehendem Ventilator. Das ist der Vergleichswert für jede spätere
-  Messung; ohne ihn merkt man nicht, wenn etwas schlechter wird.
-- **dRe/dGas am fertigen Kanal** (Messung 21). Davon hängen die
-  Verstärkungen des Reynolds-Reglers ab; gerechnet sind 1100 je
-  Prozent Gas.
-- **Rauschen mit und ohne Netzteil am Messrechner** (Messung 19),
-  Masseschleife über Schutzleiter und USB.
-
-Dazu sechs neue Annahmen (39 bis 44), alle in der Liste in Abschnitt 13
-mit der Prüfung, die sie erledigt.
+Offene Punkte und der Stand der Veröffentlichung stehen nicht hier,
+sondern in `../RELEASE_CHECK.md`.
 
 ---
 
 ## Entscheidungen
 
-### E1: Ich arbeite im Arbeitsbaum `/home/jonas/projekte/wk-mess`
+### E3: Die handgezeichneten Kanalteile werden nur gelesen, nie geändert
 
-Der Hauptklon `/home/jonas/projekte/windkanal-ventilator` stand auf
-`main`, mein Branch `messeinrichtung` ist als eigener Arbeitsbaum unter
-`/home/jonas/projekte/wk-mess` ausgecheckt, ein dritter Arbeitsbaum
-`/home/jonas/projekte/wk-firmware` hält den Branch `firmware-nacht`.
-
-Entscheidung: Ich arbeite ausschließlich in `wk-mess/messeinrichtung/`
-und fasse die beiden anderen Arbeitsbäume nicht an. Den Branch im
-Hauptklon habe ich **nicht** umgestellt, weil dort parallel eine andere
-Sitzung arbeitet (sie hat um 22:47 `docs/Antwort_Ventilator_Messein
-richtung.md` auf `main` committet). Zwei Dateileichen von mir im
-Hauptklon (ein leerer Ordner `messeinrichtung/` mit `__pycache__`) habe
-ich entfernt, sonst nichts.
-
-Grund: Ein `git checkout` im Hauptklon wäre der anderen Sitzung unter
-den Füßen weggezogen worden.
-
-### E2: `shapely` in die virtuelle Umgebung nachinstalliert
-
-`trimesh.section(...).to_planar()` braucht `shapely`; ohne das Paket
-lässt sich kein Querschnitt vermessen. Installiert in
-`/home/jonas/projekte/windkanal-ventilator/.venv` (Version 2.2.0).
-Umkehrbar mit `pip uninstall shapely`. Die Umgebung ist nicht im Repo,
-es ändert sich also keine versionierte Datei.
-
-### E3: Die Handteile werden nur gelesen, nie geändert
-
-Auch dort, wo sie nach meiner Messung unbrauchbar sind. Befund und
+Auch dort, wo sie nach der Vermessung unbrauchbar sind. Befund und
 Empfehlung stehen in `docs/Pruefung_Handteile.md`, die Änderungswünsche
-zusätzlich in `konstruktion-hand/AENDERUNGSWUENSCHE.md` (eigener kleiner
-Commit auf `main`, nur diese eine Datei).
+in der Änderungsliste des Kanalordners. Grund: Die Messeinrichtung und
+der Kanal werden getrennt entwickelt; eine Messeinrichtung, die am
+Kanal herumändert, macht aus zwei Fehlerquellen eine.
 
 ### E4: Die Prüfung ist ein Skript, kein einmaliger Blick
 
 `scripts/pruefe_handteile.py` misst eine beliebige STL- oder STEP-Datei
 und urteilt gegen die Schnittstelle. Grund: Messstrecke und Auslass
-kommen erst am Freitag; dann soll die Prüfung ein Aufruf sein und keine
-neue Sitzung. Das Skript erzeugt zusätzlich eine Draufsicht als PNG,
+kommen später dazu; dann soll die Prüfung ein Aufruf sein und keine
+neue Handarbeit. Das Skript erzeugt zusätzlich eine Draufsicht als PNG,
 weil man daran in zwei Sekunden sieht, ob eine Datei ein Bauteil zeigt
 oder eine Zeichnung.
 
 ### E5: Die Module 101 und 102 bleiben, werden aber als Referenz gekennzeichnet
 
-Die Messstrecke wird von Hand gezeichnet. 101 und 102 sind ab jetzt
-Vorlage und Maßreferenz, kein Druckteil. Gekennzeichnet in `README.md`,
-`docs/Montage.md`, `docs/Konzept.md` 16 und im Kopf der beiden Skripte.
-Gelöscht wird nichts: die Baugruppe, das Prüfskript und das Spaltbudget
-hängen an der Geometrie, und die Handzeichnung braucht sie als Vorlage.
+Während der Entwicklung war vorgesehen, die Messstrecke von Hand zu
+zeichnen; 101 und 102 waren dann nur noch Maßreferenz. Für die
+Veröffentlichung sind sie **wieder Druckteile und die
+Referenz-Messstrecke**, weil ein Nachbauer sonst ein Loch im Aufbau
+hätte, das er selbst zeichnen müsste.
+Gelöscht wird nichts: die Baugruppe, das Prüfskript und das
+Spaltbudget hängen an dieser Geometrie, und wer die Messstrecke anders
+herstellt, braucht sie als Maßvorlage.
 
 ### E6: Höhenverstellung der Füße wird gefordert, aber nicht heute konstruiert
 
 Das Ventilatorprojekt empfiehlt 168 mm Nennhöhe mit ±3 mm Stellweg
-(`docs/Antwort_Ventilator_Messeinrichtung.md` 1). Ich habe das als
-Anforderung I3 und I5 aufgenommen, das Modell aber **nicht** auf 168 mm
-umgestellt.
+(Antwort des Ventilatorprojekts). Das ist als Anforderung I3 und I5
+aufgenommen, das Modell aber **nicht** auf 168 mm umgestellt.
 
 Grund: Die Endscheiben hängen an der Waage, die Taschen sitzen im
 Kanal, axial sind nur 0,3 mm Spiel. Wird die Messstrecke in der Höhe
@@ -227,11 +133,10 @@ ihn selbst, aber die Verstärkungen sind darauf abgestimmt.
 
 ### E12: XFOIL ist vorbereitet, nicht übersetzt
 
-Auf dieser Maschine sind weder `xfoil` noch `gfortran` vorhanden, und
-ein Übersetzen hätte Systempakete gebraucht, also eine Änderung
-außerhalb des Projekts. Das habe ich gelassen (Auftrag: nur in
-`messeinrichtung/` arbeiten, und die Vorgabe hieß ausdrücklich "nicht
-übersetzen, wenn es nicht direkt geht").
+XFOIL ist freie Software, aber es muss aus Fortran-Quelltext übersetzt
+werden (`gfortran`), und das verlangt Systempakete. Diese
+Veröffentlichung setzt das nicht voraus: Sie läuft ohne XFOIL und holt
+es sich, sobald es da ist.
 
 Vorbereitet ist der ganze Weg: Prüfung, ob der Befehl existiert,
 Eingabeskript, Aufruf mit Zeitgrenze, Parser der Polarendatei (gegen
@@ -241,8 +146,8 @@ ohne Änderung.
 
 ### E13: Eigenes Panelverfahren als Rückfallebene
 
-Statt einer Näherungsformel habe ich das Verfahren von Hess und Smith
-geschrieben (Quellbelegung je Panel plus umlaufende Wirbelstärke,
+Statt einer Näherungsformel ist das Verfahren von Hess und Smith
+umgesetzt (Quellbelegung je Panel plus umlaufende Wirbelstärke,
 Kutta-Bedingung an der Hinterkante, 200 Panels). Es rechnet c_l und
 c_m reibungsfrei, also ohne Abriss und ohne Widerstand.
 
@@ -253,7 +158,7 @@ Lehrbuchwert -0,05. Der Auftriebsanstieg liegt bei 1,03 mal 2 pi.
 
 Grund: Der Vergleichstab braucht eine Kurve, auch wenn kein XFOIL da
 ist, und eine Formel ohne Herkunft wäre im Bericht nicht vertretbar.
-Drei Fehler haben mich dabei aufgehalten: das Vorzeichen der
+Drei Fallen stecken in der Umsetzung, alle drei kosten Stunden: das Vorzeichen der
 Tangentialbedingung, die Umlaufrichtung der Punkte (Hess und Smith
 braucht Uhrzeigersinn, Selig-Dateien laufen gegen den Uhrzeigersinn)
 und das Vorzeichen des Nickmoments, das in der Aerodynamik gegen das
@@ -368,8 +273,9 @@ Potentiometer. Die UART-Leitungen sind verdrahtet (GPIO16 und 17 mit
 1 kOhm in Reihe), werden aber nicht benutzt.
 
 Grund: Für die Register des TMC2209 (IHOLD_IRUN, CHOPCONF, Aufbau und
-Prüfsumme der Datagramme) habe ich kein Datenblatt zur Hand, und der
-Auftrag ist eindeutig: keine erfundenen Datenblattwerte. **Erfundene
+Prüfsumme der Datagramme) lag bei der Entwicklung kein Datenblatt vor,
+und erfundene Datenblattwerte kommen nicht in dieses Projekt.
+**Erfundene
 Registerwerte sind schlimmer als ein Jumper**, weil sie aussehen wie
 eine Einstellung. Was UART brächte, braucht der Knoten nicht: die
 Endschalter sind da, und die Treiber werden nach jeder Fahrt ganz
@@ -442,13 +348,13 @@ ist nach Konzept 4.4 die gefährlichste Fehlerart im ganzen Aufbau.
 
 ---
 
-# Nachtrag 10.12.2026: Versuchskammer und Fanggitter
+# Nachtrag: Versuchskammer und Fanggitter (Rev. 2)
 
-Neue Anforderung von dir: Die Messstrecke soll gegen eine einfache
-Versuchskammer tauschbar sein, das Fanggitter wird ein eigenes
+Neue Anforderung an den Aufbau: Die Messstrecke soll gegen eine
+einfache Versuchskammer tauschbar sein, das Fanggitter wird ein eigenes
 Zwischenteil, der Tausch soll als Einheit gehen, und die Winkelangaben
-der Polare müssen für die Viewer-Sitzung lesbar sein. Was ich dabei
-entschieden habe:
+der Polare sollen maschinenlesbar vorliegen (für die Darstellung im
+3D-Viewer des Projekts). Daraus folgten diese Entscheidungen:
 
 ### E25: Das Gitter wird ein Paket aus zwei Druckteilen, nicht ein Ring
 
@@ -473,16 +379,16 @@ Am neuen Ort sieht das Gitter den vollen Messstreckenstaudruck statt
 Zusammen: 75 statt 19 Pa, und die Höchstgeschwindigkeit fällt von 30,1
 auf 28,6 m/s.
 
-Grund und Folge: Das ist der Preis deiner Vorgabe, nicht ein Fehler,
+Grund und Folge: Das ist der Preis dieser Vorgabe, nicht ein Fehler,
 und er gehört sichtbar in das Konzept (3.1 Punkt 1, 3.7a) statt in eine
 Fußnote. Wichtiger ist die Folge: Nachtrag N1 hatte Re = 7,5·10⁴
 gewählt, weil im Abriss noch 28,7 m/s da waren; jetzt sind es 27,4 m/s.
-**Damit ist Re = 7,5·10⁴ über die ganze Polare nicht mehr haltbar.** Ich
-habe die Arbeits-Reynoldszahl trotzdem **nicht** geändert, weil sie den
-ganzen Bericht betrifft und weil es zwei Wege gibt: 7,0·10⁴ (eine Zeile
-in `konfig.py`) oder 6000 1/min am Ventilator (Änderungswunsch A5). Das
-ist eine Entscheidung für dich, sie steht in der Liste der offenen
-Punkte.
+**Damit ist Re = 7,5·10⁴ über die ganze Polare nicht mehr haltbar.**
+Die Arbeits-Reynoldszahl ist trotzdem **nicht** geändert worden, weil
+sie den ganzen Bericht betrifft und weil es zwei Wege gibt: 7,0·10⁴
+(eine Zeile in `konfig.py`) oder 6000 1/min am Ventilator
+(Änderungswunsch A5). Diese Wahl steht offen und ist in
+`../RELEASE_CHECK.md` vermerkt.
 
 ### E27: Weichgeglühter Draht wird zur Bedingung, nicht zur Empfehlung
 
@@ -531,7 +437,7 @@ also ein Objekt von 40 x 25 mm; das ist für ein Modellauto im Maßstab
 
 ### E30: Der Tausch als Einheit ist geprüft, aber nicht gebaut
 
-Antwort auf deine Frage: So wie die Messeinrichtung jetzt gezeichnet
+Antwort: So wie die Messeinrichtung jetzt gezeichnet
 ist, geht der Tausch **nicht** mit wenigen Schrauben. Es sind 24
 Schrauben und 22 Leitungen und Schläuche, und das Portal steht auf dem
 Tisch und nicht auf dem Kanal, also ist die Flucht Schneckenrad zu
@@ -547,8 +453,9 @@ Druckumschalter auf die Platte, vier statt acht Schrauben je Flansch
 für den schnellen Tausch. Damit wären es 4 Schrauben, 8 Flanschschrauben
 und 3 Leitungen.
 
-Grund, es nicht zu bauen: Du hast geschrieben "nichts umkonstruieren
-ohne meine Freigabe", und P1 ändert das Lochbild der Teile 115 und 125.
+Grund, es nicht zu bauen: P1 ändert das Lochbild der Teile 115 und 125,
+und solange niemand die Versuchskammer wirklich gebaut hat, ist das
+eine Änderung auf Verdacht. Der Vorschlag steht, die Teile bleiben.
 
 ### E31: Der Winkelplan wird erzeugt, nicht abgeschrieben
 
@@ -558,9 +465,8 @@ ohne meine Freigabe", und P1 ändert das Lochbild der Teile 115 und 125.
 Zweige, 61 Punkte, Stellzeit 0,3 s, Haltezeit 13 s, 14 min je Polare,
 Drehachse und die Liste der mitdrehenden Teile.
 
-Grund: Die Viewer-Sitzung arbeitet auf `main` und sieht
-`messeinrichtung/` nicht. Eine abgeschriebene Zahl in zwei Zweigen
-veraltet garantiert; eine erzeugte Datei, die mit
-`git show messeinrichtung:messeinrichtung/out/polare.json` lesbar ist,
-nicht. Dieselben Zahlen stehen zusätzlich in Worten in `Montage.md` 4a
-und `Schnittstellen.md` 6, damit man sie auch ohne Werkzeug findet.
+Grund: Die Darstellung im 3D-Viewer des Projekts liegt außerhalb dieses
+Ordners. Eine abgeschriebene Zahl an zwei Stellen veraltet garantiert,
+eine erzeugte Datei nicht. Dieselben Zahlen stehen zusätzlich in Worten
+in `Montage.md` 4a und `Schnittstellen.md` 6, damit man sie auch ohne
+Werkzeug findet.

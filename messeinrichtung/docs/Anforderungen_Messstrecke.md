@@ -1,16 +1,24 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
-# Anforderungen an die Messstrecke (Vorlage für die Handzeichnung)
+# Anforderungen an die Messstrecke
 
-Die Messstrecke wird von Hand gezeichnet. Dieses Dokument sagt, was
-sie können muss, und zwar so, dass man danach zeichnen kann: Maß,
-Toleranz, Bezugskante, Grund. Alles, was hier nicht steht, ist frei.
+Dieses Dokument sagt, was die Messstrecke können muss, und zwar so,
+dass man danach fertigen oder zeichnen kann: Maß, Toleranz,
+Bezugskante, Grund. Alles, was hier nicht steht, ist frei.
 
-**Vorlage:** `out/parts/101_Messstreckenmodul_A_FDM_PETG_x1.step` und
+**Referenzausführung:** die Module 101 und 102 dieses Projekts, zwei
+Druckteile aus PETG. Sie sind geprüft (`scripts/pruefskript.py`,
+0 Fehler) und mit `scripts/generate_all.py` als STEP und STL zu
+erzeugen:
+`out/parts/101_Messstreckenmodul_A_FDM_PETG_x1.step` und
 `102_Messstreckenmodul_B_FDM_PETG_x1.step` (in jedes CAD importierbar),
-Maßskizze: `docs/Masszeichnung_Messstrecke.pdf`.
-Die Referenzmodule sind geprüft (`scripts/pruefskript.py`, 0 Fehler);
-sie sind aber **Vorlage, kein Druckteil** mehr.
+Maßskizze `docs/Masszeichnung_Messstrecke.pdf`. **Geprüft heißt
+gerechnet und geometrisch geprüft, nicht gebaut** (`docs/Reifegrad.md`).
+
+Wer die Messstrecke anders herstellt, aus Acrylglas, gefräst, geklebt
+oder nach eigener Zeichnung, hält sich an die Liste unten und prüft das
+Ergebnis mit `scripts/pruefe_handteile.py`
+(`docs/Pruefung_Handteile.md`).
 
 **Bezugssystem dieses Dokuments** (wie `params/parameters.py`):
 
@@ -18,9 +26,9 @@ sie sind aber **Vorlage, kein Druckteil** mehr.
   Flanschfläche von Modul A (die Fläche, die an der Düse anliegt).
 - **y** quer, **z** senkrecht, **y = z = 0** ist die Kanalachse.
 - Die Tischplatte liegt bei z = -169 (Achshöhe, siehe K2).
-- Der Ordner `konstruktion-hand/` rechnet mit z in Strömungsrichtung
-  und y nach oben. Beim Übernehmen also drehen, oder die eigene
-  Konvention beibehalten und in der Teileliste vermerken.
+- Wer in einem anderen Bezugssystem zeichnet (z in Strömungsrichtung,
+  y nach oben ist ebenfalls üblich), rechnet die Maße einmal um und
+  vermerkt die Konvention in der eigenen Teileliste.
 
 **Toleranzprinzip:** Was hier eine Toleranz hat, ist eine Passung oder
 eine Messgröße. Alles andere ist Freimaß nach ISO 2768-m, am gedruckten
@@ -176,18 +184,25 @@ besonders: Wandstufe ≤ 0,2 mm (Fluchtlehre), Endscheibenspalt
 
 ---
 
-# Teil 2: Tauschbarkeit (Stand 10.12., Anforderung "Versuchskammer")
+# Teil 2: Tauschbarkeit (Rev. 2, Versuchskammer)
 
-Neue Vorgabe: Die Messstrecke soll gegen eine **einfache Versuchskammer**
-tauschbar sein, in die man Gegenstände stellt (Modellauto). Hinter der
-Kammer sitzt ein **Fanggitter**, damit nichts in den Ventilator fliegt.
-Der Tausch soll mit wenigen Schrauben gehen.
+Vorgabe: Die Messstrecke soll gegen eine **einfache Versuchskammer**
+tauschbar sein, in die man Gegenstände stellt (zum Beispiel ein
+Modellauto). Hinter der Kammer sitzt ein **Fanggitter**, damit nichts in
+den Ventilator fliegt. Der Tausch soll mit wenigen Schrauben gehen.
 
-Daraus werden drei Abschnitte: **N** das Fanggitter (mein Teil, schon
-gezeichnet), **O** die Versuchskammer (deine Handzeichnung), **P** der
-Tausch als Einheit (Vorschlag, nicht gebaut).
+Für Nachbauer ist die Versuchskammer der **einfachste Einstieg**: Sie
+misst nichts, braucht keine Waage, kein Portal und keine Elektronik,
+und sie zeigt trotzdem Strömung an einem Gegenstand. Wer den Aufbau
+kennenlernen will, baut Kanal, Fanggitter und Versuchskammer und lässt
+die Messstrecke erst einmal weg.
 
-## N. Fanggitter als Zwischenteil (Teile 123 und 126, Druckteile von mir)
+Daraus werden drei Abschnitte: **N** das Fanggitter (Druckteile dieses
+Projekts, fertig konstruiert), **O** die Versuchskammer (frei zu
+zeichnen, Anforderungen hier), **P** der Tausch als Einheit (Vorschlag,
+nicht gebaut).
+
+## N. Fanggitter als Zwischenteil (Teile 123 und 126)
 
 Das Gitter war bisher ein Klemmring **am Diffusoraustritt** (Ø150). Es
 ist jetzt ein eigenständiges Zwischenteil zwischen dem Austrittsflansch
@@ -225,7 +240,7 @@ erreicht, aber nur mit 0,7 % Luft, und das ist weniger als die
 Unsicherheit der Druckbilanz. Drei Wege, einer ist zu wählen:
 
 1. **28,6 m/s annehmen** und die Polare bei Re = 7,0·10⁴ fahren
-   (v = 26,5 m/s, 8 % Luft). Kostet nichts, ist mein Vorschlag.
+   (v = 26,5 m/s, 8 % Luft). Kostet nichts, ist die Empfehlung.
 2. **Ventilator auf 6000 1/min** fahren dürfen (dann 31 m/s). Das ist
    eine Frage an das Ventilatorprojekt, als Änderungswunsch A4 in
    `docs/Schnittstellen.md` gestellt.
@@ -245,21 +260,21 @@ Der Draht ist also ein Maß, nicht nur ein Kaufteil: **Bruchdehnung A
 beim Kauf prüfen** (Messliste). Nach einem Aufprall ist das Gewebe
 plastisch gedehnt und wird **ersetzt**, nicht nachgespannt.
 
-**Offener Punkt zur Vorgabe:** Du hast "132 mm, 8 x M3, Zentrierbund,
-Dichtnut" geschrieben. Einen **Zentrierbund gibt es in diesem
-Flanschbild nicht**; seit M1 zentrieren zwei Stifte Ø3 (B4, Begründung
-in `docs/Schnittstellen.md` 2: ein gedruckter Bund wird beim Schrumpfen
+**Hinweis zum Flanschbild:** Einen **Zentrierbund gibt es in diesem
+Flanschbild nicht**, obwohl er in der ursprünglichen Vorgabe stand.
+Zentriert wird mit zwei Stiften Ø3 (B4, Begründung in
+`docs/Schnittstellen.md` 2: ein gedruckter Bund wird beim Schrumpfen
 oval und zentriert dann schlechter als zwei geriebene Bohrungen). Das
-Fanggitter hat das Stiftbild, keinen Bund. Wenn du den Bund willst,
-müssen alle vier Stöße geändert werden, dann sag es jetzt.
+Fanggitter hat das Stiftbild, keinen Bund. Wer einen Bund will, muss
+alle vier Stöße ändern.
 
-## O. Versuchskammer (Handzeichnung, `konstruktion-hand/04_messstrecke/`)
+## O. Versuchskammer (frei zu zeichnen oder zu drucken)
 
 | Nr | Merkmal | Maß | Toleranz | Bezug | Grund |
 |---|---|---|---|---|---|
 | O1 | Flansche | eintritts- und austrittsseitig identisch B1 bis B9 | wie B | Kanalachse | nur so passt die Kammer an Düse und Fanggitter, ohne etwas anderes zu ändern |
 | O2 | Baulänge | **280,0 mm**, wie die Messstrecke | ±1,0 | Flanschflächen | sonst wandern Auslass, Kupplung und Ventilator; die Silikonhaut der Kupplung verträgt nur wenige Millimeter |
-| O3 | Innenquerschnitt | 100 x 100 mm **durchgehend**, Eckfasen 1 mm wie A2 | ±0,5 | Kanalachse | eine Aufweitung kostet viel: 120 x 120 kosten 102 Pa und 2,6 m/s, 150 x 150 kosten 192 Pa und **5,4 m/s** (Borda-Carnot plus Einschnürung, Rechnung unten). Wenn du mehr Platz willst, dann mit langen Übergängen (≤ 7 Grad), nicht mit einer Stufe |
+| O3 | Innenquerschnitt | 100 x 100 mm **durchgehend**, Eckfasen 1 mm wie A2 | ±0,5 | Kanalachse | eine Aufweitung kostet viel: 120 x 120 kosten 102 Pa und 2,6 m/s, 150 x 150 kosten 192 Pa und **5,4 m/s** (Borda-Carnot plus Einschnürung, Rechnung unten). Wer mehr Platz braucht, nimmt lange Übergänge (≤ 7 Grad), keine Stufe |
 | O4 | Zugang | Deckel oder Seitentür, lichte Öffnung ≥ 90 x 90 mm, mit umlaufender Dichtung (Moosgummi 5 x 3) und **zwei Kniehebelspannern** (Pos. 27 der Kostenliste, vorhanden) | - | - | ein Modellauto muss hineinpassen und die Hand dazu; der Unterdruck zieht den Deckel **an**, die Spanner sichern ihn nur gegen Herunterfallen beim Öffnen |
 | O5 | Dichtheit | dicht bei **620 Pa Unterdruck**; Summe aller Spalte ≤ 20 mm² | - | - | 20 mm² sind 0,14 % des Volumenstroms und damit unter der Messunsicherheit; 50 mm² wären 0,35 % und pfeifen hörbar. Prüfung wie K1 über Druckkanal 3, zusätzlich Rauchprobe an den Fugen bei halbem Gas |
 | O6 | Fenster | mindestens eine Seite durchsichtig, PMMA 3 mm, Dichtung wie G | - | - | man will sehen, was man tut; gleiche Scheibe wie die Messstrecke (Pos. 18) |
@@ -354,5 +369,6 @@ Prüfliste danach ist kurz:
 6. Wiederholprüfung: ein Punkt bei α = 0 und 20 m/s gegen den letzten
    Lauf. Mehr als 2 % Abweichung in c_l heißt: nachkalibrieren.
 
-**Nicht umkonstruiert.** P1 bis P4 sind Vorschläge; Teile 115 und 125
-bleiben wie sie sind, bis du zustimmst.
+**Nicht umkonstruiert.** P1 bis P4 sind Vorschläge und nicht gebaut;
+Teile 115 und 125 bleiben, wie sie sind. Wer die Messeinrichtung oft
+tauschen will, fängt mit P1 an.
