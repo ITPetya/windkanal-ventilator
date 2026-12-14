@@ -207,6 +207,15 @@ def versuchskammer(MP):
     return k.union(rahmen).union(deckel).union(rolle)
 
 
+def fang_dicke(FG):
+    """Baulaenge der Fangsicherung hinter der Messstrecke und Lage des Gewebes ab ihrem Anfang.
+    Bis Rev. 1 Klemmring 123 (ring_t, Gewebe mittig); ab Rev. 2 (10.12.) eigenes Zwischenteil:
+    Rahmen 123 + Platte 126, Gewebe im Falz dazwischen."""
+    if "ring_t" in FG:
+        return FG["ring_t"], FG["ring_t"] / 2.0
+    return FG["rahmen_t"] + FG["platte_t"], FG["rahmen_t"]
+
+
 def fanggitter(MP, x_ring):
     """Stahldrahtgitter der Fangsicherung (Ø1,2, Masche 22) im Klemmring 123,
     als eigenes Teil. Messeinrichtungs-Koordinaten."""
@@ -214,7 +223,7 @@ def fanggitter(MP, x_ring):
     FG = MP.FANG
     d, m = FG["draht_d"], FG["masche"]
     half = MP.MS["w"] / 2 + 4.0
-    xc = x_ring + FG["ring_t"] / 2.0
+    xc = x_ring + fang_dicke(FG)[1]
     n = int(half // m)
     pos = [i * m for i in range(-n, n + 1)]
     g = None
@@ -258,7 +267,7 @@ def mess_stages(ids, alles=False):
         return [i for i in ids if i.startswith(pre)]
     back_up = np.array([0.0, 0.8, 0.6])
     st = [
-        dict(name="Fangsicherung (S12)", keys=k("m123_", "k_fanggitter"), dir=Z, s_force=160.0),
+        dict(name="Fangsicherung (S12)", keys=k("m123_", "m126_", "k_fanggitter"), dir=Z, s_force=160.0),
         dict(name="Traverse nach hinten oben (S11)", keys=k("m121_", "m209_", "m120_"), dir=back_up),
         dict(name="Portal-Querhaupt (S7, gibt das Gehaeuse frei)", keys=k("m117_"), dir=Y),
         dict(name="Gehaeusedeckel (S10)", keys=k("m112_"), dir=Y),
@@ -421,7 +430,7 @@ def main():
     BG = importlib.import_module("scripts.baugruppe")
 
     x_ring = X_MS_ENDE                                  # Klemmring 123: X 280 .. 288
-    x_diff0 = x_ring + MP.FANG["ring_t"]                # Diffusor hinter dem Ring
+    x_diff0 = x_ring + fang_dicke(MP.FANG)[0]           # Diffusor hinter der Fangsicherung
     x0 = Z_FLANSCH_VENTILATOR - (x_diff0 + L_DIFFUSOR)
     for old in GLB.glob("*.glb"):
         old.unlink()
@@ -442,9 +451,9 @@ def main():
     for (nr, name), shape in sorted(BG.alles(mit_optional=False).items()):
         mesh = to_viewer(cq_to_mesh(shape), x0)
         key = f"m{nr}_{name.lower()}"
-        if nr == 123:                                   # Fangsicherung: beide Varianten
+        if nr in (123, 126):                            # Fangsicherung (Rahmen 123, ab Rev. 2 + Platte 126): beide Varianten
             add(key, f"{nr} {name}", mesh, pinfo[nr]["material"], pinfo[nr]["process"],
-                ["mess", "kanal"], section="fang", note="haelt das Fanggitter (Montage.md S12)")
+                ["mess", "kanal"], section="fang", note="Fangsicherung: Rahmen 123 und Klemmplatte 126 halten das Fanggitter (Montage.md S12)")
         elif nr < 200:
             pi = pinfo[nr]
             ref = nr in (101, 102)

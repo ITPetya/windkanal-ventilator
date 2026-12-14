@@ -5,7 +5,9 @@ params.COUPLING_AX und scripts/_sockel.py, nicht aus hart kodierten Zahlen.
 Zusaetzlich (nicht gedruckt, fuer Kollisionspruefung, Massen und Viewer)
 vereinfachte Kaufteile: Motor D-Power BULLET 4108-320 (Haendlermasse
 Ø47 x 35,9 mm, Welle Ø4; Glocke rotierend, hinterer Teil mit Regler
-stehend), Containment-Blech, Silikonhaut der Kupplung, im Sockel Netzteil
+stehend), Containment-Blech (Rev. 8: Handkonstruktion
+konstruktion-hand/Containmentblech.stp, 2 Halbschalen + 6 Schrauben +
+6 Muttern, Laschen seitlich, scripts/_containment_hand.py), Silikonhaut der Kupplung, im Sockel Netzteil
 Mean Well LRS-350-24, C14-Einbaustecker, Lochraster mit ESP32-DevKit,
 DC/DC-Wandler.
 
@@ -133,17 +135,26 @@ def main():
         parts.append(part(f"04_schaufel_rotor_{i+1}", f"Schaufel_Rotor_{i+1}", "SLS", "PA12", 6,
                           blade, A["blade_stack_z"], rot=ang, rotating=True,
                           color=(0.9, 0.7, 0.3, 1.0), is_blade=True, angle_deg=ang))
-    t_sheet = P.CONTAINMENT["sheet_thickness"]
-    od_c = P.CONTAINMENT_BLANK["od_casing"]
-    blech = tube(od_c + 2 * t_sheet, od_c, P.CONTAINMENT_BLANK["blank_height"],
-                 origin_z=A["containment_start"])
+    from scripts import _containment_hand as CHM
+    ch = CHM.parts()
+    steel = (0.62, 0.64, 0.68, 1.0)
     parts += [
         part("05_rotoradapter", "Rotoradapter", "SLS", "PA12", 7,
              m["05_rotoradapter"].build(), A["nabe_rear"], rotating=True, color=(0.9, 0.5, 0.2, 1.0)),
         part("02_spinner", "Spinner", "FDM", "PETG", 8,
              m["02_spinner"].build(), A["spinner_base"], rotating=True, color=(0.8, 0.8, 0.85, 1.0)),
-        part("00_containment_blech", "Containment_Blech", "Blech, gerollt", "STAHLBLECH_VERZINKT", 9,
-             blech, 0.0, purchased=True),
+        part("00_containment_oben", "Containment_Halbschale_oben", "Blech (Handkonstruktion)",
+             "STAHLBLECH_VERZINKT", 9, ch["00_containment_oben"], 0.0, purchased=True, hand=True,
+             color=steel, group="containment"),
+        part("00_containment_unten", "Containment_Halbschale_unten", "Blech (Handkonstruktion)",
+             "STAHLBLECH_VERZINKT", 9, ch["00_containment_unten"], 0.0, purchased=True, hand=True,
+             color=steel, group="containment"),
+        part("00_containment_schrauben", "Containment_Schrauben_M3x8", "Kaufteil", "STAHL", 9,
+             ch["00_containment_schrauben"], 0.0, purchased=True, color=(0.25, 0.25, 0.27, 1.0),
+             group="containment"),
+        part("00_containment_muttern", "Containment_Muttern_M3", "Kaufteil", "STAHL", 9,
+             ch["00_containment_muttern"], 0.0, purchased=True, color=(0.25, 0.25, 0.27, 1.0),
+             group="containment"),
         part("01_einlaufmodul", "Einlaufmodul", "FDM", "PETG", 10,
              m["01_einlaufmodul"].build(), A["einlauf_start"]),
         part("09_schutzgitter", "Schutzgitter", "FDM", "PETG", 11,
@@ -204,13 +215,20 @@ def main():
         part("00_c14_einbaustecker", "C14_Einbaustecker_Schalter_Sicherung", "Kaufteil", "ELEKTRONIK", 22,
              c14, 0.0, purchased=True, color=(0.1, 0.1, 0.1, 1.0), **sock),
         part("00_lochraster_esp32", "Lochraster_ESP32_DevKit", "Kaufteil", "ELEKTRONIK", 23, perf, 0.0,
-             purchased=True, color=(0.1, 0.45, 0.25, 1.0), **sock),
+             purchased=True, color=(0.1, 0.45, 0.25, 1.0), group="lochraster", **sock),
         part("00_dcdc", "DC_DC_24V_5V", "Kaufteil", "ELEKTRONIK", 23, dcdc, 0.0,
              purchased=True, color=(0.1, 0.25, 0.6, 1.0), **sock),
         part("28_beruehrungsschutz_230v", "Beruehrungsschutz_230V", "FDM", "PETG", 24,
              m["28_beruehrungsschutz_230v"].build(), 0.0, color=(0.85, 0.2, 0.15, 1.0), **sock),
         part("23_kastendeckel", "Kastendeckel", "FDM", "PETG", 26, m["23_kastendeckel"].build(), 0.0,
-             color=(0.45, 0.47, 0.5, 1.0), **sock),
+             color=(0.45, 0.47, 0.5, 1.0), group="kastendeckel", **sock),
+        # Rev. 8: 4,0-Zoll-Touchdisplay von innen an die Blende des Deckels geschraubt,
+        # Flachkabel zum Wannenstecker auf der Lochrasterplatine (Masse/Lage ANNAHME)
+        part("00_display", "Touchdisplay_4_Zoll", "Kaufteil", "ELEKTRONIK", 26, SK.display_body(), 0.0,
+             purchased=True, color=(0.05, 0.06, 0.08, 1.0), group="kastendeckel", **sock),
+        part("00_display_stecker", "Wannenstecker_2x6_Display", "Kaufteil", "ELEKTRONIK", 23,
+             SK.display_plug_box(), 0.0, purchased=True, color=(0.15, 0.15, 0.15, 1.0), group="lochraster",
+             **sock),
     ]
     # --- Rev. 6: Not-Aus-Platte an der Bedienseite ---
     parts.append(part("33_notaus_platte", "Notaus_Platte", "FDM", "PETG", 27, m["33_notaus_platte"].build(), 0.0,

@@ -17,11 +17,12 @@ Einbaulage), nicht von Hand gesetzt:
 Ob sich dabei kein Teil durch ein anderes bewegt, prueft das Pruefskript
 mit echter Netzkollision (Abschnitt 12).
 
-Sonderfall Containment-Blech: es ist aussen um das Einlaufmodul gerollt,
-zwischen unterer Schulter und Stuetzkegel (Montage Schritt 20). Wie beim
-Ausbau wird die Ueberlappung geloest und das Blech aufgeweitet (Radius x f,
-f aus der Geometrie: Innenradius > groesster Radius des Einlaufmoduls +
-GAP_R), nach vorn abgezogen und wieder geschlossen.
+Containment-Blech (Rev. 8): 2 verschraubte Halbschalen (Handkonstruktion),
+Laschen seitlich. Es faehrt mit dem Einlaufmodul nach vorn, dann kommen
+Schrauben (nach oben), Muttern (nach unten) und die Halbschalen (oben nach
+oben, unten nach unten) heraus. Der Sonderfall "Aufweiten" (Stufe mit
+open=True, Rev. 4-7 fuer das gerollte Blech) bleibt im Planer erhalten,
+wird aber nicht mehr benutzt.
 """
 import math
 import numpy as np
@@ -37,10 +38,11 @@ def stages(keys):
     """Ablauf (umgekehrte Montagereihenfolge). keys: alle Teileschluessel."""
     blades = sorted(k for k in keys if k.startswith("04_schaufel_rotor"))
     kasten = [k for k in keys if k.startswith(("22_", "23_", "25_", "26_", "28_", "29_fuss_k",
-                                                "00_netzteil", "00_c14", "00_lochraster", "00_dcdc"))]
+                                                "00_netzteil", "00_c14", "00_lochraster", "00_dcdc", "00_display"))]
     notaus = [k for k in keys if k.startswith(("33_", "00_notaus", "29_fuss_n"))]
     shims = [k for k in keys if k.startswith("39_")]
     diff = [k for k in keys if k.startswith(("35_", "36_", "37_", "38_", "29_fuss_d", "00_manschette"))] + shims
+    cont = [k for k in keys if k.startswith("00_containment_")]
     return [
         # Rev. 7: loesbaren Kabelbinder am Stutzen oeffnen, Zwingen loesen, Diffusor nach hinten
         dict(name="Austrittsdiffusor abziehen", keys=diff, dir=Z),
@@ -57,8 +59,12 @@ def stages(keys):
         dict(name="Aderkrone B", keys=["17_aderkrone_ventilator"], dir=-Z),
         dict(name="Schutzgitter", keys=["09_schutzgitter"], dir=Z),
         dict(name="Heckkegel", keys=["08_heckkegel"], dir=Z),
-        dict(name="Einlaufmodul", keys=["01_einlaufmodul", "00_containment_blech"], dir=-Z),
-        dict(name="Containment-Blech", keys=["00_containment_blech"], dir=-Z, open=True),
+        dict(name="Einlaufmodul", keys=["01_einlaufmodul"] + cont, dir=-Z),
+        # Rev. 8: Containmentblech aus 2 Halbschalen (Handkonstruktion), Laschen seitlich verschraubt
+        dict(name="Containment: Schrauben", keys=["00_containment_schrauben"], dir=Y),
+        dict(name="Containment: Muttern", keys=["00_containment_muttern"], dir=-Y),
+        dict(name="Containment: Halbschale oben", keys=["00_containment_oben"], dir=Y),
+        dict(name="Containment: Halbschale unten", keys=["00_containment_unten"], dir=-Y),
         dict(name="Spinner", keys=["02_spinner"], dir=-Z),
         dict(name="Nabe", keys=["03_nabe"], dir=-Z),
         dict(name="Rotorschaufeln abheben", keys=blades, dir=-Z),     # aus den Taschen des Rotoradapters
@@ -77,14 +83,14 @@ def stages(keys):
         dict(name="Ventilatortraeger", keys=["20_ventilatortraeger"], dir=-Y),
         dict(name="Kanaldeckel Kastendeckel", keys=["26_kabelkanal_deckel_3", "26_kabelkanal_deckel_4"], dir=Y),
         dict(name="Kabelkanaele Kastendeckel", keys=["25_kabelkanal_3", "25_kabelkanal_4"], dir=Y),
-        dict(name="Kastendeckel", keys=["23_kastendeckel", "25_kabelkanal_3", "25_kabelkanal_4",
-                                        "26_kabelkanal_deckel_3", "26_kabelkanal_deckel_4"], dir=Y),
+        dict(name="Kastendeckel mit Display", keys=["23_kastendeckel", "00_display", "25_kabelkanal_3", "25_kabelkanal_4",
+                                                  "26_kabelkanal_deckel_3", "26_kabelkanal_deckel_4"], dir=Y),
         dict(name="Kanaldeckel Haube", keys=["26_kabelkanal_deckel_2"], dir=Y),
         dict(name="Kanal Haube", keys=["25_kabelkanal_2", "26_kabelkanal_deckel_2"], dir=Y),
         dict(name="Beruehrungsschutz 230 V", keys=["28_beruehrungsschutz_230v", "25_kabelkanal_2",
                                                    "26_kabelkanal_deckel_2"], dir=Y),
         dict(name="Kanaldeckel Boden", keys=["26_kabelkanal_deckel_1"], dir=Y),
-        dict(name="Lochraster mit ESP32", keys=["00_lochraster_esp32"], dir=Y),
+        dict(name="Lochraster mit ESP32", keys=["00_lochraster_esp32", "00_display_stecker"], dir=Y),
         dict(name="DC/DC-Wandler", keys=["00_dcdc"], dir=Y),
         dict(name="Kabelkanal Boden", keys=["25_kabelkanal_1"], dir=Y),
         dict(name="Netzteil", keys=["00_netzteil"], dir=Y),

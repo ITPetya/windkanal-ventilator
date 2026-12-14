@@ -8,8 +8,16 @@ neu erzeugt. Aufgaben:
      Deckplatte (Ø = D_Nabe) haelt zugleich alle Schaufeln axial.
   2. Zentrierung auf der Motorwelle Ø4 (Bohrung 4,05, nach dem SLS-Druck
      aufreiben) und Verschraubung mit der Glockenstirn (Lochbild aus
-     params.MOTOR, ANNAHME bis zur Messung; von vorn durch die Nabenbohrung,
-     Koepfe im Zapfen versenkt).
+     params.MOTOR; von vorn durch die Nabenbohrung, Koepfe im Zapfen
+     versenkt).
+     Rev. 8 (Motor gemessen 12.12.2026): 4x M3 auf Lochkreis 12 (vorher
+     ANNAHME 19), Welle steht nur 6 mm vor der Glockenstirn (vorher 15).
+     Die Wellenbohrung ist deshalb eine Sackbohrung von hinten (Welle +
+     1 mm Luft); vor ihr bleibt der Zapfen voll, so dass die Kopfsenkungen
+     Ø6 auf Lochkreis 12 nirgends an die Bohrung grenzen (nur eine
+     Mittelbohrung Ø3 von vorn fuer den Auswuchtdorn, Wand 1,5 mm). Schrauben
+     M3 x 14 (vorhanden), Kopfsitz so tief, dass sie 2,5 mm in die Glocke
+     greifen (Gewindetiefe ANNAHME 3 mm, dahinter die Wicklung).
   3. Nabenmantel Ø D_Nabe ueber der Motorglocke Ø47 bis kurz vor die
      Statornabe (durchgehende Nabenkontur). Wand 1,5 mm (nur Eigenfliehkraft,
      ca. 0,4 MPa). Am Mantelende ein
@@ -61,10 +69,14 @@ def build():
     ]
     model = revolve_profile(pts)
 
-    # Zentrierbohrung auf der Motorwelle (durch Zapfen + Platte)
-    shaft = cq.Workplane("XY").workplane(offset=-RA["plug_len"] - 1).circle(
-        RA["shaft_fit_d"] / 2.0).extrude(RA["plug_len"] + t + 2)
-    # Glockenverschraubung 3x M3, Koepfe von vorn im Zapfen versenkt
+    # Zentrierbohrung auf der Motorwelle: Sackbohrung von hinten (Rev. 8, Welle 6 mm + Luft)
+    z_shaft = t - MOTOR["shaft_front"] - RA["shaft_tip_clear"]
+    shaft = cq.Workplane("XY").workplane(offset=z_shaft).circle(
+        RA["shaft_fit_d"] / 2.0).extrude(t - z_shaft + 1)
+    # Mittelbohrung Ø3 von vorn (Auswuchtdorn), Wand zu den Kopfsenkungen 1,5 mm
+    shaft = shaft.union(cq.Workplane("XY").workplane(offset=-RA["plug_len"] - 1).circle(
+        RA["balance_hole_d"] / 2.0).extrude(RA["plug_len"] + 1 + z_shaft + 0.5))
+    # Glockenverschraubung 4x M3, Koepfe von vorn im Zapfen versenkt
     bell_pts = bolt_circle_positions(MOTOR["bell_mount_count"], MOTOR["bell_mount_pcd"], 45.0)
     bell = (cq.Workplane("XY").workplane(offset=-RA["plug_len"] - 1).pushPoints(bell_pts)
             .circle(FAST["clearance_hole_d"] / 2.0).extrude(RA["plug_len"] + t + 2))

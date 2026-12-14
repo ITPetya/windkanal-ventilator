@@ -588,7 +588,8 @@ def aufstellung_modes(pm):
     Dr = _t_section_D(tl, s, rh, rt, E)
     m_top = sum(m for k, m, *_ in pm if k in ("25_kabelkanal_3", "25_kabelkanal_4",
                                                 "26_kabelkanal_deckel_3", "26_kabelkanal_deckel_4"))
-    mu = (masses["23_kastendeckel"] + m_top + 0.08) * 1e-3 / (a * b)     # + Leitungen im Kanal (ANNAHME)
+    # + Leitungen im Kanal (ANNAHME) + Rev. 8 Touchdisplay (am Rahmen, zaehlt hier voll als verteilte Masse)
+    mu = (masses["23_kastendeckel"] + m_top + 0.08 + P.DISPLAY["mass_g"] * 1e-3) * 1e-3 / (a * b)
     out["deckel"] = dict(f=_ortho_plate_f(a, b, Dr, Dr, Dl, mu), a=a, b=b)
     # Bodenfeld Steuerraum: Aussenwand .. Rippe neben dem Netzteil, Vorderwand .. Haube
     u0 = P.PSU["u1"] + 3.5

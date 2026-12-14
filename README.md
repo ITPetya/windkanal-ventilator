@@ -161,19 +161,21 @@ eingecheckt wird, nicht kennen.
 
 ## Motor vermessen (vor dem ersten Druck von Rotor- und Motoradapter)
 
-Fuer den D-Power BULLET 4108-320 sind nur Durchmesser (47 mm), Laenge
-(35,9 mm) und Welle (Ø4) bekannt. Alle anderen Masse stehen als
-**ANNAHME** in `params/parameters.py` im Block `MOTOR = dict(...)`.
-Am Motor messen (Messschieber, am besten am Ersatzmotor) und dort
-eintragen:
+Fuer den D-Power BULLET 4108-320 waren nur Durchmesser (47 mm), Laenge
+(35,9 mm) und Welle (Ø4) bekannt. **Am 12.12.2026 gemessen** (Rev. 8):
+Glockenstirn 4 x M3 auf Lochkreis 12,0 (8,5 mm zwischen benachbarten
+Loechern), Welle Ø4 steht 6,0 mm vor, Grundplatte 4 x M3 auf Lochkreis
+25 bestaetigt. Die restlichen Masse stehen weiter als **ANNAHME** in
+`params/parameters.py` im Block `MOTOR = dict(...)`. Am Motor messen
+(Messschieber, am besten am Ersatzmotor) und dort eintragen:
 
-| Parameter | Was messen | Annahme |
+| Parameter | Was messen | Stand |
 |---|---|---|
-| `base_mount_pcd`, `base_mount_count`, `base_mount_thread` | Gewindeloecher auf der Unterseite (Montageflaeche hinten): Anzahl, Gewinde (M2,5/M3), Lochkreis = Abstand zweier gegenueberliegender Loecher (Mitte-Mitte; bei ungleichem Kreuzmuster beide Abstaende notieren) | 4x M3, 25 mm |
-| `base_screw_max_depth` | Gewindetiefe dieser Loecher (Tiefenmass oder Schraube mit Markierung) | 3 mm |
-| `bell_mount_pcd`, `bell_mount_count`, `bell_mount_thread` | Gewindeloecher in der Stirnflaeche der rotierenden Glocke (vorn); falls keine vorhanden: Propelleradapter/Spannzange vermessen und melden | 4x M3, 19 mm |
-| `bell_screw_max_depth` | Gewindetiefe in der Glockenstirn | 3 mm |
-| `shaft_front` | Wellenueberstand vor der Glockenstirn (ohne Spannzange) | 15 mm |
+| `base_mount_pcd`, `base_mount_count`, `base_mount_thread` | Gewindeloecher auf der Unterseite (Montageflaeche hinten) | **gemessen 12.12.2026: 4x M3, 25 mm** |
+| `base_screw_max_depth` | Gewindetiefe dieser Loecher (Tiefenmass oder Schraube mit Markierung) | ANNAHME 3 mm |
+| `bell_mount_pcd`, `bell_mount_count`, `bell_mount_thread` | Gewindeloecher in der Stirnflaeche der rotierenden Glocke (vorn) | **gemessen 12.12.2026: 4x M3, 12 mm** |
+| `bell_screw_max_depth` | Gewindetiefe in der Glockenstirn (dahinter die Wicklung!) | ANNAHME 3 mm; Rotoradapter 05 haengt nur noch daran (Einschraubtiefe 2,5 mm) |
+| `shaft_front` | Wellenueberstand vor der Glockenstirn (ohne Spannzange) | **gemessen 12.12.2026: 6 mm** |
 | `shaft_rear` | Wellenstummel hinten (0, wenn buendig) | 0 mm |
 | `base_length`, `base_od` | Laenge und Ø des **stehenden** hinteren Gehaeuseteils (Reglerteil): Glocke von Hand drehen, Trennfuge suchen, von dort bis zur Unterseite messen | 12 mm, Ø47 |
 | `flash_port_r`, `flash_port_deg` | Lage des Flash-Anschlusses auf der Unterseite: Abstand von der Wellenmitte, Winkel zum ersten Befestigungsloch | r 5 mm |
@@ -305,6 +307,25 @@ und hier markiert. Nach dem Messen nur den Parameter aendern und
 | Not-Aus-Zwischenstecker | `NOTAUS["kabel_ein"]`, `["steckdose"]`, `["abgang_v"]` | An welcher Seite treten Zuleitung und Steckdose aus, in welcher Hoehe; passen sie durch die 40-mm-Aussparungen im Rand (`NOTAUS_PLATTE["rim_gap"]`)? | Zuleitung vorn, Steckdose hinten, 20 mm hoch |
 | Not-Aus-Zwischenstecker | `NOTAUS["screw_len"]`, `["kg"]` | Gewinde in den Befestigungsloechern (M3? Tiefe), Masse | M3, ca. 5,5 mm Einschraubtiefe (M3 x 12); 0,35 kg |
 | Geraetefuesse auf dem Tisch | `MU_FLOOR` (scripts/schwingung.py) | Haftreibung: Geraet mit Not-Aus-Platte auf die Tischplatte stellen, Platte langsam schraeg stellen bis es rutscht, mu = tan(Winkel). Der Not-Aus-Nachweis braucht mu >= ca. 0,33 | 0,3 |
+
+## Touchdisplay messen (Rev. 8, Messliste, vor der Freigabe des Kastendeckels 23)
+
+Gegeben sind Anzeigeflaeche (ca. 94,0 x 60,5 mm) und Lochbild (4 x Ø3 auf
+102,0 x 55,0 mm). Alles andere ist ANNAHME in `params.DISPLAY`; nach dem
+Messen dort eintragen und `python scripts/generate_all.py` laufen lassen.
+**Der Deckel wird erst nach der Bestaetigung der Displaymasse freigegeben.**
+
+| Parameter | Was messen | Annahme |
+|---|---|---|
+| `active`, `holes`, `hole_d` | nur bestaetigen | 94,0 x 60,5 / 102,0 x 55,0 / Ø3 |
+| `pcb`, `pcb_t` | Platine Laenge x Breite, Dicke | 108 x 62 x 1,6 mm |
+| `glass` | Glas mit Touch, Aussenmass (muss zwischen die Pfosten Ø5 auf 102 passen: <= 96,4 mm lang) | 96 x 63 mm |
+| `glass_h` | Hoehe Glasoberkante ueber der Platinenoberseite (bestimmt die Pfostenlaenge, 0,8 mm Luft zur Blende) | 4,5 mm |
+| `back_h` | Bauteile und Stiftleiste unter der Platine | 8 mm |
+| `header_pins`, `header_w_off` | Stiftleiste: Polzahl, Lage (Abstand zur kurzen Platinenkante); Pinzahl aus der Software-Sitzung | 12 (Platzhalter), 4 mm |
+| `panel` | Paneltyp: **IPS** (Blickwinkel +-80 Grad) oder TN? Bei TN reicht flach im Deckel nicht (sitzend 47 Grad) | IPS |
+| `power_w`, `t_max_c` | Stromaufnahme bei voller Helligkeit (5 V), Betriebstemperatur laut Datenblatt | 1 W, 60 °C |
+| `mass_g` | Masse | 60 g |
 
 ## Austrittsdiffusor messen (Rev. 7, Messliste)
 
@@ -589,6 +610,13 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
 
 ## Status
 
+- [x] Rev. 8: Motor gemessen (Glocke 4 x M3 auf Lochkreis 12, Welle 6 mm),
+      Rotoradapter 05 neu (Sackbohrung, Mittelbohrung Ø3 zum Auswuchten,
+      M3 x 14 mit 2,5 mm Einschraubtiefe); Containmentblech als
+      Handkonstruktion H1 (2 Halbschalen, Laschen seitlich, Teilfuge
+      nachgewiesen); Kastendeckel 23 mit 4,0-Zoll-Touchdisplay (flach,
+      Blende, Zugentlastung, Lueftung nachgewiesen) - Freigabe nach
+      Bestaetigung der Displaymasse
 - [x] Rev. 5 (Etappen 1-4, 6): Drallverteilung F = 0,4 und
       Wirkungsgradkette, interner Kuehlstrom, Containment 1,0 mm,
       Dichtnuten, Einlaufschutz, Fussplatte + Steuerkasten (Achse 169 mm),

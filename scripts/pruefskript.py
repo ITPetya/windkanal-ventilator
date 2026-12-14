@@ -232,6 +232,14 @@ def rev7_austritt(check, placed, sw, SW, dist, overlap_volume):
     return out
 
 
+def fe_e_max(fe, masses):
+    """Groesste Bruchstueckenergie (Schaufel oder Nabensegment bei 1,2 n), wie Berechnungen Kap. 7."""
+    om = P.N_RPM_DESIGN * P.N_OVERSPEED_FACTOR * 2 * math.pi / 60.0
+    e_b = 0.5 * fe["m_blade_g"] / 1000 * (om * fe["r_cg_mm"] / 1000) ** 2
+    e_s = 0.5 * masses[3]["m_g"] / 1000 / P.Z_ROTOR * (om * P.D_HUB / 2000) ** 2
+    return max(e_b, e_s)
+
+
 def K_block_top_ok(KA, CN):
     """Nutblock (Hoehe v = block[1]) bleibt unter dem GX12 (Loch Ø d um v)."""
     return KA["block"][1] <= CN["gx12"]["v"] - CN["gx12"]["d"] / 2.0 - 3.0
@@ -447,6 +455,55 @@ def main():
           and info["containment_end"] >= P.AXIAL["nabe_rear"] + cb - 1e-6
           and info["containment_start"] <= z_min and info["containment_end"] >= z_max)
 
+    # --- Rev. 8: Containmentblech = Handkonstruktion (konstruktion-hand/Containmentblech.stp) ---
+    from scripts import _containment_hand as CHM
+    CH = P.CONTAINMENT_HAND
+    mh = CHM.measured()
+    cont = [k for k in placed if k.startswith("00_containment_")]
+    zb = [placed[k].val().BoundingBox() for k in ("00_containment_oben", "00_containment_unten")]
+    zs0, zs1 = min(b.zmin for b in zb), max(b.zmax for b in zb)
+    check("Containmentblech (Handkonstruktion): 2 Halbschalen, 6 Schrauben, 6 Muttern, innen Ø158 = Gehaeuse, "
+          "1,0 mm, 109 mm breit, Spalt 3 mm, Laschen bis r 99 (STEP = Parameter)",
+          mh["n_shells"] == 2 and mh["n_screws"] == CH["screw_n"] and mh["n_nuts"] == CH["nut_n"]
+          and abs(mh["id"] - CH["id"]) < 0.05 and abs(mh["id"] - P.CONTAINMENT_BLANK["od_casing"]) < 0.05
+          and abs(mh["od"] - mh["id"] - 2 * CH["t"]) < 0.05 and abs(mh["width"] - CH["width"]) < 0.05
+          and abs(mh["gap"] - CH["gap"]) < 0.05 and abs(mh["lug_r_out"] - CH["lug_r_out"]) < 0.1
+          and mh["n_holes"] == 4 * CH["holes_per_lug"],
+          f"(Ø{mh['id']:.1f}/{mh['od']:.1f}, Breite {mh['width']:.1f}, Spalt {mh['gap']:.2f}, Laschen r "
+          f"{mh['lug_r_out']:.1f}, {mh['n_holes']} Bohrungen)")
+    check("Blech deckt Laufrad + je eine mittlere Sehne ab (nach hinten gegen den Stuetzkegel geschoben)",
+          zs0 <= P.AXIAL["nabe_front"] - cb + 1e-6 and zs1 >= P.AXIAL["nabe_rear"] + cb - 1e-6
+          and zs0 >= P.AXIAL["containment_start"] - 1e-6 and zs1 <= CHM.cone_start() + 1e-6,
+          f"(Blech z {zs0:.1f}-{zs1:.1f}, verlangt {P.AXIAL['nabe_front'] - cb:.1f}-"
+          f"{P.AXIAL['nabe_rear'] + cb:.1f}, Luft zur Schulter {zs0 - P.AXIAL['containment_start']:.1f} mm)")
+    v_c = sum(overlap_volume(placed[k], placed["01_einlaufmodul"]) for k in cont)
+    d_c = min(dist(placed[k], placed["01_einlaufmodul"]) for k in ("00_containment_oben", "00_containment_unten"))
+    check("Halbschalen liegen auf dem Einlaufmodul an, ohne Durchdringung (auch Schrauben/Muttern)",
+          d_c < 1e-3 and v_c < 1e-2, f"(Abstand {d_c:.3f} mm, Ueberschneidung {v_c:.3f} mm3)")
+    near = []
+    for k in placed:
+        if k in cont or k == "01_einlaufmodul":
+            continue
+        bb = placed[k].val().BoundingBox()            # ganz innerhalb der Gehaeusewand (Laufrad, Spinner): nicht seitlich
+        if max(abs(bb.xmin), abs(bb.xmax), abs(bb.ymin), abs(bb.ymax)) < P.CONTAINMENT_HAND["id"] / 2.0:
+            continue
+        g = min(bbox_gap(placed[k], placed[c]) for c in cont)
+        if g < 40.0:
+            near.append((min(dist(placed[k], placed[c]) for c in cont), k))
+    near.sort()
+    check("Laschen, Schrauben und Muttern seitlich frei: >= 5 mm zu allen anderen Teilen (Traeger 20, "
+          "Steuerkasten, Kabelstrebe/Stator-Heckmodul, Zugentlastungen, Austrittsdiffusor, Kupplung)",
+          all(d_ >= 5.0 for d_, _ in near),
+          "(" + ", ".join(f"{k} {d_:.1f}" for d_, k in near[:4]) + " mm)" if near else "(nichts naeher als 40 mm)")
+    far = {k: min(bbox_gap(placed[k], placed[c]) for c in cont)
+           for k in ("20_ventilatortraeger", "22_steuerkasten", "23_kastendeckel", "06_stator_heckmodul",
+                     "27_zugentlastung_1", "34_anschlussring", "35_austrittsdiffusor_vorn")}
+    print("  Abstand Huellquader Containment -> " + ", ".join(f"{k[:2]} {v_:.0f}" for k, v_ in far.items()) + " mm")
+    d_cone = min(dist(placed[k], placed["01_einlaufmodul"]) for k in ("00_containment_schrauben", "00_containment_muttern"))
+    sc = CHM.schraube()
+    check("Laschenschrauben M3 x 8 mit Mutter: Klemmlaenge 1 + 3 + 1 mm + Mutter 2,4 mm, Ueberstand >= 1 Gang",
+          sc["ok"], f"(Ueberstand {sc['over']:.1f} mm; Schraube/Mutter zum Einlaufmodul {d_cone:.1f} mm)")
+
     print("\n" + "=" * 78)
     print("6) AERODYNAMISCHE AUSLEGUNGSKRITERIEN (Parameterdatei)")
     print("=" * 78)
@@ -612,6 +669,40 @@ def main():
     gap_b = (P.ROTOR_ADAPTER["lip_id"] - MO["bell_od"]) / 2.0
     check("Glocke im Nabenmantel: radial >= 2,5 mm (auch am Magnetring)", gap_b >= 2.5 - 1e-9,
           f"({gap_b:.2f} mm am Ring, {(P.ROTOR_ADAPTER['skirt_id'] - MO['bell_od']) / 2.0:.2f} mm am Mantel)")
+    # --- Rev. 8: Motormessung 12.12.2026 (Glocke 4 x M3 auf Lochkreis 12, Welle 6 mm vor der Stirn) ---
+    RA_ = P.ROTOR_ADAPTER
+    s_meas = MO["bell_mount_pcd"] * math.sin(math.pi / MO["bell_mount_count"])
+    check("Lochkreis Glocke passt zur Messung (8,5 mm zwischen benachbarten Loechern, +-0,1 mm)",
+          abs(s_meas - MO["bell_mount_spacing_meas"]) <= 0.1,
+          f"(Lochkreis {MO['bell_mount_pcd']:.1f} -> {s_meas:.2f} mm, gemessen {MO['bell_mount_spacing_meas']:.1f} mm)")
+    r_b = MO["bell_mount_pcd"] / 2.0
+    web_cb = s_meas - RA_["bell_counterbore_d"]
+    web_head = s_meas - P.CONTAINMENT_HAND["head_d"]
+    wall_hole = r_b - P.FASTENER_M3["clearance_hole_d"] / 2.0 - RA_["shaft_fit_d"] / 2.0
+    z_seat = -RA_["plug_len"] + RA_["bell_counterbore_depth"]
+    z_bore = RA_["plate_t"] - MO["shaft_front"] - RA_["shaft_tip_clear"]
+    wall_bal = r_b - RA_["bell_counterbore_d"] / 2.0 - RA_["balance_hole_d"] / 2.0
+    check("Glockenschrauben auf Lochkreis 12: Koepfe Ø5,5 frei (Steg zwischen den Senkungen Ø6 >= 1,5 mm), "
+          "Restwand Durchgangsloch/Wellenbohrung und Senkung/Mittelbohrung Ø3 >= 1,5 mm (SLS), Kopfsenkung >= 2 mm "
+          "vor der Wellenbohrung", web_cb >= 1.5 and min(wall_hole, wall_bal) >= 1.5 - 1e-9 and z_bore - z_seat >= 2.0,
+          f"(Kopfabstand {web_head:.2f} mm, Steg Senkungen {web_cb:.2f} mm, Restwand {wall_hole:.2f} / "
+          f"{wall_bal:.2f} mm, Senkungsgrund z {z_seat:.1f} / Sackbohrung ab z {z_bore:.1f})")
+    engage = RA_["bell_screw_len"] - (RA_["plate_t"] - z_seat)
+    head_in = RA_["bell_counterbore_depth"] - 3.0
+    check("Glockenschraube M3 x 14: Einschraubtiefe 2,0 mm bis Gewindetiefe - 0,5 mm (ANNAHME 3 mm, Wicklung "
+          "dahinter: nie durchschrauben), Kopf ganz versenkt",
+          2.0 <= engage <= MO["bell_screw_max_depth"] - 0.5 + 1e-9 and head_in >= 0.0,
+          f"(Einschraubtiefe {engage:.1f} mm von max. {MO['bell_screw_max_depth']:.1f} mm, Kopf "
+          f"{head_in:.1f} mm unter der Zapfenstirn)")
+    check("Welle Ø4 in der Sackbohrung: ganzer Ueberstand 6 mm traegt, Luft am Wellenende >= 0,5 mm, "
+          "Fuehrungslaenge >= 1 d", RA_["shaft_tip_clear"] >= 0.5 and MO["shaft_front"] >= MO["shaft_d"],
+          f"(Bohrung {MO['shaft_front'] + RA_['shaft_tip_clear']:.1f} mm tief, Luft {RA_['shaft_tip_clear']:.1f} mm)")
+    d_sp = dist(placed["00_motor_glocke"], placed["02_spinner"])
+    check("Freigang Motorwelle / Spinner >= 3 mm (Welle endet im Rotoradapter)", d_sp >= 3.0,
+          f"({d_sp:.1f} mm)")
+    ra_c = placed["05_rotoradapter"].val().Center()
+    check("Wuchten: Rotoradapter mit Lochbild 4 x 90 Grad, Schwerpunkt auf der Achse (<= 0,01 mm)",
+          math.hypot(ra_c.x, ra_c.y) <= 0.01, f"({math.hypot(ra_c.x, ra_c.y) * 1000:.1f} µm)")
     r_win = P.MOTOR_ADAPTER["window_d"] / 2.0
     check("Flash-Anschluss und Reverse-Schalter im Mittelfenster (durch die Statornabe erreichbar)",
           max(MO["flash_port_r"], MO["reverse_switch_r"]) + 2.0 <= r_win,
@@ -672,13 +763,20 @@ def main():
           K["vein_gap"] - K["align_tol_radial"] - K["step_tol"] >= 0.15,
           f"({K['vein_gap']:.2f} - {K['align_tol_radial']:.2f} - {K['step_tol']:.2f} mm; "
           f"Fuehlerlehre {K['vein_gap'] - K['align_tol_radial']:.1f} mm muss durchgehen)")
-    check("Containment: Blech 1,0 mm, Schulter >= t + 1 mm, Zuschnitt aus dem bestellten Blech",
-          P.CONTAINMENT["shoulder_height"] >= P.CONTAINMENT["sheet_thickness"] + 1.0 - 1e-9
-          and P.CONTAINMENT_BLANK["blank_width"] <= P.CONTAINMENT["order_size"][0]
-          and P.CONTAINMENT_BLANK["blank_height"] <= P.CONTAINMENT["order_size"][1],
-          f"(t {P.CONTAINMENT['sheet_thickness']:.2f}, Schulter {P.CONTAINMENT['shoulder_height']:.1f} mm, "
-          f"Zuschnitt {P.CONTAINMENT_BLANK['blank_width']:.0f} x {P.CONTAINMENT_BLANK['blank_height']:.1f} "
-          f"aus {P.CONTAINMENT['order_size'][0]:.0f} x {P.CONTAINMENT['order_size'][1]:.0f} mm)")
+    CH_ = P.CONTAINMENT_HAND
+    from scripts import _containment_hand as CHM_
+    fg = CHM_.fuge(fe_e_max(fe, masses))
+    fg_lo = CHM_.fuge(fe_e_max(fe, masses), re_mpa=CH_["re_min_mpa"])
+    check("Containment: Schulter >= t + 1 mm; Teilfuge haelt (Schraube und Kopf-/Mutterdurchzug SF >= 2, "
+          "Fuge oeffnet sich <= 10 mm auch bei Re 140 MPa, PETG-Wand hinter dem Spalt SF >= 2)",
+          P.CONTAINMENT["shoulder_height"] >= CH_["t"] + 1.0 - 1e-9 and min(fg["sf_screw"], fg_lo["sf_screw"]) >= 2.0
+          and max(fg["ds"], fg_lo["ds"]) <= 10.0 and fg["sf_petg"] >= 2.0,
+          f"(Schraube {fg['f_screw']:.0f} N, SF {min(fg['sf_screw'], fg_lo['sf_screw']):.1f}; Oeffnung "
+          f"{fg['ds']:.1f}/{fg_lo['ds']:.1f} mm; PETG SF {fg['sf_petg']:.1f})")
+    nb = 2 * CH_["blank"][0]
+    print(f"  HINWEIS: 2 Zuschnitte {CH_['blank'][0]:.1f} x {CH_['blank'][1]:.0f} mm = {nb:.0f} mm Laenge; "
+          f"vorhandenes Blech {P.CONTAINMENT['order_size'][0]:.0f} x {P.CONTAINMENT['order_size'][1]:.0f} mm "
+          f"reicht fuer {'beide' if nb <= P.CONTAINMENT['order_size'][0] else 'nur eine'} Halbschale(n)")
     SEc = P.SEAL
     sg = [("Diffusor/Krone A, Krone B/Einlauf", P.FLANGE_DIFFUSOR["pcd"], P.FASTENER_M3["clearance_hole_d"]),
           ("Stifte", P.FLANGE_DIFFUSOR["pcd"], P.COUPLING["pin_d"]),
@@ -810,7 +908,8 @@ def main():
     d_fb = min(dist(placed[a], placed[b]) for a in fan_keys for b in box_keys)
     check("Kasten beruehrt den Ventilator nicht (Daempfer werden nicht ueberbrueckt, >= 5 mm)", d_fb >= 5.0,
           f"({d_fb:.1f} mm)")
-    d_fan = min(dist(placed["23_kastendeckel"], placed["00_netzteil"]), 99.0)
+    # exakt (BRepExtrema): der Quaderabstand ist seit Rev. 8 durch den Zugentlastungssteg kleiner als der wahre
+    d_fan = min(DR.min_distance(placed["23_kastendeckel"], placed["00_netzteil"])[0], 99.0)
     check("Netzteilluefter frei: Deckel/Rippen >= 20 mm ueber dem Netzteil, Schlitze darueber",
           d_fan >= KA["psu_fan_free"] - 1e-6, f"({d_fan:.1f} mm)")
     pen = 8.0 - (KA["floor"] + KA["psu_boss_h"] - 3.0) - 0.8
@@ -840,7 +939,8 @@ def main():
     eb = SK.esp_box()
     ant = SK.box(eb[0], eb[1], eb[2], eb[3], eb[5] - 8.0, eb[5])
     d_psu = dist(ant, placed["00_netzteil"])
-    metal = [k for k in ("00_netzteil", "00_motor_glocke", "00_motor_grundplatte", "00_containment_blech")
+    metal = [k for k in ("00_netzteil", "00_motor_glocke", "00_motor_grundplatte", "00_containment_oben",
+                         "00_containment_unten", "00_containment_schrauben", "00_containment_muttern")
              if placed[k].val().BoundingBox().xmax > eb[0] and placed[k].val().BoundingBox().xmin < eb[1]
              and placed[k].val().BoundingBox().zmax > eb[5] - 8 and placed[k].val().BoundingBox().zmin < eb[5]]
     edge = (KA["x0"] + KA["size"][0] - KA["wall"]) - eb[1]
@@ -864,6 +964,70 @@ def main():
           f"(Abluft Rueckwand z {KA['z0'] + KA['size'][2]:.0f}, Einlass z {fan_inlet_z:.0f}; Netzteil bis u "
           f"{P.PSU['u1']:.0f}, Lochraster ab u {P.CTRL['perf_u1'] - P.CTRL['perf'][0]:.0f})")
     print(f"  Abgestuetzte Masse {sw['m']:.2f} kg; Geraet {sb['m']:.2f} kg, Achshoehe {P.AXIS_HEIGHT:.0f} mm")
+
+    # --- Rev. 8: Touchdisplay im Kastendeckel 23 ---
+    print("\n" + "=" * 78)
+    print("13a) KASTENDECKEL MIT TOUCHDISPLAY (Rev. 8)")
+    print("=" * 78)
+    DI, g_ = P.DISPLAY, SK.display_geom()
+    disp = placed["00_display"]
+    rib = SK.display_ribbon_envelope()
+    plug = placed["00_display_stecker"]
+    pin_u = (P.psu_pin_u(3) - 5.0, PS["u1"])
+    term = SK.lbox(pin_u[0], pin_u[1], PS["v0"], PS["v0"] + PS["size"][2] + 2.0, PS["w1"] - PS["terminal_depth"], PS["w1"])
+    z230 = dict(Haube=placed["28_beruehrungsschutz_230v"], C14=SK.box(*body), Klemmen_1_3=term)
+    d230 = {n: min(dist(z_, x) for x in (disp, rib, plug)) for n, z_ in z230.items()}
+    check("Display, Flachkabel und Stecker vollstaendig im Kleinspannungsbereich: >= 10 mm zur 230-V-Haube 28, "
+          "zum Einbaustecker und zu den Netzteilklemmen 1-3",
+          min(d230.values()) >= 10.0, "(" + ", ".join(f"{n} {v_:.1f}" for n, v_ in d230.items()) + " mm)")
+    ou0, ou1, ow0, ow1 = g_["opening"]
+    gu0, gu1, gw0, gw1 = g_["glass"]
+    lip = min(ou0 - gu0, gu1 - ou1, ow0 - gw0, gw1 - ow1)
+    free = min((ou1 - ou0) - DI["active"][1], (ow1 - ow0) - DI["active"][0]) / 2.0
+    post_glass = min(abs(w - g_["wc"]) for _, w in g_["holes"]) - DI["post_d"] / 2.0 - (gw1 - gw0) / 2.0
+    check("Blende: Anzeige-/Touchflaeche frei (>= 0,3 mm Rand), Glaskante abgedeckt (>= 0,3 mm), Glas mit "
+          "0,3-1,0 mm Luft zur Blende (kein Druck), Pfosten neben dem Glas (>= 0,3 mm)",
+          free >= 0.3 and lip >= 0.3 and 0.3 <= DI["gap_glass"] <= 1.0 and post_glass >= 0.3,
+          f"(Rand {free:.2f}, Glas abgedeckt {lip:.2f}, Luft {DI['gap_glass']:.1f}, Pfosten/Glas {post_glass:.2f} mm)")
+    v_l = overlap_volume(disp, placed["23_kastendeckel"])
+    d_l = dist(disp, placed["23_kastendeckel"])
+    others = [k for k in placed if k.startswith(("22_", "25_", "26_", "28_", "00_netzteil", "00_c14", "00_lochraster",
+                                                 "00_dcdc", "00_display_stecker"))]
+    d_o = min((dist(disp, placed[k]), k) for k in others)
+    check("Display liegt auf den Pfosten an, ohne Durchdringung; >= 3 mm zu allen Teilen im Kasten",
+          d_l < 1e-3 and v_l < 1e-2 and d_o[0] >= 3.0, f"(Deckel {d_l:.3f} mm / {v_l:.3f} mm3; naechstes "
+          f"{d_o[1]} {d_o[0]:.1f} mm)")
+    post_len = P.KASTEN["wall_top"] - g_["pcb_top"]
+    eng = DI["screw_len"] - DI["pcb_t"]
+    check("Displayschrauben M2,5 x 6: Einschraubtiefe >= 3 mm, Kernloch tief genug, Deckel oben geschlossen",
+          eng >= 3.0 and post_len + DI["post_hole_into_lid"] >= eng + 0.5
+          and DI["post_hole_into_lid"] <= P.KASTEN["lid_t"] - 1.2,
+          f"(Einschraubtiefe {eng:.1f} mm, Kernloch {post_len + DI['post_hole_into_lid']:.1f} mm, Restwand oben "
+          f"{P.KASTEN['lid_t'] - DI['post_hole_into_lid']:.1f} mm)")
+    path = SK.display_ribbon_path()
+    check("Flachkabel lang genug zum Abnehmen des Deckels (Weg + Anheben), Zugentlastung am Deckel, Stecker im Kasten",
+          DI["ribbon_len"] >= path + DI["lift_reserve"],
+          f"({DI['ribbon_len']:.0f} mm >= {path:.0f} + {DI['lift_reserve']:.0f} mm; {DI['header_pins']}-polig Platzhalter)")
+    ab = SK.display_ablesung()
+    sf_, st_ = ab["seated_flach"], ab["standing_flach"]
+    check("Ablesbarkeit flach im Deckel vom Bedienplatz (IPS-Panel ANNAHME): Blickwinkel <= 60 Grad, "
+          "Kennwerte >= 20', kleinster Text >= 16' (ISO 9241-303)", ab["ok_flach"],
+          f"(sitzend {sf_['theta']:.0f} Grad / {sf_['arcmin'][0]:.0f}' / {sf_['arcmin'][1]:.0f}', stehend "
+          f"{st_['theta']:.0f} Grad / {st_['arcmin'][0]:.0f}' / {st_['arcmin'][1]:.0f}'; Konsole 30 Grad: "
+          f"{ab['seated_konsole']['theta']:.0f} Grad)")
+    from scripts import _kasten_waerme as KW_
+    kw_n = KW_.rechnung(P.POWER["p_dc_w"])
+    kw_o = KW_.rechnung(P.POWER_OVERSPEED["p_dc_w"])
+    check("Lueftung Steuerkasten mit Display (Netzteil-Luefter, ANNAHME 2 l/s): Kasten <= 20 K ueber Raum, "
+          "Display <= 60 Grad C auch bei 1,2 n und 30 Grad C Raum",
+          kw_n["ok"] and kw_o["ok"],
+          f"(Waerme {kw_n['p_in_box']:.0f}/{kw_o['p_in_box']:.0f} W, davon Display {kw_n['p_d']:.0f} W; "
+          f"Kasten +{kw_n['dt_fan']:.0f}/+{kw_o['dt_fan']:.0f} K, Display {kw_o['t_disp']:.0f} Grad C)")
+    print(f"  Ohne Luefter (nur Schlitze, A_eff {kw_n['a_eff']:.0f} mm2): {kw_n['p_nat_max']:.1f} W bei 20 K -> "
+          f"im Betrieb kuehlt der Netzteil-Luefter (Ausfall: Uebertemperaturschutz des Netzteils)")
+    bbl = placed["23_kastendeckel"].val().BoundingBox()
+    print(f"  Kastendeckel {bbl.xlen:.1f} x {bbl.zlen:.1f} x {bbl.ylen:.1f} mm, Display Mitte u {g_['uc']:.0f} / w "
+          f"{g_['wc']:.0f}, Ausschnitt {ou1 - ou0:.1f} x {ow1 - ow0:.1f} mm")
 
     # --- Rev. 6: Not-Aus-Platte (33) ---
     NP, NAU = P.NOTAUS_PLATTE, P.NOTAUS
@@ -922,7 +1086,9 @@ def main():
     print("                    (Klopftest mit dem ADXL345, Bericht Abschnitt 16)")
     print("  [NICHT GEPRUEFT]  Elektrik nur Bemessung (Querschnitte, Sicherungen, Abstaende); 230-V-Verdrahtung")
     print("                    nur durch/mit Abnahme einer Elektrofachkraft, Pruefung nach Elektroschema Abschnitt 6")
-    print("  [NICHT GEPRUEFT]  Temperaturen im Steuerkasten (Netzteil kuehlt mit eigenem Luefter; Messung im Dauerlauf)")
+    print("  [NICHT GEPRUEFT]  Temperaturen im Steuerkasten nur gerechnet (Abschnitt 13a, Luefterstrom ANNAHME);")
+    print("                    im Dauerlauf messen")
+    print("  [NICHT GEPRUEFT]  Displaymasse ausser Anzeigeflaeche und Lochbild (Platine, Glas, Bauhoehe, Panel IPS?)")
     print("  [NICHT GEPRUEFT]  Masse/Lochbild Diffusorflansch und ADXL345-Platine (ANNAHME)")
     import json as _json
     _write_results(dict(summary=[dict(name=n, ok=bool(o), detail=d) for n, o, d in summary],

@@ -1,4 +1,4 @@
-# Montageanleitung (Rev. 7)
+# Montageanleitung (Rev. 8)
 
 Sicherheitshinweis vorab: Sicherheit hat in diesem Projekt Vorrang vor
 Wirkungsgrad. Den Probelauf (Schritt 36, Stufe 6) nicht ohne Abdeckung und
@@ -137,8 +137,13 @@ gilt nur der Weg ueber Schritt 5.
 
 ## 5. Statisches Auswuchten (vor jedem Erstlauf)
 
-15. Laufrad auf einen Dorn Ø4 durch die Wellenbohrung legen
-    ("Knife-Edge"-Methode, zwei parallele Schienen) und auspendeln lassen.
+15. Auswuchtdorn: Rev. 8 hat der Rotoradapter keine durchgehende
+    Wellenbohrung mehr (die Welle steht nur 6 mm vor). Messingrohr
+    4 x 0,5 mm, 7 mm lang, als Huelse von hinten in die Wellenbohrung
+    Ø4 stecken, Silberstahl Ø3 x 100 mm von vorn durch die Mittelbohrung
+    Ø3 und die Huelse schieben. Laufrad auf dem Dorn auf zwei parallele
+    Schienen legen ("Knife-Edge"-Methode) und auspendeln lassen. Huelse
+    danach wieder herausziehen.
 16. Die jeweils unten verbleibende (schwere) Seite markieren, an der
     leichten Seite kleine Ausgleichsmassen anbringen (Klebeband/Harz am
     Mantelinneren), wiederholen, bis das Laufrad in jeder Stellung
@@ -146,11 +151,17 @@ gilt nur der Weg ueber Schritt 5.
 
 ## 6. Laufrad auf den Motor
 
-17. Ggf. Spannzange/Propelleradapter des Motors abnehmen. Laufrad mit der
-    Zentrierbohrung auf die Motorwelle schieben, bis die Deckplatte an der
-    Glockenstirn anliegt; 4x M3 x 14 von vorn durch die Nabenbohrung
-    (Koepfe in den Senkungen des Zapfens) in die Glockenstirn
-    (Einschraubtiefe ca. 3 mm, Lochbild nach Messung).
+17. Ggf. Spannzange/Propelleradapter des Motors abnehmen. **Vorher die
+    Gewindetiefe der 4 Loecher in der Glockenstirn messen** (Tiefenmass
+    oder Draht): die Schrauben greifen 2,5 mm ein, die Loecher muessen
+    mindestens 3,0 mm tief sein - **dahinter liegt die Wicklung, nie
+    durchschrauben**. Sind sie flacher, je eine Scheibe M3 (0,5 mm) unter
+    den Kopf. Laufrad mit der Sackbohrung auf die Motorwelle (Ø4, steht
+    6 mm vor) schieben, bis die Deckplatte an der Glockenstirn anliegt;
+    4x M3 x 14 (ISO 4762) mit Loctite 243 von vorn durch die Nabenbohrung
+    (Koepfe in den Senkungen Ø6 des Zapfens, Lochkreis 12) in die
+    Glockenstirn, ueber Kreuz mit **0,4 N·m** anziehen (kurzes Gewinde im
+    Alu, Berechnungen Kap. 6).
 18. Von Hand drehen: der Nabenmantel laeuft mit 1,5 mm axialem Abstand vor
     der Statornabe, nichts darf schleifen.
 19. Spinner (02) auf den Bund vorn an der Nabe schieben, 3x M3-Senk-
@@ -158,11 +169,19 @@ gilt nur der Weg ueber Schritt 5.
 
 ## 7. Gehaeuse schliessen
 
-20. Containment-Blech (Rev. 5: 1,0 mm, bestellt 530 x 110 mm) um das
-    Einlaufmodul (01) rollen, anzeichnen und auf 519,5 mm Laenge
-    (20 mm Ueberlappung) kuerzen, Kanten entgraten - zwischen der unteren Schulter und
-    dem Stuetzkegel unter dem Rueckflansch -, 20 mm Ueberlappung
-    verschrauben oder vernieten. Gewindeeinsaetze einschmelzen: 6x
+20. **Containmentblech (Rev. 8: Handkonstruktion, 2 Halbschalen)**,
+    `konstruktion-hand/Containmentblech.stp`: Kanten und Bohrungen der
+    Halbschalen entgraten. Beide Halbschalen so um das Einlaufmodul (01)
+    legen, dass die **Laschen seitlich** liegen (links und rechts, nicht
+    oben/unten) - im STEP liegen sie oben/unten. Die Halbschalen **nach
+    hinten gegen den Stuetzkegel** unter dem Rueckflansch schieben (vorn
+    bleibt ca. 1,4 mm Luft zur Schulter; nur so deckt das 109 mm breite
+    Blech Laufrad + je eine mittlere Sehne ab). 6x Zylinderschraube
+    ISO 4762 M3 x 8 von oben durch die Laschen, Mutter M3 unten, ueber
+    Kreuz anziehen, bis die Halbschalen satt am Gehaeuse anliegen - der
+    Spalt von 3 mm bleibt offen, **nicht mit Gewalt zuziehen** (die
+    Laschen sind die Sicherheitsreserve, Berechnungen Kap. 7). Danach
+    sitzt das Blech fest und dreht sich nicht. Gewindeeinsaetze einschmelzen: 6x
     Rueckflansch (der Vorderflansch hat seit dem Nachtrag zu Rev. 3
     Durchgangsbohrungen fuer Kupplungsring B und 2 Stiftbohrungen Ø3 -
     diese mit einem 3-mm-Bohrer nachbohren).
@@ -260,11 +279,31 @@ Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
        gesichert.
     f) Reserve Stufe 2: Mulde fuer den INA226 und Shunt-Augen (M4) liegen
        im Steuerraum frei, ohne Umbau des Kastens.
+25a. **Touchdisplay in den Kastendeckel (Rev. 8)**, Deckel mit der
+    Oberseite nach unten auf ein weiches Tuch legen:
+    a) Flachbandkabel 12-pol. (Platzhalter, Pinzahl aus der Software-
+       Sitzung) mit der Pfostenbuchse auf die Stiftleiste des Displays
+       stecken.
+    b) Display mit dem Glas nach unten in das Rahmenfeld legen, die
+       Platine liegt auf den 4 Pfosten; 4x Kunststoffschraube M2,5 x 6
+       durch die Loecher Ø3 in die Pfosten, handfest. **Kein Druck auf das
+       Glas:** zwischen Glas und Blende muessen 0,3-1,0 mm Luft bleiben
+       (von oben mit Fuehlerlehre pruefen). Liegt das Glas an, je eine
+       Scheibe M2,5 zwischen Platine und Pfosten legen.
+    c) Flachkabel von der Stiftleiste nach unten fuehren, als Schlaufe um
+       den Steg der Zugentlastung legen und mit einem Kabelbinder am Steg
+       sichern. Ein Zug am Kabel darf die Stiftleiste nicht erreichen.
+    d) Wannenstecker 2 x 6 auf der Lochrasterplatine neben dem ESP32
+       (Belegung aus der Software-Sitzung, `docs/Display-Konzept.md`).
 26. **Pruefung vor dem Deckel** nach `docs/Elektroschema.md` Abschnitt 6
     (Elektrofachkraft: Schutzleiter, Isolation, Ableitstrom; 24 V an der
-    XT60, 5 V am ESP32). Danach den **Kastendeckel (23)** auflegen und
-    mit 7x M3 x 10 in die Einsaetze schrauben. Die Schlitze im Deckel
-    liegen ueber dem Netzteilluefter und duerfen nicht abgedeckt werden.
+    XT60, 5 V am ESP32). Danach den Deckel ueber den Kasten halten, das
+    **Flachkabel des Displays in den Wannenstecker** stecken, den
+    **Kastendeckel (23)** auflegen (das Kabel liegt im Steuerraum, nicht
+    unter der Haube 28) und mit 7x M3 x 10 in die Einsaetze schrauben.
+    Die Schlitze im Deckel liegen ueber dem Netzteilluefter und duerfen
+    nicht abgedeckt werden. Zum Abnehmen: Schrauben loesen, Deckel ca.
+    10 cm anheben, Flachkabel am Wannenstecker abziehen.
 27. **Kanaele auf dem Deckel** (25/26 Nr. 3 und 4): je 2x M3 x 8, Mutter
     im Kanal. Sie fuehren die Ventilatorleitungen zur Rueckwand.
 
