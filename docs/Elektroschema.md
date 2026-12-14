@@ -300,29 +300,54 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 
 ---
 
-## 7. Anpassungen in der Firmware (`firmware/`)
+## 7. Stand der Firmware zu diesem Dokument
 
-Die Firmware stammt aus einer parallelen Arbeitssitzung und ist in
-diesem Stand **nicht** geaendert. Der Rev.-4-Stand (Relais, Not-Aus-
-Meldung) ist mit diesem Nachtrag hinfaellig. Noetig sind:
+> ### ⚠ Hier stand ein Arbeitszettel, der gefaehrlich falsch geworden war
+>
+> Dieser Abschnitt war eine Liste dessen, was beim Wechsel von
+> ESP32-S3 auf den klassischen ESP32 in der Firmware zu tun sei -
+> geschrieben, als die Firmware in einer anderen Arbeitssitzung lag.
+> Alles davon ist laengst umgesetzt.
+>
+> Die Liste blieb trotzdem stehen und schlug dabei Pins vor, die
+> heute anderes tun:
+>
+> | stand da | heute |
+> |---|---|
+> | `ADXL_CS = 5` | GPIO5 ist Strapping-Pin und bleibt frei; der ADXL345 haengt am **I2C** |
+> | `ADXL_INT1 = 35` | GPIO35 ist der Eingang der **Schutzeinrichtungen** |
+> | `ONEWIRE = 4` | GPIO4 ist die rote Leitung der **Zustands-LED**; 1-Wire liegt auf GPIO27 |
+> | `BUZZER = 26` | GPIO26 ist das **Chip-Select der Anzeige** |
+>
+> Zwei davon standen in einem Absatz weiter unten berichtigt, zwei
+> nicht. Wer die Tabelle gelesen und den Absatz uebersehen haette,
+> haette die Schutzkontakte auf den Beschleunigungsaufnehmer gelegt
+> und den Summer auf die Anzeige.
+>
+> Entfernt bei der Veroeffentlichung. **Massgeblich fuer die
+> Pinbelegung sind:**
+>
+> * `firmware/src/hal/Pins.h` - die Quelle, mit `static_assert`s gegen
+>   Kollisionen
+> * [Steuerung-Hardware.md](Steuerung-Hardware.md), Abschnitt 2 - die
+>   lesbare Fassung davon
+> * Abschnitt 4 dieses Dokuments - die Steckerbelegung
+>
+> Drei Stellen sind schon zwei zu viel. Eine vierte, die niemand
+> pflegt, ist eine Falle.
 
-| Datei | Aenderung |
+Der Stand, auf den sich dieses Dokument bezieht:
+
+| Thema | Stand |
 |---|---|
-| `firmware/platformio.ini` | Board **klassischer ESP32** statt ESP32-S3: `board = esp32dev` (DevKitC V4). Flash des Moduls pruefen: bei 4 MB (WROOM-32E N4) eine eigene Partitionstabelle mit 2 OTA-Slots je ca. 1,5 MB + LittleFS ca. 0,9 MB statt `partitions_16mb.csv`; bei WROVER-E N8R8/N16R8 die Tabelle passend waehlen |
-| `firmware/src/hal/Pins.h` | Belegung fuer den klassischen ESP32 (Vorschlag, frei von Strapping- und Flash-Pins, GPIO16/17 frei fuer WROVER-PSRAM): `ESC_PWM = 25`, `HALL = 34` (nur Eingang, Pull-up extern), `I2C_SDA = 21`, `I2C_SCL = 22`, `INA_ALERT = 36`, `SPI_MOSI = 23`, `SPI_SCLK = 18`, `SPI_MISO = 19`, `ADXL_CS = 5`, `ADXL_INT1 = 35`, `ONEWIRE = 4`, `ESTOP_SENSE = -1`, `ESTOP_SENSE_ENABLED = false`, `BUZZER = 26`, `LED_RGB = -1` (DevKitC hat keine RGB-LED) |
-| `firmware/src/hal/*` | Keine Relais- oder Not-Aus-Logik (die Rev.-4-Vorschlaege `RELAY_EN`, `RELAY_STUCK` entfallen). USB ist eine UART-Bruecke (CP2102/CH340), kein natives USB-CDC |
-| `firmware/lib/core/SafetySupervisor.*` | Nach jedem Einschalten im Zustand GESPERRT starten, ESC-Signal 1000 µs (Leerlauf); Motorstart nur nach Freigabe in der Oberflaeche (Wiederanlaufschutz in der Firmware zusaetzlich zum Zwischenstecker) |
-| `firmware/src/hal/Ina226.*`, Sensoren | Stufe 1 ohne INA226 und ohne Sensoren: fehlende Bausteine duerfen keinen Fehler ausloesen, der eine Freigabe verhindert (Schalter "Stufe 1" in der Konfiguration) |
-| `docs/Steuerung-API.md` | Felder fuer Strom/Spannung, Vibration und Temperatur in Stufe 1 als "nicht verfuegbar" kennzeichnen |
-
-`docs/Steuerung-Hardware.md` Abschnitt 1 ist auf diesen Stand gebracht;
-die Pinbelegung dort (Abschnitt 2) ist inzwischen auf das klassische
-ESP32-DevKitC V4 umgestellt und gilt.
-
-**Stand:** Die Umstellung ist erledigt. Die Umgebungen heissen
-`esp32_stufe1` (Vorgabe) und `esp32_stufe2`, dazu `-ota` fuer das
-Update ueber WLAN. Die Partitionstabelle ist `partitions_4mb.csv` mit
-zwei OTA-Slots je 1792 kB und 384 kB LittleFS. Abweichend vom Vorschlag
-oben laeuft der DS18B20 auf **GPIO27** (nicht 4) und der ADXL345 ueber
-**I2C** (nicht SPI) - massgeblich ist Abschnitt 4.1 dieses Dokuments,
-weil dort die Buchse beschrieben ist.
+| Board | `board = esp32dev` (DevKitC V4, WROOM-32, 4 MB) - **kein WROVER**, s. Steuerung-Hardware.md Abschnitt 2 |
+| Umgebungen | `esp32_stufe1` (Vorgabe), `esp32_stufe2`, `esp32_display`, dazu `-ota` fuer das Update ueber WLAN |
+| Partitionstabelle | `partitions_4mb.csv`: 2 x 1792 kB OTA + 384 kB LittleFS + 64 kB Absturzabbild |
+| Not-Aus und Relais | **entfallen** - der Not-Aus ist der netzseitige Zwischenstecker, Abschnitt 4.6 |
+| Temperaturfuehler | DS18B20 auf **GPIO27** |
+| Beschleunigungsaufnehmer | ADXL345 am **I2C**, nicht am SPI |
+| Wiederanlaufschutz | nach jedem Neustart gesperrt, ESC-Signal 1000 µs ab dem Start |
+| Freigabe | in der Oberflaeche angefordert, **an der Anzeige bestaetigt** (Abschnitt 4.2) |
+| Schutzeinrichtungen | optionaler Eingang **GPIO35**, Vorgabe abgeschaltet |
+| Summer | nicht bestueckt (`BUZZER = -1`) |
+| Zustands-LED | RGB auf GPIO4/13/14, im Kastendeckel |

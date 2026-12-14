@@ -1,7 +1,7 @@
 # Windkanal-Axialventilator
 
 Parametrischer CAD-Entwurf eines Axialventilators (Triebwerks-Bauweise) fuer
-einen kleinen saugenden Schul-Windkanal. Alle Bauteile werden aus einer
+einen kleinen saugenden Windkanal. Alle Bauteile werden aus einer
 zentralen Parameterdatei per CadQuery erzeugt und als STEP/STL exportiert.
 
 Auslegungspunkt: Q = 0,30 m^3/s, Delta p_t = 250 Pa, Kanal-ID 150 mm,
@@ -37,6 +37,54 @@ Drehzahlregelung, Rampen, Sperrbereiche aus einem Resonanzlauf,
 Abschaltungen mit Totmann-Funktion, Weboberflaeche fuer das Handy und
 eine dokumentierte Schnittstelle fuer den Messrechner. Einstieg:
 [Steuerung-Inbetriebnahme.md](docs/Steuerung-Inbetriebnahme.md).
+
+## Lizenz, Sicherheit und Stand
+
+**Vorabversion (BETA), Firmware 0.9.0-beta.** Erprobt, aber nicht
+abgenommen. Niemals unbeaufsichtigt betreiben.
+
+| Was | Lizenz |
+|---|---|
+| Firmware und Weboberflaeche (`firmware/`) | MIT, siehe [`firmware/LICENSE`](firmware/LICENSE) |
+| Konstruktion, CAD, Zeichnungen, Dokumentation | CC BY-SA 4.0, siehe [`LICENSE`](LICENSE) |
+| Drittbibliotheken | eigene Lizenzen, siehe [`firmware/THIRD_PARTY.md`](firmware/THIRD_PARTY.md) |
+
+Namensnennung: "Die Projektautoren des Windkanal-Ventilators".
+
+> ### ⚠ Berstgefahr
+>
+> Der Rotor besteht aus 3D-gedruckten Teilen und dreht mit ueber
+> 5000 1/min. Er kann zerbersten.
+>
+> **Nur mit montiertem Containmentblech, vollstaendig verschlossenem
+> Gehaeuse und Schutzgittern an Einlass und Auslass einschalten. Nicht
+> in der Rotorebene aufhalten.**
+>
+> Der Not-Aus ist ein **netzseitiger Zwischenstecker** und von der
+> Steuerung unabhaengig. Er ist nicht optional.
+>
+> Die Gasgrenze von 71,6 % (rechnerisch 5500 1/min) ist freigegeben
+> und laesst sich **durch keine Einstellung anheben** - nicht in der
+> Oberflaeche, nicht per JSON. Bei 100 % waeren es hochgerechnet rund
+> 7800 1/min. Der Abstand dazwischen ist kein Reglerspielraum, sondern
+> der Grund, warum das Laufrad ganz bleibt.
+>
+> Nachbau auf eigene Verantwortung. Es gibt keine Gewaehrleistung.
+
+> ### ⚠ Burst hazard (English)
+>
+> The rotor is made of 3D-printed parts and turns at over 5000 rpm. It
+> can burst. **Only switch on with the containment ring fitted, the
+> housing fully closed, and guards on the inlet and outlet. Do not
+> stand in the plane of the rotor.** The emergency stop is a
+> mains-side inline plug, independent of the controller, and it is not
+> optional. Build at your own risk; there is no warranty.
+
+Die Weboberflaeche ist zweisprachig (Deutsch, Englisch, umschaltbar).
+Dokumentation und Quelltextkommentare sind deutsch - siehe
+[`firmware/README.md`](firmware/README.md), Abschnitt "Sprache".
+
+---
 
 ## Projektstruktur
 
@@ -507,10 +555,26 @@ Ist kein Systemcompiler fuer `pio test -e native` vorhanden, uebersetzt
 `bash firmware/test/run_host_tests.sh` die Tests mit g++, clang++ oder
 `python -m ziglang c++`.
 
-Danach `http://windkanal.local/` im Handy oeffnen. Beim ersten Start
-oeffnet der ESP32 einen eigenen Zugangspunkt `Windkanal-Ventilator`
-(Passwort `windkanal24`, Oberflaeche `windkanal` - **beides sofort
-aendern**).
+Beim ersten Start **wuerfelt das Geraet seine eigenen Passwoerter** -
+fuer das WLAN und fuer die Oberflaeche - und zeigt sie auf der
+seriellen Konsole (115200 Baud) und auf der Anzeige. Sie erscheinen
+dort genau einmal, also vor dem Zuschrauben abschreiben. Ein
+Standardpasswort gibt es nicht: In einem veroeffentlichten Projekt
+kennt es jeder, der den Quelltext liest, und hier startet es einen
+Motor.
+
+Dann mit dem Zugangspunkt `Windkanal-Ventilator` verbinden und
+`http://windkanal.local/` oder `http://192.168.4.1` oeffnen. Beim
+ersten Anmelden verlangt die Oberflaeche ein neues Passwort; vorher
+nimmt das Geraet keine Befehle ausser Stopp entgegen.
+
+Passwort verloren: an der seriellen Konsole zweimal `p` druecken, das
+Geraet wuerfelt ein neues.
+
+**Ohne PlatformIO:** `bash firmware/tools/make_release.sh` baut eine
+Seite, die die Firmware direkt aus Chrome oder Edge aufspielt -
+fuer Nachbauer, die keine Entwicklungsumgebung einrichten wollen
+(`firmware/tools/README.md`).
 
 **Was die Steuerung ohne Hardware kann:** Im Simulationsbetrieb
 (*System* -> *Simulationsbetrieb*, oder `y` auf der seriellen Konsole)
@@ -658,6 +722,43 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
       Simulationsbetrieb bleibt der Reglerausgang jetzt im Leerlauf -
       vorher lief ein angeschlossener Motor mit gerechneten
       Abschaltgrenzen
+- [x] **Vorbereitet fuer die Veroeffentlichung (BETA 0.9.0)**:
+      MIT fuer die Software, CC BY-SA 4.0 fuer Konstruktion und
+      Dokumentation, SPDX-Kopf in allen Quelldateien,
+      Drittbibliotheken in `firmware/THIRD_PARTY.md` (darunter der
+      Befund, dass Webserver und AsyncTCP LGPL-3.0 sind und
+      DallasTemperature sich selbst widerspricht). Projektname,
+      Geraetename und Version an einer Stelle
+      (`firmware/lib/core/ProjectInfo.h`). Oberflaeche zweisprachig
+      (Deutsch, Englisch), mit einem Test, der fehlende
+      Uebersetzungen findet. Keine persoenlichen oder schulbezogenen
+      Angaben mehr im Quelltext, in der Oberflaeche oder in der
+      Dokumentation
+- [x] **Keine gemeinsamen Standardpasswoerter mehr.** Jedes Geraet
+      wuerfelt beim ersten Start eigene, zeigt sie auf Konsole und
+      Anzeige und verlangt beim ersten Anmelden eine Aenderung -
+      vorher nimmt es keine Befehle ausser Stopp entgegen. Dabei
+      gefunden: `validate()` ersetzte ein zu kurzes WLAN-Passwort
+      stillschweigend durch das alte Standardpasswort und haette die
+      ganze Aenderung lautlos rueckgaengig gemacht
+- [x] **Berstgefahr wird vor jeder Freigabe bestaetigt**, in der
+      Oberflaeche mit Haekchen und auf der Anzeige in Rot. Die Firmware
+      verlangt das Feld `hazard_ack` - ein Dialogfeld im Browser
+      erreicht kein Messrechnerprogramm
+- [x] **Die Gasgrenze laesst sich nicht mehr anheben.** Sie war aus
+      fuenf Werten gerechnet, die alle in der Oberflaeche stehen; wer
+      `throttle_max_pct` auf 95 stellte, bekam 95 % Gas. Jetzt eine
+      feste Zahl im Quelltext (71,6 %), geprueft nach allen anderen
+      Begrenzungen, mit acht Tests fuer die einzelnen Wege
+- [x] Eingang **Schutzeinrichtungen montiert** vorbereitet (GPIO35,
+      Reedkontakte in Reihe, Vorgabe abgeschaltet): offen heisst keine
+      Freigabe, laufender Betrieb faehrt mit der normalen Rampe
+      herunter
+- [x] **Web-Flasher** fuer Nachbauer ohne PlatformIO
+      (`bash firmware/tools/make_release.sh`). Dabei gefunden: Der
+      erste Entwurf las die Groesse statt des Offsets aus der
+      Partitionstabelle und haette das Dateisystem ueber die laufende
+      Firmware geschrieben
 - [x] Anzeige am Steuerkasten (4,0", 480 x 320, SPI, Touch) und
       **Freigabe mit Bestaetigung am Geraet**: Angefordert wird in der
       Weboberflaeche, bestaetigt nur am Kasten - die Bestaetigung

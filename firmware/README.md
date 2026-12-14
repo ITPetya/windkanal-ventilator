@@ -18,6 +18,68 @@ pio run -e esp32_stufe2               # mit Sensoren (Hall, INA226, ADXL345, DS1
 pio test -e native                    # Unit-Tests auf dem PC
 ```
 
+## Lizenz
+
+Firmware und Weboberflaeche: **MIT**, siehe [`LICENSE`](LICENSE).
+Konstruktion und Dokumentation des Projekts: CC BY-SA 4.0, siehe
+[`../LICENSE`](../LICENSE). Drittbibliotheken behalten ihre eigenen
+Lizenzen, siehe [`THIRD_PARTY.md`](THIRD_PARTY.md) - darunter zwei,
+die man kennen sollte: ESPAsyncWebServer und AsyncTCP sind LGPL-3.0,
+und DallasTemperature widerspricht sich selbst.
+
+Version **0.9.0-beta**. Name, Geraetename und Version stehen an einer
+Stelle: [`lib/core/ProjectInfo.h`](lib/core/ProjectInfo.h). Wer das
+Projekt umbenennt, aendert diese Datei (oder uebersetzt mit
+`-DWK_PROJECT_NAME=...`) und ist fertig.
+
+---
+
+## Sprache
+
+**Die Oberflaeche ist zweisprachig** (Deutsch, Englisch, in der
+Kopfzeile umschaltbar). Der Katalog steht in
+[`data/www/i18n.js`](data/www/i18n.js); `test/check_web.py` prueft bei
+jedem Testlauf, dass keine Uebersetzung fehlt. Eine fehlende faellt
+beim Entwickeln nie auf - man arbeitet in der Quellsprache - sondern
+dem, der umschaltet.
+
+Die Firmware schickt zu jedem Ereignis eine **Kennung** und einen
+deutschen Text. Uebersetzt wird ueber die Kennung. Fehlt sie im
+Katalog, bleibt der deutsche Text stehen: eine unuebersetzte
+Protokollzeile ist kein Schaden, eine leere waere einer.
+
+### Warum die Quelltextkommentare deutsch sind
+
+Das ist eine bewusste Entscheidung, keine Nachlaessigkeit.
+
+Dieser Quelltext hat rund 2760 Kommentarzeilen auf 12 500 Zeilen -
+gut ein Fuenftel. Sie erklaeren ueberwiegend nicht, *was* der Code
+tut, sondern **warum er so ist**: warum die Gasgrenze nach allen
+anderen Begrenzungen geprueft wird, warum ein offener Schutzkontakt
+mit der normalen Rampe herunterfaehrt statt mit einer Notbremsung,
+warum ein zu kurzes Passwort geleert und nicht ersetzt wird.
+
+Diese Begruendungen maschinell oder nebenbei zu uebersetzen, hiesse
+sie zu riskieren. In einem Quelltext, der einen Rotor dreht, der
+zerbersten kann, ist ein Kommentar, der *fast* das Richtige sagt,
+schlechter als ein deutscher, den man uebersetzen laesst.
+
+Was stattdessen getan wurde, damit der Quelltext auch ohne Deutsch
+benutzbar ist:
+
+* Jede Datei traegt im Kopf **eine englische Zeile**, die sagt, was
+  sie tut.
+* Bezeichner, API-Felder und Protokollkennungen sind englisch
+  (`throttle`, `release`, `hazard_ack`, `guards.open`).
+* [`../docs/Steuerung-API.md`](../docs/Steuerung-API.md) beschreibt
+  die Schnittstelle vollstaendig; wer nur anschliessen will, braucht
+  den Quelltext nicht.
+
+Wer die Kommentare uebersetzen moechte: gern - aber als eigene Arbeit,
+Datei fuer Datei, mit Verstaendnis der Sache. Nicht als Durchlauf.
+
+---
+
 ## Ausbaustufen
 
 **Stufe 1** (`esp32_stufe1`, Standard) hat nur Motor und Regler:
@@ -56,7 +118,8 @@ dort, wo es auf Zeitverhalten ankommt.
    Arduino-Oekosystem erprobte Bibliotheken (`ESPAsyncWebServer`,
    `LittleFS`, `Update`, `ArduinoOTA`). In reinem ESP-IDF waere das
    deutlich mehr selbstgeschriebener Klebecode - und damit mehr Stellen,
-   an denen in einem Schulprojekt etwas kaputtgehen kann.
+   an denen bei einem selbstgebauten Geraet etwas
+   kaputtgehen kann.
 2. **Es wird nichts aufgegeben.** arduino-esp32 *ist* eine
    ESP-IDF-Komponente. Alle IDF-Schnittstellen stehen offen und werden
    hier bewusst genutzt: `esp_timer_get_time()` fuer die

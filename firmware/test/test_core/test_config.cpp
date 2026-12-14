@@ -185,7 +185,7 @@ void run_config_tests() {
     a.ramp.up_rpm_s = 420.0f;
     a.sensors.blade_count = 9;
     a.net.hostname = "pruefstand";
-    a.net.sta_ssid = "SchulWLAN";
+    a.net.sta_ssid = "Messnetz";
     a.net.sta_pass = "geheim";
     a.blocked.add(2800.0f, 3400.0f, true, "Resonanz 1");
     a.blocked.add(4600.0f, 4900.0f, false, "manuell");
@@ -199,7 +199,7 @@ void run_config_tests() {
     CHECK_NEAR(b.pid.kp, 0.009f, 1e-6);
     CHECK_NEAR(b.ramp.up_rpm_s, 420.0f, 0.1);
     CHECK_EQ_STR(b.net.hostname, "pruefstand");
-    CHECK_EQ_STR(b.net.sta_ssid, "SchulWLAN");
+    CHECK_EQ_STR(b.net.sta_ssid, "Messnetz");
     CHECK_EQ_STR(b.net.sta_pass, "geheim");
     CHECK(b.blocked.size() == 2);
     CHECK_NEAR(b.blocked.at(0).lo_rpm, 2800.0f, 0.1);

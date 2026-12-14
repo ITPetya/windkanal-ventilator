@@ -7,7 +7,7 @@
 > Pinbelegung des ESP32 und die Sensorbeschaltung. Bei Widerspruch
 > gilt das Elektroschema.
 
-Steuergeraet fuer den Axialventilator des Schul-Windkanals.
+Steuergeraet fuer den Axialventilator des Windkanals.
 Rechner: **klassisches ESP32-DevKitC V4** (WROOM-32, 4 MB Flash).
 Gehoert zu `firmware/` (PlatformIO). Mechanik und Aerodynamik siehe
 `docs/Auslegungsbericht.md`.
@@ -95,11 +95,46 @@ Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
 | 6-11 | - | **frei halten** | - | SPI-Flash des Moduls |
 | 1, 3 | - | **frei halten** | - | UART0 (serielle Konsole, USB-Bruecke) |
 | 0, 2, 5, 12, 15 | - | **frei halten** | - | Strapping-Pins (Bootmodus) |
-| 35 | - | frei | - | nur Eingang; einzige Reserve |
+| **35** | IN | **Schutzeinrichtungen montiert** (optional, Vorgabe aus) | X5 | nur Eingang, **kein interner Pull-up**: 10 kOhm extern |
 
-Nach dem Einbau der Anzeige sind nur noch **GPIO35** (reiner Eingang)
-und die Strapping-Pins frei. Wer etwas ergaenzen will, hat keine
-bequeme Reserve mehr.
+Nach Anzeige und Schutzeinrichtungs-Eingang sind **alle brauchbaren
+Pins belegt.** Frei sind nur noch die Strapping-Pins (0, 2, 5, 12, 15),
+und die sind es aus gutem Grund: Ein Pegel daran beim Einschalten
+entscheidet, ob der ESP32 ueberhaupt startet. Wer etwas ergaenzen
+will, braucht einen I2C-Portbaustein (der Bus liegt ohnehin an) oder
+ein groesseres Modul.
+
+### Schutzeinrichtungen (GPIO35, Stufe 2)
+
+Reihenschaltung von Reedkontakten an Containmentblech und
+Schutzgittern, gegen Masse. Alle geschlossen = LOW = montiert.
+
+**Vorgabe: abgeschaltet** (`guards.enabled = false`). Stufe 1 hat die
+Kontakte nicht, und ein Eingang, der nicht angeschlossen ist, darf
+nichts sperren - sonst faehrt ein fertiger Aufbau nach einem Update
+nicht mehr.
+
+Vier Dinge, die man dabei wissen muss:
+
+1. **Der Pull-up gehoert nach aussen.** GPIO34 bis 39 haben keinen
+   internen. Ohne ihn schwimmt der Eingang und liest je nach
+   Tageslaune "montiert".
+2. **Kein Nachweis heisst offen.** Ist der Eingang eingeschaltet und
+   kommt kein Messwert, gilt das als "nicht montiert" - nicht als "in
+   Ordnung".
+3. **Offen faehrt mit der normalen Rampe herunter**, nicht mit einer
+   Notbremsung. Reedkontakte koennen kleben, und eine Leitung quer
+   durch einen Kasten mit einem ESC hat Stoerungen drauf; eine
+   Notbremsung waere haeufiger als der Fall, fuer den sie gedacht ist.
+   Den Rotor haelt das Blech, nicht die Rampe.
+4. **Das ist kein Not-Aus.** Reedkontakte an einem GPIO sind eine
+   Verriegelung, kein Sicherheitsschalter nach Norm. Der Not-Aus ist
+   und bleibt der netzseitige Zwischenstecker.
+
+Entprellt wird unsymmetrisch: "offen" gilt nach 150 ms, "geschlossen"
+erst nach 1000 ms. In die sichere Richtung schnell, in die unsichere
+langsam - sonst flattert ein wackelnder Kontakt zwischen gesperrt und
+frei.
 
 Summer weiterhin nicht bestueckt (`BUZZER = -1`). Entfallen sind der
 Not-Aus-Eingang und das Leistungsrelais des Rev.-4-Stands
@@ -114,9 +149,9 @@ Stufe 2 am I2C-Bus.
 >
 > Das ist bewusst und auf dem verbauten **WROOM-32** unbedenklich: Das
 > Modul hat kein PSRAM, die beiden Pins sind dort gewoehnliche GPIO.
-> Nach der Anzeige bleiben ueberhaupt nur noch GPIO35 (nur Eingang)
-> und Strapping-Pins uebrig - es gibt also keine schmerzfreie
-> Ausweichmoeglichkeit.
+> Nach der Anzeige blieb nur noch GPIO35 (nur Eingang) uebrig, und der
+> ist inzwischen der Eingang der Schutzeinrichtungen. Es gab also keine
+> schmerzfreie Ausweichmoeglichkeit, und es gibt jetzt gar keine mehr.
 >
 > **Folge:** Ein ESP32-**WROVER**-Modul darf hier nicht eingesetzt
 > werden. Dort haengen 16 und 17 am PSRAM; die Anzeige wuerde nicht
@@ -179,6 +214,8 @@ Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert.
 | E17 | Stuetzung Anzeige | 220 µF / 10 V | **im Deckel**, dicht an der Anzeige - die Beleuchtung schaltet 150 mA mit 5 kHz |
 | E18 | Zustands-LED | RGB, gemeinsame Kathode, 3 x 330 Ohm | GPIO4/13/14 |
 | E19 | Pull-up Touch-IRQ | 10 kOhm | GPIO39 hat keinen internen |
+| E20 | Schutzkontakte (optional, Stufe 2) | Reedkontakte + Magnete, 1 Satz je Schutzeinrichtung, in Reihe | Containmentblech und beide Schutzgitter; Vorgabe abgeschaltet |
+| E21 | Pull-up Schutzkontakte | 10 kOhm | GPIO35 hat keinen internen |
 
 ---
 

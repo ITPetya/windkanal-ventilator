@@ -604,5 +604,5 @@ angeschraubt, auch mit Diffusor.
     nur unterhalb von ca. 1800 1/min (30 Hz) geben
     (`docs/Steuerung-Inbetriebnahme.md`).
 39. Erst nach erfolgreichem, vibrationsarmem Probelauf fuer den
-    Schulbetrieb freigeben; Kennlinienmessung nach Bericht Abschnitt 13,
+    Betrieb freigeben; Kennlinienmessung nach Bericht Abschnitt 13,
     Vergleich mit der Rechnung im Viewer (Tab "Simulation", CSV-Import).

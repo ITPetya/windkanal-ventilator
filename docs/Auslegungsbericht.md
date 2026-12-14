@@ -1,4 +1,4 @@
-# Auslegungsbericht: Axialventilator fuer Schul-Windkanal
+# Auslegungsbericht: Axialventilator fuer einen kleinen Windkanal
 
 Dieser Bericht dokumentiert die vollstaendige Handrechnung (keine CFD) fuer
 den Axialventilator am Ende eines saugenden Eiffel-Windkanals. Alle
@@ -666,7 +666,7 @@ Vorgabe 0,5-1,0 mm). Die untere Schulter ist 2,0 mm hoch (≥ t + 1 mm).
 Containment-Norm** (z. B. UL 507). Das Modell erfasst weder Membran-/
 Beuldehnung (eher guenstig) noch sproedes Aufreissen am Ueberlapp oder
 unguenstige Treffer-Kanten (eher unguenstig). **Empfehlung fuer den
-Schulbetrieb:** Betrieb nur mit montiertem Blech, Sicherheitsabstand,
+Betrieb:** Nur mit montiertem Blech, Sicherheitsabstand,
 niemand axial vor/hinter der Oeffnung, Erst-Probelauf bei 1,2× Drehzahl
 nur hinter einer zusaetzlichen, provisorischen Schutzabdeckung.
 

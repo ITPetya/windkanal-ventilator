@@ -619,6 +619,147 @@ Freigabe besteht, oder die Anzeige sich nicht meldet.
 
 ---
 
+## 7b. Berstgefahr: `hazard_ack`
+
+`request_release` wird **abgelehnt**, wenn das Feld `hazard_ack` fehlt
+oder nicht `true` ist:
+
+```json
+{ "cmd": "request_release", "who": "Messrechner A", "hazard_ack": true }
+```
+
+Antwort ohne das Feld:
+
+```json
+{
+  "ok": false,
+  "error": "Berstgefahr nicht bestaetigt. Der Rotor besteht aus 3D-gedruckten Teilen und kann zerbersten. Nur mit montiertem Containmentblech, vollstaendig verschlossenem Gehaeuse und Schutzgittern an Einlass und Auslass einschalten. Nicht in der Rotorebene aufhalten. Zum Bestaetigen \"hazard_ack\": true mitschicken."
+}
+```
+
+**Warum das in der Firmware sitzt und nicht nur in der Oberflaeche:**
+Ein Dialogfeld im Browser ist ein Hinweis fuer den, der ihn sieht. Eine
+Anforderung kann aber aus einem Messrechnerprogramm kommen, und das
+sieht keine Dialogfelder. Soll der Hinweis etwas bedeuten, muss er Teil
+der Anforderung sein.
+
+Das Feld heisst deshalb auch nicht `ok` oder `ack`, sondern nennt die
+Gefahr beim Namen: Wer `hazard_ack` in sein Programm schreibt, hat
+gelesen, worum es geht. Genau das ist der Zweck - mehr kann eine
+Schnittstelle nicht leisten, und weniger sollte sie nicht.
+
+**Was es nicht ist:** ein Ersatz fuer das Containmentblech. Es stellt
+nur sicher, dass niemand sagen kann, er habe nichts davon gewusst.
+
+---
+
+## 7c. Schutzeinrichtungen (optional, Vorgabe abgeschaltet)
+
+Reihenschaltung von Reedkontakten an Containment und Schutzgittern,
+GPIO35. In der Telemetrie:
+
+```json
+"guards": { "enabled": false, "mounted": true, "raw_closed": false }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `enabled` | Ist der Eingang eingeschaltet? Vorgabe `false` |
+| `mounted` | Darf gefahren werden? Bei `enabled: false` immer `true` |
+| `raw_closed` | Was der Pin gerade sieht - fuer die Inbetriebnahme |
+
+Ist der Eingang eingeschaltet und offen:
+
+* `request_release` wird abgelehnt (`"Schutzeinrichtungen nicht
+  montiert - keine Freigabe moeglich"`),
+* eine bestehende Freigabe erlischt mit `last_end: "guards_open"`,
+* ein laufender Ventilator faehrt mit der **normalen Rampe** herunter.
+
+Keine Notbremsung: Reedkontakte koennen kleben, und eine Notbremsung
+waere haeufiger als der Fall, fuer den sie gedacht ist.
+
+Eingestellt wird in `/api/config`:
+
+```json
+"guards": {
+  "enabled": false,
+  "closed_means_mounted": true,
+  "open_confirm_ms": 150,
+  "close_confirm_ms": 1000
+}
+```
+
+`close_confirm_ms` muss groesser sein als `open_confirm_ms`; die
+Firmware gleicht es sonst an und schreibt es ins Protokoll. In die
+sichere Richtung schnell, in die unsichere langsam - sonst flattert ein
+wackelnder Kontakt zwischen gesperrt und frei.
+
+---
+
+## 7d. Erster Start: gewuerfelte Zugangsdaten
+
+Es gibt **kein Standardpasswort.** Jedes Geraet wuerfelt beim ersten
+Start sein eigenes Anmelde-, WLAN- und OTA-Passwort und zeigt sie auf
+der seriellen Konsole (115200 Baud) und auf der Anzeige. Danach nur
+noch als Pruefsumme.
+
+Solange das Anmeldepasswort auf dem Erstwert steht, meldet
+`/api/login`:
+
+```json
+{ "ok": true, "token": "...", "password_is_initial": true }
+```
+
+und `/api/command` lehnt **alles ab ausser `stop`, `disable` und
+`estop`**:
+
+```json
+{ "ok": false, "error": "Zuerst das Anmeldepasswort aendern. Das Geraet traegt noch das beim ersten Start gewuerfelte Passwort." }
+```
+
+Stop-Befehle bleiben erlaubt. Ein Verbot, das auch das Anhalten
+verbietet, waere kein Schutz, sondern ein Fehler. Das Lebenszeichen
+braucht keine Ausnahme - es kommt ueber `/api/heartbeat` und den
+WebSocket, nicht als Befehl.
+
+Geaendert wird mit `/api/password`:
+
+```json
+{ "old": "abcd-efgh-jkmn", "new": "mein-neues-passwort" }
+```
+
+Mindestens 8 Zeichen, und nicht gleich dem alten. Danach sind **alle
+Sitzungen ungueltig** - auch die eigene.
+
+**Fuer ein Messrechnerprogramm heisst das:** Ein frisch aufgespieltes
+Geraet laesst sich nicht fernsteuern, bis jemand einmal am Browser war.
+Das ist Absicht.
+
+---
+
+## 7e. Projekt und Grenzen in `/api/info`
+
+```json
+"project": {
+  "name": "Windkanal-Ventilator", "name_en": "Wind Tunnel Fan",
+  "version": "0.9.0-beta", "beta": true, "beta_tag": "BETA",
+  "license": "MIT", "url": "https://github.com/..."
+},
+"approved": { "throttle_pct": 71.6, "rpm": 5500 }
+```
+
+`approved.throttle_pct` ist die **freigegebene Gasgrenze**. Sie wird
+von keiner Einstellung ueberschritten - nicht durch `throttle_max_pct`,
+nicht durch eine gemessene Gasstellung, nicht durch eine hoehere
+angegebene Spannung oder ein hoeheres KV. Wer mehr eintraegt, bekommt
+trotzdem 71,6 %.
+
+Ein Messrechnerprogramm sollte diesen Wert **lesen und nicht
+nachrechnen**: Sonst stehen zwei Zahlen an zwei Stellen, und die
+falsche ist die sichtbare.
+
+---
+
 ## 8. CSV-Format
 
 `GET /api/data.csv` liefert den Ringpuffer (Standard 6000 Zeilen, bei

@@ -85,14 +85,53 @@ wurde und unter welcher Adresse die Oberflaeche erreichbar ist. `?`
 zeigt die Tastenbefehle der Diagnosekonsole, `s` den Status, `d` die
 Sensordiagnose.
 
-**WLAN eintragen:** Beim ersten Start oeffnet der ESP32 einen eigenen
-Zugangspunkt `Windkanal-Ventilator` (Passwort `windkanal24`).
-Darueber anmelden (Passwort der Oberflaeche: `windkanal`), unter
-*System* das Passwort aendern, danach die Zugangsdaten des
-Schul-WLANs in `firmware/data/config.json` oder ueber
-`POST /api/config` eintragen. **ANNAHME:** Die Standardpasswoerter sind
-gesetzt, weil das Geraet sonst beim ersten Start nicht bedienbar waere;
-sie gehoeren vor dem Einsatz geaendert.
+### Erster Start: die Zugangsdaten abschreiben
+
+**Es gibt kein Standardpasswort.** Beim ersten Start wuerfelt das
+Geraet seine eigenen Passwoerter und zeigt sie **genau einmal** - auf
+der seriellen Konsole und, falls eine Anzeige verbaut ist, dort:
+
+```
+  +---------------------------------------------------------+
+  |  ERSTER START - ZUGANGSDATEN DIESES GERAETS              |
+  |                                                          |
+  |  Jetzt abschreiben. Sie erscheinen NUR HIER und auf der   |
+  |  Anzeige, und nur bis das Passwort geaendert ist.         |
+  +---------------------------------------------------------+
+     WLAN "Windkanal-Ventilator"
+     Passwort:  qrst-uvwx-y234
+
+     Oberflaeche http://windkanal.local
+     Passwort:  abcd-efgh-jkmn
+```
+
+Die Passwoerter bestehen aus Kleinbuchstaben und Ziffern in
+Vierergruppen, ohne die Zeichen, die man beim Abschreiben verwechselt
+(kein i, l, o, 0, 1, keine Grossbuchstaben).
+
+**Warum nicht ein Standardpasswort fuer alle:** Dieses Projekt ist
+veroeffentlicht. Ein Standardpasswort im Quelltext kennt jeder, der
+den Quelltext liest - und hier startet es einen Motor.
+
+Vorgehen:
+
+1. `pio device monitor -b 115200` **vor** dem ersten Einschalten
+   starten, sonst scrollt die Ausgabe vorbei. Sie laesst sich mit dem
+   Reset-Knopf wiederholen, solange das Passwort nicht geaendert ist.
+2. Beide Passwoerter notieren, **bevor** der Kasten zugeschraubt wird.
+3. Mit dem WLAN `Windkanal-Ventilator` verbinden, dann
+   `http://windkanal.local` oder `http://192.168.4.1` aufrufen.
+4. Anmelden. Die Oberflaeche verlangt sofort ein **neues Passwort** -
+   vorher nimmt das Geraet keine Befehle ausser Stopp entgegen.
+5. Danach unter *System* die Zugangsdaten des vorhandenen WLANs
+   eintragen (oder in `firmware/data/config.json` bzw. ueber
+   `POST /api/config`).
+
+**Passwort verloren?** An der seriellen Konsole `p` druecken, dann
+innerhalb von 5 Sekunden noch einmal `p`. Das Geraet wuerfelt ein neues
+und zeigt es an. Wer an dieser Konsole sitzt, hat das Gehaeuse ohnehin
+offen - dagegen schuetzt kein Passwort, und ein Geraet, das man nach
+einem vergessenen Passwort wegwerfen muesste, waere schlechter.
 
 ---
 
@@ -442,7 +481,7 @@ nicht, weil es die Messung nicht gibt.
 * **Vom Messrechner aus:** siehe [Steuerung-API.md](Steuerung-API.md),
   Abschnitt 9 enthaelt ein vollstaendiges Python-Beispiel fuer eine
   Kennlinienmessung. Die Lebenszeichen-Pflicht gilt dort genauso.
-* **Zeitstempel:** Im Schul-WLAN holt sich der ESP32 die Uhrzeit per
+* **Zeitstempel:** In einem Netz mit Internetzugang holt sich der ESP32 die Uhrzeit per
   SNTP; am eigenen Zugangspunkt gibt es keine - dann zaehlt die Spalte
   `uptime_s`. Wer absolute Zeiten braucht, notiert die Startzeit.
 * **Vor dem Abstellen:** Sollwert auf null oder STOPP, Freigabe
