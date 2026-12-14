@@ -67,7 +67,7 @@ ist vorhanden und wird mit `pio run -e esp32_stufe2` uebersetzt.
 ## 2. Pinbelegung ESP32-DevKitC V4 (klassischer ESP32, 4 MB)
 
 Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
-(Belegung der GX12-8). Diese Tabelle bildet sie ab.
+(GX12-8) und 4.2 (Anzeige). Diese Tabelle bildet beides ab.
 
 | GPIO | Richtung | Funktion | GX12-8 | Beschaltung |
 |---|---|---|---|---|
@@ -80,16 +80,49 @@ Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
 | **27** | I/O | **DS18B20 Daten** (1-Wire, Stufe 2) | Pin 7 | 4,7 kOhm Pull-up auf 3,3 V |
 | GND | - | Masse Sensoren, Schirm | Pin 8 | Schirm nur kastenseitig auflegen |
 | **36** | IN | INA226 **ALERT** (optional) | - | nur Eingang; Open-Drain, 10 kOhm Pull-up |
+| **18** | OUT | **LCD SCK** (SPI, 27 MHz) | X4 | Begleitmasse im Flachbandkabel |
+| **23** | OUT | **LCD MOSI** | X4 | Begleitmasse im Flachbandkabel |
+| **19** | IN | **LCD MISO** (Touch, Kennungsabfrage) | X4 | - |
+| **26** | OUT | **LCD CS** | X4 | **nicht GPIO5**, s. unten |
+| **16** | OUT | **LCD DC** | X4 | s. Hinweis WROOM/WROVER unten |
+| **17** | OUT | **LCD RST** | X4 | s. Hinweis WROOM/WROVER unten |
+| **32** | OUT | **LCD Beleuchtung** (PWM 5 kHz, LEDC-Kanal 4) | X4 | eigener Zeitgeber, s. unten |
+| **33** | OUT | **Touch CS** | X4 | - |
+| **39** | IN | **Touch IRQ** | X4 | **nur Eingang, kein interner Pull-up**: 10 kOhm extern |
+| **4** | OUT | **RGB-LED rot** (LEDC-Kanal 8) | X4 | 330 Ohm |
+| **13** | OUT | **RGB-LED gruen** (LEDC-Kanal 9) | X4 | 330 Ohm |
+| **14** | OUT | **RGB-LED blau** (LEDC-Kanal 10) | X4 | 330 Ohm |
 | 6-11 | - | **frei halten** | - | SPI-Flash des Moduls |
 | 1, 3 | - | **frei halten** | - | UART0 (serielle Konsole, USB-Bruecke) |
-| 0, 2, 12, 15 | - | **frei halten** | - | Strapping-Pins (Bootmodus) |
-| 16, 17 | - | **frei halten** | - | PSRAM bei WROVER-Modulen |
+| 0, 2, 5, 12, 15 | - | **frei halten** | - | Strapping-Pins (Bootmodus) |
+| 35 | - | frei | - | nur Eingang; einzige Reserve |
 
-Nicht bestueckt: Summer und Status-LED (`BUZZER = -1`, `LED_RGB = -1`).
-Der DevKitC V4 hat nur eine Betriebs-LED ohne GPIO. Entfallen sind der
+Nach dem Einbau der Anzeige sind nur noch **GPIO35** (reiner Eingang)
+und die Strapping-Pins frei. Wer etwas ergaenzen will, hat keine
+bequeme Reserve mehr.
+
+Summer weiterhin nicht bestueckt (`BUZZER = -1`). Entfallen sind der
 Not-Aus-Eingang und das Leistungsrelais des Rev.-4-Stands
-(Abschnitt 4.6) sowie die SPI-Pins - der ADXL345 haengt in Stufe 2 am
-I2C-Bus.
+(Abschnitt 4.6) sowie die SPI-Pins fuer den ADXL345 - der haengt in
+Stufe 2 am I2C-Bus.
+
+> ### ⚠ GPIO16 und 17: dieses Projekt braucht ein WROOM, kein WROVER
+>
+> Bis zum Einbau der Anzeige standen GPIO16 und 17 in dieser Tabelle
+> als "frei halten - PSRAM bei WROVER-Modulen". Die Anzeige belegt sie
+> jetzt mit DC und RST.
+>
+> Das ist bewusst und auf dem verbauten **WROOM-32** unbedenklich: Das
+> Modul hat kein PSRAM, die beiden Pins sind dort gewoehnliche GPIO.
+> Nach der Anzeige bleiben ueberhaupt nur noch GPIO35 (nur Eingang)
+> und Strapping-Pins uebrig - es gibt also keine schmerzfreie
+> Ausweichmoeglichkeit.
+>
+> **Folge:** Ein ESP32-**WROVER**-Modul darf hier nicht eingesetzt
+> werden. Dort haengen 16 und 17 am PSRAM; die Anzeige wuerde nicht
+> gehen und das Modul moeglicherweise gar nicht starten. Beim Ersatz
+> des DevKits also auf WROOM achten (das DevKitC **V4** ist ein
+> WROOM-Board).
 
 Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert.
 
@@ -141,6 +174,11 @@ Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert.
 | E12 | 24 V -> 5 V | DC/DC-Wandler, **>= 2 A**, galvanisch nicht getrennt ausreichend | eigene **3-A**-Sicherung in der Zuleitung; mit Anzeige 240 mA Mittel / 570 mA Spitze, s. `docs/Display-Konzept.md` Abschnitt 2.5 |
 | E13 | Sicherungen | T 5 A H 5 x 20 im Einbaustecker; 3 A Mini-Flachsicherung DC/DC | Hauptleitung AWG 12 durch die Strombegrenzung des Netzteils geschuetzt |
 | E14 | Motorstecker | XT60 (Einbaubuchse in der Anschlussplatte des Sockels) | Ventilator ohne Werkzeug trennbar; Signal getrennt ueber GX12 |
+| E15 | Anzeige | TFT 4,0", 480 x 320, SPI + Touch; Flaeche 94,0 x 60,5 mm, 4 x Ø3 auf 102,0 x 55,0 mm | Baustein ILI9486 **oder** ST7796S, Touch XPT2046 **oder** FT6x36 - beide werden beim Start erkannt (ANNAHME bis zum Foto des Moduls) |
+| E16 | Anzeigekabel | Flachband 16-adrig, 1,27 mm, ca. 150 mm, 2 x Pfostenbuchse 2x8 | Wannenstecker **mit Nase**: verpolt gesteckt liegen 5 V auf einer Signalleitung |
+| E17 | Stuetzung Anzeige | 220 µF / 10 V | **im Deckel**, dicht an der Anzeige - die Beleuchtung schaltet 150 mA mit 5 kHz |
+| E18 | Zustands-LED | RGB, gemeinsame Kathode, 3 x 330 Ohm | GPIO4/13/14 |
+| E19 | Pull-up Touch-IRQ | 10 kOhm | GPIO39 hat keinen internen |
 
 ---
 

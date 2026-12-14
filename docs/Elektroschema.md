@@ -43,7 +43,7 @@ Befestigungspunkte, freie Pins der GX12-8), aber nicht bestueckt.
     |  Klemme 9 +V -- AWG 12 rot ------------------------------- [X2] XT60 (+)  Rueckwand 
     |  Klemme 4 -V -- AWG 12 schwarz --------------------------- [X2] XT60 (-)        |
     |                                                                                 | Motorleitung 12 AWG
-    |  Klemme 8 +V -- 0,5 mm2 -- [F2] 2 A --+                                         v
+    |  Klemme 8 +V -- 0,5 mm2 -- [F2] 3 A --+                                         v
     |  Klemme 5 -V -- 0,5 mm2 --------------|--+                              BULLET 4108-320
     |                                       |  |                              (Motor + Regler)
     |                                  [U1] DC/DC 24 -> 5 V                           ^
@@ -53,6 +53,8 @@ Befestigungspunkte, freie Pins der GX12-8), aber nicht bestueckt.
     |                                 [A1] Lochraster: ESP32-DevKit 5V/GND            |
     |                                       GPIO25 --[R1 330 Ohm]-- [X3] GX12-8 Pin 1 --+
     |                                       GND -------------------- [X3] GX12-8 Pin 2
+    |                                       SPI/Touch/BL ----------- [X4] Anzeige im Deckel
+    |                                                                     (16-adrig, Abschnitt 4.2)
     |
  USB (Micro-USB am DevKit) durch die Vorderwand, ohne Demontage erreichbar
 ```
@@ -108,7 +110,7 @@ typ. >= 20 A), Dauer der Einschaltstromspitze (hier 3 ms).
 | Pos | Ort | Wert | Bemessung |
 |---|---|---|---|
 | F1 | Sicherungslade im C14-Einbaustecker | **T 5 A H 250 V, 5 x 20 mm, Keramik** (+ Ersatz) | Nennstrom >= 1,25 x 3,4 A = 4,25 A, mit Minderung 0,9 fuer ca. 40 °C im Sockel: 4,5 A ✓. Einschaltstoss 60 A, 3 ms: I²t ≈ 60² x 0,003 / 2 = 5,4 A²s <= 0,3 x 40 A²s (Schmelzintegral T5A, ANNAHME - Herstellertabelle pruefen) ✓. Traege Sicherung, weil der Einschaltstoss sonst ausloest. Ausschaltvermoegen H (1500 A) fuer die Netzseite. |
-| F2 | Inline-Halter in der DC/DC-Zuleitung | **Mini-Flachsicherung 2 A** | Die DC/DC-Zuleitung (0,5 mm²) ist duenner als die Hauptleitung; das Netzteil liefert im Kurzschluss bis 140 % = 20 A. 2 A > Eingangsstrom des Wandlers (5 V x 1 A / 0,85 / 24 V = 0,25 A) und < Belastbarkeit 0,5 mm². |
+| F2 | Inline-Halter in der DC/DC-Zuleitung | **Mini-Flachsicherung 3 A** | Die DC/DC-Zuleitung (0,5 mm²) ist duenner als die Hauptleitung; das Netzteil liefert im Kurzschluss bis 140 % = 20 A. 3 A > Eingangsstrom des Wandlers (5 V x 2 A / 0,85 / 24 V = 0,49 A) und < Belastbarkeit 0,5 mm² (ca. 7 A frei verlegt). War 2 A bei einem 1-A-Wandler; mit der Anzeige ist U1 auf >= 2 A gewachsen, s. Abschnitt 4.2. |
 | - | Hauptleitung AWG 12 | keine Schmelzsicherung | Das Netzteil begrenzt selbst: Ueberlast 110-140 % = max. 20,4 A dauernd (Hiccup), 21,9 A fuer max. 1 s. AWG 12 ist laut Mean Well Installationsanleitung fuer 16-25 A ausgelegt, XT60 fuer 30 A. |
 | - | Netzteil intern | Eingangssicherung (Wert nicht im Datenblatt) | - |
 
@@ -172,6 +174,72 @@ Lochraster.
 | 7 | frei | DS18B20 (1-Wire) | GPIO27 | 4,7 kOhm Pull-up |
 | 8 | frei | GND Sensoren, Schirm | GND | Schirm nur kastenseitig auflegen |
 
+### 4.2 Belegung X4 (Anzeige im Kastendeckel)
+
+Die Anzeige (4,0", 480 x 320, SPI) sitzt im Deckel, der Rest der
+Elektronik im Kasten. Dazwischen ein **Flachbandkabel, 16-adrig,
+1,27 mm Raster, ca. 150 mm**, an beiden Enden Pfostenverbinder 2x8 auf
+Wannenstecker **mit Nase**.
+
+Konzept und Begruendung der Pinwahl: `docs/Display-Konzept.md`,
+Abschnitt 2. Massgeblich fuer die Firmware ist `firmware/src/hal/Pins.h`.
+
+| Ader | Signal | ESP32 | Beschaltung |
+|---|---|---|---|
+| 1 | +5 V | - | Beleuchtung, aus dem DC/DC |
+| 2 | GND | GND | |
+| 3 | +3,3 V | 3V3 | Logik des Moduls |
+| 4 | GND | GND | |
+| 5 | LCD_SCK | GPIO18 | |
+| 6 | **GND** | GND | **Begleitmasse zu SCK** |
+| 7 | LCD_MOSI | GPIO23 | |
+| 8 | **GND** | GND | **Begleitmasse zu MOSI** |
+| 9 | LCD_MISO | GPIO19 | nur fuer Touch und Kennungsabfrage |
+| 10 | LCD_CS | GPIO26 | **nicht GPIO5**, s. unten |
+| 11 | LCD_DC | GPIO16 | |
+| 12 | LCD_RST | GPIO17 | |
+| 13 | LCD_BL | GPIO32 | PWM 5 kHz, eigener LEDC-Zeitgeber |
+| 14 | TOUCH_CS | GPIO33 | |
+| 15 | TOUCH_IRQ | GPIO39 | **10 kOhm Pull-up gegen 3,3 V, im Kasten** |
+| 16 | GND | GND | |
+
+**Warum GPIO26 und nicht GPIO5 fuer LCD_CS:** GPIO5 ist ein
+Strapping-Pin. Ein CS ruht zwar HIGH und passt damit zufaellig - aber
+diese Leitung geht ueber einen Stecker in den Deckel. Ein abgezogener
+Stecker oder ein Pull-down auf der Anzeigeplatine zieht sie LOW, und
+dann bootet der ESP32 anders oder gar nicht. Niemand sucht den Fehler
+dann beim Display-CS.
+
+**Warum Begleitmassen:** SPI laeuft mit 27 MHz ueber 150 mm
+Flachbandkabel. Ohne eine Masseader neben SCK und MOSI wird die
+Taktflanke auf dem Weg zum Deckel rund.
+
+**Warum ein Wannenstecker mit Nase:** Ein um 180 Grad gestecktes
+Flachbandkabel legt die 5 V auf eine Signalleitung.
+
+**Warum 10 kOhm extern an TOUCH_IRQ:** GPIO34 bis 39 haben **keine**
+internen Pull-ups. Ohne den Widerstand flattert der Eingang.
+
+Dazu im Deckel, **dicht an der Anzeige**: ein Stuetzkondensator
+**220 µF / 10 V**. Die Beleuchtung schaltet mit 5 kHz rund 150 mA; ohne
+den Kondensator liegt dieser Strom auf 150 mm Flachbandkabel.
+
+Die **RGB-LED** (Zustandsfarbe) sitzt ebenfalls im Deckel, mit drei
+eigenen Adern oder - einfacher - direkt neben der Anzeige auf derselben
+Platine: GPIO4 (R), GPIO13 (G), GPIO14 (B), je 330 Ohm in Reihe,
+gemeinsame Kathode an GND.
+
+> **Folge fuer das Netzteil:** Mit Anzeige zieht die Steuerung
+> 240 mA im Mittel und bis 570 mA in der Spitze. Der DC/DC-Wandler
+> (U1) war mit ">= 1 A" angesetzt - das sind 57 % Spitzenlast an einem
+> Bauteil, das seinen Nennstrom oft nur mit Kuehlflaeche erreicht.
+> **U1 ist auf >= 2 A und F2 auf 3 A angehoben** (s. Abschnitt 5 und
+> `docs/Display-Konzept.md`, Abschnitt 2.5).
+
+---
+
+### 4.3 Der INA226
+
 Der INA226 mit Shunt sitzt in Stufe 2 im Kasten (Mulde und Shunt-Augen im
 Steuerraum) und haengt am selben I2C-Bus. Er braucht keinen Pin der
 GX12-8. ANNAHME: Der ADXL345 laeuft in Stufe 2 ueber I2C, nicht ueber SPI,
@@ -190,10 +258,15 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 | X0 | Einbaustecker | IEC C14 mit 2-pol. Netzschalter und Sicherungslade 5 x 20 mm; Ausschnitt 47,2 x 27,5 (+0,2) mm, Frontrahmen 50 x 30,8 mm, Einbautiefe ca. 29,7 mm, Flachstecker 4,8 x 0,8 mm; liegend in der Rueckwand, Wanddicke am Ausschnitt `INLET["panel_t"]` (Pruefteil 30) |
 | F1 | Geraetesicherung | T 5 A H 250 V, 5 x 20 mm (2 Stueck: eingesetzt + Ersatz) |
 | G1 | Netzteil | Mean Well LRS-350-24 |
-| F2 | DC/DC-Sicherung | Mini-Flachsicherung 2 A + Inline-Halter 0,5-1 mm² |
-| U1 | DC/DC | Step-down 24 -> 5 V, >= 1 A (ANNAHME Modul 43 x 21 x 14 mm, `CTRL["dcdc"]`) |
+| F2 | DC/DC-Sicherung | Mini-Flachsicherung **3 A** + Inline-Halter 0,5-1 mm² (war 2 A; mit Anzeige zu knapp) |
+| U1 | DC/DC | Step-down 24 -> 5 V, **>= 2 A** (war >= 1 A; mit Anzeige 240 mA Mittel / 570 mA Spitze, s. Abschnitt 4.2) (ANNAHME Modul 43 x 21 x 14 mm, `CTRL["dcdc"]`) |
 | A1 | Steuerung | ESP32-DevKit (klassisch, ANNAHME DevKitC V4 54,4 x 27,9 mm, `CTRL["esp_board"]`) in 2 Buchsenleisten 1 x 19 auf Lochraster 50 x 70 mm; darauf R1 330 Ohm und Schraubklemmen 5 mm (5 V, GND, Signal) |
 | X2 | XT60 Einbaubuchse | **Amass XT60BE-F bzw. XT60E-F** (female, Netzteilseite), Flansch mit **2 M3-Senkschrauben + Muttern** (Lieferumfang): von aussen durch Senkungen Ø3,1 / 90° auf Ø6,7, Muttern innen; Koerperausschnitt 16,2 x 8,4, Lochabstand 23 mm, Wand am Ausschnitt 2,5 mm - **ANNAHME**, nach Lieferung messen (`CONN["xt60"]`, README "Kaufteile vermessen"). Litzen vor dem Einbau anloeten |
+| X4 | Anzeige-Steckverbinder | Wannenstecker 2x8, 2,54 mm, **mit Nase**, im Kasten; Gegenstueck Pfostenbuchse auf Flachbandkabel 16-adrig 1,27 mm, ca. 150 mm (Belegung Abschnitt 4.2) |
+| H1 | Anzeige | TFT 4,0", 480 x 320, SPI, Touch; Anzeigeflaeche 94,0 x 60,5 mm, 4 Bohrungen Ø3 auf 102,0 x 55,0 mm. Baustein **ILI9486 oder ST7796S**, Touch **XPT2046 oder FT6x36** - beide werden erkannt (**ANNAHME bis zum Foto des Moduls**) |
+| C1 | Stuetzung Anzeige | 220 µF / 10 V, **im Deckel dicht an der Anzeige** |
+| H2 | Zustands-LED | RGB, gemeinsame Kathode, 3 x 330 Ohm |
+| R2 | Pull-up Touch-IRQ | 10 kOhm gegen 3,3 V, im Kasten (GPIO39 hat keinen internen) |
 | X3 | GX12-8 | Einbaubuchse Ø12 in der Rueckwand, Belegung Abschnitt 4.1 (Stufe 1: Pin 1 Puls, Pin 2 GND); Loch 12,2 mm, Wand 2,5 mm (ANNAHME max. 4 mm, messen) |
 | - | Kleinteile | vollisolierte Flachsteckhuelsen 4,8 (3), isolierte Gabelkabelschuhe M3,5 fuer 0,5-1,5 mm² (5) und 4-6 mm² (2), Kabelbinder, Schrumpfschlauch, Aufkleber "230 V" und "Netzteil auf 230 V stellen" |
 

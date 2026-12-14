@@ -402,6 +402,7 @@ Zustand nicht erlaubt, `429` Anmeldung gesperrt, `503` Steuerung belegt.
 | `GET /api/spectrum` | Amplitudenspektrum des letzten Fensters bis 1200 Hz: `amp[]`, `bin_hz`, `fs_hz` |
 | `GET /api/data.csv` | Messdaten des Ringpuffers als CSV (Download) |
 | `GET /api/alive` | **ohne Anmeldung**: `boot_id`, `uptime_s`, `cause`, `cause_text`, `restarts` |
+| `GET /api/info` | zusaetzlich `display_keys` (Kennungen und Beschriftungen der Anzeige) |
 
 ### Befehle
 
@@ -415,7 +416,10 @@ Content-Type: application/json
 
 | `cmd` | Parameter | Wirkung |
 |---|---|---|
-| `enable` | – | Freigabe erteilen (-> `arming`) |
+| `enable` | – | Freigabe erteilen (-> `arming`). **Mit Anzeige abgelehnt**, s. Abschnitt 7a |
+| `request_release` | `who` (optional) | Freigabe **anfordern**; bestaetigt wird am Geraet |
+| `confirm_release` | – | nur bei `release.allow_without_display` |
+| `reject_release` | – | nur bei `release.allow_without_display` |
 | `disable` | – | Freigabe zurueckziehen |
 | `start` | – | nur aus `ready` |
 | `stop` | – | Rampe auf null |
@@ -501,6 +505,117 @@ OTA wird abgelehnt, wenn der Motor nicht `locked` oder `fault` ist.
 Vor dem Schreiben wird das Leerlaufsignal gesetzt. Nach Erfolg startet
 das Geraet neu. Alternativ `pio run -e esp32_stufe1-ota -t upload`
 (ArduinoOTA, Passwort aus `net.ota_pass`).
+
+---
+
+## 7a. Freigabe mit Bestaetigung am Geraet
+
+Seit Dezember 2026 gibt es am Steuerkasten eine Anzeige. In einem
+Programm **mit** Anzeige (`esp32_display`) aendert sich, wie eine
+Freigabe zustande kommt:
+
+```
+  Weboberflaeche              Anzeige am Kasten
+  oder Messrechner
+
+  request_release   ───────►  blinkende Nachfrage
+                              "Freigabe anfordern von <wer>"
+                              [Bestaetigen]  [Ablehnen]
+                                     │
+                              ◄──────┘
+  Freigabe erteilt
+  start ...
+                              alle 5 min erneut nachfragen
+```
+
+**Warum getrennt:** Die Bestaetigung bezeugt, dass jemand am Geraet
+steht und hinsieht - dass der Kanal frei ist, das Gitter sitzt und
+niemand die Haende drin hat. Diese Aussage kann nur treffen, wer dort
+steht. Ein Client kann sie nicht ersetzen, und deshalb gibt es auch
+keinen Befehl, der sie ersetzt.
+
+**Stopp hat immer Vorrang**, aus jedem Zustand, von ueberall. Nur das
+Anfahren braucht zwei Beteiligte.
+
+### Zustaende (`release.state` in der Telemetrie)
+
+| Wert | Bedeutung | Frist |
+|---|---|---|
+| `no_job` | nichts angefordert | – |
+| `requested` | Anzeige fragt nach | 60 s |
+| `granted_idle` | freigegeben, Ventilator steht | 60 s zum Anfahren |
+| `granted_running` | laeuft | 5 min bis zur Nachbestaetigung |
+| `reconfirm` | Nachfrage laeuft, Ventilator laeuft weiter | 30 s |
+| `lapsing` | Freigabe erloschen, faehrt mit **normaler Rampe** herunter | – |
+
+### Der Block `release` in der Telemetrie
+
+```json
+"release": {
+  "state": "granted_running",
+  "text": "LAEUFT",
+  "granted": true,
+  "active": true,
+  "remaining_ms": 183000,
+  "display": true,
+  "no_display_ok": false,
+  "last_end": "none"
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `active` | ob die Freigabe ueber die Anzeige laeuft (Bauoption) |
+| `granted` | darf gefahren werden |
+| `remaining_ms` | Restzeit der laufenden Frist |
+| `display` | meldet sich die Anzeige |
+| `no_display_ok` | `release.allow_without_display` ist an |
+| `last_end` | warum die letzte Freigabe endete (s. unten) |
+| `prompt` | nur waehrend einer Nachfrage: `{reconfirm, remaining_ms, who}` |
+
+Enden (`last_end`): `rejected`, `request_expired`, `idle_expired`,
+`not_reconfirmed`, `stopped_by_web`, `fault`, `display_lost`,
+`restart`.
+
+### Was ein Messrechner beachten muss
+
+* **`enable` wird abgelehnt**, mit Klartext und Hinweis auf
+  `request_release`. Das ist Absicht: Den Befehl stillschweigend
+  anders zu verstehen waere schlechter als eine Ablehnung, die sagt,
+  was sich geaendert hat.
+* **Nach `request_release` wartet man**, bis `release.granted` true
+  ist - hoechstens 60 s. Wird es das nicht, steht in `last_end`, ob
+  jemand abgelehnt hat (`rejected`) oder niemand hingesehen hat
+  (`request_expired`). Das sind verschiedene Vorgaenge und sollten im
+  Messprotokoll verschieden stehen.
+* **Anfahren innerhalb von 60 s.** Danach verfaellt die Freigabe
+  (`idle_expired`) und muss neu angefordert werden.
+* **Alle 5 Minuten geht die Freigabe in `reconfirm`.** Der Ventilator
+  laeuft weiter, es ist kein Fehler. Wird nicht bestaetigt, geht es in
+  `lapsing` und der Ventilator faehrt herunter - mit der normalen
+  Rampe, nicht als Notbremsung. Ein Messlauf, der laenger als 5 min
+  dauern soll, braucht also jemanden am Kasten, oder eine groessere
+  `release.running_ms` (hoechstens 10 min).
+* **`release.active` lesen**, bevor man sich darauf einrichtet. In
+  einem Programm ohne Anzeige ist es `false`, und `enable` gilt wie
+  frueher.
+* **Fallen `display` auf false**, ist Schluss: Ohne Anzeige kann
+  niemand bestaetigen. Ein laufender Ventilator faehrt herunter.
+
+### `request_release`
+
+```http
+POST /api/command
+{"cmd": "request_release", "who": "Messrechner Labor 2"}
+```
+
+`who` erscheint auf der Anzeige. Ohne Angabe steht dort die Adresse im
+Netz (`Geraet 192.168.1.42`). Es gibt keine Benutzerverwaltung - einen
+Namen zu erfinden waere die schlechtere Auskunft, sie saehe nach
+Wissen aus, das niemand hat.
+
+Ablehnungen: `409` mit Klartext, wenn eine Anforderung laeuft, eine
+Freigabe besteht, oder die Anzeige sich nicht meldet.
 
 ---
 

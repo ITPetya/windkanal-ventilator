@@ -630,6 +630,21 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
       Simulationsbetrieb bleibt der Reglerausgang jetzt im Leerlauf -
       vorher lief ein angeschlossener Motor mit gerechneten
       Abschaltgrenzen
+- [x] Anzeige am Steuerkasten (4,0", 480 x 320, SPI, Touch) und
+      **Freigabe mit Bestaetigung am Geraet**: Angefordert wird in der
+      Weboberflaeche, bestaetigt nur am Kasten - die Bestaetigung
+      bezeugt, dass jemand hinsieht, ob der Kanal frei ist. Fristen
+      60 s / 60 s / 5 min / 30 s, in Grenzen einstellbar; ohne
+      Nachbestaetigung faehrt der Ventilator mit der normalen Rampe
+      herunter. Stopp hat immer Vorrang, der Not-Aus-Zwischenstecker
+      bleibt der einzige Not-Aus. Eigene Zustandsmaschine mit
+      42 Rechnertests, Anzeigeinhalt mit weiteren 37, Vorschau als PNG
+      ohne Hardware (`firmware/test/display_preview.sh`). Konzept:
+      `docs/Display-Konzept.md`. Bauoption `WK_WITH_DISPLAY`
+      (Umgebung `esp32_display`) - ohne sie bleibt alles wie bisher,
+      damit der fertige Aufbau ohne Anzeige weiterlaeuft. Dabei
+      gefunden: Der DC/DC-Wandler war mit 1 A zu knapp bemessen
+      (jetzt >= 2 A, Sicherung 3 A)
 - [x] Neustartdiagnose (nach dem ersten Motorlauf): Grund des letzten
       Starts (`esp_reset_reason`) im Ereignisprotokoll, in der seriellen
       Konsole und in der Oberflaeche, Zaehler der Neustarts seit dem
