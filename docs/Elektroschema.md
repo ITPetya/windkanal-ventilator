@@ -14,7 +14,7 @@ Es gibt zwei Varianten der Stromversorgung:
 
 Verdrahtung im Steuerkasten (22) neben dem Ventilator: Kaltgeraete-
 Einbaustecker mit Schalter und Sicherung, Netzteil Mean Well LRS-350-24,
-DC/DC-Wandler, ESP32-DevKit auf Lochraster, Steckverbinder zum Ventilator
+DC/DC-Wandler, ESP32 auf seiner Lochrasterplatine 40 x 60, Steckverbinder zum Ventilator
 (XT60 und GX16-8 in der Rueckwand). Mechanische Lage: `scripts/_sockel.py`,
 Teile 21-30 und 33 (Not-Aus-Platte, Rev. 6). Parameter: `params/parameters.py` (`KASTEN`, `PSU`, `INLET`,
 `HOOD`, `CTRL`, `CONN`, `ELECTRICS`, `NOTAUS`).
@@ -66,7 +66,7 @@ Befestigungspunkte, freie Pins der GX16-8), aber nicht bestueckt.
     |                                       GPIO25 --[R1 330 Ohm]-- [X3] GX16-8 Pin 1 --+
     |                                       GND -------------------- [X3] GX16-8 Pin 2
     |                                       SPI/Touch/BL ----------- [X4] Anzeige im Deckel
-    |                                                                     (16-adrig, Abschnitt 4.2)
+    |                                                                     (14-adrig, Abschnitt 9)   
     |
  USB (Micro-USB am DevKit) durch die Vorderwand, ohne Demontage erreichbar
 ```
@@ -140,8 +140,8 @@ typ. >= 20 A), Dauer der Einschaltstromspitze (hier 3 ms).
 | XT60 -> Motor | <= 14,6 A | Silikon 12 AWG (am Motor, 600 mm) | 3,3 mm² | XT60 |
 | Netzteil +V (8), -V (5) -> F2 -> DC/DC | < 0,3 A | LiYY | 0,5 mm² | Gabelkabelschuh M3,5 / Schraubklemme |
 | DC/DC -> Lochraster (5 V, GND) | < 0,5 A | LiYY | 0,5 mm² | Schraubklemme 5 mm |
-| ESP32 GPIO25 -> 330 Ohm -> GX12, GND | Signal | LiYY 2 x 0,25 verdrillt | 0,25 mm² | Loetkelch GX12 |
-| GX12 -> Regler (Puls, GND) | Signal | LiYY 2 x 0,25 / Servokabel | 0,25 mm² | GX12-Kabelstecker |
+| ESP32 GPIO25 -> 330 Ohm -> GX16, GND | Signal | LiYY 2 x 0,25 verdrillt | 0,25 mm² | Loetkelch GX16 |
+| GX16 -> Regler (Puls, GND) | Signal | LiYY 2 x 0,25 / Servokabel | 0,25 mm² | GX16-Kabelstecker |
 | Reserve Stufe 2: Sensoren | Signal | LiYCY 8 x 0,25 geschirmt | 0,25 mm² | GX16-8 Pins 3-8 |
 
 Spannungsfall bei 14,6 A: 2 x 0,25 m AWG 12 = 0,04 V; Motorleitung
@@ -221,14 +221,14 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 | G1 | Netzteil | Mean Well LRS-350-24 |
 | F2 | DC/DC-Sicherung | Mini-Flachsicherung **3 A** + Inline-Halter 0,5-1 mm² (war 2 A; mit Anzeige zu knapp) |
 | U1 | DC/DC | Step-down 24 -> 5 V, **>= 2 A** gefordert - **verbaut ist noch der 1-A-Typ.** Solange das so ist, faehrt die Beleuchtung gedimmt (60 %, Grenze 70 %): 178 mA Mittel, bis 488 mA Spitze, s. Abschnitt 9.7. (ANNAHME Modul 43 x 21 x 14 mm, `CTRL["dcdc"]`) |
-| A1 | Steuerung | ESP32-DevKit (klassisch, ANNAHME DevKitC V4 54,4 x 27,9 mm, `CTRL["esp_board"]`) in 2 Buchsenleisten 1 x 19 auf Lochraster 50 x 70 mm; darauf R1 330 Ohm und Schraubklemmen 5 mm (5 V, GND, Signal) |
+| A1 | Steuerung | ESP32 auf Lochrasterplatine 40 x 60 mm geloetet (Rev. 10 gemessen; Loecher 34 x 54, USB an einer 40-mm-Seite); darauf R1 330 Ohm, Schraubklemmen 5 mm (5 V, GND, Signal) und Wannenstecker 2 x 7 (gewinkelt) fuer das Display |
 | X2 | XT60 Einbaubuchse | **Amass XT60BE-F bzw. XT60E-F** (female, Netzteilseite), Flansch mit **2 M3-Senkschrauben + Muttern** (Lieferumfang): von aussen durch Senkungen Ø3,1 / 90° auf Ø6,7, Muttern innen; Koerperausschnitt 16,2 x 8,4, Lochabstand 23 mm, Wand am Ausschnitt 2,5 mm - **ANNAHME**, nach Lieferung messen (`CONN["xt60"]`, README "Kaufteile vermessen"). Litzen vor dem Einbau anloeten |
+| X3 | GX16-8 | Einbaubuchse in der Rueckwand (Rev. 10 gemessen, bis Rev. 9 als GX12 gefuehrt), Belegung Abschnitt 4.1 (Stufe 1: Pin 1 Puls, Pin 2 GND); D-Loch Ø16,7 mit Abflachung 14,7 (Verdrehsicherung), Wand 2,5 mm (max. 4,0 mm) |
 | X4 | Anzeige-Steckverbinder | Wannenstecker **2x7**, 2,54 mm, **mit Nase**, im Kasten; Gegenstueck Pfostenbuchse auf Flachbandkabel **14-adrig** 1,27 mm, ca. 150 mm (Belegung Abschnitt 9.5) |
 | H1 | Anzeige | **"4.0 TFT SPI 480X320 V1.1"**, 480 x 320, SPI; Anzeigeflaeche 94,0 x 60,5 mm, 4 Bohrungen Ø3 auf 102,0 x 55,0 mm. Controller **ST7796S** (ANNAHME, ILI9486 wird ebenso erkannt), Touch **XPT2046**. Abschnitt 9.1 |
 | A2 | Adapterplatine Deckel | Lochraster, Wannenstecker 2x7 + Buchsenleiste 14-polig, drei Draht-Bruecken (`T_CLK`/`T_DIN`/`T_DO`), Abschnitt 9.3 |
 | C1 | Stuetzung Anzeige | 220 µF / 10 V, **im Deckel auf der Adapterplatine, dicht an der Stiftleiste** |
 | R2 | Pull-up Touch-IRQ | 10 kOhm gegen 3,3 V, **im Kasten** (GPIO39 hat keinen internen; warum nicht im Deckel: Abschnitt 9.4) |
-| X3 | GX16-8 | Einbaubuchse in der Rueckwand, Belegung Abschnitt 4.1 (Stufe 1: Pin 1 Puls, Pin 2 GND). **Das Loch ist noch auf 12,2 mm gezeichnet** (GX12); GX16 braucht rund 16,2 mm - Gewindemass am gelieferten Stecker messen, dann `params/parameters.py` aendern (Klaerungsliste B4) |
 | - | Kleinteile | vollisolierte Flachsteckhuelsen 4,8 (3), isolierte Gabelkabelschuhe M3,5 fuer 0,5-1,5 mm² (5) und 4-6 mm² (2), Kabelbinder, Schrumpfschlauch, Aufkleber "230 V" und "Netzteil auf 230 V stellen" |
 
 ---
@@ -346,7 +346,7 @@ noch 24 V. Rechnung: `scripts/_plugplay.py`, Berechnungen Kap. 11, Prüfskript 1
     |  -V: 3 x 16 AWG ---- [K3] Hebelklemme 5-fach --- AWG 14 -> [X2] XT60 (-)
     |                                              --- 0,5 mm2 -> [U1] DC/DC (-)
     |
- Ab hier wie Budget-Variante: DC/DC 24 -> 5 V, ESP32-DevKit auf Lochraster, Display im Deckel 23,
+ Ab hier wie Budget-Variante: DC/DC 24 -> 5 V, ESP32-Platine 40 x 60, Display im Deckel 23,
  GX16-8 (Signale), XT60 -> Motor BULLET 4108-320 (Regler integriert)
 ```
 

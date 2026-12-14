@@ -84,8 +84,10 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
    niedrigem Gas (ca. 1150 µs) die Drehrichtung kontrollieren:
    **im Uhrzeigersinn, von vorn (Glockenseite) gesehen**. Falls falsch:
    Reverse-Schalter umschalten. Ein Firmware-Update/Einstellen ueber den
-   Flash-Anschluss ebenfalls jetzt durchfuehren. Masse nach `README.md`
-   ("Motor vermessen") nehmen, falls noch nicht geschehen.
+   Flash-Anschluss ebenfalls jetzt durchfuehren. **Beide sitzen am Mantel
+   des stehenden Reglerteils** (Flash-Anschluss 90 Grad, Reverse-Schalter
+   190 Grad im Uhrzeigersinn von den Kabeln, Blick auf die Unterseite) und
+   sind nach dem Einbau vom drehenden Nabenmantel verdeckt (Rev. 10).
 6. Motoradapter (07) mit der Scheibe in die Tasche der Statornabe, die
    vier Augen nach vorn; 4x M3 x 8 von vorn (Kopfsenkungen) in die
    Einsaetze.
@@ -96,8 +98,10 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
    verschliessen, damit dort keine Nebenluft in die Nabe gelangt.
 8. Motor auf die vier Augen setzen; 4x M3 x 12 (ISO 4762) von hinten durch
    die hohle Statornabe (Innensechskant mit langem Schaft ≥ 120 mm oder
-   Kugelkopf) in die Motorunterseite. Einschraubtiefe ca. 3 mm - nicht
-   laenger, sonst kann der Regler im Gehaeuse beschaedigt werden.
+   Kugelkopf) in die Motorunterseite. Einschraubtiefe 3 mm, die Gewinde
+   sind 4 mm tief (gemessen) - keine laengere Schraube, sonst kann der
+   Regler im Gehaeuse beschaedigt werden. Kabel so legen, dass sie zur
+   Kabelstrebe zeigen (Kabelaustritt mittig zwischen zwei Schrauben).
 8a. **DS18B20** (wasserdichter Fuehler Ø6 oder TO-92 mit duennen Litzen)
    mit etwas Waermeleitpaste an der Spitze von hinten durch die hohle
    Statornabe in die Bohrung Ø6,2 des Motoradapters schieben, bis die
@@ -108,13 +112,13 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
 9. Heckkegel (08) ueber den Bund am Nabenende schieben, 3x M3-Senk-
    schrauben radial.
 
-**Spaeterer Zugang zu Reverse-Schalter/Flash-Anschluss:** Schutzgitter
-(6 Schrauben) und Heckkegel (3 Schrauben) abnehmen. Die Motorunterseite
-ist dann durch die hohle Statornabe Ø32 und das Mittelfenster Ø16 des
-Motoradapters erreichbar (Pinzette/abgewinkelter Stecker). Laufrad und
-Einlaufmodul bleiben montiert. Liegen Schalter oder Anschluss nach dem
-Vermessen ausserhalb des Fensters, meldet das Pruefskript das; dann
-gilt nur der Weg ueber Schritt 5.
+**Spaeterer Zugang zu Reverse-Schalter/Flash-Anschluss (Rev. 10):** Beide
+sitzen am Mantel des Reglerteils, der ganz im drehenden Nabenmantel des
+Rotoradapters 05 liegt. Durch die Statornabe sind sie nicht erreichbar.
+Deshalb in Schritt 5 einstellen. Spaeter nur mit abgenommenem Laufrad:
+Spinner (3 Schrauben) ab, die 4 Glockenschrauben loesen, Laufrad nach
+vorn abziehen (Abschnitt 6 rueckwaerts); dann liegt der Mantel des
+Reglerteils frei.
 
 ## 4. Laufrad (03 Nabe, 04 Schaufeln, 05 Rotoradapter)
 
@@ -156,15 +160,16 @@ gilt nur der Weg ueber Schritt 5.
 
 17. Ggf. Spannzange/Propelleradapter des Motors abnehmen. **Vorher die
     Gewindetiefe der 4 Loecher in der Glockenstirn messen** (Tiefenmass
-    oder Draht): die Schrauben greifen 2,5 mm ein, die Loecher muessen
-    mindestens 3,0 mm tief sein - **dahinter liegt die Wicklung, nie
-    durchschrauben**. Sind sie flacher, je eine Scheibe M3 (0,5 mm) unter
-    den Kopf. Laufrad mit der Sackbohrung auf die Motorwelle (Ø4, steht
+    oder Draht): gemessen 8 mm (Rev. 10); die Schrauben greifen 7,0 mm ein,
+    die Loecher muessen mindestens 7,6 mm tief sein - **dahinter liegt die
+    Wicklung, nie durchschrauben**. Sind sie flacher, je eine Scheibe M3
+    (0,5 mm) unter den Kopf. Schraubenlaenge vor dem Einbau nachmessen
+    (16,0 mm, nicht laenger). Laufrad mit der Sackbohrung auf die Motorwelle (Ø4, steht
     6 mm vor) schieben, bis die Deckplatte an der Glockenstirn anliegt;
-    4x M3 x 14 (ISO 4762) mit Loctite 243 von vorn durch die Nabenbohrung
+    4x M3 x 16 (ISO 4762) mit Loctite 243 von vorn durch die Nabenbohrung
     (Koepfe in den Senkungen Ø6 des Zapfens, Lochkreis 12) in die
-    Glockenstirn, ueber Kreuz mit **0,4 N·m** anziehen (kurzes Gewinde im
-    Alu, Berechnungen Kap. 6).
+    Glockenstirn, ueber Kreuz mit **0,4 N·m** anziehen (Gewinde im Alu,
+    Berechnungen Kap. 6).
 18. Von Hand drehen: der Nabenmantel laeuft mit 1,5 mm axialem Abstand vor
     der Statornabe, nichts darf schleifen.
 19. Spinner (02) auf den Bund vorn an der Nabe schieben, 3x M3-Senk-
@@ -268,22 +273,26 @@ Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
        dort angeloetet (Schrumpfschlauch), **bevor** die Buchse
        eingebaut wird. Einbau: Buchse von innen in den Ausschnitt, die
        beiden **mitgelieferten M3-Senkschrauben** von aussen durch die
-       Senkungen (Ø3,1 / Ø6,7), **Muttern innen** am Flansch, handfest
+       Senkungen (Ø3,1 / Ø6,2, Lochabstand 25 mm), **Muttern innen** am Flansch, handfest
        anziehen (PETG nicht zerdruecken). Keine Blechschrauben. Vorher
        Ausschnitt, Lochabstand und Flanschdicke an der gelieferten
        Buchse messen (README "Kaufteile vermessen", `CONN["xt60"]`).
     b) 0,5 mm² von Klemme 8 (+V) ueber die 2-A-Sicherung und von Klemme 5
-       (-V) zum **DC/DC-Wandler** in der Mulde (Kabelbinder). Den Ausgang
-       auf 5,0 V einstellen, **bevor** der ESP32 aufgesteckt wird.
-    c) Lochraster mit ESP32-DevKit (Buchsenleisten), 330 Ohm und
-       Schraubklemmen mit 4 Blechschrauben 2,5 x 6 auf die Stuetzen im
-       Steuerraum (vorne an der Bedienseite) schrauben. Die
+       (-V) zum **DC/DC-Wandler**. Rev. 10: Der Wandler (24 x 43 mm) wird
+       mit 2x M3 x 6 durch die Loecher seiner Ausleger (Abstand 47 mm) in
+       die Einsaetze der beiden Augen geschraubt. Den Ausgang auf 5,0 V
+       einstellen, **bevor** die ESP32-Platine angeschlossen wird.
+    c) **ESP32-Platine** (Rev. 10: das ESP32 ist auf die Lochrasterplatine
+       40 x 60 mm geloetet, darauf 330 Ohm, Schraubklemmen und der
+       **gewinkelte Wannenstecker 2 x 7** fuer das Display an der inneren
+       Laengskante) mit 4x M3 x 6 in die Einsaetze der Abstandshalter
+       (Lochbild 34 x 54) schrauben, USB-Seite nach vorn. Die
        **USB-Buchse** liegt 2 mm hinter dem Fenster in der Vorderwand und
-       ist ohne Oeffnen erreichbar. Die **Antenne** zeigt zur Aussenwand;
+       ist ohne Oeffnen erreichbar. Die **Antenne** zeigt nach hinten;
        darueber und daneben ist kein Metall.
     d) Signale vom Lochraster im Bodenkanal (25/26 Nr. 1) zur
        **GX16-8-Buchse** in der Rueckwand. Belegung: `docs/Elektroschema.md`,
-       Abschnitt GX12. In Stufe 1 sind nur Puls, GND und Reserve belegt;
+       Abschnitt GX16. In Stufe 1 sind nur Puls, GND und Reserve belegt;
        Stufe 2 nutzt die uebrigen Pins (ADXL345 ueber I2C, Hall,
        DS18B20).
     e) Kanaldeckel (26) aufclipsen. Keine Leitung haengt lose; jede
@@ -291,22 +300,22 @@ Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
        gesichert.
     f) Reserve Stufe 2: Mulde fuer den INA226 und Shunt-Augen (M4) liegen
        im Steuerraum frei, ohne Umbau des Kastens.
-25a. **Touchdisplay in den Kastendeckel (Rev. 8)**, Deckel mit der
-    Oberseite nach unten auf ein weiches Tuch legen:
-    a) Flachbandkabel 12-pol. (Platzhalter, Pinzahl aus der
-       Steuerungssoftware) mit der Pfostenbuchse auf die Stiftleiste des Displays
-       stecken.
-    b) Display mit dem Glas nach unten in das Rahmenfeld legen, die
-       Platine liegt auf den 4 Pfosten; 4x Kunststoffschraube M2,5 x 6
-       durch die Loecher Ø3 in die Pfosten, handfest. **Kein Druck auf das
-       Glas:** zwischen Glas und Blende muessen 0,3-1,0 mm Luft bleiben
-       (von oben mit Fuehlerlehre pruefen). Liegt das Glas an, je eine
-       Scheibe M2,5 zwischen Platine und Pfosten legen.
+25a. **Touchdisplay in den Kastendeckel (Rev. 10, 18 Grad geneigt)**, Deckel
+    mit der Oberseite nach unten auf ein weiches Tuch legen:
+    a) Flachbandkabel 14-pol. (250 mm) an einem Ende mit Crimpkontakten in
+       ein Buchsengehaeuse 1 x 14 (Raster 2,54), am anderen Ende eine
+       Pfostenbuchse 2 x 7 aufpressen. Buchse 1 x 14 auf die Stiftleiste des
+       Displays (T_IRQ ... VCC) stecken; Ader 1 = VCC markieren.
+    b) Display mit dem Glas zur Oeffnung in das Rahmenfeld legen, die
+       Platine liegt auf den 4 schraegen Pfosten (Stiftleiste zur vorderen
+       Rahmenwand); 4x ISO 4762 M3 x 8 mit Scheibe durch die Loecher Ø3,2
+       in die Pfosten (die Schraube furcht ihr Gewinde), handfest. **Kein
+       Druck auf das Glas:** an der hinteren Glaskante muessen 0,3-1,0 mm
+       Luft zur Deckelplatte bleiben (Fuehlerlehre). Liegt das Glas an, je
+       eine Scheibe M3 zwischen Platine und Pfosten legen.
     c) Flachkabel von der Stiftleiste nach unten fuehren, als Schlaufe um
        den Steg der Zugentlastung legen und mit einem Kabelbinder am Steg
        sichern. Ein Zug am Kabel darf die Stiftleiste nicht erreichen.
-    d) Wannenstecker 2 x 6 auf der Lochrasterplatine neben dem ESP32
-       (Belegung aus der Steuerungssoftware, `docs/Display-Konzept.md`).
 26. **Pruefung vor dem Deckel** nach `docs/Elektroschema.md` Abschnitt 6
     (Elektrofachkraft: Schutzleiter, Isolation, Ableitstrom; 24 V an der
     XT60, 5 V am ESP32). Danach den Deckel ueber den Kasten halten, das
@@ -364,12 +373,12 @@ Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
     fuehren. So zieht niemand am Not-Aus, und kein Kabel haengt ueber die
     Bedienseite. Der Netzschalter im C14 bleibt der Betriebsschalter,
     der Not-Aus schaltet die ganze Zuleitung ab.
-30. **Ventilatorleitungen:** Motorleitung (XT60) und Signalleitung (GX12)
+30. **Ventilatorleitungen:** Motorleitung (XT60) und Signalleitung (GX16)
     je mit einer Zugentlastung (27) am Traeger sichern, durch die
     Kanaele auf dem Kastendeckel fuehren und hinten einstecken. Zwischen
     Traeger und Kanal ca. 80 mm Durchhang lassen.
 31. **Abnehmen (werkzeuglos):** zuerst die Not-Aus-Platte abziehen
-    (29b), dann GX12 und XT60 ziehen, den Rastarm an der
+    (29b), dann GX16 und XT60 ziehen, den Rastarm an der
     Griffmulde vorn mit dem Fingernagel anheben und den Kasten nach
     hinten von der Schiene ziehen. Fussplatte und Ventilator bleiben
     stehen.
@@ -520,9 +529,19 @@ verbinden (sonst sind die Daempfer ueberbrueckt).
    Ohne Befestigung kippt der leichte Diffusor schon bei ca. 4 N am
    Austritt; befestigt haelt er einen Stoss von 50 N (Berechnungen Kap. 13).
    Nie den Diffusor am Ventilator oder an der Fussplatte festmachen.
-7. **Manschette:** zwei Streifen ca. 44 x 285 mm aus dem Rest der
-   Silikonplatte (1,0 mm, 40 Shore A) schneiden, zu einem Ring legen, die
-   Stoesse 15 mm ueberlappen und mit Sil-Poxy verkleben (24 h). Ring ueber
+7. **Manschette (Rev. 10: Kegelmantel-Abwicklung):** zwei gleiche
+   Bogenteile nach der Schablone `docs/pdf/Manschette_Schablone.pdf`
+   (1:1, A3 oder zwei A4-Kacheln; 100-mm-Pruefmass nachmessen) aus dem
+   Rest der Silikonplatte (1,0 mm, 40 Shore A) schneiden: R innen
+   484,5 mm, R aussen 528,3 mm, Breite 43,8 mm, je 31,0 Grad. Ohne
+   Drucker mit Schnur und Nagel anzeichnen (Schablone Seite 4). Beide
+   Teile so neben die Hautstreifen legen, wie Seite 4 zeigt (dann
+   bleiben 9 Hautstreifen). Die gestrichelten Linien (Mitte der
+   Kabelbinder) mit Silberstift uebertragen. Die beiden Teile zu einem Ring
+   legen, Innenrand (kleiner Radius) = Stutzenseite, die Stoesse 15 mm
+   ueberlappen (strichpunktierte Linie) und mit Sil-Poxy verkleben (24 h).
+   Der Ring ist ein flacher Kegel: er liegt am Stutzen und an der Muffe
+   ohne Falten an. Ring ueber
    Stutzen und Muffe ziehen, **lose als Schlaufe** (ca. 5 mm laenger als der
    Abstand, nicht spannen). Stutzenseite: **loesbarer Kabelbinder 7,6 mm**
    zwischen den Wuelsten des Stutzens; Muffenseite: Kabelbinder 4,8 mm

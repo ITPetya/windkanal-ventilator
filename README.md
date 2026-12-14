@@ -252,21 +252,23 @@ Fuer den D-Power BULLET 4108-320 waren nur Durchmesser (47 mm), Laenge
 (35,9 mm) und Welle (Ø4) bekannt. **Am 12.12.2026 gemessen** (Rev. 8):
 Glockenstirn 4 x M3 auf Lochkreis 12,0 (8,5 mm zwischen benachbarten
 Loechern), Welle Ø4 steht 6,0 mm vor, Grundplatte 4 x M3 auf Lochkreis
-25 bestaetigt. Die restlichen Masse stehen weiter als **ANNAHME** in
-`params/parameters.py` im Block `MOTOR = dict(...)`. Am Motor messen
-(Messschieber, am besten am Ersatzmotor) und dort eintragen:
+25 bestaetigt. **Am 14.12.2026 gemessen** (Rev. 10): Gewindetiefen
+(Glocke 8 mm, Grundplatte 4 mm), Reglerteil ca. 17 mm, Lage von
+Flash-Anschluss und Reverse-Schalter (am Mantel). Offen ist nur noch deren
+axiale Lage (Klaerungsliste A3). Alle Werte im Block `MOTOR = dict(...)`
+in `params/parameters.py`:
 
 | Parameter | Was messen | Stand |
 |---|---|---|
 | `base_mount_pcd`, `base_mount_count`, `base_mount_thread` | Gewindeloecher auf der Unterseite (Montageflaeche hinten) | **gemessen 12.12.2026: 4x M3, 25 mm** |
-| `base_screw_max_depth` | Gewindetiefe dieser Loecher (Tiefenmass oder Schraube mit Markierung) | ANNAHME 3 mm |
+| `base_screw_max_depth` | Gewindetiefe dieser Loecher (Tiefenmass oder Schraube mit Markierung) | **gemessen 14.12.2026: 4 mm**; Motorschrauben M3 x 12 greifen 3,0 mm |
 | `bell_mount_pcd`, `bell_mount_count`, `bell_mount_thread` | Gewindeloecher in der Stirnflaeche der rotierenden Glocke (vorn) | **gemessen 12.12.2026: 4x M3, 12 mm** |
-| `bell_screw_max_depth` | Gewindetiefe in der Glockenstirn (dahinter die Wicklung!) | ANNAHME 3 mm; Rotoradapter 05 haengt nur noch daran (Einschraubtiefe 2,5 mm) |
+| `bell_screw_max_depth` | Gewindetiefe in der Glockenstirn (dahinter die Wicklung!) | **gemessen 14.12.2026: 8 mm**; Rotoradapter 05 mit M3 x 16, Einschraubtiefe 7,0 mm |
 | `shaft_front` | Wellenueberstand vor der Glockenstirn (ohne Spannzange) | **gemessen 12.12.2026: 6 mm** |
 | `shaft_rear` | Wellenstummel hinten (0, wenn buendig) | 0 mm |
-| `base_length`, `base_od` | Laenge und Ø des **stehenden** hinteren Gehaeuseteils (Reglerteil): Glocke von Hand drehen, Trennfuge suchen, von dort bis zur Unterseite messen | 12 mm, Ø47 |
-| `flash_port_r`, `flash_port_deg` | Lage des Flash-Anschlusses auf der Unterseite: Abstand von der Wellenmitte, Winkel zum ersten Befestigungsloch | r 5 mm |
-| `reverse_switch_r`, `reverse_switch_deg` | Lage des Reverse-Schalters (ggf. am Kabel statt am Gehaeuse - dann `r = 0` lassen und notieren) | r 5 mm |
+| `base_length`, `base_od` | Laenge und Ø des **stehenden** hinteren Gehaeuseteils (Reglerteil): Glocke von Hand drehen, Trennfuge suchen, von dort bis zur Unterseite messen | **gemessen 14.12.2026: ca. 17 mm**, Ø47 |
+| `flash_port_cw_deg`, `reverse_switch_cw_deg` | Lage von Flash-Anschluss und Reverse-Schalter | **gemessen 14.12.2026:** beide am **Mantel** des Reglerteils, 90 bzw. 190 Grad im Uhrzeigersinn von den Kabeln (Blick auf die Unterseite). Im Modell 315 / 215 Grad (Bericht Abschnitt 21) |
+| `side_axial`, `side_protrusion` | Abstand von Flash-Anschluss und Reverse-Schalter zur Grundplatte (axial), Ueberstand ueber Ø47 | **offen** (ANNAHME ganze Hoehe 0-17 mm, 1 mm) |
 | `CABLES.power_od`, `signal_od` | Aussen-Ø der beiden Versorgungsleitungen und des Signalkabels | 4,4 / 3,2 mm |
 
 Danach:
@@ -276,8 +278,8 @@ python scripts/generate_all.py      # alle Teile, Baugruppe, Viewer, Pruefskript
 ```
 
 Das Pruefskript meldet, wenn sich etwas nicht mehr verträgt, z. B. weniger
-als 1,0 mm Abstand zwischen drehenden und stehenden Teilen, Flash-Anschluss
-ausserhalb des Mittelfensters im Motoradapter oder ein zu voller
+als 1,0 mm Abstand zwischen drehenden und stehenden Teilen, eine zu lange
+Schraube in Glocke oder Grundplatte oder ein zu voller
 Kabelkanal. Geaendert werden dann automatisch nur Rotoradapter (05),
 Motoradapter (07) und gegebenenfalls die Achslage (01, 06).
 
@@ -381,12 +383,11 @@ und hier markiert. Nach dem Messen nur den Parameter aendern und
 | Kaufteil | Parameter | Was messen | Annahme |
 |---|---|---|---|
 | C14-Einbaustecker | `INLET["panel_t"]` | Pruefteil 30 drucken, Stecker in die Felder 1,5 / 2,0 / 2,5 mm einrasten: dickste Wand, in der er fest sitzt und die Sicherungslade sich ziehen laesst | 2,0 mm |
-| C14-Einbaustecker | `INLET["cutout"]`, `["frame"]`, `["depth"]` | Ausschnitt, Frontrahmen, Bautiefe inkl. Fahnen (Herstellerzeichnung) | 47,2 x 27,5 / 50 x 30,8 / 29,7 mm |
-| XT60-Einbaubuchse (Amass XT60BE-F / XT60E-F) | `CONN["xt60"]`: `cut`, `holes`, `hole_d`, `csk_d`, `wall_t` | Koerperausschnitt (B x H), Lochabstand Mitte-Mitte der beiden Flanschloecher, Senkkopf-Ø der mitgelieferten M3-Senkschrauben, groesste Wanddicke, bei der die Buchse noch einrastet/vorsteht | 16,2 x 8,4 / 23,0 / 3,1 / 6,7 / 2,5 mm |
-| GX16-8-Einbaubuchse | `CONN["gx12"]`: `d`, `wall_max` | Gewinde-Ø des Einbauteils (Loch = Gewinde + 0,2), Gewindelaenge = groesste Wanddicke mit Mutter. **Der Schluessel heisst noch `gx12` und der Wert ist noch 12,2 mm** - der Stecker ist auf GX16-8 gewechselt, die Bohrung noch nicht. Erst messen, dann aendern (Klaerungsliste B4) | 12,2 / 4,0 mm |
-| ESP32-DevKitC V4 | `CTRL["esp_board"]`, `["esp_pin_row"]` | Platinenlaenge und -breite, Reihenabstand der Stiftleisten, Lage der USB-Buchse | 54,4 x 27,9 / 22,86 mm |
-| Lochrasterplatine | `CTRL["perf"]` | Laenge x Breite | 50 x 70 mm |
-| DC/DC-Wandler 24 -> 5 V | `CTRL["dcdc"]` | Laenge, Breite, Hoehe ueber alles (Poti, Spule) | 43 x 21 x 14 mm (LM2596-Modul) |
+| C14-Einbaustecker | `INLET["cutout"]`, `["frame"]`, `["depth_body"]`, `["depth"]` | Ausschnitt, Frontrahmen, Bautiefe hinter der Wand | 47,2 x 27,5 / 50 x 30,8 mm; **gemessen 14.12.2026: Koerper 18,5 mm, mit Flachsteckern und Leitungen 30 mm** |
+| XT60-Einbaubuchse | `CONN["xt60"]`: `cut`, `holes`, `hole_d`, `csk_d`, `wall_t` | Koerperausschnitt, Lochabstand, Senkkopf der M3-Senkschrauben, Wanddicke | **gemessen 14.12.2026: Ausschnitt mind. 19 x 12 (Loch 19,2 x 12,2), Lochabstand 25 mm**; Senkung Ø6,2, Wand 2,5 mm |
+| GX16-8-Einbaubuchse (Rev. 10, vorher als GX12 gefuehrt) | `CONN["gx16"]`: `d`, `flat`, `thread_len`, `nut_t`, `unusable` | Gewinde-Ø, Abflachung, Gewindelaenge, Mutterdicke | **gemessen 14.12.2026: Ø16,5 mit Abflachung auf 14,5 (D-Loch), Gewinde 8,5, Mutter 2,5, 2 mm nicht nutzbar -> Wand <= 4,0 mm** |
+| ESP32 auf Lochrasterplatine (Rev. 10: zugleich die Lochrasterplatine) | `CTRL["perf"]`, `["perf_holes"]`, `["esp_board"]` | Platine, Lochbild, Lage des Moduls und der USB-Buchse | **gemessen 14.12.2026: 40 x 60 mm, Loecher 34 x 54, USB an einer 40-mm-Seite**; Modul 54,4 x 27,9 mittig ANNAHME (bestimmt die USB-Oeffnung) |
+| DC/DC-Wandler 24 -> 5 V (der vorhandene) | `CTRL["dcdc_board"]`, `["dcdc_len_tabs"]`, `["dcdc_holes"]`, `["dcdc_h"]` | Platine, Ausleger, Lochabstand, Bauteilhoehe | **gemessen 14.12.2026: 24 x 43, mit Auslegern 56, Loecher 47 (M3)**; Hoehe 15 mm ANNAHME |
 | Shunt (Stufe 2) | `CTRL["shunt_holes"]` | Lochabstand der Befestigungsloecher | 70 mm |
 | INA226-Modul (Stufe 2) | `CTRL["ina"]` | Laenge x Breite | 23 x 20 mm |
 | Netzteil LRS-350-24 | `PSU[...]` | nur pruefen: Bohrbild Boden 150 x 50 mm, M4, Einschraubtiefe max. 3 mm | Datenblatt |
@@ -397,24 +398,21 @@ und hier markiert. Nach dem Messen nur den Parameter aendern und
 | Tischnetzteil GST280A24-C6P | `PLUGPLAY[...]` | nur pruefen: Stecker 39-01-2060, Pin 1-3 +V; Spannung im Leerlauf 24 V +-3 % | Datenblatt |
 | Geraetefuesse auf dem Tisch | `MU_FLOOR` (scripts/schwingung.py) | Haftreibung: Geraet mit Not-Aus-Platte auf die Tischplatte stellen, Platte langsam schraeg stellen bis es rutscht, mu = tan(Winkel). Der Not-Aus-Nachweis braucht mu >= ca. 0,33 | 0,3 |
 
-## Touchdisplay messen (Rev. 8, Messliste, vor der Freigabe des Kastendeckels 23)
+## Touchdisplay messen (Rev. 10, Messliste, vor der Freigabe des Kastendeckels 23)
 
-Gegeben sind Anzeigeflaeche (ca. 94,0 x 60,5 mm) und Lochbild (4 x Ø3 auf
-102,0 x 55,0 mm). Alles andere ist ANNAHME in `params.DISPLAY`; nach dem
-Messen dort eintragen und `python scripts/generate_all.py` laufen lassen.
-**Der Deckel wird erst nach der Bestaetigung der Displaymasse freigegeben.**
+Modul "4.0 TFT SPI 480X320 V1.1" (Foto `docs/img/display_rueckseite.jpg`): rote Platine 118 x 62 mm,
+Glas mittig, 4 Loecher Ø3,2 (M3), Stiftleiste 1 x 14 an einer kurzen Seite (mittig, 1 mm vom Rand),
+SD-Kartenhalter und flache SMD-Bauteile auf der Rueckseite, Transistor fuer die Hintergrundbeleuchtung
+(Q1) und Touch-Controller XPT2046 auf dem Modul. Der Deckel haelt das Display um 18 Grad zum Bediener
+geneigt (Bericht 10b). Offen sind nur noch:
 
 | Parameter | Was messen | Annahme |
 |---|---|---|
-| `active`, `holes`, `hole_d` | nur bestaetigen | 94,0 x 60,5 / 102,0 x 55,0 / Ø3 |
-| `pcb`, `pcb_t` | Platine Laenge x Breite, Dicke | 108 x 62 x 1,6 mm |
-| `glass` | Glas mit Touch, Aussenmass (muss zwischen die Pfosten Ø5 auf 102 passen: <= 96,4 mm lang) | 96 x 63 mm |
-| `glass_h` | Hoehe Glasoberkante ueber der Platinenoberseite (bestimmt die Pfostenlaenge, 0,8 mm Luft zur Blende) | 4,5 mm |
-| `back_h` | Bauteile und Stiftleiste unter der Platine | 8 mm |
-| `header_pins`, `header_w_off` | Stiftleiste: Polzahl, Lage (Abstand zur kurzen Platinenkante); Pinzahl aus der Steuerungssoftware | 12 (Platzhalter), 4 mm |
-| `panel` | Paneltyp: **IPS** (Blickwinkel +-80 Grad) oder TN? Bei TN reicht flach im Deckel nicht (sitzend 47 Grad) | IPS |
-| `power_w`, `t_max_c` | Stromaufnahme bei voller Helligkeit (5 V), Betriebstemperatur laut Datenblatt | 1 W, 60 °C |
-| `mass_g` | Masse | 60 g |
+| `holes[1]` | Querabstand der Befestigungsloecher (Mitte-Mitte) | 55 mm |
+| `pcb[0]` | Platinenlaenge nachmessen: das Foto zeigt die Loecher nahe am Rand (eher 108 mm); 118 mm bleibt als Huelle | 118 mm |
+| `glass`, `glass_h` | Glas aussen (muss zwischen die Pfosten Ø5,8 auf 102 passen: <= 95,6 mm lang), Hoehe ueber der Platine | 95,5 x 62 / 4,5 mm |
+| `panel` | IPS oder TN (mit der Neigung reicht beides) | unbekannt |
+| `power_w`, `t_max_c` | Stromaufnahme bei voller Helligkeit (5 V), Betriebstemperatur | 1 W, 60 °C |
 
 ## Austrittsdiffusor messen (Rev. 7, Messliste)
 
@@ -743,6 +741,13 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
         der Dokumentation werden bei jedem Testlauf gegen `Pins.h`
         geprueft.
 
+- [x] Rev. 10: Messwerte eingearbeitet (Klaerungsliste): Motor (Gewindetiefen,
+      Reglerteil 17 mm, Flash/Reverse am Mantel; Rotoradapter 05 mit M3 x 16 und
+      7 mm Einschraubtiefe), Steuerkasten 22/40 (GX16-8, XT60 25 mm, C14-Bautiefe,
+      ESP32-Platine 40 x 60 mit Wannenstecker 2 x 7, DC/DC mit Auslegern 47 mm),
+      Kastendeckel 23 mit Display 4.0 TFT SPI um 18 Grad geneigt (Pfosten M3,
+      Flachkabel 14-pol.); Manschette Austrittsdiffusor als Kegelmantel-Abwicklung
+      mit Zuschneideschablone (`docs/pdf/Manschette_Schablone.pdf`)
 - [x] Rev. 9: Variante **Plug and Play** (Tischnetzteil GST280A24, Steuerkasten 40,
       Sicherung F3 15 A, Nachweise Spannungsfall/Querschnitt/Erwaermung fuer beide
       Varianten), **Adapter** fuer gekaufte Antriebe (`adapter/`, 9 Presets, STL +

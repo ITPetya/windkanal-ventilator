@@ -137,11 +137,20 @@ def rev7_austritt(check, placed, sw, SW, dist, overlap_volume):
           ">= 10 mm schirmt ab)", ms["sf_beul"] >= 3.0 and AR_["overlap"] >= 10.0,
           f"({ms['p']:.0f} Pa: Durchbiegung {ms['w']:.2f} mm, Beulen ab {ms['p_cr']:.0f} Pa, SF {ms['sf_beul']:.0f}; "
           f"Ueberdeckung {AR_['overlap']:.0f} mm)")
-    w_strip = (L_["tie_mu"][1] - L_["tie_st"][0]) + ms["s"] - ms["c"] + 2 * AR_["bead_h"] + 4.0
-    l_strip = math.pi * 2 * (L_["r_mu_o"] + AD_["muffe_bead"][0]) / MS_["n_strips"] + MS_["overlap"]
-    check("Manschette aus der Resthautplatte: Streifen passen (Laenge <= 500, zusammen <= 120 mm breit)",
-          l_strip <= 500.0 and MS_["n_strips"] * w_strip <= 120.0,
-          f"({MS_['n_strips']} x {w_strip:.0f} x {l_strip:.0f} mm)")
+    # Rev. 10: Zuschnitt als Kegelmantel-Abwicklung (Kreisbogenring), 2 Haelften
+    from scripts import _manschette as MZ
+    zs, bl = MZ.zuschnitt(), MZ.belegung()
+    check("Rev. 10 Manschette als Kegelmantel-Abwicklung: Umfang passt in beiden Binderzonen (Rest <= 7 mm je Rand "
+          "statt 31 mm Falten), Schlaufe +5 mm, 2 Haelften mit 15 mm Ueberlappung",
+          max(abs(zs["edge_st"]), abs(zs["edge_mu"])) <= 7.0 and abs(zs["s"] - zs["c"] - MS_["slack"]) < 1e-9,
+          f"(R_i {zs['ri']:.1f} / R_a {zs['ro']:.1f} mm, Breite {zs['w']:.1f} mm, je Haelfte {zs['phi_deg']:.2f} Grad "
+          f"inkl. {zs['ov_deg']:.2f} Grad Ueberlappung; gerader Streifen haette {zs['straight_excess']:.0f} mm zu viel; "
+          f"Scheitel der Schlaufe {zs['strain_top']*100:.0f} % gedehnt)")
+    check(f"Manschette aus der Silikonplatte {MS_['plate'][0]:.0f} x {MS_['plate'][1]:.0f}: beide Bogenteile "
+          f"verschachtelt neben >= {MS_['haut_strips_min']} Hautstreifen {MS_['haut_strip'][0]:.1f} x {MS_['haut_strip'][1]:.0f}",
+          bl["ok"], f"(Bogenteile {bl['w_arcs']:.0f} x {bl['h_arcs']:.0f} mm, Versatz {bl['d']:.1f} mm; Platz fuer "
+          f"{bl['n_haut']} Hautstreifen)")
+    w_strip, l_strip = zs["w"], zs["chord_o"]
     out.update(w_strip=w_strip, l_strip=l_strip)
     # Keine starre Bruecke
     dif = [k for k in placed if k.startswith(("35_", "36_", "37_", "38_", "39_", "29_fuss_d"))]
@@ -314,8 +323,8 @@ def fe_e_max(fe, masses):
 
 
 def K_block_top_ok(KA, CN):
-    """Nutblock (Hoehe v = block[1]) bleibt unter dem GX12 (Loch Ø d um v)."""
-    return KA["block"][1] <= CN["gx12"]["v"] - CN["gx12"]["d"] / 2.0 - 3.0
+    """Nutblock (Hoehe v = block[1]) bleibt unter dem GX16 (Loch Ø d um v)."""
+    return KA["block"][1] <= CN["gx16"]["v"] - (CN["gx16"]["d"] + CN["gx16"]["clear"]) / 2.0 - 3.0
 
 
 def _jsonable(x):
@@ -489,7 +498,9 @@ def main():
                        ("25_kabelkanal_1", "22_steuerkasten", "Kabelkanal/Kastenboden"),
                        ("25_kabelkanal_2", "28_beruehrungsschutz_230v", "Kabelkanal/Haube"),
                        ("25_kabelkanal_3", "23_kastendeckel", "Kabelkanal/Kastendeckel"),
-                       ("00_lochraster_esp32", "22_steuerkasten", "Lochraster/Abstandshalter"),
+                       ("00_lochraster_esp32", "22_steuerkasten", "ESP32-Platine/Abstandshalter"),
+                       ("00_dcdc", "22_steuerkasten", "DC/DC/Augen (Rev. 10)"),
+                       ("00_display_stecker", "00_lochraster_esp32", "Wannenstecker/ESP32-Platine (Rev. 10)"),
                        ("29_fuss_n1", "33_notaus_platte", "Fuss/Not-Aus-Platte"),
                        ("00_notaus", "33_notaus_platte", "Not-Aus/Not-Aus-Platte"),
                        ("34_anschlussring", "09_schutzgitter", "Anschlussring/Gitterflansch"),
@@ -762,11 +773,21 @@ def main():
           f"{wall_bal:.2f} mm, Senkungsgrund z {z_seat:.1f} / Sackbohrung ab z {z_bore:.1f})")
     engage = RA_["bell_screw_len"] - (RA_["plate_t"] - z_seat)
     head_in = RA_["bell_counterbore_depth"] - 3.0
-    check("Glockenschraube M3 x 14: Einschraubtiefe 2,0 mm bis Gewindetiefe - 0,5 mm (ANNAHME 3 mm, Wicklung "
-          "dahinter: nie durchschrauben), Kopf ganz versenkt",
-          2.0 <= engage <= MO["bell_screw_max_depth"] - 0.5 + 1e-9 and head_in >= 0.0,
-          f"(Einschraubtiefe {engage:.1f} mm von max. {MO['bell_screw_max_depth']:.1f} mm, Kopf "
-          f"{head_in:.1f} mm unter der Zapfenstirn)")
+    tol = 0.35 + 0.2          # Laengentoleranz ISO 4762 (l 10-18: js15) + Senkungsgrund SLS
+    L_ = RA_["bell_screw_len"]
+    check(f"Rev. 10 Glockenschraube ISO 4762 M3 x {L_:.0f}: Einschraubtiefe >= 2 d (Alu), auch bei groesster "
+          "Schraube und tiefster Senkung >= 0,4 mm vor dem Gewindegrund (gemessen 8 mm, Wicklung dahinter), Kopf "
+          "ganz versenkt", engage >= 6.0 - 1e-9 and engage + tol <= MO["bell_screw_max_depth"] - 0.4 + 1e-9
+          and head_in >= 0.0,
+          f"(Einschraubtiefe {engage:.1f} mm = {engage / 3.0:.2f} d, hoechstens {engage + tol:.2f} von "
+          f"{MO['bell_screw_max_depth']:.1f} mm; Vorgabe 2,5 d = 7,5 mm wuerde bis {7.5 + tol:.2f} mm reichen; "
+          f"Kopf {head_in:.1f} mm unter der Zapfenstirn)")
+    base_eng = P.MOTOR_ADAPTER["base_screw_len"] - (P.MOTOR_ADAPTER["standoff_h"] + P.MOTOR_ADAPTER["thickness"])
+    check("Rev. 10 Motorschrauben ISO 4762 M3 x 12 durch 07: Einschraubtiefe >= 1 d, groesste Schraube >= 0,4 mm "
+          "vor dem Gewindegrund (gemessen 4 mm)",
+          base_eng >= 3.0 - 1e-9 and base_eng + 0.35 + 0.2 <= MO["base_screw_max_depth"] - 0.4 + 1e-9,
+          f"(Klemmlaenge {P.MOTOR_ADAPTER['standoff_h'] + P.MOTOR_ADAPTER['thickness']:.0f} mm, Einschraubtiefe "
+          f"{base_eng:.1f} mm, hoechstens {base_eng + 0.55:.2f} von {MO['base_screw_max_depth']:.1f} mm)")
     check("Welle Ø4 in der Sackbohrung: ganzer Ueberstand 6 mm traegt, Luft am Wellenende >= 0,5 mm, "
           "Fuehrungslaenge >= 1 d", RA_["shaft_tip_clear"] >= 0.5 and MO["shaft_front"] >= MO["shaft_d"],
           f"(Bohrung {MO['shaft_front'] + RA_['shaft_tip_clear']:.1f} mm tief, Luft {RA_['shaft_tip_clear']:.1f} mm)")
@@ -776,10 +797,25 @@ def main():
     ra_c = placed["05_rotoradapter"].val().Center()
     check("Wuchten: Rotoradapter mit Lochbild 4 x 90 Grad, Schwerpunkt auf der Achse (<= 0,01 mm)",
           math.hypot(ra_c.x, ra_c.y) <= 0.01, f"({math.hypot(ra_c.x, ra_c.y) * 1000:.1f} µm)")
-    r_win = P.MOTOR_ADAPTER["window_d"] / 2.0
-    check("Flash-Anschluss und Reverse-Schalter im Mittelfenster (durch die Statornabe erreichbar)",
-          max(MO["flash_port_r"], MO["reverse_switch_r"]) + 2.0 <= r_win,
-          f"(Fenster r = {r_win:.1f} mm, ANNAHME-Lage pruefen)")
+    # Rev. 10: Flash-Anschluss und Reverse-Schalter sitzen am Mantel des stehenden Teils (gemessen). Dieser liegt
+    # ganz im mitdrehenden Nabenmantel von 05: ein Fenster in 07 ist dort nicht moeglich (07 hat keine Wand).
+    z_base = P.AXIAL["motor_base"]
+    z_side0, z_side1 = z_base - MO["side_axial"][1], z_base - MO["side_axial"][0]
+    skirt_end = P.AXIAL["stator_hub_front"] - P.ROTOR_ADAPTER["gap_to_stator"]
+    gap_side = (P.ROTOR_ADAPTER["lip_id"] - MO["base_od"]) / 2.0 - MO["side_protrusion"]
+    check("Rev. 10 Flash-Anschluss / Reverse-Schalter am Mantel des Reglerteils (gemessen 90 / 190 Grad von den "
+          "Kabeln): liegen im mitdrehenden Nabenmantel 05, Ueberstand frei (>= 1 mm radial zum Magnetring), "
+          "Zugang vor dem Einbau oder bei abgenommenem Laufrad",
+          z_side1 <= skirt_end + 1e-9 and gap_side >= 1.0,
+          f"(Reglerteil z {z_side0:.1f}-{z_side1:.1f}, Mantel bis z {skirt_end:.1f}; Modellwinkel Flash "
+          f"{MO['flash_port_deg']:.0f} Grad, Reverse {MO['reverse_switch_deg']:.0f} Grad, Kabel {MO['cable_exit_deg']:.0f} "
+          f"Grad; radial {gap_side:.1f} mm bei {MO['side_protrusion']:.0f} mm Ueberstand ANNAHME)")
+    bell_end = P.AXIAL["bell_front"] + MO["body_length"] - MO["base_length"] - 0.5
+    d_bell = min(dist(placed["00_motor_glocke"], placed[k]) for k in ("06_stator_heckmodul", "07_motoradapter"))
+    check("Rev. 10 Reglerteil 17 mm (gemessen): drehende Glocke endet vor dem stehenden Teil, Abstand Glocke zu "
+          "06/07 >= 1 mm; Achslage unveraendert (aus der Gesamtlaenge)",
+          bell_end < z_base - MO["base_length"] + 1e-9 and d_bell >= 1.0,
+          f"(Glocke bis z {bell_end:.1f}, Reglerteil ab z {z_base - MO['base_length']:.1f}; Glocke - 06/07 {d_bell:.1f} mm)")
     st = P.STATOR
     w, l = st["strut_channel_w"], st["strut_channel_l"]
     a_ch = w * (l - w) + math.pi * w ** 2 / 4.0
@@ -992,13 +1028,36 @@ def main():
     fz = SK.box(*free)
     hit = [k for k in placed if k not in ("00_c14_einbaustecker", "28_beruehrungsschutz_230v")
            and overlap_volume(placed[k], fz) > 1e-3]
-    check("C14: >= 15 mm frei hinter dem Einbaustecker, Sicherungslade aussen ziehbar", not hit,
-          "(frei)" if not hit else f"({hit})")
+    check("C14 (Rev. 10 gemessen: Koerper 18,5 mm, mit Flachsteckern und Leitungen 30 mm): >= 10 mm frei "
+          "dahinter, alles unter der Haube 28, Sicherungslade aussen ziehbar",
+          not hit and SK.Z(KA["size"][2] - IN["panel_t"] - IN["depth"] - IN["free_behind"]) >= SK.Z(P.HOOD["w_front"] + P.HOOD["t"]),
+          ("(frei" if not hit else f"({hit}") + f"; Leitungen bis w {KA['size'][2] - IN['panel_t'] - IN['depth']:.0f}, "
+          f"Haube vorn bei w {P.HOOD['w_front'] + P.HOOD['t']:.0f})")
     check("C14-Ausschnitt in der Wanddicke des Pruefteils (1,5/2,0/2,5 mm)", IN["panel_t"] in IN["test_t"],
           f"({IN['panel_t']:.1f} mm, Ausschnitt {IN['cutout'][0]+IN['cutout_tol']:.1f} x "
           f"{IN['cutout'][1]+IN['cutout_tol']:.1f} mm)")
-    check("GX12: Wanddicke <= zulaessige Wand (ANNAHME 4 mm, messen)", KA["wall"] <= P.CONN["gx12"]["wall_max"],
-          f"({KA['wall']:.1f} <= {P.CONN['gx12']['wall_max']:.1f} mm, Loch Ø{P.CONN['gx12']['d']:.1f})")
+    g16 = P.CONN["gx16"]
+    check("GX16-8 (Rev. 10 gemessen): Wand <= Gewindelaenge - Mutter - nicht nutzbares Gewinde, D-Loch mit "
+          "Abflachung (Verdrehsicherung)", KA["wall"] <= g16["wall_max"] and g16["flat"] < g16["d"],
+          f"({KA['wall']:.1f} <= {g16['wall_max']:.1f} mm, Loch Ø{g16['d'] + g16['clear']:.1f} / "
+          f"{g16['flat'] + g16['clear']:.1f} mm)")
+    xt = P.CONN["xt60"]
+    web = xt["holes"] / 2.0 - xt["hole_d"] / 2.0 - xt["cut"][0] / 2.0
+    csk_touch = xt["cut"][0] / 2.0 - (xt["holes"] / 2.0 - xt["csk_d"] / 2.0)
+    check("XT60 (Rev. 10 gemessen): Ausschnitt >= 19 x 12 mm, Lochabstand 25, Steg Loch/Ausschnitt >= 1 mm",
+          xt["cut"][0] >= xt["cut_min"][0] and xt["cut"][1] >= xt["cut_min"][1] and web >= 1.0,
+          f"({xt['cut'][0]:.1f} x {xt['cut'][1]:.1f} mm, Steg {web:.2f} mm; Senkung Ø{xt['csk_d']:.1f} schneidet den "
+          f"Ausschnitt aussen auf {max(csk_touch, 0):.2f} mm an)")
+    CT_ = P.CTRL
+    dh = SK.dcdc_holes_uw()
+    db = SK.box(*SK.dcdc_box())
+    near = [k for k in placed if k.startswith(("22_", "23_", "25_", "28_", "00_netzteil", "00_lochraster",
+                                                "00_display")) and dist(db, placed[k]) < CT_["dcdc_air"] - 1e-6
+            and k != "22_steuerkasten"]
+    check("Rev. 10 DC/DC (gemessen 24 x 43, Ausleger 56, Loecher 47): 2 Augen M3 im Abstand 47, Freiraum "
+          "56 x 24 + 1 mm Luft frei", abs(dh[1][0] - dh[0][0] - CT_["dcdc_holes"]) < 1e-6 and not near,
+          f"(Freiraum {CT_['dcdc'][0]:.0f} x {CT_['dcdc'][1]:.0f} x {CT_['dcdc_h']:.0f} mm Bauteilhoehe ANNAHME; "
+          f"{near or 'frei'})")
     i_need = 1.25 * PS["i_in_230"]
     i2t = PS["inrush_230"] ** 2 * PS["inrush_ms"] * 1e-3 / 2.0
     check("Geraetesicherung T5A: Nennstrom >= 1,25 x Eingangsstrom (230 V), Einschaltstoss <= 0,3 I2t",
@@ -1009,6 +1068,13 @@ def main():
     i_olp = PS["olp"][1] * PS["i_out"]
     check("AWG 12 traegt die Netzteil-Strombegrenzung (140 %) dauernd; XT60 30 A",
           EL["dc_a"] >= i_olp and 30.0 >= i_olp, f"({i_olp:.1f} A <= {EL['dc_a']:.0f} A)")
+    pb = SK.perf_box()
+    hl = SK.perf_holes_uw()
+    check("Rev. 10 ESP32-Platine 40 x 60 (gemessen): 4 Abstandshalter M3 im Lochbild 34 x 54, USB-Seite vorn",
+          abs((pb[1] - pb[0]) - P.CTRL["perf"][0]) < 1e-6 and abs((pb[5] - pb[4]) - P.CTRL["perf"][1]) < 1e-6
+          and abs(max(u for u, _ in hl) - min(u for u, _ in hl) - P.CTRL["perf_holes"][0]) < 1e-6
+          and abs(max(w for _, w in hl) - min(w for _, w in hl) - P.CTRL["perf_holes"][1]) < 1e-6,
+          f"(Platine u {pb[0] - KA['x0']:.0f}-{pb[1] - KA['x0']:.0f}, Modul mittig ANNAHME)")
     eb = SK.esp_box()
     ant = SK.box(eb[0], eb[1], eb[2], eb[3], eb[5] - 8.0, eb[5])
     d_psu = dist(ant, placed["00_netzteil"])
@@ -1017,8 +1083,9 @@ def main():
              if placed[k].val().BoundingBox().xmax > eb[0] and placed[k].val().BoundingBox().xmin < eb[1]
              and placed[k].val().BoundingBox().zmax > eb[5] - 8 and placed[k].val().BoundingBox().zmin < eb[5]]
     edge = (KA["x0"] + KA["size"][0] - KA["wall"]) - eb[1]
-    check("ESP32-Antenne am Kastenrand (<= 5 mm zur Wand), >= 30 mm vom Netzteil, kein Metall darueber",
-          edge <= 5.0 and d_psu >= 30.0 and not metal, f"(Rand {edge:.1f} mm, Netzteil {d_psu:.0f} mm, "
+    check("ESP32-Antenne nahe am Kastenrand (<= 10 mm zur Wand; Rev. 10: Modul mittig auf der 40-mm-Platine), "
+          ">= 30 mm vom Netzteil, kein Metall darueber",
+          edge <= 10.0 and d_psu >= 30.0 and not metal, f"(Rand {edge:.1f} mm, Netzteil {d_psu:.0f} mm, "
           f"Metall darueber: {metal or 'keins'})")
     check("USB von aussen erreichbar: Buchse <= 3 mm hinter der Vorderwand, Oeffnung "
           f"{P.CTRL['usb_opening'][0]:.0f} x {P.CTRL['usb_opening'][1]:.0f} mm", P.CTRL["usb_set_back"] <= 3.0,
@@ -1033,7 +1100,7 @@ def main():
           f"({KA['vent_slot_w']:.1f} mm)")
     fan_inlet_z = P.AXIAL["einlauf_start"] - P.EINLAUFSCHUTZ["nozzle_len"]
     check("Warmluft nicht in den Ventilatoreinlass und nicht auf den ESP32: Abluft hinten, Netzteil hinten/innen",
-          KA["z0"] > fan_inlet_z and P.PSU["u1"] < P.CTRL["perf_u1"] - P.CTRL["perf"][0],
+          KA["z0"] > fan_inlet_z and P.PSU["u1"] < P.CTRL["perf_u1"] - P.CTRL["perf"][0],  # ESP32-Platine
           f"(Abluft Rueckwand z {KA['z0'] + KA['size'][2]:.0f}, Einlass z {fan_inlet_z:.0f}; Netzteil bis u "
           f"{P.PSU['u1']:.0f}, Lochraster ab u {P.CTRL['perf_u1'] - P.CTRL['perf'][0]:.0f})")
     print(f"  Abgestuetzte Masse {sw['m']:.2f} kg; Geraet {sb['m']:.2f} kg, Achshoehe {P.AXIS_HEIGHT:.0f} mm")
@@ -1053,41 +1120,57 @@ def main():
     check("Display, Flachkabel und Stecker vollstaendig im Kleinspannungsbereich: >= 10 mm zur 230-V-Haube 28, "
           "zum Einbaustecker und zu den Netzteilklemmen 1-3",
           min(d230.values()) >= 10.0, "(" + ", ".join(f"{n} {v_:.1f}" for n, v_ in d230.items()) + " mm)")
+    # Rev. 10: geneigtes Display (tilt_deg), Oeffnung in der Deckelplatte, Rampe vorn
     ou0, ou1, ow0, ow1 = g_["opening"]
-    gu0, gu1, gw0, gw1 = g_["glass"]
-    lip = min(ou0 - gu0, gu1 - ou1, ow0 - gw0, gw1 - ow1)
-    free = min((ou1 - ou0) - DI["active"][1], (ow1 - ow0) - DI["active"][0]) / 2.0
-    post_glass = min(abs(w - g_["wc"]) for _, w in g_["holes"]) - DI["post_d"] / 2.0 - (gw1 - gw0) / 2.0
-    check("Blende: Anzeige-/Touchflaeche frei (>= 0,3 mm Rand), Glaskante abgedeckt (>= 0,3 mm), Glas mit "
-          "0,3-1,0 mm Luft zur Blende (kein Druck), Pfosten neben dem Glas (>= 0,3 mm)",
-          free >= 0.3 and lip >= 0.3 and 0.3 <= DI["gap_glass"] <= 1.0 and post_glass >= 0.3,
-          f"(Rand {free:.2f}, Glas abgedeckt {lip:.2f}, Luft {DI['gap_glass']:.1f}, Pfosten/Glas {post_glass:.2f} mm)")
+    aa = DI["active"][1] / 2.0
+    ga_, gw_ = DI["glass"][1] / 2.0, DI["glass"][0] / 2.0
+    u_af = g_["uv"](-aa, 0.0)[0]
+    lip = u_af - ou0 - (g_["uv"](-ga_, 0.0)[0] - g_["uv"](-aa, 0.0)[0]) * 0.0
+    lip_far = ou0 - g_["uv"](-ga_, 0.0)[0]          # Glaskante hinten unter der Platte abgedeckt
+    free_far = u_af - ou0
+    free_w = (ow1 - ow0 - DI["active"][0]) / 2.0
+    lip_w = gw_ - (ow1 - ow0) / 2.0
+    post_glass = DI["holes"][0] / 2.0 - DI["post_d"] / 2.0 - gw_
+    check("Blende (Rev. 10, geneigt): Anzeige-/Touchflaeche frei (>= 0,3 mm), Glaskante hinten und seitlich "
+          "abgedeckt (>= 0,3 mm), hintere Glaskante 0,3-1,0 mm unter der Platte, Pfosten neben dem Glas (>= 0,3 mm)",
+          min(free_far, free_w) >= 0.3 - 1e-9 and min(lip_far, lip_w) >= 0.3 - 1e-9
+          and 0.3 <= DI["gap_glass"] <= 1.0 and post_glass >= 0.3 - 1e-9,
+          f"(frei {min(free_far, free_w):.2f}, abgedeckt hinten {lip_far:.2f} / seitlich {lip_w:.2f}, Luft "
+          f"{DI['gap_glass']:.1f}, Pfosten/Glas {post_glass:.2f} mm; Glas {DI['glass'][0]:.1f} ANNAHME)")
+    del lip
     v_l = overlap_volume(disp, placed["23_kastendeckel"])
     d_l = dist(disp, placed["23_kastendeckel"])
     others = [k for k in placed if k.startswith(("22_", "25_", "26_", "28_", "00_netzteil", "00_c14", "00_lochraster",
                                                  "00_dcdc", "00_display_stecker"))]
     d_o = min((dist(disp, placed[k]), k) for k in others)
-    check("Display liegt auf den Pfosten an, ohne Durchdringung; >= 3 mm zu allen Teilen im Kasten",
+    check("Display liegt auf den 4 Pfosten an, ohne Durchdringung; >= 3 mm zu allen Teilen im Kasten",
           d_l < 1e-3 and v_l < 1e-2 and d_o[0] >= 3.0, f"(Deckel {d_l:.3f} mm / {v_l:.3f} mm3; naechstes "
           f"{d_o[1]} {d_o[0]:.1f} mm)")
-    post_len = P.KASTEN["wall_top"] - g_["pcb_top"]
+    posts_ = SK.display_posts()
     eng = DI["screw_len"] - DI["pcb_t"]
-    check("Displayschrauben M2,5 x 6: Einschraubtiefe >= 3 mm, Kernloch tief genug, Deckel oben geschlossen",
-          eng >= 3.0 and post_len + DI["post_hole_into_lid"] >= eng + 0.5
-          and DI["post_hole_into_lid"] <= P.KASTEN["lid_t"] - 1.2,
-          f"(Einschraubtiefe {eng:.1f} mm, Kernloch {post_len + DI['post_hole_into_lid']:.1f} mm, Restwand oben "
-          f"{P.KASTEN['lid_t'] - DI['post_hole_into_lid']:.1f} mm)")
+    bore = SK.post_bore_len() - 1.0
+    top_rest = min(P.KASTEN["size"][1] - (g_["uv"](a_, g_["n_pcb"])[1] + (bore + 0.0) * math.cos(g_["t"])
+                                          + DI["post_hole_d"] / 2.0 * math.sin(g_["t"])) for a_, _, _ in posts_)
+    check("Displayschrauben M3 x 8 (Rev. 10, vorher M2,5): Einschraubtiefe >= 2 d in PETG, Kernloch tief genug, "
+          "Pfosten lang genug, Deckel oben geschlossen (>= 1,0 mm)",
+          eng >= 6.0 - 1e-9 and min(L for _, _, L in posts_) >= bore + 0.5 and top_rest >= 1.0,
+          f"(Einschraubtiefe {eng:.1f} mm, Kernloch {bore:.1f} mm, Pfosten {min(L for _, _, L in posts_):.1f}-"
+          f"{max(L for _, _, L in posts_):.1f} mm, Restwand oben {top_rest:.1f} mm)")
     path = SK.display_ribbon_path()
-    check("Flachkabel lang genug zum Abnehmen des Deckels (Weg + Anheben), Zugentlastung am Deckel, Stecker im Kasten",
+    check("Flachkabel 14-pol. lang genug zum Abnehmen des Deckels (Weg + Anheben), Zugentlastung am Deckel, "
+          "Wannenstecker 2 x 7 auf der ESP32-Platine",
           DI["ribbon_len"] >= path + DI["lift_reserve"],
-          f"({DI['ribbon_len']:.0f} mm >= {path:.0f} + {DI['lift_reserve']:.0f} mm; {DI['header_pins']}-polig Platzhalter)")
+          f"({DI['ribbon_len']:.0f} mm >= {path:.0f} + {DI['lift_reserve']:.0f} mm; Display {DI['header_pins']}-pol. 1 x 14)")
     ab = SK.display_ablesung()
-    sf_, st_ = ab["seated_flach"], ab["standing_flach"]
-    check("Ablesbarkeit flach im Deckel vom Bedienplatz (IPS-Panel ANNAHME): Blickwinkel <= 60 Grad, "
-          "Kennwerte >= 20', kleinster Text >= 16' (ISO 9241-303)", ab["ok_flach"],
-          f"(sitzend {sf_['theta']:.0f} Grad / {sf_['arcmin'][0]:.0f}' / {sf_['arcmin'][1]:.0f}', stehend "
-          f"{st_['theta']:.0f} Grad / {st_['arcmin'][0]:.0f}' / {st_['arcmin'][1]:.0f}'; Konsole 30 Grad: "
-          f"{ab['seated_konsole']['theta']:.0f} Grad)")
+    sg_, tg_ = ab["seated_geneigt"], ab["standing_geneigt"]
+    check(f"Ablesbarkeit, Display {DI['tilt_deg']:.0f} Grad zum Bediener geneigt (Panel IPS oder TN unbekannt): "
+          f"Blickwinkel <= {P.BEDIENPLATZ['view_max_tn_deg']:.0f} Grad (auch TN), Kennwerte >= 20', kleinster Text "
+          ">= 16' (ISO 9241-303); Rampe flacher als der Blick (vordere Anzeigekante sichtbar)",
+          ab["ok"] and ab["ramp_ok"],
+          f"(sitzend {sg_['theta']:.0f} Grad / {sg_['arcmin'][0]:.0f}' / {sg_['arcmin'][1]:.0f}', stehend "
+          f"{tg_['theta']:.0f} Grad / {tg_['arcmin'][0]:.0f}' / {tg_['arcmin'][1]:.0f}'; flach waeren es "
+          f"{ab['seated_flach']['theta']:.0f} / {ab['standing_flach']['theta']:.0f} Grad; Rampe {DI['ramp_deg']:.0f} < "
+          f"Blick {ab['elev_seated']:.0f} Grad)")
     from scripts import _kasten_waerme as KW_
     kw_n = KW_.rechnung(P.POWER["p_dc_w"])
     kw_o = KW_.rechnung(P.POWER_OVERSPEED["p_dc_w"])
@@ -1100,7 +1183,7 @@ def main():
           f"im Betrieb kuehlt der Netzteil-Luefter (Ausfall: Uebertemperaturschutz des Netzteils)")
     bbl = placed["23_kastendeckel"].val().BoundingBox()
     print(f"  Kastendeckel {bbl.xlen:.1f} x {bbl.zlen:.1f} x {bbl.ylen:.1f} mm, Display Mitte u {g_['uc']:.0f} / w "
-          f"{g_['wc']:.0f}, Ausschnitt {ou1 - ou0:.1f} x {ow1 - ow0:.1f} mm")
+          f"{g_['wc']:.0f}, Oeffnung {ou1 - ou0:.1f} x {ow1 - ow0:.1f} mm (mit Rampe)")
 
     # --- Rev. 6: Not-Aus-Platte (33) ---
     NP, NAU = P.NOTAUS_PLATTE, P.NOTAUS
@@ -1122,19 +1205,19 @@ def main():
           f"(Spiel {NP['clear']:.1f} mm, Rand {NP['rim_h']:.0f} mm hoch, Aussparung {NP['rim_gap']:.0f} mm)")
     CNx = P.CONN
     zones = dict(
-        USB=SK.lbox(P.CTRL["esp_u"] - 20, P.CTRL["esp_u"] + 20, P.CTRL["usb_v"] - 12, P.CTRL["usb_v"] + 12, -60, 0),
+        USB=SK.lbox(SK.esp_u() - 20, SK.esp_u() + 20, P.CTRL["usb_v"] - 12, P.CTRL["usb_v"] + 12, -60, 0),
         C14=SK.lbox(IN["u"] - 30, IN["u"] + 30, 0, IN["v"] + 25, KA["size"][2], KA["size"][2] + 60),
         XT60=SK.lbox(CNx["xt60"]["u"] - 15, CNx["xt60"]["u"] + 15, CNx["xt60"]["v"] - 12, CNx["xt60"]["v"] + 12,
                      KA["size"][2], KA["size"][2] + 60),
-        GX12=SK.lbox(CNx["gx12"]["u"] - 11, CNx["gx12"]["u"] + 11, CNx["gx12"]["v"] - 11, CNx["gx12"]["v"] + 11,
+        GX16=SK.lbox(CNx["gx16"]["u"] - 13, CNx["gx16"]["u"] + 13, CNx["gx16"]["v"] - 13, CNx["gx16"]["v"] + 13,
                      KA["size"][2], KA["size"][2] + 60))
     dz = {n: min(dist(z_, placed[k]) for k in ("33_notaus_platte", "00_notaus")) for n, z_ in zones.items()}
-    check("Not-Aus-Platte laesst USB, C14, XT60, GX12 (Stecker + Zugang) frei: >= 3 mm",
+    check("Not-Aus-Platte laesst USB, C14, XT60, GX16 (Stecker + Zugang) frei: >= 3 mm",
           min(dz.values()) >= 3.0, "(" + ", ".join(f"{n} {v:.0f}" for n, v in dz.items()) + " mm)")
     d_duct = (KA["size"][2] - NP["block_len"]) - (P.DUCT["segments"][0][2] + P.DUCT["len"])
     check("Nutblock im Kasten: nur aussen an der Wand angesetzt (Wand nicht geschwaecht), >= 5 mm vor dem Bodenkanal "
-          "(Leitungen zum GX12), unter dem GX12", d_duct >= 5.0 and K_block_top_ok(KA, CNx),
-          f"({d_duct:.0f} mm; Block bis v {KA['block'][1]:.0f}, GX12 ab v {CNx['gx12']['v'] - 6.1:.1f})")
+          "(Leitungen zum GX16), unter dem GX16", d_duct >= 5.0 and K_block_top_ok(KA, CNx),
+          f"({d_duct:.0f} mm; Block bis v {KA['block'][1]:.0f}, GX16 ab v {CNx['gx16']['v'] - (CNx['gx16']['d'] + CNx['gx16']['clear']) / 2:.1f})")
     na = sw["stab"]["notaus"]
     g, pa, ga = na["geraet"], na["platte"], na["geraet_alle"]
     check(f"Not-Aus: {NP['load_v']:.0f} N senkrecht + {NP['load_h']:.0f} N waagerecht (Bedienrichtung) am Pilz: "
@@ -1162,7 +1245,11 @@ def main():
     print("                    nur durch/mit Abnahme einer Elektrofachkraft, Pruefung nach Elektroschema Abschnitt 6")
     print("  [NICHT GEPRUEFT]  Temperaturen im Steuerkasten nur gerechnet (Abschnitt 13a, Luefterstrom ANNAHME);")
     print("                    im Dauerlauf messen")
-    print("  [NICHT GEPRUEFT]  Displaymasse ausser Anzeigeflaeche und Lochbild (Platine, Glas, Bauhoehe, Panel IPS?)")
+    print("  [NICHT GEPRUEFT]  Displaymasse: Querabstand der Loecher (55 ANNAHME), Glas, Bauhoehe, Panel IPS/TN;")
+    print("                    Platinenlaenge 118 mm (gemessen) gegen Foto (Loecher nahe am Rand, eher 108) pruefen")
+    print("  [NICHT GEPRUEFT]  ESP32-Modul: Groesse und Lage auf der 40 x 60-Platine (mittig ANNAHME) -> USB-Oeffnung")
+    print("  [NICHT GEPRUEFT]  Motor: axiale Lage von Flash-Anschluss und Reverse-Schalter am Reglerteil (ANNAHME")
+    print("                    ganze Hoehe); Ueberstand ueber Ø47 (ANNAHME 1 mm)")
     print("  [NICHT GEPRUEFT]  Masse/Lochbild Diffusorflansch und ADXL345-Platine (ANNAHME)")
     print("  [NICHT GEPRUEFT]  Plug and Play: Ausschnitt/Wanddicke Mini-Fit-Einbaustecker, Kontaktbelastbarkeit,")
     print("                    Derating des Tischnetzteils (ANNAHME), Kastentemperatur ohne Luefter messen")

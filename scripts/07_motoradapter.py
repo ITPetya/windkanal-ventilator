@@ -8,10 +8,14 @@ vier 3 mm hohen Augen um seine Befestigungsschrauben (4x M3 von hinten,
 Koepfe in der hohlen Statornabe Ø32). Zwischen den Augen bleibt ein 3 mm
 hoher Spalt: dort stroemt die Kuehlluft aus der Statornabe durch das
 Mittelfenster Ø16 radial an der Motorunterseite (integrierter Regler)
-entlang nach aussen. Durch das Mittelfenster laufen auch die Leitungen,
-und Flash-Anschluss / Reverse-Schalter auf der Gehaeuseunterseite sind
-nach Abnehmen von Schutzgitter und Heckkegel durch die Statornabe
-erreichbar. Temperatursensor (Rev. 3, Nachtrag): Durchgangsbohrung Ø6,2
+entlang nach aussen. Durch das Mittelfenster laufen auch die Leitungen.
+Rev. 10 (gemessen): Flash-Anschluss und Reverse-Schalter sitzen am Mantel
+des stehenden Reglerteils (17 mm), nicht an der Unterseite. Dieser liegt
+ganz im mitdrehenden Nabenmantel des Rotoradapters 05; 07 ist nur die
+Scheibe in der Statornabe und hat dort keine Wand fuer Fenster. Zugang
+vor dem Einbau oder bei abgenommenem Laufrad (Montageanleitung).
+Motorschrauben ISO 4762 M3 x 12: 3,0 mm Einschraubtiefe, Gewindetiefe
+gemessen 4 mm. Temperatursensor (Rev. 3, Nachtrag): Durchgangsbohrung Ø6,2
 zwischen zwei Augen fuer einen DS18B20 (wasserdichter Fuehler Ø6 oder
 TO-92), von hinten durch die hohle Statornabe eingeschoben, Spitze mit
 Waermeleitpaste an der Motorunterseite. Rev. 5: drei Nieren r 8-16 mm

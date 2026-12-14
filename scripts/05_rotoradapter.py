@@ -15,9 +15,10 @@ neu erzeugt. Aufgaben:
      Die Wellenbohrung ist deshalb eine Sackbohrung von hinten (Welle +
      1 mm Luft); vor ihr bleibt der Zapfen voll, so dass die Kopfsenkungen
      Ø6 auf Lochkreis 12 nirgends an die Bohrung grenzen (nur eine
-     Mittelbohrung Ø3 von vorn fuer den Auswuchtdorn, Wand 1,5 mm). Schrauben
-     M3 x 14 (vorhanden), Kopfsitz so tief, dass sie 2,5 mm in die Glocke
-     greifen (Gewindetiefe ANNAHME 3 mm, dahinter die Wicklung).
+     Mittelbohrung Ø3 von vorn fuer den Auswuchtdorn, Wand 1,5 mm).
+     Rev. 10: Gewindetiefe der Glocke gemessen 8 mm. Schrauben ISO 4762
+     M3 x 16, Kopfsitz so tief, dass sie 7,0 mm in die Glocke greifen
+     (min(2,5 d; 8 - 1,0 mm Reserve), dahinter die Wicklung).
   3. Nabenmantel Ø D_Nabe ueber der Motorglocke Ø47 bis kurz vor die
      Statornabe (durchgehende Nabenkontur). Wand 1,5 mm (nur Eigenfliehkraft,
      ca. 0,4 MPa). Am Mantelende ein

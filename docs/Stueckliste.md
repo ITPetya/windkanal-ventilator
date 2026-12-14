@@ -1,4 +1,4 @@
-# Stueckliste (Rev. 9)
+# Stueckliste (Rev. 10)
 
 > Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
 > Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
@@ -28,9 +28,8 @@ Netzteil GST360, Relais, Not-Aus-Taster und -Gehaeuse, Gummifuesse.
 238 mm ueber dem Tisch); daneben der **Steuerkasten 22** (ein Druckteil)
 mit **Kastendeckel 23**, ueber Schwalbenschwanz-Schiene und Rastarm
 werkzeuglos an die Fussplatte gesteckt. Teil 24 (Anschlussplatte)
-entfaellt, Kabelkanaele 25/26 je 4, Fuesse 29 je 8, **ein** Signalstecker
-(8-polig) statt der beiden GX12-3 und GX16-8 der Rev. 4. Neu: Einlaufduese
-31 und Einlaufgitter 32.
+entfaellt, Kabelkanaele 25/26 je 4, Fuesse 29 je 8, Signalstecker
+GX16-8 (bis Rev. 9 als GX12-8 gefuehrt) statt GX12-3 und GX16-8. Neu: Einlaufduese 31 und Einlaufgitter 32.
 **Rev. 5 Nachtrag:** Kanalbohrungen der FDM-Teile 01, 06, 09, 10, 16, 17,
 31, 32 um +0,15 mm vorgehalten (Pruefring-Messung, Bericht 11); Gitter
 09/32 mit flach aufliegenden Lamellen (druckbar, Verlust neu bewertet);
@@ -57,6 +56,14 @@ jetzt **Handkonstruktion H1** (2 Halbschalen, 6 x M3 x 8 + Mutter, Laschen
 seitlich) statt gerolltem Blech. Kastendeckel 23 mit **4,0-Zoll-
 Touchdisplay** (flach, Blende, 4 Pfosten, Rahmenrippen, Zugentlastung fuer
 das Flachkabel).
+**Rev. 10 (Messwerte):** Glockenschrauben jetzt **ISO 4762 M3 x 16** (7,0 mm
+Einschraubtiefe, Gewinde 8 mm tief), Motorschrauben M3 x 12 bleiben (3 mm von
+4 mm). Rundstecker **GX16-8** (bisher als GX12 gefuehrt), XT60 mit 25 mm
+Lochabstand, ESP32 auf seiner Lochrasterplatine 40 x 60 (kein eigenes
+Lochraster mehr) mit Wannenstecker 2 x 7, DC/DC auf 2 Augen M3 (Abstand 47).
+Kastendeckel 23: Display 4.0 TFT SPI um 18 Grad geneigt, Pfosten M3,
+Flachbandkabel 14-pol. Manschette Austrittsdiffusor als
+Kegelmantel-Abwicklung (Schablone `docs/pdf/Manschette_Schablone.pdf`).
 
 > **230-V-Verdrahtung im Steuerkasten (Einbaustecker -> Netzteil) nur durch eine
 > Elektrofachkraft oder unter ihrer Abnahme.** Vor dem ersten Einschalten
@@ -70,7 +77,7 @@ das Flachkabel).
 | 02 | Spinner | 1 | FDM (P2S) | PETG¹ | ISO 2768-m | 60 x 60 x 54 | 17,5 g | stehend, Spitze oben | Stuetzen in der Kuppel entfernen; Senkungen pruefen |
 | 03 | Nabe | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 39 | **48,6 g** (Rev. 2: 67,2 g) | beliebig | Entpulvern (9 Taschen, nach hinten offen); Nuten mit Pruefstueck 12 pruefen; Einsaetze (3x radial vorn, 3x hinten) |
 | 04 | Schaufel_Rotor | 9 | SLS | PA12 | ISO 2768-f | 49,3 x 30,1 x 28,8 | 5,00 g | beliebig | Entpulvern; Fuss mit Pruefstueck 13 pruefen; alle 9 aus einem Baujob (gleiche Masse) |
-| 05 | Rotoradapter | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 52,4 | **28,7 g** (Rev. 2: 42,1 g) | beliebig | Entpulvern (3 Taschen und Ringnut nach hinten offen, 9 Kuehlluft-Austritte und 6 Bypassschlitze frei); **Rev. 8:** Sackbohrung Ø4,05 (7 mm, von hinten) aufreiben, Mittelbohrung Ø3 von vorn frei; Magnet + Gegengewicht einkleben |
+| 05 | Rotoradapter | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 52,4 | **28,4 g** (Rev. 2: 42,1 g) | beliebig | Entpulvern (3 Taschen und Ringnut nach hinten offen, 9 Kuehlluft-Austritte und 6 Bypassschlitze frei); **Rev. 8:** Sackbohrung Ø4,05 (7 mm, von hinten) aufreiben, Mittelbohrung Ø3 von vorn frei; Magnet + Gegengewicht einkleben; **Rev. 10:** Kopfsenkungen 6,0 mm tief fuer M3 x 16 |
 | 06 | Stator_Heckmodul | 1 | FDM (P2S) | PETG | ISO 2768-m | 193 x 192 x 184 | 876,8 g | stehend, Gitterflansch unten | Einsaetze (4x Motoradapter, 3x radial Heckkegel, 6x Gitterflansch, 4x Staenderaugen); Kabel-Langloch, 6 Kuehlluft-Hutzen (Muendung und Durchtritt frei), Kernloecher ADXL345 entgraten |
 | 07 | Motoradapter | 1 | FDM (P2S) | PETG (bei > 60 °C im Probelauf: ASA oder SLS-PA12) | ISO 2768-m | 48 x 48 x 9 | 10,3 g | liegend, Augen oben | Bohrung Ø6,2 fuer DS18B20 frei |
 | 08 | Heckkegel | 1 | FDM (P2S) | PETG | ISO 2768-m | 60 x 60 x 74,8 | 22,9 g | stehend, Spitze oben | Senkungen pruefen |
@@ -87,8 +94,8 @@ das Flachkabel).
 | 19 | Zentrierlehre (Montagehilfe) | 1 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 150,3 x 150,3 x 23 | 43,6 g | Griffsteg unten | keine |
 | 20 | Ventilatortraeger | 1 | FDM (P2S) | PETG | ISO 2768-m | 199,9 x 130 x 8 | 181,5 g | liegend | 8 Einsaetze (4 Daempfer unten, 4 Zugentlastungen oben) |
 | 21 | Fussplatte | 1 | FDM (P2S) | PETG | ISO 2768-m | 215 x 167 x 16 | 292,9 g | Unterseite unten | 4 Einsaetze M3 (Daempfer unten); Schiene + Rastnocken fuer den Kasten |
-| 22 | Steuerkasten | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 77 | 475,2 g | Boden unten | 7 Einsaetze M3 (Deckel), 2 (Haube), 2 M4 (Shunt, erst Stufe 2); C14-Ausschnitt mit dem Pruefteil 30 abgestimmt; Rastarm-Schlitze frei halten |
-| 23 | Kastendeckel | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 26 | 258,8 g | Oberseite unten | Rev. 8: Displayausschnitt 61,5 x 95 mm mit Fase entgraten, Kernloecher Ø2,2 der 4 Pfosten frei; Aufkleber "230 V" |
+| 22 | Steuerkasten | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 77 | 474,9 g | Boden unten | 7 Einsaetze M3 (Deckel), 2 (Haube), 4 (ESP32-Platine), 2 (DC/DC), 2 M4 (Shunt, erst Stufe 2); Rev. 10: GX16-D-Loch, XT60 25 mm; C14-Ausschnitt mit dem Pruefteil 30 abgestimmt; Rastarm-Schlitze frei halten |
+| 23 | Kastendeckel | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 30 | 240,8 g | Oberseite unten | Rev. 10: Displayfeld mit Rampe 40 Grad (Ueberhang 50 Grad, ohne Stuetzen), Oeffnung mit Fase entgraten, Kernloecher Ø2,6 der 4 schraegen Pfosten frei; Aufkleber "230 V" |
 | 24 | *entfaellt (Rev. 5)* | - | - | - | - | - | - | - | Anschlussplatte: XT60 und GX16-8 sitzen in der Rueckwand des Steuerkastens |
 | 25 | Kabelkanal | 4 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 80 x 31,6 x 16 | 11,3 g | Boden unten | keine |
 | 26 | Kabelkanal_Deckel | 4 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) - Rasthaken in PLA bruchempfindlich | ISO 2768-m | 80 x 34,3 x 5,2 | 5,17 g | Oberseite unten | keine |
@@ -106,7 +113,7 @@ das Flachkabel).
 | 37 | Diffusorsattel_vorn (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 237 x 123,6 x 64 | 208,3 g | Grundplatte unten | 2 Fuesse 29; 2 Laschen mit Langloch Ø4,5 (Zwinge, Klebepad oder Holzschraube) |
 | 38 | Diffusorsattel_hinten (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 237 x 115,2 x 64 | 193,7 g | Grundplatte unten | wie 37; kegeliger Bogen = Anschlag nach vorn, Halteband (Kabelbinder) durch die Schlitze |
 | 39 | Unterlegplatte (Rev. 7) | 48 | FDM (P2S) | PETG | ISO 2768-m | Ø28 x 1 | 0,76 g | liegend | Loch Ø4,6; 3 je Fuss, 6 je Lasche (Nennhoehe), 12 zum Stellen |
-| 40 | Steuerkasten_24V (Rev. 9, Plug and Play) | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 77 | 477,8 g | Boden unten | statt 22 (und 28) bei Tischnetzteil GST280A24; Einbau-Stecker Mini-Fit Jr. statt C14, keine Netzteilaugen/Haubenaugen; 7 Einsaetze M3 (Deckel); Deckel 23 und Not-Aus-Platte 33 unveraendert |
+| 40 | Steuerkasten_24V (Rev. 9, Plug and Play) | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 77 | 477,4 g | Boden unten | statt 22 (und 28) bei Tischnetzteil GST280A24; Einbau-Stecker Mini-Fit Jr. statt C14, keine Netzteilaugen/Haubenaugen; 7 Einsaetze M3 (Deckel), 4 (ESP32-Platine), 2 (DC/DC); Deckel 23 und Not-Aus-Platte 33 unveraendert |
 | 41 | Warnschild_Berstgefahr (Rev. 9) | 1 | FDM (P2S) | PETG gelb + schwarz | ISO 2768-m | 96 x 62 x 1,6 | 8,5 g | flach | Filamentwechsel bei 1,0 mm; mit VHB auf das Containmentblech, Mitte in der Rotorebene |
 
 ¹ Alternative: SLA Tough-Resin. FDM/PETG als Standard, da auf dem P2S druckbar.
@@ -119,12 +126,11 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 
 | Bezeichnung | Anzahl | Stand | Bemerkung |
 |---|---|---|---|
-| **D-Power BULLET 4108-320** Brushless Motor & Regler System (Art.-Nr. BT4108320), KV 320, 2-6S, 40 A, max. 630 W, Ø47 x 35,9 mm, Welle Ø4, 196 g, Kabel 600 mm | **2** (1 Ersatz) | **vorhanden** (beide, Ersatzmotor gekauft) | Regler im Motor integriert, **kein separater ESC**. **Gemessen 12.12.2026:** Glocke 4 x M3 auf Lochkreis 12, Welle 6 mm vor der Stirn, Grundplatte 4 x M3 auf Lochkreis 25. Noch offen: Gewindetiefen, Laenge des stehenden Teils, Lage Flash-Anschluss/Reverse-Schalter (README "Motor vermessen") |
-| **ESP32-DevKit, klassisch** (ANNAHME ESP32-DevKitC V4, 38 Pins, 54,4 x 27,9 mm; `CTRL["esp_board"]`) + 2 Buchsenleisten 1 x 19 | 1 | **vorhanden/bestellt** (Buchsenleisten: kaufen) | Steuerung Stufe 1, Firmware `firmware/` (esp32dev, 4 MB); Masse messen (README "Kaufteile vermessen") |
-| Lochrasterplatine 50 x 70 mm + 4 Blechschrauben 2,5 x 6 | 1 | kaufen | ESP32, Widerstand 330 Ω, Schraubklemmen 5 mm (3-polig x 2), Rev. 8: Wannenstecker 2 x 6 fuer das Display |
-| **4,0-Zoll-Touchdisplay** (Anzeigeflaeche ca. 94,0 x 60,5 mm, 4 Loecher Ø3 auf 102,0 x 55,0 mm; **IPS-Panel** gewuenscht) | 1 | Maße bestaetigen (Freigabe Deckel 23 erst danach) | Kastendeckel 23, von innen an die Blende geschraubt. Platine, Glas, Bauhoehe, Pinzahl ANNAHME (`params.DISPLAY`, Messliste README) |
-| Kunststoffschraube **M2,5 x 6** (selbstschneidend fuer Thermoplaste) + 4 Scheiben M2,5 (0,5 mm) zum Einstellen | 4 + 4 | kaufen | Display an die Pfosten im Deckel |
-| Flachbandkabel **12-pol.** (Platzhalter), Raster 1,27 mm, **200 mm**, 2 x Pfostenbuchse 2 x 6 + Wannenstecker 2 x 6 + Kabelbinder 2,5 mm | 1 | kaufen | Display -> Lochrasterplatine; Pinzahl aus der Steuerungssoftware (`docs/Display-Konzept.md`) |
+| **D-Power BULLET 4108-320** Brushless Motor & Regler System (Art.-Nr. BT4108320), KV 320, 2-6S, 40 A, max. 630 W, Ø47 x 35,9 mm, Welle Ø4, 196 g, Kabel 600 mm | **2** (1 Ersatz) | **vorhanden** (beide, Ersatzmotor gekauft) | Regler im Motor integriert, **kein separater ESC**. **Gemessen 12.12.2026:** Glocke 4 x M3 auf Lochkreis 12, Welle 6 mm vor der Stirn, Grundplatte 4 x M3 auf Lochkreis 25. **Gemessen 14.12.2026:** Gewindetiefe Glocke 8 mm, Grundplatte 4 mm, Reglerteil ca. 17 mm, Flash-Anschluss / Reverse-Schalter am Mantel (90 / 190 Grad von den Kabeln). Offen: axiale Lage beider (Klaerungsliste A3) |
+| **ESP32 auf Lochrasterplatine 40 x 60 mm** (Rev. 10 gemessen: Befestigungsloecher 34 x 54, USB an einer 40-mm-Seite; Modul ANNAHME ESP32-DevKitC 54,4 x 27,9 mittig) + 4x ISO 4762 M3 x 6 | 1 | **vorhanden** (aufgebaut) | Steuerung Stufe 1, Firmware `firmware/` (esp32dev, 4 MB); zugleich die Lochrasterplatine: 330 Ω, Schraubklemmen, **gewinkelter Wannenstecker 2 x 7** fuer das Display an der inneren Laengskante. Abstandshalter mit Gewindeeinsatz M3 im Kasten |
+| **4,0-Zoll-Touchdisplay "4.0 TFT SPI 480X320 V1.1"** (rote Platine 118 x 62 mm, Anzeigeflaeche ca. 94,0 x 60,5 mm, 4 Loecher Ø3,2 auf 102 x 55 (quer ANNAHME), Stiftleiste 1 x 14, SD-Halter unbenutzt) | 1 | **vorhanden**; Querabstand der Loecher messen | Kastendeckel 23, um 18 Grad zum Bediener geneigt, von innen auf 4 Pfosten geschraubt |
+| Zylinderschraube **ISO 4762 M3 x 8** + 4 Scheiben M3 (zum Einstellen) | 4 + 4 | kaufen | Display an die Pfosten im Deckel (furcht in Kernloch Ø2,6) |
+| Flachbandkabel **14-pol.**, Raster 1,27 mm, **250 mm**; Buchsengehaeuse 1 x 14 (Raster 2,54) mit 14 Crimpkontakten; Pfostenbuchse 2 x 7; Wannenstecker 2 x 7 **gewinkelt**; Kabelbinder 2,5 mm | 1 | kaufen | Display -> ESP32-Platine |
 | Widerstand 330 Ω 0,25 W | 1 | **vorhanden/bestellt** | Signal GPIO25 -> Regler |
 | **Netzteil Mean Well LRS-350-24** (24 V, 14,6 A, 350 W, 215 x 115 x 30 mm, 0,76 kg) | 1 | **vorhanden/bestellt** | im Steuerkasten auf 4 Augen, 4 x **M4 x 8** + Scheiben 0,8 von unten, Kopf versenkt (Einschraubtiefe 2,2 mm <= 3 mm); **Schalter 115/230 V auf 230 V** |
 | **C14-Einbaustecker mit 2-pol. Netzschalter und Sicherungshalter 5 x 20**, Snap-in, Ausschnitt 47,2 x 27,5 mm, Flachstecker 4,8 x 0,8 | 1 | **vorhanden/bestellt** | Rueckwand Steuerkasten, liegend; Wanddicke mit Pruefteil 30 |
@@ -139,11 +145,11 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | Isolierte Gabelkabelschuhe M3,5 fuer 0,5-1,5 mm² / fuer 4-6 mm² | 5 / 2 | kaufen | Netzteilklemmen (L, N, FG, DC/DC-Zuleitung; AWG 12) |
 | Silikonlitze **AWG 12 (3,3 mm²)** rot/schwarz | je 0,3 m | **vorhanden/bestellt** | Netzteil Klemme 9/4 -> XT60 |
 | **XT60-Einbaubuchse** Amass XT60BE-F bzw. XT60E-F (genauer Typ nach Lieferung) mit **2 M3-Senkschrauben + Muttern** (Lieferumfang) | 1 | **vorhanden/bestellt** | Rueckwand Steuerkasten, Senkungen aussen (Ø3,1 / Ø6,7), Muttern innen; Masse `CONN["xt60"]` ANNAHME, nach Lieferung messen. Gegenstueck am Motorkabel |
-| Rundsteckverbinder **GX16-8** Einbaubuchse + Kabelstecker | 1 | **kaufen** (Rev. 10: GX16 statt GX12) | Rueckwand Steuerkasten; Stufe 1: Puls, GND; Stufe 2: I2C, Hall, 1-Wire, 3,3 V (Elektroschema 4.1). **Das Loch in der Rueckwand ist noch auf 12,2 mm gezeichnet** - s. Klaerungsliste B4 |
-| DC/DC-Wandler 24 -> 5 V, ≥ 1 A (ANNAHME 43 x 21 x 14 mm, `CTRL["dcdc"]`) | 1 | **vorhanden/bestellt** | in der Mulde im Steuerraum, Kabelbinder; Ausgang vor dem Aufstecken des ESP32 auf 5,0 V |
+| Rundsteckverbinder **GX16-8** Einbaubuchse + Kabelstecker | 1 | **vorhanden/bestellt** (GX16 3- bis 8-polig) | Rueckwand Steuerkasten; Stufe 1: Puls, GND; Stufe 2: I2C, Hall, 1-Wire, 3,3 V (Elektroschema 4.1) |
+| DC/DC-Wandler 24 -> 5 V (der vorhandene; Rev. 10 gemessen: Platine 24 x 43, Ausleger mit 2 Loechern M3 im Abstand 47, Laenge 56; Hoehe ANNAHME 15 mm) + 2x ISO 4762 M3 x 6 | 1 | **vorhanden** | auf 2 Augen mit Gewindeeinsatz im Steuerraum; Ausgang vor dem Anschluss der ESP32-Platine auf 5,0 V |
 | Mini-Flachsicherung **2 A** + Inline-Halter 0,5-1 mm² | 1 | kaufen | F2 in der DC/DC-Zuleitung |
 | Litze LiYY 0,5 mm² rot/schwarz | je 0,6 m | kaufen | DC/DC-Zuleitung und 5 V |
-| Litze LiYY 2 x 0,25 mm² bzw. LiYCY 2 x 0,25 geschirmt | 0,5 m + Laenge Kasten -> Ventilator | kaufen | Signal im Kasten und GX12-Kabel zum Regler-Signalkabel |
+| Litze LiYY 2 x 0,25 mm² bzw. LiYCY 2 x 0,25 geschirmt | 0,5 m + Laenge Kasten -> Ventilator | kaufen | Signal im Kasten und GX16-Kabel zum Regler-Signalkabel |
 | Kabelbinder 2,5 mm | 10 | kaufen | Zugentlastung an den Bruecken im Kastenboden und an den Kabelkanaelen (AWG 12), Wandler |
 | Aufkleber "Achtung 230 V" und "Netzteil vor dem ersten Einschalten auf 230 V stellen" | 1 / 2 | kaufen | Haube 28; neben dem Einbaustecker und auf dem Kastendeckel |
 | Gewindeeinsatz M3 x 5,7 mm (Heatset, Messing) | 66 (+6 Rev. 7) | **vorhanden/bestellt** | 6 Einlaufmodul + 17 Stator-Heckmodul + 6 Nabe + 8 Klemmring 14 + 8 Klemmring 15 + 8 Ventilatortraeger + 7 Kastendeckel + 2 Haube + 4 Fussplatte (Daempfer); dazu 14 fuer den Einlaufschutz (8 Duese Flansch + 6 Stirn) |
@@ -151,13 +157,14 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | Zylinderschraube M3 x 8 (+ Mutter M3 fuer die Kanaele) | 8 + 8; 2; 18 | **vorhanden/bestellt** | Kabelkanaele (2 je Kanal); Haube 28; Motoradapter in Statornabe 4, Schutzgitter 6 (Rev. 7: M3 x 12, s. unten), Daempfer oben 4, Zugentlastungen 4 |
 | Senkschraube M3 x 6 / M3 x 12 (ISO 10642) | 6 / 3 | **vorhanden/bestellt** | Spinner 3, Heckkegel 3 (radial) / Rotoradapter an Nabe |
 | Zylinderschraube M3 x 12 | 10 + 6 + 8 | **vorhanden/bestellt** | Einlauf/Stator-Heck 6, Motor an Motoradapter 4; Einlaufgitter auf Duese 6; Duese an Einlauf 8 |
-| Zylinderschraube M3 x 14 | 8 + 4 | **vorhanden/bestellt** | Einlauf-Vorderflansch + Krone 17 in Klemmring 15; Laufrad an Glockenstirn (Rev. 8: Lochkreis 12, Einschraubtiefe 2,5 mm, 0,4 N·m, Loctite 243) |
+| Zylinderschraube M3 x 14 | 8 | **vorhanden/bestellt** | Einlauf-Vorderflansch + Krone 17 in Klemmring 15 |
+| Zylinderschraube **ISO 4762 M3 x 16** (8.8) | 4 (+2) | kaufen | Rev. 10: Laufrad an Glockenstirn (Lochkreis 12, Einschraubtiefe 7,0 mm bei 8 mm Gewindetiefe, 0,4 N·m, Loctite 243); Laenge vor dem Einbau nachmessen, nicht laenger als 16,0 mm |
 | Schrauben Diffusorflansch M3 | 8 | **vorhanden/bestellt** | durch Krone 16 in Klemmring 14; Laenge = Diffusorflanschdicke + 8 mm (bei 6 mm: M3 x 14) |
 | Zylinderstift Ø3 x 12 (ISO 8734) | 2 + 2 | **vorhanden/bestellt** | Klemmring 15 / Krone 17 / Einlaufmodul; Einlaufduese |
 | **Silikonplatte 500 x 500 x 1,0 mm, 40 Shore A** | 1 | **vorhanden** (gekauft) | **Haut**: Streifen **38,2 x 467 mm** (462 mm + 5 mm Schaeftung), reicht fuer ca. 10 Streifen (Ersatz und Klebetest); 3 % Umfangs-, 7 % Axialvordehnung; nicht auf den Adern verklebt (Bericht 16.1) |
 | **Rev. 7 Austrittsdiffusor:** Zylinderschraube **ISO 4762 M3 x 12** (A2 oder 8.8) | 6 | kaufen | **ersetzen die 6x M3 x 8 am Schutzgitter 09**: durch Anschlussring 34 (3 mm) und Gitterflansch (4 mm) in die Einsaetze des Stator-Heckmoduls, Einschraubtiefe 5,0 mm (Einsatz 5,7, Sackloch 6,2) |
 | Zylinderschraube **ISO 4762 M3 x 10** + Gewindeeinsatz M3 x 5,7 | 6 + 6 | kaufen (Einsaetze: vorhanden) | Teilung Austrittsdiffusor 36 -> 35 (Flansch 36 5 mm, 5 mm im Einsatz) |
-| Silikonmanschette: **2 Streifen ca. 44 x 285 mm** aus dem Rest der Silikonplatte 500 x 500 x 1,0 mm (40 Shore A), Stoesse 15 mm ueberlappt, Sil-Poxy | 1 Ring | **vorhanden** (Restplatte) | Spalt Stutzen 34 / Muffe 35, lose Schlaufe +5 mm |
+| Silikonmanschette (Rev. 10): **2 Bogenteile, Kegelmantel-Abwicklung R 484,5 / 528,3 mm, Breite 43,8 mm, je 31,0 Grad** (Sehne aussen 282 mm) aus dem Rest der Silikonplatte 500 x 500 x 1,0 mm (40 Shore A; daneben Platz fuer 9 Hautstreifen), Stoesse 15 mm ueberlappt, Sil-Poxy | 1 Ring | **vorhanden** (Restplatte) | Spalt Stutzen 34 (Ø158,4) / Muffe 35 (Ø168,4), lose Schlaufe +5 mm; Schablone `docs/pdf/Manschette_Schablone.pdf` |
 | **Loesbarer Kabelbinder 7,6 x 750 mm** (wiederverwendbar) | 1 (+1) | kaufen | Manschette am Stutzen, werkzeuglos loesbar |
 | Kabelbinder 4,8 x 500 mm | 2 (+2) | kaufen | Manschette an der Muffe (zwei zusammengesteckt, Ø >= 175 mm) |
 | Dichtband 5 x 3 mm (wie Dichtnuten) | ca. 0,65 m | aus dem vorhandenen Band | Nut im Teilungsflansch 35 |
@@ -168,7 +175,7 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | Unterlegplatten 0,5-1 mm | nach Bedarf | kaufen | Hoehenausgleich unter den Fuessen 29 (Ausrichten der Kupplung) |
 | **Containmentblech H1 (Handkonstruktion, Rev. 8):** 2 Halbschalen aus Stahlblech **1,0 mm, S235JR oder verzinkt (DX51D+Z)**, Zuschnitt je **281,9 x 109 mm**, Laschen 20 mm 92° gekantet, je Lasche 3 x Ø3,5 (`konstruktion-hand/Containmentblech.stp`) | 2 | Blech **nachkaufen**: das vorhandene 530 x 110 mm reicht nur fuer eine Halbschale (2 x 281,9 = 564 mm) | Containment, Bericht Abschnitt 9/10, Berechnungen Kap. 7 |
 | Zylinderschraube **ISO 4762 M3 x 8** (8.8, verzinkt) + Sechskantmutter **ISO 4032 M3** | 6 + 6 | kaufen | Laschen des Containmentblechs, Koepfe oben; Schraubensicherung: Loctite 243 (Aenderungswunsch 12: M3 x 10 + DIN 985) |
-| **Loctite 243** (mittelfest) | 1 | kaufen | Glockenschrauben M3 x 14, Laschenschrauben Containment |
+| **Loctite 243** (mittelfest) | 1 | kaufen | Glockenschrauben M3 x 16, Laschenschrauben Containment |
 | Silberstahl **Ø3 x 100 mm** + Messingrohr **4 x 0,5 mm**, 7 mm lang | 1 + 1 | kaufen | Auswuchtdorn (Rev. 8: Rotoradapter ohne durchgehende Wellenbohrung), Montageanleitung Schritt 15 |
 | Schaumstoff-/Moosgummiband **5 x 3 mm, selbstklebend** | ca. 1,6 m | kaufen | Dichtnuten 5,5 x 1,5 an Krone 16, Einlaufmodul vorn und hinten |
 | Dichtmasse (z. B. Silikon) | wenig | kaufen | Kabel-Langloch aussen abdichten (Kuehlluftweg) |
@@ -198,19 +205,19 @@ Kaltgeraetekabel, ESP32, DC/DC, F2, XT60, GX16-8, Display). Begruendung:
 |---|---|---|---|
 | Doppelklebeband 3M VHB, 1,1 mm, ca. 96 x 62 mm | 1 | kaufen | Warnschild 41 auf das Containmentblech |
 | Klebefolie A4 (gelb oder weiss) fuer die Aufkleber-Vorlage | 1 | kaufen | `docs/pdf/Warnschild_Berstgefahr.pdf` |
-| Reedsensoren, Magnete Ø6 x 3, GX12-3 | - | *Konzept* | `docs/Konzept_Schutzkontakte.md`, noch nicht kaufen |
+| Reedsensoren, Magnete Ø6 x 3, GX16-3 | - | *Konzept* | `docs/Konzept_Schutzkontakte.md`, noch nicht kaufen |
 
 ### Stufe 2 (Messtechnik, spaeter)
 
-Platz, Befestigung und GX12-Pins sind im Steuerkasten und am Ventilator vorbereitet; fuer Stufe 1 wird nichts davon gebraucht.
+Platz, Befestigung und GX16-Pins sind im Steuerkasten und am Ventilator vorbereitet; fuer Stufe 1 wird nichts davon gebraucht.
 
 | Bezeichnung | Anzahl | Stand | Bemerkung |
 |---|---|---|---|
 | **INA226**-Modul + Shunt 20 A / 75 mV (ANNAHME Lochabstand 70 mm) + 2 Gewindeeinsaetze M4 | 1 | kaufen | Leistungsmessung; Mulde und Shunt-Augen im Kasten vorhanden |
-| Hall-Sensor, digital, 3,3-V-tauglich, z. B. **TI DRV5023 (SOT-23)** | 1 | kaufen | Tasche Ø3,4 in der Statornaben-Stirn (TO-92 passt nicht); GX12 Pin 6 |
+| Hall-Sensor, digital, 3,3-V-tauglich, z. B. **TI DRV5023 (SOT-23)** | 1 | kaufen | Tasche Ø3,4 in der Statornaben-Stirn (TO-92 passt nicht); GX16 Pin 6 |
 | Magnet NdFeB Ø2 x 2 mm + gleich schweres Gegengewicht | 1 + 1 | kaufen | Rotoradapter, gegenueberliegende Taschen |
 | ADXL345-Modul (GY-291 o. ae.) + 2 Blechschrauben 2,5 x 8 | 1 | kaufen | Sockel am Stator-Heckmodul, **I2C** an der GX16-8 (Pins 4/5); Lochbild ANNAHME |
-| DS18B20 (wasserdichter Fuehler Ø6 oder TO-92) + Waermeleitpaste + 4,7 kΩ | 1 | kaufen | im Motoradapter an der Motorunterseite; GX12 Pin 7 |
+| DS18B20 (wasserdichter Fuehler Ø6 oder TO-92) + Waermeleitpaste + 4,7 kΩ | 1 | kaufen | im Motoradapter an der Motorunterseite; GX16 Pin 7 |
 | Leitung LiYCY 8 x 0,25 geschirmt + GX16-8-Kabelstecker | Laenge Kasten -> Ventilator | kaufen (Stecker **vorhanden/bestellt**) | alle Stufe-2-Signale ueber die eine GX16-8 (Elektroschema 4.1) |
 
 Schraubenlaengen fuer Motor und Glocke: Lochbilder seit 12.12.2026
@@ -226,6 +233,6 @@ Not-Aus-Taster und -Gehaeuse, ATO-Sicherungen 20 A, Kabelverschraubungen. Ventil
 und Kanal haben getrennte Unterbauten; die Kanalseite (Diffusor, Krone 16,
 Klemmring 14) gehoert nicht zum Ventilator. Entfallen mit Rev. 5:
 Anschlussplatte 24, Gewindeeinsaetze M5 und Schrauben M5 x 12,
-Teilungsflansch-Schrauben, GX12-3 und GX16-8. Entfallen mit dem
+Teilungsflansch-Schrauben, GX16-3 und GX16-8. Entfallen mit dem
 Rev.-5-Nachtrag: Blechschrauben 2,2 x 6,5 am XT60 (jetzt M3-Senkschrauben
 aus dem Lieferumfang der Buchse).

@@ -557,17 +557,32 @@ MOTOR = dict(
     base_mount_pcd=25.0,      # mm, Lochkreis Grundplatte (Montageflaeche hinten), bestaetigt 12.12.2026
     base_mount_count=4,       # bestaetigt 12.12.2026
     base_mount_thread="M3",   # bestaetigt 12.12.2026
-    # --- weiter ANNAHMEN, am Motor messen ------------------------------
-    base_length=12.0,         # mm, ANNAHME: stehender hinterer Gehaeuseteil (Regler + Montageflaeche)
+    # --- gemessen 14.12.2026 (Rev. 10) ----------------------------------
+    base_length=17.0,         # mm, stehender hinterer Gehaeuseteil (Regler + Montageflaeche), gemessen 14.12.2026
+                              #    (vorher ANNAHME 12): nur Freigang, keine Formaenderung (Achslage aus body_length)
     base_od=47.0,             # mm, Ø stehender Teil
     shaft_rear=0.0,           # mm, Wellenstummel hinten
-    bell_screw_max_depth=3.0, # mm, ANNAHME: Gewindetiefe Glockenstirn (dahinter die Wicklung: nie durchschrauben)
-    base_screw_max_depth=3.0, # mm, ANNAHME: Gewindetiefe Grundplatte
-    flash_port_r=5.0,         # mm, ANNAHME: Lage Flash-Anschluss auf der Gehaeuseunterseite (Radius)
-    flash_port_deg=0.0,
-    reverse_switch_r=5.0,     # mm, ANNAHME: Lage Reverse-Schalter (Radius, 0 = mittig)
-    reverse_switch_deg=180.0,
+    bell_screw_max_depth=8.0, # mm, Gewindetiefe Glockenstirn, gemessen 14.12.2026 (dahinter die Wicklung: nie durchschrauben)
+    base_screw_max_depth=4.0, # mm, Gewindetiefe Grundplatte, gemessen 14.12.2026
+    # Flash-Anschluss und Reverse-Schalter (gemessen 14.12.2026): beide am MANTEL des stehenden Teils (nicht
+    # an der Stirn), Winkel im Uhrzeigersinn von den Kabeln, Blick auf die Unterseite. Die Kabel treten an der
+    # Unterseite axial aus, auf der Mitte zwischen zwei benachbarten Befestigungsloechern (Deutung von
+    # "rechtwinklig zu den unteren Loechern": senkrecht zur Verbindungslinie zweier Loecher, Bericht Abschnitt 21).
+    cable_exit_hole_offset_deg=45.0,   # Kabelaustritt gegen das naechste Befestigungsloch (Deutung, Bericht Abschnitt 21)
+    flash_port_cw_deg=90.0,   # gemessen: Flash-Anschluss 90 Grad im Uhrzeigersinn von den Kabeln
+    reverse_switch_cw_deg=190.0,   # gemessen: Reverse-Schalter 190 Grad im Uhrzeigersinn von den Kabeln
+    flash_port_r=23.5,        # mm, am Mantel (= base_od / 2)
+    reverse_switch_r=23.5,
+    side_axial=(0.0, 17.0),   # mm ab der Grundplatte: ANNAHME ganze Hoehe des Reglerteils (axiale Lage nicht gemessen)
+    side_protrusion=1.0,      # mm, Ueberstand von Anschluss/Schalter ueber den Mantel Ø47 (ANNAHME, messen)
 )
+# Lage im Modell (Rev. 10): Befestigungsloecher der Grundplatte bei 0/90/180/270 Grad (07, Winkel von +x nach +y).
+# Der Motor wird so eingesetzt, dass der Kabelaustritt zur Kabelstrebe zeigt (Strebe bei 180/Z_STATOR = 13,8 Grad):
+# naechste moegliche Lage 45 Grad. "Blick auf die Unterseite" = von hinten (+z) nach vorn: x rechts, y oben, der
+# Uhrzeigersinn ist dort die negative Drehrichtung des Modells.
+MOTOR["cable_exit_deg"] = MOTOR["cable_exit_hole_offset_deg"]
+MOTOR["flash_port_deg"] = (MOTOR["cable_exit_deg"] - MOTOR["flash_port_cw_deg"]) % 360.0      # = 315 Grad
+MOTOR["reverse_switch_deg"] = (MOTOR["cable_exit_deg"] - MOTOR["reverse_switch_cw_deg"]) % 360.0   # = 215 Grad
 
 
 
@@ -608,6 +623,10 @@ MOTOR_ADAPTER = dict(
     stator_bolt_count=4,
     counterbore_d=6.0,        # Kopfsenkung M3 (vorn)
     counterbore_depth=3.2,
+    # Rev. 10: Motor an 07: 4x ISO 4762 M3 x 12 von hinten; Klemmlaenge = Auge + Scheibe (9 mm) ->
+    # Einschraubtiefe 3,0 mm, Gewindetiefe gemessen 4,0 mm (Reserve 1,0 mm wie an der Glocke)
+    base_screw_len=12.0,
+    base_screw_reserve=1.0,
 )
 
 # Rev. 5: interner Kuehlstrom fuer Motor und Regler (Bericht Abschnitt 8a,
@@ -664,10 +683,13 @@ ROTOR_ADAPTER = dict(
     hub_bolt_count=3,
     hub_countersink_d=6.5,    # mm, Senkkopf buendig: die Glockenstirn liegt an der Platte
     bell_counterbore_d=6.0,   # mm, Kopfsenkung der Glockenschrauben im Zapfen (Kopf ISO 4762 M3: Ø5,5)
-    # Rev. 8: Glockenschrauben M3 x 14 (vorhanden) auf Lochkreis 12: Kopfsitz so tief, dass die
-    # Schraube nur bell_screw_engage in die Glocke greift (< Gewindetiefe, Wicklung dahinter)
-    bell_screw_len=14.0,      # mm, Zylinderschraube ISO 4762 M3 x 14
-    bell_screw_engage=2.5,    # mm, Einschraubtiefe in der Glocke (Gewindetiefe ANNAHME 3,0 - 0,5 Reserve)
+    # Rev. 10: Gewindetiefe der Glocke gemessen 8 mm. Einschraubtiefe = min(2,5 d, Gewindetiefe - Reserve);
+    # Reserve 1,0 mm = Laengentoleranz ISO 4762 (+-0,35) + Senkungsgrund SLS (+-0,2) + Gewindeauslauf (ca. 1 P
+    # = 0,5): die Schraubenspitze bleibt sicher vor dem Grund (Wicklung). Ergebnis 7,0 mm (2,3 d).
+    bell_screw_len=16.0,      # mm, Zylinderschraube ISO 4762 M3 x 16 (Rev. 8: M3 x 14 mit 2,5 mm)
+    bell_screw_engage=None,   # mm, wird unten berechnet
+    bell_screw_reserve=1.0,   # mm, Abstand Schraubenspitze / Gewindegrund (s. oben)
+    bell_screw_engage_d=2.5,  # Vorgabe Einschraubtiefe in d (Auftrag Rev. 10)
     shaft_tip_clear=1.0,      # mm, Luft Wellenende / Grund der Sackbohrung
     balance_hole_d=3.0,       # mm, Mittelbohrung von vorn bis zur Sackbohrung: Auswuchtdorn Ø3 (+ Huelse 4 x 0,5
                               # in der Wellenbohrung); Wand zu den Kopfsenkungen 1,5 mm (SLS-Mindestwand)
@@ -686,12 +708,14 @@ ROTOR_ADAPTER = dict(
 
 # Rev. 8: Glockenverschraubung (Nachweis Berechnungen Kap. 6)
 ROTOR_ADAPTER.update(
-    bell_torque_nm=0.4,       # Anzugsmoment M3 in die Glocke (ANNAHME: kurzes Gewinde 2,5 mm im Alu, mit Loctite 243)
+    bell_torque_nm=0.4,       # Anzugsmoment M3 in die Glocke (ANNAHME, mit Loctite 243; Rev. 10: 7 mm Gewinde, Wert bleibt)
     bell_mu=0.2,              # Reibwert PA12 / Alu (ANNAHME)
     bell_k_nut=0.2,           # Anzugsbeiwert (F_V = M / (K d))
     bell_tau_alu=100.0,       # MPa, Scherfestigkeit Glocke (ANNAHME Alu-Guss/-Knet, unterer Wert)
     i_peak_a=40.0,            # A, Dauerstrom = Strombegrenzung des Reglers (Anlauf, Bremsen)
 )
+ROTOR_ADAPTER["bell_screw_engage"] = min(ROTOR_ADAPTER["bell_screw_engage_d"] * 3.0,
+                                         MOTOR["bell_screw_max_depth"] - ROTOR_ADAPTER["bell_screw_reserve"])
 ROTOR_ADAPTER["bell_counterbore_depth"] = (ROTOR_ADAPTER["plug_len"] + ROTOR_ADAPTER["plate_t"]
                                            - (ROTOR_ADAPTER["bell_screw_len"] - ROTOR_ADAPTER["bell_screw_engage"]))
 
@@ -1038,7 +1062,10 @@ def psu_pin_u(n):
 # waagerecht in der Rueckwand neben dem Netzteil (Lade von aussen ziehbar)
 INLET = dict(
     cutout=(47.2, 27.5), cutout_tol=0.2,
-    frame=(50.0, 30.8), depth=29.7, free_behind=15.0,
+    frame=(50.0, 30.8),
+    depth_body=18.5,          # mm, Koerper hinter der Wand, gemessen 14.12.2026
+    depth=30.0,               # mm, mit Flachsteckern und Leitungen, gemessen 14.12.2026 (vorher ANNAHME 29,7)
+    free_behind=10.0,         # mm, frei hinter den Leitungen (Biegung, Kabelbinder), Rev. 10
     tab=(4.8, 0.8),
     panel_t=2.0,              # mm Wand am Ausschnitt (Pruefteil: 1,5 / 2,0 / 2,5)
     test_t=(1.5, 2.0, 2.5),
@@ -1052,86 +1079,109 @@ INLET = dict(
 HOOD = dict(u0=(psu_pin_u(3) + psu_pin_u(4)) / 2.0 - 1.0, u1=188.0, t=2.0,
             w_front=186.0, w_front_psu=PSU["w1"] - PSU["terminal_depth"] - 4.0, v_top=52.0)
 
-# Steuerraum (SELV, Bedienseite vorn): ESP32-DevKit auf Lochraster, DC/DC,
+# Steuerraum (SELV, Bedienseite vorn): ESP32 auf seiner Lochrasterplatine, DC/DC,
 # Reserve Stufe 2 (INA226 + Shunt, nur Befestigungspunkte)
+# Rev. 10 (gemessen 14.12.2026): ESP32 auf Lochrasterplatine 40 x 60 geloetet, Befestigungsloecher 34 x 54,
+# USB an einer 40-mm-Seite. Diese Platine ist zugleich die Lochrasterplatine (kein eigenes Teil mehr). Darauf
+# an der inneren Laengskante der Wannenstecker 2 x 7 (gewinkelt) fuer das Display-Flachkabel.
 CTRL = dict(
-    esp_board=(54.4, 27.9),   # ANNAHME ESP32-DevKitC V4 (38 Pins); anderes Board: hier aendern (Laenge, Breite)
+    esp_board=(54.4, 27.9),   # ANNAHME ESP32-DevKitC (Laenge in w, Breite in u), mittig zwischen den Loechern
     esp_pin_row=22.86,        # Reihenabstand der Stiftleisten (ANNAHME)
-    esp_u=217.5,              # Mitte; Brett laengs w, USB zur Vorderwand, Antenne hinten an der Aussenwand
+    esp_gap=2.5,              # mm, Modul ueber der Platine (Kunststoff der Stiftleiste, direkt geloetet; ANNAHME)
     usb_set_back=2.0,         # mm, USB-Buchse hinter der Wand-Innenseite
-    usb_opening=(12.0, 9.0),
-    perf=(50.0, 70.0),        # Lochrasterplatine (u, w), ANNAHME 50 x 70 Standard
-    perf_u1=231.5, perf_hole_edge=2.5, perf_hole_d=2.2, standoff_h=8.0,
-    header_h=8.5,             # Buchsenleiste
-    dcdc=(43.0, 21.0, 14.0),  # ANNAHME LM2596-Modul (u, w, Hoehe)
-    dcdc_uw=(157.0, 22.0),    # Mitte
+    usb_overhang=1.5,         # mm, USB-Buchse ragt ueber die Platinenkante (ANNAHME)
+    usb_opening=(16.0, 10.0), # mm, u x v: Lage des Moduls auf der Platine ANNAHME (mittig) -> Oeffnung +-2 mm
+    perf=(40.0, 60.0),        # mm, ESP32-Platine (u, w), gemessen 14.12.2026
+    perf_holes=(34.0, 54.0),  # mm, Lochabstand (u, w), gemessen 14.12.2026
+    perf_u1=232.0,            # Aussenkante der Platine (zur Bedienseite)
+    perf_hole_d=None,         # Gewindeeinsatz M3 (FASTENER_M3), s. unten
+    standoff_d=8.0, standoff_h=8.0,
+    perf_screw="Zylinderschraube ISO 4762 M3 x 6 in Gewindeeinsatz",
+    # Display-Stecker auf der ESP32-Platine: Wannenstecker 2 x 7 gewinkelt an der inneren Laengskante,
+    # Kragen ueber die Kante (Pins in den 6 mm neben dem Modul), Pfostenbuchse von -u gesteckt
+    plug_w=50.0,              # Mitte in w (zwischen den Loechern, 1,8 mm hinter dem DC/DC)
+    plug_size=(6.5, 25.4, 9.0),   # mm: Ueberstand ueber die Kante in -u, Laenge (w), Hoehe ueber der Platine
+    plug_idc=9.5,             # mm, Pfostenbuchse 2 x 7 vor dem Kragen (-u)
+    # DC/DC 24 -> 5 V (bleibt der vorhandene; gemessen 14.12.2026): Platine 24 x 43, zwei Befestigungsloecher
+    # auf seitlichen Auslegern, Lochabstand 47 in Laengsrichtung, mittig auf der Breite, Laenge mit Auslegern 56.
+    dcdc_board=(43.0, 24.0),  # mm, Platine L (u) x B (w)
+    dcdc_len_tabs=56.0,       # mm, mit Auslegern
+    dcdc_holes=47.0,          # mm, Lochabstand (M3)
+    dcdc_h=15.0,              # mm, Bauteilhoehe ueber der Platinenunterseite (ANNAHME: Speicherdrossel und Elko
+                              #    typischer 3-A-Module 12-15 mm; kein Datenblatt)
+    dcdc_boss_h=5.0,          # mm, Augen mit Gewindeeinsatz M3: Platine liegt 5 mm ueber dem Boden (Loetstellen, Luft)
+    dcdc_air=1.0,             # mm, Luft um den Freiraum 56 x 24
+    dcdc_uw=(161.0, 23.5),    # Mitte: hinter den Deckelbloecken der Vorderwand (bis w 10,5), damit er senkrecht herausgeht
+    dcdc=None,                # Huelle (u, w, Hoehe), s. unten
     ina=(23.0, 20.0),         # Reserve Stufe 2: INA226-Modul (ANNAHME)
     ina_uw=(160.0, 60.0),
     shunt_holes=((140.0, 100.0), (140.0, 170.0)),   # Reserve Shunt 20 A / 75 mV, Lochabstand 70 (ANNAHME)
 )
-CTRL["usb_v"] = (KASTEN["in_floor"] + CTRL["standoff_h"] + 1.6 + CTRL["header_h"] + 1.6 + 1.5)
+CTRL["dcdc"] = (CTRL["dcdc_len_tabs"], CTRL["dcdc_board"][1], CTRL["dcdc_boss_h"] + CTRL["dcdc_h"])
+CTRL["usb_v"] = (KASTEN["in_floor"] + CTRL["standoff_h"] + 1.6 + CTRL["esp_gap"] + 1.6 + 1.5)
 
 # Steckverbinder in der Rueckwand (Bedienseite, hinter dem Steuerraum):
-# Motorleistung nur ueber XT60, Signale nur ueber GX12-8
+# Motorleistung nur ueber XT60, Signale nur ueber GX16-8 (Rev. 10: gemessen, vorher als GX12 gefuehrt)
 CONN = dict(
-    # Rev. 5 Nachtrag: Amass XT60BE-F bzw. XT60E-F (Typ nach Lieferung), befestigt mit den
-    # mitgelieferten M3-Senkschrauben + Muttern (innen) statt Blechschrauben. Senkung aussen.
-    # Ausschnitt, Lochabstand, Wanddicke: ANNAHME (Zeichnung), nach Lieferung messen (README).
-    xt60=dict(u=204.0, v=62.0, cut=(16.2, 8.4), holes=23.0, hole_d=3.1, csk_d=6.7,
+    # XT60-Einbaubuchse, befestigt mit den mitgelieferten M3-Senkschrauben + Muttern (innen), Senkung aussen.
+    # Rev. 10 gemessen 14.12.2026: Lochabstand 25 mm, Ausschnitt mindestens 19 x 12 mm (+ 0,2 Spiel).
+    # Senkung Ø6,2 (Kopf real <= Ø6,0); sie beruehrt den Ausschnitt aussen auf 0,1 mm (Pruefskript).
+    xt60=dict(u=204.0, v=62.0, cut=(19.2, 12.2), cut_min=(19.0, 12.0), holes=25.0, hole_d=3.1, csk_d=6.2,
               csk_deg=90.0, wall_t=2.5, nut_af=5.5),
-    # ACHTUNG (Rev. 10, 14.12.2026): Der Signalstecker heisst jetzt
-    # GX16-8 statt GX12-8 (gleiche Pinbelegung, groesseres Gewinde).
-    # Das Loch hier ist noch auf 12,2 mm gezeichnet - ein GX16 braucht
-    # rund 16,2 mm. Der Wert wurde BEWUSST noch nicht geaendert: davon
-    # haengen gedruckte Teile ab (22, 40), und das Gewindemass ist am
-    # gelieferten Stecker noch nicht gemessen (Klaerungsliste B4).
-    # Der Schluesselname "gx12" bleibt, damit keine stille Umbenennung
-    # quer durch Skripte und Pruefungen laeuft.
-    gx12=dict(u=218.0, v=30.0, d=12.2, pins=8, wall_max=4.0),              # ANNAHME Loch 12,2, Wand <= 4 mm (messen)
+    # Rundstecker GX16-8 (gemessen 14.12.2026): Gewinde-Ø 16,5 mit Abflachung auf 14,5 (D-Loch, Verdrehsicherung),
+    # Gewindelaenge 8,5, Mutter 2,5, 2 mm Gewinde nicht nutzbar -> Wand hoechstens 4,0 mm. Abflachung oben
+    # (druckt als Bruecke). Pinbelegung unveraendert (Elektroschema).
+    gx16=dict(u=218.0, v=30.0, d=16.5, flat=14.5, clear=0.2, pins=8, thread_len=8.5, nut_t=2.5, unusable=2.0,
+              nut_d=22.0),        # nut_d: Ueberwurf-/Rundmutter innen (ANNAHME Ø22, Freiraum)
 )
+CONN["gx16"]["wall_max"] = CONN["gx16"]["thread_len"] - CONN["gx16"]["nut_t"] - CONN["gx16"]["unusable"]
 
 # ---------------------------------------------------------------------------
-# Rev. 8: 4,0-Zoll-Touchdisplay im Kastendeckel 23 (Kennwerte, Bestaetigung der Freigabe).
-# Flach im Deckel (Begruendung Bericht Abschnitt 10b, Pruefskript Abschnitt 13a), quer liegend:
-# lange Seite in w (von der Bedienseite aus links-rechts), Oberkante der Anzeige zur Ventilatorseite.
-# Gemessen/gegeben: Anzeigeflaeche und Lochbild. Alles andere ANNAHME (Messliste, README).
-# Display von innen gegen die Blende geschraubt: 4 Pfosten am Deckel, Platine liegt auf den
-# Pfosten, das Glas hat gap_glass Luft zur Blende (kein Druck auf das Glas).
+# Rev. 10: 4,0-Zoll-Touchdisplay im Kastendeckel 23, Modul "4.0 TFT SPI 480X320 V1.1" (Foto
+# docs/img/display_rueckseite.jpg). Quer liegend: lange Seite in w, Stiftleiste an der vorderen kurzen Seite
+# (w-, zur ESP32-Platine). Rev. 10: um tilt_deg zum Bediener (+u) geneigt, im Deckel versenkt: die hintere
+# Glaskante liegt knapp unter der Deckelplatte, vorn fuehrt eine Rampe (Sichtkante) auf die Glaskante.
+# Begruendung der Neigung: Bericht Abschnitt 10b, Pruefskript 13a. Display von innen auf 4 Pfosten
+# geschraubt (Pfosten senkrecht zur Displayebene), Glas mit gap_glass Luft zur Deckelplatte.
 # ---------------------------------------------------------------------------
 DISPLAY = dict(
-    name="4,0-Zoll-TFT mit Touch (Kennwerte, Freigabe bestaetigen)",
+    name="4,0-Zoll-TFT SPI 480 x 320 mit Touch (Modul \"4.0 TFT SPI 480X320 V1.1\")",
     active=(94.0, 60.5),      # mm, Anzeigeflaeche (gegeben), lange Seite in w
-    holes=(102.0, 55.0),      # mm, 4 Loecher Ø3 (gegeben)
-    hole_d=3.0,
-    # --- ANNAHMEN, am Display messen ---
-    pcb=(108.0, 62.0),        # mm, Platine (w x u) ANNAHME
+    holes=(102.0, 55.0),      # mm, Lochabstand laengs 102 gemessen 14.12.2026; quer 55 ANNAHME (messen)
+    hole_d=3.2,               # mm, gemessen (M3)
+    pcb=(118.0, 62.0),        # mm, rote Platine (w x u), gemessen 14.12.2026
     pcb_t=1.6,
-    glass=(96.0, 63.0),       # mm, Glas mit Touch, Aussenmass (w x u) ANNAHME (Pfosten Ø5 auf 102 muessen daneben passen)
+    glass=(95.5, 62.0),       # mm, Glas mit Touch, Aussenmass (w x u) ANNAHME "mittig" (Pfosten Ø5,8 auf 102 brauchen <= 95,6)
     glass_h=4.5,              # mm, Glas + Touch + Hintergrundbeleuchtung ueber der Platine ANNAHME
-    back_h=8.0,               # mm, Bauteile/Stiftleiste unter der Platine ANNAHME
+    back_h=3.0,               # mm, flache SMD-Bauteile und SD-Kartenhalter auf der Rueckseite (Foto; ANNAHME Hoehe)
+    sd_holder=(27.0, 29.0),   # mm, SD-Kartenhalter (w x u) an der hinteren kurzen Seite (Foto), unbenutzt, Platz frei
     mass_g=60.0,              # g ANNAHME
     power_w=1.0,              # W, Hintergrundbeleuchtung + Logik ANNAHME (aus dem 5-V-Wandler)
     t_max_c=60.0,             # Grad C, Betriebstemperatur obere Grenze ANNAHME (guenstige TFT: 60-70)
-    panel="IPS",              # ANNAHME: IPS (Blickwinkel +-80 Grad); bei TN nur bis ca. 40 Grad -> Konsole noetig
-    resolution=(480, 320),    # px ANNAHME
+    panel="unbekannt (IPS oder TN)",
+    resolution=(480, 320),    # px
     font_px=(40, 24),         # px, Ziffernhoehe Kennwerte / kleinster Text (Vorgabe an die Software)
-    header_pins=12,           # Platzhalter, Pinzahl aus der Steuerungssoftware (docs/Display-Konzept.md)
-    header_w_off=4.0,         # mm, Stiftleiste von der vorderen Platinenkante (w-) ANNAHME
+    header_pins=14,           # Stiftleiste 1 x 14 (T_IRQ ... VCC, Foto), Raster 2,54
+    header_edge=1.0,          # mm, Stiftleiste 1 mm vom Rand (gemessen), mittig an der kurzen Seite
+    header_h=14.0,            # mm, Stiftleiste + gesteckte Buchse 1 x 14 unter der Platine (ANNAHME)
+    tilt_deg=18.0,            # Grad, Neigung zum Bediener (Auftrag 15-20 Grad)
     # --- Konstruktion (Deckel) ---
-    center_uw=(190.0, 122.0), # Mitte, Kasten-lokal: Bedienseite, zwischen den Deckelrippen w 60 / 180
-    opening_margin=0.5,       # mm je Seite um die Anzeigeflaeche (Touchflaeche frei)
+    center_uw=(167.0, 116.0), # Mitte, Kasten-lokal: so weit nach -u, dass die Rampe vor den Deckelbloecken endet;
+                              #    w so, dass die Platine >= 10 mm vor der 230-V-Haube 28 liegt
+    opening_margin=0.3,       # mm je Seite um die Anzeigeflaeche (Touchflaeche frei)
     opening_chamfer=1.5,      # mm, 45-Grad-Fase aussen (Finger erreicht den Rand)
-    gap_glass=0.8,            # mm, Luft Glas / Blende (mit Scheiben M2,5 auf 0,3-1 mm einstellen)
-    post_d=5.0, post_hole_d=2.2,   # Pfosten, M2,5 selbstschneidend (Kunststoffschraube)
-    post_hole_into_lid=1.5,   # mm, Kernloch reicht so weit in die Deckelplatte (Deckel oben bleibt geschlossen)
-    screw="Kunststoffschraube M2,5 x 6 (selbstschneidend fuer Thermoplaste)", screw_len=6.0,
-    frame_t=2.0, frame_clear=1.0,  # Rahmenrippen um die Platine (ersetzen die Deckelrippen im Displayfeld)
-    # Zugentlastung Flachkabel: Steg zwischen zwei Pfosten am Deckel, Kabel als Schlaufe + Kabelbinder
-    relief_w=21.0, relief_bar=(3.0, 2.0), relief_v=54.0,
-    ribbon="Flachbandkabel 12-pol., Raster 1,27 mm (15,2 mm breit), 200 mm, 2 x Pfostenbuchse 2 x 6",
-    ribbon_len=200.0, ribbon_w=15.2,
-    plug_uw=(192.5, 40.0),    # Wannenstecker 2 x 6 auf der Lochrasterplatine (Streifen neben dem ESP32) ANNAHME
-    plug_size=(8.9, 25.4, 9.0),   # u x w x Hoehe
+    gap_glass=0.8,            # mm, Luft hintere Glaskante / Deckelplatte (mit Scheiben M3 auf 0,3-1 mm einstellen)
+    ramp_deg=40.0,            # Grad, Rampe vorn (Sichtkante): < Blickhoehe sitzend; Ueberhang beim Druck 50 Grad
+    ramp_t=2.0,
+    post_d=5.8, post_hole_d=2.6,   # Pfosten fuer M3 (Rev. 10, vorher M2,5): Kernloch 2,6 in PETG, Wand 1,6 mm
+    post_into_lid=1.5,        # mm, Pfosten reicht so weit (achsial) in die Deckelplatte
+    screw="Zylinderschraube ISO 4762 M3 x 8 (furcht sich in das Kernloch Ø2,6), Scheibe M3", screw_len=8.0,
+    frame_t=2.0, frame_clear=1.0,  # Rahmen um das Displayfeld (ersetzt dort die Deckelrippen)
+    # Zugentlastung Flachkabel: Steg vor der vorderen Rahmenwand, Kabel als Schlaufe + Kabelbinder
+    relief_w=24.0, relief_bar=(3.0, 2.0), relief_v=50.0,
+    ribbon="Flachbandkabel 14-pol., Raster 1,27 mm (17,8 mm breit), 250 mm; Display: Buchsengehaeuse 1 x 14 "
+           "(Crimpkontakte, Raster 2,54) auf die Stiftleiste; ESP32-Platine: Pfostenbuchse 2 x 7 auf den Wannenstecker",
+    ribbon_len=250.0, ribbon_w=17.8,
     lift_reserve=100.0,       # mm, Deckel so weit anheben, dass man den Stecker erreicht
 )
 # Bedienplatz (ANNAHME, fuer die Ablesbarkeit): Bediener an der Bedienseite (+x) des Kastens
@@ -1140,7 +1190,8 @@ BEDIENPLATZ = dict(
     dist_edge=350.0,                         # mm, Auge waagerecht vor der Kastenkante (Bedienseite)
     view_max_deg=60.0,                       # Grenze fuer IPS (Kontrast >= 10 bis ca. 80 Grad), mit Reserve
     char_min_arcmin=(20.0, 16.0),            # ISO 9241-303: >= 16', bevorzugt 20-22'
-    console_deg=30.0,                        # Vergleich: schraege Konsole
+    view_max_tn_deg=35.0,                    # Rev. 10: Grenze, die auch ein TN-Panel einhaelt (Kontrast/Farbumkehr
+                                             #    typ. ab 40-45 Grad von oben/unten), mit Reserve
 )
 # Lueftung Steuerkasten (Rev. 8, mit Display): Netzteil-Luefter + Schlitze
 KASTEN_WAERME = dict(
@@ -1559,6 +1610,15 @@ MANSCHETTE = dict(            # Rev. 7: Silikonmanschette Anschlussring -> Muffe
     slack=5.0,                # mm, Ueberlaenge der Schlaufe gegen die Sehne (lose, nie straff)
     n_strips=2,               # ein Streifen reicht nicht um den Umfang (Platte 500 mm)
     overlap=15.0,             # mm, Stoss ueberlappt, mit Sil-Poxy verklebt
+    # Rev. 10: Zuschnitt als Kegelmantel-Abwicklung (Kreisbogenring, scripts/_manschette.py), Umfang passt in
+    # der Mitte beider Kabelbinderzonen (vorher gerader Streifen auf den Muffenumfang: Falten am Stutzen)
+    edge=2.0,                 # mm, Rand ausserhalb der Binderzonen
+    plate=(500.0, 500.0),     # mm, Silikonplatte (Haut und Manschette aus einer Platte)
+    plate_margin=5.0,         # mm, Rand der Platte (Schnittkante)
+    kerf=2.0,                 # mm, Abstand zwischen zwei Zuschnitten
+    haut_strip=(38.2, 467.0), # mm, Hautstreifen der Kupplung (Montageanleitung 32c)
+    haut_strips_min=8,        # mindestens so viele Hautstreifen muessen neben der Manschette Platz haben
+                              #    (1 + Ersatz + Klebetests)
     tie_stutzen="loesbarer Kabelbinder 7,6 x 750 mm (werkzeuglos)",
     tie_muffe="Kabelbinder 4,8 x 500 mm (Ø >= 175 mm buendeln)",
     bump_n=50.0,              # N, Anstossen beim Vorbeigehen, waagerecht am hoechsten Punkt (ANNAHME)
@@ -1863,8 +1923,8 @@ PARTS = [
 # 12. Berechnungsdokumentation (docs/pdf, scripts/berechnungen.py)
 # ---------------------------------------------------------------------------
 
-REVISION = 9                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev9.pdf
-REVISION_LABEL = "Rev. 9 (Plug and Play 24 V, Adapter, Warnschild)"
+REVISION = 10                    # Revisionsnummer -> docs/pdf/Berechnungen_Rev10.pdf
+REVISION_LABEL = "Rev. 10 (Messwerte Motor, Kaufteile, Display; Manschette als Kegelabwicklung)"
 # Revisionsvergleich: Parameterdatei dieser Commits wird aus git gelesen
 REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e", 5: "0d1f9e1", 6: "9e81bbe"}
 
