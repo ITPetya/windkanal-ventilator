@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "Config.h"
+#include "DisplayLayout.h"
 #include "FanController.h"
 #include "ReleaseGate.h"
 #include "Types.h"
@@ -71,7 +72,13 @@ struct Screen {
   // --- Nachfrage (blinkendes Dialogfeld) ---
   bool prompt = false;
   bool prompt_reconfirm = false;
-  std::string prompt_title;  ///< "Freigabe anfordern von ..."
+  std::string prompt_title;  ///< "Freigabe anfordern"
+  /// Wer angefordert hat - eigene Zeile, nicht an den Titel geklebt.
+  /// In einer Zeile wurde daraus "Freigabe anfordern von Geraet
+  /// 192.168.1.42", und das ragte ueber den Rand des Dialogfelds
+  /// hinaus. Aufgefallen ist das an der Vorschau
+  /// (test/display_preview.sh), nicht am Geraet.
+  std::string prompt_who;
   std::string prompt_detail; ///< "noch 23 s"
   uint32_t prompt_seconds = 0;
   bool blink_on = false;     ///< aktueller Blinkzustand
@@ -110,6 +117,14 @@ struct DisplayInput {
 /// Zeile ist 28 px hoch, also neun Zeilen. Acht, damit unten Luft fuer
 /// die Seitenpunkte bleibt.
 constexpr int kLinesPerPage = 8;
+
+/// Kuerzt Text auf `max_chars` Zeichen und haengt bei Bedarf "..."
+/// an. Zaehlt Zeichen, nicht Bytes - sonst zerschnitte es ein
+/// Mehrbytezeichen in der Mitte, und auf der Anzeige stuende ein
+/// Kaestchen.
+std::string ellipsize(const std::string& text, std::size_t max_chars);
+
+using layout::kPromptMaxChars;
 
 class DisplayModel {
  public:

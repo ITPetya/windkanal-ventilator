@@ -28,6 +28,7 @@
 #include <cstdint>
 #include <string>
 
+#include "DisplayLayout.h"
 #include "DisplayModel.h"
 
 namespace wk {
@@ -49,12 +50,10 @@ struct TouchEvent {
 
 class DisplayPanel {
  public:
-  static constexpr int kWidth = 480;
-  static constexpr int kHeight = 320;
-  /// Hoehe eines Streifens. 480 x 40 x 2 = 38,4 kB. 80 Zeilen waeren
-  /// 76,8 kB fuer halb so viele SPI-Transfers - bei 5 Bildern je
-  /// Sekunde lohnt das nicht.
-  static constexpr int kBandHeight = 40;
+  // Geometrie aus DisplayLayout.h - geteilt mit der Vorschau.
+  static constexpr int kWidth = layout::kWidth;
+  static constexpr int kHeight = layout::kHeight;
+  static constexpr int kBandHeight = layout::kBandHeight;
 
   /// Startet Panel und Touch. `wanted` aus der Konfiguration
   /// ("auto", "ili9486", "st7796s"). Gibt false zurueck, wenn sich

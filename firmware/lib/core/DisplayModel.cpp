@@ -60,6 +60,28 @@ const KeyInfo kKeys[] = {
 
 }  // namespace
 
+std::string ellipsize(const std::string& text, std::size_t max_chars) {
+  if (max_chars == 0) return std::string();
+  // Zeichen zaehlen, nicht Bytes: Ein in der Mitte zerschnittenes
+  // Mehrbytezeichen wird auf der Anzeige zu einem Kaestchen.
+  std::size_t chars = 0;
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    if ((static_cast<unsigned char>(text[i]) & 0xC0) == 0x80) continue;
+    ++chars;
+  }
+  if (chars <= max_chars) return text;
+
+  const std::size_t keep = (max_chars > 3) ? (max_chars - 3) : max_chars;
+  std::size_t seen = 0;
+  std::size_t cut = text.size();
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    if ((static_cast<unsigned char>(text[i]) & 0xC0) == 0x80) continue;
+    if (seen == keep) { cut = i; break; }
+    ++seen;
+  }
+  return text.substr(0, cut) + "...";
+}
+
 const char* toString(StatusColor c) {
   switch (c) {
     case StatusColor::Off: return "off";
@@ -261,9 +283,14 @@ Screen DisplayModel::build(const DisplayInput& in, uint32_t t_ms) const {
   if (in.prompt.active) {
     s.prompt = true;
     s.prompt_reconfirm = in.prompt.is_reconfirm;
+    // Titel und Name getrennt: Zusammen ragten sie bei einer
+    // IP-Adresse ueber den Rand des Dialogfelds hinaus. Der Name wird
+    // ausserdem gekuerzt - lieber "Geraet 192.168...." als ein Wort,
+    // das halb im Rahmen verschwindet.
     s.prompt_title = in.prompt.is_reconfirm
                          ? std::string("Freigabe bestaetigen")
-                         : ("Freigabe anfordern von " + in.prompt.who);
+                         : std::string("Freigabe anfordern");
+    s.prompt_who = ellipsize(in.prompt.who, kPromptMaxChars);
     // Aufgerundet: Bei 0,4 s Rest soll dort "1 s" stehen und nicht
     // "0 s" - eine Null, bei der noch etwas geht, ist verwirrend.
     s.prompt_seconds = (in.prompt.remaining_ms + 999) / 1000;

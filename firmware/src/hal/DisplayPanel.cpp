@@ -6,6 +6,7 @@
 #include <Arduino.h>
 #include <LovyanGFX.hpp>
 
+#include "DisplayLayout.h"
 #include "Pins.h"
 
 namespace wk {
@@ -77,20 +78,11 @@ class Lcd : public lgfx::LGFX_Device {
 Lcd* g_lcd = nullptr;
 LGFX_Sprite* g_band = nullptr;
 
-// --- Farben ----------------------------------------------------------
-// Dunkler Grund: Der Kasten steht in einem Raum, in dem gemessen wird,
-// und eine helle Flaeche von 94 x 60 mm blendet beim Hinsehen.
-constexpr uint16_t kBg = 0x0000;        // schwarz
-constexpr uint16_t kFg = 0xFFFF;        // weiss
-constexpr uint16_t kMuted = 0x8410;     // grau - fuer Striche und Einheiten
-constexpr uint16_t kGood = 0x07E0;      // gruen
-constexpr uint16_t kWarn = 0xFD20;      // orange
-constexpr uint16_t kBad = 0xF800;       // rot
-constexpr uint16_t kInfo = 0x041F;      // blau
-
-constexpr int kStatusH = 46;
-constexpr int kLineH = 28;
-constexpr int kValuesTop = kStatusH + 6;
+// Geometrie und Farben kommen aus DisplayLayout.h - dieselben Zahlen
+// benutzt die Vorschau auf dem Rechner. Laegen sie zweimal da, waere
+// die Vorschau nach der ersten Aenderung eine Vorschau auf etwas
+// anderes.
+using namespace wk::layout;
 
 uint16_t colorOf(StatusColor c) {
   switch (c) {
@@ -115,19 +107,6 @@ void rgbOf(StatusColor c, uint8_t& r, uint8_t& g, uint8_t& b) {
     case StatusColor::Red:    r = 180; g = 0;   b = 0;   break;
     case StatusColor::Off:    r = 0;   g = 0;   b = 0;   break;
   }
-}
-
-/// Flaechen der beiden Schaltflaechen im Dialogfeld. Grosszuegig: Am
-/// Kasten wird mit dem Finger gedrueckt, nicht mit einem Stift, und
-/// unter Umstaenden mit Handschuhen.
-constexpr int kDlgX = 40, kDlgY = 70, kDlgW = 400, kDlgH = 180;
-constexpr int kBtnY = kDlgY + kDlgH - 70;
-constexpr int kBtnH = 56;
-constexpr int kBtnOkX = kDlgX + 20, kBtnOkW = 170;
-constexpr int kBtnNoX = kDlgX + kDlgW - 190, kBtnNoW = 170;
-
-bool inBox(int x, int y, int bx, int by, int bw, int bh) {
-  return x >= bx && x < bx + bw && y >= by && y < by + bh;
 }
 
 }  // namespace
@@ -358,14 +337,21 @@ void DisplayPanel::drawPrompt(const Screen& s) {
   for (int i = 0; i < 3; ++i) {
     g_lcd->drawRect(kDlgX + i, kDlgY + i, kDlgW - 2 * i, kDlgH - 2 * i, accent);
   }
-  g_lcd->fillRect(kDlgX + 4, kDlgY + 10, kDlgW - 8, 54, kBg);
+  g_lcd->fillRect(kDlgX + 4, kDlgY + 8, kDlgW - 8, 78, kBg);
   g_lcd->setTextSize(2);
   g_lcd->setTextColor(accent, kBg);
-  g_lcd->setCursor(kDlgX + 14, kDlgY + 14);
+  g_lcd->setCursor(kDlgX + 14, kDlgY + 12);
   g_lcd->print(s.prompt_title.c_str());
+  if (!s.prompt_who.empty()) {
+    // Eigene Zeile. In einer Zeile mit dem Titel ragte der Name ueber
+    // den Rand des Dialogfelds hinaus.
+    g_lcd->setTextColor(kFg, kBg);
+    g_lcd->setCursor(kDlgX + 14, kDlgY + 34);
+    g_lcd->print(s.prompt_who.c_str());
+  }
   g_lcd->setTextSize(3);
   g_lcd->setTextColor(kFg, kBg);
-  g_lcd->setCursor(kDlgX + 14, kDlgY + 40);
+  g_lcd->setCursor(kDlgX + 14, kDlgY + 62);
   g_lcd->print(s.prompt_detail.c_str());
 }
 

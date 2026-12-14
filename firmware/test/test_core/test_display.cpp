@@ -277,8 +277,58 @@ void run_display_tests() {
     const Screen s = m.build(in, 0);
     CHECK(s.prompt);
     CHECK(!s.prompt_reconfirm);
-    CHECK(s.prompt_title.find("192.168.1.42") != std::string::npos);
+    // Der Name steht in prompt_who, nicht im Titel - s. "Der Name
+    // passt ins Dialogfeld".
+    CHECK(s.prompt_who.find("192.168.1.42") != std::string::npos);
     CHECK(s.prompt_seconds == 47);
+  }
+
+  WK_CASE("Der Name passt ins Dialogfeld") {
+    Config cfg;
+    DisplayModel m(cfg);
+    DisplayInput in;
+    in.release = ReleaseState::Requested;
+    in.prompt.active = true;
+    in.prompt.who = "Geraet 192.168.1.42";
+    in.prompt.remaining_ms = 47000;
+    const Screen s = m.build(in, 0);
+    // Titel und Name stehen getrennt. Zusammen in einer Zeile ragten
+    // sie ueber den Rand des Dialogfelds hinaus - aufgefallen an der
+    // Vorschau, nicht am Geraet.
+    CHECK(s.prompt_title == "Freigabe anfordern");
+    CHECK(s.prompt_who == "Geraet 192.168.1.42");
+    CHECK(s.prompt_title.size() <= layout::kPromptMaxChars);
+    CHECK(s.prompt_who.size() <= layout::kPromptMaxChars);
+  }
+
+  WK_CASE("Ein zu langer Name wird gekuerzt, nicht abgeschnitten") {
+    Config cfg;
+    DisplayModel m(cfg);
+    DisplayInput in;
+    in.prompt.active = true;
+    in.prompt.who = "Messrechner im Labor zwei neben dem Fenster hinten";
+    const Screen s = m.build(in, 0);
+    CHECK(s.prompt_who.size() <= layout::kPromptMaxChars);
+    // Mit Punkten, damit sichtbar ist, dass etwas fehlt.
+    CHECK(s.prompt_who.size() >= 3);
+    CHECK(s.prompt_who.substr(s.prompt_who.size() - 3) == "...");
+  }
+
+  WK_CASE("Gekuerzt wird nach Zeichen, nicht nach Bytes") {
+    // Ein in der Mitte zerschnittenes Mehrbytezeichen wird auf der
+    // Anzeige zu einem Kaestchen.
+    const std::string lang = "Messplatz Ã¼" "ber dem Kanal, hinten links im Raum";
+    const std::string kurz = ellipsize(lang, 20);
+    CHECK(kurz.size() <= lang.size());
+    // Kein angeschnittenes Folgebyte am Ende (vor den Punkten).
+    const std::string ohne = kurz.substr(0, kurz.size() - 3);
+    CHECK(ohne.empty() ||
+          (static_cast<unsigned char>(ohne[ohne.size() - 1]) & 0xC0) != 0x80);
+  }
+
+  WK_CASE("Kurze Namen bleiben unveraendert") {
+    CHECK(ellipsize("Handy", 20) == "Handy");
+    CHECK(ellipsize("", 20).empty());
   }
 
   WK_CASE("Die Nachbestaetigung ist als solche erkennbar") {
