@@ -11,7 +11,7 @@
 
 #set document(
   title: "Berechnungsdokumentation Windkanal-Ventilator, Rev. " + str(d.revision),
-  author: "Windkanal-Ventilator (automatisch erzeugt)",
+  author: "Projekt Windkanal (automatisch erzeugt)",
   keywords: ("params:" + d.params_hash, "rev:" + str(d.revision), "commit:" + d.commit),
 )
 #set text(lang: "de", size: 9.5pt)
@@ -153,7 +153,9 @@
   #v(3cm)
   #text(size: 24pt, weight: "bold")[Berechnungsdokumentation]
   #v(2pt)
-  #text(size: 15pt)[Axialventilator für einen Schul-Windkanal (Kanal Ø150)]
+  #text(size: 15pt)[Projekt Windkanal – Turbine: Axialventilator für einen kleinen saugenden Windkanal (Kanal Ø150)]
+  #v(2pt)
+  #text(size: 10pt)[Status BETA · Lizenz CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software)]
   #v(1.2cm)
   #text(size: 12pt)[#d.revision_label]
   #v(1cm)
@@ -176,7 +178,7 @@
   eigenen Commit nicht kennen). Maßgebend für die Zuordnung ist die Kennung der Parameterdatei.
 
   Jeder Nachweis folgt dem Schema Aufgabe – gegeben – gesucht – Formel (mit Quelle) – Einsetzen – Ergebnis –
-  Bewertung. Annahmen sind gelb markiert und in Kapitel 15 gesammelt. Handrechnungen, keine FEM/CFD.
+  Bewertung. Annahmen sind gelb markiert und in Kapitel 16 gesammelt. Handrechnungen, keine FEM/CFD.
 ]
 
 #outline(depth: 1, indent: auto)

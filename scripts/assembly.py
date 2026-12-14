@@ -155,6 +155,10 @@ def main():
         part("00_containment_muttern", "Containment_Muttern_M3", "Kaufteil", "STAHL", 9,
              ch["00_containment_muttern"], 0.0, purchased=True, color=(0.25, 0.25, 0.27, 1.0),
              group="containment"),
+        # Rev. 9: Warnschild "Berstgefahr" auf dem Containmentblech in der Rotorebene (geklebt, gebogen)
+        part("41_warnschild_berstgefahr", "Warnschild_Berstgefahr", "FDM", "PETG", 9,
+             load_part_module(SCRIPTS / "41_warnschild_berstgefahr.py").build_montiert(), 0.0,
+             color=(0.98, 0.78, 0.0, 1.0), group="containment"),
         part("01_einlaufmodul", "Einlaufmodul", "FDM", "PETG", 10,
              m["01_einlaufmodul"].build(), A["einlauf_start"]),
         part("09_schutzgitter", "Schutzgitter", "FDM", "PETG", 11,

@@ -1,0 +1,12 @@
+{
+  "_hinweis": "Kennlinien der Antriebe als Gerade p = p0 (1 - Q/Q0) mit Spanne niedrig/hoch. ANNAHME aus typischen Datenblattwerten (Rohrventilatoren, PC-Luefter) bzw. aus Schub und Duesenflaeche abgeschaetzt (EDF, Vollgas). Fuer eine bessere Abschaetzung die Kennlinie des eigenen Geraets eintragen. Q0 in m3/s, p0 in Pa.",
+  "DN100 Lueftungsrohr und Rohrventilator": {"art": "Rohrventilator DN100 (Halbradial, 230 V)", "q0": [0.042, 0.069], "p0": [150, 300], "quelle": "Datenblaetter Rohrventilatoren DN100: 150-250 m3/h frei blasend, 150-300 Pa"},
+  "DN125 Lueftungsrohr und Rohrventilator": {"art": "Rohrventilator DN125", "q0": [0.069, 0.111], "p0": [200, 400], "quelle": "Datenblaetter DN125: 250-400 m3/h, 200-400 Pa"},
+  "DN150 Lueftungsrohr und Rohrventilator": {"art": "Rohrventilator DN150", "q0": [0.111, 0.167], "p0": [250, 450], "quelle": "Datenblaetter DN150: 400-600 m3/h, 250-450 Pa"},
+  "EDF 70 mm": {"art": "EDF 70 mm, 6S, Vollgas", "q0": [0.20, 0.26], "p0": [3000, 4500], "quelle": "Schub 20-26 N, Duesenflaeche ca. 30 cm2: v = sqrt(T/(rho A)) ca. 75-85 m/s, Q0 = v A, p0 ca. rho/2 v^2"},
+  "EDF 80 mm": {"art": "EDF 80 mm, 6S, Vollgas", "q0": [0.25, 0.33], "p0": [3000, 4500], "quelle": "Schub 25-35 N, Duesenflaeche ca. 40 cm2"},
+  "EDF 90 mm": {"art": "EDF 90 mm, 6S-8S, Vollgas", "q0": [0.33, 0.45], "p0": [3500, 5000], "quelle": "Schub 30-45 N, Duesenflaeche ca. 50 cm2"},
+  "EDF 120 mm": {"art": "EDF 120 mm, 12S, Vollgas", "q0": [0.65, 0.85], "p0": [4500, 6000], "quelle": "Schub 80-95 N, Duesenflaeche ca. 85 cm2"},
+  "PC-Luefter 120 mm": {"art": "PC-Luefter 120 x 120 x 25", "q0": [0.03, 0.05], "p0": [20, 75], "quelle": "Datenblaetter: 110-180 m3/h, 2-7,6 mmH2O (Hochdruck-Modelle bis ca. 75 Pa)"},
+  "PC-Luefter 140 mm": {"art": "PC-Luefter 140 x 140 x 25", "q0": [0.04, 0.07], "p0": [15, 60], "quelle": "Datenblaetter: 140-250 m3/h, 1,5-6 mmH2O"}
+}

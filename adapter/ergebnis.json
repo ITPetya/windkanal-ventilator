@@ -1,0 +1,335 @@
+[
+ {
+  "name": "DN100 Lueftungsrohr und Rohrventilator",
+  "art": "Rohrventilator DN100 (Halbradial, 230 V)",
+  "v": [
+   4.101560484062783,
+   6.685183471005608
+  ],
+  "q": [
+   0.041015604840627835,
+   0.0668518347100561
+  ],
+  "unterdruck": [
+   5.644761443412635,
+   14.995951029224907
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": false,
+  "quelle": "Datenblaetter Rohrventilatoren DN100: 150-250 m3/h frei blasend, 150-300 Pa",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_DN100_Lueftungsrohr_und_Rohrventilator",
+  "volumen_cm3": 171.9599148951058,
+  "masse_g": 218.3890919167844,
+  "dv": 0.0002349561204744503,
+  "ok": true,
+  "hoehe": 97.66655690703757,
+  "halbwinkel": 29.999999999999996,
+  "grenze": 30.0,
+  "uebergang": 49.66655690703757,
+  "form": "rund_aussen",
+  "d": 99.0,
+  "bbox": [
+   190.0,
+   190.0,
+   97.66655690703757
+  ]
+ },
+ {
+  "name": "DN125 Lueftungsrohr und Rohrventilator",
+  "art": "Rohrventilator DN125",
+  "v": [
+   6.643200616755547,
+   10.57644472333803
+  ],
+  "q": [
+   0.06643200616755549,
+   0.10576444723338033
+  ],
+  "unterdruck": [
+   14.808193737279176,
+   37.53416509864427
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": false,
+  "quelle": "Datenblaetter DN125: 250-400 m3/h, 200-400 Pa",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_DN125_Lueftungsrohr_und_Rohrventilator",
+  "volumen_cm3": 159.6054796015219,
+  "masse_g": 202.6989590939328,
+  "dv": 0.0002321331243370235,
+  "ok": true,
+  "hoehe": 76.0159218124266,
+  "halbwinkel": 29.999999999999996,
+  "grenze": 30.0,
+  "uebergang": 28.015921812426598,
+  "form": "rund_aussen",
+  "d": 124.0,
+  "bbox": [
+   190.0,
+   190.0,
+   76.0159218124266
+  ]
+ },
+ {
+  "name": "DN150 Lueftungsrohr und Rohrventilator",
+  "art": "Rohrventilator DN150",
+  "v": [
+   10.360758026735468,
+   15.344684328709368
+  ],
+  "q": [
+   0.1036075802673547,
+   0.1534468432870937
+  ],
+  "unterdruck": [
+   36.01889738490025,
+   79.00658118053786
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": false,
+  "quelle": "Datenblaetter DN150: 400-600 m3/h, 250-450 Pa",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_DN150_Lueftungsrohr_und_Rohrventilator",
+  "volumen_cm3": 159.3517746162034,
+  "masse_g": 202.3767537625783,
+  "dv": 0.00023123694334501718,
+  "ok": true,
+  "hoehe": 68.0,
+  "halbwinkel": 10.411953035418392,
+  "grenze": 30.0,
+  "uebergang": 20.0,
+  "form": "rund_aussen",
+  "d": 149.0,
+  "bbox": [
+   190.0,
+   190.0,
+   68.0
+  ]
+ },
+ {
+  "name": "EDF 70 mm",
+  "art": "EDF 70 mm, 6S, Vollgas",
+  "v": [
+   19.126945695097273,
+   24.7346421469649
+  ],
+  "q": [
+   0.19126945695097278,
+   0.24734642146964905
+  ],
+  "unterdruck": [
+   122.75483354276525,
+   205.28566085896026
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": false,
+  "quelle": "Schub 20-26 N, Duesenflaeche ca. 30 cm2: v = sqrt(T/(rho A)) ca. 75-85 m/s, Q0 = v A, p0 ca. rho/2 v^2",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_EDF_70_mm",
+  "volumen_cm3": 172.717427200285,
+  "masse_g": 219.35113254436195,
+  "dv": 0.00023584871653891174,
+  "ok": true,
+  "hoehe": 111.6779615171072,
+  "halbwinkel": 29.999999999999996,
+  "grenze": 30.0,
+  "uebergang": 70.2779615171072,
+  "form": "rund_innen",
+  "d": 74.0,
+  "bbox": [
+   190.0,
+   190.0,
+   111.6779615171072
+  ]
+ },
+ {
+  "name": "EDF 80 mm",
+  "art": "EDF 80 mm, 6S, Vollgas",
+  "v": [
+   23.740047070166067,
+   31.09749949638929
+  ],
+  "q": [
+   0.23740047070166073,
+   0.31097499496389297
+  ],
+  "unterdruck": [
+   189.10826209927043,
+   324.4877387531957
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": true,
+  "quelle": "Schub 25-35 N, Duesenflaeche ca. 40 cm2",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_EDF_80_mm",
+  "volumen_cm3": 170.04928651292443,
+  "masse_g": 215.96259387141401,
+  "dv": 0.00023394174238977646,
+  "ok": true,
+  "hoehe": 103.01770747926282,
+  "halbwinkel": 29.999999999999996,
+  "grenze": 30.0,
+  "uebergang": 61.61770747926282,
+  "form": "rund_innen",
+  "d": 84.0,
+  "bbox": [
+   190.0,
+   190.0,
+   103.01770747926282
+  ]
+ },
+ {
+  "name": "EDF 90 mm",
+  "art": "EDF 90 mm, 6S-8S, Vollgas",
+  "v": [
+   30.998459779210012,
+   41.564935296248656
+  ],
+  "q": [
+   0.3099845977921002,
+   0.4156493529624866
+  ],
+  "unterdruck": [
+   322.42416457835134,
+   579.6976897915016
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": true,
+  "quelle": "Schub 30-45 N, Duesenflaeche ca. 50 cm2",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_EDF_90_mm",
+  "volumen_cm3": 166.6271604590953,
+  "masse_g": 211.61649378305106,
+  "dv": 0.00023648767085063246,
+  "ok": true,
+  "hoehe": 94.35745344141844,
+  "halbwinkel": 29.999999999999996,
+  "grenze": 30.0,
+  "uebergang": 52.95745344141843,
+  "form": "rund_innen",
+  "d": 94.0,
+  "bbox": [
+   190.0,
+   190.0,
+   94.35745344141844
+  ]
+ },
+ {
+  "name": "EDF 120 mm",
+  "art": "EDF 120 mm, 12S, Vollgas",
+  "v": [
+   57.10320977376681,
+   72.51150229337935
+  ],
+  "q": [
+   0.5710320977376682,
+   0.7251150229337936
+  ],
+  "unterdruck": [
+   1094.1286577584765,
+   1764.2541916666864
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": true,
+  "quelle": "Schub 80-95 N, Duesenflaeche ca. 85 cm2",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_EDF_120_mm",
+  "volumen_cm3": 159.5120080288744,
+  "masse_g": 202.58025019667048,
+  "dv": 0.0002357070779621157,
+  "ok": true,
+  "hoehe": 73.87669132788527,
+  "halbwinkel": 29.999999999999996,
+  "grenze": 30.0,
+  "uebergang": 26.97669132788527,
+  "form": "rund_innen",
+  "d": 125.0,
+  "bbox": [
+   190.0,
+   190.0,
+   73.87669132788527
+  ]
+ },
+ {
+  "name": "PC-Luefter 120 mm",
+  "art": "PC-Luefter 120 x 120 x 25",
+  "v": [
+   2.7997946782796372,
+   4.74448367892377
+  ],
+  "q": [
+   0.02799794678279638,
+   0.047444836789237714
+  ],
+  "unterdruck": [
+   2.630266293077029,
+   7.5531005469089365
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": false,
+  "quelle": "Datenblaetter: 110-180 m3/h, 2-7,6 mmH2O (Hochdruck-Modelle bis ca. 75 Pa)",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_PC_Luefter_120_mm",
+  "volumen_cm3": 203.82840608151696,
+  "masse_g": 258.8620757235265,
+  "dv": 7.291450580747146e-05,
+  "ok": true,
+  "hoehe": 66.65629998951408,
+  "halbwinkel": 29.999999999999996,
+  "grenze": 30.0,
+  "uebergang": 29.574767539238586,
+  "form": "quadrat",
+  "d": 120.0,
+  "bbox": [
+   190.0,
+   190.0,
+   66.65630008951408
+  ]
+ },
+ {
+  "name": "PC-Luefter 140 mm",
+  "art": "PC-Luefter 140 x 140 x 25",
+  "v": [
+   3.4884800313545816,
+   6.275735187072898
+  ],
+  "q": [
+   0.03488480031354582,
+   0.06275735187072899
+  ],
+  "unterdruck": [
+   4.08338035212577,
+   13.215286152754668
+  ],
+  "v_zul": 29.90108525950364,
+  "begrenzen": false,
+  "quelle": "Datenblaetter: 140-250 m3/h, 1,5-6 mmH2O",
+  "k_kanal": 1434.073726414264,
+  "zeta": 0.05,
+  "datei": "adapter_PC_Luefter_140_mm",
+  "volumen_cm3": 235.8941330100384,
+  "masse_g": 299.5855489227488,
+  "dv": 0.0001876242701367169,
+  "ok": true,
+  "hoehe": 61.44920762744793,
+  "halbwinkel": 19.481233250585916,
+  "grenze": 30.0,
+  "uebergang": 20.0,
+  "form": "quadrat",
+  "d": 140.0,
+  "bbox": [
+   190.0,
+   190.0,
+   61.449207727447934
+  ]
+ }
+]

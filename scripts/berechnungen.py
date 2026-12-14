@@ -120,6 +120,9 @@ QUELLEN_LISTE = {
     "VDI": "VDI-Waermeatlas, 11. Aufl., Springer 2013 (Waermebilanz durchstroemter Gehaeuse, Auftriebslueftung).",
     "Konvention": "Konstruktionsregel des Projekts (params/parameters.py, Kommentar an der Stelle).",
     "SovranKlomp": "Sovran, G.; Klomp, E. D.: Experimentally determined optimum geometries for rectilinear diffusers with rectangular, conical or annular cross-section. In: Fluid Mechanics of Internal Flow, Elsevier, Amsterdam 1967, S. 270-319.",
+    "MeanWellGST": "Mean Well: GST280A-SPEC (2026-04-03) und GST220A-SPEC (2024-10-30), Tischnetzteile 24 V (Nennstrom, Schutzschaltungen, Einschaltstrom, Stecker, Derating).",
+    "Molex": "Molex: Mini-Fit Jr. 5557/5559, Gehaeuse 39-01-2060 und 39-01-2066 (Kontaktbelastbarkeit je Polzahl und Querschnitt, Kontaktwiderstand).",
+    "EN1506": "DIN EN 1506:2007 Lueftung von Gebaeuden - Luftleitungen und Formstuecke aus Blech mit rundem Querschnitt - Masse (Einsteckenden d1).",
     "Timoshenko": "Timoshenko, S. P.; Gere, J. M.: Theory of Elastic Stability. 2. Aufl., McGraw-Hill, New York 1961, Kap. 7 (Knicken von Ringen und Boegen).",
 }
 
@@ -315,8 +318,8 @@ def build(R):
         .formel('c_"M" = Q / A_"M" = Q / (b dot h)', "Bohl") \
         .ein(f'c_"M" = {v(Qd, 3, "m3/s")} / ({v(W["mess_b"], 3, "m")} dot {v(W["mess_h"], 3, "m")})') \
         .erg(f'c_"M" = {v(WK["v_mess"], 1, "m/s")}') \
-        .bew("Schulwindkanal: 20-30 m/s ueblich", 20 <= WK["v_mess"] <= 35,
-             "Im ueblichen Bereich fuer Schulversuche (Tragfluegel, Fahrzeugmodelle).")
+        .bew("kleiner Windkanal: 20-30 m/s ueblich", 20 <= WK["v_mess"] <= 35,
+             "Im ueblichen Bereich fuer Versuche mit kleinen Modellen (Tragfluegel, Fahrzeugmodelle).")
     c_k = WK["v_kanal"]
     k.nachweis("Geschwindigkeit und Staudruck im Kanal Ø150", "Wie schnell stroemt die Luft im Kanal am "
                "Ventilator, und welcher Staudruck geht am Austritt verloren?") \
@@ -958,7 +961,7 @@ def build(R):
                 "ja" if t_air <= x["grenze_c"] else "NEIN", x["quelle"]] for kk, x in TG.items()],
               fuss=f"Raumtemperatur {f(tu, 0)} °C (ANNAHME). Der Motoradapter (PETG) liegt an der Motorunterseite: Grenze 60 °C, "
                    "darueber ASA oder SLS-PA12 (Inbetriebnahme Schritt 5).")
-    k.annahme(f"Raumtemperatur {f(tu, 0)} °C", "Schulraum im Sommer")
+    k.annahme(f"Raumtemperatur {f(tu, 0)} °C", "Raum im Sommer")
     k.annahme("Waermeformbestaendigkeit (HDT) aus den Datenblaettern, Betriebsgrenze ca. 10-15 K darunter",
               "HDT gilt fuer Kurzzeit unter Biegelast; Dauerbetrieb unbelasteter Teile",
               "HDT-Werte der tatsaechlich gekauften Filamentchargen im Datenblatt pruefen")
@@ -1194,6 +1197,96 @@ def build(R):
     k.text("230-V-Verdrahtung nur durch oder unter Abnahme einer Elektrofachkraft; Pruefung nach DIN VDE 0701-0702 "
            "(docs/Elektroschema.md Abschnitt 6). Diese Rechnung ist eine Bemessung, keine Pruefung.")
 
+    # --- Rev. 9: Variante Plug and Play (externes Tischnetzteil, Steuerkasten 40) ---
+    from scripts import _plugplay as PPm
+    PP = P.PLUGPLAY
+    pr = PPm.rechnung()
+    lf, Rw = pr["last"], pr["r"]
+    k.text("Rev. 9, Variante Plug and Play: Statt Netzteil LRS-350-24, C14 und Haube 28 im Kasten speist ein "
+           "fertiges Tischnetzteil (Schutzklasse I, CE) ueber einen Einbau-Stecker in der Rueckwand von Steuerkasten 40. "
+           "Im Geraet gibt es keine 230 V mehr. Der Not-Aus-Zwischenstecker auf Platte 33 sitzt vor dem Tischnetzteil. "
+           "Elektronik, Deckel 23 mit Display und Steckverbinder zum Ventilator sind gleich (Elektroschema Abschnitt 8).",
+           titel="Variante Plug and Play (Rev. 9)")
+    k.tabelle(f"Tischnetzteile im Vergleich {Q('MeanWellGST')}", ["", "GST220A24-R7B", "GST280A24-C6P"], [
+        ["Nennstrom / Nennleistung", f"{f(P.PSU_VERGLEICH[0]['i'], 1)} A / {f(P.PSU_VERGLEICH[0]['p'], 0)} W",
+         f"{f(P.PSU_VERGLEICH[1]['i'], 2)} A / {f(P.PSU_VERGLEICH[1]['p'], 0)} W"],
+        ["Last Nennpunkt / pessimistisch / 1,2 n (Probelauf)"] +
+        [" / ".join(f"{f(nt['ausl'][k_] * 100, 0)} %" for k_ in ("nenn", "pessimistisch", "ueberdrehzahl")) for nt in pr["netzteile"]],
+        ["Ueberlast", "105-135 %, Hiccup", "105-135 %, Hiccup"],
+        ["Ueberspannung / Uebertemperatur", "Abschalten / Abschalten, selbst zurueck", "Abschalten / Abschalten, neu einschalten"],
+        ["Eingang / Ableitstrom", "C14, Schutzklasse I / 0,75 mA", "C14, Schutzklasse I / 1,5 mA"],
+        ["Ausgangsstecker", "4-pol. Mini-DIN (KPPX-4P), 2 x 7,5 A je Pol", "Mini-Fit Jr. 6-pol. (3 Kontakte je Pol)"],
+        ["Masse, Gewicht", "210 x 85 x 46 mm, 1,1 kg", "220 x 95 x 46 mm, 1,25 kg"],
+        ["Preis (netto/brutto, 12/2026)", f"ca. {f(P.PSU_VERGLEICH[0]['price'][0], 0)} / {f(P.PSU_VERGLEICH[0]['price'][1], 0)} EUR",
+         f"ca. {f(P.PSU_VERGLEICH[1]['price'][0], 0)} / {f(P.PSU_VERGLEICH[1]['price'][1], 0)} EUR"],
+        ["Eignung", "nein: 1,2 n braucht 119 %", "**ja**"]],
+        fuss="Lasten aus Kap. 4 (P_DC Motor) + Steuerung 2 W + Display 1 W. Waehlen: GST280A24-C6P. Bezug in Deutschland "
+             "ueber Elektronik-Distributoren (Mean Well, CE, EN 62368-1); Preise schwanken.")
+    g280 = pr["netzteile"][1]
+    k.nachweis("Tischnetzteil GST280A24: Leistung mit Reserve", "Reicht das Tischnetzteil im Dauerbetrieb mit Reserve "
+               "und kurzzeitig fuer den Probelauf mit 1,2 n?") \
+        .g('P_"N"', lf["nenn"], "W", "Nennpunkt + Elektronik", 0).g('P_"1,2n"', lf["ueberdrehzahl"], "W", "Probelauf", 0) \
+        .g('P_"NT"', PP["p_out"], "W", "GST280A24", 0) \
+        .g('T_"voll"', PP["t_full_load_c"], "°C", "Volllast bis", 0, annahme=("Tischnetzteil Volllast bis 40 °C", "aus der Derating-Kurve abgelesen", "Datenblatt-Kurve pruefen, Netzteil frei auf den Tisch legen")) \
+        .such("Auslastung") \
+        .formel('P_"N"/P_"NT" <= "0,7" , quad P_"1,2n"/P_"NT" <= 1', "MeanWellGST") \
+        .ein(f'{v(lf["nenn"], 0, "W")}/{v(PP["p_out"], 0, "W")} = {v(g280["ausl"]["nenn"], 2)} , quad {v(lf["ueberdrehzahl"], 0, "W")}/{v(PP["p_out"], 0, "W")} = {v(g280["ausl"]["ueberdrehzahl"], 2)}') \
+        .erg(f'"Auslastung" {v(g280["ausl"]["nenn"] * 100, 0)} " %" ("Dauer") , {v(g280["ausl"]["ueberdrehzahl"] * 100, 0)} " %" ("Probelauf")') \
+        .bew("Dauer <= 70 %, Probelauf <= 100 %", g280["ok"],
+             "Der Motor laeuft mit Rampe an (Firmware); der Ladestrom der Reglerkondensatoren wird durch die "
+             "Anstiegszeit des Netzteils (bis 2 s) begrenzt. Einschaltstrom netzseitig max. 95 A (Kaltstart), "
+             "fuer Not-Aus-Zwischenstecker (16 A) und Leitungsschutzschalter B16 unkritisch.")
+    fz = pr["fuse"]
+    k.nachweis("Sicherung F3 im 24-V-Zweig (Plug and Play)", "Welche Sicherung schuetzt Einbau-Stecker und Leitungen "
+               "im Kasten, und warum ueberhaupt eine Sicherung?") \
+        .g('I_"max"', pr["i"]["ueberdrehzahl"], "A", "1,2 n bei 24 V - 3 %", 2) \
+        .g('I_"Kontakt"', PP["contact_a"], "A", "Mini-Fit Jr. je Kontakt", 1, annahme=("Mini-Fit Jr. 8 A je Kontakt bei 6 Kontakten, 16 AWG", "Molex-Tabelle 9 A bei 2-3 Kontakten, abgemindert", "Datenblatt des gelieferten Stiftkontakts")) \
+        .g('I_"OLP"', fz["i_olp"], "A", "135 % Netzteil", 2) \
+        .such("Nennstrom I_F") \
+        .formel('"1,25" I_"max" <= I_F <= min(3 I_"Kontakt", I_"Kabel", I_"Litze")', "VDE", "Molex") \
+        .ein(f'{v(fz["i_min"], 1, "A")} <= I_F <= min({v(fz["i_kontakte"], 0)}, {v(fz["i_kabel"], 0)}, {v(fz["i_litze"], 0)}) "A"') \
+        .erg(f'I_F = {v(PP["fuse_a"], 0, "A")} " (Kfz-Flachsicherung ATO, 32 V)"') \
+        .bew("Bereich eingehalten", fz["ok"],
+             "Begruendung: Das Tischnetzteil (280 W) ist keine leistungsbegrenzte Quelle; seine Ueberlastabschaltung "
+             "(105-135 %, Hiccup) schuetzt das Netzteil, nicht die Leitungen im Geraet, und gilt nur fuer genau dieses "
+             "Netzteil. F3 legt den hoechsten Strom im Kasten unabhaengig von der Quelle fest (anderes Netzteil, "
+             "Labornetzgeraet, Akku), schuetzt Einbau-Stecker, Hebelklemmen und Litzen bei einem Fehler im Regler und "
+             "trennt einen Kurzschluss dauerhaft statt im Hiccup weiterzuspeisen. F2 (2 A) bleibt fuer den DC/DC-Zweig.")
+    k.nachweis("Spannungsfall und Drehzahlreserve (Plug and Play)", "Wie viel Spannung kommt am Regler an, und reicht "
+               "sie fuer 1,2 n?") \
+        .g('U_"min"', pr["u_min"], "V", "24 V - 3 % (Datenblatt)", 2) \
+        .g('R_"ext"', Rw["extern"], "Ω", "Kabel 1 m 2 x 16 AWG je Pol, Stecker, F3, Litze, Klemmen", 4) \
+        .g('I_"max"', pr["i"]["ueberdrehzahl"], "A", "1,2 n", 2) \
+        .such("Spannungsfall, Spannung am XT60, groesste Drehzahl") \
+        .formel('Delta U = I R_"ext" , quad n_"max" = K_V (a_"max" U_"XT60" - I R_"Motor+Regler+Leitung")', "Molex", "DPower") \
+        .ein(f'Delta U = {v(pr["i"]["ueberdrehzahl"], 2, "A")} dot {v(Rw["extern"], 4, "Ω")} = {v(pr["du"]["ueberdrehzahl"], 2, "V")} = {v(pr["du_rel"]["ueberdrehzahl"] * 100, 1, "%")}') \
+        .erg(f'U_"XT60" = {v(pr["drehzahl"]["u_xt60"], 2, "V")} , quad n_"max" = {v(pr["drehzahl"]["n_max"], 0, "1/min")} >= {v(pr["drehzahl"]["n_soll"], 0, "1/min")}') \
+        .bew("ΔU <= 3 %, n_max >= 1,2 n", pr["du_rel"]["ueberdrehzahl"] <= 0.03 and pr["drehzahl"]["ok"],
+             f"Budget-Variante zum Vergleich: AWG 12 vom LRS (24,0 V einstellbar) zur XT60, Spannungsfall "
+             f"{f(mn['i'] * MO['r_leitung_ohm'], 2)} V im Nennpunkt.")
+    wn_, wp_, wo_ = pr["waerme"]["nenn"], pr["waerme"]["pessimistisch"], pr["waerme"]["ueberdrehzahl"]
+    k.nachweis("Erwaermung im Steuerkasten 40 ohne Netzteil und ohne Luefter", "Reicht die natuerliche Konvektion durch "
+               "die Schlitze, wenn kein Netzteil-Luefter im Kasten ist?") \
+        .g('P_"St"+P_"Disp"', P.ELECTRICS["p_steuerung_w"] + P.DISPLAY["power_w"], "W", "Steuerung + Display", 0) \
+        .g('R_"Kasten"', Rw["im_kasten"], "Ω", "Stecker, F3, Litzen, Klemmen", 4) \
+        .g('A_"eff"', wn_["a_eff"], "mm²", "Schlitze Boden/Rueckwand/Deckel", 0) \
+        .such("Waerme im Kasten, Uebertemperatur, Displaytemperatur") \
+        .formel('P = P_"St" + P_"Disp" + I^2 R_"Kasten" = rho c_p c_d A_"eff" sqrt(2 g H Delta T / T) Delta T', "VDI") \
+        .ein(f'P = {v(wp_["p_in_box"], 1, "W")} ("pessimistisch") , quad {v(wn_["p_in_box"], 1, "W")} ("Nennpunkt")') \
+        .erg(f'Delta T = {v(wp_["dt_nat"], 1, "K")} , quad T_"Disp" = {v(wp_["t_disp"], 1, "°C")}') \
+        .bew("ΔT <= 20 K, T_Disp <= 60 °C (Dauerbetrieb)", wp_["ok"] and wn_["ok"],
+             f"Probelauf 1,2 n (kurzzeitig): {f(wo_['p_in_box'], 1)} W, +{f(wo_['dt_nat'], 0)} K, Display {f(wo_['t_disp'], 0)} °C. "
+             "Die Netzteilverluste (ca. 12 W bei Nennlast) entstehen ausserhalb des Kastens im Tischnetzteil.")
+    k.tabelle("Beide Varianten im Vergleich (Elektrik)", ["", "Budget (22 + 28, LRS-350-24)", "Plug and Play (40, GST280A24)"], [
+        ["230 V im Geraet", "ja (C14, Klemmen 1-3, Haube 28), Elektrofachkraft", "nein, nur im CE-Tischnetzteil"],
+        ["Not-Aus", "Zwischenstecker vor dem Kaltgeraetekabel (Platte 33)", "Zwischenstecker vor dem Tischnetzteil (Platte 33)"],
+        ["Sicherungen", f"F1 T 5 A (230 V), F2 2 A", f"F3 {f(PP['fuse_a'], 0)} A (24 V), F2 2 A"],
+        ["Hauptleitung", f"AWG 12 ({f(EL['dc_mm2'], 1)} mm²), 2 x 0,25 m", f"Netzteilkabel 2 x 16 AWG je Pol, im Kasten AWG 14 ({f(PP['wire_main_mm2'], 2)} mm²)"],
+        ["Spannungsfall bis XT60 (1,2 n)", f"{f(P.POWER_OVERSPEED['p_dc_w'] / 24 * 2 * 0.25 * 0.0052, 2)} V (Netzteil auf 24,0 V eingestellt)", f"{f(pr['du']['ueberdrehzahl'], 2)} V"],
+        ["Waerme im Kasten (Nennpunkt)", f"{f(kwn['p_in_box'], 1)} W, Luefter des Netzteils", f"{f(wn_['p_in_box'], 1)} W, nur Schlitze"],
+        ["Uebertemperatur Kasten / Display", f"+{f(kwn['dt_fan'], 0)} K / {f(kwn['t_disp'], 0)} °C", f"+{f(wn_['dt_nat'], 0)} K / {f(wn_['t_disp'], 0)} °C"],
+        ["Kosten Stromversorgung", "LRS-350-24 + C14 + Haube: ca. 45 EUR", "GST280A24 + Einbau-Stecker + F3: ca. 125 EUR"]])
+
     # ======================================================================
     k = Kapitel(12, "Werkstoffe und Fertigung")
     why = {
@@ -1360,7 +1453,52 @@ def build(R):
                  "Ventilator bleibt stehen.")
 
     # ======================================================================
-    k = Kapitel(14, "Pruefergebnisse",
+    k = Kapitel(14, "Adapter fuer gekaufte Antriebe und Warnschild (Rev. 9)",
+                "Parametrischer Adapter (adapter/windkanal_adapter.scad) zwischen Kanal (Ø150) und gekauftem Antrieb; "
+                "Abschaetzung der Geschwindigkeit in der Messstrecke je Preset. Warnschild Berstgefahr (Teil 41).")
+    import json as _js
+    erg_p = ROOT / "adapter" / "ergebnis.json"
+    ad = _js.loads(erg_p.read_text()) if erg_p.exists() else []
+    if ad:
+        kk = ad[0]["k_kanal"]
+        k_un = kk + P.RHO_LUFT / 2 / (math.pi * 0.075 ** 2) ** 2
+        k.nachweis("Zulaessige Geschwindigkeit mit fremdem Antrieb", "Wie schnell darf ein staerkerer Antrieb die "
+                   "Messstrecke durchstroemen, ohne Kanal und Kupplung ueber den Auslegungs-Unterdruck zu belasten?") \
+            .g('k_"Kanal"', kk, "Pa s²/m⁶", "Kanalverluste / Q² (Kap. 2)", 0) \
+            .g('p_"zul"', P.COUPLING["p_design_pa"], "Pa", "Unterdruck-Auslegung Kupplung/Haut", 0) \
+            .g('A_"Mess"', 0.01, "m²", "100 x 100 mm", 3) \
+            .such("groesster Volumenstrom und Geschwindigkeit") \
+            .formel('p_"stat" = (k_"Kanal" + rho/(2 A_150^2)) Q^2 <= p_"zul" , quad v = Q/A_"Mess"', "Barlow", "Idelchik") \
+            .ein(f'Q_"zul" = sqrt({v(P.COUPLING["p_design_pa"], 0, "Pa")}/{v(k_un, 0, "Pa s²/m⁶")}) = {v(math.sqrt(P.COUPLING["p_design_pa"] / k_un), 3, "m³/s")}') \
+            .erg(f'v_"zul" = {v(ad[0]["v_zul"], 1, "m/s")}') \
+            .bew("Antriebe darueber drosseln", True, "Gilt fuer alle Presets; EDF ab 80 mm erreichen mehr und muessen "
+                 "gedrosselt werden (Tabelle).")
+        k.tabelle("Presets: Geometrie und erreichbare Geschwindigkeit (Spanne der Kennlinien-Annahmen)",
+                  ["Preset", "Halbwinkel", "Hoehe", "v Messstrecke", "Unterdruck", "Bewertung"],
+                  [[e["name"].replace("Lueft", "Lüft"), f"{f(e['halbwinkel'], 1)}° (<= {f(e['grenze'], 0)}°)", f"{f(e['hoehe'], 0)} mm",
+                    f"{f(e['v'][0], 1)}-{f(e['v'][1], 1)} m/s", f"{f(e['unterdruck'][0], 0)}-{f(e['unterdruck'][1], 0)} Pa",
+                    "drosseln auf <= " + f(e['v_zul'], 0) + " m/s" if e["begrenzen"] else "ok"] for e in ad],
+                  fuss="Antriebskennlinie als Gerade p0 (1 - Q/Q0), Werte adapter/antriebe.json (ANNAHME aus typischen "
+                       "Datenblaettern, EDF aus Schub und Duesenflaeche). Rohrmasse nach " + Q("EN1506") + ". Halbwinkel "
+                       "begrenzt: Erweiterung <= 6° (ablösefrei, " + Q("SovranKlomp") + "), Verengung <= 30° (Verlust "
+                       "klein, FDM-Ueberhang < 45°).")
+        k.annahme("Kennlinien gekaufter Antriebe als Gerade mit Spanne", "typische Datenblattwerte; eigenes Datenblatt eintragen")
+    WS, CH = P.WARNSCHILD, P.CONTAINMENT_HAND
+    r_b = CH["id"] / 2 + CH["t"] + WS["tape_t"]
+    eps = (WS["t"] / 2) / (r_b + WS["t"] / 2)
+    k.nachweis("Warnschild 41: Biegen auf das Containmentblech", "Kann das flach gedruckte Schild ohne bleibende "
+               "Verformung auf das Blech geklebt werden?") \
+        .g("t", WS["t"], "mm", "Grundplatte", 1).g("R", r_b, "mm", "Blech + Klebeband", 1) \
+        .g('epsilon_"zul"', 0.02, "", "PETG elastisch (ANNAHME ca. 2 %)", 2) \
+        .such("Randfaserdehnung") \
+        .formel('epsilon = (t/2)/(R + t/2)', "Gross") \
+        .ein(f'epsilon = {v(WS["t"] / 2, 2, "mm")}/{v(r_b + WS["t"] / 2, 1, "mm")}') \
+        .erg(f'epsilon = {v(eps * 100, 2, "%")}') \
+        .bew("ε <= 1 % (Reserve 2)", eps <= 0.01, "Schrift 0,6 mm erhaben liegt aussen und wird gedehnt, nicht gestaucht; "
+             "das Schaumklebeband (VHB 1,1 mm) gleicht Restspannung und Unebenheit aus.")
+
+    # ======================================================================
+    k = Kapitel(15, "Pruefergebnisse",
                 "Ergebnis von scripts/pruefskript.py an den erzeugten Bauteilen und der Baugruppe "
                 "(out/pruefergebnis.json) und Messwerte am gedruckten Pruefkoerper.")
     ok_n = sum(1 for c in R["summary"] if c["ok"])
@@ -1378,13 +1516,16 @@ def build(R):
         ["Durchdringungen", str(R["explosion"]["collisions"])], ["kleinster Abstand bei 100 %", f"{f(R['explosion']['min_gap'], 1)} mm"]])
 
     # ======================================================================
-    k = Kapitel(15, "Offene Punkte und Annahmen",
+    k = Kapitel(16, "Offene Punkte und Annahmen",
                 "Alle in diesem Dokument verwendeten ANNAHMEN (automatisch gesammelt) und was noch gemessen "
                 "werden muss.")
     k.tabelle("Noch durch Messung zu bestaetigen", ["Kap.", "Was / wie"],
               [[o["kap"], o["text"]] for o in sorted(OFFEN + [
                   dict(kap=4, text="Motormasse: Lochbilder, Reglerteil, Flash/Reverse-Lage (README Motor vermessen)"),
-                  dict(kap=11, text="Kaufteile vermessen: XT60-Ausschnitt/Lochabstand, GX12-Wand, ESP32, DC/DC (README)")],
+                  dict(kap=11, text="Kaufteile vermessen: XT60-Ausschnitt/Lochabstand, GX12-Wand, ESP32, DC/DC (README)"),
+                  dict(kap=11, text="Plug and Play: Ausschnitt und Wanddicke Einbau-Stecker Mini-Fit Jr. 39-01-2066, Stiftkontakt 16 AWG, "
+                                    "Kastentemperatur ohne Luefter im Dauerlauf messen"),
+                  dict(kap=14, text="Adapter: Gehaeuse-Ø des eigenen EDF bzw. Stutzen des Rohrventilators messen, Kennlinie eintragen")],
                   key=lambda o: o["kap"])])
     k.tabelle("Verzeichnis der Annahmen", ["Kap.", "Annahme", "Begruendung"],
               [[a["kap"], a["text"], a["grund"]] for a in sorted(ANNAHMEN, key=lambda a: a["kap"])])

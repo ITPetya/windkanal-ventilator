@@ -1,5 +1,8 @@
 # Bauteilstatus
 
+> Projekt Windkanal (Turbine, Windkanal, Messeinrichtung, Adapter). Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
+
 Jedes Bauteil hat genau einen Status:
 
 | Status | Bedeutung |
@@ -10,11 +13,11 @@ Jedes Bauteil hat genau einen Status:
 | **gedruckt** | gefertigt (Datum, wer, Material) |
 
 Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufgenommen wird
-(`scripts/druckfreigabe.py`). Danach ändern KI-Sitzungen an diesem Teil nichts mehr ohne
-ausdrückliche Rückfrage; nötige Änderungen werden eine neue Teilnummer oder Revision.
+(`scripts/druckfreigabe.py`). Danach wird an diesem Teil nichts mehr ohne ausdrückliche
+Rückfrage geändert; nötige Änderungen werden eine neue Teilnummer oder Revision.
 Nach dem Druck hier auf **gedruckt** setzen.
 
-Stand: 14.12.2026, Rev. 8 (Motor gemessen 12.12.2026: Glocke 4 x M3 auf Lochkreis 12, Welle 6 mm vor der Stirn, Grundplatte 4 x M3 auf Lochkreis 25)
+Stand: 14.12.2026, Rev. 9 (Variante Plug and Play, Adapter für gekaufte Antriebe, Warnschild; Rev. 8: Motor gemessen 12.12.2026)
 
 ## Turbine (Ventilator, Steuerung)
 
@@ -58,7 +61,18 @@ Stand: 14.12.2026, Rev. 8 (Motor gemessen 12.12.2026: Glocke 4 x M3 auf Lochkrei
 | 37 | Diffusorsattel vorn | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
 | 38 | Diffusorsattel hinten | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
 | 39 | Unterlegplatte x 48 | freigegeben | 21 von 48 gedruckt (Platte 5, bis 14.12.2026); offen: Platte 6 (19), Platte 8 (8) |
+| 40 | Steuerkasten 24 V (Variante Plug and Play, Rev. 9) | konstruiert | statt 22 + 28 bei externem Tischnetzteil GST280A24; wartet auf Kaufteilmaße Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Ausschnitt, Wanddicke) sowie XT60, GX12, ESP32, DC/DC wie 22 |
+| 41 | Warnschild Berstgefahr (Rev. 9) | konstruiert | flach gedruckt (gelb, Schrift schwarz per Filamentwechsel), auf H1 in der Rotorebene geklebt; Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf`; kann freigegeben werden |
+| 42-44 | Halter Schutzkontakte | konzept | `docs/Konzept_Schutzkontakte.md`, noch nicht konstruiert |
 | H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, Blech 1,0 mm S235JR oder verzinkt, Zuschnitt je 281,9 x 109 mm, Laschen beim Einbau seitlich (STEP um -90° um die Achse gedreht), nach hinten gegen den Stützkegel; Teilfuge nachgewiesen (Berechnungen Kap. 7). Vorhandenes Blech 530 x 110 reicht nur für eine Halbschale. Wünsche Nr. 12-14 in `AENDERUNGSWUENSCHE.md` |
+
+## Adapter für gekaufte Antriebe (`adapter/`, Rev. 9)
+
+| Preset | Status | Bemerkung |
+|---|---|---|
+| DN100, DN125, DN150 (Lüftungsrohr, Rohrventilator) | konstruiert | Stutzen nach DIN EN 1506 (Einsteckende d1); vor dem Druck am eigenen Rohr/Ventilator prüfen |
+| EDF 70, 80, 90, 120 mm | konstruiert | Gehäuse-Ø je Hersteller verschieden: **messen**, `antrieb_d` anpassen |
+| PC-Lüfter 120, 140 mm | konstruiert | Lochbild 105 / 124,5 mm |
 
 ## Windkanal (Handkonstruktion, `konstruktion-hand/`)
 

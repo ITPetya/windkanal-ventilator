@@ -1,5 +1,8 @@
 # Antwort des Ventilatorprojekts an die Messeinrichtung
 
+> Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
+
 Bezug: `messeinrichtung/docs/Schnittstellen.md` (Branch `messeinrichtung`,
 Stand Etappe M0 mit Nachtrag vom 9.12.2026), Abschnitt 3 und 5.
 Ventilatorstand: **Rev. 6** (Commit 9e81bbe, Pruefskript 133/133).

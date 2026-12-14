@@ -1,4 +1,7 @@
-# Auslegungsbericht: Axialventilator fuer Schul-Windkanal
+# Auslegungsbericht: Axialventilator fuer einen kleinen Windkanal
+
+> Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
 
 Dieser Bericht dokumentiert die vollstaendige Handrechnung (keine CFD) fuer
 den Axialventilator am Ende eines saugenden Eiffel-Windkanals. Alle
@@ -666,7 +669,7 @@ Vorgabe 0,5-1,0 mm). Die untere Schulter ist 2,0 mm hoch (≥ t + 1 mm).
 Containment-Norm** (z. B. UL 507). Das Modell erfasst weder Membran-/
 Beuldehnung (eher guenstig) noch sproedes Aufreissen am Ueberlapp oder
 unguenstige Treffer-Kanten (eher unguenstig). **Empfehlung fuer den
-Schulbetrieb:** Betrieb nur mit montiertem Blech, Sicherheitsabstand,
+Betrieb:** Betrieb nur mit montiertem Blech, Sicherheitsabstand,
 niemand axial vor/hinter der Oeffnung, Erst-Probelauf bei 1,2× Drehzahl
 nur hinter einer zusaetzlichen, provisorischen Schutzabdeckung.
 
@@ -754,7 +757,7 @@ nimmt die Freigabe per Touch entgegen. Gegeben: Anzeigeflaeche ca. 94,0 x
 README "Touchdisplay messen"): Platine 108 x 62 x 1,6, Glas 96 x 63,
 Glasoberkante 4,5 mm ueber der Platine, 8 mm Bauteile darunter, 60 g, 1 W,
 bis 60 °C, IPS-Panel, Stiftleiste 12-polig (Platzhalter bis
-`docs/Display-Konzept.md` der Software-Sitzung).
+`docs/Display-Konzept.md` der Steuerungssoftware).
 
 **Einbau:** Ausschnitt 61,5 x 95 mm (Anzeigeflaeche + 0,5 mm je Seite)
 mit 1,5-mm-Fase als Blende; Touchflaeche frei. Das Display wird von innen
@@ -1648,7 +1651,7 @@ rundum und 4 mm axial ueber dem Stutzen; eine lose **Silikonmanschette**
 Spalt. Kein starres Teil verbindet beide Seiten.
 
 **Geometrie.** Gerades Stueck 60 mm, Kegel 2θ = 12° auf Ø220 (Flaechen-
-verhaeltnis 1,87, Laenge 281 mm). Gegenueber den Werten der Messsitzung
+verhaeltnis 1,87, Laenge 281 mm). Gegenueber den Werten der Messeinrichtung
 (Ø150 -> Ø220, 333 mm) ist der Eintritt auf **Ø161** vergroessert: Der
 Stutzen ist Ø155,2 (Gitterrahmen), und bei einem Versatz bis 2,9 mm darf
 keine Kante gegen den Strom stehen. 2θ = 12° bleibt (Sovran/Klomp: nahe
@@ -1743,7 +1746,7 @@ der Parameterdatei bzw. dem Pruefskript beider Staende.
 | Signalstecker | GX12-3 + GX16-8 | **eine GX12-8** (Stufe 1: Puls, GND) |
 | XT60-Befestigung | 2 Blechschrauben 2,2 | **2 M3-Senkschrauben + Muttern** |
 | Hautschaeftung | Sekundenkleber | **Sil-Poxy** (Sitz in den Kronen weiter SF 770 + 406) |
-| Steuerung | ESP32-S3 (Umstellung beschrieben, offen) | **ESP32-DevKitC V4**, Ausbaustufe 1 ohne Sensoren (Firmware-Sitzung) |
+| Steuerung | ESP32-S3 (Umstellung beschrieben, offen) | **ESP32-DevKitC V4**, Ausbaustufe 1 ohne Sensoren (Teilprojekt Steuerung) |
 | Teilenummern | 30 | **31** (24 entfaellt, 31/32 neu) |
 | Druckmasse gesamt (alle Teile x Anzahl) | ca. 3039 g | ca. 3700 g (PETG 3440, TPU 114, SLS 146; davon Einlaufschutz 442 g) |
 | Pruefungen im Pruefskript | 96 | **125** (neu u. a. erste Schicht aller FDM-Teile, Toleranzbudget, Kennfeld) |
@@ -1795,3 +1798,63 @@ Stroemungsgleichungen. Eine gemessene Kennlinie (CSV: Drehzahl;
 Volumenstrom; Druck; Leistung) wird auf die Rechnung gelegt; die
 Abweichung in Prozent bezieht sich auf die Rechnung bei derselben
 Drehzahl und demselben Volumenstrom.
+
+## 20. Rev. 9: Veröffentlichung als BETA, Plug and Play, Adapter, Warnschild
+
+**Rahmen.** Das Projekt Windkanal wird als BETA veröffentlicht: Konstruktion und
+Dokumentation unter CC BY-SA 4.0, Software unter MIT (`LICENSE`,
+`LICENSE-CC-BY-SA-4.0.txt`). Es besteht aus drei Projekten (Turbine, Windkanal,
+Messeinrichtung) und einem Adapter. Freigegebene Teile bleiben unverändert;
+neue Varianten bekommen neue Teilnummern (40, 41).
+
+**20.1 Variante Plug and Play.** Für einen Nachbau ohne Arbeiten an 230 V
+speist ein fertiges Tischnetzteil **Mean Well GST280A24-C6P** (24 V, 11,67 A,
+280 W, CE, Schutzklasse I) den **Steuerkasten 40**. Kasten 40 entspricht Kasten 22
+ohne Netzteilaugen, C14 und Haube 28. An der Stelle des C14 sitzt ein Einbau-Stecker
+Molex Mini-Fit Jr. 39-01-2066, im 24-V-Zweig die Flachsicherung F3 (15 A). Deckel
+23 mit Display und Not-Aus-Platte 33 passen unverändert; der Not-Aus-Zwischenstecker
+liegt vor dem Tischnetzteil.
+
+- Auswahl: Das GST220A24 (221 W) reicht im Dauerbetrieb (69 %), aber nicht für
+  den Probelauf mit 1,2 n (263 W). Das GST280A24 ist im Nennpunkt zu 55 %, bei
+  pessimistischem Wirkungsgrad zu 71 % und im Probelauf zu 94 % ausgelastet.
+- F3: 1,25 x 11,3 A = 14,1 A ≤ 15 A ≤ 24 A (3 Kontakte je Pol). Die Sicherung
+  begrenzt den Strom im Kasten unabhängig von der Quelle. Die Überlastabschaltung
+  des Netzteils (Hiccup) schützt nur das Netzteil.
+- Spannungsfall bis XT60 1,7 % bei 1,2 n. Drehzahlreserve bei 24 V − 3 %:
+  6844 ≥ 6600 1/min.
+- Erwärmung: Ohne Netzteil im Kasten entstehen nur 4,0–4,6 W. Die Schlitze führen
+  das durch Auftrieb ab: Kasten +18 K, Display 53 °C ≤ 60 °C.
+
+Nachweise: Berechnungen Kap. 11, Prüfskript 13c, Elektroschema Abschnitt 8.
+
+**20.2 Adapter für gekaufte Antriebe** (`adapter/`). Ein parametrisches
+OpenSCAD-Modell verbindet den Diffusorflansch (Ø150, 8 x M3 auf Lochkreis 172)
+bzw. die Kupplung der Turbine mit einem Rohrventilator oder Lüftungsrohr
+(DN100/125/150, Einsteckenden nach DIN EN 1506), einem EDF (70–120 mm) oder
+einem PC-Lüfter (120/140). Der Öffnungswinkel ist begrenzt: Halbwinkel ≤ 6° bei
+Erweiterung (ablösefrei), ≤ 30° bei Verengung (kleiner Verlust, druckbar).
+
+Abschätzung in der Messstrecke:
+
+| Antrieb | Geschwindigkeit |
+|---|---|
+| PC-Lüfter | 3–6 m/s |
+| Rohrventilatoren DN100–150 | 4–15 m/s |
+| EDF 70 mm | 19–25 m/s |
+| EDF ab 80 mm | 24–73 m/s, auf ≤ 30 m/s drosseln (300 Pa Unterdruck am Kanal) |
+
+Kap. 14 der Berechnungen.
+
+**20.3 Warnschild Berstgefahr.** Druckteil 41 wird flach gedruckt (gelb,
+Schrift schwarz per Filamentwechsel) und auf das Containmentblech geklebt. Die
+Mitte steht in der Rotorebene, Pfeile zeigen auf die Ebene. Biegedehnung 0,6 %.
+Dazu gibt es eine Aufkleber-Vorlage (`docs/pdf/Warnschild_Berstgefahr.pdf`) mit
+großem Schild und Streifen „Rotorebene“.
+
+**20.4 Schutzkontakte (Konzept).** Drei Reedkontakte stehen in Reihe auf einem
+Eingang des ESP32: Containment, Einlass (Einlaufschutz oder Kupplung) und
+Auslassgitter. Sie sitzen in Klemmhaltern auf Flanschrändern, sodass kein
+freigegebenes Teil geändert wird. Die Schleife ist eine Plausibilitätsfunktion,
+keine Sicherheitsfunktion nach EN ISO 13849. Details:
+`docs/Konzept_Schutzkontakte.md`.

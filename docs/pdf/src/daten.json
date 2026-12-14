@@ -1,10 +1,10 @@
 {
- "revision": 8,
- "revision_label": "Rev. 8 (Motor gemessen, Containment H1, Touchdisplay)",
- "commit": "5a1169e",
- "commit_text": "5a1169e + Aenderungen",
+ "revision": 9,
+ "revision_label": "Rev. 9 (Plug and Play 24 V, Adapter, Warnschild)",
+ "commit": "e73af05",
+ "commit_text": "e73af05 + Aenderungen",
  "datum": "14.12.2026",
- "params_hash": "5603d5e0eaa7790e",
+ "params_hash": "05cbfad87a572740",
  "kapitel": [
   {
    "nr": 1,
@@ -125,9 +125,9 @@
       "c_\"M\" = \"0,300 m³/s\" / (\"0,100 m\" dot \"0,100 m\")"
      ],
      "ergebnis": "c_\"M\" = \"30,0 m/s\"",
-     "grenzwert": "Schulwindkanal: 20-30 m/s ueblich",
+     "grenzwert": "kleiner Windkanal: 20-30 m/s ueblich",
      "ok": true,
-     "bewertung": "Im ueblichen Bereich fuer Schulversuche (Tragfluegel, Fahrzeugmodelle).",
+     "bewertung": "Im ueblichen Bereich fuer Versuche mit kleinen Modellen (Tragfluegel, Fahrzeugmodelle).",
      "annahmen": []
     },
     {
@@ -1316,7 +1316,7 @@
       "Rev. 4",
       "Rev. 5",
       "Rev. 6",
-      "Rev. 8"
+      "Rev. 9"
      ],
      "zeilen": [
       [
@@ -2952,7 +2952,7 @@
     {
      "typ": "annahme",
      "text": "Raumtemperatur 25 °C",
-     "grund": "Schulraum im Sommer"
+     "grund": "Raum im Sommer"
     },
     {
      "typ": "annahme",
@@ -3184,7 +3184,7 @@
       ],
       [
        "Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)",
-       "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.51 mm, Einfederung 1.00 / 2.36 mm)",
+       "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.52 mm, Einfederung 1.00 / 2.38 mm)",
        "ja"
       ],
       [
@@ -3327,7 +3327,7 @@
       ],
       [
        "Abgestuetzte Masse",
-       "2,67 kg, Einfederung 1,00 mm, Last vorn 48 %"
+       "2,68 kg, Einfederung 1,00 mm, Last vorn 48 %"
       ]
      ],
      "fuss": null,
@@ -3352,19 +3352,19 @@
        "x quer",
        "6,7",
        "8,8",
-       "13,71"
+       "13,74"
       ],
       [
        "y vertikal",
        "16,1",
-       "19,9",
-       "5,70"
+       "19,8",
+       "5,71"
       ],
       [
        "Gieren um y",
-       "16,5",
-       "22,2",
-       "5,57"
+       "16,4",
+       "22,1",
+       "5,59"
       ],
       [
        "Rollen um z (Achse)",
@@ -3374,13 +3374,13 @@
       ],
       [
        "z axial",
-       "19,9",
+       "19,8",
        "25,9",
-       "4,61"
+       "4,63"
       ],
       [
        "z axial",
-       "24,6",
+       "24,5",
        "34,0",
        "3,73"
       ]
@@ -3402,7 +3402,7 @@
       ],
       [
        "f_\"max\"",
-       "24,6",
+       "24,5",
        "Hz",
        "nominal"
       ],
@@ -3419,7 +3419,7 @@
      ],
      "quelle": "[Gross]",
      "einsetzen": [
-      "eta = \"91,7\"/\"24,6\" = \"3,73\" , quad eta_\"o\" = \"2,70\""
+      "eta = \"91,7\"/\"24,5\" = \"3,73\" , quad eta_\"o\" = \"2,70\""
      ],
      "ergebnis": "eta = \"3,73\"",
      "grenzwert": ">= 3 nominal, >= 2,5 obere Abschaetzung",
@@ -3435,13 +3435,13 @@
      "gegeben": [
       [
        "m",
-       "5,33",
+       "5,34",
        "kg",
        "Geraet mit Kasten (CAD + Kaufteile)"
       ],
       [
        "h",
-       "95",
+       "96",
        "mm",
        "Schwerpunkthoehe"
       ],
@@ -3515,7 +3515,7 @@
       ],
       [
        "m",
-       "5,33",
+       "5,34",
        "kg",
        "Geraet mit Kasten und Not-Aus-Platte"
       ],
@@ -3538,8 +3538,8 @@
      ],
      "quelle": "[Gross]",
      "einsetzen": [
-      "S_\"Kipp\" = (\"52,3 N\" dot \"164 mm\" + \"100 N\" dot \"430 mm\")/(\"50 N\" dot \"104 mm\")",
-      "S_\"Rutsch\" = (\"0,30\" dot (\"52,3 N\" + \"100 N\"))/\"50 N\""
+      "S_\"Kipp\" = (\"52,4 N\" dot \"164 mm\" + \"100 N\" dot \"430 mm\")/(\"50 N\" dot \"104 mm\")",
+      "S_\"Rutsch\" = (\"0,30\" dot (\"52,4 N\" + \"100 N\"))/\"50 N\""
      ],
      "ergebnis": "S_\"Kipp\" = \"9,9\" , quad S_\"Rutsch\" = \"0,91\" quad (mu_\"noetig\" = \"0,33\")",
      "grenzwert": "S_Kipp >= 1,5 (Pruefskript); Rutschen informativ",
@@ -3913,6 +3913,294 @@
      "typ": "text",
      "titel": null,
      "text": "230-V-Verdrahtung nur durch oder unter Abnahme einer Elektrofachkraft; Pruefung nach DIN VDE 0701-0702 (docs/Elektroschema.md Abschnitt 6). Diese Rechnung ist eine Bemessung, keine Pruefung."
+    },
+    {
+     "typ": "text",
+     "titel": "Variante Plug and Play (Rev. 9)",
+     "text": "Rev. 9, Variante Plug and Play: Statt Netzteil LRS-350-24, C14 und Haube 28 im Kasten speist ein fertiges Tischnetzteil (Schutzklasse I, CE) ueber einen Einbau-Stecker in der Rueckwand von Steuerkasten 40. Im Geraet gibt es keine 230 V mehr. Der Not-Aus-Zwischenstecker auf Platte 33 sitzt vor dem Tischnetzteil. Elektronik, Deckel 23 mit Display und Steckverbinder zum Ventilator sind gleich (Elektroschema Abschnitt 8)."
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Tischnetzteile im Vergleich [MeanWellGST]",
+     "kopf": [
+      "",
+      "GST220A24-R7B",
+      "GST280A24-C6P"
+     ],
+     "zeilen": [
+      [
+       "Nennstrom / Nennleistung",
+       "9,2 A / 221 W",
+       "11,67 A / 280 W"
+      ],
+      [
+       "Last Nennpunkt / pessimistisch / 1,2 n (Probelauf)",
+       "69 % / 90 % / 119 %",
+       "55 % / 71 % / 94 %"
+      ],
+      [
+       "Ueberlast",
+       "105-135 %, Hiccup",
+       "105-135 %, Hiccup"
+      ],
+      [
+       "Ueberspannung / Uebertemperatur",
+       "Abschalten / Abschalten, selbst zurueck",
+       "Abschalten / Abschalten, neu einschalten"
+      ],
+      [
+       "Eingang / Ableitstrom",
+       "C14, Schutzklasse I / 0,75 mA",
+       "C14, Schutzklasse I / 1,5 mA"
+      ],
+      [
+       "Ausgangsstecker",
+       "4-pol. Mini-DIN (KPPX-4P), 2 x 7,5 A je Pol",
+       "Mini-Fit Jr. 6-pol. (3 Kontakte je Pol)"
+      ],
+      [
+       "Masse, Gewicht",
+       "210 x 85 x 46 mm, 1,1 kg",
+       "220 x 95 x 46 mm, 1,25 kg"
+      ],
+      [
+       "Preis (netto/brutto, 12/2026)",
+       "ca. 79 / 94 EUR",
+       "ca. 97 / 116 EUR"
+      ],
+      [
+       "Eignung",
+       "nein: 1,2 n braucht 119 %",
+       "**ja**"
+      ]
+     ],
+     "fuss": "Lasten aus Kap. 4 (P_DC Motor) + Steuerung 2 W + Display 1 W. Waehlen: GST280A24-C6P. Bezug in Deutschland ueber Elektronik-Distributoren (Mean Well, CE, EN 62368-1); Preise schwanken.",
+     "breiten": null
+    },
+    {
+     "typ": "nachweis",
+     "nr": "11.5",
+     "titel": "Tischnetzteil GST280A24: Leistung mit Reserve",
+     "aufgabe": "Reicht das Tischnetzteil im Dauerbetrieb mit Reserve und kurzzeitig fuer den Probelauf mit 1,2 n?",
+     "gegeben": [
+      [
+       "P_\"N\"",
+       "154",
+       "W",
+       "Nennpunkt + Elektronik"
+      ],
+      [
+       "P_\"1,2n\"",
+       "263",
+       "W",
+       "Probelauf"
+      ],
+      [
+       "P_\"NT\"",
+       "280",
+       "W",
+       "GST280A24"
+      ],
+      [
+       "T_\"voll\"",
+       "40",
+       "°C",
+       "Volllast bis - ANNAHME"
+      ]
+     ],
+     "gesucht": "Auslastung",
+     "formel": [
+      "P_\"N\"/P_\"NT\" <= \"0,7\" , quad P_\"1,2n\"/P_\"NT\" <= 1"
+     ],
+     "quelle": "[MeanWellGST]",
+     "einsetzen": [
+      "\"154 W\"/\"280 W\" = \"0,55\" , quad \"263 W\"/\"280 W\" = \"0,94\""
+     ],
+     "ergebnis": "\"Auslastung\" \"55\" \" %\" (\"Dauer\") , \"94\" \" %\" (\"Probelauf\")",
+     "grenzwert": "Dauer <= 70 %, Probelauf <= 100 %",
+     "ok": true,
+     "bewertung": "Der Motor laeuft mit Rampe an (Firmware); der Ladestrom der Reglerkondensatoren wird durch die Anstiegszeit des Netzteils (bis 2 s) begrenzt. Einschaltstrom netzseitig max. 95 A (Kaltstart), fuer Not-Aus-Zwischenstecker (16 A) und Leitungsschutzschalter B16 unkritisch.",
+     "annahmen": [
+      {
+       "text": "Tischnetzteil Volllast bis 40 °C",
+       "grund": "aus der Derating-Kurve abgelesen"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "11.6",
+     "titel": "Sicherung F3 im 24-V-Zweig (Plug and Play)",
+     "aufgabe": "Welche Sicherung schuetzt Einbau-Stecker und Leitungen im Kasten, und warum ueberhaupt eine Sicherung?",
+     "gegeben": [
+      [
+       "I_\"max\"",
+       "11,29",
+       "A",
+       "1,2 n bei 24 V - 3 %"
+      ],
+      [
+       "I_\"Kontakt\"",
+       "8,0",
+       "A",
+       "Mini-Fit Jr. je Kontakt - ANNAHME"
+      ],
+      [
+       "I_\"OLP\"",
+       "15,75",
+       "A",
+       "135 % Netzteil"
+      ]
+     ],
+     "gesucht": "Nennstrom I_F",
+     "formel": [
+      "\"1,25\" I_\"max\" <= I_F <= min(3 I_\"Kontakt\", I_\"Kabel\", I_\"Litze\")"
+     ],
+     "quelle": "[VDE], [Molex]",
+     "einsetzen": [
+      "\"14,1 A\" <= I_F <= min(\"24\", \"20\", \"25\") \"A\""
+     ],
+     "ergebnis": "I_F = \"15 A\" \" (Kfz-Flachsicherung ATO, 32 V)\"",
+     "grenzwert": "Bereich eingehalten",
+     "ok": true,
+     "bewertung": "Begruendung: Das Tischnetzteil (280 W) ist keine leistungsbegrenzte Quelle; seine Ueberlastabschaltung (105-135 %, Hiccup) schuetzt das Netzteil, nicht die Leitungen im Geraet, und gilt nur fuer genau dieses Netzteil. F3 legt den hoechsten Strom im Kasten unabhaengig von der Quelle fest (anderes Netzteil, Labornetzgeraet, Akku), schuetzt Einbau-Stecker, Hebelklemmen und Litzen bei einem Fehler im Regler und trennt einen Kurzschluss dauerhaft statt im Hiccup weiterzuspeisen. F2 (2 A) bleibt fuer den DC/DC-Zweig.",
+     "annahmen": [
+      {
+       "text": "Mini-Fit Jr. 8 A je Kontakt bei 6 Kontakten, 16 AWG",
+       "grund": "Molex-Tabelle 9 A bei 2-3 Kontakten, abgemindert"
+      }
+     ]
+    },
+    {
+     "typ": "nachweis",
+     "nr": "11.7",
+     "titel": "Spannungsfall und Drehzahlreserve (Plug and Play)",
+     "aufgabe": "Wie viel Spannung kommt am Regler an, und reicht sie fuer 1,2 n?",
+     "gegeben": [
+      [
+       "U_\"min\"",
+       "23,28",
+       "V",
+       "24 V - 3 % (Datenblatt)"
+      ],
+      [
+       "R_\"ext\"",
+       "0,0355",
+       "Ω",
+       "Kabel 1 m 2 x 16 AWG je Pol, Stecker, F3, Litze, Klemmen"
+      ],
+      [
+       "I_\"max\"",
+       "11,29",
+       "A",
+       "1,2 n"
+      ]
+     ],
+     "gesucht": "Spannungsfall, Spannung am XT60, groesste Drehzahl",
+     "formel": [
+      "Delta U = I R_\"ext\" , quad n_\"max\" = K_V (a_\"max\" U_\"XT60\" - I R_\"Motor+Regler+Leitung\")"
+     ],
+     "quelle": "[Molex], [DPower]",
+     "einsetzen": [
+      "Delta U = \"11,29 A\" dot \"0,0355 Ω\" = \"0,40 V\" = \"1,7 %\""
+     ],
+     "ergebnis": "U_\"XT60\" = \"22,88 V\" , quad n_\"max\" = \"6844 1/min\" >= \"6600 1/min\"",
+     "grenzwert": "ΔU <= 3 %, n_max >= 1,2 n",
+     "ok": true,
+     "bewertung": "Budget-Variante zum Vergleich: AWG 12 vom LRS (24,0 V einstellbar) zur XT60, Spannungsfall 0,10 V im Nennpunkt.",
+     "annahmen": []
+    },
+    {
+     "typ": "nachweis",
+     "nr": "11.8",
+     "titel": "Erwaermung im Steuerkasten 40 ohne Netzteil und ohne Luefter",
+     "aufgabe": "Reicht die natuerliche Konvektion durch die Schlitze, wenn kein Netzteil-Luefter im Kasten ist?",
+     "gegeben": [
+      [
+       "P_\"St\"+P_\"Disp\"",
+       "3",
+       "W",
+       "Steuerung + Display"
+      ],
+      [
+       "R_\"Kasten\"",
+       "0,0221",
+       "Ω",
+       "Stecker, F3, Litzen, Klemmen"
+      ],
+      [
+       "A_\"eff\"",
+       "1230",
+       "mm²",
+       "Schlitze Boden/Rueckwand/Deckel"
+      ]
+     ],
+     "gesucht": "Waerme im Kasten, Uebertemperatur, Displaytemperatur",
+     "formel": [
+      "P = P_\"St\" + P_\"Disp\" + I^2 R_\"Kasten\" = rho c_p c_d A_\"eff\" sqrt(2 g H Delta T / T) Delta T"
+     ],
+     "quelle": "[VDI]",
+     "einsetzen": [
+      "P = \"4,6 W\" (\"pessimistisch\") , quad \"4,0 W\" (\"Nennpunkt\")"
+     ],
+     "ergebnis": "Delta T = \"17,8 K\" , quad T_\"Disp\" = \"52,8 °C\"",
+     "grenzwert": "ΔT <= 20 K, T_Disp <= 60 °C (Dauerbetrieb)",
+     "ok": true,
+     "bewertung": "Probelauf 1,2 n (kurzzeitig): 5,8 W, +21 K, Display 56 °C. Die Netzteilverluste (ca. 12 W bei Nennlast) entstehen ausserhalb des Kastens im Tischnetzteil.",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Beide Varianten im Vergleich (Elektrik)",
+     "kopf": [
+      "",
+      "Budget (22 + 28, LRS-350-24)",
+      "Plug and Play (40, GST280A24)"
+     ],
+     "zeilen": [
+      [
+       "230 V im Geraet",
+       "ja (C14, Klemmen 1-3, Haube 28), Elektrofachkraft",
+       "nein, nur im CE-Tischnetzteil"
+      ],
+      [
+       "Not-Aus",
+       "Zwischenstecker vor dem Kaltgeraetekabel (Platte 33)",
+       "Zwischenstecker vor dem Tischnetzteil (Platte 33)"
+      ],
+      [
+       "Sicherungen",
+       "F1 T 5 A (230 V), F2 2 A",
+       "F3 15 A (24 V), F2 2 A"
+      ],
+      [
+       "Hauptleitung",
+       "AWG 12 (3,3 mm²), 2 x 0,25 m",
+       "Netzteilkabel 2 x 16 AWG je Pol, im Kasten AWG 14 (2,08 mm²)"
+      ],
+      [
+       "Spannungsfall bis XT60 (1,2 n)",
+       "0,03 V (Netzteil auf 24,0 V eingestellt)",
+       "0,40 V"
+      ],
+      [
+       "Waerme im Kasten (Nennpunkt)",
+       "23,9 W, Luefter des Netzteils",
+       "4,0 W, nur Schlitze"
+      ],
+      [
+       "Uebertemperatur Kasten / Display",
+       "+10 K / 45 °C",
+       "+16 K / 51 °C"
+      ],
+      [
+       "Kosten Stromversorgung",
+       "LRS-350-24 + C14 + Haube: ca. 45 EUR",
+       "GST280A24 + Einbau-Stecker + F3: ca. 125 EUR"
+      ]
+     ],
+     "fuss": null,
+     "breiten": null
     }
    ]
   },
@@ -4275,6 +4563,24 @@
        "48",
        "0,8",
        "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "40",
+       "Steuerkasten 24V",
+       "FDM",
+       "PETG",
+       "1",
+       "477,8",
+       "groesser als der SLS-Bauraum (238 mm); steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
+      ],
+      [
+       "41",
+       "Warnschild Berstgefahr",
+       "FDM",
+       "PETG",
+       "1",
+       "8,5",
+       "steht, gering belastet, bis ca. 60 °C (Kap. 8): PETG zaeh und masshaltig, auf dem P2S druckbar"
       ]
      ],
      "fuss": "FDM: Bambu Lab P2S, Bauraum <= 240 mm, Duese 0,4 mm, erste Schicht >= 0,8 mm breit; SLS <= 100 mm, Mindestwand 1,0 mm. Allgemeintoleranzen [ISO2768].",
@@ -4525,7 +4831,7 @@
       ],
       [
        "f_\"1,2\"",
-       "2,36",
+       "2,38",
        "mm",
        "Einfederung bei Daempferwand 1,2 mm (Steifigkeit ~ t³)"
       ],
@@ -4542,9 +4848,9 @@
      ],
      "quelle": "[Konvention]",
      "einsetzen": [
-      "\"3,0 mm\" >= \"1,83 mm\" , quad \"3,0 mm\" >= \"2,51 mm\""
+      "\"3,0 mm\" >= \"1,83 mm\" , quad \"3,0 mm\" >= \"2,52 mm\""
      ],
-     "ergebnis": "\"Reserve\" \"0,49 mm\"",
+     "ergebnis": "\"Reserve\" \"0,48 mm\"",
      "grenzwert": "s_r >= Kette",
      "ok": true,
      "bewertung": "Axial 4,0 mm >= 1,7 mm (Schub, Waermedehnung 361 mm x 20 K, Stellen). Diffusoreintritt Ø161 gegen Stutzen Ø155,2: 2,90 mm Reserve, auch beim groessten Versatz keine Kante gegen den Strom. Nach dem Aufstellen mit Unterlegplatten ausrichten (Spalt rundum gleich, Montageanleitung).",
@@ -4626,7 +4932,7 @@
       ],
       [
        "m",
-       "2,67",
+       "2,68",
        "kg",
        "abgestuetzte Masse neu (Kap. 10)"
       ]
@@ -4637,9 +4943,9 @@
      ],
      "quelle": "[Bericht]",
      "einsetzen": [
-      "z_S = \"146,9 mm\" , quad z_\"Daempfer\" = \"144,0 mm\""
+      "z_S = \"146,6 mm\" , quad z_\"Daempfer\" = \"144,0 mm\""
      ],
-     "ergebnis": "f_\"max\" = \"24,6 Hz\" (\"obere Schaetzung\" \"34,0 Hz\") , quad \"vorn\" \"48 %\"",
+     "ergebnis": "f_\"max\" = \"24,5 Hz\" (\"obere Schaetzung\" \"34,0 Hz\") , quad \"vorn\" \"48 %\"",
      "grenzwert": "f_max nominal < 30 Hz, |z_S - z_D| <= 5 mm, Lastanteil 40-60 %",
      "ok": true,
      "bewertung": "Kippen, Rutschen und Daempferspannung des Geraets sind in Kap. 10 mit der neuen Masse gerechnet (Gitterschrauben M3 x 12: Einschraubtiefe 5,0 mm statt 4,0 mm).",
@@ -4720,12 +5026,190 @@
   },
   {
    "nr": 14,
+   "titel": "Adapter fuer gekaufte Antriebe und Warnschild (Rev. 9)",
+   "einleitung": "Parametrischer Adapter (adapter/windkanal_adapter.scad) zwischen Kanal (Ø150) und gekauftem Antrieb; Abschaetzung der Geschwindigkeit in der Messstrecke je Preset. Warnschild Berstgefahr (Teil 41).",
+   "bloecke": [
+    {
+     "typ": "nachweis",
+     "nr": "14.1",
+     "titel": "Zulaessige Geschwindigkeit mit fremdem Antrieb",
+     "aufgabe": "Wie schnell darf ein staerkerer Antrieb die Messstrecke durchstroemen, ohne Kanal und Kupplung ueber den Auslegungs-Unterdruck zu belasten?",
+     "gegeben": [
+      [
+       "k_\"Kanal\"",
+       "1434",
+       "Pa s²/m⁶",
+       "Kanalverluste / Q² (Kap. 2)"
+      ],
+      [
+       "p_\"zul\"",
+       "300",
+       "Pa",
+       "Unterdruck-Auslegung Kupplung/Haut"
+      ],
+      [
+       "A_\"Mess\"",
+       "0,010",
+       "m²",
+       "100 x 100 mm"
+      ]
+     ],
+     "gesucht": "groesster Volumenstrom und Geschwindigkeit",
+     "formel": [
+      "p_\"stat\" = (k_\"Kanal\" + rho/(2 A_150^2)) Q^2 <= p_\"zul\" , quad v = Q/A_\"Mess\""
+     ],
+     "quelle": "[Barlow], [Idelchik]",
+     "einsetzen": [
+      "Q_\"zul\" = sqrt(\"300 Pa\"/\"3355 Pa s²/m⁶\") = \"0,299 m³/s\""
+     ],
+     "ergebnis": "v_\"zul\" = \"29,9 m/s\"",
+     "grenzwert": "Antriebe darueber drosseln",
+     "ok": true,
+     "bewertung": "Gilt fuer alle Presets; EDF ab 80 mm erreichen mehr und muessen gedrosselt werden (Tabelle).",
+     "annahmen": []
+    },
+    {
+     "typ": "tabelle",
+     "titel": "Presets: Geometrie und erreichbare Geschwindigkeit (Spanne der Kennlinien-Annahmen)",
+     "kopf": [
+      "Preset",
+      "Halbwinkel",
+      "Hoehe",
+      "v Messstrecke",
+      "Unterdruck",
+      "Bewertung"
+     ],
+     "zeilen": [
+      [
+       "DN100 Lüftungsrohr und Rohrventilator",
+       "30,0° (<= 30°)",
+       "98 mm",
+       "4,1-6,7 m/s",
+       "6-15 Pa",
+       "ok"
+      ],
+      [
+       "DN125 Lüftungsrohr und Rohrventilator",
+       "30,0° (<= 30°)",
+       "76 mm",
+       "6,6-10,6 m/s",
+       "15-38 Pa",
+       "ok"
+      ],
+      [
+       "DN150 Lüftungsrohr und Rohrventilator",
+       "10,4° (<= 30°)",
+       "68 mm",
+       "10,4-15,3 m/s",
+       "36-79 Pa",
+       "ok"
+      ],
+      [
+       "EDF 70 mm",
+       "30,0° (<= 30°)",
+       "112 mm",
+       "19,1-24,7 m/s",
+       "123-205 Pa",
+       "ok"
+      ],
+      [
+       "EDF 80 mm",
+       "30,0° (<= 30°)",
+       "103 mm",
+       "23,7-31,1 m/s",
+       "189-324 Pa",
+       "drosseln auf <= 30 m/s"
+      ],
+      [
+       "EDF 90 mm",
+       "30,0° (<= 30°)",
+       "94 mm",
+       "31,0-41,6 m/s",
+       "322-580 Pa",
+       "drosseln auf <= 30 m/s"
+      ],
+      [
+       "EDF 120 mm",
+       "30,0° (<= 30°)",
+       "74 mm",
+       "57,1-72,5 m/s",
+       "1094-1764 Pa",
+       "drosseln auf <= 30 m/s"
+      ],
+      [
+       "PC-Lüfter 120 mm",
+       "30,0° (<= 30°)",
+       "67 mm",
+       "2,8-4,7 m/s",
+       "3-8 Pa",
+       "ok"
+      ],
+      [
+       "PC-Lüfter 140 mm",
+       "19,5° (<= 30°)",
+       "61 mm",
+       "3,5-6,3 m/s",
+       "4-13 Pa",
+       "ok"
+      ]
+     ],
+     "fuss": "Antriebskennlinie als Gerade p0 (1 - Q/Q0), Werte adapter/antriebe.json (ANNAHME aus typischen Datenblaettern, EDF aus Schub und Duesenflaeche). Rohrmasse nach [EN1506]. Halbwinkel begrenzt: Erweiterung <= 6° (ablösefrei, [SovranKlomp]), Verengung <= 30° (Verlust klein, FDM-Ueberhang < 45°).",
+     "breiten": null
+    },
+    {
+     "typ": "annahme",
+     "text": "Kennlinien gekaufter Antriebe als Gerade mit Spanne",
+     "grund": "typische Datenblattwerte; eigenes Datenblatt eintragen"
+    },
+    {
+     "typ": "nachweis",
+     "nr": "14.2",
+     "titel": "Warnschild 41: Biegen auf das Containmentblech",
+     "aufgabe": "Kann das flach gedruckte Schild ohne bleibende Verformung auf das Blech geklebt werden?",
+     "gegeben": [
+      [
+       "t",
+       "1,0",
+       "mm",
+       "Grundplatte"
+      ],
+      [
+       "R",
+       "81,1",
+       "mm",
+       "Blech + Klebeband"
+      ],
+      [
+       "epsilon_\"zul\"",
+       "0,02",
+       "",
+       "PETG elastisch (ANNAHME ca. 2 %)"
+      ]
+     ],
+     "gesucht": "Randfaserdehnung",
+     "formel": [
+      "epsilon = (t/2)/(R + t/2)"
+     ],
+     "quelle": "[Gross]",
+     "einsetzen": [
+      "epsilon = \"0,50 mm\"/\"81,6 mm\""
+     ],
+     "ergebnis": "epsilon = \"0,61 %\"",
+     "grenzwert": "ε <= 1 % (Reserve 2)",
+     "ok": true,
+     "bewertung": "Schrift 0,6 mm erhaben liegt aussen und wird gedehnt, nicht gestaucht; das Schaumklebeband (VHB 1,1 mm) gleicht Restspannung und Unebenheit aus.",
+     "annahmen": []
+    }
+   ]
+  },
+  {
+   "nr": 15,
    "titel": "Pruefergebnisse",
    "einleitung": "Ergebnis von scripts/pruefskript.py an den erzeugten Bauteilen und der Baugruppe (out/pruefergebnis.json) und Messwerte am gedruckten Pruefkoerper.",
    "bloecke": [
     {
      "typ": "tabelle",
-     "titel": "Pruefskript [Pruefskript]: 175/175 bestanden",
+     "titel": "Pruefskript [Pruefskript]: 183/183 bestanden",
      "kopf": [
       "Nr",
       "Pruefung",
@@ -5306,7 +5790,7 @@
       [
        "96",
        "Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
-       "(max 24.6 Hz, Faktor 3.73)",
+       "(max 24.5 Hz, Faktor 3.73)",
        "ja"
       ],
       [
@@ -5408,13 +5892,13 @@
       [
        "113",
        "Daempfer axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
-       "(Schwerpunkt z 146.9, Daempfermitte 144.0)",
+       "(Schwerpunkt z 146.6, Daempfermitte 144.0)",
        "ja"
       ],
       [
        "114",
        "Daempfer-Dauerspannung (Gewicht + Schub + Unterdruckzug) <= 5 MPa (0,45 Rm_Z, Kriechen)",
-       "(4.54 MPa)",
+       "(4.56 MPa)",
        "ja"
       ],
       [
@@ -5450,7 +5934,7 @@
       [
        "120",
        "Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
-       "(10479 Stellungen, 13515 Schnitttests)",
+       "(10760 Stellungen, 14005 Schnitttests)",
        "ja"
       ],
       [
@@ -5702,7 +6186,7 @@
       [
        "162",
        "Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)",
-       "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.51 mm, Einfederung 1.00 / 2.36 mm)",
+       "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.52 mm, Einfederung 1.00 / 2.38 mm)",
        "ja"
       ],
       [
@@ -5782,6 +6266,54 @@
        "Gedruckte Fugen hinter dem Rotor (Gitter, Ring) ohne Dichtung: Leckage bei 0,05 mm Spalt < 0,1 % von Q",
        "(0.0035 l/s je Fuge)",
        "ja"
+      ],
+      [
+       "176",
+       "Kasten 40 auf der Fussplatte und an der Not-Aus-Platte 33 wie Kasten 22 (Spiel 0,1-0,5 mm, keine Durchdringung)",
+       "(Schiene 0.21 mm, Not-Aus-Platte 0.21 mm)",
+       "ja"
+      ],
+      [
+       "177",
+       "Deckel 23 (mit Display) passt unveraendert auf Kasten 40; Lochraster, DC/DC, Kanaele ohne Durchdringung",
+       "(Deckel liegt auf: 0.00 mm)",
+       "ja"
+      ],
+      [
+       "178",
+       "Einbau-Stecker Mini-Fit Jr.: Wand am Ausschnitt = Rastohren-Mass, Gehaeuse frei im Kasten, Stecker von aussen zugaenglich (Not-Aus-Platte >= 3 mm), >= 10 mm neben der XT60",
+       "(Wand 1.6 mm ANNAHME, Zugang 46 mm, XT60 31 mm)",
+       "ja"
+      ],
+      [
+       "179",
+       "Tischnetzteil GST280A24: Nennpunkt <= 70 % Last, 1,2 n (Probelauf) <= 100 %; GST220A24 reicht fuer 1,2 n nicht",
+       "(GST280 55/94 %, GST220 69/119 %)",
+       "ja"
+      ],
+      [
+       "180",
+       "Sicherung F3: 1,25 x I_max <= I_F <= Kontakte (3 je Pol), Netzteilkabel und Litze",
+       "(14.1 <= 15 <= 20 A)",
+       "ja"
+      ],
+      [
+       "181",
+       "Spannungsfall Netzteil -> XT60 <= 3 % und Drehzahlreserve 1,2 n bei 24 V - 3 %",
+       "(1.7 %, n_max 6844 >= 6600 1/min)",
+       "ja"
+      ],
+      [
+       "182",
+       "Kasten 40 ohne Luefter (nur Schlitze): <= 20 K, Display <= 60 Grad C im Dauerbetrieb (pessimistischer Wirkungsgrad)",
+       "(Nennpunkt 4.0 W / +16 K, pessimistisch 4.6 W / +18 K, Display 53 Grad C; Probelauf 1,2 n kurzzeitig 56 Grad C)",
+       "ja"
+      ],
+      [
+       "183",
+       "Warnschild 41: Mitte in der Rotorebene, ganz auf dem Containmentblech, frei von anderen Teilen, Biegedehnung <= 1 %, Schrift >= 4 mm",
+       "(z 31-127, Blech 21-130, Rotorebene 79.2; Abstand 2 mm; Dehnung 0.61 %)",
+       "ja"
       ]
      ],
      "fuss": null,
@@ -5830,7 +6362,7 @@
      "zeilen": [
       [
        "Stellungen / Schnitttests",
-       "10479 / 13515"
+       "10760 / 14005"
       ],
       [
        "Durchdringungen",
@@ -5847,7 +6379,7 @@
    ]
   },
   {
-   "nr": 15,
+   "nr": 16,
    "titel": "Offene Punkte und Annahmen",
    "einleitung": "Alle in diesem Dokument verwendeten ANNAHMEN (automatisch gesammelt) und was noch gemessen werden muss.",
    "bloecke": [
@@ -5929,11 +6461,27 @@
       ],
       [
        "11",
+       "Datenblatt-Kurve pruefen, Netzteil frei auf den Tisch legen"
+      ],
+      [
+       "11",
+       "Datenblatt des gelieferten Stiftkontakts"
+      ],
+      [
+       "11",
        "Kaufteile vermessen: XT60-Ausschnitt/Lochabstand, GX12-Wand, ESP32, DC/DC (README)"
+      ],
+      [
+       "11",
+       "Plug and Play: Ausschnitt und Wanddicke Einbau-Stecker Mini-Fit Jr. 39-01-2066, Stiftkontakt 16 AWG, Kastentemperatur ohne Luefter im Dauerlauf messen"
       ],
       [
        "13",
        "Austrittsdiffusor: Geschwindigkeit in der Messstrecke mit und ohne Diffusor messen (Rueckgewinnungsgrad)"
+      ],
+      [
+       "14",
+       "Adapter: Gehaeuse-Ø des eigenen EDF bzw. Stutzen des Rohrventilators messen, Kennlinie eintragen"
       ]
      ],
      "fuss": null,
@@ -6106,7 +6654,7 @@
       [
        "8",
        "Raumtemperatur 25 °C",
-       "Schulraum im Sommer"
+       "Raum im Sommer"
       ],
       [
        "8",
@@ -6194,6 +6742,16 @@
        "guenstige TFT 60-70 °C"
       ],
       [
+       "11",
+       "Tischnetzteil Volllast bis 40 °C",
+       "aus der Derating-Kurve abgelesen"
+      ],
+      [
+       "11",
+       "Mini-Fit Jr. 8 A je Kontakt bei 6 Kontakten, 16 AWG",
+       "Molex-Tabelle 9 A bei 2-3 Kontakten, abgemindert"
+      ],
+      [
        "13",
        "Rueckgewinnungsgrad des Austrittsdiffusors 0,70 (Nabennachlauf, Gitter davor)",
        "Sovran/Klomp: sauberer Zulauf ca. 0,8; Messeinrichtung ANNAHME 30"
@@ -6212,6 +6770,11 @@
        "13",
        "Haltekraft einer kleinen Schraubzwinge 100 N",
        "handfest; kleine Zwingen 300-1000 N"
+      ],
+      [
+       "14",
+       "Kennlinien gekaufter Antriebe als Gerade mit Spanne",
+       "typische Datenblattwerte; eigenes Datenblatt eintragen"
       ]
      ],
      "fuss": null,
@@ -6539,6 +7102,18 @@
   [
    "SovranKlomp",
    "Sovran, G.; Klomp, E. D.: Experimentally determined optimum geometries for rectilinear diffusers with rectangular, conical or annular cross-section. In: Fluid Mechanics of Internal Flow, Elsevier, Amsterdam 1967, S. 270-319."
+  ],
+  [
+   "MeanWellGST",
+   "Mean Well: GST280A-SPEC (2026-04-03) und GST220A-SPEC (2024-10-30), Tischnetzteile 24 V (Nennstrom, Schutzschaltungen, Einschaltstrom, Stecker, Derating)."
+  ],
+  [
+   "Molex",
+   "Molex: Mini-Fit Jr. 5557/5559, Gehaeuse 39-01-2060 und 39-01-2066 (Kontaktbelastbarkeit je Polzahl und Querschnitt, Kontaktwiderstand)."
+  ],
+  [
+   "EN1506",
+   "DIN EN 1506:2007 Lueftung von Gebaeuden - Luftleitungen und Formstuecke aus Blech mit rundem Querschnitt - Masse (Einsteckenden d1)."
   ],
   [
    "Timoshenko",
@@ -7508,11 +8083,11 @@
     ]
    ]
   },
-  "ok_n": 175,
-  "n_checks": 175
+  "ok_n": 183,
+  "n_checks": 183
  },
- "ok_n": 175,
- "n_checks": 175,
+ "ok_n": 183,
+ "n_checks": 183,
  "auslegung": {
   "q": 0.3,
   "dp": 250.0,

@@ -1,4 +1,16 @@
-# Elektroschema Steuerkasten, Stufe 1 (Rev. 6)
+# Elektroschema Steuerkasten, Stufe 1 (Rev. 6, Rev. 9: Variante Plug and Play)
+
+> Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
+
+Es gibt zwei Varianten der Stromversorgung:
+
+- **Budget** (Abschnitte 1–7): Netzteil LRS-350-24 im Steuerkasten 22, 230 V im
+  Gerät, Berührungsschutz 28. Verdrahtung nur durch oder mit Abnahme einer
+  Elektrofachkraft. Diese Variante bleibt unverändert.
+- **Plug and Play** (Abschnitt 8, Rev. 9): fertiges 24-V-Tischnetzteil
+  Mean Well GST280A24 außerhalb des Geräts, Steuerkasten 40 ohne 230 V.
+  Gleiche Elektronik, gleicher Deckel 23 mit Display.
 
 Verdrahtung im Steuerkasten (22) neben dem Ventilator: Kaltgeraete-
 Einbaustecker mit Schalter und Sicherung, Netzteil Mean Well LRS-350-24,
@@ -229,7 +241,7 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 
 ## 7. Anpassungen in der Firmware (`firmware/`)
 
-Die Firmware stammt aus einer parallelen Arbeitssitzung und ist in
+Die Firmware wird getrennt entwickelt (`firmware/`) und ist in
 diesem Stand **nicht** geaendert. Der Rev.-4-Stand (Relais, Not-Aus-
 Meldung) ist mit diesem Nachtrag hinfaellig. Noetig sind:
 
@@ -245,3 +257,163 @@ Meldung) ist mit diesem Nachtrag hinfaellig. Noetig sind:
 `docs/Steuerung-Hardware.md` Abschnitt 1 ist auf diesen Stand gebracht;
 die Pinbelegung dort (Abschnitt 2) beschreibt noch den ESP32-S3 und wird
 mit der Firmware-Umstellung ersetzt.
+
+---
+
+## 8. Variante Plug and Play (Rev. 9): externes 24-V-Tischnetzteil
+
+Ziel: Nachbau ohne Arbeiten an 230 V. Die gesamte Netzspannung bleibt in einem
+fertigen, CE-gekennzeichneten Tischnetzteil (Schutzklasse I). Im Gerät gibt es nur
+noch 24 V. Rechnung: `scripts/_plugplay.py`, Berechnungen Kap. 11, Prüfskript 13c.
+
+### 8.1 Übersicht
+
+```
+ Wandsteckdose 230 V
+    |
+ Schuko-Verlaengerung 3G1,5 mm2 (<= 5 m)
+    |
+ [S0] Not-Aus-Zwischenstecker (Schuko, rastend, Wiederanlaufschutz), auf Not-Aus-Platte 33 (unveraendert)
+    |
+ Kaltgeraetekabel 3G1,0 mm2 (Schuko -> C13)
+    |
+ [G2] Tischnetzteil Mean Well GST280A24-C6P (230 V -> 24 V / 11,67 A, Schutzklasse I, -V am Schutzleiter)
+    |  Ausgangskabel 1 m, 4 x 16 AWG, Stecker Molex Mini-Fit Jr. 39-01-2060 (Pin 1-3 +V, Pin 4-6 -V)
+    |
+ [X1] Einbau-Stecker Molex Mini-Fit Jr. 39-01-2066 in der Rueckwand von Steuerkasten 40 (an der Stelle des C14)
+    |  +V: 3 x 16 AWG ---- [K1] Hebelklemme 5-fach --- AWG 14 --- [F3] Flachsicherung 15 A (Inline-Halter)
+    |                                                                 |
+    |                                                         [K2] Hebelklemme 3-fach
+    |                                                           |                 |
+    |                                                  AWG 14 -> [X2] XT60 (+)    0,5 mm2 -> [F2] 2 A -> [U1] DC/DC (+)
+    |  -V: 3 x 16 AWG ---- [K3] Hebelklemme 5-fach --- AWG 14 -> [X2] XT60 (-)
+    |                                              --- 0,5 mm2 -> [U1] DC/DC (-)
+    |
+ Ab hier wie Budget-Variante: DC/DC 24 -> 5 V, ESP32-DevKit auf Lochraster, Display im Deckel 23,
+ GX12-8 (Signale), XT60 -> Motor BULLET 4108-320 (Regler integriert)
+```
+
+**Not-Aus.** Der Not-Aus-Zwischenstecker trennt das Tischnetzteil vom Netz. Die
+Ausgangsspannung fällt nach der Haltezeit (typ. 16 ms) ab, der Motor trudelt aus.
+Wiederanlauf: Zwischenstecker mit Wiederanlaufschutz, und die Firmware startet
+gesperrt (wie Abschnitt 1). Das Tischnetzteil braucht nach dem Einschalten bis zu
+2 s, bis die Spannung steht. Die Not-Aus-Platte 33 rastet unverändert an Kasten 40,
+der den gleichen Nutblock hat.
+
+### 8.2 Netzteilauswahl
+
+Geprüft wurden Mean Well GST220A24 und GST280A24 (Datenblätter GST220A-SPEC
+2024-10-30, GST280A-SPEC 2026-04-03).
+
+| | GST220A24-R7B | **GST280A24-C6P** |
+|---|---|---|
+| Ausgang | 24 V, 9,2 A, 221 W | 24 V, 11,67 A, 280 W |
+| Last Nennpunkt (150,6 W Motor + 3 W Elektronik) | 69 % | **55 %** |
+| Last bei pessimistischem Wirkungsgrad (196 + 3 W) | 90 % | **71 %** |
+| Last Probelauf 1,2 n (260 + 3 W) | **119 %: geht nicht** | **94 %** |
+| Schutz | Überlast 105–135 % Hiccup, Überspannung, Übertemperatur, Kurzschluss | dasselbe |
+| Eingang | C14, 85–264 VAC, 2 A / 230 V | C14, 85–264 VAC, 1,5 A / 230 V; Einschaltstrom max. 95 A (Kaltstart) |
+| Ableitstrom | 0,75 mA | 1,5 mA |
+| Normen | EN 62368-1, EN 55032 Klasse B, CE | dasselbe |
+| Kühlung | lüfterlos, Volllast bis ca. 40 °C | lüfterlos, Volllast bis ca. 40 °C (Kurve, ANNAHME abgelesen) |
+| Ausgangsstecker | 4-pol. Mini-DIN KYCON KPPX-4P (7,5 A je Kontakt, 2 Kontakte je Pol) | Mini-Fit Jr. 6-pol. (3 Kontakte je Pol) |
+| Maße, Gewicht | 210 x 85 x 46 mm, 1,1 kg | 220 x 95 x 46 mm, 1,25 kg |
+| Preis (Distributoren DE, 12/2026) | ca. 79–89 € netto | ca. 97 € netto / 116 € brutto |
+
+**Gewählt: Mean Well GST280A24-C6P.**
+
+- Reserve im Dauerbetrieb: 55 % Last im Nennpunkt, 71 % bei pessimistischem
+  Wirkungsgrad. Ein lüfterloses Netzteil bleibt so kühl.
+- Nur das GST280 schafft den Probelauf mit 1,2-facher Drehzahl (Containment-
+  Nachweis, 263 W). Das GST220 ginge dabei in die Überlastabschaltung (Hiccup).
+- Anlaufstrom: Der Motor läuft mit der Rampe der Firmware an. Ein Stromstoß beim
+  Anlauf liegt deshalb unter dem Dauerstrom bei Nenndrehzahl. Den Ladestrom der
+  Reglerkondensatoren begrenzt die Anstiegszeit des Netzteils. Der netzseitige
+  Einschaltstrom (max. 95 A, Kaltstart) ist für Not-Aus-Zwischenstecker und einen
+  Leitungsschutzschalter B16 unkritisch.
+- Schutzschaltungen eingebaut (Überlast, Überspannung, Übertemperatur), CE nach
+  EN 62368-1, Schutzklasse I mit C14-Eingang, erhältlich bei den großen
+  Elektronik-Distributoren in Deutschland.
+
+### 8.3 Ausgangsstecker, Einbau-Stecker und Sicherung F3
+
+- **Stecker am Netzteilkabel:** Molex Mini-Fit Jr. 39-01-2060 (Buchsengehäuse,
+  6-polig). Pin 1–3 +V, Pin 4–6 −V; je Pol 3 Kontakte und 2 Adern 16 AWG.
+- **Einbau-Stecker:** Molex Mini-Fit Jr. **39-01-2066**: Steckergehäuse 6-polig
+  mit Rastohren für die Wandmontage, UL94 V-0. Dazu 6 Stiftkontakte für 16 AWG
+  (Crimp; Typ zum Gehäuse passend bestellen). Belastbarkeit: Molex gibt für
+  Mini-Fit Jr. bis 9 A je Kontakt an (2–3 Kontakte); hier ist mit 8 A je Kontakt
+  bei 6 Kontakten gerechnet (ANNAHME). Je Pol sind das 24 A, bei 11,3 A Höchststrom.
+  Ausschnitt 13,9 x 10,0 mm, Wand am Ausschnitt 1,6 mm (beides ANNAHME, nach
+  Lieferung messen: README „Kaufteile vermessen“).
+- **Warum der Mini-Fit-Stecker statt eines Hohlsteckers?** Hohlstecker 5,5/2,1
+  sind meist nur bis 5–8 A belastbar. Der 4-polige Mini-DIN des GST220 hat 7,5 A je
+  Kontakt; das reicht dort, aber das GST220 reicht für den Probelauf nicht.
+- **Sicherung F3:** Kfz-Flachsicherung **ATO 15 A** (32 V) im wasserdichten
+  Inline-Halter mit 2,5-mm²-Litze, im 24-V-Zweig direkt hinter dem Einbau-Stecker.
+  Begründung:
+  1. Das Netzteil ist mit 280 W keine leistungsbegrenzte Quelle. Seine
+     Überlastabschaltung (105–135 %, Hiccup) schützt das Netzteil, nicht die
+     Leitungen im Gerät. Im Hiccup speist es einen Kurzschluss außerdem
+     periodisch weiter.
+  2. F3 legt den höchsten Strom im Kasten fest, **unabhängig von der Quelle**:
+     anderes Netzteil, Labornetzgerät, Akku oder das LRS-350 (bis 20 A).
+  3. Bemessung: 1,25 x 11,3 A = 14,1 A ≤ **15 A** ≤ min(24 A Kontakte,
+     20 A Netzteilkabel, 25 A Litze). Die Flachsicherung ist träge genug für den
+     Rampenanlauf.
+- **F2** (2 A, DC/DC-Zweig) bleibt wie in der Budget-Variante.
+
+### 8.4 Leitungen, Spannungsfall, Erwärmung
+
+| Strecke | Strom (Nennpunkt / 1,2 n) | Leitung |
+|---|---|---|
+| Netzteil -> Einbau-Stecker | 6,6 / 11,3 A | Netzteilkabel 1 m, 2 x 16 AWG je Pol (1,31 mm²) |
+| Einbau-Stecker -> Hebelklemmen | dto. | 3 x 16 AWG je Pol, 0,1 m (Crimp) |
+| Hebelklemme -> F3 -> Hebelklemme -> XT60 | dto. | Silikonlitze AWG 14 (2,08 mm²), 2 x 0,3 m |
+| -> DC/DC | < 0,3 A | 0,5 mm² über F2 2 A |
+
+- **Spannungsfall** Netzteil bis XT60: 0,035 Ω x 11,3 A = 0,40 V (1,7 %) bei
+  1,2 n, 0,23 V im Nennpunkt. Mit der Toleranz des Netzteils (−3 %) bleiben am
+  XT60 22,9 V. Das reicht für 6844 1/min ≥ 6600 1/min (1,2 n).
+- **Erwärmung im Kasten 40:** kein Netzteil und kein Lüfter im Kasten. Wärme
+  entsteht nur in Steuerung, Display und Leitungen: 4,0 W im Nennpunkt, 4,6 W bei
+  pessimistischem Wirkungsgrad. Die Schlitze im Boden (Zuluft), in der Rückwand
+  und im Deckel (Abluft) führen das allein durch Auftrieb ab: Kasten +18 K,
+  Display 53 °C ≤ 60 °C. Probelauf 1,2 n (kurz): +21 K, Display 56 °C.
+- **Zum Vergleich Budget-Variante:** Netzteilverluste ca. 21 W im Kasten,
+  gekühlt vom Netzteillüfter (Abschnitt 2), Kasten +10 bis +17 K.
+- Das Tischnetzteil frei auf den Tisch legen, nicht abdecken, nicht in den Luftstrom
+  des Austritts legen.
+
+### 8.5 Teileliste Plug and Play (statt LRS, C14, Haube 28, F1)
+
+| Pos | Teil | Typ |
+|---|---|---|
+| G2 | Tischnetzteil | Mean Well **GST280A24-C6P** |
+| – | Netzkabel | Kaltgerätekabel Schuko -> C13, 3G1,0 mm², ca. 2 m |
+| X1 | Einbau-Stecker | Molex Mini-Fit Jr. 39-01-2066 + 6 Stiftkontakte 16 AWG |
+| F3 | 24-V-Sicherung | Kfz-Flachsicherung ATO 15 A + 1 Ersatz, Inline-Halter 2,5 mm² wasserdicht |
+| K1–K3 | Hebelklemmen | WAGO 221-415 (2 x), 221-413 (1 x), 4 mm², 32 A |
+| – | Litze | Silikonlitze AWG 14 rot/schwarz je 0,5 m |
+| S0 | Not-Aus-Zwischenstecker | wie Budget-Variante (Platte 33) |
+| 40 | Steuerkasten 24 V | Druckteil statt 22; Teil 28 entfällt |
+
+### 8.6 Prüfung vor dem ersten Einschalten
+
+Es wird nichts an 230 V verdrahtet. Daher ist keine Elektrofachkraft nötig; das
+Tischnetzteil ist ein fertiges Gerät.
+
+1. Sichtprüfung: Polarität am Einbau-Stecker (Pin 1–3 +V, rot; Pin 4–6 −V,
+   schwarz), Crimps fest, F3 eingesetzt, keine blanke Litze.
+2. Ohne Motor einschalten: 24 V (23,3–24,7 V) am XT60, 5,0 V am ESP32.
+3. Not-Aus drücken: Display und ESP32 gehen aus. Entriegeln: Das Gerät bleibt
+   aus, bis am Zwischenstecker eingeschaltet wird; danach startet die Firmware
+   gesperrt.
+4. Mit Motor (Laufrad, Gitter, Containment): Rampe auf Nenndrehzahl. Spannung am
+   XT60 unter Last ≥ 23 V.
+5. Dauerlauf 30 min, danach Temperatur messen: Kasten innen ≤ 50 °C,
+   Netzteilgehäuse ≤ 60 °C.
+
+Hinweis: Beim GST280 ist −V mit dem Schutzleiter verbunden (Datenblatt). Masse
+der Steuerung, USB-Masse des Laptops und Schutzleiter liegen damit auf gleichem
+Potential. Das ist gewollt (PELV) und kein Fehler.

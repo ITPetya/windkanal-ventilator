@@ -37,6 +37,8 @@ def main():
             f.unlink()
 
     run(SCRIPTS / "assembly.py")
+    run(SCRIPTS / "adapter_export.py")          # adapter/: STL (OpenSCAD, falls vorhanden), STEP, Abschaetzung
+    run(SCRIPTS / "warnschild_pdf.py")          # docs/pdf/Warnschild_Berstgefahr.pdf
     run(SCRIPTS / "export_viewer_assets.py")
     run(SCRIPTS / "export_simulation.py")       # Viewer-Tab "Simulation" (web/assets/simulation.json)
     run(SCRIPTS / "pruefskript.py")             # schreibt out/pruefergebnis.json

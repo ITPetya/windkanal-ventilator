@@ -232,6 +232,79 @@ def rev7_austritt(check, placed, sw, SW, dist, overlap_volume):
     return out
 
 
+def rev9_plugplay(check, placed, solids, dist, overlap_volume):
+    """Rev. 9: Steuerkasten 40 (Plug and Play) an der Stelle von 22 und Warnschild 41."""
+    import math as _m
+    from scripts import _sockel as SK
+    from scripts import _plugplay as PPm
+    print("\n" + "=" * 78)
+    print("13c) REV. 9: VARIANTE PLUG AND PLAY (STEUERKASTEN 40, TISCHNETZTEIL 24 V) UND WARNSCHILD 41")
+    print("=" * 78)
+    PP, KA = P.PLUGPLAY, P.KASTEN
+    k40 = solids["Steuerkasten_24V"]                    # Baugruppenkoordinaten, Lage wie 22
+    d_rail = dist(placed["21_fussplatte"], k40)
+    vv = overlap_volume(placed["21_fussplatte"], k40)
+    d_np = dist(placed["33_notaus_platte"], k40)
+    vn = overlap_volume(placed["33_notaus_platte"], k40)
+    check("Kasten 40 auf der Fussplatte und an der Not-Aus-Platte 33 wie Kasten 22 (Spiel 0,1-0,5 mm, keine Durchdringung)",
+          0.1 <= d_rail <= 0.5 and vv < 1e-2 and 0.1 <= d_np <= 0.5 and vn < 1e-2,
+          f"(Schiene {d_rail:.2f} mm, Not-Aus-Platte {d_np:.2f} mm)")
+    vl = overlap_volume(placed["23_kastendeckel"], k40)
+    dl = dist(placed["23_kastendeckel"], k40)
+    vd = sum(overlap_volume(placed[k], k40) for k in placed if k.startswith(("25_kabelkanal_", "00_lochraster",
+                                                                           "00_dcdc", "00_display")))
+    check("Deckel 23 (mit Display) passt unveraendert auf Kasten 40; Lochraster, DC/DC, Kanaele ohne Durchdringung",
+          vl < 1e-2 and dl <= 0.05 and vd < 1e-2, f"(Deckel liegt auf: {dl:.2f} mm)")
+    sb = SK.socket_body()
+    body = SK.box(*sb)
+    vs = overlap_volume(body, k40)
+    zone = SK.lbox(PP["socket_uv"][0] - 25, PP["socket_uv"][0] + 25, 0, PP["socket_uv"][1] + 25,
+                   KA["size"][2], KA["size"][2] + 60)
+    dz = min(dist(zone, placed[k]) for k in ("33_notaus_platte", "00_notaus"))
+    u0, u1, v0, v1 = SK.socket_cut_uv()
+    xt = P.CONN["xt60"]
+    d_xt = (xt["u"] - xt["cut"][0] / 2) - u1
+    check("Einbau-Stecker Mini-Fit Jr.: Wand am Ausschnitt = Rastohren-Mass, Gehaeuse frei im Kasten, Stecker von aussen "
+          "zugaenglich (Not-Aus-Platte >= 3 mm), >= 10 mm neben der XT60",
+          vs < 1e-2 and dz >= 3.0 and d_xt >= 10.0 and v0 >= KA["floor"],
+          f"(Wand {PP['socket_wall_t']:.1f} mm ANNAHME, Zugang {dz:.0f} mm, XT60 {d_xt:.0f} mm)")
+    r = PPm.rechnung()
+    g220, g280 = r["netzteile"]
+    check("Tischnetzteil GST280A24: Nennpunkt <= 70 % Last, 1,2 n (Probelauf) <= 100 %; GST220A24 reicht fuer 1,2 n nicht",
+          g280["ok"] and not g220["ok"],
+          f"(GST280 {g280['ausl']['nenn']*100:.0f}/{g280['ausl']['ueberdrehzahl']*100:.0f} %, "
+          f"GST220 {g220['ausl']['nenn']*100:.0f}/{g220['ausl']['ueberdrehzahl']*100:.0f} %)")
+    fz = r["fuse"]
+    check("Sicherung F3: 1,25 x I_max <= I_F <= Kontakte (3 je Pol), Netzteilkabel und Litze",
+          fz["ok"], f"({fz['i_min']:.1f} <= {fz['i_f']:.0f} <= {min(fz['i_kontakte'], fz['i_kabel'], fz['i_litze']):.0f} A)")
+    check("Spannungsfall Netzteil -> XT60 <= 3 % und Drehzahlreserve 1,2 n bei 24 V - 3 %",
+          r["du_rel"]["ueberdrehzahl"] <= 0.03 and r["drehzahl"]["ok"],
+          f"({r['du_rel']['ueberdrehzahl']*100:.1f} %, n_max {r['drehzahl']['n_max']:.0f} >= {r['drehzahl']['n_soll']:.0f} 1/min)")
+    w = r["waerme"]
+    check("Kasten 40 ohne Luefter (nur Schlitze): <= 20 K, Display <= 60 Grad C im Dauerbetrieb (pessimistischer Wirkungsgrad)",
+          w["pessimistisch"]["ok"] and w["nenn"]["ok"],
+          f"(Nennpunkt {w['nenn']['p_in_box']:.1f} W / +{w['nenn']['dt_nat']:.0f} K, pessimistisch "
+          f"{w['pessimistisch']['p_in_box']:.1f} W / +{w['pessimistisch']['dt_nat']:.0f} K, Display "
+          f"{w['pessimistisch']['t_disp']:.0f} Grad C; Probelauf 1,2 n kurzzeitig {w['ueberdrehzahl']['t_disp']:.0f} Grad C)")
+    # Warnschild
+    WS, CH = P.WARNSCHILD, P.CONTAINMENT_HAND
+    ws = placed["41_warnschild_berstgefahr"]
+    bb = ws.val().BoundingBox()
+    cb = placed["00_containment_oben"].val().BoundingBox()
+    z_r = P.AXIAL["blade_stack_z"]
+    others = [k for k in placed if not k.startswith(("41_", "00_containment"))]
+    d_o = min(dist(ws, placed[k]) for k in others)
+    r_b = CH["id"] / 2.0 + CH["t"]
+    eps = (WS["t"] / 2.0) / (r_b + WS["tape_t"] + WS["t"] / 2.0)
+    check("Warnschild 41: Mitte in der Rotorebene, ganz auf dem Containmentblech, frei von anderen Teilen, "
+          "Biegedehnung <= 1 %, Schrift >= 4 mm",
+          abs((bb.zmin + bb.zmax) / 2 - z_r) < 0.5 and bb.zmin >= cb.zmin and bb.zmax <= cb.zmax and d_o >= 1.0
+          and eps <= 0.01 and WS["min_text_h"] >= 4.0,
+          f"(z {bb.zmin:.0f}-{bb.zmax:.0f}, Blech {cb.zmin:.0f}-{cb.zmax:.0f}, Rotorebene {z_r:.1f}; "
+          f"Abstand {d_o:.0f} mm; Dehnung {eps*100:.2f} %)")
+    return dict(r=r)
+
+
 def fe_e_max(fe, masses):
     """Groesste Bruchstueckenergie (Schaufel oder Nabensegment bei 1,2 n), wie Berechnungen Kap. 7."""
     om = P.N_RPM_DESIGN * P.N_OVERSPEED_FACTOR * 2 * math.pi / 60.0
@@ -482,7 +555,7 @@ def main():
           d_c < 1e-3 and v_c < 1e-2, f"(Abstand {d_c:.3f} mm, Ueberschneidung {v_c:.3f} mm3)")
     near = []
     for k in placed:
-        if k in cont or k == "01_einlaufmodul":
+        if k in cont or k == "01_einlaufmodul" or k.startswith("41_"):    # Warnschild klebt auf dem Blech
             continue
         bb = placed[k].val().BoundingBox()            # ganz innerhalb der Gehaeusewand (Laufrad, Spinner): nicht seitlich
         if max(abs(bb.xmin), abs(bb.xmax), abs(bb.ymin), abs(bb.ymax)) < P.CONTAINMENT_HAND["id"] / 2.0:
@@ -1072,6 +1145,7 @@ def main():
           f"Platte allein SF {pa['sf_slide']:.2f} (mu >= {pa['mu_req']:.2f}) -> Haftreibung messen")
 
     rev7 = rev7_austritt(check, placed, sw, SW, dist, overlap_volume)
+    rev9_plugplay(check, placed, solids, dist, overlap_volume)
 
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")
@@ -1090,6 +1164,10 @@ def main():
     print("                    im Dauerlauf messen")
     print("  [NICHT GEPRUEFT]  Displaymasse ausser Anzeigeflaeche und Lochbild (Platine, Glas, Bauhoehe, Panel IPS?)")
     print("  [NICHT GEPRUEFT]  Masse/Lochbild Diffusorflansch und ADXL345-Platine (ANNAHME)")
+    print("  [NICHT GEPRUEFT]  Plug and Play: Ausschnitt/Wanddicke Mini-Fit-Einbaustecker, Kontaktbelastbarkeit,")
+    print("                    Derating des Tischnetzteils (ANNAHME), Kastentemperatur ohne Luefter messen")
+    print("  [NICHT GEPRUEFT]  Adapter fuer gekaufte Antriebe (adapter/): nur Abschaetzung der Geschwindigkeit;")
+    print("                    Masse der Antriebe am Kaufteil messen (adapter/README.md)")
     import json as _json
     _write_results(dict(summary=[dict(name=n, ok=bool(o), detail=d) for n, o, d in summary],
                         masses=masses, laufrad=laufrad, festigkeit=fe, kuehlstrom=kn,

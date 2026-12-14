@@ -1107,7 +1107,7 @@ DISPLAY = dict(
     panel="IPS",              # ANNAHME: IPS (Blickwinkel +-80 Grad); bei TN nur bis ca. 40 Grad -> Konsole noetig
     resolution=(480, 320),    # px ANNAHME
     font_px=(40, 24),         # px, Ziffernhoehe Kennwerte / kleinster Text (Vorgabe an die Software)
-    header_pins=12,           # Platzhalter, Pinzahl aus der Software-Sitzung (docs/Display-Konzept.md, software-1212)
+    header_pins=12,           # Platzhalter, Pinzahl aus der Steuerungssoftware (docs/Display-Konzept.md)
     header_w_off=4.0,         # mm, Stiftleiste von der vorderen Platinenkante (w-) ANNAHME
     # --- Konstruktion (Deckel) ---
     center_uw=(190.0, 122.0), # Mitte, Kasten-lokal: Bedienseite, zwischen den Deckelrippen w 60 / 180
@@ -1220,6 +1220,79 @@ ELECTRICS = dict(
     esc_gpio=25,              # klassischer ESP32 (Vorschlag, Firmware anpassen)
     motor_kt=60.0 / (2 * math.pi * 320.0),   # N*m/A aus Kv (= 0,0298)
     i_peak_a=40.0,            # A, konservativ fuer Kippnachweis (Netzteil begrenzt auf ca. 20 A)
+)
+
+# ---------------------------------------------------------------------------
+# Rev. 9: Variante "Plug and Play" (externes 24-V-Tischnetzteil, keine 230-V-Verdrahtung
+# im Geraet). Steuerkasten 40 = Kasten 22 ohne Netzteil LRS, ohne C14, ohne Haube 28; in der
+# Rueckwand an der Stelle des C14 eine Einbau-Steckerbuchse fuer den Ausgangsstecker des
+# Tischnetzteils, im 24-V-Zweig eine Flachsicherung F3. Gleiche Elektronik, gleicher Deckel 23
+# mit Display, gleiche Not-Aus-Platte 33 (der Not-Aus-Zwischenstecker liegt VOR dem
+# Tischnetzteil). Budget-Variante (22, 28, LRS-350-24) bleibt unveraendert.
+# Datenblaetter: Mean Well GST280A-SPEC (2026-04-03), GST220A-SPEC (2024-10-30);
+# Molex Mini-Fit Jr. (39-01-2060 Buchsengehaeuse am Netzteilkabel, 39-01-2066 Einbau-Stecker).
+# Begruendung und Nachweise: docs/Elektroschema.md Abschnitt 8, Berechnungen Kap. 11.
+# ---------------------------------------------------------------------------
+PLUGPLAY = dict(
+    psu="Mean Well GST280A24-C6P",
+    psu_alt="Mean Well GST220A24-R7B",
+    # Datenblatt GST280A24 (24 V): Kennwerte; Vergleich GST220A24 in PSU_VERGLEICH
+    v_out=24.0, v_tol=0.03, i_out=11.67, p_out=280.08, eff=0.93,
+    i_in_230=1.5,             # A typ. bei 230 VAC
+    inrush_a=95.0,            # A max., Kaltstart (Datenblatt 115 VAC-Wert, 230 VAC ANNAHME gleich)
+    leakage_ma=1.5,           # mA max. bei 240 VAC
+    olp=(1.05, 1.35),         # Ueberlast 105-135 % der Nennleistung -> Hiccup (selbst rueckstellend)
+    ovp=(1.05, 1.35),         # Ueberspannung -> Abschalten, erneut einschalten
+    otp="Abschalten, erneut einschalten",
+    size=(220.0, 95.0, 46.0), kg=1.25,
+    inlet="IEC 60320 C14 (Schutzklasse I, -V am Schutzleiter)",
+    hold_up_ms=16.0,
+    t_full_load_c=40.0,       # ANNAHME aus der Derating-Kurve (Volllast bis 40 Grad C, dann linear bis 70 Grad C)
+    plug="Molex Mini-Fit Jr. 39-01-2060 (6-pol., Pin 1-3 +V, Pin 4-6 -V), Kabel UL2464 4 x 16 AWG, 1000 mm",
+    cable_len_m=1.0, cable_awg=16, cable_mm2=1.31, cable_wires_per_pole=2,
+    contacts_per_pole=3,
+    contact_a=8.0,            # A je Kontakt Mini-Fit Jr. bei 6 Kontakten und 16 AWG (ANNAHME aus der Molex-Tabelle, 9 A bei 2-3 Kontakten)
+    contact_r_ohm=0.010,      # Ohm je Kontakt (Molex max. 10 mOhm)
+    price_eur=(97.0, 116.0),  # netto, brutto (Distributoren DE, 12/2026, schwankt)
+    # Einbau-Stecker Molex 39-01-2066 (Mini-Fit Jr., 6-pol., Panel-Rastohren, UL94 V-0) + 6 Stiftkontakte 16 AWG.
+    # Ausschnitt und Wanddicke ANNAHME (Zeichnung Molex), nach Lieferung messen (README "Kaufteile vermessen").
+    socket="Molex Mini-Fit Jr. 39-01-2066 (Stecker 6-pol. mit Panel-Rastohren) + 6 Stiftkontakte 16 AWG",
+    socket_cut=(13.9, 10.0),  # mm, Ausschnitt b x h (ANNAHME)
+    socket_wall_t=1.6,        # mm, Wand am Ausschnitt fuer die Rastohren (ANNAHME 1,2-1,6)
+    socket_body=(15.0, 11.0, 19.0),   # mm, Gehaeuse hinter der Wand (Huelle, ANNAHME)
+    socket_uv=(158.0, 26.0),  # Mitte, Kasten-lokal (an der Stelle des C14)
+    # Sicherung F3 im 24-V-Zweig (Begruendung Elektroschema 8.3)
+    fuse="Kfz-Flachsicherung ATO 15 A (32 V) im Inline-Halter 2,5 mm2, wasserdicht",
+    fuse_a=15.0, fuse_r_ohm=0.0055,   # Kaltwiderstand 15-A-Flachsicherung (ANNAHME, Herstellertabellen 4-6 mOhm)
+    fuse_min_factor=1.25,     # Bemessung: >= 1,25 x groesster Betriebsstrom
+    # Verteilung im Kasten: Hebelklemmen statt Netzteilklemmen
+    wago="WAGO 221-415 (5-fach, 4 mm2, 32 A) fuer +V und -V, + 221-413 (3-fach) nach F3",
+    wire_main_mm2=2.08, wire_main_awg=14, wire_main_len_m=0.30,   # Silikonlitze Buchse -> F3 -> XT60 (2 x)
+    wire_pin_mm2=1.31, wire_pin_len_m=0.10,                       # 3 x 16 AWG je Pol Buchse -> Hebelklemme
+    tie_uw=(80.0, 196.0),     # zusaetzliche Kabelbinder-Bruecke fuer Netzteilkabel und Sicherungshalter
+)
+# Vergleich der geprueften Tischnetzteile (Datenblaetter, 24-V-Modelle)
+PSU_VERGLEICH = [
+    dict(name="GST220A24-R7B", i=9.2, p=221.0, eff=0.935, i_in=2.0, inrush=None, leak=0.75,
+         olp=(1.05, 1.35), plug="KYCON KPPX-4P (4-pol. Mini-DIN, 2 Kontakte je Pol, 7,5 A je Kontakt)",
+         size=(210.0, 85.0, 46.0), kg=1.1, price=(79.0, 94.0)),
+    dict(name="GST280A24-C6P", i=11.67, p=280.08, eff=0.93, i_in=1.5, inrush=95.0, leak=1.5,
+         olp=(1.05, 1.35), plug="Molex Mini-Fit Jr. 39-01-2060 (6-pol., 3 Kontakte je Pol)",
+         size=(220.0, 95.0, 46.0), kg=1.25, price=(97.0, 116.0)),
+]
+
+# Rev. 9: Warnschild "Berstgefahr" (Teil 41), flach gedruckt (PETG gelb, Schrift/Symbol schwarz
+# per Filamentwechsel), beim Aufkleben auf das Containmentblech gebogen (Doppelklebeband
+# 3M VHB 1,1 mm). Mitte axial in der Rotorebene, in Umfangsrichtung zur Bedienseite geneigt.
+WARNSCHILD = dict(
+    size=(96.0, 62.0),        # mm: axial (Lesrichtung) x Umfang (Bogen)
+    t=1.0,                    # mm Grundplatte (gelb), biegt sich auf R 80 (Dehnung 0,6 %)
+    relief=0.6,               # mm erhabene Schrift/Symbole (schwarz, Filamentwechsel bei 1,0 mm)
+    corner_r=4.0,
+    tape_t=1.1,               # mm Schaumklebeband (VHB) zwischen Blech und Schild
+    center_deg=60.0,          # Mittellage am Umfang, gemessen von +x (Bedienseite) nach +y (oben)
+    font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    min_text_h=4.0,           # mm Versalhoehe (Strichbreite >= 2 Bahnen)
 )
 
 SENSORS = dict(
@@ -1697,6 +1770,7 @@ PRINT_ORIENT = {
     21: "-Y", 22: "-Y", 23: "+Y", 25: "-Y", 26: "+Y", 27: "-Y", 28: "+Y",
     29: "-Y", 30: "-Y", 31: "-Z", 32: "-Z", 33: "-Y",
     34: "-Z", 35: "-Z", 36: "-Z", 37: "-Y", 38: "-Y", 39: "-Y",
+    40: "-Y", 41: "-Z",
 }
 
 PRINT_SLS = dict(
@@ -1771,6 +1845,9 @@ PARTS = [
     dict(nr=37, name="Diffusorsattel_vorn", process="FDM", material="PETG", qty=1),
     dict(nr=38, name="Diffusorsattel_hinten", process="FDM", material="PETG", qty=1),
     dict(nr=39, name="Unterlegplatte", process="FDM", material="PETG", qty=48),   # 4 Fuesse x 3 + 4 Laschen x 6 = 36, +12 zum Stellen
+    # Rev. 9
+    dict(nr=40, name="Steuerkasten_24V", process="FDM", material="PETG", qty=1),     # Variante Plug and Play (statt 22 + 28)
+    dict(nr=41, name="Warnschild_Berstgefahr", process="FDM", material="PETG", qty=1),
 ]
 
 
@@ -1778,8 +1855,8 @@ PARTS = [
 # 12. Berechnungsdokumentation (docs/pdf, scripts/berechnungen.py)
 # ---------------------------------------------------------------------------
 
-REVISION = 8                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev8.pdf
-REVISION_LABEL = "Rev. 8 (Motor gemessen, Containment H1, Touchdisplay)"
+REVISION = 9                     # Revisionsnummer -> docs/pdf/Berechnungen_Rev9.pdf
+REVISION_LABEL = "Rev. 9 (Plug and Play 24 V, Adapter, Warnschild)"
 # Revisionsvergleich: Parameterdatei dieser Commits wird aus git gelesen
 REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e", 5: "0d1f9e1", 6: "9e81bbe"}
 
@@ -1798,7 +1875,7 @@ WINDKANAL = dict(
     siebe=2,                     # Anzahl Siebe (ANNAHME)
     sieb_porositaet=0.60,        # offene Flaeche beta (ANNAHME, typ. 0,57-0,64)
     sieb_k_mesh=1.0,             # Barlow: K_mesh = 1,0 fuer Metalldraht, Re_Draht > 400
-    modell_blockage=0.05,        # Stirnflaeche Modell / Messstrecke (ANNAHME, Schulmodell)
+    modell_blockage=0.05,        # Stirnflaeche Modell / Messstrecke (ANNAHME, typisches Modell)
     modell_cd=1.0,               # Widerstandsbeiwert stumpfes Modell (ANNAHME, konservativ)
     diffusor_eta=0.85,           # Diffusorwirkungsgrad Messstrecke -> Ø150 (ANNAHME, Barlow 0,8-0,9)
 )
@@ -1844,7 +1921,7 @@ def windkanal_verluste(q=Q_DESIGN, rho=RHO_LUFT):
 
 # Auswuchten (Kapitel 10): Guete nach ISO 21940-11, Ventilatoren ISO 14694
 BALANCING = dict(
-    grade_mm_s=6.3,              # G 6.3: Ventilatoren Kategorie BV-3 (ISO 14694), ANNAHME fuer Schulbetrieb
+    grade_mm_s=6.3,              # G 6.3: Ventilatoren Kategorie BV-3 (ISO 14694), ANNAHME fuer Laborbetrieb
     blade_mass_scatter=0.01,     # relative Massenstreuung der SLS-Schaufeln (ANNAHME, 1 %)
     motor_rotor_kg=0.090,        # mitdrehende Motormasse (Glocke mit Magneten), ANNAHME ca. 46 % von 196 g
 )
@@ -1858,7 +1935,7 @@ ELECTRICS["p_steuerung_w"] = 2.0  # W, ESP32 + DC/DC + Signal (ANNAHME, ESP32 mi
 ELECTRICS["u_netz"] = 230.0
 
 # Temperaturen (Kapitel 8)
-UMGEBUNG_C = 25.0                # Raumtemperatur Schulraum (ANNAHME)
+UMGEBUNG_C = 25.0                # Raumtemperatur Laborraum (ANNAHME)
 TEMP_GRENZEN = dict(             # Dauergebrauchsgrenzen (Waermeformbestaendigkeit HDT/A 1,8 MPa bzw. B 0,45 MPa)
     PETG=dict(hdt_c=69.0, quelle="Bambu Lab PETG HF TDS (HDT 0,45 MPa)", grenze_c=60.0),
     PA12=dict(hdt_c=86.0, quelle="EOS PA 2200 Datenblatt (HDT/A 1,8 MPa)", grenze_c=70.0),

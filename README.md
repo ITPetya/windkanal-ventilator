@@ -1,7 +1,36 @@
-# Windkanal-Axialventilator
+# Projekt Windkanal – Turbine (Axialventilator)
+
+> **Status: BETA.** Konstruktion und Rechnung sind vollständig dokumentiert und
+> geprüft (Prüfskript, Berechnungs-PDF). Ein vollständiger Nachbau ist noch nicht
+> erprobt. Teile mit dem Status „freigegeben“ stehen in `druckfreigabe/`.
+>
+> **Lizenz:** Konstruktion und Dokumentation **CC BY-SA 4.0**
+> (`LICENSE-CC-BY-SA-4.0.txt`), Software **MIT** (`LICENSE`).
+
+Das Projekt Windkanal besteht aus drei Projekten und einem Adapter:
+
+| Projekt | Inhalt | Ort |
+|---|---|---|
+| **Turbine** | Axialventilator mit Steuerung, saugt den Kanal leer | dieses Repository (`scripts/`, `params/`, `firmware/`, `docs/`) |
+| **Windkanal** | Einlauf, Beruhigungskammer, Düse, Messstrecke 100 x 100, Auslass | `konstruktion-hand/` (Handkonstruktion) |
+| **Messeinrichtung** | Waage, Halter, Fanggitter, Versuchskammer | Zweig `messeinrichtung` (Viewer: Reiter „Mess“) |
+| **Adapter** | parametrischer Adapter für gekaufte Antriebe (Rohrventilator, EDF, PC-Lüfter) | `adapter/` (OpenSCAD) |
+
+Die Turbine gibt es in zwei Varianten der Stromversorgung:
+
+- **Budget**: Netzteil Mean Well LRS-350-24 im Steuerkasten 22, 230 V im Gerät.
+  Verdrahtung nur durch oder mit Abnahme einer Elektrofachkraft.
+- **Plug and Play** (Rev. 9): fertiges Tischnetzteil Mean Well GST280A24 (CE)
+  und Steuerkasten 40. Im Gerät gibt es nur 24 V. Gleiche Elektronik, gleicher
+  Deckel mit Display (`docs/Elektroschema.md` Abschnitt 8).
+
+**Sicherheit:** Das Laufrad dreht mit 5500 1/min. Betrieb nur mit Containmentblech,
+Einlass- und Auslassgitter, nie in der Rotorebene stehen. Warnschild 41 bzw. der
+Aufkleber `docs/pdf/Warnschild_Berstgefahr.pdf` gehört in die Rotorebene.
+Konzept für Kontakte „Schutzeinrichtungen montiert“: `docs/Konzept_Schutzkontakte.md`.
 
 Parametrischer CAD-Entwurf eines Axialventilators (Triebwerks-Bauweise) fuer
-einen kleinen saugenden Schul-Windkanal. Alle Bauteile werden aus einer
+einen kleinen saugenden Windkanal. Alle Bauteile werden aus einer
 zentralen Parameterdatei per CadQuery erzeugt und als STEP/STL exportiert.
 
 Auslegungspunkt: Q = 0,30 m^3/s, Delta p_t = 250 Pa, Kanal-ID 150 mm,
@@ -43,7 +72,10 @@ eine dokumentierte Schnittstelle fuer den Messrechner. Einstieg:
 ```
 druckfreigabe/     Freigegebene Druckteile je Druckplatte (PDF, stl, stp), Status in docs/Bauteilstatus.md
 konstruktion-hand/ Handkonstruktion des Windkanals (Einlauf, Kammer, Duese,
-                   Messstrecke, Auslass) als STL/STEP; fuer KI-Sitzungen nur lesen
+                   Messstrecke, Auslass) als STL/STEP; nur lesen, Aenderungswuensche
+                   in AENDERUNGSWUENSCHE.md
+adapter/           Adapter fuer gekaufte Antriebe: windkanal_adapter.scad (Customizer,
+                   MakerWorld), Presets (JSON), STL/STEP je Preset, README
 docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergleich Rev. 2
                    review/                   - Messdaten vorher/nachher (JSON) + Vergleich
                    Auslegungsbericht.md      - Rechnung, Annahmen, Pruefergebnisse
@@ -53,9 +85,12 @@ docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergle
                    Stueckliste.md            - Bauteile + Kaufteile
                    Druckempfehlungen.md      - P2S-Druckparameter je FDM-Teil
                    Montageanleitung.md       - Schritt-fuer-Schritt-Montage
-                   Elektroschema.md          - Steuerkasten Stufe 1: C14, Netzteil,
+                   Elektroschema.md          - Steuerkasten Stufe 1 (Budget: C14, LRS-350;
+                                               Plug and Play: Tischnetzteil, Abschnitt 8),
                                                Sicherungen, Querschnitte, GX12-8-
                                                Belegung Stufe 1/2 (Rev. 5)
+                   Konzept_Schutzkontakte.md - Kontakte "Schutzeinrichtungen montiert" (Konzept)
+                   pdf/Warnschild_Berstgefahr.pdf - Aufkleber-Vorlage (Typst, src/warnschild.typ)
                    Steuerung-Hardware.md     - Schaltplan, Pinbelegung, Not-Aus, BOM
                    Steuerung-Inbetriebnahme.md - Inbetriebnahme, Reglerabstimmung,
                                                Resonanzlauf, Fehlersuche
@@ -119,6 +154,10 @@ Erzeugt alle Einzelteile, die Baugruppe (`out/assembly/Baugruppe.step`),
 die Viewer-Daten (`web/assets/`) und fuehrt das Pruefskript aus. Ergebnis der Pruefungen steht am Ende der
 Konsolenausgabe und in `docs/Auslegungsbericht.md`, Abschnitt "Pruefergebnisse".
 Zum Schluss entsteht die Berechnungsdokumentation als PDF (naechster Abschnitt).
+Ausserdem: Adapter (`adapter/`: STEP und Abschaetzung immer, STL nur wenn OpenSCAD
+gefunden wird, z. B. `OPENSCAD=/usr/bin/openscad python scripts/generate_all.py`) und die
+Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf`. Die Systemansicht des Viewers
+(Turbine, Kanal, Messeinrichtung) erzeugt `python scripts/export_viewer_systeme.py`.
 
 ## Berechnungsdokumentation (PDF)
 
@@ -306,6 +345,8 @@ und hier markiert. Nach dem Messen nur den Parameter aendern und
 | Not-Aus-Zwischenstecker (Rev. 6, Platte 33) | `NOTAUS["height"]`, `["pilz_d"]`, `["pilz_h"]`, `["pilz_off"]` | Gehaeusehoehe ohne Pilz, Pilz-Ø und Hoehe ueber dem Gehaeuse, Lage der Pilzmitte gegen die Gehaeusemitte | 65 / 40 / 30 mm, mittig |
 | Not-Aus-Zwischenstecker | `NOTAUS["kabel_ein"]`, `["steckdose"]`, `["abgang_v"]` | An welcher Seite treten Zuleitung und Steckdose aus, in welcher Hoehe; passen sie durch die 40-mm-Aussparungen im Rand (`NOTAUS_PLATTE["rim_gap"]`)? | Zuleitung vorn, Steckdose hinten, 20 mm hoch |
 | Not-Aus-Zwischenstecker | `NOTAUS["screw_len"]`, `["kg"]` | Gewinde in den Befestigungsloechern (M3? Tiefe), Masse | M3, ca. 5,5 mm Einschraubtiefe (M3 x 12); 0,35 kg |
+| Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Plug and Play, Kasten 40) | `PLUGPLAY["socket_cut"]`, `["socket_wall_t"]`, `["socket_body"]` | Ausschnitt fuer das Gehaeuse, Wanddicke fuer die Rastohren (Molex-Zeichnung, dann Pruefstueck), Bautiefe mit Crimpkontakten | 13,9 x 10,0 / 1,6 / 15 x 11 x 19 mm |
+| Tischnetzteil GST280A24-C6P | `PLUGPLAY[...]` | nur pruefen: Stecker 39-01-2060, Pin 1-3 +V; Spannung im Leerlauf 24 V +-3 % | Datenblatt |
 | Geraetefuesse auf dem Tisch | `MU_FLOOR` (scripts/schwingung.py) | Haftreibung: Geraet mit Not-Aus-Platte auf die Tischplatte stellen, Platte langsam schraeg stellen bis es rutscht, mu = tan(Winkel). Der Not-Aus-Nachweis braucht mu >= ca. 0,33 | 0,3 |
 
 ## Touchdisplay messen (Rev. 8, Messliste, vor der Freigabe des Kastendeckels 23)
@@ -322,7 +363,7 @@ Messen dort eintragen und `python scripts/generate_all.py` laufen lassen.
 | `glass` | Glas mit Touch, Aussenmass (muss zwischen die Pfosten Ø5 auf 102 passen: <= 96,4 mm lang) | 96 x 63 mm |
 | `glass_h` | Hoehe Glasoberkante ueber der Platinenoberseite (bestimmt die Pfostenlaenge, 0,8 mm Luft zur Blende) | 4,5 mm |
 | `back_h` | Bauteile und Stiftleiste unter der Platine | 8 mm |
-| `header_pins`, `header_w_off` | Stiftleiste: Polzahl, Lage (Abstand zur kurzen Platinenkante); Pinzahl aus der Software-Sitzung | 12 (Platzhalter), 4 mm |
+| `header_pins`, `header_w_off` | Stiftleiste: Polzahl, Lage (Abstand zur kurzen Platinenkante); Pinzahl aus der Steuerungssoftware | 12 (Platzhalter), 4 mm |
 | `panel` | Paneltyp: **IPS** (Blickwinkel +-80 Grad) oder TN? Bei TN reicht flach im Deckel nicht (sitzend 47 Grad) | IPS |
 | `power_w`, `t_max_c` | Stromaufnahme bei voller Helligkeit (5 V), Betriebstemperatur laut Datenblatt | 1 W, 60 °C |
 | `mass_g` | Masse | 60 g |
@@ -610,6 +651,12 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
 
 ## Status
 
+- [x] Rev. 9: Variante **Plug and Play** (Tischnetzteil GST280A24, Steuerkasten 40,
+      Sicherung F3 15 A, Nachweise Spannungsfall/Querschnitt/Erwaermung fuer beide
+      Varianten), **Adapter** fuer gekaufte Antriebe (`adapter/`, 9 Presets, STL +
+      STEP, Geschwindigkeitsabschaetzung), **Warnschild** 41 + Aufkleber-Vorlage,
+      Konzept Schutzkontakte, Lizenzen (CC BY-SA 4.0 / MIT), Veroeffentlichung als BETA
+
 - [x] Rev. 8: Motor gemessen (Glocke 4 x M3 auf Lochkreis 12, Welle 6 mm),
       Rotoradapter 05 neu (Sackbohrung, Mittelbohrung Ø3 zum Auswuchten,
       M3 x 14 mit 2,5 mm Einschraubtiefe); Containmentblech als
@@ -622,7 +669,7 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
       Dichtnuten, Einlaufschutz, Fussplatte + Steuerkasten (Achse 169 mm),
       Stueckliste Stufe 1/2, Inbetriebnahme Stufe 1, Vergleich Rev. 4 ->
       Rev. 5 (Bericht Abschnitt 18). Etappe 5 (Firmware Stufe 1, esp32dev)
-      in der Steuerungs-Sitzung.
+      im Teilprojekt Steuerung.
 - [x] Rev. 5 Nachtrag: Schrumpfvorhalt Kanalbohrung +0,15 mm,
       Toleranzbudget aus der Pruefring-Messung, druckbare Gitter 09/32
       (flache Auflage), Pruefregel erste Schicht, XT60 mit M3-Senk-

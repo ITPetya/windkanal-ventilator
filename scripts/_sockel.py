@@ -414,7 +414,15 @@ def _free(xs, keep_out, margin):
     return [x for x in xs if all(abs(x - k) > margin + SLOT / 2 for k in keep_out)]
 
 
-def kasten():
+def kasten(variante="netz"):
+    """Steuerkasten. variante="netz": Teil 22 (Budget, LRS-350-24, C14, Haube 28).
+    variante="24v": Teil 40 (Plug and Play, Rev. 9): ohne Netzteil-Augen, ohne C14 und ohne
+    Haubenaugen; an der Stelle des C14 der Einbau-Stecker fuer das Tischnetzteil
+    (P.PLUGPLAY), zusaetzliche Kabelbinder-Bruecke fuer Zuleitung und Sicherungshalter F3.
+    Aussenmasse, Schiene, Rastarm, Not-Aus-Nutblock, Deckelbloecke, Steuerraum, XT60, GX12
+    und Lueftungsschlitze sind gleich: Deckel 23 und Not-Aus-Platte 33 passen unveraendert."""
+    netz = variante == "netz"
+    assert variante in ("netz", "24v")
     m = lbox(0, SU, 0, VT, 0, SW)
     m = m.cut(lbox(W, SU - W, FL, VT + 1, W, SW - W))
     # Schienenblock an der Ventilatorseite, Nut fuer die Schiene (vorn offen, hinten Anschlag)
@@ -438,7 +446,7 @@ def kasten():
         m = _foot_socket(m, X(u), Z(w), Y0, FL)
     # Netzteil: 4 Augen (Luft darunter), M4 von unten mit versenktem Kopf
     hb = K["psu_boss_h"]
-    for (u, w) in psu_holes_uw():
+    for (u, w) in (psu_holes_uw() if netz else []):
         m = m.union(lvcyl(u, w, 10.0, FL - 0.5, hb + 0.5))
         m = m.cut(lvcyl(u, w, 4.5, -1, FL + hb + 2))
         m = m.cut(lvcyl(u, w, 8.0, -1, 3.0 + 1))
@@ -456,12 +464,12 @@ def kasten():
     for (u, w) in CT["shunt_holes"]:
         m = m.union(lvcyl(u, w, 9.0, FL - 0.5, 7.5)).cut(lvcyl(u, w, 4.0, FL + 0.5, 7.5))
     # Haube: 2 Augen mit Einsatz
-    for (u, w) in hood_tabs_uw():
+    for (u, w) in (hood_tabs_uw() if netz else []):
         m = m.union(lvcyl(u, w, 9.0, FL - 0.5, 6.5)).cut(lvcyl(u, w, M3["insert_hole_d"], FL + 0.1, 6.5))
     # Bodenrippe neben dem Netzteil (begrenzt das Bodenfeld des Steuerraums)
     m = m.union(lbox(PSU["u1"] + 1.5, PSU["u1"] + 3.5, FL - 0.5, FL + 6.0, 40.0, HD["w_front"] - 8.0))
     # Kabelbinder-Bruecken
-    for (u, w, run) in tie_bridges():
+    for (u, w, run) in tie_bridges() + ([] if netz else [P.PLUGPLAY["tie_uw"] + ("u",)]):
         if run == "u":
             br = lbox(u - 6, u + 6, FL - 0.5, FL + 7, w - 1.5, w + 1.5).cut(lbox(u - 3, u + 3, FL - 1, FL + 4, w - 2, w + 2))
         else:
@@ -476,12 +484,18 @@ def kasten():
             m = m.cut(lvcyl(u, w, M3["clearance_hole_d"], -1, FL + 2))
             m = m.cut(lvcyl(u, w, 6.2, -1, 2.0 + 1))
     # --- Oeffnungen ---
-    # C14 waagerecht in der Rueckwand, Wand lokal auf panel_t (von innen)
-    u0, u1, v0, v1 = inlet_cut_uv()
-    m = m.cut(lbox(u0, u1, v0, v1, SW - W - 1, SW + 1))
-    fw, fh = IN["frame"]
-    m = m.cut(lbox(IN["u"] - fw / 2 - 3, IN["u"] + fw / 2 + 3, max(FL, IN["v"] - fh / 2 - 3), IN["v"] + fh / 2 + 3,
-                   SW - W - 0.01, SW - IN["panel_t"]))
+    if netz:
+        # C14 waagerecht in der Rueckwand, Wand lokal auf panel_t (von innen)
+        u0, u1, v0, v1 = inlet_cut_uv()
+        m = m.cut(lbox(u0, u1, v0, v1, SW - W - 1, SW + 1))
+        fw, fh = IN["frame"]
+        m = m.cut(lbox(IN["u"] - fw / 2 - 3, IN["u"] + fw / 2 + 3, max(FL, IN["v"] - fh / 2 - 3), IN["v"] + fh / 2 + 3,
+                       SW - W - 0.01, SW - IN["panel_t"]))
+    else:
+        # Einbau-Stecker Mini-Fit Jr. (Rastohren): Ausschnitt, Wand lokal von innen auf socket_wall_t
+        u0, u1, v0, v1 = socket_cut_uv()
+        m = m.cut(lbox(u0, u1, v0, v1, SW - W - 1, SW + 1))
+        m = m.cut(lbox(u0 - 4, u1 + 4, v0 - 4, v1 + 4, SW - W - 0.01, SW - P.PLUGPLAY["socket_wall_t"]))
     # GX12 (8-polig) und XT60 in der Rueckwand
     g = CN["gx12"]
     m = m.cut(lzcyl(g["u"], g["v"], g["d"], SW - W - 1, W + 2))
@@ -511,6 +525,23 @@ def kasten():
     m = m.cut(_slots_floor(us, 50.0, 170.0))
     m = m.cut(_slots_rear([22.0 + 7.0 * i for i in range(10)], 44.0, 60.0))
     return m
+
+
+def socket_cut_uv():
+    """Ausschnitt des Einbau-Steckers (Teil 40) in der Rueckwand (u0, u1, v0, v1)."""
+    PP = P.PLUGPLAY
+    (cw, ch), (cu, cv) = PP["socket_cut"], PP["socket_uv"]
+    return (cu - cw / 2, cu + cw / 2, cv - ch / 2, cv + ch / 2)
+
+
+def socket_body():
+    """Huelle des Einbau-Steckers hinter der Rueckwand (Teil 40) und Stecker aussen (Netzteilkabel)."""
+    PP = P.PLUGPLAY
+    bw, bh, bd = PP["socket_body"]
+    cu, cv = PP["socket_uv"]
+    wp = SW - PP["socket_wall_t"]
+    inner = (X(cu - bw / 2), X(cu + bw / 2), Y(cv - bh / 2), Y(cv + bh / 2), Z(wp - bd), Z(wp))
+    return inner
 
 
 def hood():

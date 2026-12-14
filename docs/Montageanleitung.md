@@ -1,4 +1,7 @@
-# Montageanleitung (Rev. 8)
+# Montageanleitung (Rev. 9)
+
+> Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
 
 Sicherheitshinweis vorab: Sicherheit hat in diesem Projekt Vorrang vor
 Wirkungsgrad. Den Probelauf (Schritt 36, Stufe 6) nicht ohne Abdeckung und
@@ -194,6 +197,15 @@ gilt nur der Weg ueber Schritt 5.
     Laufrad von Hand drehen: kein Schleifen an der Blattspitze (Spalt
     0,75 mm).
 22. Schutzgitter (09) auf den Gitterflansch, 6x M3 x 8.
+22a. **Warnschild Berstgefahr (41, Rev. 9).** Containmentblech an der
+    Klebestelle mit Isopropanol entfetten. Doppelklebeband 3M VHB (1,1 mm) auf
+    die ganze Rückseite des Schilds kleben. Das Schild so aufsetzen, dass
+    die **Pfeile genau in der Rotorebene** stehen (Mitte der Schaufeln, axial
+    79 mm hinter der Stirn des Einlaufmoduls). Am Umfang sitzt die Mitte 60°
+    von der Bedienseite nach oben gedreht. Von der Mitte aus nach beiden
+    Seiten andrücken, dabei biegt sich das Schild auf den Radius des Blechs.
+    30 s fest andrücken. Zusätzlich die Streifen „Rotorebene“ aus
+    `docs/pdf/Warnschild_Berstgefahr.pdf` auf beide Seiten kleben.
 
 ## 8. Aufstellung (Fussplatte + Steuerkasten), Kupplung, Inbetriebnahme
 
@@ -281,8 +293,8 @@ Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
        im Steuerraum frei, ohne Umbau des Kastens.
 25a. **Touchdisplay in den Kastendeckel (Rev. 8)**, Deckel mit der
     Oberseite nach unten auf ein weiches Tuch legen:
-    a) Flachbandkabel 12-pol. (Platzhalter, Pinzahl aus der Software-
-       Sitzung) mit der Pfostenbuchse auf die Stiftleiste des Displays
+    a) Flachbandkabel 12-pol. (Platzhalter, Pinzahl aus der
+       Steuerungssoftware) mit der Pfostenbuchse auf die Stiftleiste des Displays
        stecken.
     b) Display mit dem Glas nach unten in das Rahmenfeld legen, die
        Platine liegt auf den 4 Pfosten; 4x Kunststoffschraube M2,5 x 6
@@ -294,7 +306,7 @@ Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
        den Steg der Zugentlastung legen und mit einem Kabelbinder am Steg
        sichern. Ein Zug am Kabel darf die Stiftleiste nicht erreichen.
     d) Wannenstecker 2 x 6 auf der Lochrasterplatine neben dem ESP32
-       (Belegung aus der Software-Sitzung, `docs/Display-Konzept.md`).
+       (Belegung aus der Steuerungssoftware, `docs/Display-Konzept.md`).
 26. **Pruefung vor dem Deckel** nach `docs/Elektroschema.md` Abschnitt 6
     (Elektrofachkraft: Schutzleiter, Isolation, Ableitstrom; 24 V an der
     XT60, 5 V am ESP32). Danach den Deckel ueber den Kasten halten, das
@@ -524,6 +536,31 @@ verbinden (sonst sind die Daempfer ueberbrueckt).
 Der Fingerschutz bleibt das Schutzgitter 09: Es bleibt immer
 angeschraubt, auch mit Diffusor.
 
+### 8.1a Variante Plug and Play (Rev. 9, Steuerkasten 40 statt 22 + 28)
+
+Gilt statt der Schritte 24 (Netzteil, 230 V) und 28-Haube. Alle anderen
+Schritte (Einsätze, Lochraster, DC/DC, Display, Kanäle, Anstecken,
+Not-Aus-Platte) sind gleich; Kasten 40 hat dieselben Maße und Befestigungen.
+Schaltplan: `docs/Elektroschema.md` Abschnitt 8.
+
+P1. **Einbau-Stecker (X1):** 6 Stiftkontakte 16 AWG auf je 10 cm Litze
+    crimpen: 3 rot (Pin 1–3, +V), 3 schwarz (Pin 4–6, −V). Pinbelegung mit
+    dem Netzteilstecker vergleichen. Die Kontakte von hinten in das Gehäuse
+    39-01-2066 rasten, dann das Gehäuse von außen in den Ausschnitt der
+    Rückwand drücken, bis die Rastohren greifen.
+P2. **Verteilung:** Die drei roten Litzen in Hebelklemme K1 (5-fach), von
+    dort AWG 14 zum Sicherungshalter F3. Vom Halter weiter in Hebelklemme K2
+    (3-fach), daraus AWG 14 zur XT60 (+) und 0,5 mm² über F2 (2 A) zum DC/DC.
+    Die drei schwarzen Litzen in K3 (5-fach), daraus AWG 14 zur XT60 (−) und
+    0,5 mm² zum DC/DC. Klemmen und Sicherungshalter mit Kabelbindern an den
+    Brücken im Boden festlegen. F3 (15 A) erst nach der Sichtprüfung einsetzen.
+P3. **Tischnetzteil:** Netzteil frei auf den Tisch hinter oder neben den
+    Kasten legen, nicht in den Luftstrahl des Austritts und nicht abdecken.
+    Kaltgerätekabel vom Not-Aus-Zwischenstecker (Platte 33) zum Netzteil, den
+    Netzteilstecker in X1 stecken, bis er einrastet.
+P4. **Prüfung** nach Elektroschema 8.6. Es ist keine Elektrofachkraft nötig,
+    weil im Gerät nur 24 V liegen.
+
 ### 8.4 Pruefung und Inbetriebnahme
 
 35. **Elektrik pruefen** nach `docs/Elektroschema.md` Abschnitt 6
@@ -604,5 +641,5 @@ angeschraubt, auch mit Diffusor.
     nur unterhalb von ca. 1800 1/min (30 Hz) geben
     (`docs/Steuerung-Inbetriebnahme.md`).
 39. Erst nach erfolgreichem, vibrationsarmem Probelauf fuer den
-    Schulbetrieb freigeben; Kennlinienmessung nach Bericht Abschnitt 13,
+    Betrieb freigeben; Kennlinienmessung nach Bericht Abschnitt 13,
     Vergleich mit der Rechnung im Viewer (Tab "Simulation", CSV-Import).

@@ -43,6 +43,7 @@ def stages(keys):
     shims = [k for k in keys if k.startswith("39_")]
     diff = [k for k in keys if k.startswith(("35_", "36_", "37_", "38_", "29_fuss_d", "00_manschette"))] + shims
     cont = [k for k in keys if k.startswith("00_containment_")]
+    sign = [k for k in keys if k.startswith("41_")]          # Rev. 9: Warnschild klebt auf der oberen Halbschale
     return [
         # Rev. 7: loesbaren Kabelbinder am Stutzen oeffnen, Zwingen loesen, Diffusor nach hinten
         dict(name="Austrittsdiffusor abziehen", keys=diff, dir=Z),
@@ -59,8 +60,9 @@ def stages(keys):
         dict(name="Aderkrone B", keys=["17_aderkrone_ventilator"], dir=-Z),
         dict(name="Schutzgitter", keys=["09_schutzgitter"], dir=Z),
         dict(name="Heckkegel", keys=["08_heckkegel"], dir=Z),
-        dict(name="Einlaufmodul", keys=["01_einlaufmodul"] + cont, dir=-Z),
+        dict(name="Einlaufmodul", keys=["01_einlaufmodul"] + cont + sign, dir=-Z),
         # Rev. 8: Containmentblech aus 2 Halbschalen (Handkonstruktion), Laschen seitlich verschraubt
+        dict(name="Warnschild (geklebt)", keys=sign, dir=Y),
         dict(name="Containment: Schrauben", keys=["00_containment_schrauben"], dir=Y),
         dict(name="Containment: Muttern", keys=["00_containment_muttern"], dir=-Y),
         dict(name="Containment: Halbschale oben", keys=["00_containment_oben"], dir=Y),
