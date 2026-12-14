@@ -17,6 +17,7 @@
 #include <Arduino.h>
 
 #include "App.h"
+#include "Console.h"
 #include "Credentials.h"
 #include "ProjectInfo.h"
 #include "hal/Pins.h"
@@ -34,8 +35,24 @@ WebServerApp g_web;
 uint32_t g_last_print_ms = 0;
 bool g_print_status = false;
 
-void resetUiPassword();   // weiter unten, braucht g_web
-void calibrateTouch();    // weiter unten, braucht g_app
+void resetUiPassword();     // weiter unten, braucht g_web
+void calibrateTouch();      // weiter unten, braucht g_app
+void displaySelfTest();     // weiter unten, braucht g_app
+
+// --- Konsole gegen Rauschen und fremde Schreiber ---------------------
+//
+// Die Regeln stehen in lib/core/Console.h - welche Zeichen Kommandos
+// sind und ab wann ein Schwall kein Tippen mehr ist. Dort, weil sie
+// sich dort auf dem Rechner pruefen lassen: test_console.cpp wirft die
+// Sondierungsfolgen des ModemManager dagegen. Die Begruendung steht
+// ebenfalls dort.
+using wk::console::isCommand;
+using wk::console::kBurstMax;
+
+uint32_t g_noise_dropped = 0;     ///< verworfene Zeichen, fuer `i`
+uint32_t g_noise_last_ms = 0;     ///< letzte Meldung darueber
+uint32_t g_unknown_last_ms = 0;   ///< letzter "unbekannt"-Hinweis
+bool g_selftest_running = false;  ///< lief der Selbsttest im letzten Durchlauf?
 
 void printHelp() {
   Serial.println(F(
@@ -55,7 +72,8 @@ void printHelp() {
       "  e        letzte Ereignisse\n"
       "  c        Konfiguration als JSON\n"
       "  p        Anmeldepasswort neu wuerfeln (zweimal druecken)\n"
-      "  t        Touch kalibrieren (nur bei gesperrtem Motor)\n"
+      "  t        Anzeige pruefen: Selbsttest (nur bei gesperrtem Motor)\n"
+      "  k        Touch kalibrieren (nur bei gesperrtem Motor)\n"
       "  ?        diese Hilfe\n"
       "-----------------------------------------------------------\n"
       "Die Konsole ist nur fuer die Inbetriebnahme. Im Betrieb wird\n"
@@ -99,6 +117,18 @@ void printStatus() {
   if (f.temperature) Serial.printf("%4.1fC  ", static_cast<double>(s.temp_c));
   Serial.printf("%s%s\n", st.fault.active() ? faultText(st.fault.code) : "-",
                 g_app.sensors().simulating() ? "  [SIMULATION]" : "");
+}
+
+/// Status ausgeben, aber hoechstens einmal je Sekunde.
+///
+/// Fuer die Zeile NACH einem Kommando. Ein ausdrueckliches 's' geht
+/// weiterhin sofort durch - wer danach fragt, soll eine Antwort
+/// bekommen; was gedrosselt wird, ist die ungefragte Zeile.
+void printStatusThrottled() {
+  const uint32_t t = millis();
+  if (t - g_last_print_ms < 1000) return;
+  g_last_print_ms = t;
+  printStatus();
 }
 
 void printDiagnostics() {
@@ -154,6 +184,48 @@ void printDiagnostics() {
       static_cast<unsigned long>(r.max_tick_us),
       static_cast<unsigned long>(r.free_heap),
       static_cast<unsigned long>(r.min_free_heap));
+  // Anzeige: Was der Selbsttest zuletzt gesehen hat. Ohne ihn steht
+  // hier, dass er noch nicht gelaufen ist - und nicht etwa eine Null,
+  // die wie ein Messwert aussaehe.
+#if WK_WITH_DISPLAY
+  {
+    const SelfTestResult st = g_app.displaySelfTestResult();
+    if (g_app.displaySelfTestPending()) {
+      Serial.println(F("Anzeige:   Selbsttest laeuft"));
+    } else if (!st.valid) {
+      Serial.println(F(
+          "Anzeige:   Selbsttest noch nicht gelaufen - Taste 't'"));
+    } else {
+      Serial.printf(
+          "Anzeige:   %s (%s), 0xD3 %06lX, 0x04 %06lX, Streifenpuffer %s, "
+          "Kalibrierung %s\n",
+          toString(st.kind), st.kind_read ? "Kennung gelesen" : "ANNAHME",
+          static_cast<unsigned long>(st.id_d3),
+          static_cast<unsigned long>(st.id_04),
+          st.sprite ? "ja" : "nein", st.calibrated ? "ja" : "nein");
+      if (st.touch_samples == 0) {
+        Serial.printf(
+            "           Selbsttest vor %lu s: KEIN Touch-Rohwert in 10 s - "
+            "Ader 12/13/14 oder Pull-up an T_IRQ\n",
+            static_cast<unsigned long>((millis() - st.finished_ms) / 1000u));
+      } else {
+        Serial.printf(
+            "           Selbsttest vor %lu s: %u Touch-Rohwerte, x %u..%u, "
+            "y %u..%u\n",
+            static_cast<unsigned long>((millis() - st.finished_ms) / 1000u),
+            st.touch_samples, st.x_min, st.x_max, st.y_min, st.y_max);
+      }
+    }
+  }
+#else
+  Serial.println(F("Anzeige:   nicht bestueckt (Ausbaustufe ohne Anzeige)"));
+#endif
+  if (g_noise_dropped > 0) {
+    Serial.printf(
+        "Konsole:   %lu Zeichen als Schwall verworfen (fremder Schreiber "
+        "auf der seriellen Schnittstelle?)\n",
+        static_cast<unsigned long>(g_noise_dropped));
+  }
   Serial.printf("Netz:      %s\n", g_wifi.describe().c_str());
   Serial.printf("Flash:     %lu von %lu kB belegt\n",
                 static_cast<unsigned long>(g_app.storage().usedBytes() / 1024),
@@ -173,13 +245,56 @@ void printEvents() {
 }
 
 void handleConsole() {
-  if (!Serial.available()) return;
-  const int ch = Serial.read();
+  const int pending = Serial.available();
+  if (pending <= 0) return;
   const uint32_t t = millis();
+
+  // (1) Schwall? Dann ist es kein Tippen. Puffer leeren, nichts
+  // ausfuehren - Begruendung oben bei kBurstMax.
+  if (pending > kBurstMax) {
+    uint32_t n = 0;
+    while (Serial.available() > 0) {
+      Serial.read();
+      ++n;
+    }
+    g_noise_dropped += n;
+    // Die Meldung selbst darf nicht zur Flut werden: hoechstens eine
+    // alle fuenf Sekunden.
+    if (g_noise_last_ms == 0 || t - g_noise_last_ms >= 5000) {
+      g_noise_last_ms = t;
+      Serial.printf(
+          "[Konsole] %lu Zeichen auf einmal - verworfen, nichts "
+          "ausgefuehrt (bisher %lu). Fremder Schreiber auf der "
+          "Schnittstelle?\n",
+          static_cast<unsigned long>(n),
+          static_cast<unsigned long>(g_noise_dropped));
+    }
+    return;
+  }
+
+  const int ch = Serial.read();
+
+  // (2) Kein Kommando? Dann faellt es durch - ohne Statuszeile, ohne
+  // Sperre, ohne Lebenszeichen. Zeilenenden und Steuerzeichen bleiben
+  // voellig stumm; ein sichtbares Zeichen bekommt hoechstens einmal je
+  // Sekunde einen Hinweis, damit ein Tippfehler nicht unsichtbar ist.
+  if (!isCommand(ch)) {
+    const bool sichtbar = (ch >= 0x21 && ch <= 0x7E);
+    if (sichtbar && (g_unknown_last_ms == 0 ||
+                     t - g_unknown_last_ms >= 1000)) {
+      g_unknown_last_ms = t;
+      Serial.println(F("unbekannt - '?' fuer Hilfe"));
+    }
+    return;
+  }
+
   CommandResult res = CommandResult::accept();
 
   switch (ch) {
-    case 's': printStatus(); return;
+    case 's':
+      g_last_print_ms = t;
+      printStatus();
+      return;
     case 'm':
       g_print_status = !g_print_status;
       Serial.printf("Statusausgabe %s\n", g_print_status ? "an" : "aus");
@@ -190,11 +305,9 @@ void handleConsole() {
       Serial.println(g_app.config().toJson(false).c_str());
       return;
     case 'p': resetUiPassword(); return;
-    case 't': calibrateTouch(); return;
+    case 't': displaySelfTest(); return;
+    case 'k': calibrateTouch(); return;
     case '?': printHelp(); return;
-    case '\r':
-    case '\n':
-      return;
     default: break;
   }
 
@@ -246,7 +359,9 @@ void handleConsole() {
       break;
     }
     default:
-      Serial.println(F("unbekannt - '?' fuer Hilfe"));
+      // Kann nicht mehr vorkommen: isCommand() hat oben aussortiert,
+      // und der erste switch hat alles abgefangen, was nicht in diesen
+      // gehoert. Die Sperre trotzdem zurueckgeben.
       g_app.unlock();
       return;
   }
@@ -257,7 +372,7 @@ void handleConsole() {
   if (!res.ok) {
     Serial.printf("abgelehnt: %s\n", res.reason.c_str());
   } else {
-    printStatus();
+    printStatusThrottled();
   }
 }
 
@@ -289,6 +404,32 @@ void calibrateTouch() {
       "  nacheinander antippen. Die acht Rohwerte stehen danach im\n"
       "  Ereignisprotokoll (Taste `e`) und in der Konfiguration\n"
       "  (release.touch_cal) - sie werden gespeichert.\n"));
+}
+
+/// Selbsttest der Anzeige anstossen.
+///
+/// Er laeuft in der Anzeigetask und dauert rund 19 Sekunden
+/// (3 x 2 s Hintergrundlicht, 3 s Farben, 10 s Touch). Die
+/// Touch-Rohwerte holt loop() ab und gibt sie hier aus - die
+/// Anzeigetask druckt nichts: Zwei Tasks auf einer seriellen
+/// Schnittstelle ergeben zerhackte Zeilen.
+void displaySelfTest() {
+  if (!g_app.requestDisplaySelfTest()) {
+    Serial.println(F(
+        "\n  Der Selbsttest geht nur bei gesperrtem Motor und ohne\n"
+        "  laufende Freigabe - und nur, wenn eine Anzeige antwortet.\n"
+        "  Laeuft er schon, muss er erst zu Ende sein.\n"));
+    return;
+  }
+  Serial.println(F(
+      "\n  Selbsttest laeuft, rund 19 Sekunden:\n"
+      "    1. Hintergrundlicht 0 / 50 / 100 %, je 2 s\n"
+      "       (das BILD bleibt dabei stehen - nur das Licht aendert sich)\n"
+      "    2. Farbflaechen rot / gruen / blau / orange / weiss / grau, 3 s\n"
+      "    3. Touch, 10 s: die vier Ecken und die Mitte antippen.\n"
+      "       Die Rohwerte erscheinen hier, ungefiltert.\n"
+      "  Das Ergebnis steht danach in der Diagnose (Taste 'i') und im\n"
+      "  Ereignisprotokoll (Taste 'e').\n"));
 }
 
 void resetUiPassword() {
@@ -427,6 +568,7 @@ void setup() {
   Serial.println(g_wifi.describe().c_str());
   printInitialCredentials();
   printHelp();
+  g_last_print_ms = millis();
   printStatus();
 }
 
@@ -440,6 +582,21 @@ void loop() {
   g_app.setNetState(g_wifi.connected(), static_cast<int>(g_web.clients()),
                     g_wifi.ip());
   g_app.persistResonanceIfNew();
+
+  // Touch-Rohwerte des Selbsttests ausgeben - hier, in der
+  // Konsolentask, und nirgends sonst.
+  {
+    wk::TouchRaw raw;
+    while (g_app.nextTouchRaw(raw)) {
+      Serial.printf("  touch roh:  x %5u   y %5u    (%lu ms)\n", raw.x, raw.y,
+                    static_cast<unsigned long>(raw.t_ms));
+    }
+    const bool running = g_app.displaySelfTestPending();
+    if (g_selftest_running && !running) {
+      Serial.println(F("  Selbsttest fertig - Ergebnis mit 'i'.\n"));
+    }
+    g_selftest_running = running;
+  }
 
   if (g_print_status && millis() - g_last_print_ms >= 1000) {
     g_last_print_ms = millis();

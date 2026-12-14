@@ -695,6 +695,10 @@ function applyReleaseConfig(r) {
       r.backlight_pct !== undefined ? r.backlight_pct : 60;
   const blNote = $('relBacklightNote');
   if (blNote) blNote.textContent = t('bl_max_note').replace('{m}', blMax);
+  const sb = $('selftestBtn');
+  if (sb) sb.textContent = t('selftest_run');
+  const sh = $('selftestHint');
+  if (sh) sh.textContent = t('selftest_hint');
   const tc = $('relTouchCal');
   if (tc) {
     tc.textContent = (r.touch_cal && r.touch_cal.length === 8)
@@ -1598,6 +1602,12 @@ async function loadEvents() {
    ------------------------------------------------------------------- */
 async function loadInfo() {
   const d = await request('/api/info');
+  // Steht das Erstpasswort noch, muss der Zwangsdialog auch nach dem
+  // Neuladen der Seite kommen. Vorher erschien er nur unmittelbar nach
+  // der Anmeldung; wer mit gültiger Sitzung neu lud, bekam eine
+  // vollständige Oberfläche, in der jeder Befehl mit 403 zurückkam -
+  // ohne dass irgendwo stand, warum.
+  if (d.password_is_initial && $('pwForce').hidden) forcePasswordChange();
   if (d.features) applyFeatures(d.features);
   if (d.project) applyProject(d.project);
   if (d.approved) approved = d.approved;
@@ -1697,6 +1707,21 @@ $('btnPw').onclick = async () => {
     token = '';
     showLogin('Passwort geändert – bitte neu anmelden');
   } catch (e) { toast(e.message, 'bad'); }
+};
+
+// Selbsttest der Anzeige. Derselbe Ablauf wie Taste 't' an der
+// seriellen Konsole - die Touch-Rohwerte erscheinen allerdings nur
+// dort; hier bleibt das Ergebnis im Ereignisprotokoll.
+$('selftestBtn').onclick = async () => {
+  try {
+    await request('/api/display/selftest', { method: 'POST' });
+    toast(t('selftest_started'));
+    // Nach dem Ende das Protokoll nachladen - der Eintrag
+    // display.selftest trägt das Ergebnis.
+    setTimeout(() => { loadEvents().catch(() => {}); }, 21000);
+  } catch (e) {
+    toast(e.message || t('selftest_busy'), 'bad');
+  }
 };
 
 $('btnRestart').onclick = async () => {
@@ -2161,31 +2186,67 @@ function forcePasswordChange() {
   $('pwForceTitle').textContent = (I18N[lang] || I18N.de).passwort_aendern;
   $('pwNewLabel').textContent = t('pw_new');
   $('pwRepeatLabel').textContent = t('pw_repeat');
+  $('pwForceOldLabel').textContent = t('pw_old');
   $('pwForceGo').textContent = (I18N[lang] || I18N.de).aendern;
+  $('pwForceLogout').textContent = t('pw_logout');
+  // Das bisherige Passwort kennen wir nur direkt nach der Anmeldung.
+  // Nach dem Neuladen der Seite ist die Variable leer - dann muss es
+  // abgefragt werden, sonst scheitert die Änderung mit "falsches
+  // Passwort" und niemand kommt aus diesem Fenster heraus.
+  const needOld = !pendingOldPassword;
+  $('pwForceOldRow').hidden = !needOld;
+  $('pwForceOld').required = needOld;
+  $('pwForceOld').value = '';
   $('pwNew1').value = '';
   $('pwNew2').value = '';
-  $('pwNew1').focus();
+  (needOld ? $('pwForceOld') : $('pwNew1')).focus();
 }
+
+/// Fehler im Zwangsdialog anzeigen - sichtbar, nicht nur gesetzt.
+function pwForceError(text) {
+  const el = $('pwForceErr');
+  el.textContent = text;
+  el.hidden = false;
+  // Auch als Hinweisleiste: Wer das Fenster mit der Tastatur bedient
+  // und gerade unten steht, sieht die Zeile oben sonst nicht.
+  toast(text, 'bad');
+  el.scrollIntoView({ block: 'nearest' });
+}
+
+$('pwForceLogout').onclick = () => {
+  pendingOldPassword = '';
+  token = '';
+  localStorage.removeItem('wk_token');
+  $('pwForce').hidden = true;
+  $('login').style.display = '';
+  $('loginErr').textContent = t('pw_still_initial');
+  $('loginErr').hidden = false;
+  $('pw').focus();
+};
 
 $('pwForceForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   $('pwForceErr').hidden = true;
   const a = $('pwNew1').value;
   const b = $('pwNew2').value;
+  // Das bisherige Passwort: entweder das von der Anmeldung gemerkte
+  // oder das aus dem Feld, das in diesem Fall eingeblendet ist.
+  const old = pendingOldPassword || $('pwForceOld').value;
+  if (!old) {
+    pwForceError(t('pw_old_needed'));
+    $('pwForceOldRow').hidden = false;
+    $('pwForceOld').required = true;
+    $('pwForceOld').focus();
+    return;
+  }
   if (a !== b) {
-    $('pwForceErr').textContent = t('pw_mismatch');
-    $('pwForceErr').hidden = false;
+    pwForceError(t('pw_mismatch'));
     return;
   }
   try {
-    // Das alte Passwort ist das, mit dem gerade angemeldet wurde - es
-    // steht nicht mehr im Feld, also wird es noch einmal verlangt.
-    // Stattdessen: Die Sitzung gilt, also nimmt der Server sie als
-    // Nachweis; das alte Passwort kommt aus dem Anmeldefeld, das wir
-    // uns kurz gemerkt haben.
     await request('/api/password', {
       method: 'POST',
-      body: JSON.stringify({ old: pendingOldPassword, new: a })
+      body: JSON.stringify({ old: old, new: a })
     });
     pendingOldPassword = '';
     $('pwForce').hidden = true;
@@ -2197,8 +2258,15 @@ $('pwForceForm').addEventListener('submit', async (ev) => {
     $('loginErr').hidden = false;
     $('pw').focus();
   } catch (e) {
-    $('pwForceErr').textContent = e.message;
-    $('pwForceErr').hidden = false;
+    pwForceError(e.message);
+    // Lag es am bisherigen Passwort, war das gemerkte falsch oder
+    // veraltet. Dann wird es abgefragt, statt es noch einmal
+    // ungefragt zu schicken.
+    pendingOldPassword = '';
+    $('pwForceOldRow').hidden = false;
+    $('pwForceOld').required = true;
+    $('pwForceOld').value = '';
+    $('pwForceOld').focus();
   }
 });
 

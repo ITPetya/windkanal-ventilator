@@ -76,12 +76,27 @@
   <form id="pwForceForm" class="card login">
     <h2 id="pwForceTitle">Passwort ändern</h2>
     <p id="pwForceText" class="muted"></p>
+    <!-- Die Fehlermeldung steht VOR den Feldern, nicht hinter dem Knopf:
+         Auf einem kurzen Fenster lag sie sonst unterhalb des sichtbaren
+         Bereichs, und dann scheiterte die Änderung scheinbar wortlos. -->
+    <p id="pwForceErr" class="err" hidden></p>
+    <!-- Das bisherige Passwort wird nur verlangt, wenn es nicht mehr
+         bekannt ist - also nach dem Neuladen der Seite. Direkt nach der
+         Anmeldung bleibt die Zeile verborgen. -->
+    <div id="pwForceOldRow" hidden>
+      <label for="pwForceOld" id="pwForceOldLabel">Bisheriges Passwort</label>
+      <input type="password" id="pwForceOld" autocomplete="current-password">
+    </div>
     <label for="pwNew1" id="pwNewLabel">Neues Passwort</label>
     <input type="password" id="pwNew1" autocomplete="new-password" required minlength="8">
     <label for="pwNew2" id="pwRepeatLabel">Noch einmal</label>
     <input type="password" id="pwNew2" autocomplete="new-password" required minlength="8">
     <button type="submit" class="btn primary big" id="pwForceGo">Ändern</button>
-    <p id="pwForceErr" class="err" hidden></p>
+    <!-- Kein Weg zurück wäre eine Falle: Wer das bisherige Passwort
+         nicht mehr weiß, muss wenigstens das Fenster verlassen können.
+         Gefahren wird deswegen trotzdem nicht - die Firmware lehnt
+         jeden Befehl ab, solange das Erstpasswort steht. -->
+    <button type="button" class="btn" id="pwForceLogout">Abmelden</button>
   </form>
 </div>
 
@@ -342,6 +357,11 @@
     <label><span data-i18n="helligkeit_der_anzeige">Helligkeit der Anzeige</span> <input type="number" id="relBacklight" step="5" min="10" max="70"> %</label>
     <p id="relBacklightNote" class="muted small"></p>
     <p class="muted small"><span data-i18n="touch_kalibrierung">Touch-Kalibrierung</span>: <span id="relTouchCal">–</span></p>
+    <!-- Selbsttest: kein Fahrbefehl, deshalb steht er hier und nicht
+         bei der Bedienung. Er ändert nichts außer Bild und Helligkeit
+         und setzt beides am Ende zurück. -->
+    <p><button type="button" class="btn" id="selftestBtn">Anzeige prüfen</button></p>
+    <p id="selftestHint" class="muted small"></p>
     <label><span data-i18n="anzeigebaustein">Anzeigebaustein</span>
       <select id="relController">
         <option value="auto" data-i18n="automatisch_erkennen">automatisch erkennen</option>

@@ -137,6 +137,27 @@ def main():
               "englischer Katalog enthaelt noch deutsche Umlaute: %s"
               % leftovers[:3])
 
+    # --- Zusatz: keine doppelten ids ---------------------------------
+    # Zwei Elemente mit derselben id: document.getElementById liefert
+    # das erste, und das zweite ist tot. Beim Zwangsdialog ist das
+    # genau passiert - das Feld fuer das bisherige Passwort hiess wie
+    # das im Reiter System.
+    ids = re.findall(r'\bid="([^"]+)"', html)
+    doppelt = sorted({i for i in ids if ids.count(i) > 1})
+    check(not doppelt, "doppelte id im HTML: %s" % doppelt)
+
+    # --- Zusatz: Bedienelemente, an denen etwas haengt ----------------
+    # Jedes Element hier traegt eine Funktion, die ohne es wortlos
+    # ausfaellt: Der Zwangsdialog braucht den Ausweg (Abmelden) und das
+    # Feld fuer das bisherige Passwort, der Selbsttest seinen Knopf.
+    for ident in ("pwForceOld", "pwForceOldRow", "pwForceOldLabel",
+                  "pwForceLogout", "pwForceErr", "selftestBtn",
+                  "selftestHint"):
+        check('id="%s"' % ident in html, "id '%s' fehlt im HTML" % ident)
+        check("$('%s')" % ident in app,
+              "id '%s' steht im HTML, wird aber in app.js nicht benutzt"
+              % ident)
+
     print("Weboberflaeche: %d Pruefungen, %d Fehler"
           % (checks[0], len(failures)))
     for f in failures:

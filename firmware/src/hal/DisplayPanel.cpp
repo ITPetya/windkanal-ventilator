@@ -99,8 +99,8 @@ class Lcd : public lgfx::LGFX_Device {
       cfg.pin_cs = pins::TOUCH_CS;
       // Der IRQ-Pin spart das staendige Abfragen ueber den Bus: Der
       // XPT2046 zieht ihn LOW, solange gedrueckt wird. Der Pull-up
-      // sitzt extern auf der Adapterplatine (Pins.h) - GPIO39 hat
-      // keinen internen.
+      // sitzt extern auf der Lochrasterplatine im Kasten (10 kOhm
+      // nach 3,3 V, Elektroschema 9.4) - GPIO39 hat keinen internen.
       cfg.pin_int = pins::TOUCH_IRQ;
       cfg.bus_shared = true;
       cfg.offset_rotation = 0;
@@ -178,6 +178,7 @@ bool DisplayPanel::begin(const std::string& wanted, const uint16_t* cal) {
     // Gelesen werden drei Bytes ab Index 1 - das erste ist ein
     // Fuellbyte, das der Baustein beim Lesen vorweg schickt.
     const uint32_t id = probe.panel()->readCommand(0xD3, 1, 3);
+    st_result_.id_d3 = id;
     // 0x000000 und 0xFFFFFF bedeuten: nicht lesbar (MISO nicht belegt
     // oder einseitiger Pegelwandler). Dann bleibt nur die Annahme.
     if ((id & 0xFFFF) == 0x7796) {
@@ -267,6 +268,237 @@ bool DisplayPanel::calibrateTouch(uint16_t out[8]) {
   last_detail_.clear();
   last_page_ = -1;
   last_prompt_ = false;
+  return true;
+}
+
+// =====================================================================
+// Selbsttest
+//
+// Er beantwortet eine einzige Frage: Welche Ader ist es? Dafuer faehrt
+// er nacheinander die drei Dinge durch, die unabhaengig voneinander
+// kaputt sein koennen - Hintergrundlicht (Ader 3), Panel (Adern 4, 6,
+// 8, 10) und Touch (Adern 12, 13, 14 und der Pull-up) - und sagt nach
+// jedem Schritt, was er gesehen hat.
+//
+// Keine Fahrbefehle, kein Schreiben in die Konfiguration. Er laeuft
+// nur bei gesperrtem Motor (App::requestDisplaySelfTest prueft das)
+// und veraendert ausser der Helligkeit nichts, die er am Ende
+// zuruecksetzt.
+// =====================================================================
+
+bool DisplayPanel::selfTestStart(uint32_t now) {
+  if (!present() || g_lcd == nullptr) return false;
+  if (st_phase_ != SelfTestPhase::Idle) return false;
+
+  st_backlight_before_ = backlight_pct_;
+  st_result_ = SelfTestResult{};
+  st_result_.kind = kind_;
+  st_result_.kind_read = kind_read_;
+  st_result_.sprite = have_sprite_;
+  st_result_.calibrated = touch_calibrated_;
+  st_result_.x_min = 0xFFFF;
+  st_result_.y_min = 0xFFFF;
+  st_raw_tail_ = st_raw_head_;   // alte Rohwerte verwerfen
+
+  // Die Kennungen jetzt lesen, nicht beim Start des Geraets: Wer den
+  // Selbsttest startet, hat moeglicherweise gerade eine Ader
+  // nachgeloetet, und dann ist die Antwort von eben nicht mehr die
+  // von jetzt. 0xD3 ist "Read ID4", 0x04 "Read Display ID"; das
+  // erste gelesene Byte ist bei beiden ein Fuellbyte.
+  st_result_.id_d3 = g_lcd->panel()->readCommand(0xD3, 1, 3);
+  st_result_.id_04 = g_lcd->panel()->readCommand(0x04, 1, 3);
+
+  selfTestEnter(SelfTestPhase::Light0, now);
+  return true;
+}
+
+void DisplayPanel::selfTestEnter(SelfTestPhase phase, uint32_t now) {
+  st_phase_ = phase;
+  if (g_lcd == nullptr) return;
+  const uint32_t max_duty = (1u << pins::LEDC_BITS_BACKLIGHT) - 1u;
+
+  switch (phase) {
+    case SelfTestPhase::Idle:
+      return;
+
+    case SelfTestPhase::Light0:
+      st_phase_until_ = now + 2000;
+      g_lcd->fillScreen(kBg);
+      g_lcd->setTextColor(kFg, kBg);
+      g_lcd->setTextSize(2);
+      g_lcd->setTextDatum(lgfx::textdatum::top_left);
+      g_lcd->drawString("Selbsttest", 12, 12);
+      g_lcd->drawString("Licht 0 % - das Bild bleibt stehen,", 12, 48);
+      g_lcd->drawString("nur die Beleuchtung geht aus.", 12, 72);
+      ledcWrite(pins::LEDC_CH_BACKLIGHT, 0);
+      return;
+
+    case SelfTestPhase::Light50:
+      st_phase_until_ = now + 2000;
+      g_lcd->fillRect(12, 48, kWidth - 24, 48, kBg);
+      g_lcd->drawString("Licht 50 %", 12, 48);
+      ledcWrite(pins::LEDC_CH_BACKLIGHT, max_duty / 2);
+      return;
+
+    case SelfTestPhase::Light100:
+      st_phase_until_ = now + 2000;
+      g_lcd->fillRect(12, 48, kWidth - 24, 48, kBg);
+      g_lcd->drawString("Licht 100 % (2 s)", 12, 48);
+      // Die EINZIGE Stelle, die ueber Limits::kBacklightMaxPct
+      // hinausgeht, und sie geht absichtlich daran vorbei: Der Test
+      // soll zeigen, ob die Beleuchtung ihren vollen Hub hat. Zwei
+      // Sekunden bei gesperrtem Motor sind thermisch belanglos - die
+      // Grenze schuetzt vor Dauerwaerme, nicht vor einem Augenblick -
+      // und der Unterschied zwischen 70 und 100 % ist genau das, was
+      // einen halb durchtrennten LED-Pfad sichtbar macht.
+      //
+      // Deshalb steht hier ledcWrite() und nicht setBacklight(): Die
+      // Grenze in setBacklight() bleibt unberuehrt und gilt weiter
+      // fuer alles andere.
+      ledcWrite(pins::LEDC_CH_BACKLIGHT, max_duty);
+      return;
+
+    case SelfTestPhase::Colors: {
+      st_phase_until_ = now + 3000;
+      // Farbflaechen: Fehlt eine Datenleitung oder stimmt die
+      // Bitreihenfolge nicht, sieht man es hier und nirgends sonst -
+      // eine Statuszeile in Weiss auf Schwarz sieht auch dann richtig
+      // aus, wenn Rot und Blau vertauscht sind.
+      const uint16_t farben[6] = {kBad, kGood, kInfo, kWarn, kFg, kMuted};
+      const char* namen[6] = {"rot", "gruen", "blau", "orange", "weiss",
+                              "grau"};
+      const int w = kWidth / 6;
+      for (int i = 0; i < 6; ++i) {
+        g_lcd->fillRect(i * w, 0, w, kHeight - 60, farben[i]);
+      }
+      g_lcd->fillRect(0, kHeight - 60, kWidth, 60, kBg);
+      g_lcd->setTextColor(kFg, kBg);
+      g_lcd->setTextSize(2);
+      g_lcd->setTextDatum(lgfx::textdatum::top_left);
+      for (int i = 0; i < 6; ++i) {
+        g_lcd->drawString(namen[i], i * w + 4, kHeight - 56);
+      }
+      g_lcd->drawString("Stimmen die Farben?", 12, kHeight - 28);
+      // Die Beleuchtung zurueck auf den erlaubten Wert - die 100 %
+      // gelten nur fuer die eine Phase.
+      ledcWrite(pins::LEDC_CH_BACKLIGHT,
+                static_cast<uint32_t>(max_duty * Limits::kBacklightMaxPct /
+                                      100.0f));
+      return;
+    }
+
+    case SelfTestPhase::Touch:
+      st_phase_until_ = now + 10000;
+      st_next_sample_ = now;
+      g_lcd->fillScreen(kBg);
+      g_lcd->setTextColor(kFg, kBg);
+      g_lcd->setTextSize(2);
+      g_lcd->setTextDatum(lgfx::textdatum::top_left);
+      g_lcd->drawString("Touch, 10 Sekunden:", 12, 12);
+      g_lcd->drawString("die vier Ecken und die Mitte antippen.", 12, 40);
+      g_lcd->drawString("Die Rohwerte stehen in der Konsole.", 12, 64);
+      return;
+
+    case SelfTestPhase::Finish:
+      st_phase_until_ = now;
+      st_result_.finished_ms = now;
+      st_result_.valid = true;
+      if (st_result_.touch_samples == 0) {
+        st_result_.x_min = 0;
+        st_result_.y_min = 0;
+      }
+      // Helligkeit zurueck auf den eingestellten Wert - ueber
+      // setBacklight(), also wieder mit Grenze.
+      setBacklight(st_backlight_before_ < 0.0f
+                       ? Limits::kBacklightDefaultPct
+                       : st_backlight_before_);
+      // Das Bild ist zerstoert; der naechste draw() muss alles neu
+      // zeichnen.
+      last_status_.clear();
+      last_detail_.clear();
+      for (int i = 0; i < kLinesPerPage; ++i) last_values_[i].clear();
+      last_page_ = -1;
+      last_prompt_ = false;
+      st_phase_ = SelfTestPhase::Idle;
+      return;
+  }
+}
+
+void DisplayPanel::selfTestPollTouch(uint32_t now) {
+  if (g_lcd == nullptr) return;
+  if (static_cast<int32_t>(now - st_next_sample_) < 0) return;
+  st_next_sample_ = now + 50;      // 20 Hz, mehr braucht kein Finger
+
+  uint16_t rx = 0;
+  uint16_t ry = 0;
+  if (g_lcd->getTouchRaw(&rx, &ry) == 0) return;
+
+  TouchRaw sample;
+  sample.t_ms = now;
+  sample.x = rx;
+  sample.y = ry;
+
+  // In den Ring legen: erst den Inhalt, dann den Zeiger. Der Leser
+  // sieht den neuen Zeiger damit nie vor dem Inhalt.
+  const uint32_t head = st_raw_head_;
+  st_raw_[head % kRawRing] = sample;
+  st_raw_head_ = head + 1;
+
+  if (st_result_.touch_samples < 0xFFFF) st_result_.touch_samples++;
+  if (rx < st_result_.x_min) st_result_.x_min = rx;
+  if (rx > st_result_.x_max) st_result_.x_max = rx;
+  if (ry < st_result_.y_min) st_result_.y_min = ry;
+  if (ry > st_result_.y_max) st_result_.y_max = ry;
+
+  // Sichtbare Rueckmeldung am Geraet: ein Kreuz an der Stelle, die der
+  // Treiber aus dem Rohwert macht. Trifft es den Finger nicht, ist die
+  // Kalibrierung schuld und nicht die Verdrahtung.
+  int32_t tx = 0;
+  int32_t ty = 0;
+  if (g_lcd->getTouch(&tx, &ty)) {
+    g_lcd->drawFastHLine(tx - 10, ty, 20, kGood);
+    g_lcd->drawFastVLine(tx, ty - 10, 20, kGood);
+  }
+}
+
+bool DisplayPanel::selfTestStep(uint32_t now) {
+  if (st_phase_ == SelfTestPhase::Idle) return false;
+  if (st_phase_ == SelfTestPhase::Touch) selfTestPollTouch(now);
+  if (static_cast<int32_t>(now - st_phase_until_) < 0) return true;
+
+  switch (st_phase_) {
+    case SelfTestPhase::Light0:
+      selfTestEnter(SelfTestPhase::Light50, now);
+      break;
+    case SelfTestPhase::Light50:
+      selfTestEnter(SelfTestPhase::Light100, now);
+      break;
+    case SelfTestPhase::Light100:
+      selfTestEnter(SelfTestPhase::Colors, now);
+      break;
+    case SelfTestPhase::Colors:
+      selfTestEnter(SelfTestPhase::Touch, now);
+      break;
+    case SelfTestPhase::Touch:
+      selfTestEnter(SelfTestPhase::Finish, now);
+      return false;
+    case SelfTestPhase::Finish:
+    case SelfTestPhase::Idle:
+      st_phase_ = SelfTestPhase::Idle;
+      return false;
+  }
+  return true;
+}
+
+bool DisplayPanel::nextRawSample(TouchRaw& out) {
+  const uint32_t head = st_raw_head_;
+  if (st_raw_tail_ == head) return false;
+  // Ueberholt der Schreiber den Leser, gehen die aeltesten Werte
+  // verloren - das ist richtig so: Die neuesten sind die
+  // interessanten, und 32 Werte sind 1,6 Sekunden.
+  if (head - st_raw_tail_ > kRawRing) st_raw_tail_ = head - kRawRing;
+  out = st_raw_[st_raw_tail_ % kRawRing];
+  st_raw_tail_++;
   return true;
 }
 

@@ -506,6 +506,13 @@ std::string WebServerApp::infoJson() {
   prj["license"] = project::license();
   prj["url"] = project::url();
 
+  // Auch hier, nicht nur in /api/status und in der Antwort auf die
+  // Anmeldung: Die Oberflaeche holt /api/info bei jedem Neuladen. Wer
+  // die Seite mit gueltiger Sitzung neu laedt, bekam sonst eine
+  // Oberflaeche, die aussieht, als liesse sich damit fahren, waehrend
+  // jeder Befehl mit 403 zurueckkommt.
+  doc["password_is_initial"] = password_is_initial_;
+
   // Die freigegebene Gasgrenze, damit die Oberflaeche sie benennen
   // kann statt sie nachzurechnen.
   JsonObject appr = doc["approved"].to<JsonObject>();
@@ -931,6 +938,31 @@ void WebServerApp::registerRoutes() {
         }
       },
       otaUpload(true));
+
+  // Selbsttest der Anzeige. Kein Fahrbefehl - er aendert nichts ausser
+  // dem Bild und der Helligkeit, und die stellt er am Ende zurueck.
+  // Trotzdem laeuft er nur bei gesperrtem Motor; waehrenddessen zeigt
+  // die Anzeige Farbflaechen statt Messwerte und nimmt keine
+  // Bestaetigung an (App::requestDisplaySelfTest prueft das).
+  //
+  // Die Antwort sagt NICHT "ok" auf Verdacht: Wer den Knopf bei
+  // laufendem Motor drueckt, soll den Grund lesen und nicht glauben,
+  // der Test sei gelaufen.
+  srv.on("/api/display/selftest", HTTP_POST,
+         [this](AsyncWebServerRequest* r) {
+           if (!authorized(r)) {
+             sendUnauthorized(r);
+             return;
+           }
+           if (!app_->requestDisplaySelfTest()) {
+             sendJson(r, 409,
+                      jsonError("Der Selbsttest geht nur bei gesperrtem "
+                                "Motor und ohne laufende Freigabe - und "
+                                "nur, wenn eine Anzeige antwortet."));
+             return;
+           }
+           sendJson(r, 200, "{\"ok\":true,\"seconds\":19}");
+         });
 
   srv.on("/api/restart", HTTP_POST, [this](AsyncWebServerRequest* r) {
     if (!authorized(r)) {

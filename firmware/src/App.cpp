@@ -212,7 +212,7 @@ void App::startDisplayTask() {
     log_.info("display.touch",
               "Touch ohne gespeicherte Kalibrierung - Eckwerte des "
               "Treibers. Reicht fuer die Schaltflaechen; genauer wird "
-              "es mit der Taste `t` an der seriellen Konsole",
+              "es mit der Taste `k` an der seriellen Konsole",
               millis());
   }
   panel_.setBacklight(cfg_.release.backlight_pct);
@@ -241,9 +241,91 @@ bool App::requestTouchCalibration() {
 
 bool App::touchCalibrationPending() const { return calibrate_touch_; }
 
+bool App::requestDisplaySelfTest() {
+  if (!panel_.present()) return false;
+  if (panel_.selfTestRunning() || selftest_request_) return false;
+  // Dieselbe Bedingung wie bei der Kalibrierung, aus demselben Grund:
+  // Waehrend des Tests zeigt die Anzeige Farbflaechen statt Messwerte
+  // und nimmt keine Bestaetigung an. Das ist bei gesperrtem Motor
+  // belanglos und waehrend einer Fahrt ein blindes Geraet.
+  bool locked = false;
+  if (lock(50)) {
+    locked = (ctrl_.status().state == FanState::Locked) &&
+             (release_.state() == ReleaseState::NoJob);
+    unlock();
+  }
+  if (!locked) return false;
+  selftest_request_ = true;
+  return true;
+}
+
+bool App::displaySelfTestPending() const {
+  return selftest_request_ || panel_.selfTestRunning();
+}
+
+SelfTestResult App::displaySelfTestResult() const {
+  return panel_.selfTestResult();
+}
+
+bool App::nextTouchRaw(TouchRaw& out) { return panel_.nextRawSample(out); }
+
 void App::displayStep() {
   if (!panel_.present()) return;
   const uint32_t now = millis();
+
+  // Laeuft der Selbsttest, geht er vor - und das Lebenszeichen laeuft
+  // weiter. Gezeichnet wird in dieser Zeit nichts anderes: Zwei
+  // Schreiber auf demselben Panel ergaeben ein Bild aus beiden.
+  if (panel_.selfTestRunning()) {
+    release_.displayAlive(now);
+    if (!panel_.selfTestStep(now)) {
+      const SelfTestResult r = panel_.selfTestResult();
+      std::string text = std::string("Baustein ") + toString(r.kind) +
+                         (r.kind_read ? " (Kennung gelesen)" : " (ANNAHME)") +
+                         ", 0xD3=" + std::to_string(r.id_d3) +
+                         ", 0x04=" + std::to_string(r.id_04) +
+                         ", Streifenpuffer " + (r.sprite ? "ja" : "nein") +
+                         ", Kalibrierung " + (r.calibrated ? "ja" : "nein") +
+                         ", Touch-Rohwerte " + std::to_string(r.touch_samples);
+      if (r.touch_samples > 0) {
+        text += " (x " + std::to_string(r.x_min) + ".." +
+                std::to_string(r.x_max) + ", y " + std::to_string(r.y_min) +
+                ".." + std::to_string(r.y_max) + ")";
+      }
+      // Kein Touch-Wert in zehn Sekunden ist kein Erfolg. Das gehoert
+      // als Warnung ins Protokoll und nicht als Zeile unter vielen -
+      // ohne Touch traegt niemand die Freigabe am Geraet.
+      if (r.touch_samples == 0) {
+        log_.warn("display.selftest",
+                  text + " - KEIN Touch: Ader 12/13/14 oder der Pull-up "
+                         "an T_IRQ (Elektroschema 9.4)",
+                  now);
+      } else {
+        log_.info("display.selftest", text, now);
+      }
+    }
+    return;
+  }
+
+  if (selftest_request_) {
+    selftest_request_ = false;
+    // Zustand noch einmal pruefen - zwischen dem Anstossen und diesem
+    // Durchlauf liegen bis zu 40 ms.
+    bool still_locked = false;
+    if (lock(50)) {
+      still_locked = (ctrl_.status().state == FanState::Locked) &&
+                     (release_.state() == ReleaseState::NoJob);
+      unlock();
+    }
+    if (still_locked && panel_.selfTestStart(now)) {
+      log_.info("display.selftest", "Selbsttest gestartet", now);
+    } else {
+      log_.warn("display.selftest",
+                "Selbsttest abgebrochen: der Motor ist nicht mehr gesperrt",
+                now);
+    }
+    return;
+  }
 
   if (calibrate_touch_) {
     calibrate_touch_ = false;
@@ -364,6 +446,10 @@ void App::startDisplayTask() {}
 void App::displayStep() {}
 bool App::requestTouchCalibration() { return false; }
 bool App::touchCalibrationPending() const { return false; }
+bool App::requestDisplaySelfTest() { return false; }
+bool App::displaySelfTestPending() const { return false; }
+SelfTestResult App::displaySelfTestResult() const { return SelfTestResult{}; }
+bool App::nextTouchRaw(TouchRaw&) { return false; }
 
 #endif  // WK_WITH_DISPLAY
 

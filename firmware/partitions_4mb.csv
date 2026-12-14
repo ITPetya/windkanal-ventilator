@@ -24,20 +24,20 @@
 # ist dieser Spielraum wichtiger als ein grosses Dateisystem.
 #
 # WARUM 384 kB DATEISYSTEM REICHEN
-#   Weboberflaeche    144 kB  (Stand 14.12.2026, zweisprachig)
-#       app.js            84 kB
-#       index.html        24 kB
-#       i18n.js           24 kB  (beide Sprachen)
+#   Weboberflaeche    150 kB  (Stand 14.12.2026, zweisprachig)
+#       app.js            86 kB
+#       index.html        26 kB
+#       i18n.js           25 kB  (beide Sprachen)
 #       app.css           14 kB
 #   Ereignisprotokoll 128 kB  (Storage::kEventMaxBytes, rotiert)
 #   Resonanzlauf       32 kB
 #   Konfiguration    2 x 8 kB  (config.json + config.bak)
 #   -----------------------
-#   zusammen          320 kB, dazu LittleFS-Verwaltung
+#   zusammen          326 kB, dazu LittleFS-Verwaltung
 #
-# Bleiben rund 48 kB Reserve - deutlich weniger als die 90 kB vor der
+# Bleiben rund 42 kB Reserve - deutlich weniger als die 90 kB vor der
 # Zweisprachigkeit. Das ist noch genug, aber es ist der Posten, den man
-# im Auge behalten muss: Die naechsten 48 kB Oberflaeche passen nicht
+# im Auge behalten muss: Die naechsten 42 kB Oberflaeche passen nicht
 # mehr. Nachgemessen bei jeder Aenderung an data/www/ (`du -sb`).
 #
 # Wenn es eng wird, in dieser Reihenfolge:

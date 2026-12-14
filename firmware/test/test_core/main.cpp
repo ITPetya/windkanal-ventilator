@@ -35,6 +35,7 @@ void run_gasgrenze_tests();
 void run_guards_tests();
 void run_release_safety_tests();
 void run_display_hazard_tests();
+void run_console_tests();
 
 int main() {
   std::printf("\n=== Unit-Tests Windkanal-Ventilatorsteuerung ===\n\n");
@@ -61,6 +62,7 @@ int main() {
   run_guards_tests();
   run_release_safety_tests();
   run_display_hazard_tests();
+  run_console_tests();
 
   std::printf("\n-----------------------------------------------\n");
   std::printf("%d Pruefungen, %d Fehler\n", wktest::checks(), wktest::failures());

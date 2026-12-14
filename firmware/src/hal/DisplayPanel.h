@@ -64,6 +64,38 @@ struct TouchEvent {
   Kind kind = Kind::None;
 };
 
+/// Ein Rohwert des Touch-Wandlers, wie er vom XPT2046 kommt - ohne
+/// Kalibrierung, ohne Drehung.
+///
+/// Wofuer: Wenn der Touch nicht tut, gibt es genau drei Moeglichkeiten
+/// - es kommt gar nichts (Ader, `T_CS`, Pull-up), es kommen Zahlen aus
+/// einem anderen Bereich (Kalibrierung), oder es kommt Rauschen
+/// (Takt zu schnell, Masse fehlt). Die drei lassen sich nur an den
+/// Rohwerten unterscheiden. Darum gibt der Selbsttest sie aus.
+struct TouchRaw {
+  uint32_t t_ms = 0;
+  uint16_t x = 0;
+  uint16_t y = 0;
+};
+
+/// Was der Selbsttest herausgefunden hat. Steht danach in der
+/// Diagnose (Konsole `i`) und in der Weboberflaeche.
+struct SelfTestResult {
+  bool valid = false;          ///< schon einmal gelaufen?
+  uint32_t finished_ms = 0;    ///< millis() am Ende
+  PanelKind kind = PanelKind::None;
+  bool kind_read = false;      ///< Kennung gelesen oder angenommen
+  uint32_t id_d3 = 0;          ///< Antwort auf 0xD3 (Read ID4)
+  uint32_t id_04 = 0;          ///< Antwort auf 0x04 (Read Display ID)
+  bool sprite = false;         ///< Streifenpuffer vorhanden
+  bool calibrated = false;     ///< Kalibrierung geladen
+  uint16_t touch_samples = 0;  ///< wie viele Rohwerte in 10 s kamen
+  uint16_t x_min = 0;
+  uint16_t x_max = 0;
+  uint16_t y_min = 0;
+  uint16_t y_max = 0;
+};
+
 class DisplayPanel {
  public:
   // Geometrie aus DisplayLayout.h - geteilt mit der Vorschau.
@@ -112,7 +144,59 @@ class DisplayPanel {
   /// Die zuletzt gestellte Helligkeit, nach dem Klemmen.
   float backlight() const { return backlight_pct_; }
 
+  // --- Selbsttest ----------------------------------------------------
+  //
+  // Er laeuft NICHT am Stueck, sondern in Schritten: `selfTestStart()`
+  // stellt ihn scharf, `selfTestStep()` wird von der Anzeigetask bei
+  // jedem Durchlauf (alle 40 ms) aufgerufen und ruecht eine Phase
+  // weiter, wenn deren Zeit um ist.
+  //
+  // Warum nicht am Stueck, mit delay()? Weil die Anzeige waehrend des
+  // Tests ihr Lebenszeichen weitergeben muss. Bleibt es 16 Sekunden
+  // aus, meldet die Freigabe-Logik die Anzeige als ausgefallen - und
+  // dann sieht ein erfolgreicher Selbsttest aus wie ein Defekt.
+  bool selfTestStart(uint32_t now);
+  /// true, solange er laeuft. Danach gilt `selfTestResult()`.
+  bool selfTestStep(uint32_t now);
+  bool selfTestRunning() const { return st_phase_ != SelfTestPhase::Idle; }
+  const SelfTestResult& selfTestResult() const { return st_result_; }
+
+  /// Holt den naechsten Touch-Rohwert ab, den der Selbsttest gesammelt
+  /// hat; false, wenn keiner mehr da ist.
+  ///
+  /// Der Ring hat einen Schreiber (Anzeigetask) und einen Leser
+  /// (Konsole in loop()). Beide fassen nur ihren eigenen Zeiger an,
+  /// und 32-Bit-Zugriffe sind auf dem ESP32 unteilbar - deshalb reicht
+  /// das ohne Sperre. Gedruckt wird in der Konsolentask und nirgends
+  /// sonst: Zwei Tasks, die gleichzeitig auf die serielle
+  /// Schnittstelle schreiben, erzeugen genau die zerhackten Zeilen,
+  /// derentwegen die Konsole ueberarbeitet wurde.
+  bool nextRawSample(TouchRaw& out);
+
  private:
+  enum class SelfTestPhase : uint8_t {
+    Idle = 0,
+    Light0,     ///< Hintergrundlicht 0 %
+    Light50,    ///< 50 %
+    Light100,   ///< 100 % - die einzige Stelle, die die Grenze ueberfaehrt
+    Colors,     ///< Farbflaechen
+    Touch,      ///< 10 s Rohwerte
+    Finish,     ///< aufraeumen
+  };
+  void selfTestEnter(SelfTestPhase phase, uint32_t now);
+  void selfTestPollTouch(uint32_t now);
+
+  SelfTestPhase st_phase_ = SelfTestPhase::Idle;
+  uint32_t st_phase_until_ = 0;
+  uint32_t st_next_sample_ = 0;
+  float st_backlight_before_ = -1.0f;
+  SelfTestResult st_result_;
+
+  static constexpr uint8_t kRawRing = 32;
+  TouchRaw st_raw_[kRawRing];
+  volatile uint32_t st_raw_head_ = 0;   // Schreiber: Anzeigetask
+  uint32_t st_raw_tail_ = 0;            // Leser: Konsole
+
   void drawStatus(const Screen& s);
   void drawValues(const Screen& s, bool force);
   void drawPrompt(const Screen& s);

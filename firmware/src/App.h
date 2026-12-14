@@ -76,6 +76,29 @@ class App {
   /// Ohne Anzeige immer false (Definition in App.cpp, beide Zweige).
   bool touchCalibrationPending() const;
 
+  /// Stoesst den Selbsttest der Anzeige an (Hintergrundlicht,
+  /// Kennung, Farbflaechen, Touch-Rohwerte). Dieselbe Bedingung wie
+  /// bei der Kalibrierung: nur bei gesperrtem Motor und ohne laufende
+  /// Freigabe. Er dauert rund 19 Sekunden und laeuft in der
+  /// Anzeigetask, aber **nicht am Stueck** - zwischen den Phasen gibt
+  /// die Task ihr Lebenszeichen weiter, sonst meldete die
+  /// Freigabe-Logik die Anzeige als ausgefallen.
+  bool requestDisplaySelfTest();
+
+  /// Ob der Selbsttest ansteht oder laeuft.
+  bool displaySelfTestPending() const;
+
+  /// Das Ergebnis des letzten Selbsttests. Ohne Anzeige immer
+  /// `valid == false`. Als Wert, nicht als Verweis: In der Fassung
+  /// ohne Anzeige gibt es kein Panel, auf dessen Feld man verweisen
+  /// koennte.
+  SelfTestResult displaySelfTestResult() const;
+
+  /// Holt den naechsten Touch-Rohwert des laufenden Selbsttests ab.
+  /// Gedruckt wird in der Konsolentask - Begruendung an
+  /// DisplayPanel::nextRawSample.
+  bool nextTouchRaw(TouchRaw& out);
+
   /// Ein Anzeigeschritt. Oeffentlich, damit die Task ihn rufen kann.
   void displayStep();
 
@@ -189,6 +212,7 @@ class App {
   /// und zurueckgesetzt. `volatile` reicht: ein Schreiber, ein Leser,
   /// ein Byte.
   volatile bool calibrate_touch_ = false;
+  volatile bool selftest_request_ = false;
   DisplayPanel panel_{};
   DisplayModel display_{cfg_};
   uint32_t run_started_ms_ = 0;   ///< Beginn des laufenden Laufs
