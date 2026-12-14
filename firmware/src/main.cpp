@@ -300,6 +300,12 @@ void setup() {
 
   g_app.startControlTask();
 
+  // Die Anzeige NACH der Regelung und VOR dem WLAN: Sie soll schon
+  // stehen, wenn das Funkmodul seine Stromspitzen zieht - sonst faellt
+  // der Anlauf der Beleuchtung mit dem Verbinden zusammen, und das ist
+  // genau der Lastwechsel, den man nicht will (Pins.h).
+  g_app.startDisplayTask();
+
   g_wifi.begin(g_app.config(), g_app.log());
   g_web.begin(g_app, g_wifi);
 
@@ -312,6 +318,11 @@ void loop() {
   handleConsole();
   g_wifi.loop();
   g_web.loop();
+  // Netzzustand an die Anwendung, damit die Anzeige ihn kennt. Der
+  // Webserver weiss es, die Anwendung nicht - also wird es gereicht
+  // und nicht doppelt ermittelt.
+  g_app.setNetState(g_wifi.connected(), static_cast<int>(g_web.clients()),
+                    g_wifi.ip());
   g_app.persistResonanceIfNew();
 
   if (g_print_status && millis() - g_last_print_ms >= 1000) {

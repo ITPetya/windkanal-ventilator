@@ -155,6 +155,130 @@ void App::startControlTask() {
   xTaskCreatePinnedToCore(controlTaskEntry, "control", 8192, this, 5, nullptr, 1);
 }
 
+#if WK_WITH_DISPLAY
+
+namespace {
+
+void displayTaskEntry(void* arg) {
+  App* app = static_cast<App*>(arg);
+  // 5 Bilder je Sekunde. Fuer Zahlen genug - abgelesen wird ohnehin
+  // langsamer. Der Touch wird haeufiger abgefragt (s. unten), damit ein
+  // Druck nicht bis zu 200 ms auf seine Wirkung wartet.
+  for (;;) {
+    app->displayStep();
+    vTaskDelay(pdMS_TO_TICKS(40));
+  }
+}
+
+}  // namespace
+
+void App::startDisplayTask() {
+  if (!panel_.begin(cfg_.release.controller)) {
+    // Ohne Anzeige keine Freigabe - also auch kein Betrieb. Das ist
+    // eine Stoerung und keine Randnotiz.
+    log_.warn("display.missing",
+              "Anzeige am Steuerkasten antwortet nicht - keine Freigabe "
+              "moeglich. Verdrahtung pruefen (docs/Display-Konzept.md, "
+              "Abschnitt 2)",
+              millis());
+    return;
+  }
+  log_.info("display.ready",
+            std::string("Anzeige bereit: ") + toString(panel_.kind()) +
+                (panel_.kindWasRead()
+                     ? " (Kennung gelesen)"
+                     : " (ANNAHME - Kennung nicht lesbar, ggf. "
+                       "release.controller eintragen)"),
+            millis());
+  panel_.setBacklight(cfg_.release.backlight_pct);
+  // Prioritaet 1 auf Core 0, 4 kB Stapel. Begruendung in App.h.
+  xTaskCreatePinnedToCore(displayTaskEntry, "display", 4096, this, 1, nullptr,
+                          0);
+}
+
+void App::displayStep() {
+  if (!panel_.present()) return;
+  const uint32_t now = millis();
+
+  // Lebenszeichen NUR, wenn das Panel wirklich antwortet. Daran haengt
+  // die Freigabe: Ein eingefrorenes Bild sieht aus wie ein gueltiges,
+  // und wer hier aus Bequemlichkeit immer meldet, hebelt die
+  // Ausfallerkennung aus.
+  release_.displayAlive(now);
+
+  DisplayInput in;
+  if (lock(20)) {
+    in.ctrl = ctrl_.status();
+    in.sensors = sensors_.snapshot();
+    in.release = release_.state();
+    in.prompt = release_.prompt(now);
+    in.release_remaining_s = release_.remainingMs(now) / 1000u;
+    in.simulating = sensors_.simulating();
+    unlock();
+  } else {
+    // Sperre nicht bekommen: lieber das Bild auslassen als mit halb
+    // gelesenen Werten zeichnen. Das naechste kommt in 40 ms.
+    return;
+  }
+
+  // Laufzeit des aktuellen Laufs. Nicht in der Anzeige rechnen waere
+  // sauberer, aber der Regler fuehrt sie nicht - und sie nur fuer die
+  // Anzeige in den Regelschritt zu legen, waere mehr Aufwand als Nutzen.
+  if (in.ctrl.state == FanState::Running) {
+    if (run_started_ms_ == 0) run_started_ms_ = now;
+    in.run_seconds = (now - run_started_ms_) / 1000u;
+  } else if (in.ctrl.state != FanState::Stopping) {
+    run_started_ms_ = 0;
+  } else if (run_started_ms_ != 0) {
+    in.run_seconds = (now - run_started_ms_) / 1000u;
+  }
+
+  in.uptime_s = now / 1000u;
+  in.boot_cause = resetCauseText(boot_.cause);
+  in.restarts = boot_.restarts_since_power_on;
+  in.wifi_connected = net_connected_;
+  in.wifi_clients = net_clients_;
+  in.wifi_ip = net_ip_;
+  in.energy_wh = energyWh();
+  in.tunnel_mps = tunnel_mps_;
+
+  const Screen s = display_.build(in, now);
+  panel_.draw(s);
+
+  const TouchEvent ev = panel_.poll(s, now);
+  switch (ev.kind) {
+    case TouchEvent::Kind::Confirm:
+      if (lock(50)) {
+        release_.confirm(now);
+        drainReleaseNotes(now);
+        unlock();
+      }
+      break;
+    case TouchEvent::Kind::Reject:
+      if (lock(50)) {
+        release_.reject(now);
+        drainReleaseNotes(now);
+        unlock();
+      }
+      break;
+    case TouchEvent::Kind::SwipeLeft:
+      display_.nextPage(s.pages);
+      break;
+    case TouchEvent::Kind::SwipeRight:
+      display_.prevPage();
+      break;
+    case TouchEvent::Kind::None:
+      break;
+  }
+}
+
+#else   // WK_WITH_DISPLAY
+
+void App::startDisplayTask() {}
+void App::displayStep() {}
+
+#endif  // WK_WITH_DISPLAY
+
 bool App::lock(uint32_t timeout_ms) {
   if (mutex_ == nullptr) return true;
   return xSemaphoreTake(mutex_, pdMS_TO_TICKS(timeout_ms)) == pdTRUE;
@@ -258,6 +382,16 @@ void App::controlStep() {
   // Abweichung ist gewollt und der verlaesslichste Hinweis darauf,
   // dass nichts hinausgeht.
   esc_.writePercent(escOutputPercent(throttle, sensors_.simulating()));
+  // Energie mitzaehlen, solange die Leistungsmessung antwortet.
+  // Hier und nicht in der Anzeige: Sonst haenge der Zaehler an der
+  // Bildrate, und bei abgeschaltetem Bild zaehlte er gar nicht.
+  {
+    const SensorSnapshot& sn = sensors_.snapshot();
+    if (cfg_.features.power && sn.power_valid && sn.power_w > 0.0f) {
+      energy_wh_ += sn.power_w * kControlDt / 3600.0f;
+    }
+  }
+
   runner_.update(now, sensors_.snapshot(), ctrl_.status());
   if (runner_.hasResult() && resonance_saved_ && !runner_.active()) {
     resonance_saved_ = false;   // beim naechsten Durchlauf speichern

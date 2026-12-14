@@ -409,19 +409,28 @@ Treiber wird deshalb hinter einer eigenen Schnittstelle gekapselt
 
 ### 3.3 Veranschlagter Bedarf
 
-**RAM**
+**RAM - statisch (gemessen)**
 
-| Posten | Bytes |
+| Umgebung | statischer RAM |
 |---|---|
-| Zeichenpuffer (Sprite 480 x 40, 16 bpp) | 38 400 |
-| LovyanGFX-Treiber und -Zustand | ~4 000 |
-| Anzeigetask-Stapel (4 kB) | 4 096 |
-| Seitenaufbau, Werteliste, Zeichenketten | ~3 000 |
-| Freigabe-Zustandsmaschine | ~200 |
-| **zusammen** | **~49 700** |
+| `esp32_stufe1` (ohne Anzeige) | 53 436 B (16,3 %) |
+| `esp32_display` (mit Anzeige) | **54 656 B (16,7 %)** |
+| Unterschied | **+1 220 B** |
 
-Damit rund **104 kB statisch** (32 %) und im Betrieb noch rund
-**110 bis 130 kB freier Heap**. Das ist genug, aber nicht ueppig.
+Der statische Teil waechst kaum, weil der Zeichenpuffer **nicht**
+statisch ist.
+
+**RAM - zur Laufzeit (veranschlagt)**
+
+| Posten | Bytes | woher |
+|---|---|---|
+| Zeichenpuffer (Sprite 480 x 40, 16 bpp) | 38 400 | Heap, einmal beim Start |
+| Anzeigetask-Stapel | 4 096 | Heap, bei `xTaskCreate` |
+| LovyanGFX-Zustand, Zeichenketten | ~3 000 | Heap |
+| **zusammen** | **~45 500** | |
+
+Frei bleiben im Betrieb damit noch rund **115 bis 135 kB Heap** (ohne
+Anzeige sind es 160 bis 180 kB). Das ist genug, aber nicht ueppig.
 Deshalb: Der Sprite wird **einmal beim Start** belegt, nicht je Bild.
 Schlaegt die Belegung fehl, laeuft die Anzeige ohne Puffer weiter
 (langsamer, direkt auf das Panel) statt die Steuerung zu gefaehrden.
@@ -432,19 +441,26 @@ halb so viele SPI-Transfers. Bei 5 Bildern je Sekunde lohnt das nicht.
 Ein Vollbildpuffer (307 kB) ist ohne PSRAM ohnehin ausgeschlossen; das
 DevKitC V4 hat keines.
 
-**Flash**
+**Flash (gemessen)**
 
-| Posten | Bytes |
-|---|---|
-| LovyanGFX | ~95 000 |
-| Schriften (zwei Groessen, nur Latin-1) | ~24 000 |
-| Anzeigelogik, Seiten, Freigabe | ~18 000 |
-| **zusammen** | **~137 000** |
+| Umgebung | Flash | Anteil am App-Slot |
+|---|---|---|
+| `esp32_stufe1` (ohne Anzeige) | 1 119 377 B | 61,0 % |
+| `esp32_stufe2` (ohne Anzeige) | 1 145 149 B | 62,4 % |
+| `esp32_display` (mit Anzeige) | **1 213 629 B** | **66,1 %** |
+| Unterschied durch die Anzeige | **+94 252 B** | +5,1 Punkte |
 
-`esp32_stufe2` kaeme damit auf rund **1 271 000 B = 69,3 %** des
-App-Slots. Reserve: **564 kB**. Die Partitionstabelle muss **nicht**
-geaendert werden - das war der Grund fuer die 1792 kB je Slot
+Veranschlagt waren +137 kB, es sind **94 kB** geworden - die
+mitgelieferten Schriften von LovyanGFX sind kleiner als angenommen.
+Die Schaetzung lag damit auf der sicheren Seite, was bei einer
+Flash-Rechnung die richtige Richtung ist.
+
+Reserve: **621 kB**. Die Partitionstabelle muss **nicht** geaendert
+werden - genau dafuer waren die 1792 kB je Slot da
 (`partitions_4mb.csv`).
+
+Eine Anzeige in Stufe 2 (beides zusammen) kaeme auf rund 1 240 kB =
+67,5 %; auch das passt.
 
 **LittleFS** bleibt unberuehrt: Die Anzeige braucht keine Dateien.
 Die Reihenfolge der angezeigten Werte steht in `config.json` (rund

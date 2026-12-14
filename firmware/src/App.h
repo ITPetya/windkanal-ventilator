@@ -16,6 +16,8 @@
 
 #include "BootInfo.h"
 #include "ReleaseGate.h"
+#include "DisplayModel.h"
+#include "hal/DisplayPanel.h"
 #include "Config.h"
 #include "EventLog.h"
 #include "FanController.h"
@@ -51,6 +53,37 @@ class App {
 
   /// Startet die Regeltask (Core 1, Prioritaet 5).
   void startControlTask();
+
+  /// Startet die Anzeigetask (Core 0, Prioritaet 1, 5 Hz).
+  ///
+  /// Niedrige Prioritaet und der andere Kern sind kein Zufall: Ein
+  /// SPI-Streifen dauert rund 11 ms. Liefe das Zeichnen auf Kern 1
+  /// oder mit hoher Prioritaet, hielte es den 20-ms-Regeltakt an.
+  /// Geht es eng zu, leidet die Bildrate - nicht die Regelung.
+  void startDisplayTask();
+
+  /// Ein Anzeigeschritt. Oeffentlich, damit die Task ihn rufen kann.
+  void displayStep();
+
+  /// Verbrauchte Energie seit dem Einschalten, in Wh. Negativ, wenn es
+  /// keine Leistungsmessung gibt - eine 0 waere dort keine fehlende
+  /// Angabe, sondern eine falsche.
+  float energyWh() const {
+    return cfg_.features.power ? energy_wh_ : -1.0f;
+  }
+
+  /// Zustand des Netzes. Kommt von aussen (der Webserver weiss es,
+  /// nicht die Anwendung) und wird nur weitergereicht.
+  void setNetState(bool connected, int clients, const std::string& ip) {
+    net_connected_ = connected;
+    net_clients_ = clients;
+    net_ip_ = ip;
+  }
+
+  /// Geschwindigkeit in der Messstrecke, falls der Messrechner sie
+  /// liefert. Negativ = keine Angabe.
+  void setTunnelSpeed(float mps) { tunnel_mps_ = mps; }
+  float tunnelSpeed() const { return tunnel_mps_; }
 
   /// Ein Regelschritt - wird von der Task aufgerufen.
   void controlStep();
@@ -122,6 +155,20 @@ class App {
   EventLog log_{200};
   FanController ctrl_;
   ReleaseGate release_{};
+
+  /// Energiezaehler. Wird im Regelschritt integriert, nicht in der
+  /// Anzeige - sonst haenge der Wert an der Bildrate.
+  float energy_wh_ = 0.0f;
+
+  bool net_connected_ = false;
+  int net_clients_ = 0;
+  std::string net_ip_;
+  float tunnel_mps_ = -1.0f;
+#if WK_WITH_DISPLAY
+  DisplayPanel panel_{};
+  DisplayModel display_{cfg_};
+  uint32_t run_started_ms_ = 0;   ///< Beginn des laufenden Laufs
+#endif
   ResonanceRunner runner_;
   SensorHub sensors_;
   Storage storage_;
