@@ -1,11 +1,31 @@
 // SPDX-License-Identifier: MIT
 // GPIO assignment, with static assertions against collisions.
 // =====================================================================
-// Zentrale Pinbelegung - ESP32-DevKitC V4 (WROOM-32, klassisch)
+// Zentrale Pinbelegung - ESP32 (WROOM-32, klassisch)
 //
 // Massgeblich ist docs/Elektroschema.md, Abschnitt 4.1 (Belegung der
 // GX16-8). Diese Datei bildet sie ab und wird nicht eigenmaechtig
 // geaendert.
+//
+// VERBAUT IST EIN 30-POLIGES DEVKIT (2 x 15), nicht der DevKitC V4
+// (2 x 19). Gemessen am Aufbau 14.12.2026. Fuer die Firmware aendert
+// das nichts - alle hier belegten Pins sind auf dem Board
+// herausgefuehrt -, aber die Aufdrucke heissen anders, und danach
+// loetet jemand:
+//
+//   GPIO16 -> Aufdruck "RX2"      GPIO17 -> Aufdruck "TX2"
+//   GPIO39 -> Aufdruck "VN"       GPIO36 -> Aufdruck "VP"
+//
+// RX2/TX2 sind nur Aufdrucke (UART2 waere dort moeglich). UART2 wird
+// nicht benutzt; die Konsole laeuft ueber UART0 am USB. Die beiden
+// Pins sind hier gewoehnliche Ausgaenge fuer die Anzeige.
+//
+// Der 30-polige Aufbau hat ausserdem **keinen Pin "5V"**, sondern
+// "VIN". Dorthin gehen die 5 V aus dem DC/DC (Elektroschema 9.6).
+//
+// Nicht herausgefuehrt sind auf diesem Board GPIO0 und GPIO6-11
+// (Flash). Keiner davon wird hier benutzt. Die Reserve GPIO4, 13, 14
+// ist vorhanden (Aufdrucke D4, D13, D14).
 //
 // Pin 1 der GX16-8 ist das Reglersignal, Pin 2 dessen Masse; die
 // Pins 3 bis 8 sind in Stufe 1 frei und in Stufe 2 mit den Sensoren
@@ -39,7 +59,7 @@ constexpr bool HALL_INTERNAL_PULLUP = false;
 // niedrigere Abtastrate - s. SensorConfig::adxl_odr_hz.
 constexpr int I2C_SDA = 21;        // 4,7 kOhm Pull-up
 constexpr int I2C_SCL = 22;        // 4,7 kOhm Pull-up
-constexpr int INA_ALERT = 36;      // nur Eingang; INA226 sitzt im Kasten
+constexpr int INA_ALERT = 36;      // nur Eingang (Aufdruck VP); INA226 im Kasten
 constexpr int ADXL_INT1 = -1;      // nicht verdrahtet: kein Pin in der GX16-8
 
 // --- 1-Wire (Stufe 2, GX16-8 Pin 7) ----------------------------------
@@ -60,14 +80,16 @@ constexpr int LCD_SCK = 18;        // VSPI
 constexpr int LCD_MOSI = 23;       // VSPI
 constexpr int LCD_MISO = 19;       // nur fuer Touch und Kennungsabfrage
 constexpr int LCD_CS = 26;
-constexpr int LCD_DC = 16;
-constexpr int LCD_RST = 17;
+constexpr int LCD_DC = 16;         // Aufdruck RX2 auf dem 30-pol. Board
+constexpr int LCD_RST = 17;        // Aufdruck TX2 auf dem 30-pol. Board
 constexpr int LCD_BL = 32;         // LEDC, s. unten
 
 // Touch. GPIO39 ist reiner Eingang OHNE internen Pull-up - die
-// 10 kOhm extern sind Pflicht, sonst flattert der Eingang.
+// 10 kOhm extern sind Pflicht, sonst flattert der Eingang. Sie sind
+// seit dem 14.12.2026 geloetet, nach 3,3 V auf der Lochrasterplatine
+// im Kasten (Elektroschema 9.4).
 constexpr int TOUCH_CS = 33;
-constexpr int TOUCH_IRQ = 39;
+constexpr int TOUCH_IRQ = 39;      // Aufdruck VN auf dem 30-pol. Board
 constexpr bool TOUCH_IRQ_INTERNAL_PULLUP = false;
 
 // --- Schutzeinrichtungen montiert (Stufe 2, Vorgabe abgeschaltet) ----

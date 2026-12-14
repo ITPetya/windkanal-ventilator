@@ -69,7 +69,7 @@ def tabelle_elektroschema():
     block = text[start:ende if ende > 0 else len(text)]
     zeilen = {}
     for m in re.finditer(r"^\|\s*(\d+)\s*\|\s*\**([A-Za-z_0-9+ ,\.]+?)\**\s*\|"
-                         r"\s*\**(GPIO\d+|GND|-)\**\s*\|", block, re.M):
+                         r"\s*\**(GPIO\d+|GND|3V3|-)\**\s*\|", block, re.M):
         zeilen[int(m.group(1))] = (m.group(2).strip(), m.group(3).strip())
     return zeilen
 
@@ -107,6 +107,18 @@ def main():
         check("Die Adern sind durchnummeriert 1 bis 14",
               sorted(adern) == list(range(1, 15)),
               f"gefunden: {sorted(adern)}")
+
+        # Ader 1 ist die Versorgung - und sie fuehrt 3,3 V, nicht 5 V.
+        # Seit dem 14.12.2026 ist J1 auf dem Modul geschlossen und der
+        # Regler U1 dort ueberbrueckt; 5 V an dieser Ader liegen dann
+        # unmittelbar auf dem 3,3-V-Netz von Panel- und
+        # Touch-Controller. Faellt diese Pruefung, hat jemand die
+        # Tabelle zurueckgedreht, ohne J1 zu oeffnen.
+        versorgung = adern.get(1, ("", ""))[0]
+        check("Ader 1 fuehrt 3,3 V (J1 ist geschlossen)",
+              "3,3" in versorgung and "5 V" not in versorgung,
+              f"Ader 1 steht als '{versorgung}' - 5 V zerstoeren das "
+              f"Modul, s. Elektroschema 9.1")
 
         # Wie viele Masseadern? Vier, und sie muessen MOSI und SCK
         # einrahmen - das ist der Grund fuer die Reihenfolge.
@@ -154,6 +166,24 @@ def main():
               stichwort.lower() in text.lower(),
               f"GPIO{nummer} steht dort als '{text}', erwartet "
               f"'{stichwort}' ({name})")
+
+    # --- 4b. Die Aufdrucke des 30-poligen Boards ----------------------
+    # Vier Pins heissen auf dem Board anders als in der Firmware. Wer
+    # nach "GPIO16" sucht, findet auf der Platine nichts - deshalb
+    # steht die Zuordnung in der Dokumentation, und deshalb wird sie
+    # hier geprueft.
+    aufdrucke = {}
+    for m in re.finditer(r"^\|\s*(\d+)\s*\|\s*`(\w+)`\s*\|", hw, re.M):
+        aufdrucke[int(m.group(1))] = m.group(2)
+    for name, aufdruck in (("LCD_DC", "RX2"), ("LCD_RST", "TX2"),
+                           ("TOUCH_IRQ", "VN"), ("INA_ALERT", "VP")):
+        if name not in pins:
+            continue
+        nummer = pins[name]
+        check(f"Aufdruck von GPIO{nummer} ({name}) ist {aufdruck}",
+              aufdrucke.get(nummer) == aufdruck,
+              f"Steuerung-Hardware nennt fuer GPIO{nummer} "
+              f"'{aufdrucke.get(nummer)}', erwartet '{aufdruck}'")
 
     # --- 5. GPIO4/13/14 sind als frei beschrieben ---------------------
     for n in (4, 13, 14):

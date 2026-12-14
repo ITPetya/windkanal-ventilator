@@ -64,10 +64,16 @@ ist vorhanden und wird mit `pio run -e esp32_stufe2` uebersetzt.
 
 ---
 
-## 2. Pinbelegung ESP32-DevKitC V4 (klassischer ESP32, 4 MB)
+## 2. Pinbelegung ESP32 (verbaut: 30-poliges DevKit, 4 MB)
 
 Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
-(GX16-8) und 4.2 (Anzeige). Diese Tabelle bildet beides ab.
+(GX16-8) und 9 (Anzeige). Diese Tabelle bildet beides ab.
+
+**Verbaut ist ein 30-poliges DevKit** (2 x 15), kein DevKitC V4
+(2 x 19) - gemessen am Aufbau 14.12.2026. Fuer die Firmware aendert
+das nichts, alle belegten Pins sind herausgefuehrt. Die Aufdrucke
+heissen aber anders, und danach loetet jemand: s. die kleine Tabelle
+hinter der Pinbelegung.
 
 | GPIO | Richtung | Funktion | GX16-8 | Beschaltung |
 |---|---|---|---|---|
@@ -88,14 +94,40 @@ Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
 | **17** | OUT | **LCD RST** | X4 | s. Hinweis WROOM/WROVER unten |
 | **32** | OUT | **LCD Beleuchtung** (PWM 5 kHz, LEDC-Kanal 4) | X4 | eigener Zeitgeber, s. unten |
 | **33** | OUT | **Touch CS** | X4 | - |
-| **39** | IN | **Touch IRQ** | X4 | **nur Eingang, kein interner Pull-up**: 10 kOhm extern |
+| **39** | IN | **Touch IRQ** | X4 | **nur Eingang, kein interner Pull-up**: 10 kOhm extern nach 3,3 V, **geloetet 14.12.2026** |
+| 3V3 | - | **Versorgung der Anzeige** (Ader 1) | X4 | aus dem Regler des DevKit; traegt Logik **und** Beleuchtung, s. Elektroschema 9.7 |
 | 4 | - | **frei** (Reserve) | - | war RGB-LED rot - es gibt keine, s. unten |
 | 13 | - | **frei** (Reserve) | - | war RGB-LED gruen |
 | 14 | - | **frei** (Reserve) | - | war RGB-LED blau |
 | 6-11 | - | **frei halten** | - | SPI-Flash des Moduls |
 | 1, 3 | - | **frei halten** | - | UART0 (serielle Konsole, USB-Bruecke) |
-| 0, 2, 5, 12, 15 | - | **frei halten** | - | Strapping-Pins (Bootmodus) |
+| 0, 2, 5, 12, 15 | - | **frei halten** | - | Strapping-Pins (Bootmodus); 0 ist auf dem 30-pol. Board gar nicht herausgefuehrt |
 | **35** | IN | **Schutzeinrichtungen montiert** (optional, Vorgabe aus) | X5 | nur Eingang, **kein interner Pull-up**: 10 kOhm extern |
+
+### Aufdrucke auf dem 30-poligen Board
+
+Vier der belegten Pins heissen auf dem Board nicht so, wie sie in der
+Tabelle oben stehen. Wer nach "GPIO16" sucht, findet nichts:
+
+| GPIO | Aufdruck | Funktion hier |
+|---|---|---|
+| 16 | `RX2` | LCD DC |
+| 17 | `TX2` | LCD RST |
+| 39 | `VN` | Touch IRQ |
+| 36 | `VP` | INA226 ALERT |
+
+`RX2`/`TX2` sind **nur Aufdrucke**. Dort laege UART2, wenn man ihn
+benutzte; die Konsole laeuft ueber UART0 am USB, und UART2 wird
+nirgends eingeschaltet. Die beiden Pins sind hier gewoehnliche
+Ausgaenge.
+
+`VP`/`VN` sind die alten Namen der beiden ADC-Eingaenge (GPIO36/39).
+Beide koennen **nur Eingang** und haben keinen internen Pull-up.
+
+Ausserdem: **Das 30-polige Board hat keinen Pin "5V", sondern
+"VIN"**. Dorthin gehen die 5 V aus dem DC/DC-Wandler. Und es fuehrt
+GPIO0 sowie GPIO6-11 nicht heraus - keiner davon wird gebraucht, die
+Reserve GPIO4/13/14 ist vorhanden (Aufdrucke `D4`, `D13`, `D14`).
 
 ### Es gibt keine RGB-LED
 
@@ -225,12 +257,13 @@ Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert.
 | E12 | 24 V -> 5 V | DC/DC-Wandler, **>= 2 A**, galvanisch nicht getrennt ausreichend | **noch nicht beschafft - verbaut ist der 1-A-Typ.** Solange das so ist, faehrt die Beleuchtung gedimmt (Vorgabe 60 %, Grenze 70 %): 178 mA Mittel, bis 488 mA Spitze. Rechnung und Messauftrag: Elektroschema 9.7/9.8 |
 | E13 | Sicherungen | T 5 A H 5 x 20 im Einbaustecker; 3 A Mini-Flachsicherung DC/DC | Hauptleitung AWG 12 durch die Strombegrenzung des Netzteils geschuetzt |
 | E14 | Motorstecker | XT60 (Einbaubuchse in der Anschlussplatte des Sockels) | Ventilator ohne Werkzeug trennbar; Signal getrennt ueber GX12 |
-| E15 | Anzeige | **"4.0 TFT SPI 480X320 V1.1"**, rote Platine, 14-polige Stiftleiste; Flaeche 94,0 x 60,5 mm, 4 x Ø3 auf 102,0 x 55,0 mm | Controller **ST7796S** (ANNAHME, ILI9486 ebenso unterstuetzt), Touch **XPT2046**; Foto `docs/img/display_rueckseite.jpg`, Anschluss Elektroschema 9 |
-| E16 | Anzeigekabel | Flachband **14-adrig (2 x 7)**, 1,27 mm, ca. 150 mm, 2 x Pfostenbuchse 2x7 | Wannenstecker **mit Nase**: verpolt gesteckt liegen 5 V auf MISO. Aderbelegung: Elektroschema 9.5 |
+| E15 | Anzeige | **"4.0 TFT SPI 480X320 V1.1"**, rote Platine, 14-polige Stiftleiste; Flaeche 94,0 x 60,5 mm, 4 x Ø3 auf 102,0 x 55,0 mm | Controller **ST7796S** (ANNAHME, ILI9486 ebenso unterstuetzt), Touch **XPT2046**; **Versorgung 3,3 V, `J1` geschlossen - 5 V zerstoeren das Modul.** Foto `docs/img/display_rueckseite.jpg`, Anschluss Elektroschema 9 |
+| E16 | Anzeigekabel | Flachband **14-adrig (2 x 7)**, 1,27 mm, ca. 150 mm, 2 x Pfostenbuchse 2x7 | Wannenstecker **mit Nase**: verpolt gesteckt liegt die Versorgung auf MISO, einem Eingang. Aderbelegung: Elektroschema 9.5 |
 | E16b | Adapterplatine Deckel | Lochraster, Wannenstecker 2x7 + Buchsenleiste 14-polig, drei Draht-Bruecken | `T_CLK`->`SCK`, `T_DIN`->`MOSI`, `T_DO`->`MISO`; Elektroschema 9.3 |
-| E17 | Stuetzung Anzeige | 220 µF / 10 V | **im Deckel**, auf der Adapterplatine dicht an der Stiftleiste - die Beleuchtung schaltet 150 mA mit 5 kHz |
+| E17 | Stuetzung Anzeige | 220 µF / 10 V | **im Deckel**, auf der Adapterplatine dicht an der Stiftleiste - die Beleuchtung schaltet rund 100 mA mit 5 kHz, und zwar auf derselben 3,3-V-Schiene, von der der ESP32 lebt (Elektroschema 9.7 b) |
 | E18 | ~~Zustands-LED~~ | **entfaellt** | "RGB" in der Modulbeschreibung meinte das Farbdisplay, nicht eine LED. Die Zustandsfarbe traegt die Statuszeile der Anzeige; GPIO4/13/14 sind Reserve |
-| E19 | Pull-up Touch-IRQ | 10 kOhm nach **3,3 V** | **auf der Lochrasterplatine im Kasten**, nicht im Deckel - dort gibt es keine 3,3 V, und 5 V an GPIO39 zerstoert den Eingang (Elektroschema 9.4) |
+| E19 | Pull-up Touch-IRQ | 10 kOhm nach **3,3 V** | **geloetet 14.12.2026**, auf der Lochrasterplatine im Kasten. Dort bleibt er, auch wenn der Deckel jetzt 3,3 V fuehrt: So ist der Eingang auch bei abgezogenem Deckelkabel definiert (Elektroschema 9.4) |
+| E20 | DevKit | **30-polig (2 x 15)**, kein DevKitC V4 | Aufdrucke `RX2` = GPIO16, `TX2` = GPIO17, `VN` = GPIO39, `VP` = GPIO36; **kein Pin "5V", sondern "VIN"**. Der 3,3-V-Regler des Boards traegt jetzt auch die Anzeige - Messauftrag M9 (Elektroschema 9.8) |
 | E20 | Schutzkontakte (optional, Stufe 2) | Reedkontakte + Magnete, 1 Satz je Schutzeinrichtung, in Reihe | Containmentblech und beide Schutzgitter; Vorgabe abgeschaltet |
 | E21 | Pull-up Schutzkontakte | 10 kOhm | GPIO35 hat keinen internen |
 

@@ -713,17 +713,52 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
 
 ## Status
 
+- [x] Rev. 10b (Steuerung): **nach dem ersten Hardwaretest.**
+      * **Die Anzeige haengt an 3,3 V, nicht an 5 V** - Loetbruecke
+        `J1` auf dem Modul ist geschlossen, sein Spannungsregler also
+        ueberbrueckt. Ader 1 des Flachbandkabels fuehrt 3,3 V; 5 V
+        wuerden das Modul zerstoeren. Die Bilanz am 5-V-Zweig bleibt
+        gleich, die **Waerme wandert in den 3,3-V-Regler des DevKit**,
+        der nun Logik und Beleuchtung mittraegt - neuer Messauftrag M9
+        (`docs/Elektroschema.md` 9.7 b / 9.8).
+      * Verbaut ist ein **30-poliges DevKit** (2 x 15), kein
+        DevKitC V4. Fuer die Firmware folgenlos, aber die Aufdrucke
+        heissen anders: `RX2` = GPIO16, `TX2` = GPIO17, `VN` = GPIO39,
+        `VP` = GPIO36, und es gibt keinen Pin "5V", sondern "VIN".
+      * **Selbsttest der Anzeige** - Konsole `t` oder in der
+        Oberflaeche *System* -> *Anzeige pruefen*: Hintergrundlicht
+        0 / 50 / 100 %, Kennung des Anzeigebausteins, Farbflaechen,
+        zehn Sekunden Touch-Rohwerte. Ergebnis in der Diagnose (`i`)
+        und im Protokoll. Die Touch-Kalibrierung liegt jetzt auf `k`.
+      * **Die serielle Konsole ignoriert Schwaelle.** Mehr als drei
+        Zeichen auf einmal sind kein Tippen, sondern ein fremder
+        Schreiber - auf Linux meist der ModemManager, der
+        AT-Befehlsfolgen in jedes neue serielle Geraet schickt. Darin
+        stecken Zeichen, die hier Kommandos sind. Unbekannte Zeichen
+        loesen keine Statusausgabe mehr aus, und die Statuszeile nach
+        einem Kommando kommt hoechstens einmal je Sekunde.
+      * **Erzwungene Passwortaenderung:** Nach dem Neuladen der Seite
+        war das bisherige Passwort nicht mehr bekannt, die Aenderung
+        schlug fehl und aus dem Fenster kam man nicht mehr heraus.
+        Jetzt fragt der Dialog das bisherige Passwort ab, wenn es
+        fehlt, zeigt den Fehler sichtbar und hat einen
+        Abmelden-Knopf. Ausserdem steht `password_is_initial` nun
+        auch in `/api/info`, damit der Dialog nach dem Neuladen
+        ueberhaupt erscheint.
+      * Pull-up an `T_IRQ` ist geloetet (10 kOhm nach 3,3 V, im
+        Kasten).
 - [x] Rev. 10 (Steuerung): **Anzeige-Hardware bekannt.** Modul
       "4.0 TFT SPI 480X320 V1.1" fotografiert
       (`docs/img/display_rueckseite.jpg`), Touch **XPT2046**,
-      Versorgung 5 V, Hintergrundlicht ueber Q1. Daraus:
+      Hintergrundlicht ueber Q1. Daraus:
       * Der Touch war in der Firmware **nie konfiguriert** - LovyanGFX
         bekam kein Touch-Objekt, `getTouch()` haette immer false
         geliefert und die Freigabe am Geraet waere nicht zu
         bestaetigen gewesen. Jetzt angebunden, mit eigenem Chip-Select
         und 1 MHz statt der 27 MHz des Panels.
       * **Vierpunkt-Kalibrierung** ueber die serielle Konsole
-        (Taste `t`), nur bei gesperrtem Motor; acht Rohwerte in
+        (Taste `k`, bis Rev. 10b `t`), nur bei gesperrtem Motor;
+        acht Rohwerte in
         `release.touch_cal`.
       * **Es gibt keine RGB-LED** - "RGB" meinte das Farbdisplay.
         GPIO4/13/14 sind wieder frei und die einzige Reserve.

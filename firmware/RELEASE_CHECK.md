@@ -82,19 +82,28 @@ nicht. Der zweite Teil ist der wichtigere.
 
 ### Pruefstand
 
-- [x] 4722 Einzelpruefungen in 373 Testfaellen, dazu 11 Pruefungen
-      der Oberflaeche und 33 der Dokumentation. Alle gruen.
+- [x] 4821 Einzelpruefungen in 382 Testfaellen, dazu 26 Pruefungen
+      der Oberflaeche und 38 der Dokumentation. Alle gruen.
 - [x] Alle fuenf Umgebungen uebersetzen warnungsfrei: `esp32_stufe1`,
       `esp32_stufe2`, `esp32_display`, `esp32_stufe1-ota`,
       `esp32_stufe2-ota`.
-- [x] Belegung: Stufe 1 61,8 %, Stufe 2 63,2 %, mit Anzeige 67,2 % des
+- [x] Belegung: Stufe 1 61,9 %, Stufe 2 63,3 %, mit Anzeige 67,6 % des
       App-Slots.
 - [x] `test/check_docs.py` prueft die Pintabellen in
       `docs/Elektroschema.md` 9.5 und `docs/Steuerung-Hardware.md`
       gegen `src/hal/Pins.h` - inklusive der Zusage, dass MOSI und SCK
       im Flachbandkabel Masse auf beiden Seiten haben. Gegenproben
       gemacht: falscher Pin in der Doku, fehlende Begleitmasse,
-      wiederauferstandene RGB-LED - alle drei fallen auf.
+      wiederauferstandene RGB-LED, Ader 1 wieder auf 5 V, falscher
+      Aufdruck - alle fallen auf.
+- [x] `test/check_web.py` prueft zusaetzlich auf doppelte HTML-ids und
+      darauf, dass die Bedienelemente des Zwangsdialogs und des
+      Selbsttests im HTML stehen **und** in `app.js` benutzt werden.
+      Gegenproben gemacht (Knopf entfernt, doppelte id eingebaut).
+- [x] `test_console.cpp` wirft die echten Sondierungsfolgen des
+      ModemManager gegen die Burst-Regel der seriellen Konsole.
+      Gegenproben gemacht: Grenze aufgeweicht, Kommando auf einen
+      Grossbuchstaben gelegt - beides faellt auf.
 
 ---
 
@@ -131,22 +140,41 @@ nicht. Der zweite Teil ist der wichtigere.
 ### Haengt an fehlender Hardware
 
 - [x] **Modul bekannt** (14.12.2026, `docs/img/display_rueckseite.jpg`):
-      "4.0 TFT SPI 480X320 V1.1", Touch **XPT2046**, Versorgung 5 V
-      (Regler U1, J1 offen), Hintergrundlicht ueber Q1. Anschluss
-      vollstaendig in `docs/Elektroschema.md` Abschnitt 9.
+      "4.0 TFT SPI 480X320 V1.1", Touch **XPT2046**, Versorgung
+      **3,3 V** (Loetbruecke J1 geschlossen, Regler U1 des Moduls
+      ueberbrueckt), Hintergrundlicht ueber Q1. Anschluss vollstaendig
+      in `docs/Elektroschema.md` Abschnitt 9.
+- [ ] **Messauftrag M9**: Last am 3,3-V-Regler des DevKit. Mit
+      geschlossenem J1 haengen Logik **und** Hintergrundlicht der
+      Anzeige an demselben kleinen Linearregler wie der ESP32 - 0,30 W
+      Verlust im Ruhezustand, bis 0,86 W beim Senden, geschaetzt 50 bis
+      69 K ueber Umgebung. Gerechnet, nicht gemessen
+      (Elektroschema 9.7 b und 9.8).
+- [ ] **Verbaut ist ein 30-poliges DevKit** (2 x 15), kein DevKitC V4.
+      Fuer die Firmware folgenlos - alle Pins sind herausgefuehrt -,
+      aber `CTRL["esp_board"]` und `["esp_pin_row"]` in
+      `params/parameters.py` stehen noch auf 2 x 19 mit 22,86 mm
+      Reihenabstand. Das betrifft die Lochrasterplatine und die
+      USB-Oeffnung, nicht die Firmware (Klaerungsliste B5b).
 - [ ] **Der Panelcontroller ist weiterhin ANNAHME** (ST7796S). Vom
       Foto nicht ablesbar. Die Firmware liest die Kennung beim Start;
       laesst sich das Modul nicht auslesen (MISO hinter einem
       einseitigen Pegelwandler), gilt die Annahme, und das steht so im
       Ereignisprotokoll. Dann `release.controller` von Hand setzen.
 - [ ] **Touch kalibrieren.** Die Kalibrierung ist jetzt da (serielle
-      Konsole, Taste `t`, acht Rohwerte in `release.touch_cal`), aber
+      Konsole, Taste `k`, acht Rohwerte in `release.touch_cal`), aber
       noch nicht durchgefuehrt - das geht erst am Geraet. Bis dahin
       gelten die Eckwerte des Treibers; die reichen fuer die beiden
       grossen Schaltflaechen des Freigabe-Dialogs.
-- [ ] **Pull-up an T_IRQ loeten** (10 kOhm nach 3,3 V, **im Kasten**,
-      nicht im Deckel - Elektroschema 9.4). Ohne ihn meldet GPIO39
-      dauernd "gedrueckt" oder nie.
+- [x] **Pull-up an T_IRQ geloetet** (10 kOhm nach 3,3 V, im Kasten -
+      Elektroschema 9.4). Ohne ihn meldete GPIO39 dauernd "gedrueckt"
+      oder nie.
+- [ ] **Selbsttest der Anzeige durchfuehren** (Konsole `t` oder
+      *System* -> *Anzeige pruefen*). Er ist da und uebersetzt, aber
+      noch nie auf dem Geraet gelaufen: Hintergrundlicht 0/50/100 %,
+      Kennung, Farbflaechen, zehn Sekunden Touch-Rohwerte. Er ist die
+      einzige Stelle, die 100 % Helligkeit fuer zwei Sekunden zulaesst;
+      wer das aendert, liest `DisplayPanel.cpp`, Phase `Light100`.
 - [ ] **Adapterplatine im Deckel bauen**: drei Bruecken
       (`T_CLK`/`T_DIN`/`T_DO`) und 220 µF, Elektroschema 9.3.
 - [ ] **Schutzeinrichtungs-Eingang**: Logik und Konfiguration sind

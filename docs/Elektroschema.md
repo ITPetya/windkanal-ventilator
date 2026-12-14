@@ -65,8 +65,8 @@ Befestigungspunkte, freie Pins der GX16-8), aber nicht bestueckt.
     |                                 [A1] Lochraster: ESP32-DevKit 5V/GND            |
     |                                       GPIO25 --[R1 330 Ohm]-- [X3] GX16-8 Pin 1 --+
     |                                       GND -------------------- [X3] GX16-8 Pin 2
-    |                                       SPI/Touch/BL ----------- [X4] Anzeige im Deckel
-    |                                                                     (14-adrig, Abschnitt 9)   
+    |                                       3V3 + SPI/Touch/BL ------- [X4] Anzeige im Deckel
+    |                                                                     (14-adrig, 3,3 V, Abschn. 9)
     |
  USB (Micro-USB am DevKit) durch die Vorderwand, ohne Demontage erreichbar
 ```
@@ -122,7 +122,7 @@ typ. >= 20 A), Dauer der Einschaltstromspitze (hier 3 ms).
 | Pos | Ort | Wert | Bemessung |
 |---|---|---|---|
 | F1 | Sicherungslade im C14-Einbaustecker | **T 5 A H 250 V, 5 x 20 mm, Keramik** (+ Ersatz) | Nennstrom >= 1,25 x 3,4 A = 4,25 A, mit Minderung 0,9 fuer ca. 40 °C im Sockel: 4,5 A ✓. Einschaltstoss 60 A, 3 ms: I²t ≈ 60² x 0,003 / 2 = 5,4 A²s <= 0,3 x 40 A²s (Schmelzintegral T5A, ANNAHME - Herstellertabelle pruefen) ✓. Traege Sicherung, weil der Einschaltstoss sonst ausloest. Ausschaltvermoegen H (1500 A) fuer die Netzseite. |
-| F2 | Inline-Halter in der DC/DC-Zuleitung | **Mini-Flachsicherung 3 A** | Die DC/DC-Zuleitung (0,5 mm²) ist duenner als die Hauptleitung; das Netzteil liefert im Kurzschluss bis 140 % = 20 A. 3 A > Eingangsstrom des Wandlers (5 V x 2 A / 0,85 / 24 V = 0,49 A) und < Belastbarkeit 0,5 mm² (ca. 7 A frei verlegt). War 2 A bei einem 1-A-Wandler; mit der Anzeige ist U1 auf >= 2 A gewachsen, s. Abschnitt 4.2. |
+| F2 | Inline-Halter in der DC/DC-Zuleitung | **Mini-Flachsicherung 3 A** | Die DC/DC-Zuleitung (0,5 mm²) ist duenner als die Hauptleitung; das Netzteil liefert im Kurzschluss bis 140 % = 20 A. 3 A > Eingangsstrom des Wandlers (5 V x 2 A / 0,85 / 24 V = 0,49 A) und < Belastbarkeit 0,5 mm² (ca. 7 A frei verlegt). War 2 A bei einem 1-A-Wandler; mit der Anzeige ist U1 auf >= 2 A gewachsen, s. Abschnitt 9.7. |
 | - | Hauptleitung AWG 12 | keine Schmelzsicherung | Das Netzteil begrenzt selbst: Ueberlast 110-140 % = max. 20,4 A dauernd (Hiccup), 21,9 A fuer max. 1 s. AWG 12 ist laut Mean Well Installationsanleitung fuer 16-25 A ausgelegt, XT60 fuer 30 A. |
 | - | Netzteil intern | Eingangssicherung (Wert nicht im Datenblatt) | - |
 
@@ -191,6 +191,9 @@ Lochraster.
 Die Anzeige sitzt im Deckel, der Rest der Elektronik im Kasten.
 Dazwischen ein **14-adriges Flachbandkabel (2 x 7)** mit Wannensteckern
 an beiden Enden.
+
+Die Anzeige wird mit **3,3 V** versorgt (Loetbruecke `J1` auf dem Modul
+geschlossen) - **nicht mit 5 V**; 5 V an Ader 1 zerstoeren das Modul.
 
 **Der vollstaendige Anschluss steht in Abschnitt 9** - Stiftleiste des
 Moduls, Adapterplatine im Deckel, Aderbelegung und Wannenstecker auf
@@ -479,9 +482,23 @@ Potential. Das ist gewollt (PELV) und kein Fehler.
 
 ## 9. Anzeige im Kastendeckel: vollstaendiger Anschluss (Rev. 10)
 
-Stand 14.12.2026. Das Modul liegt vor und ist fotografiert
-(`docs/img/display_rueckseite.jpg`). Damit ist dieser Abschnitt keine
-Planung mehr, sondern eine Verdrahtungsanweisung.
+Stand 14.12.2026, **nach dem ersten Hardwaretest**. Das Modul liegt
+vor, ist fotografiert (`docs/img/display_rueckseite.jpg`) und
+angeschlossen. Damit ist dieser Abschnitt keine Planung mehr, sondern
+eine Verdrahtungsanweisung - und sie beschreibt den Aufbau, wie er
+jetzt dasteht, nicht wie er geplant war. Zwei Dinge sind anders als in
+der ersten Fassung:
+
+* **Die Anzeige haengt an 3,3 V, nicht an 5 V** - `J1` auf dem Modul
+  ist **geschlossen**, der Regler U1 des Moduls also ueberbrueckt. Was
+  daraus folgt, steht in 9.1 (Warnung), 9.5 (Ader 1) und 9.7
+  (Strombilanz: die 5-V-Seite bleibt gleich, die Waerme wandert in den
+  Regler des DevKit).
+* **Verbaut ist ein 30-poliges DevKit** (2 x 15), kein DevKitC V4
+  (2 x 19). Alle belegten Pins gibt es dort, sie heissen auf dem
+  Aufdruck nur anders: `RX2` = GPIO16, `TX2` = GPIO17, `VN` = GPIO39,
+  `VP` = GPIO36. Und es gibt **keinen Pin "5V", sondern "VIN"**
+  (9.6).
 
 **Massgeblich fuer die Firmware bleibt `firmware/src/hal/Pins.h`.**
 Weicht etwas voneinander ab, gilt diese Datei fuer das Loeten und
@@ -496,18 +513,33 @@ und gehoert berichtigt, statt umgangen.
 | Anzeige | 4,0", 480 x 320, SPI |
 | Panelcontroller | **ST7796S** (ANNAHME, sehr wahrscheinlich; ILI9486 wird ebenso unterstuetzt - die Firmware liest die Kennung) |
 | Touch | **XPT2046**, resistiv (U2), eigener Chip-Select |
-| Spannungsregler | U1 auf der Platine: **VCC darf 5 V sein**, die Logik laeuft mit 3,3 V |
-| Loetbruecke **J1** | nur schliessen, wenn VCC **3,3 V** ist. **Bleibt hier offen** - wir speisen mit 5 V |
+| Spannungsregler | U1 auf der Platine: VCC duerfte 5 V sein, die Logik laeuft mit 3,3 V. **Hier ueberbrueckt** |
+| Loetbruecke **J1** | **GESCHLOSSEN** (Stand 14.12.2026). Damit ist U1 ueberbrueckt und `VCC` **ist** das 3,3-V-Netz des Moduls |
 | Hintergrundlicht | Transistor **Q1** auf der Platine. Der Pin `LED` ist ein **Steuereingang**, kein LED-Anschluss: GPIO-PWM direkt, kein MOSFET auf der Adapterplatine noetig |
+| Versorgung | **3,3 V** ueber Ader 1, aus dem 3,3-V-Pin des DevKit |
 | SD-Kartenhalter | **nicht benutzt.** Er haengt an vier eigenen Pads (`SD_SCK`, `SD_MISO`, `SD_MOSI`, `SD_CS`) am oberen Rand und **nicht** an der 14-poligen Stiftleiste. Er belastet unseren Bus also nicht; die Pads bleiben unbestueckt |
+
+> **WARNUNG - solange `J1` geschlossen ist, sind 5 V an `VCC`
+> toedlich fuer das Modul.** Der Regler U1 ist ueberbrueckt; 5 V an
+> Ader 1 liegen dann unmittelbar auf dem 3,3-V-Netz des Moduls, also
+> auf Panelcontroller und Touch-Controller. Wer die Versorgung im
+> Kasten je wieder auf 5 V legt, muss **zuerst `J1` wieder oeffnen**.
+> Deshalb traegt die Adapterplatine im Deckel einen Aufkleber
+> **"3,3 V - J1 zu"** (9.3), und deshalb nennt 9.9 das Nachsehen von
+> `J1` als eigenen Schritt.
 
 ### 9.2 Stiftleiste des Moduls (14-polig, einreihig)
 
-Reihenfolge wie aufgedruckt:
+Reihenfolge wie aufgedruckt. **Pin 1 ist das Ende, an dem `VCC`
+steht** - auf dem Foto das der Platinenkante naehere. Von der anderen
+Seite gezaehlt steht dieselbe Leiste als `T_IRQ, T_DO, T_DIN, T_CS,
+T_CLK, SDO(MISO), LED, SCK, SDI(MOSI), DC/RS, RESET, CS, GND, VCC` -
+so steht sie in Abschnitt 5 (X5) und in der Montageanleitung. Beides
+meint dieselbe Leiste; gezaehlt wird hier ab `VCC`.
 
 | Nr | Aufdruck | geht an |
 |---|---|---|
-| 1 | `VCC` | +5 V |
+| 1 | `VCC` | **+3,3 V** (J1 geschlossen) |
 | 2 | `GND` | GND |
 | 3 | `CS` | LCD Chip Select |
 | 4 | `RESET` | LCD Reset |
@@ -541,35 +573,45 @@ Dinge:
    `T_DO` -> `SDO(MISO)`. Kurze Draehte, nicht ueber die ganze Platine.
 3. **Stuetzkondensator 220 µF / 10 V** zwischen `VCC` und `GND`, so
    dicht wie moeglich an der Stiftleiste. Die Beleuchtung schaltet mit
-   5 kHz rund 150 mA; ohne den Kondensator liegt dieser Strom auf
-   150 mm Flachbandkabel, und zwar als Rechteck.
+   5 kHz rund 100 mA; ohne den Kondensator liegt dieser Strom auf
+   150 mm Flachbandkabel, und zwar als Rechteck. Seit die Versorgung
+   aus den **3,3 V des DevKit** kommt, ist er nicht mehr nur eine
+   Sauberkeitsmassnahme: Derselbe Regler versorgt den ESP32, und ein
+   rechteckiger 100-mA-Lastwechsel auf dieser Schiene ist genau das,
+   was einen Brownout ausloest (9.7).
+
+Und viertens ein **Aufkleber "3,3 V - J1 zu"** auf der
+Adapterplatine, sichtbar, wenn der Deckel offen liegt. Er ist der
+einzige Hinweis am Bauteil darauf, dass Ader 1 keine 5 V fuehren darf
+(Warnung in 9.1).
 
 Nicht auf der Adapterplatine: der Pull-up an `T_IRQ`. Warum, steht in
 9.4.
 
-### 9.4 Der Pull-up an T_IRQ gehoert auf die ESP32-Seite
+### 9.4 Der Pull-up an T_IRQ sitzt auf der ESP32-Seite
 
-**Abweichung von der Vorgabe, mit Begruendung - bitte lesen.**
+**Geloetet am 14.12.2026:** 10 kOhm von `T_IRQ` nach **3,3 V auf der
+Lochrasterplatine im Steuerkasten**, neben dem ESP32. GPIO39 hat
+keinen internen Pull-up - GPIO34 bis 39 haben gar keine -, und ohne
+ihn schwimmt der Eingang. Ein schwimmender Eingang meldet dauernd
+"gedrueckt" oder nie.
 
-Vorgesehen war der 10-kOhm-Pull-up auf der Adapterplatine im Deckel.
-Das geht mit dieser Aderbelegung nicht sicher:
+Vorgesehen war er auf der Adapterplatine im Deckel. Dagegen sprach,
+dass dort nur die Versorgungsader und Masse liegen: Solange die
+Anzeige mit 5 V lief, haette ein Pull-up nach `VCC` im Ruhezustand -
+also fast immer - **5 V an einen 3,3-V-Eingang** gelegt und ihn
+zerstoert, langsam, nicht sofort.
 
-* Auf der Adapterplatine liegen nur **+5 V und GND**. Eine 3,3-V-Ader
-  gibt es nicht - die 14 Adern sind voll.
-* `T_IRQ` geht an **GPIO39**. Der ESP32 vertraegt dort hoechstens
-  3,6 V. Ein Pull-up nach 5 V legt im Ruhezustand - also fast immer -
-  **5 V an einen 3,3-V-Eingang**. Das zerstoert ihn, und zwar nicht
-  sofort, sondern irgendwann.
-* Die 3,3 V des Moduls liegen hinter U1 und sind nur am Pad von J1
-  abgreifbar. Dort anzuloeten ist moeglich, aber heikel: Schliesst
-  spaeter jemand J1 - was die Aufschrift fuer den 3,3-V-Betrieb
-  vorsieht - liegen 5 V direkt auf dem 3,3-V-Netz des Moduls.
+**Diese Begruendung ist mit dem 3,3-V-Betrieb entfallen.** Ader 1
+fuehrt jetzt 3,3 V, ein Pull-up im Deckel waere also zulaessig. Er
+bleibt trotzdem, wo er ist, aus zwei Gruenden:
 
-**Also:** 10 kOhm von `T_IRQ` nach **3,3 V auf der Lochrasterplatine
-im Steuerkasten**, neben dem ESP32. Elektrisch ist das gleichwertig -
-`T_IRQ` ist ein langsames Gleichsignal, keine 27-MHz-Leitung - und es
-hat einen Vorteil: Der Eingang ist auch dann definiert, wenn das
-Deckelkabel abgezogen ist.
+1. Er ist gebaut und geprueft. Ihn in den Deckel zu verlegen, aendert
+   elektrisch nichts - `T_IRQ` ist ein langsames Gleichsignal, keine
+   27-MHz-Leitung.
+2. Im Kasten ist der Eingang auch dann definiert, wenn das
+   **Deckelkabel abgezogen** ist. Im Deckel waere er es nicht. Genau
+   dieser Fall tritt bei jeder Fehlersuche ein.
 
 Hat das Modul bereits einen eigenen Pull-up an `T_IRQ` (einige haben
 ihn), schadet der zweite nicht: Die beiden parallel ergeben 5 kOhm,
@@ -580,6 +622,10 @@ und der PENIRQ-Ausgang des XPT2046 zieht das muehelos gegen Masse.
 **14-adriges Flachband, 1,27 mm Raster, ca. 150 mm**, an beiden Enden
 Pfostenverbinder 2 x 7 auf **Wannenstecker mit Nase**.
 
+Ader 1 fuehrt **3,3 V**. Das ist die eine Zeile dieser Tabelle, die
+man nicht "sinngemaess" anders loeten darf: `J1` auf dem Modul ist
+geschlossen, 5 V zerstoeren es (9.1).
+
 Wichtig zum Lesen der Tabelle: Im Flachbandkabel liegen die Adern
 **n und n+1 nebeneinander** - auch dann, wenn sie am Stecker in
 verschiedenen Reihen landen (ungerade Nummern in der einen Reihe,
@@ -589,18 +635,18 @@ anders.
 
 | Ader | Signal | ESP32 | Modul-Pin | Bemerkung |
 |---|---|---|---|---|
-| 1 | **+5 V** | - | `VCC` | aus dem DC/DC, Abschnitt 5 |
+| 1 | **+3,3 V** | 3V3 | `VCC` | **nicht 5 V** - `J1` ist geschlossen (Warnung in 9.1) |
 | 2 | **GND** | GND | `GND` | Rueckleiter der Versorgung, direkt neben Ader 1 |
 | 3 | LCD_BL | GPIO32 | `LED` | PWM 5 kHz an Q1, eigener LEDC-Zeitgeber |
 | 4 | LCD_CS | GPIO26 | `CS` | **nicht GPIO5**, s. unten |
-| 5 | LCD_RST | GPIO17 | `RESET` | |
-| 6 | LCD_DC | GPIO16 | `DC/RS` | |
+| 5 | LCD_RST | GPIO17 | `RESET` | Aufdruck **TX2** auf dem 30-pol. Board |
+| 6 | LCD_DC | GPIO16 | `DC/RS` | Aufdruck **RX2** |
 | 7 | **GND** | GND | (Adapterplatine) | **Begleitmasse** |
 | 8 | LCD_MOSI | GPIO23 | `SDI(MOSI)` + Bruecke `T_DIN` | 27 MHz - **Masse auf beiden Seiten** |
 | 9 | **GND** | GND | (Adapterplatine) | **Begleitmasse, trennt MOSI von SCK** |
 | 10 | LCD_SCK | GPIO18 | `SCK` + Bruecke `T_CLK` | 27 MHz - **Masse auf beiden Seiten** |
 | 11 | **GND** | GND | (Adapterplatine) | **Begleitmasse** |
-| 12 | TOUCH_IRQ | GPIO39 | `T_IRQ` | 10 kOhm Pull-up nach 3,3 V **im Kasten** (9.4) |
+| 12 | TOUCH_IRQ | GPIO39 | `T_IRQ` | Aufdruck **VN**; 10 kOhm Pull-up nach 3,3 V **im Kasten** (9.4) |
 | 13 | TOUCH_CS | GPIO33 | `T_CS` | |
 | 14 | LCD_MISO | GPIO19 | `SDO(MISO)` + Bruecke `T_DO` | Panel und Touch, nacheinander |
 
@@ -622,8 +668,22 @@ Auf der Lochrasterplatine im Steuerkasten: **Wannenstecker 2 x 7,
 
 | Bauteil | Wert | wohin |
 |---|---|---|
-| R(T_IRQ) | 10 kOhm | `T_IRQ` (Ader 12) nach **3,3 V** |
-| C(5V) | 100 nF | zwischen Ader 1 und Ader 2, dicht am Stecker |
+| R(T_IRQ) | 10 kOhm | `T_IRQ` (Ader 12) nach **3,3 V** (geloetet 14.12.2026) |
+| C(3V3) | 100 nF | zwischen Ader 1 und Ader 2, dicht am Stecker |
+
+**Woher Ader 1 ihre 3,3 V bekommt.** Vom **Pin `3V3` des DevKit**,
+also vom Ausgang des Spannungsreglers auf dem DevKit-Board
+(AMS1117-3.3 o. ae.). Nicht vom DC/DC - der liefert 5 V, und die
+duerfen seit dem Schliessen von `J1` nicht an die Anzeige (9.1). Was
+dieser Regler dadurch zu tragen hat, steht in 9.7; es ist der Posten,
+der an diesem Aufbau als naechstes klemmt.
+
+**Der 30-polige DevKit hat keinen Pin "5V".** Die 5 V aus dem DC/DC
+gehen an **`VIN`**. Auf manchen dieser Boards liegt zwischen `VIN` und
+dem Reglereingang eine Diode; dann stehen am Regler nur noch rund
+4,7 V. Das reicht (der Regler braucht bei 0,5 A gut 4,6 V), aber es ist
+der Grund, warum der DC/DC-Ausgang auf **genau 5,0 V** steht und nicht
+darunter.
 
 Die vier Masseadern (2, 7, 9, 11) gehen **alle** auf die Massflaeche
 der Platine - nicht nur eine davon. Zusammengefasst erst dort, nicht
@@ -643,15 +703,21 @@ einen Eingang des ESP32.
 
 ### 9.7 Strombedarf und was daraus folgt
 
-Der DC/DC-Wandler (U1, Abschnitt 5) **bleibt vorerst der verbaute
-1-A-Typ**. Die Teileliste fordert laengst >= 2 A, das Teil liegt noch
-nicht vor. Solange das so ist, faehrt die Firmware das Hintergrundlicht
-**gedimmt**: Vorgabe 60 %, harte Obergrenze 70 %
-(`Limits::kBacklightMaxPct`), auch ueber die Konfigurationsdatei nicht
-anhebbar.
+Zwei Stellen koennen eng werden, und seit dem Hardwaretest ist es
+nicht mehr dieselbe wie vorher.
 
-Rechnung am 5-V-Zweig (Posten wie `docs/Display-Konzept.md` 2.5, ohne
-die entfallene RGB-LED):
+**(a) Der 5-V-Zweig** haengt am DC/DC-Wandler U1 (Abschnitt 5), der
+**vorerst der verbaute 1-A-Typ bleibt**. Die Teileliste fordert
+laengst >= 2 A, das Teil liegt nicht vor. Solange das so ist, faehrt
+die Firmware das Hintergrundlicht **gedimmt**: Vorgabe 60 %, harte
+Obergrenze 70 % (`Limits::kBacklightMaxPct`), auch ueber die
+Konfigurationsdatei nicht anhebbar.
+
+Dass die Anzeige jetzt aus 3,3 V statt aus 5 V gespeist wird, aendert
+an dieser Bilanz **nichts**: Vorher setzte der Regler U1 **auf dem
+Anzeigemodul** 5 V auf 3,3 V herunter, jetzt tut es der Regler auf dem
+DevKit. Ein Linearregler nimmt am Eingang denselben Strom, den er am
+Ausgang abgibt. Die Zahlen am 5-V-Zweig gelten also unveraendert:
 
 | | Logik 3,3 V | Beleuchtung | Touch | **Anzeige** | + ESP32 | **gesamt** |
 |---|---|---|---|---|---|---|
@@ -681,7 +747,51 @@ bleibt.
 > Wer sie anhebt, traegt den Tausch in `docs/Steuerung-Hardware.md`
 > Abschnitt 3 (E12) nach.
 
-### 9.8 Messauftrag: Strom am 5-V-Zweig
+**(b) Neu seit dem Hardwaretest: der 3,3-V-Regler auf dem DevKit.**
+Mit geschlossenem `J1` haengen **Logik und Hintergrundlicht der
+Anzeige** an demselben kleinen Linearregler, der auch den ESP32
+versorgt. Er verheizt die Differenz zu den 5 V am Eingang, also
+1,7 V mal Strom:
+
+| Fall | Anzeige | ESP32 | Strom am 3V3 | Verlust im Regler | Erwaermung* |
+|---|---|---|---|---|---|
+| typisch, 60 % | 98 mA | 80 mA | 178 mA | 0,30 W | 18-24 K |
+| typisch, 70 % | 110 mA | 80 mA | 190 mA | 0,32 W | 19-26 K |
+| Senden, 60 % | 138 mA | 350 mA | 488 mA | 0,83 W | 50-66 K |
+| Senden, 70 % | 154 mA | 350 mA | 504 mA | 0,86 W | 51-69 K |
+| Senden, 100 % | 202 mA | 350 mA | 552 mA | 0,94 W | 56-75 K |
+
+\* ueber Umgebungstemperatur, fuer 60 bis 80 K/W Waermewiderstand des
+SOT-223-Gehaeuses auf einer kleinen Leiterplatte - eine Abschaetzung,
+keine Messung. Im geschlossenen Kasten ist die Umgebung eher 40 °C als
+20 °C; die Sperrschicht darf 125 °C.
+
+Daraus zwei Punkte:
+
+1. **Dauerhaft ist nur die typische Zeile.** Die Sendezeilen gelten
+   waehrend eines Downloads, nicht im Leerlauf. Der Regler wird in der
+   Spitze handwarm bis heiss, nicht dauerheiss - aber eben auch nicht
+   gemessen. Deshalb Messauftrag **M9**.
+2. **Das Hintergrundlicht schaltet mit 5 kHz rund 100 mA auf genau
+   der Schiene, von der der ESP32 lebt.** Dafuer gibt es die 220 µF
+   im Deckel (9.3) und die 100 nF am Stecker (9.6). Bleiben
+   `brownout`-Eintraege im Protokoll aus, ist die Sache erledigt;
+   haeufen sie sich beim Senden, ist es diese Schiene.
+
+**Wenn M9 schlecht ausgeht**, gibt es drei Wege, in dieser
+Reihenfolge:
+
+| Weg | was zu tun ist | Preis |
+|---|---|---|
+| 1 | Helligkeitsgrenze von 70 auf 50 % senken (`kBacklightMaxPct`) | dunkleres Bild, sonst nichts |
+| 2 | Eigener 3,3-V-Regler fuer die Anzeige auf der Lochrasterplatine, aus den 5 V gespeist; `J1` bleibt zu, Ader 1 bleibt 3,3 V | ein Bauteil, keine Aenderung im Deckel |
+| 3 | Zurueck auf 5 V: **erst `J1` oeffnen**, dann Ader 1 auf 5 V legen | Loetarbeit am Modul, Risiko bei falscher Reihenfolge |
+
+Weg 2 ist der saubere: Er nimmt dem DevKit-Regler die Anzeige ab,
+ohne dass jemand `J1` wieder anfassen muss. Weg 3 ist der, bei dem
+eine vergessene Loetbruecke das Modul kostet.
+
+### 9.8 Messauftrag: Strom am 5-V-Zweig und am 3,3-V-Regler
 
 Bisher ist jede Zahl in 9.7 gerechnet, keine gemessen. Vor dem ersten
 Lauf mit Laufrad ist das nachzuholen - **ohne Motor**, der Ventilator
@@ -702,14 +812,34 @@ Mittelwert ist das Pflichtprogramm.
 | M4 | Anzeige, Beleuchtung **60 %** (Vorgabe) | ca. 178 mA | Mittel |
 | M5 | Anzeige, Beleuchtung **70 %** (Obergrenze) | ca. 190 mA | Mittel |
 | M6 | wie M5, dazu CSV-Download | ca. 250 mA Mittel, bis 500 mA Spitze | Mittel **und** Spitze |
-| M7 | **Volle Helligkeit.** Nicht ueber die Firmware - die laesst nur 70 % zu. Stattdessen: Deckelkabel vom Kasten abziehen, Anzeige **allein** aus einem Labornetzteil mit 5 V speisen, `LED` fest auf 3,3 V legen | ca. 202 mA (nur Anzeige) | Mittel |
+| M7 | **Volle Helligkeit.** Nicht ueber die Firmware - die laesst nur 70 % zu. Stattdessen: Deckelkabel vom Kasten abziehen, Anzeige **allein** aus einem Labornetzteil mit **3,3 V** speisen (`J1` ist geschlossen - **keine 5 V**), `LED` fest auf 3,3 V legen | ca. 202 mA (nur Anzeige) | Mittel |
 | M8 | Temperatur des DC/DC-Wandlers nach 30 min im **geschlossenen** Kasten bei M6 | < 70 °C Gehaeuse | °C |
+| **M9** | **Neu: Last am 3,3-V-Regler.** Strommesser in Ader 1 (zwischen Pin `3V3` und Wannenstecker), bei 60 % und bei 70 % Helligkeit; danach Temperatur des Reglers auf dem DevKit nach 10 min im geschlossenen Kasten, bei 70 % und waehrend eines CSV-Downloads | 98 / 110 mA in Ader 1; Regler < 90 °C | mA, °C |
 
-**Warum M7 getrennt gemessen wird:** Die Firmware laesst 100 % nicht
-zu, und die Begrenzung soll nicht fuer eine Messung aufgehoben werden
-- eine Grenze, die man zum Messen wegnimmt, nimmt man beim naechsten
-Mal aus Gewohnheit weg. Die Anzeige allein am Labornetzteil liefert
-dieselbe Zahl und gefaehrdet dabei nichts.
+**Warum M7 getrennt gemessen wird:** Die Firmware laesst 100 % im
+Betrieb nicht zu, und die Begrenzung soll nicht fuer eine Messung
+aufgehoben werden - eine Grenze, die man zum Messen wegnimmt, nimmt man
+beim naechsten Mal aus Gewohnheit weg. Die Anzeige allein am
+Labornetzteil liefert dieselbe Zahl und gefaehrdet dabei nichts.
+
+Der **Selbsttest** faehrt zwar 100 %, aber nur **zwei Sekunden** - zu
+kurz, um ein Multimeter abzulesen, und genau dafuer gedacht, einen
+halb durchtrennten LED-Pfad sichtbar zu machen. Als Messung taugt er
+nicht.
+
+**Wie M9 gemessen wird.** Den Strom in Ader 1: Der Wannenstecker wird
+dafuer nicht aufgetrennt - es genuegt, die Zuleitung vom Pin `3V3` zum
+Stecker einmal als Schleife zu legen und dort das Multimeter
+einzuschleifen. Die Temperatur: beruehrungslos mit einem
+Infrarotthermometer oder mit einem Thermoelement am Reglergehaeuse,
+**nicht** mit dem Finger - 90 °C sind nicht mehr pruefbar, ohne sich zu
+verbrennen. Gemessen wird am geschlossenen Kasten, weil die Luft darin
+das Ergebnis macht; dafuer reicht ein Loch fuer die Messleitung.
+
+**Was mit dem Ergebnis von M9 geschieht.** Ueber 90 °C am Regler oder
+gehaeufte `brownout`-Eintraege: Weg 1 oder 2 aus 9.7, und zwar vor dem
+ersten Lauf mit Laufrad. Unter 70 °C: so lassen und in
+`docs/Steuerung-Hardware.md` Abschnitt 9 eintragen.
 
 **Was mit dem Ergebnis geschieht.** Liegt M6 ueber 600 mA Mittelwert
 oder M8 ueber 70 °C, wird nicht weiter gedimmt, sondern der Wandler
@@ -726,7 +856,11 @@ In dieser Reihenfolge, **Motor abgezogen**:
 1. Kabel pruefen: Durchgang Ader 1 gegen Ader 1, Ader 1 gegen Ader 2
    **kein** Durchgang. Der haeufigste Fehler beim Aufpressen von
    Flachbandsteckern ist ein Versatz um eine Ader.
-2. `J1` auf dem Modul ist **offen**. Nachsehen, nicht annehmen.
+2. **`J1` auf dem Modul ist geschlossen** - und Ader 1 fuehrt
+   **3,3 V**. Beides nachsehen, nicht annehmen, und zwar mit dem
+   Messgeraet am abgezogenen Stecker: 3,3 V gegen GND an Pin 1 des
+   Wannensteckers, bevor der Deckel angesteckt wird. Stehen dort 5 V,
+   ist das Modul nach dem Anstecken hin (9.1).
 3. Einschalten. Es erscheint ein Bild. Bleibt die Anzeige weiss oder
    dunkel, zuerst Abschnitt 9.10 lesen.
 4. Serielle Konsole, Taste `e`: Im Ereignisprotokoll steht
@@ -734,23 +868,32 @@ In dieser Reihenfolge, **Motor abgezogen**:
    "Kennung gelesen" oder "ANNAHME". Steht dort ANNAHME und das Bild
    ist verschoben oder verdreht, `release.controller` von Hand auf
    `st7796s` bzw. `ili9486` setzen.
-5. Touch pruefen: An den linken und rechten Rand tippen - die Seite
-   wechselt. Danach Taste `t` an der Konsole und die vier Marken
+5. **Selbsttest:** Taste `t` an der Konsole, oder in der Oberflaeche
+   unter *System* der Knopf *Anzeige pruefen*. Er faehrt das
+   Hintergrundlicht 0 / 50 / 100 % je zwei Sekunden, liest die
+   Kennung des Panelcontrollers, zeigt Farbflaechen und gibt zehn
+   Sekunden lang Touch-Rohwerte aus. Damit laesst sich jeder Fehler
+   aus 9.10 einer Ader zuordnen, ohne zu raten. Das Ergebnis steht
+   danach auch in der Diagnose (Taste `i`).
+6. Touch pruefen: An den linken und rechten Rand tippen - die Seite
+   wechselt. Danach Taste `k` an der Konsole und die vier Marken
    antippen. Die acht Rohwerte werden gespeichert
    (`release.touch_cal`).
-6. Helligkeit: In der Oberflaeche unter *System* von 10 bis 70 %
+7. Helligkeit: In der Oberflaeche unter *System* von 10 bis 70 %
    durchstellen. Ueber 70 % geht nicht - das ist kein Fehler.
 
 ### 9.10 Wenn das Bild ausbleibt
 
 | Bild | wahrscheinliche Ursache |
 |---|---|
-| ganz dunkel, auch kein Hintergrundlicht | Ader 1 (+5 V) oder Ader 3 (`LED`). Ader 3 ist ein **Steuereingang**: 3,3 V daran muessen das Licht einschalten |
+| ganz dunkel, auch kein Hintergrundlicht | Ader 1 (+3,3 V) oder Ader 3 (`LED`). Ader 3 ist ein **Steuereingang**: 3,3 V daran muessen das Licht einschalten. Der Selbsttest (Taste `t`) faehrt genau diese Ader durch 0 / 50 / 100 % |
+| gar nichts, und der ESP32 startet staendig neu | Ader 1 gegen Ader 2 kurzgeschlossen, oder der 3,3-V-Regler des DevKit ist ueberlastet (9.7). Deckelkabel abziehen: startet er dann sauber, ist es die Anzeige |
 | Hintergrundlicht an, Bild weiss | SPI kommt nicht an: Ader 8 (MOSI), 10 (SCK), 4 (CS), 6 (DC). Oder der falsche Controller - Protokoll lesen, `release.controller` setzen |
 | Bild da, aber Farben verdreht | `rgb_order` bzw. `invert` in `DisplayPanel.cpp` - erst pruefen, ob der richtige Controller erkannt wurde |
 | Bild da, Touch reagiert nicht | Ader 13 (`T_CS`), Ader 12 (`T_IRQ`) oder der fehlende 10-kOhm-Pull-up (9.4). Bei fehlendem Pull-up meldet der Eingang dauernd "gedrueckt" oder nie |
-| Touch trifft daneben | nicht kalibriert - Konsole, Taste `t` |
-| Anzeige flackert beim Senden | 220 µF im Deckel fehlt oder sitzt zu weit weg; sonst der DC/DC-Wandler (9.7) |
+| Touch trifft daneben | nicht kalibriert - Konsole, Taste `k`. Der Selbsttest zeigt, ob ueberhaupt Rohwerte ankommen |
+| Anzeige flackert beim Senden | 220 µF im Deckel fehlt oder sitzt zu weit weg; sonst der 3,3-V-Regler des DevKit (9.7 b) |
+| Bild steht, aber alles ist blass oder dunkelt ab | Spannung an Ader 1 unter Last messen. Bricht sie ein, traegt der DevKit-Regler die Anzeige nicht (9.7, Weg 2) |
 
 **Ohne Anzeige ist keine Freigabe moeglich** - sie traegt die
 Bestaetigung am Geraet. Ein Modul, das nicht antwortet, ist deshalb

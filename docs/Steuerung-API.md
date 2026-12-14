@@ -722,6 +722,15 @@ verbietet, waere kein Schutz, sondern ein Fehler. Das Lebenszeichen
 braucht keine Ausnahme - es kommt ueber `/api/heartbeat` und den
 WebSocket, nicht als Befehl.
 
+**`password_is_initial` steht in drei Antworten**, nicht nur in der
+auf die Anmeldung: auch in `/api/status` und in `/api/info`. Der Grund
+ist ein Fehler, der genau daran hing - die Oberflaeche holt bei jedem
+Neuladen `/api/info`, nicht die Anmeldeantwort. Wer die Seite mit
+gueltiger Sitzung neu lud, bekam deshalb eine vollstaendige
+Oberflaeche, in der jeder Befehl mit 403 zurueckkam, ohne dass
+irgendwo stand, warum. Eine Oberflaeche, die an dieser Stelle nur die
+Anmeldeantwort auswertet, hat denselben Fehler.
+
 Geaendert wird mit `/api/password`:
 
 ```json
@@ -791,10 +800,45 @@ nicht das Laufrad, sondern der DC/DC-Wandler - Begruendung in
 Die Kalibrierung wird **nicht** ueber die API angestossen. Sie
 blockiert die Anzeige, bis vier Marken angetippt sind; ein Befehl, der
 das aus der Ferne ausloest, macht aus einem Geraet mit Anzeige ein
-Geraet ohne. Angestossen wird sie an der seriellen Konsole (Taste `t`)
+Geraet ohne. Angestossen wird sie an der seriellen Konsole (Taste `k`)
 und nur bei gesperrtem Motor. Die acht Werte landen danach in
 `touch_cal` und lassen sich von dort lesen, sichern und auf ein
 zweites Geraet uebertragen.
+
+### `POST /api/display/selftest`
+
+Stoesst den Selbsttest der Anzeige an. **Kein Fahrbefehl** - er aendert
+nichts ausser Bild und Helligkeit und setzt beides am Ende zurueck.
+
+```json
+{ "ok": true, "seconds": 19 }
+```
+
+Er laeuft rund 19 Sekunden: Hintergrundlicht 0 / 50 / 100 % (je 2 s),
+Kennung des Anzeigebausteins lesen, Farbflaechen (3 s), Touch-Rohwerte
+(10 s). Ergebnis im Ereignisprotokoll (`display.selftest`) und in der
+Diagnose der seriellen Konsole (Taste `i`).
+
+**Die Rohwerte des Touch erscheinen nur an der seriellen Konsole**, und
+zwar bewusst: Sie sind der Teil, der bei der Fehlersuche zaehlt, und
+sie kommen 20-mal je Sekunde. Sie durch den Webserver zu schicken
+hiesse, waehrend eines Tests der Anzeige den WLAN-Sender auf
+Dauerbetrieb zu stellen - genau die Last, die auf derselben 3,3-V-
+Schiene liegt wie die Beleuchtung (Elektroschema 9.7 b).
+
+Warum er anders als die Kalibrierung **doch** ueber die API geht: Er
+blockiert die Bedienung nicht unbegrenzt, sondern laeuft nach
+19 Sekunden von selbst ab und stellt den vorigen Zustand wieder her.
+Die Kalibrierung wartet dagegen darauf, dass jemand vier Marken
+antippt - notfalls fuer immer.
+
+Antworten:
+
+| Code | wann |
+|---|---|
+| 200 | angestossen |
+| 409 | Motor nicht gesperrt, Freigabe laeuft, keine Anzeige, oder der Test laeuft schon |
+| 401 | nicht angemeldet |
 
 Im Ereignisprotokoll:
 
@@ -804,6 +848,7 @@ Im Ereignisprotokoll:
 | `display.missing` | Anzeige antwortet nicht - **keine Freigabe moeglich** |
 | `display.touch` | beim Start: keine Kalibrierung gespeichert |
 | `display.touch_cal` | nach einer Kalibrierung, mit den acht Werten |
+| `display.selftest` | Start und Ergebnis des Selbsttests; **Warnung**, wenn in zehn Sekunden kein einziger Touch-Rohwert kam |
 
 ---
 

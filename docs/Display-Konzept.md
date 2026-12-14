@@ -293,8 +293,13 @@ Protokoll-Kern. Ein SPI-Transfer von 38 kB dauert bei 40 MHz rund 8 ms
 **14 Adern, nicht 16.** Zwei Posten sind gegenueber der Planung
 entfallen:
 
-* Die **3,3-V-Ader**: Das Modul hat einen eigenen Spannungsregler (U1)
-  und wird mit 5 V gespeist. Die Loetbruecke J1 bleibt offen.
+* Die **zweite Versorgungsader**: Es gibt nur eine. Sie fuehrt
+  **3,3 V** - die Loetbruecke `J1` auf dem Modul ist seit dem
+  Hardwaretest **geschlossen**, der Regler U1 des Moduls also
+  ueberbrueckt (Elektroschema 9.1). *Geplant war 5 V mit offenem J1;
+  so gebaut wurde es nicht. Wer je auf 5 V zurueckgeht, muss zuerst
+  J1 wieder oeffnen - sonst liegen 5 V auf dem 3,3-V-Netz des
+  Moduls.*
 * Die **drei Adern der RGB-LED**: Es gibt keine. "RGB" in der
   Beschreibung des Moduls meinte das Farbdisplay (s. 2.6).
 
@@ -315,8 +320,8 @@ voneinander getrennt. Sie schalten gleichzeitig; das ist der Fall, auf
 den es ankommt.
 
 Der Stecker ist **verpolungssicher** auszufuehren (Wannenstecker mit
-Nase). Ein um 180 Grad gestecktes Flachbandkabel legt die 5 V der
-Ader 1 auf Ader 14 - also auf MISO, einen Eingang des ESP32.
+Nase). Ein um 180 Grad gestecktes Flachbandkabel legt die Versorgung
+der Ader 1 auf Ader 14 - also auf MISO, einen Eingang des ESP32.
 
 ### 2.5 Strombedarf
 
@@ -328,7 +333,7 @@ Ader 1 auf Ader 14 - also auf MISO, einen Eingang des ESP32.
 
 | Posten | typ. | max. |
 |---|---|---|
-| Anzeige-Logik (3,3 V hinter U1) | 25 mA | 40 mA |
+| Anzeige-Logik (3,3 V, U1 ueberbrueckt) | 25 mA | 40 mA |
 | Hintergrundbeleuchtung bei 100 % (4 LEDs in Reihe) | 120 mA | 160 mA |
 | Touch-Controller XPT2046 | 1 mA | 2 mA |
 | **Anzeige zusammen, 100 %** | **146 mA** | **202 mA** |
@@ -339,6 +344,14 @@ Mit der Vorgabe 60 % also rund **178 mA Mittel, Spitzen bis 488 mA**.
 
 Die RGB-LED mit ihren 10-15 mA ist aus dieser Rechnung verschwunden -
 es gab sie nie.
+
+**Dass die Anzeige jetzt aus 3,3 V gespeist wird, aendert diese
+Bilanz nicht.** Ein Linearregler nimmt am Eingang denselben Strom, den
+er am Ausgang abgibt; vorher setzte U1 auf dem Anzeigemodul die 5 V
+herunter, jetzt tut es der Regler auf dem DevKit-Board. Was sich
+aendert, ist **wo die Waerme anfaellt** - und dass die Beleuchtung
+ihren 5-kHz-Rechteckstrom nun auf derselben Schiene zieht, von der der
+ESP32 lebt. Dazu Elektroschema 9.7 (b) und Messauftrag M9.
 
 > ### Befund: der DC/DC-Wandler ist zu knapp bemessen
 >
@@ -566,7 +579,7 @@ eine, stimmt die Zeitgeberzuordnung aus Abschnitt 2.3 nicht.
 | Steckerbauform am Modul | 2,54-mm-Stiftleiste | **bestaetigt**, 14-polig einreihig |
 | Touch | XPT2046 **oder** FT6x36 | **XPT2046** (U2), resistiv, am SPI-Bus |
 | Hintergrundlicht | Transistor auf dem Modul? | **ja** (Q1), `LED` ist ein Steuereingang |
-| Versorgung | 3,3 V oder 5 V? | **5 V** (Regler U1), Loetbruecke J1 bleibt offen |
+| Versorgung | 3,3 V oder 5 V? | **3,3 V** - `J1` ist beim Aufbau geschlossen worden, Regler U1 des Moduls also ueberbrueckt. *(Geplant war 5 V mit offenem J1.)* 5 V wuerden das Modul jetzt zerstoeren |
 | Anzeigecontroller | ILI9486 **oder** ST7796S | **ST7796S, sehr wahrscheinlich** - aber nicht vom Foto ablesbar. Bestaetigt sich beim ersten Einschalten (Kennungsabfrage, Ereignisprotokoll) |
 | SD-Kartenhalter | - | vorhanden, **nicht benutzt**; haengt an eigenen Pads, nicht an der Stiftleiste |
 

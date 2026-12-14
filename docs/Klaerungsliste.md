@@ -17,6 +17,7 @@ unten in Abschnitt F. Freigegebene Teile waren davon nicht betroffen.
 |---|---|---|---|
 | B1 | C14 im Prüfteil 30 (jetzt Platte 15): welches Feld (1,5 / 2,0 / 2,5 mm) rastet sauber, passt der Ausschnitt 47,2 x 27,5 | Prüfteil drucken, einsetzen, Spiel und Rastung beurteilen | 22 Steuerkasten (`INLET["panel_t"]` bleibt ANNAHME 2,0 mm bis zum Ergebnis) |
 | B5a | Lage und Größe des ESP32-Moduls auf der Platine 40 x 60 (Modell: ESP32-DevKitC 54,4 x 27,9 mittig zwischen den Löchern) und Höhe der USB-Buchse | Messschieber: Abstand Modulrand zur langen Platinenkante, Modul über der Platine | USB-Öffnung in 22 und 40 (jetzt 16 x 10 mm mit Reserve) |
+| B5b | **Verbaut ist ein 30-poliges DevKit** (2 x 15, Aufdrucke RX2/TX2/VN/VP, kein Pin „5V" sondern „VIN") — gesehen 14.12.2026. `CTRL["esp_board"]` und `["esp_pin_row"]` stehen noch auf DevKitC V4 (2 x 19, Reihenabstand 22,86 mm). Länge, Breite und Reihenabstand messen | Messschieber | Lochrasterplatine 40 x 60, USB-Öffnung in 22 und 40. **Nicht** die Firmware — alle belegten Pins sind herausgeführt |
 | B6a | DC/DC: Bauteilhöhe über der Platinenunterseite | Messschieber | Freiraum (ANNAHME 15 mm, darüber viel Platz) |
 
 ## C. Display

@@ -145,11 +145,14 @@ Geraet zu tun ist.
 1. **Kabel pruefen**, bevor Spannung anliegt: Durchgang Ader 1 gegen
    Ader 1 des anderen Steckers, und zwischen Ader 1 und Ader 2
    **kein** Durchgang. Der haeufigste Fehler beim Aufpressen von
-   Flachbandsteckern ist ein Versatz um eine Ader - und Ader 1 fuehrt
-   5 V.
-2. **Loetbruecke J1** auf der Anzeigeplatine ist **offen**. Nachsehen,
-   nicht annehmen: Geschlossen umgeht sie den Spannungsregler, und
-   dann liegen 5 V auf dem 3,3-V-Netz des Moduls.
+   Flachbandsteckern ist ein Versatz um eine Ader.
+2. **Loetbruecke J1** auf der Anzeigeplatine ist **geschlossen**, und
+   **Ader 1 fuehrt 3,3 V** (Stand 14.12.2026). Beides nachsehen, nicht
+   annehmen - und zwar am abgezogenen Stecker mit dem Messgeraet:
+   3,3 V gegen GND an Pin 1 des Wannensteckers. Stehen dort 5 V, ist
+   das Modul nach dem Anstecken hin: Mit geschlossenem J1 ist sein
+   Spannungsregler ueberbrueckt, und die 5 V lägen unmittelbar auf dem
+   3,3-V-Netz von Panel- und Touch-Controller.
 3. Einschalten. Es erscheint ein Bild.
 4. **Was erkannt wurde**, an der seriellen Konsole mit `e` nachsehen:
 
@@ -160,25 +163,78 @@ Geraet zu tun ist.
    | `display.missing` | Die Anzeige antwortet nicht. **Keine Freigabe moeglich** - sie traegt die Bestaetigung am Geraet. Elektroschema 9.10. |
    | `display.touch` | Noch keine Kalibrierung gespeichert. Siehe Schritt 6. |
 
-5. **Touch grob pruefen:** an den linken und rechten Rand tippen - die
+5. **Selbsttest:** Taste `t` an der Konsole, oder in der Oberflaeche
+   unter *System* der Knopf *Anzeige pruefen*. Er laeuft rund
+   19 Sekunden und beantwortet die Frage, welche Ader es ist:
+
+   | Phase | was sie zeigt | was ein Fehler bedeutet |
+   |---|---|---|
+   | Hintergrundlicht 0 / 50 / 100 %, je 2 s | Ader 3 (`LED`) und Q1 | Licht bleibt dunkel oder stufenlos: Ader 3, oder `LED` ist nicht als Steuereingang verdrahtet |
+   | Kennung lesen | Ader 14 (MISO) | „ANNAHME": Das Modul antwortet nicht auf 0xD3 - haeufig und meist harmlos, aber bei falschem Bild die Spur |
+   | Farbflaechen, 3 s | Adern 4, 6, 8, 10 | Farben vertauscht oder Streifen: Datenleitung oder Bitreihenfolge |
+   | Touch-Rohwerte, 10 s | Adern 12, 13, 14 und der Pull-up | **keine Zahl**: `T_CS`, `T_IRQ` oder der Pull-up fehlt. Zahlen, die springen: Takt oder Masse |
+
+   Das Ergebnis steht danach in der Diagnose (Taste `i`) und im
+   Ereignisprotokoll (`display.selftest`). Die Rohwerte erscheinen nur
+   an der seriellen Konsole - nicht in der Oberflaeche.
+
+   Der Selbsttest geht **nur bei gesperrtem Motor**. Er faehrt die
+   Beleuchtung fuer zwei Sekunden auf 100 %; das ist die einzige
+   Stelle, die die Grenze von 70 % ueberfaehrt, und sie tut es
+   absichtlich: Die Grenze schuetzt vor Dauerwaerme, nicht vor einem
+   Augenblick, und der Unterschied zwischen 70 und 100 % ist genau
+   das, was einen halb durchtrennten LED-Pfad sichtbar macht.
+6. **Touch grob pruefen:** an den linken und rechten Rand tippen - die
    Seite wechselt. Reagiert nichts, fehlt meist der 10-kOhm-Pull-up an
    `T_IRQ` (Elektroschema 9.4).
-6. **Touch kalibrieren:** Taste `t` an der Konsole, dann die vier
+7. **Touch kalibrieren:** Taste `k` an der Konsole, dann die vier
    Marken nacheinander antippen. Das geht **nur bei gesperrtem Motor**
    - die Kalibrierung blockiert die Anzeige, und waehrend einer Fahrt
    waere das ein blindes Geraet. Die acht Rohwerte werden gespeichert
    (`release.touch_cal`) und stehen im Protokoll.
-7. **Helligkeit:** unter *System* einstellbar von 10 bis **70 %**.
+8. **Helligkeit:** unter *System* einstellbar von 10 bis **70 %**.
    Mehr geht nicht, und das ist kein Fehler: Der DC/DC-Wandler ist mit
    1 A knapp bemessen, und die Beleuchtung ist der groesste einzelne
    Verbraucher am 5-V-Zweig (Elektroschema 9.7). Die Grenze steigt,
    wenn der >= 2-A-Wandler verbaut ist.
 
 > **Vor dem ersten Lauf mit Laufrad** gehoert der Messauftrag aus
-> Elektroschema 9.8 abgearbeitet: acht Messungen am 5-V-Zweig. Bisher
-> ist dort jede Zahl gerechnet, keine gemessen - und ein Wandler nahe
-> der Grenze sieht am Ende aus wie ein Brownout-Neustart (Abschnitt 9
-> von [Steuerung-Hardware.md](Steuerung-Hardware.md)).
+> Elektroschema 9.8 abgearbeitet: neun Messungen - acht am 5-V-Zweig
+> und M9 am 3,3-V-Regler des DevKit, der seit dem 14.12.2026 auch die
+> Anzeige traegt. Bisher ist dort jede Zahl gerechnet, keine gemessen -
+> und ein Regler nahe der Grenze sieht am Ende aus wie ein
+> Brownout-Neustart (Abschnitt 9 von
+> [Steuerung-Hardware.md](Steuerung-Hardware.md)).
+
+### Wenn die Konsole von selbst Zeilen ausspuckt
+
+Kommen im seriellen Monitor Statuszeilen, ohne dass jemand tippt -
+Dutzende mit demselben Zeitstempel -, dann schreibt etwas anderes auf
+die Schnittstelle. Auf einem Linux-Rechner ist das fast immer der
+**ModemManager**: Er greift nach jedem neuen seriellen Geraet und
+schickt AT-Befehlsfolgen hinein, und darin stecken Zeichen, die hier
+Kommandos sind.
+
+Die Firmware faengt das ab: Mehr als drei Zeichen auf einmal sind kein
+Tippen, sondern ein Schwall - der Puffer wird geleert und **nichts**
+ausgefuehrt. Im Monitor steht dann eine Zeile `[Konsole] … Zeichen auf
+einmal - verworfen`, und Taste `i` zaehlt mit, wie viele es insgesamt
+waren.
+
+Besser ist, es gar nicht erst zuzulassen. Dauerhaft, als
+Udev-Regel auf dem Rechner (nicht am Geraet), fuer
+CP2102/CH340/FT232-Wandler:
+
+```
+# /etc/udev/rules.d/99-wk-kein-modemmanager.rules
+SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="10c4", ENV{ID_MODEM_MANAGER_IGNORE}="1"
+SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="1a86", ENV{ID_MODEM_MANAGER_IGNORE}="1"
+SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="0403", ENV{ID_MODEM_MANAGER_IGNORE}="1"
+```
+
+Danach `sudo udevadm control --reload` und das Kabel neu stecken. Die
+drei Kennungen sind Silicon Labs, QinHeng und FTDI - welcher Wandler
+verbaut ist, sagt `lsusb`.
 
 ---
 
