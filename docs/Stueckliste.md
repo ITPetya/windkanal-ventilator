@@ -1,4 +1,7 @@
-# Stueckliste (Rev. 8)
+# Stueckliste (Rev. 9)
+
+> Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
 
 Begrenzungsquader und Massen aus `scripts/pruefskript.py` (tatsaechlich
 berechnet). Toleranzklassen nach Auslegungsbericht Abschnitt 11.
@@ -102,6 +105,8 @@ das Flachkabel).
 | 37 | Diffusorsattel_vorn (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 237 x 123,6 x 64 | 208,3 g | Grundplatte unten | 2 Fuesse 29; 2 Laschen mit Langloch Ø4,5 (Zwinge, Klebepad oder Holzschraube) |
 | 38 | Diffusorsattel_hinten (Rev. 7) | 1 | FDM (P2S) | PETG | ISO 2768-m | 237 x 115,2 x 64 | 193,7 g | Grundplatte unten | wie 37; kegeliger Bogen = Anschlag nach vorn, Halteband (Kabelbinder) durch die Schlitze |
 | 39 | Unterlegplatte (Rev. 7) | 48 | FDM (P2S) | PETG | ISO 2768-m | Ø28 x 1 | 0,76 g | liegend | Loch Ø4,6; 3 je Fuss, 6 je Lasche (Nennhoehe), 12 zum Stellen |
+| 40 | Steuerkasten_24V (Rev. 9, Plug and Play) | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 77 | 477,8 g | Boden unten | statt 22 (und 28) bei Tischnetzteil GST280A24; Einbau-Stecker Mini-Fit Jr. statt C14, keine Netzteilaugen/Haubenaugen; 7 Einsaetze M3 (Deckel); Deckel 23 und Not-Aus-Platte 33 unveraendert |
+| 41 | Warnschild_Berstgefahr (Rev. 9) | 1 | FDM (P2S) | PETG gelb + schwarz | ISO 2768-m | 96 x 62 x 1,6 | 8,5 g | flach | Filamentwechsel bei 1,0 mm; mit VHB auf das Containmentblech, Mitte in der Rotorebene |
 
 ¹ Alternative: SLA Tough-Resin. FDM/PETG als Standard, da auf dem P2S druckbar.
 
@@ -118,7 +123,7 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | Lochrasterplatine 50 x 70 mm + 4 Blechschrauben 2,5 x 6 | 1 | kaufen | ESP32, Widerstand 330 Ω, Schraubklemmen 5 mm (3-polig x 2), Rev. 8: Wannenstecker 2 x 6 fuer das Display |
 | **4,0-Zoll-Touchdisplay** (Anzeigeflaeche ca. 94,0 x 60,5 mm, 4 Loecher Ø3 auf 102,0 x 55,0 mm; **IPS-Panel** gewuenscht) | 1 | Maße bestaetigen (Freigabe Deckel 23 erst danach) | Kastendeckel 23, von innen an die Blende geschraubt. Platine, Glas, Bauhoehe, Pinzahl ANNAHME (`params.DISPLAY`, Messliste README) |
 | Kunststoffschraube **M2,5 x 6** (selbstschneidend fuer Thermoplaste) + 4 Scheiben M2,5 (0,5 mm) zum Einstellen | 4 + 4 | kaufen | Display an die Pfosten im Deckel |
-| Flachbandkabel **12-pol.** (Platzhalter), Raster 1,27 mm, **200 mm**, 2 x Pfostenbuchse 2 x 6 + Wannenstecker 2 x 6 + Kabelbinder 2,5 mm | 1 | kaufen | Display -> Lochrasterplatine; Pinzahl aus der Software-Sitzung (`docs/Display-Konzept.md`) |
+| Flachbandkabel **12-pol.** (Platzhalter), Raster 1,27 mm, **200 mm**, 2 x Pfostenbuchse 2 x 6 + Wannenstecker 2 x 6 + Kabelbinder 2,5 mm | 1 | kaufen | Display -> Lochrasterplatine; Pinzahl aus der Steuerungssoftware (`docs/Display-Konzept.md`) |
 | Widerstand 330 Ω 0,25 W | 1 | **vorhanden/bestellt** | Signal GPIO25 -> Regler |
 | **Netzteil Mean Well LRS-350-24** (24 V, 14,6 A, 350 W, 215 x 115 x 30 mm, 0,76 kg) | 1 | **vorhanden/bestellt** | im Steuerkasten auf 4 Augen, 4 x **M4 x 8** + Scheiben 0,8 von unten, Kopf versenkt (Einschraubtiefe 2,2 mm <= 3 mm); **Schalter 115/230 V auf 230 V** |
 | **C14-Einbaustecker mit 2-pol. Netzschalter und Sicherungshalter 5 x 20**, Snap-in, Ausschnitt 47,2 x 27,5 mm, Flachstecker 4,8 x 0,8 | 1 | **vorhanden/bestellt** | Rueckwand Steuerkasten, liegend; Wanddicke mit Pruefteil 30 |
@@ -169,6 +174,30 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | Servo-Verlaengerung 3-adrig | 1 | kaufen (falls noetig) | falls 600 mm Signalkabel nicht reichen |
 | Filament **PETG** (Teile ca. 3,4 kg inkl. Einlaufschutz und Pruefkoerper, mit Stuetzen und Fehldrucken ca. 4 kg) und **Bambu TPU for AMS 68D** (Teile 0,11 kg); optional **PLA** fuer 09, 19, 25, 26, 31, 32 | - | **vorhanden** (PETG, TPU) | Druckempfehlungen |
 | Werkzeug Inbetriebnahme: Fuehlerlehren 0,30 / 0,50 / 1,00 mm (schmal), IR-Thermometer, Schutzbrille, Handy-App (Spektrum) oder optischer Drehzahlmesser | - | kaufen | Montageanleitung Schritt 36 |
+
+### Variante Plug and Play (Rev. 9, statt Budget-Stromversorgung)
+
+Ersetzt **Netzteil LRS-350-24, C14-Einbaustecker, Sicherung F1, Flachsteckhuelsen,
+Gabelkabelschuhe M3,5 und Beruehrungsschutz 28**; Steuerkasten **40** statt 22.
+Alles andere aus Stufe 1 bleibt (Not-Aus-Zwischenstecker, Verlaengerung,
+Kaltgeraetekabel, ESP32, DC/DC, F2, XT60, GX12-8, Display). Begruendung:
+`docs/Elektroschema.md` Abschnitt 8.
+
+| Bezeichnung | Anzahl | Stand | Bemerkung |
+|---|---|---|---|
+| **Tischnetzteil Mean Well GST280A24-C6P** (24 V, 11,67 A, 280 W, C14-Eingang, Schutzklasse I, CE, 220 x 95 x 46 mm, 1,25 kg) | 1 | kaufen | ca. 97 EUR netto / 116 EUR brutto (Distributoren DE, 12/2026). Stecker Molex Mini-Fit Jr. 39-01-2060, Pin 1-3 +V, Pin 4-6 -V |
+| **Einbau-Stecker Molex Mini-Fit Jr. 39-01-2066** (6-pol., Rastohren, UL94 V-0) + **6 Stiftkontakte** Mini-Fit Jr. fuer 16 AWG | 1 + 6 | kaufen | Rueckwand Kasten 40; Ausschnitt/Wand ANNAHME, nach Lieferung messen. Crimpzange fuer Mini-Fit oder vorkonfektionierte Litzen |
+| **Kfz-Flachsicherung ATO 15 A** (32 V) + Ersatz, Inline-Sicherungshalter ATO wasserdicht 2,5 mm2 | 2 + 1 | kaufen | F3 im 24-V-Zweig |
+| Hebelklemmen WAGO 221-415 (5-fach) und 221-413 (3-fach), 4 mm2, 32 A | 2 + 1 | kaufen | K1-K3 |
+| Silikonlitze AWG 14 rot und schwarz, je 0,5 m; Litze 16 AWG rot/schwarz je 0,3 m | - | kaufen | Verteilung im Kasten |
+
+### Warnschild und Schutzkontakte (Rev. 9)
+
+| Bezeichnung | Anzahl | Stand | Bemerkung |
+|---|---|---|---|
+| Doppelklebeband 3M VHB, 1,1 mm, ca. 96 x 62 mm | 1 | kaufen | Warnschild 41 auf das Containmentblech |
+| Klebefolie A4 (gelb oder weiss) fuer die Aufkleber-Vorlage | 1 | kaufen | `docs/pdf/Warnschild_Berstgefahr.pdf` |
+| Reedsensoren, Magnete Ø6 x 3, GX12-3 | - | *Konzept* | `docs/Konzept_Schutzkontakte.md`, noch nicht kaufen |
 
 ### Stufe 2 (Messtechnik, spaeter)
 

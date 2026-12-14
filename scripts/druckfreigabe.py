@@ -44,6 +44,44 @@ ROT = {
 
 # Teil: Nr, Datei-Praefix, Name, Lage (Rotation), Text Lage, Schicht, Waende, Infill, Stuetzen, Hinweise, Nacharbeit
 T = {
+    "21": dict(name="Fussplatte", rot="flach", lage="Unterseite unten", schicht="0,20 mm", waende="4 (1,6 mm)",
+               infill="30 % Gyroid oder Kubisch", stuetzen="Nein",
+               hinweis="Schiene am Randbalken ist ein 45-Grad-Parallelogramm mit flachem Ruecken, Fusssockel liegen auf dem Bett.",
+               nacharbeit="4 Einsaetze M3 (Daempfer) von oben."),
+    "30": dict(name="Pruefteil C14-Ausschnitt", rot="flach", rotz=90, lage="liegend, glatte Seite unten", schicht="0,20 mm",
+               waende="3 (1,2 mm)", infill="100 %", stuetzen="Nein",
+               hinweis="Drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte). ZUERST drucken: davon haengt der Steuerkasten ab.",
+               nacharbeit="Kaltgeraete-Einbaustecker in jedes Feld einrasten, das passende Feld melden."),
+    "01": dict(name="Einlaufmodul", rot="achse", lage="stehend, Diffusorflansch unten", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
+               hinweis="Rueckflansch auf 45-Grad-Stuetzkegel, Blechschulter mit 45-Grad-Unterseite. Naht in der Bohrung "
+                       "auf die Linie der oberen Flanschbohrung (Einbaulage oben) malen, Scarf-Naht, Wulst abschaben. "
+                       "Grosses Teil (ca. 518 g): Slicer-Vorschau pruefen.",
+               nacharbeit="6 Einsaetze im Rueckflansch; Vorderflansch: 8 Durchgangsbohrungen, 2 Stiftbohrungen Ø3 nachbohren; "
+                          "Dichtnut pruefen."),
+    "02": dict(name="Spinner", rot="achse_umgekehrt", lage="stehend, Spitze oben", schicht="0,12 mm",
+               waende="3 (1,2 mm)", infill="massiv (Wand 1,6 mm)", stuetzen="nur innen",
+               hinweis="Baumstuetzen nur in der Kuppel (oberste ca. 30 %, Innenseite nicht sichtbar). Alternativ SLA.",
+               nacharbeit="Stuetzen in der Kuppel entfernen, Senkungen pruefen."),
+    "06": dict(name="Stator-Heckmodul", rot="achse_umgekehrt", lage="stehend, Gitterflansch unten", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="20 %, Leitschaufeln und Strebe massiv", stuetzen="Nein",
+               hinweis="Naht an die Kabelstrebe malen, Scarf-Naht. Vorderflansch auf 45-Grad-Stuetzkegel, Leitschaufeln "
+                       "max. ca. 40 Grad, Kabel-Langloch senkrecht, 6 Kuehlluft-Hutzen stuetzfrei. Groesstes Teil "
+                       "(ca. 877 g): Slicer-Vorschau pruefen.",
+               nacharbeit="Einsaetze: 4 Motoradapter, 3 radial Heckkegel, 6 Gitterflansch, 4 Staenderaugen; Kabel-Langloch "
+                          "und Kuehlluft-Hutzen frei machen."),
+    "08": dict(name="Heckkegel", rot="achse", lage="stehend, Spitze oben", schicht="0,16 mm (auf Platte 0,12)",
+               waende="3 (1,2 mm)", infill="massiv (Wand 1,6 mm)", stuetzen="Nein",
+               hinweis="Parabelkontur, innen erst auf den letzten mm steiler als 45 Grad.", nacharbeit="Senkungen pruefen."),
+    "15": dict(name="Klemmring Ventilator", rot="achse", lage="liegend, Fase unten", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein", hinweis="8 mm hoch, Augen fuer Einsaetze.",
+               nacharbeit="8 Einsaetze; 2 Stiftbohrungen Ø3 nachbohren, Stifte einpressen."),
+    "17": dict(name="Aderkrone Ventilator", rot="achse", lage="stehend, Flansch unten, Adern oben", schicht="0,16 mm",
+               waende="2 (Adern 0,8 mm), Bund und Flansch 4", infill="100 %", stuetzen="Nein",
+               hinweis="TPU for AMS 68D. Adern stehen senkrecht, Aeste unter 45 Grad.",
+               nacharbeit="Stiftbohrungen Ø3 nachbohren."),
+    "27": dict(name="Zugentlastung", rot="flach", lage="Grundplatte unten", schicht="0,20 mm", waende="3 (1,2 mm)",
+               infill="100 %", stuetzen="Nein", hinweis="Buegel Ø9 wird ueberbrueckt.", nacharbeit="keine"),
     "11": dict(name="Pruefstueck Flansch", rot="achse", lage="liegend (flach, Fase unten)", schicht="0,20 mm", waende="3 (1,2 mm)",
                infill="20 %", stuetzen="Nein", hinweis="Testteil fuer Gewindeeinsaetze.",
                nacharbeit="Einsatz probeweise einschmelzen (Temperatur und Tiefe pruefen, bevor die grossen Teile drankommen)."),
@@ -100,6 +138,13 @@ PLATTEN = [
     (8, "Zentrierlehre, Pruefstueck Flansch, Unterlegplatten", "PETG (Zentrierlehre auch PLA)",
      [("19", 1), ("11", 1), ("39", 8)]),
     (9, "Fuesse", "TPU for AMS 68D", [("29", 16)]),
+    # Freigabe 14.12.2026: Form haengt an keinem offenen Messwert (Sensitivitaetspruefung)
+    (10, "Einlaufmodul", "PETG", [("01", 1)]),
+    (11, "Stator-Heckmodul", "PETG", [("06", 1)]),
+    (12, "Spinner und Heckkegel", "PETG (Spinner alternativ SLA)", [("02", 1), ("08", 1)]),
+    (13, "Klemmring Ventilator und Zugentlastungen", "PETG", [("15", 1), ("27", 2)]),
+    (14, "Aderkrone Ventilator", "TPU for AMS 68D", [("17", 1)]),
+    (15, "Fussplatte und Pruefteil C14", "PETG", [("21", 1), ("30", 1)]),
 ]
 
 
@@ -112,6 +157,8 @@ def quelle(nr, ext):
 def drucklage(nr):
     m = trimesh.load(str(quelle(nr, "stl")))
     m.apply_transform(ROT[T[nr]["rot"]])
+    if T[nr].get("rotz"):
+        m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(T[nr]["rotz"]), [0, 0, 1]))
     m.apply_translation(-m.bounds[0])
     return m
 

@@ -222,8 +222,8 @@ async function loadAll(manifest, extra) {
 let currentSystem = "alle";
 let currentVariant = "messeinrichtung"; // Messstrecke: Messeinrichtung oder Versuchskammer
 const SYSTEM_HINT = {
-  kanal: "Durchsichtig: Platzhalter mit Konzeptmaßen, bis die Handkonstruktion als Volumenkörper im Repo liegt. Messstrecke: KI-Referenz.",
-  mess: "Messstrecke 101/102: KI-Referenz für die Handzeichnung.",
+  kanal: "Durchsichtig: Platzhalter mit Konzeptmaßen, bis die Handkonstruktion als Volumenkörper im Repo liegt. Messstrecke: CAD-Referenz.",
+  mess: "Messstrecke 101/102: CAD-Referenz für die Handzeichnung.",
 };
 
 function variantOk(p) {

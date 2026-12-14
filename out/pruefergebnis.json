@@ -478,7 +478,7 @@
   {
    "name": "Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
    "ok": true,
-   "detail": "(max 24.6 Hz, Faktor 3.73)"
+   "detail": "(max 24.5 Hz, Faktor 3.73)"
   },
   {
    "name": "Obere Abschaetzung (Haut x1,3, 68D E_XY x1,2): Faktor >= 2,5 (Isolation wirksam)",
@@ -563,12 +563,12 @@
   {
    "name": "Daempfer axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
    "ok": true,
-   "detail": "(Schwerpunkt z 146.9, Daempfermitte 144.0)"
+   "detail": "(Schwerpunkt z 146.6, Daempfermitte 144.0)"
   },
   {
    "name": "Daempfer-Dauerspannung (Gewicht + Schub + Unterdruckzug) <= 5 MPa (0,45 Rm_Z, Kriechen)",
    "ok": true,
-   "detail": "(4.54 MPa)"
+   "detail": "(4.56 MPa)"
   },
   {
    "name": "Daempfer-Spannung kurzzeitig mit Anlaufmoment (40 A) <= 7,8 MPa (0,7 Rm_Z)",
@@ -598,7 +598,7 @@
   {
    "name": "Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
    "ok": true,
-   "detail": "(10479 Stellungen, 13515 Schnitttests)"
+   "detail": "(10760 Stellungen, 14005 Schnitttests)"
   },
   {
    "name": "Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
@@ -808,7 +808,7 @@
   {
    "name": "Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)",
    "ok": true,
-   "detail": "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.51 mm, Einfederung 1.00 / 2.36 mm)"
+   "detail": "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.52 mm, Einfederung 1.00 / 2.38 mm)"
   },
   {
    "name": "Diffusoreintritt Ø161 > Stutzen Ø155,2: auch beim groessten Versatz keine Kante gegen den Strom",
@@ -874,6 +874,46 @@
    "name": "Gedruckte Fugen hinter dem Rotor (Gitter, Ring) ohne Dichtung: Leckage bei 0,05 mm Spalt < 0,1 % von Q",
    "ok": true,
    "detail": "(0.0035 l/s je Fuge)"
+  },
+  {
+   "name": "Kasten 40 auf der Fussplatte und an der Not-Aus-Platte 33 wie Kasten 22 (Spiel 0,1-0,5 mm, keine Durchdringung)",
+   "ok": true,
+   "detail": "(Schiene 0.21 mm, Not-Aus-Platte 0.21 mm)"
+  },
+  {
+   "name": "Deckel 23 (mit Display) passt unveraendert auf Kasten 40; Lochraster, DC/DC, Kanaele ohne Durchdringung",
+   "ok": true,
+   "detail": "(Deckel liegt auf: 0.00 mm)"
+  },
+  {
+   "name": "Einbau-Stecker Mini-Fit Jr.: Wand am Ausschnitt = Rastohren-Mass, Gehaeuse frei im Kasten, Stecker von aussen zugaenglich (Not-Aus-Platte >= 3 mm), >= 10 mm neben der XT60",
+   "ok": true,
+   "detail": "(Wand 1.6 mm ANNAHME, Zugang 46 mm, XT60 31 mm)"
+  },
+  {
+   "name": "Tischnetzteil GST280A24: Nennpunkt <= 70 % Last, 1,2 n (Probelauf) <= 100 %; GST220A24 reicht fuer 1,2 n nicht",
+   "ok": true,
+   "detail": "(GST280 55/94 %, GST220 69/119 %)"
+  },
+  {
+   "name": "Sicherung F3: 1,25 x I_max <= I_F <= Kontakte (3 je Pol), Netzteilkabel und Litze",
+   "ok": true,
+   "detail": "(14.1 <= 15 <= 20 A)"
+  },
+  {
+   "name": "Spannungsfall Netzteil -> XT60 <= 3 % und Drehzahlreserve 1,2 n bei 24 V - 3 %",
+   "ok": true,
+   "detail": "(1.7 %, n_max 6844 >= 6600 1/min)"
+  },
+  {
+   "name": "Kasten 40 ohne Luefter (nur Schlitze): <= 20 K, Display <= 60 Grad C im Dauerbetrieb (pessimistischer Wirkungsgrad)",
+   "ok": true,
+   "detail": "(Nennpunkt 4.0 W / +16 K, pessimistisch 4.6 W / +18 K, Display 53 Grad C; Probelauf 1,2 n kurzzeitig 56 Grad C)"
+  },
+  {
+   "name": "Warnschild 41: Mitte in der Rotorebene, ganz auf dem Containmentblech, frei von anderen Teilen, Biegedehnung <= 1 %, Schrift >= 4 mm",
+   "ok": true,
+   "detail": "(z 31-127, Blech 21-130, Rotorebene 79.2; Abstand 2 mm; Dehnung 0.61 %)"
   }
  ],
  "masses": {
@@ -1332,6 +1372,30 @@
     1.0
    ],
    "m_g": 0.7608990814069592
+  },
+  "40": {
+   "name": "Steuerkasten_24V",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    238.0,
+    236.0,
+    77.0
+   ],
+   "m_g": 477.7562628287965
+  },
+  "41": {
+   "name": "Warnschild_Berstgefahr",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    96.0,
+    62.0,
+    1.6000001000000001
+   ],
+   "m_g": 8.501471030482532
   }
  },
  "laufrad": {
@@ -1475,20 +1539,20 @@
   }
  },
  "schwingung": {
-  "m": 2.665173986591331,
+  "m": 2.6773129155325077,
   "cg": [
-   0.473255644635433,
-   -9.786178382321769,
-   146.93934613715768
+   0.652348882613259,
+   -9.42789276044367,
+   146.63241563544457
   ],
   "nom": {
    "f": [
-    6.684104241007576,
-    16.0863486079477,
-    16.455156934716367,
-    17.47175467759915,
-    19.89417093172241,
-    24.57303326661595
+    6.6705154615239435,
+    16.058190968138767,
+    16.390440549400996,
+    17.457233166213943,
+    19.809670627369243,
+    24.548911290036525
    ],
    "names": [
     "x quer",
@@ -1501,12 +1565,12 @@
   },
   "up": {
    "f": [
-    8.786238171709517,
-    19.853156778224257,
-    22.172775591734194,
-    24.600677072023185,
-    25.93636565522893,
-    33.98799931361569
+    8.766405219979866,
+    19.792020931904727,
+    22.109461775304762,
+    24.554152353445314,
+    25.867084106089955,
+    33.95312872750146
    ],
    "names": [
     "x quer",
@@ -1549,39 +1613,39 @@
    "torque_nmm": 1193.6620731892149,
    "ohne Moment": {
     "u": [
-     0.005449619075764551,
-     -0.8580542584445523,
-     -0.17026564716204917,
-     0.000743567982390926,
-     1.643164087494438e-05,
-     -8.903411661476433e-05
+     0.007583310256203727,
+     -0.861428448274184,
+     -0.17023406451848813,
+     0.0007345797506418133,
+     2.2752997659831634e-05,
+     -0.00012328610772341714
     ],
     "u_coupling": [
-     0.003495677235070543,
-     -0.7301635298454778,
-     -0.16298118188019378
+     0.004840486507368089,
+     -0.7352703256400319,
+     -0.16329368251284418
     ],
-    "sigma": 4.543272992765788,
-    "roll_deg": -0.0051012791147015965,
-    "u_circ": 0.0067487860393991355
+    "sigma": 4.56213145319316,
+    "roll_deg": -0.007063773645147024,
+    "u_circ": 0.009345086965435019
    },
    "Anlaufmoment": {
     "u": [
-     -0.5202736089164337,
-     -0.8539894201253997,
-     -0.1695154632323986,
-     0.0007435679823909261,
-     -0.0015687241584361113,
-     0.00850006221055941
+     -0.5207307347901707,
+     -0.8558253608824942,
+     -0.16919998990403964,
+     0.0007345797506418133,
+     -0.0015624028016512231,
+     0.008465810219450755
     ],
     "u_coupling": [
-     -0.33373132789873244,
-     -0.7301635298454778,
-     -0.16298118188019378
+     -0.33238651862643476,
+     -0.7352703256400318,
+     -0.16329368251284418
     ],
-    "sigma": 6.782830418868105,
-    "roll_deg": 0.48701769026369507,
-    "u_circ": 0.6443047155604033
+    "sigma": 6.783448706943325,
+    "roll_deg": 0.48505519573324957,
+    "u_circ": 0.6417084146343672
    }
   },
   "steps": [
@@ -1610,59 +1674,59 @@
     "hi": 0.3000000000000028
    }
   ],
-  "sag": 0.9975537409401699,
-  "share_front": 0.47738964509878706,
+  "sag": 1.0020972469315987,
+  "share_front": 0.47975064895811864,
   "stab": {
-   "m": 5.3302139272170885,
+   "m": 5.342352856158265,
    "cg": [
-    100.08962412107215,
-    -73.67444958118472,
-    160.97048689037481
+    99.95302749429753,
+    -73.34972788011592,
+    160.7847874347818
    ],
-   "h": 95.32555041881528,
+   "h": 95.65027211988408,
    "torque": 1.193662073189215,
-   "d_min": 0.10755382592039225,
-   "tilt_deg": 48.44925144203533,
-   "sf_thrust": 8.658697520422345,
-   "sf_torque": 7.1880877836160355,
-   "sf_both": 7.101717333880067,
-   "sf_slide": 3.5651862699545203,
+   "d_min": 0.10768855797828843,
+   "tilt_deg": 48.388132072500966,
+   "sf_thrust": 8.666643550210795,
+   "sf_torque": 7.198460439014555,
+   "sf_both": 7.1082345331875905,
+   "sf_slide": 3.5733055581076756,
    "ohne_kasten": {
-    "m": 3.0143285258307175,
+    "m": 3.026467454771894,
     "cg": [
-     4.36490319068483,
-     -26.553229246727444,
-     145.22961741884063
+     4.507725875070692,
+     -26.169026614689695,
+     144.96495416606913
     ],
-    "h": 142.44677075327255,
+    "h": 142.8309733853103,
     "torque": 1.193662073189215,
-    "d_min": 0.06763509680931518,
-    "tilt_deg": 25.39881743471747,
-    "sf_thrust": 4.423241516104013,
-    "sf_torque": 1.6755226836833939,
-    "sf_both": 1.6755226836833939,
-    "sf_slide": 2.016174738981773
+    "d_min": 0.06749227412492931,
+    "tilt_deg": 25.292255711798084,
+    "sf_thrust": 4.430487059954138,
+    "sf_torque": 1.6787177488315215,
+    "sf_both": 1.6787177488315215,
+    "sf_slide": 2.024294027134928
    },
    "notaus": {
     "geraet": {
-     "m": 5.3302139272170885,
-     "W": 52.28939862599964,
+     "m": 5.342352856158265,
+     "W": 52.40848151891258,
      "h_pilz": 0.1045,
-     "sf_tip": 9.881367993503767,
-     "d_cg": 0.16408962412107214,
+     "sf_tip": 9.883737648115725,
+     "d_cg": 0.16395302749429755,
      "d_p": 0.4305,
-     "sf_slide": 0.9137363917559977,
-     "mu_req": 0.3283222630801284
+     "sf_slide": 0.9144508891134755,
+     "mu_req": 0.3280657316554619
     },
     "geraet_alle": {
-     "m": 5.3302139272170885,
-     "W": 52.28939862599964,
+     "m": 5.342352856158265,
+     "W": 52.40848151891258,
      "h_pilz": 0.1045,
-     "sf_tip": 2.5929809727227,
-     "d_cg": 0.1145948550050622,
+     "sf_tip": 2.597392080545579,
+     "d_cg": 0.11477373463182332,
      "d_p": 0.07540392266389181,
-     "sf_slide": 0.9137363917559977,
-     "mu_req": 0.3283222630801284
+     "sf_slide": 0.9144508891134755,
+     "mu_req": 0.3280657316554619
     },
     "platte": {
      "m": 0.504957788632726,
@@ -1779,15 +1843,15 @@
   "tol": {
    "unterlegplatte": 0.5,
    "setzen": 0.3,
-   "betrieb": 0.4337313278987325,
+   "betrieb": 0.43238651862643473,
    "sattel": 0.3,
    "druck": 0.3
   },
-  "s_al": 1.8337313278987326,
-  "s_un": 2.5098451756655855,
-  "sag_thin": 2.3645718303766996,
+  "s_al": 1.8323865186264348,
+  "s_un": 2.5197630690976762,
+  "sag_thin": 2.375341622356383,
   "margin": 2.9000000000000057,
-  "ax_need": 1.6629811818801938,
+  "ax_need": 1.6632936825128442,
   "ax_stop": 2.854309336266775,
   "w_strip": 43.799999999999976,
   "l_strip": 283.2920126165683,
@@ -1964,10 +2028,10 @@
   "thrust_n": 4.4
  },
  "explosion": {
-  "n_samples": 10479,
-  "n_bool": 13515,
+  "n_samples": 10760,
+  "n_bool": 14005,
   "collisions": 0,
   "min_gap": 4.22131380331963
  },
- "params_hash": "5603d5e0eaa7790e"
+ "params_hash": "05cbfad87a572740"
 }

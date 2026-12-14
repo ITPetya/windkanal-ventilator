@@ -1,5 +1,8 @@
 # Design-Review Axialventilator (Rev. 1 → Rev. 2 → Rev. 3 → Rev. 4)
 
+> Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
+
 Gegenstand: Stand Rev. 1 (Commit `97842db`). Alle Ist-Werte in Schritt 1
 sind **an der erzeugten Geometrie gemessen** (`scripts/design_review.py`:
 Zylinderschnitte der Schaufel-Solids, BRepExtrema-Abstaende in der

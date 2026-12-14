@@ -1,5 +1,8 @@
 # Druckempfehlungen (Bambu Lab P2S mit AMS, PETG und TPU for AMS 68D) - Rev. 7
 
+> Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
+
 Allgemein: Duese 0,4 mm, Wandlinien/Infill als Vielfache von 0,4 mm bzw.
 gaengige Slicer-Prozentwerte. Die Bauteile haben an der Druckbett-Seite
 eine 0,4-mm-Fase (Elefantenfuss, im CAD modelliert). Ueberhaenge sind aus
@@ -95,6 +98,8 @@ Segmenten.
 | 36 | Austrittsdiffusor hinten (Rev. 7, Ø229 x 180) | **Teilungsflansch unten** | 0,20 mm | 3 (1,2 mm), Wand 2 mm | 15 % | Nein - Zentriertasche mit 45°-Decke; Austrittskragen 45°. Bohrung +0,2 mm: Stufe zum vorderen Teil nur nach aussen |
 | 37/38 | Diffusorsattel vorn/hinten (Rev. 7, 237 x 64 mm) | **Grundplatte unten** (Steg steht) | 0,20 mm | 4 (1,6 mm) | 30 % gyroid | Nein - Auflagebogen oben offen, Schlitze fuer das Halteband senkrecht; Fusssockel von unten wie Fussplatte; 2 Laschen mit Langloch Ø4,5 x 10 flach auf dem Bett (Zwinge, Klebepad oder Holzschraube Ø4) |
 | 39 | Unterlegplatte x 48 (Rev. 7, Ø28 x 1, Loch Ø4,6) | liegend | 0,20 mm | massiv | 100 % | Nein - unter jedem Fuss 3 = Nennhoehe (0-6 = ±3 mm), unter jeder Lasche 3 mehr (Fusshoehe 3 mm) |
+| 40 | Steuerkasten 24 V (Rev. 9, Plug and Play, 236 x 238 x 77) | **Boden unten** | 0,20 mm | 4 (1,6 mm) | 20 % gyroid | Nein - wie 22; Ausschnitt des Einbau-Steckers (13,9 x 10) mit 1,6-mm-Wand ist eine kurze Brücke. Erst ein Stück Rückwand mit dem Ausschnitt als Probe drucken (Rastohren), dann den Kasten |
+| 41 | Warnschild Berstgefahr (Rev. 9, 96 x 62 x 1,6) | **flach**, Rückseite unten | 0,20 mm | 2 | 100 % | Nein - PETG gelb bis 1,0 mm, **Filamentwechsel bei 1,0 mm** auf Schwarz (AMS oder Pause), Schrift und Rahmen 0,6 mm erhaben. Glattes Bett für eine glatte Klebefläche |
 | 30 | Pruefteil C14-Ausschnitt | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte); **zuerst drucken**, Einbaustecker einrasten, Wanddicke in `INLET["panel_t"]` eintragen |
 
 Das Stator-Heckmodul hat seit dem Nachtrag zu Rev. 3 unten vier
@@ -175,3 +180,9 @@ externe Spule): Bericht Abschnitt 16.2. TPU 85A/90A wird nicht gedruckt:
 6-10fach steifer als die Silikonhaut, die Eigenfrequenzen der Kupplung
 steigen ueber die Grenze. Zuschnitt und Einkleben: Montageanleitung
 Abschnitt 8.3.
+
+## Adapter für gekaufte Antriebe (Rev. 9, `adapter/`)
+
+Druckhinweise je Preset stehen in `adapter/README.md`: PETG, 0,2 mm,
+Kanalflansch auf dem Bett, ohne Stützen (Überhänge ≤ 45°, Kegel ≤ 30°),
+6 Wandlinien, 15–20 % Gyroid, Gewindeeinsätze M3 im Flansch.

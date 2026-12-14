@@ -1,5 +1,8 @@
 # Bauteilstatus
 
+> Projekt Windkanal (Turbine, Windkanal, Messeinrichtung, Adapter). Status **BETA**.
+> Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
+
 Jedes Bauteil hat genau einen Status:
 
 | Status | Bedeutung |
@@ -10,55 +13,67 @@ Jedes Bauteil hat genau einen Status:
 | **gedruckt** | gefertigt (Datum, wer, Material) |
 
 Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufgenommen wird
-(`scripts/druckfreigabe.py`). Danach ändern KI-Sitzungen an diesem Teil nichts mehr ohne
-ausdrückliche Rückfrage; nötige Änderungen werden eine neue Teilnummer oder Revision.
+(`scripts/druckfreigabe.py`). Danach wird an diesem Teil nichts mehr ohne ausdrückliche
+Rückfrage geändert; nötige Änderungen werden eine neue Teilnummer oder Revision.
 Nach dem Druck hier auf **gedruckt** setzen.
 
-Stand: 14.12.2026, Rev. 8 (Motor gemessen 12.12.2026: Glocke 4 x M3 auf Lochkreis 12, Welle 6 mm vor der Stirn, Grundplatte 4 x M3 auf Lochkreis 25)
+Stand: 14.12.2026, Rev. 9 (Variante Plug and Play, Adapter für gekaufte Antriebe, Warnschild; Rev. 8: Motor gemessen 12.12.2026)
+Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 
 ## Turbine (Ventilator, Steuerung)
 
 | Nr | Bauteil | Status | Platte / Bemerkung |
 |---|---|---|---|
-| 01 | Einlaufmodul | konstruiert | Motormaße gemessen, Teil unverändert; hängt nur noch an `base_length` (ANNAHME 12 mm, Achslage) |
-| 02 | Spinner | konstruiert | Motormaße gemessen, Teil unverändert (Freigang Welle/Spinner geprüft); hängt nur noch an `base_length` (Achslage) |
+| 01 | Einlaufmodul | freigegeben | Platte 10, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 02 | Spinner | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 03 | Nabe (SLS) | konstruiert | Motormaße gemessen, Teil unverändert; wartet auf Prüfstück 13, sonst nur noch `base_length` (Achslage) |
 | 04 | Schaufel Rotor x 9 (SLS) | konstruiert | wartet auf Prüfstück 13 |
 | 05 | Rotoradapter (SLS) | konstruiert | Rev. 8 neu: Lochkreis 12, Sackbohrung für die Welle (6 mm), Mittelbohrung Ø3 zum Auswuchten, M3 x 14 mit 2,5 mm Einschraubtiefe; hängt nur noch an der Gewindetiefe der Glocke (ANNAHME 3 mm) |
-| 06 | Stator-Heckmodul | konstruiert | Motormaße gemessen, Teil unverändert; hängt nur noch an `base_length` (Achslage) und Flash-Anschluss/Reverse-Schalter (Lage ANNAHME, Kabel-Langloch) |
+| 06 | Stator-Heckmodul | freigegeben | Platte 11, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 07 | Motoradapter | konstruiert | Lochbild 4 x M3 auf Lochkreis 25 bestätigt, Teil unverändert; hängt nur noch an Gewindetiefe Grundplatte (ANNAHME 3 mm) und Lage Flash-Anschluss/Reverse-Schalter (Mittelfenster) |
-| 08 | Heckkegel | konstruiert | Motormaße gemessen, Teil unverändert; hängt nur noch an `base_length` (Achslage) |
+| 08 | Heckkegel | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 09 | Schutzgitter | gedruckt | PLA |
 | 10 | Prüfring Gehäusebohrung | gedruckt | vermessen, Schrumpfvorhalt +0,15 mm umgesetzt |
 | 11 | Prüfstück Flansch | freigegeben | Platte 8 |
 | 12 | Prüfstück Schaufelfuß (SLS) | freigegeben | bei Xometry |
 | 13 | Prüfstück Nabensegment (SLS) | freigegeben | bei Xometry |
 | 14 | Klemmring Diffusor | konstruiert | wartet auf den Handauslass (Flansch) |
-| 15 | Klemmring Ventilator | konstruiert | mit 01 zusammen freigeben |
+| 15 | Klemmring Ventilator | freigegeben | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 16 | Aderkrone Diffusor (TPU) | konstruiert | wartet auf den Handauslass |
-| 17 | Aderkrone Ventilator (TPU) | konstruiert | mit 01 zusammen freigeben |
+| 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 14, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
 | 19 | Zentrierlehre | freigegeben | Platte 8 |
-| 20 | Ventilatorträger | freigegeben | Platte 1 |
-| 21 | Fußplatte | gedruckt | 09./10.12.2026, PETG (bitte bestätigen) |
+| 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
+| 21 | Fußplatte | freigegeben | Platte 15 (noch nicht gedruckt) |
 | 22 | Steuerkasten | konstruiert | wartet auf Kaufteilmaße (C14, XT60, GX12, ESP32, DC/DC) |
 | 23 | Kastendeckel | konstruiert | **zur Freigabe vorgeschlagen (14.12.2026)**, wartet auf Bestätigung der Displaymaße: 4,0-Zoll-Touchdisplay flach mit Blende, 4 Pfosten M2,5, Rahmenrippen, Zugentlastung; Platine, Glas, Bauhöhe, Pinzahl (12-pol. Platzhalter) ANNAHME; noch nicht gedruckt |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
-| 27 | Zugentlastung x 2 | konstruiert | wartet auf Außendurchmesser der Motorkabel |
+| 27 | Zugentlastung x 2 | freigegeben | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 28 | Berührungsschutz 230 V | konstruiert | wartet auf Einbautiefe C14 |
 | 29 | Fuß x 16 (TPU) | freigegeben | Platte 9 |
-| 30 | Prüfteil C14-Ausschnitt | gedruckt | 09./10.12.2026, PETG (bitte bestätigen) |
-| 31 | Einlaufdüse (Einlaufschutz) | freigegeben | Platte 7, nur für Betrieb ohne Kanal |
+| 30 | Prüfteil C14-Ausschnitt | freigegeben | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
+| 31 | Einlaufdüse (Einlaufschutz) | gedruckt | Platte 7, gedruckt bis 14.12.2026 |
 | 32 | Einlaufgitter | gedruckt | PLA |
-| 33 | Not-Aus-Platte | freigegeben | Platte 1 |
+| 33 | Not-Aus-Platte | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
 | 34 | Anschlussring | freigegeben | Platte 6 |
-| 35 | Austrittsdiffusor vorn | freigegeben | Platte 3 |
-| 36 | Austrittsdiffusor hinten | freigegeben | Platte 4 |
-| 37 | Diffusorsattel vorn | freigegeben | Platte 5 |
-| 38 | Diffusorsattel hinten | freigegeben | Platte 5 |
-| 39 | Unterlegplatte x 48 | freigegeben | Platten 5 (21), 6 (19), 8 (8) |
+| 35 | Austrittsdiffusor vorn | gedruckt | Platte 3, gedruckt bis 14.12.2026 |
+| 36 | Austrittsdiffusor hinten | gedruckt | Platte 4, gedruckt bis 14.12.2026 |
+| 37 | Diffusorsattel vorn | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
+| 38 | Diffusorsattel hinten | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
+| 39 | Unterlegplatte x 48 | freigegeben | 21 von 48 gedruckt (Platte 5, bis 14.12.2026); offen: Platte 6 (19), Platte 8 (8) |
+| 40 | Steuerkasten 24 V (Variante Plug and Play, Rev. 9) | konstruiert | statt 22 + 28 bei externem Tischnetzteil GST280A24; wartet auf Kaufteilmaße Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Ausschnitt, Wanddicke) sowie XT60, GX12, ESP32, DC/DC wie 22 |
+| 41 | Warnschild Berstgefahr (Rev. 9) | konstruiert | flach gedruckt (gelb, Schrift schwarz per Filamentwechsel), auf H1 in der Rotorebene geklebt; Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf`; kann freigegeben werden |
+| 42-44 | Halter Schutzkontakte | konzept | `docs/Konzept_Schutzkontakte.md`, noch nicht konstruiert |
 | H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, Blech 1,0 mm S235JR oder verzinkt, Zuschnitt je 281,9 x 109 mm, Laschen beim Einbau seitlich (STEP um -90° um die Achse gedreht), nach hinten gegen den Stützkegel; Teilfuge nachgewiesen (Berechnungen Kap. 7). Vorhandenes Blech 530 x 110 reicht nur für eine Halbschale. Wünsche Nr. 12-14 in `AENDERUNGSWUENSCHE.md` |
+
+## Adapter für gekaufte Antriebe (`adapter/`, Rev. 9)
+
+| Preset | Status | Bemerkung |
+|---|---|---|
+| DN100, DN125, DN150 (Lüftungsrohr, Rohrventilator) | konstruiert | Stutzen nach DIN EN 1506 (Einsteckende d1); vor dem Druck am eigenen Rohr/Ventilator prüfen |
+| EDF 70, 80, 90, 120 mm | konstruiert | Gehäuse-Ø je Hersteller verschieden: **messen**, `antrieb_d` anpassen |
+| PC-Lüfter 120, 140 mm | konstruiert | Lochbild 105 / 124,5 mm |
 
 ## Windkanal (Handkonstruktion, `konstruktion-hand/`)
 

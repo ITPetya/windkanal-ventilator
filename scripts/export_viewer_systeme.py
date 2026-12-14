@@ -459,7 +459,7 @@ def main():
             ref = nr in (101, 102)
             add(key, f"{nr} {name}", mesh, pi["material"], pi["process"],
                 ["mess", "kanal"] if ref else ["mess"], variant="messeinrichtung", section="messstrecke",
-                note="KI-Referenz fuer die Handzeichnung der Messstrecke" if ref else "")
+                note="CAD-Referenz fuer die Handzeichnung der Messstrecke" if ref else "")
         else:
             add(key, name, mesh, KAUF_MAT.get(nr, "KAUFTEIL"), "Kaufteil", ["mess"],
                 variant="messeinrichtung", section="messstrecke")
