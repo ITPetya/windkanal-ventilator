@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <memory>
 
+#include "DisplayModel.h"
 #include "Sha256.h"
 
 namespace wk {
@@ -474,6 +475,17 @@ std::string WebServerApp::infoJson() {
 
   // --- Start und Laufzeit -------------------------------------------
   // Hierher schaut, wer wissen will, warum die Sitzung weg war.
+  // Welche Werte die Anzeige kennt - mit Beschriftung, damit die
+  // Oberflaeche die Liste nicht selbst fuehren muss. Zwei Listen
+  // wuerden auseinanderlaufen, und die falsche stuende dann zur
+  // Auswahl.
+  JsonArray dk = doc["display_keys"].to<JsonArray>();
+  for (const std::string& k : DisplayModel::allKeys()) {
+    JsonObject e = dk.add<JsonObject>();
+    e["key"] = k;
+    e["label"] = DisplayModel::labelFor(k);
+  }
+
   JsonObject boot = doc["boot"].to<JsonObject>();
   boot["id"] = app_->boot().boot_id;
   boot["cause"] = app_->boot().code();

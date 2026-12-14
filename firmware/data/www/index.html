@@ -282,6 +282,43 @@
     <div class="cardhead"><h2>Regelung und Messkette</h2></div>
     <table id="pidTable" class="tbl"><tbody></tbody></table>
   </div>
+
+  <div class="card" id="cardRelease">
+    <div class="cardhead"><h2>Freigabe und Anzeige</h2>
+      <button id="btnRelSave" class="btn small primary">Speichern</button></div>
+    <p class="muted small">Die Freigabe wird hier <b>angefordert</b> und am
+    Steuerkasten bestätigt. Die Fristen lassen sich ändern, aber nur in
+    sinnvollen Grenzen – die Firmware begrenzt sie und schreibt es ins
+    Protokoll.</p>
+
+    <label>Anforderung gilt <input type="number" id="relRequest" step="5"> s</label>
+    <label>Freigabe im Stillstand <input type="number" id="relIdle" step="5"> s</label>
+    <label>Nachbestätigung im Lauf <input type="number" id="relRunning" step="30"> s</label>
+    <label>Countdown der Nachbestätigung <input type="number" id="relReconfirm" step="5"> s</label>
+    <p id="relRanges" class="muted small"></p>
+
+    <label>Helligkeit der Anzeige <input type="number" id="relBacklight" step="5" min="10" max="100"> %</label>
+    <label>Anzeigebaustein
+      <select id="relController">
+        <option value="auto">automatisch erkennen</option>
+        <option value="ili9486">ILI9486</option>
+        <option value="st7796s">ST7796S</option>
+      </select></label>
+
+    <label class="danger"><input type="checkbox" id="relNoDisplay">
+      Freigabe ohne Anzeige</label>
+    <p class="muted small"><b>Nur für Prüfzwecke am Schreibtisch, mit
+    abgezogenem Motor.</b> Ist das eingeschaltet, bestätigt niemand am
+    Gerät, dass der Kanal frei ist und niemand die Hände darin hat. Die
+    Oberfläche trägt dann einen roten Streifen und jeder Start steht so
+    im Protokoll.</p>
+
+    <h3 class="sub">Werte auf der Anzeige</h3>
+    <p class="muted small">Reihenfolge von oben nach unten, acht je Seite.
+    Abwählen entfernt den Wert ganz.</p>
+    <div id="relValues" class="vallist"></div>
+    <p id="relNotes" class="muted small"></p>
+  </div>
 </section>
 
 <!-- ---------- Protokoll ---------- -->

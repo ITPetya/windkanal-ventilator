@@ -299,3 +299,24 @@ canvas { width: 100%; display: block; }
 }
 .toast.bad { background: #4a1414; border-color: #7d2222; }
 .toast.good { background: #14402a; border-color: #1f6b45; }
+
+/* --- Werteliste der Anzeige (Reiter Grenzwerte) --------------------- */
+.vallist { margin: .4rem 0; }
+.valrow {
+  display: flex; align-items: center; gap: .35rem;
+  padding: .2rem .3rem; border-bottom: 1px solid var(--line);
+}
+.valrow.off { opacity: .55; }
+.valname { flex: 1; }
+.valsep {
+  margin: .5rem 0 .2rem; font-size: .8rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.btn.tiny { padding: .15rem .45rem; font-size: .8rem; min-width: 0; }
+/* Der Schalter "Freigabe ohne Anzeige" soll nicht aussehen wie eine
+   Einstellung unter vielen - wer ihn anlegt, nimmt die Bestaetigung am
+   Geraet heraus. */
+label.danger { color: var(--err); font-weight: 600; }
+/* Ein Hinweis, der kein Fehler ist: der Totmann nach dem Wechsel in den
+   Hintergrund. Rot waere dort die falsche Auskunft. */
+.toast.warn { background: #40340f; border-color: #8a6d1f; }

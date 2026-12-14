@@ -539,11 +539,11 @@ function applyRelease(d) {
   // Zustandswechsel einmal melden, nicht bei jedem Telemetriepaket.
   if (r.state !== lastReleaseState) {
     if (lastReleaseState && r.state === 'reconfirm') {
-      toast('Bestätigung am Steuerkasten erforderlich', 'warn');
+      toast('Bestätigung am Steuerkasten erforderlich', 'bad');
     } else if (lastReleaseState === 'reconfirm' && r.state === 'lapsing') {
-      toast('Nicht bestätigt – Ventilator fährt herunter', 'warn');
+      toast('Nicht bestätigt – Ventilator fährt herunter', 'bad');
     } else if (lastReleaseState === 'requested' && r.state === 'granted_idle') {
-      toast('Am Gerät bestätigt – Freigabe erteilt', 'ok');
+      toast('Am Gerät bestätigt – Freigabe erteilt', 'good');
     }
     lastReleaseState = r.state || '';
   }
@@ -557,6 +557,137 @@ function applyRelease(d) {
   } else if (banner._owner === 'release') {
     banner('', '', 'release');
   }
+}
+
+/* ---------------------------------------------------------------------
+   Einstellungen der Freigabe und der Anzeige
+   ------------------------------------------------------------------- */
+let relLimits = {};
+let relValues = [];        // gewaehlte Kennungen, in Reihenfolge
+let displayKeys = [];      // was das Gerät kennt: [{key, label}, ...]
+
+function secs(ms) { return Math.round((Number(ms) || 0) / 1000); }
+
+function applyReleaseConfig(r) {
+  relLimits = r.limits || {};
+  $('relRequest').value = secs(r.request_ms);
+  $('relIdle').value = secs(r.idle_ms);
+  $('relRunning').value = secs(r.running_ms);
+  $('relReconfirm').value = secs(r.reconfirm_ms);
+  $('relBacklight').value = r.backlight_pct !== undefined ? r.backlight_pct : 80;
+  $('relController').value = r.controller || 'auto';
+  $('relNoDisplay').checked = !!r.allow_without_display;
+
+  // Die erlaubten Bereiche kommen vom Gerät, nicht aus dieser Datei -
+  // sonst stünden sie zweimal da und liefen auseinander.
+  const L = relLimits;
+  if (L.request_min !== undefined) {
+    $('relRequest').min = secs(L.request_min);
+    $('relRequest').max = secs(L.request_max);
+    $('relIdle').min = secs(L.idle_min);
+    $('relIdle').max = secs(L.idle_max);
+    $('relRunning').min = secs(L.running_min);
+    $('relRunning').max = secs(L.running_max);
+    $('relReconfirm').min = secs(L.reconfirm_min);
+    $('relReconfirm').max = secs(L.reconfirm_max);
+    $('relRanges').innerHTML =
+      'Erlaubt: Anforderung ' + secs(L.request_min) + '–' + secs(L.request_max) +
+      ' s, Stillstand ' + secs(L.idle_min) + '–' + secs(L.idle_max) +
+      ' s, Lauf ' + Math.round(secs(L.running_min) / 60) + '–' +
+      Math.round(secs(L.running_max) / 60) + ' min, Countdown ' +
+      secs(L.reconfirm_min) + '–' + secs(L.reconfirm_max) + ' s.';
+  }
+
+  relValues = Array.isArray(r.values) ? r.values.slice() : [];
+  renderValueList();
+}
+
+/** Die Werteliste: gewählte zuerst in ihrer Reihenfolge, danach die
+ *  übrigen zum Dazunehmen. */
+function renderValueList() {
+  const box = $('relValues');
+  if (!box) return;
+  box.innerHTML = '';
+  const known = displayKeys.map((k) => k.key);
+  // Leer heißt "eingebaute Reihenfolge" - das zeigen wir auch so.
+  const chosen = relValues.length ? relValues : known.slice();
+  const rest = known.filter((k) => chosen.indexOf(k) < 0);
+
+  const labelOf = (key) => {
+    const e = displayKeys.find((k) => k.key === key);
+    return e ? e.label : key;
+  };
+
+  chosen.forEach((key, i) => {
+    const row = document.createElement('div');
+    row.className = 'valrow';
+    // Nach acht Werten beginnt die nächste Seite - das gehört sichtbar
+    // dorthin, wo es passiert.
+    if (i > 0 && i % 8 === 0) {
+      const sep = document.createElement('div');
+      sep.className = 'valsep';
+      sep.textContent = 'Seite ' + (i / 8 + 1);
+      box.appendChild(sep);
+    }
+    row.innerHTML =
+      '<button class="btn tiny" data-up="' + key + '">▲</button>' +
+      '<button class="btn tiny" data-down="' + key + '">▼</button>' +
+      '<span class="valname">' + labelOf(key) + '</span>' +
+      '<button class="btn tiny warn" data-off="' + key + '">✕</button>';
+    box.appendChild(row);
+  });
+
+  if (rest.length) {
+    const sep = document.createElement('div');
+    sep.className = 'valsep';
+    sep.textContent = 'nicht angezeigt';
+    box.appendChild(sep);
+    rest.forEach((key) => {
+      const row = document.createElement('div');
+      row.className = 'valrow off';
+      row.innerHTML = '<span class="valname">' + labelOf(key) + '</span>' +
+        '<button class="btn tiny" data-on="' + key + '">Hinzufügen</button>';
+      box.appendChild(row);
+    });
+  }
+
+  box.querySelectorAll('[data-up]').forEach((b) => {
+    b.onclick = () => moveValue(b.dataset.up, -1);
+  });
+  box.querySelectorAll('[data-down]').forEach((b) => {
+    b.onclick = () => moveValue(b.dataset.down, 1);
+  });
+  box.querySelectorAll('[data-off]').forEach((b) => {
+    b.onclick = () => {
+      ensureExplicit();
+      relValues = relValues.filter((k) => k !== b.dataset.off);
+      renderValueList();
+    };
+  });
+  box.querySelectorAll('[data-on]').forEach((b) => {
+    b.onclick = () => {
+      ensureExplicit();
+      relValues.push(b.dataset.on);
+      renderValueList();
+    };
+  });
+}
+
+/** Solange die Liste leer ist, gilt die eingebaute Reihenfolge. Wer
+ *  etwas verschiebt, meint ab dann seine eigene - also wird sie beim
+ *  ersten Eingriff festgeschrieben. */
+function ensureExplicit() {
+  if (!relValues.length) relValues = displayKeys.map((k) => k.key);
+}
+
+function moveValue(key, delta) {
+  ensureExplicit();
+  const i = relValues.indexOf(key);
+  const j = i + delta;
+  if (i < 0 || j < 0 || j >= relValues.length) return;
+  relValues[i] = relValues[j];
+  relValues[j] = key;
+  renderValueList();
 }
 
 function applyTelemetry(d) {
@@ -857,6 +988,32 @@ document.querySelectorAll('.btn.thrstep').forEach((b) => {
 /* ---------------------------------------------------------------------
    Bedienknoepfe
    ------------------------------------------------------------------- */
+$('btnRelSave').onclick = async () => {
+  try {
+    const data = await request('/api/config', {
+      method: 'POST',
+      body: JSON.stringify({ release: {
+        request_ms: Number($('relRequest').value) * 1000,
+        idle_ms: Number($('relIdle').value) * 1000,
+        running_ms: Number($('relRunning').value) * 1000,
+        reconfirm_ms: Number($('relReconfirm').value) * 1000,
+        backlight_pct: Number($('relBacklight').value),
+        controller: $('relController').value,
+        allow_without_display: $('relNoDisplay').checked,
+        values: relValues
+      } })
+    });
+    // Was die Firmware begrenzt hat, wird angezeigt. Stillschweigend
+    // etwas anderes zu speichern als eingetippt wurde, wäre die
+    // schlechtere Auskunft.
+    const notes = (data.notes && data.notes.length) ? data.notes : [];
+    $('relNotes').innerHTML = notes.length
+      ? '<b>Angepasst:</b> ' + notes.join('; ') : '';
+    toast(notes.length ? 'Gespeichert, angepasst' : 'Gespeichert', 'good');
+    loadConfig();
+  } catch (e) { toast(e.message, 'bad'); }
+};
+
 $('btnEnable').onclick = () => {
   const r = last.release || {};
   if (!r.active) {
@@ -1152,6 +1309,7 @@ async function loadConfig() {
     minRunPct = cfg.limits.throttle_min_run_pct;
   }
   curvePts = Array.isArray(cfg.curve) ? cfg.curve.slice() : [];
+  applyReleaseConfig(cfg.release || {});
   $('rampUp').value = cfg.ramp.up_rpm_s;
   $('rampDown').value = cfg.ramp.down_rpm_s;
   $('rampTrav').value = cfg.ramp.traverse_rpm_s;
@@ -1233,6 +1391,12 @@ async function loadInfo() {
   // (sie sind abgeleitet, nicht eingestellt).
   limits.throttle_limit_pct = d.throttle_limit_pct;
   limits.throttle_limit_test_pct = d.throttle_limit_test_pct;
+  // Welche Werte die Anzeige kennt, sagt das Gerät. Zwei Listen
+  // liefen auseinander, und die falsche stünde dann zur Auswahl.
+  if (Array.isArray(d.display_keys)) {
+    displayKeys = d.display_keys.slice();
+    renderValueList();
+  }
   const body = $('infoTable').querySelector('tbody');
   body.innerHTML = '';
   const rows = [
