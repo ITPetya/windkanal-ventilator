@@ -44,6 +44,14 @@ ROT = {
 
 # Teil: Nr, Datei-Praefix, Name, Lage (Rotation), Text Lage, Schicht, Waende, Infill, Stuetzen, Hinweise, Nacharbeit
 T = {
+    "21": dict(name="Fussplatte", rot="flach", lage="Unterseite unten", schicht="0,20 mm", waende="4 (1,6 mm)",
+               infill="30 % Gyroid oder Kubisch", stuetzen="Nein",
+               hinweis="Schiene am Randbalken ist ein 45-Grad-Parallelogramm mit flachem Ruecken, Fusssockel liegen auf dem Bett.",
+               nacharbeit="4 Einsaetze M3 (Daempfer) von oben."),
+    "30": dict(name="Pruefteil C14-Ausschnitt", rot="flach", rotz=90, lage="liegend, glatte Seite unten", schicht="0,20 mm",
+               waende="3 (1,2 mm)", infill="100 %", stuetzen="Nein",
+               hinweis="Drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte). ZUERST drucken: davon haengt der Steuerkasten ab.",
+               nacharbeit="Kaltgeraete-Einbaustecker in jedes Feld einrasten, das passende Feld melden."),
     "01": dict(name="Einlaufmodul", rot="achse", lage="stehend, Diffusorflansch unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
                hinweis="Rueckflansch auf 45-Grad-Stuetzkegel, Blechschulter mit 45-Grad-Unterseite. Naht in der Bohrung "
@@ -136,6 +144,7 @@ PLATTEN = [
     (12, "Spinner und Heckkegel", "PETG (Spinner alternativ SLA)", [("02", 1), ("08", 1)]),
     (13, "Klemmring Ventilator und Zugentlastungen", "PETG", [("15", 1), ("27", 2)]),
     (14, "Aderkrone Ventilator", "TPU for AMS 68D", [("17", 1)]),
+    (15, "Fussplatte und Pruefteil C14", "PETG", [("21", 1), ("30", 1)]),
 ]
 
 
@@ -148,6 +157,8 @@ def quelle(nr, ext):
 def drucklage(nr):
     m = trimesh.load(str(quelle(nr, "stl")))
     m.apply_transform(ROT[T[nr]["rot"]])
+    if T[nr].get("rotz"):
+        m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(T[nr]["rotz"]), [0, 0, 1]))
     m.apply_translation(-m.bounds[0])
     return m
 

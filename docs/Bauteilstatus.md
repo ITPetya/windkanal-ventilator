@@ -44,7 +44,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
 | 19 | Zentrierlehre | freigegeben | Platte 8 |
 | 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
-| 21 | Fußplatte | gedruckt | 09./10.12.2026, PETG (bitte bestätigen) |
+| 21 | Fußplatte | freigegeben | Platte 15 (noch nicht gedruckt) |
 | 22 | Steuerkasten | konstruiert | wartet auf Kaufteilmaße (C14, XT60, GX12, ESP32, DC/DC) |
 | 23 | Kastendeckel | konstruiert | **zur Freigabe vorgeschlagen (14.12.2026)**, wartet auf Bestätigung der Displaymaße: 4,0-Zoll-Touchdisplay flach mit Blende, 4 Pfosten M2,5, Rahmenrippen, Zugentlastung; Platine, Glas, Bauhöhe, Pinzahl (12-pol. Platzhalter) ANNAHME; noch nicht gedruckt |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
@@ -52,7 +52,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 27 | Zugentlastung x 2 | freigegeben | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 28 | Berührungsschutz 230 V | konstruiert | wartet auf Einbautiefe C14 |
 | 29 | Fuß x 16 (TPU) | freigegeben | Platte 9 |
-| 30 | Prüfteil C14-Ausschnitt | gedruckt | 09./10.12.2026, PETG (bitte bestätigen) |
+| 30 | Prüfteil C14-Ausschnitt | freigegeben | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
 | 31 | Einlaufdüse (Einlaufschutz) | gedruckt | Platte 7, gedruckt bis 14.12.2026 |
 | 32 | Einlaufgitter | gedruckt | PLA |
 | 33 | Not-Aus-Platte | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
