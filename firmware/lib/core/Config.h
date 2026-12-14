@@ -17,6 +17,7 @@
 #include "Features.h"
 #include "Pid.h"
 #include "RampLimiter.h"
+#include "ThrottleCurve.h"
 
 namespace wk {
 
@@ -60,6 +61,24 @@ struct Limits {
   // --- Stellbereich --------------------------------------------------
   float throttle_max_pct = 90.0f;    ///< harte Ausgangsbegrenzung des Reglers
   float throttle_min_pct = 0.0f;
+
+  /// Totband des Reglers, gemessen am BULLET 4108-320 ohne Laufrad
+  /// (14. Dezember 2026): Anlauf ab 11 %, Weiterlauf bis 10 %.
+  ///
+  /// `throttle_min_run_pct` ist das kleinste Gas, bei dem der Motor
+  /// ueberhaupt weiterlaeuft. Alles darunter ist Stillstand - solche
+  /// Stellwerte werden als "aus" behandelt, nicht als "ganz langsam".
+  /// Mit 10 % steht der Wert genau auf dem gemessenen Rand; wer
+  /// Sicherheit will, setzt ihn hoeher, nicht tiefer.
+  float throttle_min_run_pct = 10.0f;
+  /// Gas, auf das beim Start kurz gesprungen wird. 12 % liegt ueber
+  /// den gemessenen 11 % Anlaufgas, mit einem Prozentpunkt Luft fuer
+  /// Exemplarstreuung und die Reibung eines montierten Laufrads.
+  float throttle_start_pct = 12.0f;
+  /// Wie lange dieser Anlaufstoss gehalten wird. Ohne Haltezeit wuerde
+  /// die Rampe sofort wieder darunter fallen, bevor der Motor
+  /// angelaufen ist.
+  unsigned throttle_start_kick_ms = 500;
   /// Gemessene Gasstellung, bei der der Ventilator die Nenndrehzahl
   /// erreicht. 0 heisst "aus KV und Versorgungsspannung rechnen"
   /// (s. Config::throttleLimitPct). Sobald die Drehzahl einmal
@@ -156,6 +175,15 @@ struct Config {
   NetConfig net{};
   BlockedRanges blocked{};
 
+  /// Gemessene Gas-Drehzahl-Kennlinie (ohne Laufrad). Dient der
+  /// Anzeige und der Abschaetzung - NICHT der Gasgrenze, s. dort.
+  /// Vorbelegt mit den beiden gesicherten Messpunkten.
+  ThrottleCurve curve = [] {
+    ThrottleCurve c;
+    c.setDefaults();
+    return c;
+  }();
+
   /// Hoechstdrehzahl der aktuellen Betriebsart.
   float speedLimitRpm(bool test_mode) const {
     return test_mode ? limits.n_max_test_rpm : limits.n_max_normal_rpm;
@@ -186,7 +214,25 @@ struct Config {
   ///
   /// Im Pruefmodus gilt die `overspeed_factor`-fache Nenndrehzahl.
   /// Die harte Grenze `throttle_max_pct` wird nie ueberschritten.
+  ///
+  /// **Die gemessene Kennlinie (`curve`) geht hier bewusst NICHT ein.**
+  /// Sie wurde ohne Laufrad aufgenommen und ergaebe fuer 5500 1/min
+  /// rund 72,5 % - also MEHR als die gerechneten 71,6 %. Eine Messung
+  /// ohne Last darf eine Grenze nicht nach oben verschieben: Mit
+  /// Laufrad ist dieselbe Gasstellung langsamer, aber der Motor ist
+  /// derselbe, und was ihn zerlegt, ist die Drehzahl im Leerlauf -
+  /// etwa wenn das Laufrad sich loest. Die Kennlinie dient der
+  /// Anzeige, nicht der Begrenzung.
   float throttleLimitPct(bool test_mode) const;
+
+  /// Rechnerische Drehzahl zu einer Gasstellung, fuer die Anzeige.
+  /// Nimmt die gemessene Kennlinie, wenn es sie gibt, sonst die
+  /// Leerlaufbeziehung aus KV und Versorgungsspannung.
+  float estimatedRpm(float throttle_pct) const;
+
+  /// true, wenn `estimatedRpm` auf einer Messung beruht und nicht auf
+  /// dem Typenschild. Die Oberflaeche schreibt das dazu.
+  bool rpmEstimateIsMeasured() const { return curve.usable(); }
 
   /// Begrenzt alle Werte auf sinnvolle Bereiche. Jede Korrektur wird in
   /// `notes` als Klartext vermerkt (fuer das Ereignisprotokoll).

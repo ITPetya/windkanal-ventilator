@@ -1,6 +1,6 @@
 // =====================================================================
 // Windkanal-Axialventilator - Steuerung
-// ESP32-S3, Arduino-Framework auf ESP-IDF 4.4
+// ESP32-DevKitC V4 (WROOM-32), Arduino-Framework auf ESP-IDF 4.4
 //
 // Aufbau:
 //   Core 1, Prioritaet 6  Vibrationstask (ADXL345-FIFO, 3200 Hz)
@@ -100,9 +100,16 @@ void printDiagnostics() {
   auto state = [](bool built, bool present) {
     return built ? (present ? "ja" : "NEIN") : "nicht bestueckt";
   };
-  Serial.printf("\nAusbaustufe %d%s\n", d.build_stage,
+  Serial.printf("\nAusbaustufe %d (%s)%s\n", d.build_stage,
+                Features::buildEnv(),
                 d.simulating ? "  [SIMULATION: alle Messgroessen aus dem Modell]"
                              : "");
+  const BootInfo& b = g_app.boot();
+  Serial.printf("Start:     %s (%s), %lu Neustarts seit dem Einschalten, "
+                "Boot-Kennung %08lX\n",
+                b.text(), b.code(),
+                static_cast<unsigned long>(b.restarts_since_power_on),
+                static_cast<unsigned long>(b.boot_id));
   Serial.printf("Sensoren:  Hall %s   INA226 %s (CAL %u)   DS18B20 %s %s\n",
                 state(d.hall_built, d.hall_pulses > 0 || d.hall_age_ms < 2000),
                 state(d.ina_built, d.ina_present), d.ina_calibration,
@@ -271,10 +278,26 @@ void setup() {
                 ESP.getChipModel(),
                 static_cast<unsigned long>(ESP.getFlashChipSize() / 1024));
 
-  Serial.printf("Ausbaustufe %d\n", wk::Features::buildStage());
+  Serial.printf("Ausbaustufe %d (%s)\n", wk::Features::buildStage(),
+                wk::Features::buildEnv());
 
   app = &g_app;
   g_app.begin();          // ESC-Leerlauf, Dateisystem, Konfiguration, Sensoren
+
+  // Startgrund sofort auf die Konsole - wer wegen staendiger Neustarts
+  // das Kabel angeschlossen hat, soll es in der ersten Zeile sehen und
+  // nicht erst nach `i`.
+  const wk::BootInfo& b = g_app.boot();
+  Serial.printf("Start:     %s (%s), Neustarts seit Einschalten: %lu\n",
+                b.text(), b.code(),
+                static_cast<unsigned long>(b.restarts_since_power_on));
+  if (b.looksLikeSupplyProblem()) {
+    Serial.println(F(
+        "  ACHTUNG: sieht nach einem Versorgungsproblem aus. Pruefen:\n"
+        "  DC/DC-Wandler, gemeinsame Masse, Leitungsquerschnitt.\n"
+        "  docs/Steuerung-Hardware.md, Abschnitt 9 'Fehlersuche Neustart'"));
+  }
+
   g_app.startControlTask();
 
   g_wifi.begin(g_app.config(), g_app.log());

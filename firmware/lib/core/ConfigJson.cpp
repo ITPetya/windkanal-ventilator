@@ -38,6 +38,10 @@ void limitsTo(JsonObject o, const Limits& L) {
   o["sensor_timeout_ms"] = L.sensor_timeout_ms;
   o["throttle_max_pct"] = L.throttle_max_pct;
   o["throttle_at_nominal_pct"] = L.throttle_at_nominal_pct;
+  // Totband des Reglers (gemessen, s. ThrottleCurve.h)
+  o["throttle_min_run_pct"] = L.throttle_min_run_pct;
+  o["throttle_start_pct"] = L.throttle_start_pct;
+  o["throttle_start_kick_ms"] = L.throttle_start_kick_ms;
   o["throttle_min_pct"] = L.throttle_min_pct;
 }
 
@@ -66,6 +70,10 @@ void limitsFrom(JsonObjectConst o, Limits& L) {
   L.throttle_max_pct = o["throttle_max_pct"] | L.throttle_max_pct;
   L.throttle_at_nominal_pct =
       o["throttle_at_nominal_pct"] | L.throttle_at_nominal_pct;
+  L.throttle_min_run_pct = o["throttle_min_run_pct"] | L.throttle_min_run_pct;
+  L.throttle_start_pct = o["throttle_start_pct"] | L.throttle_start_pct;
+  L.throttle_start_kick_ms =
+      o["throttle_start_kick_ms"] | L.throttle_start_kick_ms;
   L.throttle_min_pct = o["throttle_min_pct"] | L.throttle_min_pct;
 }
 
@@ -144,6 +152,15 @@ std::string Config::toJson(bool include_secrets) const {
     e["hi"] = range.hi_rpm;
     e["auto"] = range.automatic;
     e["label"] = range.label;
+  }
+
+  // Gas-Drehzahl-Kennlinie (Messung ohne Laufrad). Reine Anzeigedaten -
+  // die Gasgrenze haengt NICHT daran, s. Config::throttleLimitPct.
+  JsonArray cv = doc["curve"].to<JsonArray>();
+  for (std::size_t i = 0; i < curve.size(); ++i) {
+    JsonObject e = cv.add<JsonObject>();
+    e["pct"] = curve.at(i).pct;
+    e["rpm"] = curve.at(i).rpm;
   }
 
   std::string out;
@@ -240,6 +257,14 @@ bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) 
     for (JsonObjectConst e : b) {
       blocked.add(e["lo"] | 0.0f, e["hi"] | 0.0f, e["auto"] | false,
                   std::string(e["label"] | ""));
+    }
+  }
+
+  JsonArrayConst cv = doc["curve"].as<JsonArrayConst>();
+  if (!cv.isNull()) {
+    curve.clear();
+    for (JsonObjectConst e : cv) {
+      curve.add(e["pct"] | -1.0f, e["rpm"] | -1.0f);
     }
   }
 

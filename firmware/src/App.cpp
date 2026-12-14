@@ -1,7 +1,10 @@
 #include "App.h"
 
 #include <Arduino.h>
+#include <Preferences.h>
 #include <esp_heap_caps.h>
+#include <esp_random.h>
+#include <esp_system.h>
 #include <esp_timer.h>
 #include <freertos/task.h>
 
@@ -54,6 +57,13 @@ void App::begin() {
     return static_cast<int64_t>(now) * 1000;
   });
 
+  // --- 2a. Startgrund ermitteln --------------------------------------
+  // Vor dem Dateisystem, damit der Grund auch dann feststeht, wenn
+  // LittleFS Aerger macht. Der Zaehler liegt im NVS und nicht im
+  // Dateisystem: Er muss auch einen Absturz mitten im Schreiben
+  // ueberstehen, und das NVS ist dafuer gemacht.
+  readBootInfo();
+
   // --- 3. Dateisystem und Konfiguration -----------------------------
   storage_.begin(log_);
   storage_.loadConfig(cfg_, log_);
@@ -71,6 +81,53 @@ void App::begin() {
 
   // --- 5. Regelung ---------------------------------------------------
   ctrl_.begin(millis());
+
+  // --- 6. Startgrund ins Protokoll -----------------------------------
+  // Erst hier, weil das Protokoll jetzt eine Senke im Dateisystem hat
+  // und der Eintrag damit einen Neustart ueberlebt - genau darum geht
+  // es ja. Ein Einschalten ist eine Information, ein Brownout eine
+  // Warnung.
+  logBootInfo();
+}
+
+void App::readBootInfo() {
+  boot_.cause = resetCauseFromEsp(static_cast<int>(esp_reset_reason()));
+  // Zufallszahl je Start. esp_random() liefert erst nach dem Start des
+  // HF-Teils echte Zufallszahlen; fuer eine Kennung, die sich nur von
+  // der vorigen unterscheiden muss, genuegt das allemal. 0 ist
+  // reserviert fuer "unbekannt", deshalb ausgeschlossen.
+  boot_.boot_id = esp_random();
+  if (boot_.boot_id == 0) boot_.boot_id = 1;
+
+  Preferences nvs;
+  if (nvs.begin("wk-boot", false)) {
+    const uint32_t stored = nvs.getUInt("restarts", 0);
+    boot_.restarts_since_power_on = BootInfo::nextCounter(boot_.cause, stored);
+    if (boot_.restarts_since_power_on != stored) {
+      nvs.putUInt("restarts", boot_.restarts_since_power_on);
+    }
+    nvs.end();
+  }
+}
+
+void App::logBootInfo() {
+  const std::string text = boot_.summary();
+  if (boot_.suspicious()) {
+    log_.warn("boot.reason", text, millis());
+  } else {
+    log_.info("boot.reason", text, millis());
+  }
+
+  // Ein Hinweis, der die Suche abkuerzt. Er steht bewusst getrennt vom
+  // Startgrund: Der Grund ist eine Tatsache, dies eine Vermutung.
+  if (boot_.looksLikeSupplyProblem()) {
+    log_.warn("boot.supply",
+              "Hinweis: Das sieht nach einem Versorgungsproblem aus. "
+              "Pruefen: DC/DC-Wandler, gemeinsame Masse, Leitungsquerschnitt "
+              "(docs/Steuerung-Hardware.md, Abschnitt 9 \"Fehlersuche "
+              "Neustart\")",
+              millis());
+  }
 }
 
 void App::startControlTask() {

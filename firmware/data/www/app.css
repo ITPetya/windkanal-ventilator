@@ -105,12 +105,19 @@ code { background: #0c1116; padding: 1px 5px; border-radius: 4px; font-size: .9e
 .bigread .sub { margin-left: auto; color: var(--muted); font-size: .9rem; }
 .bigread .sub b { color: var(--fg); font-variant-numeric: tabular-nums; }
 
-.faultbar, .noticebar {
+.faultbar, .noticebar, .banner {
   margin-top: 8px; padding: 9px 12px; border-radius: 8px;
   font-size: .9rem; font-weight: 600;
 }
 .faultbar { background: #4a1414; color: #ffd4d4; border: 1px solid #7d2222; }
 .noticebar { background: #3b3115; color: #ffe6b8; border: 1px solid #6b5a24; }
+
+/* Hinweisstreifen, der stehen bleibt (Neustart, Totmann im
+   Hintergrund). Normal gedeckt, bei .bad deutlich. */
+.banner { background: #1e2a38; color: #cfe3f7; border: 1px solid #335071;
+          font-weight: 500; line-height: 1.35; }
+.banner.warn { background: #3b3115; color: #ffe6b8; border-color: #6b5a24; }
+.banner.bad  { background: #4a1414; color: #ffd4d4; border-color: #7d2222; }
 
 /* ---------- Reiter ---------- */
 #tabs {

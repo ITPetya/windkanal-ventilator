@@ -50,6 +50,17 @@ float Config::throttleLimitPct(bool test_mode) const {
   return pct;
 }
 
+float Config::estimatedRpm(float throttle_pct) const {
+  // Gemessene Kennlinie, wenn vorhanden - sie kennt auch das Totband.
+  if (curve.usable()) {
+    return curve.rpmAt(throttle_pct, limits.throttle_min_run_pct);
+  }
+  // Sonst die Leerlaufbeziehung. Unter dem Mindestgas steht der Motor;
+  // das gilt unabhaengig davon, woher die Zahl kommt.
+  if (throttle_pct < limits.throttle_min_run_pct) return 0.0f;
+  return pid.motor_kv * pid.supply_v * throttle_pct / 100.0f;
+}
+
 void Config::validate(std::vector<std::string>* notes) {
   Limits& L = limits;
 
@@ -90,6 +101,33 @@ void Config::validate(std::vector<std::string>* notes) {
     clampNote(L.throttle_at_nominal_pct, 10.0f, Limits::kAbsMaxThrottlePct,
               "throttle_at_nominal", notes);
   }
+
+  // --- Totband -------------------------------------------------------
+  // Obergrenze 40 %: Ein Mindestgas darueber waere kein Totband mehr,
+  // sondern eine Betriebsart, in der der Ventilator nicht langsam
+  // laufen kann.
+  clampNote(L.throttle_min_run_pct, 0.0f, 40.0f, "throttle_min_run", notes);
+  clampNote(L.throttle_start_pct, 0.0f, 50.0f, "throttle_start", notes);
+  // Der Anlaufstoss muss ueber dem Mindestgas liegen, sonst stoesst er
+  // nicht an: Er soll den Motor aus dem Stillstand holen, und dafuer
+  // braucht es mehr als das Gas, bei dem er gerade noch weiterlaeuft.
+  if (L.throttle_start_pct < L.throttle_min_run_pct) {
+    L.throttle_start_pct = L.throttle_min_run_pct;
+    if (notes != nullptr) {
+      notes->push_back(
+          "throttle_start auf throttle_min_run angehoben - der Anlaufstoss "
+          "muss mindestens so gross sein wie das Mindestgas");
+    }
+  }
+  // Der Anlaufstoss darf die Gasgrenze nicht aushebeln.
+  const float lim = throttleLimitPct(false);
+  if (L.throttle_start_pct > lim) {
+    L.throttle_start_pct = lim;
+    if (notes != nullptr) {
+      notes->push_back("throttle_start auf die Gasgrenze begrenzt");
+    }
+  }
+  clampNote(L.throttle_start_kick_ms, 0u, 3000u, "throttle_start_kick", notes);
 
   // --- Regler --------------------------------------------------------
   clampNote(pid.kp, 0.0f, 1.0f, "pid.kp", notes);

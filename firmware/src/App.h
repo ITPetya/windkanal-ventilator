@@ -14,6 +14,7 @@
 
 #include <cstdint>
 
+#include "BootInfo.h"
 #include "Config.h"
 #include "EventLog.h"
 #include "FanController.h"
@@ -73,6 +74,10 @@ class App {
   EscOutput& esc() { return esc_; }
   const RuntimeStats& stats() const { return stats_; }
 
+  /// Startgrund, Boot-Kennung und Neustartzaehler. Einmal beim Start
+  /// ermittelt, danach unveraenderlich.
+  const BootInfo& boot() const { return boot_; }
+
   /// Konfiguration speichern und an alle Module weitergeben.
   bool applyAndSaveConfig();
 
@@ -81,6 +86,13 @@ class App {
   void persistResonanceIfNew();
 
  private:
+  /// Startgrund aus esp_reset_reason(), Boot-Kennung und Zaehler aus
+  /// dem NVS. Laeuft vor dem Dateisystem.
+  void readBootInfo();
+  /// Schreibt den Startgrund ins Protokoll (erst wenn es eine Senke
+  /// hat, damit der Eintrag den naechsten Neustart ueberlebt).
+  void logBootInfo();
+
   Config cfg_;
   EventLog log_{200};
   FanController ctrl_;
@@ -90,6 +102,7 @@ class App {
   TelemetryRing csv_;
   EscOutput esc_;
   RuntimeStats stats_{};
+  BootInfo boot_{};
 
   SemaphoreHandle_t mutex_ = nullptr;
   /// Stellwert des vorigen Regeltakts, fuer das Streckenmodell.

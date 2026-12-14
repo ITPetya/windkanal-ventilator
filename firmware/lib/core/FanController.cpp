@@ -59,6 +59,7 @@ void FanController::begin(uint32_t t_ms) {
   energized_since_ms_ = 0;
   speed_ramp_.reset(0.0f);
   throttle_ramp_.reset(0.0f);
+  kick_until_ms_ = 0;
   pid_.reset(0.0f);
   safety_.reset(t_ms);
   status_ = ControllerStatus{};
@@ -105,6 +106,10 @@ bool FanController::motorEnergized(uint32_t t_ms) const {
 
 void FanController::toState(FanState next, uint32_t t_ms) {
   if (state_ == next) return;
+  // Der Anlaufstoss gilt nur im Lauf. Wer den Zustand verlaesst, laesst
+  // ihn hier liegen - an einer Stelle statt an sieben, und damit ohne
+  // die Frage, ob eine davon vergessen wurde.
+  if (next != FanState::Running) kick_until_ms_ = 0;
   state_ = next;
   status_.state = next;
   log_.info(std::string("state.") + toString(next),
@@ -205,7 +210,25 @@ CommandResult FanController::start(uint32_t t_ms) {
     }
   }
   speed_ramp_.reset(0.0f);
-  throttle_ramp_.reset(0.0f);
+  // Anlaufstoss: Der Regler des BULLET 4108-320 laesst den Motor erst
+  // ab rund 11 % Gas anlaufen (Messung ohne Laufrad). Eine Rampe, die
+  // bei 0 beginnt, verbringt die erste Sekunde im Totband - der Motor
+  // steht, der Regler brummt, und wer zusieht, haelt es fuer einen
+  // Fehler. Darum beginnt die Rampe bei der Anlaufschwelle, und diese
+  // wird kurz gehalten (kickUntil), bis der Motor wirklich dreht.
+  //
+  // Nur dann, wenn ueberhaupt gefahren werden soll: Bei Gas 0 bleibt
+  // auch der Stoss aus.
+  const bool will_run = (mode_ == ControlMode::Speed)
+                            ? (status_.n_target_rpm > 0.0f)
+                            : (throttle_request_ >= cfg_.limits.throttle_min_run_pct);
+  if (will_run && cfg_.limits.throttle_start_pct > 0.0f) {
+    throttle_ramp_.reset(cfg_.limits.throttle_start_pct);
+    kick_until_ms_ = t_ms + cfg_.limits.throttle_start_kick_ms;
+  } else {
+    throttle_ramp_.reset(0.0f);
+    kick_until_ms_ = 0;
+  }
   overspeed_offset_pct_ = 0.0f;
   pid_.reset(0.0f);
   safety_.reset(t_ms);
@@ -247,6 +270,7 @@ CommandResult FanController::clearFault(uint32_t t_ms) {
   throttle_out_ = 0.0f;
   speed_ramp_.reset(0.0f);
   throttle_ramp_.reset(0.0f);
+  kick_until_ms_ = 0;
   pid_.reset(0.0f);
   safety_.reset(t_ms);
   toState(FanState::Locked, t_ms);
@@ -350,7 +374,13 @@ CommandResult FanController::setThrottleSetpoint(float pct, uint32_t t_ms) {
                                                  : cfg_.limits.n_nominal_rpm) +
                                  " 1/min)");
   }
-  throttle_request_ = std::min(std::max(pct, 0.0f), max_pct);
+  // Totband: Zwischen 0 und dem Mindestgas gibt es keinen Betrieb,
+  // dort steht der Motor (gemessen: Weiterlauf bis 10 %). So ein Wunsch
+  // wird deshalb als "aus" verstanden und nicht als "ganz langsam" -
+  // sonst stuende in der Anzeige ein Gaswert, waehrend die Welle steht.
+  const float want = std::min(std::max(pct, 0.0f), max_pct);
+  throttle_request_ =
+      (want < cfg_.limits.throttle_min_run_pct) ? 0.0f : want;
   return CommandResult::accept();
 }
 
@@ -576,7 +606,19 @@ float FanController::update(const SensorSnapshot& sensors, uint32_t t_ms,
           // Rampe anhalten: sie darf nur noch nach unten laufen.
           target = std::min(target, throttle_ramp_.value());
         }
-        const float u_ramp = throttle_ramp_.update(target, dt);
+        float u_ramp = throttle_ramp_.update(target, dt);
+
+        // Anlaufstoss halten, bis der Motor dreht. Ohne das faellt die
+        // Rampe sofort wieder unter die Anlaufschwelle, wenn der
+        // Sollwert darunter liegt - der Motor kaeme gar nicht erst in
+        // Gang. Beim Herunterfahren gilt der Stoss nicht mehr.
+        if (!stopping && kick_until_ms_ != 0) {
+          if (static_cast<int32_t>(t_ms - kick_until_ms_) < 0) {
+            u_ramp = std::max(u_ramp, cfg_.limits.throttle_start_pct);
+          } else {
+            kick_until_ms_ = 0;
+          }
+        }
         status_.n_cmd_rpm = 0.0f;
         status_.traversing = false;
 
@@ -630,6 +672,15 @@ float FanController::update(const SensorSnapshot& sensors, uint32_t t_ms,
   const float hard_max =
       std::min(currentThrottleLimit(), Limits::kAbsMaxThrottlePct);
   throttle_out_ = std::min(std::max(throttle_out_, 0.0f), hard_max);
+
+  // Totband: Unter dem Mindestgas laeuft der Motor nicht (gemessen:
+  // Weiterlauf bis 10 %). Ein Stellwert von 4 % bewirkt nichts, sieht
+  // in der Anzeige aber nach Betrieb aus - deshalb wird daraus eine
+  // klare Null. Das gilt erst ganz am Ende, damit Rampe und Regler
+  // oben ungestoert in ihrer eigenen Groesse rechnen koennen.
+  throttle_out_ =
+      applyThrottleDeadBand(throttle_out_, cfg_.limits.throttle_min_run_pct);
+
   status_.throttle_limit_pct = hard_max;
   status_.throttle_pct = throttle_out_;
   status_.state = state_;

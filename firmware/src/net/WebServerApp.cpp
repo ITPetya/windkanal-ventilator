@@ -171,7 +171,7 @@ void WebServerApp::begin(App& app, WifiManager& wifi) {
   registerRoutes();
   server_->begin();
 
-  // --- OTA ueber espota (pio run -e esp32s3-ota -t upload) -----------
+  // --- OTA ueber espota (pio run -e esp32_stufe1-ota -t upload) ------
   ArduinoOTA.setHostname(net.hostname.c_str());
   if (!net.ota_pass.empty()) ArduinoOTA.setPassword(net.ota_pass.c_str());
   ArduinoOTA.onStart([this]() {
@@ -257,6 +257,13 @@ std::string WebServerApp::telemetryJson() {
   const SensorSnapshot& s = app_->sensors().snapshot();
 
   doc["ms"] = millis();
+  // Boot-Kennung und Laufzeit in JEDER Telemetrie. Damit erkennt die
+  // Oberflaeche einen Neustart der Steuerung sicher und sofort - und
+  // unterscheidet ihn von einer abgelaufenen Sitzung, einer
+  // abgerissenen WebSocket-Verbindung oder einem Browser, der im
+  // Hintergrund gedrosselt wurde. Die drei sehen sonst gleich aus.
+  doc["boot_id"] = app_->boot().boot_id;
+  doc["uptime_s"] = millis() / 1000u;
   doc["state"] = toString(st.state);
   doc["mode"] = toString(st.mode);
   doc["enabled"] = st.enabled;
@@ -328,6 +335,17 @@ std::string WebServerApp::statusJson() {
   doc["simulate"] = app_->sensors().simulating();
   doc["clients"] = clients();
   doc["features"] = featuresJson();
+
+  // Startgrund auch im Status: Nach einem Neustart holt sich die
+  // Oberflaeche als erstes /api/status - sie soll dort sofort sagen
+  // koennen, WARUM sie neu anmelden musste.
+  JsonObject boot = doc["boot"].to<JsonObject>();
+  boot["id"] = app_->boot().boot_id;
+  boot["cause"] = app_->boot().code();
+  boot["text"] = app_->boot().text();
+  boot["suspicious"] = app_->boot().suspicious();
+  boot["restarts"] = app_->boot().restarts_since_power_on;
+  boot["supply_suspect"] = app_->boot().looksLikeSupplyProblem();
 
   JsonArray b = doc["blocked"].to<JsonArray>();
   for (const BlockedRange& r : app_->config().blocked.all()) {
@@ -405,9 +423,21 @@ std::string WebServerApp::infoJson() {
   net["text"] = wifi_->describe();
 
   doc["stage"] = d.build_stage;
+  doc["build_env"] = Features::buildEnv();
   doc["features"] = featuresJson();
   doc["throttle_limit_pct"] = app_->config().throttleLimitPct(false);
   doc["throttle_limit_test_pct"] = app_->config().throttleLimitPct(true);
+
+  // --- Start und Laufzeit -------------------------------------------
+  // Hierher schaut, wer wissen will, warum die Sitzung weg war.
+  JsonObject boot = doc["boot"].to<JsonObject>();
+  boot["id"] = app_->boot().boot_id;
+  boot["cause"] = app_->boot().code();
+  boot["text"] = app_->boot().text();
+  boot["suspicious"] = app_->boot().suspicious();
+  boot["restarts"] = app_->boot().restarts_since_power_on;
+  boot["supply_suspect"] = app_->boot().looksLikeSupplyProblem();
+  boot["uptime_s"] = r.uptime_s;
 
   JsonObject sen = doc["sensors"].to<JsonObject>();
   // `*_built` sagt, ob der Treiber ueberhaupt einkompiliert ist. Fehlt
@@ -560,6 +590,30 @@ void WebServerApp::registerRoutes() {
       sendJson(r, 200, producer());
     };
   };
+
+  // --- /api/alive: ohne Anmeldung ------------------------------------
+  // Der einzige Endpunkt ohne Token, und zwar aus einem Grund: Wenn die
+  // Sitzung weg ist, soll die Oberflaeche sagen koennen, WARUM. Lief
+  // die Steuerung durch, war es die Verbindung; ist die Boot-Kennung
+  // eine andere, ist der ESP32 neu gestartet - dann sind die Sitzungen
+  // im RAM mit ihm verschwunden, und "Sitzung abgelaufen" waere eine
+  // falsche Faehrte.
+  //
+  // Was hier herausgeht, ist bewusst knapp: Boot-Kennung, Laufzeit,
+  // Startgrund, Neustartzaehler. Keine Messwerte, keine Einstellungen,
+  // keine Netzdaten. Wer das Geraet im Netz sieht, weiss ohnehin, dass
+  // es laeuft.
+  srv.on("/api/alive", HTTP_GET, [this](AsyncWebServerRequest* r) {
+    JsonDocument doc;
+    doc["boot_id"] = app_->boot().boot_id;
+    doc["uptime_s"] = millis() / 1000u;
+    doc["cause"] = app_->boot().code();
+    doc["cause_text"] = app_->boot().text();
+    doc["restarts"] = app_->boot().restarts_since_power_on;
+    std::string out;
+    serializeJson(doc, out);
+    sendJson(r, 200, out);
+  });
 
   srv.on("/api/status", HTTP_GET, guarded([this] { return statusJson(); }));
   srv.on("/api/info", HTTP_GET, guarded([this] { return infoJson(); }));
@@ -783,11 +837,17 @@ void WebServerApp::registerRoutes() {
     if (LittleFS.exists("/www/index.html")) {
       r->send(LittleFS, "/www/index.html", "text/html");
     } else {
-      r->send(200, "text/plain; charset=utf-8",
-              "Die Weboberflaeche ist nicht im Flash. Einmal\n"
-              "  pio run -e esp32s3 -t uploadfs\n"
-              "ausfuehren. Die API unter /api/... und die serielle\n"
-              "Diagnosekonsole arbeiten unabhaengig davon.\n");
+      // Der Umgebungsname kommt aus der Bauvorgabe, nicht aus einer
+      // Zeichenkette hier - sonst zeigt der Hinweis nach der naechsten
+      // Umbenennung auf eine Umgebung, die es nicht gibt.
+      const std::string hint =
+          std::string("Die Weboberflaeche ist nicht im Flash. Einmal\n"
+                      "  pio run -e ") +
+          Features::buildEnv() +
+          " -t uploadfs\n"
+          "ausfuehren. Die API unter /api/... und die serielle\n"
+          "Diagnosekonsole arbeiten unabhaengig davon.\n";
+      r->send(200, "text/plain; charset=utf-8", hint.c_str());
     }
   });
 

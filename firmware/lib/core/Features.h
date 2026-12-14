@@ -73,6 +73,20 @@ struct Features {
 
   /// Nummer der Ausbaustufe aus der Build-Option, nur fuer die Anzeige.
   static int buildStage() { return WK_STAGE; }
+
+  /// Name der PlatformIO-Umgebung, aus der dieses Programm stammt.
+  ///
+  /// Hinweistexte wie "pio run -e ... -t uploadfs" haben den Namen
+  /// frueher fest einkompiliert. Nach der Umstellung von esp32s3 auf
+  /// die Ausbaustufen standen dort Umgebungen, die es nicht mehr gibt -
+  /// ein Hinweis, der in die Irre fuehrt, ist schlimmer als keiner.
+  /// Darum wird der Name hier aus der Bauvorgabe abgeleitet.
+  static const char* buildEnv() {
+    return (WK_STAGE == 1) ? "esp32_stufe1" : "esp32_stufe2";
+  }
+  static const char* buildEnvOta() {
+    return (WK_STAGE == 1) ? "esp32_stufe1-ota" : "esp32_stufe2-ota";
+  }
 };
 
 }  // namespace wk

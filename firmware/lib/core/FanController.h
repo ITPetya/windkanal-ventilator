@@ -39,6 +39,7 @@
 #include "Pid.h"
 #include "RampLimiter.h"
 #include "SafetySupervisor.h"
+#include "ThrottleCurve.h"
 #include "Types.h"
 
 namespace wk {
@@ -171,6 +172,12 @@ class FanController {
   // -1 heisst "nichts gemerkt".
   float adjust_logged_request_ = -1.0f;
   float adjust_logged_target_ = -1.0f;
+
+  /// Bis wann der Anlaufstoss gehalten wird (0 = kein Stoss aktiv).
+  /// Der Regler laesst den Motor erst ab rund 11 % Gas anlaufen; eine
+  /// Rampe aus dem Stillstand braucht deshalb einen Anstoss, der lange
+  /// genug steht.
+  uint32_t kick_until_ms_ = 0;
 
   uint32_t arming_started_ms_ = 0;
   uint32_t energized_since_ms_ = 0;

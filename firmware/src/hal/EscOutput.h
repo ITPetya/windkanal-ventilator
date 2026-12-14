@@ -1,7 +1,7 @@
 // =====================================================================
 // Servosignal fuer den integrierten Regler des BULLET 4108-320
 //
-// 50 Hz, 1000-2000 us, erzeugt vom LEDC-Hardwaretimer des ESP32-S3 mit
+// 50 Hz, 1000-2000 us, erzeugt vom LEDC-Hardwaretimer des ESP32 mit
 // 16 bit Auflösung: 20000 us / 65536 = 0,305 us je Schritt. Der Puls
 // entsteht damit vollstaendig in Hardware - eine blockierte Task oder
 // ein langer Netzwerkaufruf kann ihn nicht verzerren.

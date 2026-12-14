@@ -374,7 +374,17 @@ void run_controller_tests() {
     r.ctrl.setThrottleSetpoint(70.0f, r.t);
     r.arm_and_start();
     r.run(1.0);
-    CHECK_NEAR(r.throttle, r.cfg.ramp.up_pct_s * 1.0f, 0.5);
+    // Die Rampe beginnt NICHT bei 0, sondern bei der Anlaufschwelle:
+    // Unter rund 11 % laeuft der Motor nicht an (Messung ohne
+    // Laufrad), die Zeit darunter waere verschenkt. Nach einer Sekunde
+    // steht also Anlaufschwelle + eine Sekunde Rampe.
+    CHECK_NEAR(r.throttle,
+               r.cfg.limits.throttle_start_pct + r.cfg.ramp.up_pct_s * 1.0f,
+               0.5);
+    // Die Steigung selbst ist unveraendert.
+    const float before = r.throttle;
+    r.run(1.0);
+    CHECK_NEAR(r.throttle - before, r.cfg.ramp.up_pct_s, 0.5);
   }
 
   WK_CASE("Gasvorgabe: Drehzahlbegrenzung greift ein") {

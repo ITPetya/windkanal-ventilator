@@ -3,7 +3,7 @@
 //
 // Zweck: Die gesamte Weboberflaeche, die Zustandsmaschine, der
 // Resonanzlauf und die Abschaltungen lassen sich auf einem nackten
-// ESP32-S3 (oder dem Entwicklungsboard auf dem Schreibtisch) ohne
+// ESP32 (oder dem Entwicklungsboard auf dem Schreibtisch) ohne
 // Motor, Netzteil und Sensoren ausprobieren. Einschalten ueber
 // `sensors.simulate` in der Konfiguration oder den Schalter in der
 // Oberflaeche; der Zustand wird dort deutlich angezeigt

@@ -1658,7 +1658,7 @@ der Parameterdatei bzw. dem Pruefskript beider Staende.
 | Signalstecker | GX12-3 + GX16-8 | **eine GX12-8** (Stufe 1: Puls, GND) |
 | XT60-Befestigung | 2 Blechschrauben 2,2 | **2 M3-Senkschrauben + Muttern** |
 | Hautschaeftung | Sekundenkleber | **Sil-Poxy** (Sitz in den Kronen weiter SF 770 + 406) |
-| Steuerung | ESP32-S3 (Umstellung beschrieben, offen) | **ESP32-DevKitC V4**, Ausbaustufe 1 ohne Sensoren (Firmware-Sitzung) |
+| Steuerung | ESP32-S3 (Umstellung beschrieben, offen) | **ESP32-DevKitC V4**, Ausbaustufe 1 ohne Sensoren (Firmware umgestellt) |
 | Teilenummern | 30 | **31** (24 entfaellt, 31/32 neu) |
 | Druckmasse gesamt (alle Teile x Anzahl) | ca. 3039 g | ca. 3700 g (PETG 3440, TPU 114, SLS 146; davon Einlaufschutz 442 g) |
 | Pruefungen im Pruefskript | 96 | **125** (neu u. a. erste Schicht aller FDM-Teile, Toleranzbudget, Kennfeld) |

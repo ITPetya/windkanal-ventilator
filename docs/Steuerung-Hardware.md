@@ -331,6 +331,75 @@ gefahren wurde.
 
 ## 5. Arming des Reglers (Einschaltreihenfolge)
 
+### 5.1 Totband und Kennlinie (gemessen 14. Dezember 2026)
+
+Gemessen am BULLET 4108-320 **ohne Laufrad**:
+
+| Gas | Verhalten |
+|---|---|
+| unter 10 % | Stillstand |
+| 10 % | Weiterlauf, wenn er schon dreht |
+| 11 % | Anlauf aus dem Stillstand |
+| 35,0 % | 2400 1/min |
+| 71,5 % | 5421 1/min |
+
+Die Werte bei 15 % und 20 % waren vermutlich doppelt gezaehlt
+(Frequenzverdopplung) und sind **nicht** eingetragen - eine Kennlinie
+mit einem falschen Stuetzpunkt ist schlimmer als eine grobe, weil sie
+glaubwuerdig aussieht. Sie werden nachgeliefert.
+
+Aus den beiden gesicherten Punkten:
+
+```
+Steigung  (5421 - 2400) / (71,5 - 35,0) = 82,8 (1/min)/%
+```
+
+Daraus folgt ein wirksamer Pulsbereich von etwa **1100 bis 1900 µs**
+statt der nominellen 1000 bis 2000 µs - der Regler nutzt die Raender
+nicht.
+
+**Was die Firmware daraus macht** (`lib/core/ThrottleCurve.*`,
+`limits.throttle_min_run_pct` = 10 %, `throttle_start_pct` = 12 %):
+
+* Ein Gaswunsch zwischen 0 und 10 % bedeutet **Stopp**, nicht "ganz
+  langsam". Dort steht der Motor ohnehin; ein Stellwert von 4 % wuerde
+  in der Anzeige Betrieb vortaeuschen, waehrend die Welle steht.
+* Beim Start springt der Stellwert kurz auf **12 %** (ein Prozentpunkt
+  ueber dem gemessenen Anlaufgas, fuer Exemplarstreuung und die
+  Reibung eines montierten Laufrads) und geht dann auf den Sollwert.
+  Ohne diesen Stoss verbraechte die Rampe die erste Sekunde im
+  Totband.
+* Der Schieber in der Oberflaeche kennt **0 (Aus)** und dann **ab
+  10 %** - dazwischen gibt es nichts zu stellen.
+* Die Drehzahlanzeige in Stufe 1 rechnet seitdem mit der **gemessenen
+  Kennlinie** statt mit KV und Versorgungsspannung und schreibt "aus
+  Messung ohne Last" dazu.
+
+### ⚠ Die Gasgrenze darf nicht erhoeht werden
+
+Die Gasgrenze bleibt bei **71,6 %**. Das ist der aus KV und
+Versorgungsspannung gerechnete Wert fuer die Nenndrehzahl; gemessen
+ergeben sich dort 5421 1/min, also **unter** den 5500 1/min
+Nenndrehzahl. Mit Laufrad wird es weniger. Die Grenze liegt damit auf
+der sicheren Seite.
+
+Die gemessene Kennlinie wuerde fuer 5500 1/min rund **72,5 %**
+vorschlagen - also mehr. **Sie wird deshalb bewusst nicht zur
+Festlegung der Grenze benutzt** (`Config::throttleLimitPct`, mit Test
+in `test_totband.cpp`). Eine Messung ohne Last darf eine
+Sicherheitsgrenze nicht nach oben verschieben: Mit Laufrad ist dieselbe
+Gasstellung langsamer, aber der Motor ist derselbe - und was ihn
+zerlegt, ist die Drehzahl im Leerlauf, etwa wenn das Laufrad sich
+loest.
+
+Hochgerechnet mit 82,8 (1/min)/% ergaebe **Vollgas rund 7800 1/min**.
+Das liegt weit ueber der Nenndrehzahl (5500) und ueber der
+Pruefdrehzahl (6600), fuer die das Containment ausgelegt ist. Die
+Gasgrenze ist also kein Schoenheitsfehler, sondern das, was den
+Ventilator ganz haelt.
+
+### 5.2 Einschaltreihenfolge
+
 Der integrierte Regler des BULLET 4108-320 verhaelt sich wie ein
 Modellbau-ESC: Er startet nur, wenn beim Anlegen der Betriebsspannung
 ueber mehrere Sekunden ein **gueltiges Leerlaufsignal** (1000 µs)
@@ -415,3 +484,107 @@ ist diese Datei die Quelle fuer Netzliste und Bauteilwerte.
    (`docs/Auslegungsbericht.md`, Abschnitt 9/10).
 4. Der Ueberdrehzahl-Pruefmodus (6600 1/min) wird nur mit montiertem
    Containment und aus sicherer Entfernung gefahren.
+
+---
+
+## 9. Fehlersuche Neustart
+
+Beobachtet beim ersten Motorlauf ohne Laufrad: Die Sitzung der
+Weboberflaeche lief **alle paar Sekunden** ab, dazu Meldungen "kein
+Lebenszeichen".
+
+Das war keine abgelaufene Sitzung. Eine Anmeldung gilt **12 Stunden**;
+wenn sie nach Sekunden weg ist, hat der ESP32 neu gestartet - die
+Sitzungen liegen im RAM und verschwinden mit ihm. Der naheliegende
+Verdaechtige beim Motoranlauf ist ein **Spannungseinbruch**
+(Brownout): Der Anlaufstrom des Motors zieht die 24 V kurz herunter,
+der DC/DC-Wandler folgt, und bei rund 2,8 V schaltet der ESP32 sich
+selbst ab.
+
+Seit Dezember 2026 muss man das nicht mehr erraten.
+
+### Was die Firmware von sich aus sagt
+
+| Ort | Was dort steht |
+|---|---|
+| Serielle Konsole beim Start | `Start: <Grund> (<kennung>), Neustarts seit Einschalten: <n>` |
+| Serielle Konsole, Taste `i` | dasselbe, dazu die Boot-Kennung |
+| Ereignisprotokoll | `boot.reason`, bei verdaechtigen Gruenden als **Warnung**; dazu `boot.supply` mit dem Hinweis auf die Versorgung |
+| Oberflaeche, Reiter *System* | Laufzeit, letzter Start, Neustarts seit dem Einschalten |
+| Oberflaeche, oben | Hinweisstreifen "Steuerung wurde neu gestartet (Grund: …)" |
+| `GET /api/alive` | ohne Anmeldung abrufbar: Boot-Kennung, Laufzeit, Grund, Zaehler |
+
+Der **Zaehler** ist der aussagekraeftigste Wert. Er wird im NVS
+gefuehrt und faengt nur beim echten Einschalten bei 0 an. Steht dort
+nach zehn Minuten Betrieb eine 7, liegt kein Zufall mehr vor.
+
+Moegliche Gruende und was sie bedeuten:
+
+| Grund | Kennung | Bedeutung |
+|---|---|---|
+| Einschalten | `poweron` | normal - Spannung wurde angelegt |
+| Spannungseinbruch | `brownout` | **der Verdaechtige beim Motoranlauf** |
+| Absturz im Programm | `panic` | Fehler in der Firmware, Stapelspeicher auslesen |
+| Task-Wachhund | `task_wdt` | eine Task kam nicht mehr zum Zug |
+| Neustart aus dem Programm | `sw` | gewollt, z. B. nach einem Update |
+| Reset-Taste | `ext` | jemand hat gedrueckt |
+
+### Vorgehen bei haeufigen Neustarts
+
+1. **Serielle Konsole anschliessen** und mitlesen:
+   ```bash
+   pio device monitor -b 115200
+   ```
+   Dann den Motor anfahren lassen. Die Zeile `Start: …` nach dem
+   Aussetzer nennt den Grund. Ohne Konsole geht es auch: Das
+   Ereignisprotokoll liegt im Flash und ueberlebt den Neustart
+   (Reiter *Protokoll*, oder `GET /api/events.log`).
+
+2. **Steht dort `brownout`, ist es die Versorgung.** Der Reihe nach:
+
+   * **Speist der ESP32 aus dem DC/DC-Wandler oder aus USB?** Beides
+     gleichzeitig ist keine gute Idee. Fuer die Fehlersuche ist USB
+     allein aufschlussreich: Bleibt der ESP32 dann stabil, waehrend der
+     Motor laeuft, liegt es am 24-V-Zweig.
+   * **Gemeinsame Masse.** Regler-GND und ESP32-GND muessen verbunden
+     sein, und zwar sternfoermig am Netzteil, nicht in Reihe hinter dem
+     Motorstrom (Abschnitt 6). Liegt die Signalmasse im Motorrueckstrom,
+     hebt sie sich beim Anlauf um einige hundert Millivolt an - und
+     genau das sieht der ESP32 als Einbruch.
+   * **Leitungsquerschnitt im 24-V-Zweig.** 14,6 A Dauerstrom; der
+     Anlaufstrom ist kurzzeitig hoeher. Zu duenne Leitung heisst
+     Spannungsabfall genau im Anlaufmoment.
+   * **Stuetzkondensator am Regler.** Die 470 µF/35 V aus der
+     Teileliste (E11) gehoeren **dicht an den Regler**, nicht ans
+     Netzteil. Fehlen sie, holt sich der Regler den Anlaufstrom ueber
+     die ganze Leitung.
+   * **Eigener Stuetzkondensator am DC/DC-Eingang**, z. B. 220 µF.
+     Er entkoppelt die Steuerung vom Motorzweig und ist die wirksamste
+     Einzelmassnahme, wenn alles andere stimmt.
+
+3. **Steht dort `panic` oder `task_wdt`**, ist es die Firmware und
+   nicht die Versorgung. Dann hilft der Coredump in der eigenen
+   Partition (64 kB, s. `partitions_4mb.csv`).
+
+4. **Steht dort `poweron`**, hat wirklich jemand die Spannung
+   weggenommen - Not-Aus, Netzschalter oder ein Wackelkontakt in der
+   Zuleitung.
+
+### Was NICHT auf einen Neustart hindeutet
+
+Zwei Dinge sehen in der Oberflaeche aehnlich aus und sind harmlos:
+
+* **Abgerissene WLAN-Verbindung.** Der Verbindungspunkt oben wird grau,
+  die Oberflaeche verbindet sich nach 1,5 s neu. Die Steuerung laeuft
+  durch; Laufzeit und Boot-Kennung bleiben gleich. Die Oberflaeche sagt
+  in diesem Fall ausdruecklich, dass die Steuerung durchgelaufen ist.
+* **Handy im Hintergrund.** Browser drosseln Zeitgeber in nicht
+  sichtbaren Seiten auf bis zu einmal je Minute. Das Lebenszeichen
+  bleibt dann aus, und der Ventilator faehrt nach 2 s herunter. Das ist
+  die Totmann-Funktion und richtig so. Die Oberflaeche meldet es beim
+  Zurueckkommen im Klartext, damit es nicht fuer einen Fehler gehalten
+  wird.
+
+Der Unterschied laesst sich immer an derselben Stelle ablesen: Aendert
+sich die **Boot-Kennung**, war es ein Neustart. Bleibt sie gleich, war
+es die Verbindung.

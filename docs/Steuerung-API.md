@@ -179,6 +179,8 @@ Wirkung ist im naechsten Telemetriepaket zu sehen.
 | `fault_text`, `fault_value`, `fault_limit`, `fault_sev` | | nur bei Fehler |
 | `pid` | | `{ff, p, i, d, sat}` - Anteile in % Gas |
 | `sweep_state` | | `{phase, progress, step, steps, n}` |
+| `boot_id` | | Kennung dieses Starts, aendert sich bei **jedem** Neustart |
+| `uptime_s` | s | Laufzeit seit dem Start, in Sekunden |
 
 In Stufe 1 bleiben `n_act`, `u`, `i`, `p`, `vib*` und `temp` bei 0 und
 die zugehoerigen `*_valid` bei `false`. **Diese Nullen sind keine
@@ -266,11 +268,43 @@ Die Werte stehen in `GET /api/info` als `throttle_limit_pct` und
 
 **Eine aus `thr` zurueckgerechnete Drehzahl ist keine Messung.** Wer
 sie trotzdem braucht (etwa fuer die Achsenbeschriftung eines
-Diagramms), rechnet `n ~ KV * U * thr/100` und kennzeichnet sie als
-gerechnet. Sobald die Drehzahl einmal mit einem Handgeraet gemessen
-wurde, gehoert die zugehoerige Gasstellung in
-`limits.throttle_at_nominal_pct`; dann rechnet die Firmware von dort
-aus linear weiter.
+Diagramms), nimmt die Kennlinie aus `GET /api/config` (`curve`, s.
+unten) und kennzeichnet den Wert als gerechnet. Fehlt die Kennlinie,
+bleibt `n ~ KV * U * thr/100`.
+
+### Totband und gemessene Kennlinie
+
+Seit der Messung vom 14.12.2026 (BULLET 4108-320, **ohne Laufrad**)
+kennt die Konfiguration drei weitere Werte unter `limits` und eine
+Tabelle `curve`:
+
+| Feld | Vorgabe | Bedeutung |
+|---|---|---|
+| `limits.throttle_min_run_pct` | 10,0 | Unter diesem Gas steht der Motor. Ein Gaswunsch dazwischen wird als **0 uebernommen**, nicht abgelehnt. |
+| `limits.throttle_start_pct` | 12,0 | Anlaufschwelle. Beim Start springt der Stellwert kurz hierher. |
+| `limits.throttle_start_kick_ms` | 500 | Wie lange dieser Stoss gehalten wird. |
+| `curve` | 2 Punkte | Stuetzpunkte `[{"pct":35.0,"rpm":2400.0},{"pct":71.5,"rpm":5421.0}]`, linear interpoliert. |
+
+Fuer einen Messrechner heisst das:
+
+* Ein Gaswunsch von z. B. `4.0` wird mit `{"ok":true}` quittiert,
+  fuehrt aber zu **Stillstand**. Wer eine Kennlinie faehrt, beginnt
+  bei `throttle_min_run_pct`, nicht bei 0. Die Telemetrie zeigt das
+  auch: `thr_req` steht danach auf `0`, nicht auf `4`.
+* Unmittelbar nach `start` steht fuer die Dauer von
+  `throttle_start_kick_ms` ein hoeherer Stellwert an als vorgegeben.
+  Messpunkte aus dieser halben Sekunde gehoeren nicht in die Auswertung
+  (ohnehin gilt die uebliche Einschwingzeit).
+* `curve` darf ergaenzt werden (bis 12 Punkte, aufsteigend nach `pct`,
+  doppelte `pct` werden abgewiesen). Beim Schreiben ersetzt eine
+  mitgesendete `curve` die ganze Tabelle.
+
+> **Die Kennlinie veraendert die Gasgrenze nicht.** Sie wuerde fuer
+> 5500 1/min rund 72,5 % vorschlagen - mehr als die gerechneten
+> 71,6 %. Eine Messung ohne Last darf eine Sicherheitsgrenze nicht
+> anheben; die Grenze bleibt deshalb bei 71,6 %. Hochgerechnet waeren
+> **Vollgas rund 7800 1/min**, weit ueber der Pruefdrehzahl von 6600,
+> fuer die das Containment ausgelegt ist.
 
 ---
 
@@ -367,6 +401,7 @@ Zustand nicht erlaubt, `429` Anmeldung gesperrt, `503` Steuerung belegt.
 | `GET /api/resonance` | letzter Resonanzlauf (Stufen + Baender) |
 | `GET /api/spectrum` | Amplitudenspektrum des letzten Fensters bis 1200 Hz: `amp[]`, `bin_hz`, `fs_hz` |
 | `GET /api/data.csv` | Messdaten des Ringpuffers als CSV (Download) |
+| `GET /api/alive` | **ohne Anmeldung**: `boot_id`, `uptime_s`, `cause`, `cause_text`, `restarts` |
 
 ### Befehle
 
@@ -545,6 +580,30 @@ Protokoll und wartet darauf, dass ein Mensch in der Oberflaeche wieder
 freigibt. Dass nach dem Wiederverbinden `locked` steht, ist kein Fehler
 des Clients, den er beheben soll, sondern eine Entscheidung, die nicht
 ihm gehoert.
+
+### `boot_id` mitschreiben - er unterscheidet Abbruch von Neustart
+
+Reisst die Verbindung ab, gibt es zwei sehr verschiedene Ursachen, die
+am Client gleich aussehen: Das **Netz** war kurz weg, oder die
+**Steuerung** hat neu gestartet (Spannungseinbruch beim Motoranlauf,
+Not-Aus, Absturz). Im ersten Fall lief der Versuch durch, im zweiten
+nicht - und die Messwerte danach gehoeren nicht zur selben Messreihe.
+
+Die Telemetrie fuehrt dafuer `boot_id` und `uptime_s`:
+
+* **`boot_id` unveraendert** - dieselbe Steuerung, durchgelaufen. Die
+  Luecke ist eine Netzluecke.
+* **`boot_id` anders** - Neustart. Alles davor und danach sind zwei
+  Laeufe. Was es war, steht in `GET /api/alive` (`cause`: `brownout`,
+  `panic`, `poweron`, ...) und im Ereignisprotokoll als `boot.reason`.
+
+`GET /api/alive` braucht **keine Anmeldung**. Das ist Absicht: Nach
+einem Neustart ist der Token ungueltig, und genau dann will man wissen,
+warum. Der Endpunkt liefert nur diese fuenf Felder, keine Messwerte und
+keine Einstellungen, und nimmt keine Befehle entgegen.
+
+Empfehlung: `boot_id` als Spalte in die Messdatei. Eine Zeile, die sich
+dort aendert, erklaert spaeter jeden Sprung in den Daten.
 
 ### `features` lesen, bevor gefahren wird
 

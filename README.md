@@ -630,6 +630,25 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
       Simulationsbetrieb bleibt der Reglerausgang jetzt im Leerlauf -
       vorher lief ein angeschlossener Motor mit gerechneten
       Abschaltgrenzen
+- [x] Neustartdiagnose (nach dem ersten Motorlauf): Grund des letzten
+      Starts (`esp_reset_reason`) im Ereignisprotokoll, in der seriellen
+      Konsole und in der Oberflaeche, Zaehler der Neustarts seit dem
+      Einschalten im NVS, Laufzeit und Boot-Kennung in der Telemetrie.
+      Die Oberflaeche unterscheidet jetzt **Neustart**, **abgelaufene
+      Sitzung**, **abgerissene Verbindung** und **Handy im Hintergrund**
+      statt pauschal "Sitzung abgelaufen" zu melden; neuer Endpunkt
+      `GET /api/alive` (ohne Anmeldung, weil der Token nach einem
+      Neustart ungueltig ist). Vorgehen in `docs/Steuerung-Hardware.md`
+      Abschnitt 9 "Fehlersuche Neustart"
+- [x] Totband und Gas-Drehzahl-Kennlinie aus der Messung vom 14.12.2026
+      (BULLET 4108-320 ohne Laufrad): Mindestgas 10 % und Anlaufschwelle
+      12 % in der Konfiguration, Gaswunsch im Totband bedeutet Stopp,
+      Start springt kurz auf die Anlaufschwelle, Schieber kennt 0 und
+      dann ab Mindestgas, Kennlinie als Stuetzpunkttabelle (vorbelegt
+      mit 35 % -> 2400 1/min und 71,5 % -> 5421 1/min) fuer die
+      Drehzahlanzeige. **Die Gasgrenze bleibt bei 71,6 %** - die
+      Messung ohne Last wuerde 72,5 % vorschlagen und darf eine
+      Sicherheitsgrenze nicht anheben (Vollgas waeren rund 7800 1/min)
 - [x] Ausbaustufe 1 (Rev. 5): klassisches ESP32-DevKit (4 MB, eigene
       Partitionstabelle mit zwei OTA-Slots), Not-Aus-Eingang entfernt
       (Zwischenstecker netzseitig), Gasbegrenzung aus KV und

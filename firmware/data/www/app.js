@@ -35,6 +35,59 @@ let features = {
 let featuresApplied = '';
 
 /* ---------------------------------------------------------------------
+   Neustarterkennung
+
+   Eine abgelaufene Sitzung, eine abgerissene Verbindung und ein
+   Neustart der Steuerung sehen in der Oberflaeche gleich aus: Es geht
+   nichts mehr. Sie haben aber voellig verschiedene Ursachen, und die
+   Meldung "Sitzung abgelaufen" hat beim ersten Motorlauf in die Irre
+   gefuehrt - die Anmeldung gilt 12 Stunden, verschwand aber nach
+   Sekunden. In Wahrheit startete der ESP32 neu, vermutlich wegen eines
+   Spannungseinbruchs beim Motoranlauf.
+
+   Unterschieden wird an drei Merkmalen:
+   * boot_id aendert sich      -> Steuerung neu gestartet
+   * uptime_s springt zurueck  -> dito (Rueckfall, falls boot_id fehlt)
+   * Seite war im Hintergrund  -> Browser hat das Lebenszeichen
+                                  gedrosselt, die Steuerung lief durch
+   ------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------
+   Totband und Kennlinie (gemessen 14.12.2026, ohne Laufrad)
+
+   Der Regler laesst den Motor erst ab rund 11 % Gas anlaufen und haelt
+   ihn bis 10 %. Dazwischen gibt es nichts einzustellen - der Schieber
+   springt deshalb von 0 (Aus) direkt auf das Mindestgas.
+   ------------------------------------------------------------------- */
+let minRunPct = 10;       // limits.throttle_min_run_pct
+let curvePts = [];        // Stuetzpunkte [{pct, rpm}, ...]
+
+/** Drehzahl zu einer Gasstellung - aus der gemessenen Kennlinie, sonst
+ *  aus KV und Versorgungsspannung. Gleiche Regel wie in der Firmware
+ *  (Config::estimatedRpm), damit Anzeige und Gerät dasselbe sagen. */
+function estimateRpm(pct) {
+  const p = Number(pct) || 0;
+  if (p < minRunPct) return 0;          // Totband: der Motor steht
+  if (curvePts.length >= 2) {
+    const pts = curvePts;
+    let i = 0;
+    while (i + 2 < pts.length && p > pts[i + 1].pct) i++;
+    const a = pts[i], b = pts[i + 1];
+    const span = b.pct - a.pct;
+    if (!span) return a.rpm;
+    // Ausserhalb wird mit der Steigung des Randabschnitts verlaengert -
+    // genau wie in der Firmware.
+    const v = a.rpm + (p - a.pct) * (b.rpm - a.rpm) / span;
+    return v > 0 ? v : 0;
+  }
+  return (limits.motor_kv || 320) * (limits.supply_v || 24) * p / 100;
+}
+
+let bootId = 0;           // zuletzt gesehene Boot-Kennung
+let lastUptime = 0;       // zuletzt gesehene Laufzeit in s
+let hiddenSince = 0;      // seit wann die Seite im Hintergrund ist
+let wasRunningWhenHidden = false;
+
+/* ---------------------------------------------------------------------
    Kleine Helfer
    ------------------------------------------------------------------- */
 function toast(message, kind) {
@@ -57,7 +110,11 @@ async function request(path, options) {
   if (opt.body) opt.headers['Content-Type'] = 'application/json';
   const response = await fetch(api(path), opt);
   if (response.status === 401) {
-    showLogin('Sitzung abgelaufen – bitte neu anmelden');
+    // Nicht raten, nachsehen: /api/alive braucht keine Anmeldung und
+    // sagt, ob die Steuerung durchgelaufen ist. "Sitzung abgelaufen"
+    // ist nach Sekunden nie die richtige Erklaerung - die Anmeldung
+    // gilt 12 Stunden.
+    explainLostSession();
     throw new Error('unauthorized');
   }
   const text = await response.text();
@@ -88,6 +145,57 @@ function showLogin(message) {
   if (message) { $('loginErr').textContent = message; $('loginErr').hidden = false; }
   if (ws) { try { ws.close(); } catch (e) {} ws = null; }
   stopHeartbeat();
+}
+
+/** Warum ist die Anmeldung weg? Holt /api/alive (ohne Token) und
+ *  benennt die Ursache, statt pauschal "Sitzung abgelaufen" zu sagen. */
+async function explainLostSession() {
+  // Sofort die Anmeldemaske zeigen, die Erklaerung kommt gleich nach.
+  showLogin('Verbindung verloren – wird geprüft …');
+  try {
+    const r = await fetch(api('/api/alive'), { cache: 'no-store' });
+    if (!r.ok) throw new Error('alive ' + r.status);
+    const a = await r.json();
+    const restarted = noteBootState(a);
+    if (restarted || (a.uptime_s !== undefined && a.uptime_s < 120)) {
+      // Entweder die Kennung hat gewechselt, oder die Steuerung ist
+      // erkennbar frisch hochgelaufen.
+      const grund = a.cause_text || 'unbekannt';
+      let msg = 'Steuerung wurde neu gestartet (Grund: ' + grund + ').';
+      if ((a.restarts || 0) >= 2) {
+        msg += ' Bereits ' + a.restarts + ' Neustarts seit dem Einschalten – ' +
+               'das deutet auf ein Versorgungsproblem hin ' +
+               '(Brownout beim Motoranlauf?).';
+      }
+      msg += ' Bitte neu anmelden.';
+      $('loginErr').textContent = msg;
+      banner(msg, 'bad');
+    } else {
+      // Die Steuerung laeuft durch, nur unsere Anmeldung gilt nicht
+      // mehr. Das ist der seltene, echte Fall.
+      $('loginErr').textContent =
+        'Die Steuerung läuft seit ' + fmtDuration(a.uptime_s) +
+        ' ohne Unterbrechung – die Anmeldung ist wirklich abgelaufen ' +
+        'oder wurde von einem anderen Gerät beendet. Bitte neu anmelden.';
+    }
+  } catch (e) {
+    // /api/alive nicht erreichbar: dann ist das Geraet weg (stromlos,
+    // WLAN fort, Not-Aus gedrueckt) - auch das ist eine Aussage.
+    $('loginErr').textContent =
+      'Die Steuerung antwortet nicht. Möglich: Not-Aus gedrückt, ' +
+      'Stromausfall oder WLAN weg. Sobald sie wieder antwortet, hier ' +
+      'neu anmelden.';
+  }
+}
+
+/** Sekunden als "3 h 12 min" / "45 s". */
+function fmtDuration(seconds) {
+  const s = Math.max(0, Math.round(seconds || 0));
+  if (s < 90) return s + ' s';
+  const m = Math.floor(s / 60);
+  if (m < 90) return m + ' min';
+  const h = Math.floor(m / 60);
+  return h + ' h ' + (m % 60) + ' min';
 }
 
 $('loginForm').addEventListener('submit', async (ev) => {
@@ -154,6 +262,10 @@ function connect() {
   ws.onclose = () => {
     $('connDot').classList.remove('on');
     stopHeartbeat();
+    // Beim Wiederverbinden wird die erste Telemetrie zeigen, ob die
+    // Steuerung durchgelaufen ist (noteBootState). Hier nur vermerken,
+    // dass die Verbindung ab war - sonst wirkt ein stummer Neustart
+    // wie ein WLAN-Aussetzer.
     setTimeout(() => { if (token) connect(); }, 1500);
   };
   ws.onerror = () => { $('connDot').classList.remove('on'); };
@@ -177,6 +289,43 @@ function stopHeartbeat() {
 // dann nach 2 s von selbst herunter - das ist gewollt und wird hier
 // nicht umgangen.
 window.addEventListener('pagehide', () => { stopHeartbeat(); });
+
+/* ---------------------------------------------------------------------
+   Handy im Hintergrund
+
+   Wird die Seite in den Hintergrund geschoben (anderer Tab, Bildschirm
+   aus, Anruf), drosseln Browser setInterval auf bis zu einmal je
+   Minute. Das Lebenszeichen bleibt dann aus, und die Steuerung faehrt
+   nach 2 s herunter.
+
+   Das ist die Totmann-Funktion und richtig so - wer nicht hinsieht,
+   soll den Ventilator nicht laufen lassen. Nur sieht es fuer den
+   Bedienenden aus wie ein Fehler ("er geht einfach aus"). Darum wird
+   es hier ausdruecklich benannt, sobald die Seite zurueckkommt.
+   ------------------------------------------------------------------- */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hiddenSince = Date.now();
+    wasRunningWhenHidden = (last.state === 'running' ||
+                            last.state === 'stopping');
+    return;
+  }
+  const away = Date.now() - hiddenSince;
+  hiddenSince = 0;
+  if (away < 2500) return;        // kurz genug, nichts passiert
+
+  if (wasRunningWhenHidden) {
+    const text =
+      'Diese Seite war ' + fmtDuration(away / 1000) + ' im Hintergrund. ' +
+      'Dort sendet der Browser kein Lebenszeichen, deshalb hat die ' +
+      'Steuerung den Motor heruntergefahren (Totmann-Funktion, 2 s). ' +
+      'Das ist kein Fehler.';
+    toast('Im Hintergrund – Motor heruntergefahren (Totmann)', 'warn');
+    banner(text, 'warn');
+    addEvents([{ seq: 0, level: 'warn', ms: 0, code: 'ui.hidden', text: text }]);
+  }
+  wasRunningWhenHidden = false;
+});
 
 /* ---------------------------------------------------------------------
    Ausbaustufe: ausblenden, was es nicht gibt
@@ -222,7 +371,60 @@ const STATE_TEXT = {
   running: 'läuft', stopping: 'fährt herunter', fault: 'störung'
 };
 
+/** Prueft eine Telemetrie oder /api/alive auf einen Neustart.
+ *  Gibt true zurueck, wenn die Steuerung neu gestartet ist. */
+function noteBootState(d) {
+  const id = d.boot_id || 0;
+  const up = d.uptime_s || 0;
+  // Beim ersten Mal nur merken - es gibt nichts zu vergleichen.
+  if (bootId === 0 && lastUptime === 0) {
+    bootId = id;
+    lastUptime = up;
+    return false;
+  }
+  // Die Boot-Kennung ist das verlaessliche Merkmal. Die Laufzeit dient
+  // als Rueckfall, falls eine aeltere Firmware sie nicht sendet: Eine
+  // Laufzeit, die zurueckspringt, kann nur ein Neustart sein.
+  const restarted = (id !== 0 && bootId !== 0 && id !== bootId) ||
+                    (up + 2 < lastUptime);
+  bootId = id || bootId;
+  lastUptime = up;
+  return restarted;
+}
+
+/** Meldet einen erkannten Neustart im Klartext. */
+function reportRestart(info) {
+  const grund = (info && (info.cause_text || info.text)) || 'unbekannt';
+  const n = (info && info.restarts) || 0;
+  let text = 'Steuerung wurde neu gestartet (Grund: ' + grund + ')';
+  if (n >= 2) {
+    text += ' – bereits ' + n + ' Neustarts seit dem Einschalten. ' +
+            'Das deutet auf ein Versorgungsproblem hin.';
+  }
+  toast(text, 'bad');
+  banner(text, n >= 2 ? 'bad' : 'warn');
+  // Ins Ereignisprotokoll der Oberflaeche, damit es nicht nach vier
+  // Sekunden mit dem Toast verschwindet.
+  addEvents([{
+    seq: 0, level: n >= 2 ? 'error' : 'warn', ms: 0,
+    code: 'ui.restart', text: text
+  }]);
+}
+
+/** Dauerhafter Hinweisstreifen oben (bleibt, bis er ersetzt oder
+ *  geloescht wird) - anders als der Toast, der nach 4 s geht. */
+function banner(text, kind) {
+  const el = $('banner');
+  if (!el) return;
+  if (!text) { el.hidden = true; return; }
+  el.textContent = text;
+  el.className = 'banner' + (kind ? ' ' + kind : '');
+  el.hidden = false;
+}
+
 function applyTelemetry(d) {
+  // Neustart erkennen, bevor irgendetwas angezeigt wird.
+  if (noteBootState(d) && d.boot) reportRestart(d.boot);
   last = d;
 
   $('nAct').textContent = fmt(d.n_act);
@@ -311,35 +513,40 @@ function applyTelemetry(d) {
   // Gasschieber an die gerechnete Grenze anpassen und den zugehoerigen
   // Drehzahlwert dazuschreiben - das ist die einzige Drehzahlangabe,
   // die es in Stufe 1 gibt, und sie ist gerechnet, nicht gemessen.
-  if (d.thr_limit > 0 && Number(thrSlider.max) !== Math.round(d.thr_limit * 2) / 2) {
-    thrSlider.max = Math.round(d.thr_limit * 2) / 2;
+  if (d.thr_limit > 0 && Number(thrSlider.max) !== Math.round(d.thr_limit * 10) / 10) {
+    thrSlider.max = Math.round(d.thr_limit * 10) / 10;
     $('thrScaleMax').textContent = fmt(d.thr_limit, 1);
   }
+  // Der Schieber beginnt bei 0 (Aus) und springt dann auf das
+  // Mindestgas: Dazwischen gibt es nichts zu stellen, dort steht der
+  // Motor. Siehe setThrottleFromSlider().
+  if (minRunPct > 0 && Number(thrSlider.min) !== 0) thrSlider.min = 0;
   if (!thrSlider._dragging) {
     thrSlider.value = d.thr_req;
     $('thrVal').textContent = fmt(d.thr_req, 1);
   }
-  const n_calc = (limits.n_nominal_rpm && d.thr_limit)
-    ? (d.thr_req / d.thr_limit) *
-      (d.test_mode ? limits.n_nominal_rpm * (limits.overspeed_factor || 1.2)
-                   : limits.n_nominal_rpm)
-    : 0;
+  // Drehzahl zur eingestellten Gasstellung. Seit der Messung vom
+  // 14.12.2026 aus der Kennlinie, nicht mehr aus KV - die Kennlinie
+  // kennt auch das Totband.
+  const n_calc = estimateRpm(d.thr_req);
   // Im Simulationsbetrieb geht nichts an den Regler hinaus. Das gehoert
   // dorthin, wo das Gas eingestellt wird - nicht nur oben ins Abzeichen.
   const simHint = features.simulate
     ? '<b>Simulationsbetrieb:</b> Der Reglerausgang bleibt im Leerlauf ' +
       '(1000 µs), ein angeschlossener Motor läuft nicht an. '
     : '';
+  const quelle = curvePts.length >= 2
+    ? 'aus Messung ohne Last'
+    : 'aus KV ' + fmt(limits.motor_kv || 320) + ' gerechnet';
   $('thrHint').innerHTML = simHint + (features.speed
     ? 'Diagnosebetriebsart: Sperrbereiche werden hier nicht erzwungen. ' +
       'Drehzahlbegrenzung und alle Abschaltungen bleiben wirksam.'
-    : 'Grenze <b>' + fmt(d.thr_limit, 1) + ' %</b> entspricht rechnerisch ' +
-      '<b>' + fmt(d.thr_limit > 0 ? (d.test_mode
-        ? limits.n_nominal_rpm * (limits.overspeed_factor || 1.2)
-        : limits.n_nominal_rpm) : 0) + ' 1/min</b> ' +
-      '(KV ' + fmt(limits.motor_kv || 320) + ', ohne Last gerechnet – mit ' +
-      'Laufrad wird es weniger). Aktuell etwa <b>' + fmt(n_calc) +
-      ' 1/min</b>, <i>gerechnet, nicht gemessen</i>.');
+    : 'Grenze <b>' + fmt(d.thr_limit, 1) + ' %</b> ≈ <b>' +
+      fmt(estimateRpm(d.thr_limit)) + ' 1/min</b> (' + quelle + '; ' +
+      'mit Laufrad wird es weniger). Aktuell etwa <b>' + fmt(n_calc) +
+      ' 1/min</b>, <i>gerechnet, nicht gemessen</i>. ' +
+      'Unter <b>' + fmt(minRunPct, 1) + ' %</b> steht der Motor ' +
+      '(Totband des Reglers).');
 
   // Slider nachziehen, solange der Finger nicht darauf liegt
   if (!spSlider._dragging && d.n_req > 0) {
@@ -464,24 +671,49 @@ document.querySelectorAll('.btn.preset').forEach((b) => {
 });
 
 const thrSlider = $('thrSlider');
+
+/** Bildet eine Schieberstellung auf einen fahrbaren Gaswert ab.
+ *
+ *  Zwischen 0 und dem Mindestgas gibt es keinen Betrieb - der Motor
+ *  steht dort (Totband des Reglers, gemessen). Der Schieber kennt
+ *  deshalb nur "Aus" und "ab Mindestgas". Welche der beiden Seiten
+ *  gemeint ist, entscheidet die Mitte: Wer von 20 % herunterzieht,
+ *  will ausschalten; wer von 0 hochzieht, will anfahren. */
+function snapThrottle(raw) {
+  const v = Number(raw) || 0;
+  if (v <= 0) return 0;
+  if (v >= minRunPct) return v;
+  return (v < minRunPct / 2) ? 0 : minRunPct;
+}
+
 thrSlider._dragging = false;
 thrSlider.addEventListener('pointerdown', () => { thrSlider._dragging = true; });
 thrSlider.addEventListener('pointerup', () => { thrSlider._dragging = false; });
 thrSlider.addEventListener('input', () => {
-  $('thrVal').textContent = fmt(thrSlider.value, 1);
+  const v = snapThrottle(thrSlider.value);
+  if (Number(thrSlider.value) !== v) thrSlider.value = v;
+  $('thrVal').textContent = v > 0 ? fmt(v, 1) : 'Aus';
 });
 thrSlider.addEventListener('change', () =>
-  command('throttle', { value: Number(thrSlider.value) }));
+  command('throttle', { value: snapThrottle(thrSlider.value) }));
 
 // Schrittknoepfe: 1 % ist die Schrittweite, mit der die Inbetriebnahme
-// ohne Laufrad hochtastet.
+// ohne Laufrad hochtastet. Aus dem Stillstand fuehrt der erste Schritt
+// direkt auf das Mindestgas - alles darunter bewirkt nichts.
 document.querySelectorAll('.btn.thrstep').forEach((b) => {
   b.onclick = () => {
     const max = Number(thrSlider.max);
-    const want = Math.min(Math.max(Number(thrSlider.value) +
-                                   Number(b.dataset.step), 0), max);
+    const step = Number(b.dataset.step);
+    const now = Number(thrSlider.value);
+    let want;
+    if (now <= 0 && step > 0) {
+      want = minRunPct;                 // Aus -> anfahren
+    } else {
+      want = snapThrottle(now + step);
+    }
+    want = Math.min(Math.max(want, 0), max);
     thrSlider.value = want;
-    $('thrVal').textContent = fmt(want, 1);
+    $('thrVal').textContent = want > 0 ? fmt(want, 1) : 'Aus';
     command('throttle', { value: want });
   };
 });
@@ -764,7 +996,14 @@ async function loadConfig() {
   const cfg = await request('/api/config');
   pidInfo = { blade_count: cfg.sensors.blade_count };
   limits.motor_kv = cfg.pid.motor_kv;
+  limits.supply_v = cfg.pid.supply_v;
   limits.n_nominal_rpm = cfg.limits ? cfg.limits.n_nominal_rpm : limits.n_nominal_rpm;
+  // Totband und Kennlinie aus der Konfiguration uebernehmen - die
+  // Oberflaeche rechnet damit dasselbe wie das Geraet.
+  if (cfg.limits && cfg.limits.throttle_min_run_pct !== undefined) {
+    minRunPct = cfg.limits.throttle_min_run_pct;
+  }
+  curvePts = Array.isArray(cfg.curve) ? cfg.curve.slice() : [];
   $('rampUp').value = cfg.ramp.up_rpm_s;
   $('rampDown').value = cfg.ramp.down_rpm_s;
   $('rampTrav').value = cfg.ramp.traverse_rpm_s;
@@ -858,7 +1097,18 @@ async function loadInfo() {
     ['Netz', d.net.text],
     ['Clients', d.net.clients],
     ['Ausbaustufe', 'Stufe ' + d.stage + ' – ' +
-      (d.features.speed_control ? 'Drehzahlregelung' : 'nur Gasvorgabe')],
+      (d.features.speed_control ? 'Drehzahlregelung' : 'nur Gasvorgabe') +
+      (d.build_env ? ' (' + d.build_env + ')' : '')],
+    // Laufzeit und Startgrund stehen bewusst weit oben: Wer wegen
+    // dauernder Neuanmeldungen hier nachsieht, soll nicht scrollen.
+    ['Laufzeit', fmtDuration(d.boot ? d.boot.uptime_s : 0)],
+    ['Letzter Start', d.boot
+      ? d.boot.text + (d.boot.suspicious ? ' ⚠' : '')
+      : '–'],
+    ['Neustarts seit Einschalten', d.boot
+      ? (d.boot.restarts + (d.boot.supply_suspect
+          ? ' – Versorgung prüfen (DC/DC, Masse, Querschnitt)' : ''))
+      : '–'],
     ['Gasgrenze', fmt(d.throttle_limit_pct, 1) + ' % normal, ' +
       fmt(d.throttle_limit_test_pct, 1) + ' % im Prüfmodus'],
     ['I²C', d.sensors.i2c_hz ? (d.sensors.i2c_hz / 1000) + ' kHz' : 'nicht benutzt'],

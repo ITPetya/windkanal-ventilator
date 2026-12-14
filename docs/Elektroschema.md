@@ -243,5 +243,13 @@ Meldung) ist mit diesem Nachtrag hinfaellig. Noetig sind:
 | `docs/Steuerung-API.md` | Felder fuer Strom/Spannung, Vibration und Temperatur in Stufe 1 als "nicht verfuegbar" kennzeichnen |
 
 `docs/Steuerung-Hardware.md` Abschnitt 1 ist auf diesen Stand gebracht;
-die Pinbelegung dort (Abschnitt 2) beschreibt noch den ESP32-S3 und wird
-mit der Firmware-Umstellung ersetzt.
+die Pinbelegung dort (Abschnitt 2) ist inzwischen auf das klassische
+ESP32-DevKitC V4 umgestellt und gilt.
+
+**Stand:** Die Umstellung ist erledigt. Die Umgebungen heissen
+`esp32_stufe1` (Vorgabe) und `esp32_stufe2`, dazu `-ota` fuer das
+Update ueber WLAN. Die Partitionstabelle ist `partitions_4mb.csv` mit
+zwei OTA-Slots je 1792 kB und 384 kB LittleFS. Abweichend vom Vorschlag
+oben laeuft der DS18B20 auf **GPIO27** (nicht 4) und der ADXL345 ueber
+**I2C** (nicht SPI) - massgeblich ist Abschnitt 4.1 dieses Dokuments,
+weil dort die Buchse beschrieben ist.
