@@ -1041,6 +1041,26 @@ def build(R):
              (f"Ohne Auswuchten waere die Unwucht {f(U_sch / U_per, 1)}-mal zu gross: statisches Auswuchten vor "
               "jedem Erstlauf ist Pflicht (Montageanleitung Abschnitt 5). Danach Restunwucht <= U_zul, "
               f"Fliehkraft <= {f(F_u, 2)} N.") if U_sch > U_per else "Auswuchten nicht zwingend.")
+    # Rev. 10 Nachtrag: Hall-Magnet im Rotoradapter 05 (Entscheidung vor der SLS-Bestellung, nicht umgesetzt)
+    from scripts import _hallmagnet as HMm
+    hm = HMm.rechnung()
+    HMp = P.HALL_MAGNET
+    k.nachweis("Hall-Magnet: Unwucht der Varianten (Rev. 10 Nachtrag)", "Welche Unwucht bringen 2 Magnete "
+               "gegenueber oder 1 Magnet nahe der Achse, und welche Variante passt zum Sensor in der Statornabe?") \
+        .g('m_"M"', hm["m_mag"] * 1000, "mg", f"Magnet Ø{f(HMp['d'], 0)} x {f(HMp['h'], 0)} NdFeB", 0) \
+        .g('r_"R"', hm["r_ring"], "mm", "Magnetring 05", 1).g('r_"A"', HMp["r_achse"], "mm", "nahe der Achse", 1) \
+        .g('Delta m', HMp["mass_tol"] * 100, "%", "Magnet; dazu Kleber 2 mg", 0, annahme=("Massenstreuung Magnet 3 %, Kleber 2 mg", "Toleranz Ø/Hoehe +-0,05 mm")) \
+        .such("Unwucht je Variante, Anteil an U_zul (G 6.3)") \
+        .formel('U_"B" = m_"M" r_"A" , quad U_"A" = sqrt(2 ((Delta m r_"R")^2 + (m_"M" Delta r)^2 + (m_"M" r_"R" Delta phi)^2))', "Bericht") \
+        .ein(f'U_"B" = {v(hm["m_mag"], 4, "g")} dot {v(HMp["r_achse"], 0, "mm")} = {v(hm["var"]["B"]["u_nenn"], 2, "g mm")} , quad '
+             f'U_"A" = {v(hm["var"]["A"]["u_ges"], 2, "g mm")}') \
+        .erg(f'U_"A"/U_"zul" = {v(hm["var"]["A"]["anteil_g63"] * 100, 1)} "%" , quad U_"B"/U_"zul" = {v(hm["var"]["B"]["anteil_g63"] * 100, 1)} "%"') \
+        .bew("Empfehlung: 2 Magnete gegenueber (<= 10 % U_zul)", hm["var"]["A"]["anteil_g63"] <= 0.10,
+             f"Beide Varianten sind klein gegen U_zul = {f(hm['u_zul'][6.3], 2)} g·mm; 1 Magnet am Ring ohne Ausgleich waere "
+             f"{f(hm['var']['0']['anteil_g63'] * 100, 0)} %. 1 Magnet nahe der Achse braucht einen Sensor auf r "
+             f"{f(HMp['r_achse'], 0)} mm, der Sensor sitzt aber im freigegebenen Stator-Heckmodul bei r {f(hm['r_sensor'], 1)} mm. "
+             f"Taschen Ø{f(hm['tasche'][0], 1)} x {f(hm['tasche'][1], 1)} mm (aufreiben 2,05), Wand {f(hm['wall'], 1)} mm, Feld am "
+             f"Sensor ca. {f(hm['b_mt'], 0)} mT (Schaltpunkt <= {f(HMp['sensor_bop_mt'], 0)} mT). Magnete vor dem Auswuchten einkleben.")
     dmp = sw["damper"]
     skn = sw["skin"]
     k.tabelle(f"Steifigkeiten der Entkopplung (scripts/schwingung.py, Silikon-E-Modul nach {Q('Gent')})", ["Element", "Steifigkeit"], [
@@ -1324,6 +1344,24 @@ def build(R):
                    f"erste Schicht >= {f(P.PRINT_FDM['min_bed_width'], 1)} mm breit; SLS <= {f(P.PRINT_SLS['bbox_max'][0], 0)} mm, "
                    f"Mindestwand {f(P.PRINT_SLS['min_wall'], 1)} mm. Allgemeintoleranzen {Q('ISO2768')}.",
               breiten="nr")
+    # Rev. 10 Nachtrag: Dichtnut mit 45-Grad-Dach (Variante fuer die Veroeffentlichung, scripts/varianten_export.py)
+    from scripts import varianten_export as VEm
+    vr = VEm.rechnung()
+    SD = P.SEAL_DACH
+    v1 = vr[0]
+    k.nachweis("Dichtnut stuetzfrei: 45-Grad-Dach statt flacher Decke (Variante, Rev. 10 Nachtrag)",
+               "Dichtet das Band 5 x 3 auch in einer Nut mit Dach, die beim Drucken nach unten offen liegt?") \
+        .g("b x h", 5.0, "mm", "Band 5 x 3 (Moosgummi)", 0).g('h_"W"', SD["wall_d"], "mm", "senkrechte Wand", 1) \
+        .g('c_"min"', SD["c_min"] * 100, "%", "dichtet ab", 0, annahme=("Moosgummi dichtet ab 20 % Verpressung, bis 70 %", "Herstellerbereich, geschlossenzellig")) \
+        .such("Verpressung ueber die Bandbreite, Breite der Dichtringe") \
+        .formel('h(x) = min(h_"W" + (b_"N"/2 - abs(x)) tan 45 "°", t - s_"min") , quad c(x) = (3 - h(x))/3', "Bericht") \
+        .ein(f'"01:" h_"max" = {v(v1["prof"]["top"], 2, "mm")} ("Spitzdach") , quad "16:" h_"max" = {v(vr[1]["prof"]["top"], 2, "mm")} ("gestutzt, Bruecke" {v(vr[1]["prof"]["bridge"], 1, "mm")})') \
+        .erg(f'c_"Rand" = {v(v1["mitte"]["c_max"] * 100, 0)} "%" ("verrutscht" {v(v1["schief"]["c_max"] * 100, 0)} "%") , quad '
+             f'"Ring je Seite" >= {v(min(min(x["schief"]["w_ring"]) for x in vr), 2, "mm")}') \
+        .bew(f"c <= {f(SD['c_max'] * 100, 0)} %, Ring >= {f(SD['w_ring_min'], 2)} mm je Seite", all(x["ok"] for x in vr),
+             "Nach unten offene Dichtnuten: Einlaufmodul 01 vorn (freigegeben, bleibt flach; Variante nur fuer den Nachbau) "
+             "und Aderkrone 16. Die flache Nut verpresst das Band ueberall 50 %, die Dachnut an beiden Raendern bis 58 % "
+             "und dichtet als zwei geschlossene Ringe. Dateien: varianten/dichtnut_dach/.")
 
     # ======================================================================
     # Rev. 7: Austrittsdiffusor

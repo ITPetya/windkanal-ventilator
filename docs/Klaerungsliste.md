@@ -1,9 +1,9 @@
 # Klärungsliste
 
-Stand 14.12.2026, Rev. 10. Was noch gemessen, entschieden oder geliefert werden muss, und welche Teile daran hängen.
+Stand 14.12.2026, Rev. 10 (mit Nachtrag: Dichtnut-Variante, Hall-Magnet, SLS-Übersicht). Was noch gemessen, entschieden oder geliefert werden muss, und welche Teile daran hängen.
 
 Rev. 10 hat die Messwerte vom 14.12.2026 eingearbeitet (Auslegungsbericht Abschnitt 21). Erledigte Punkte stehen
-unten in Abschnitt F. Freigegebene Teile waren davon nicht betroffen.
+unten in Abschnitt G. Freigegebene Teile waren davon nicht betroffen.
 
 ## A. Messen am Motor (BULLET 4108-320)
 
@@ -34,21 +34,35 @@ unten in Abschnitt F. Freigegebene Teile waren davon nicht betroffen.
 |---|---|---|
 | D1 | Hand-Auslass (Diffusor) mit Flansch nach FLANGE_DIFFUSOR | 14 Klemmring Diffusor, 16 Aderkrone Diffusor |
 | D2 | Prüfstück 13 von Xometry: welcher Schlitz passt (0,08 / 0,125 / 0,18 mm) | 03 Nabe, 04 Schaufeln (SLS) |
-| D3 | Stufe 2 Drehzahlmessung: Magnet(e) in der Nabe (zwei gegenüber oder Magnet plus Gegengewicht) oder optischer Sensor. **Vor der SLS-Bestellung entscheiden**, weil die Nabe Taschen bekäme. | 03 Nabe |
+| D3 | Stufe 2 Drehzahlmessung: Lage der Hall-Magnete. **Vor der SLS-Bestellung entscheiden.** Gerechnet (Rev. 10, Bericht 22.2): **Empfehlung 2 Magnete Ø2 x 2 gegenüber im Magnetring von 05** (r 28 mm, vor der Hall-Tasche in 06 bei r 27,1), gleich gepolt (Südpol zum Sensor), 2 Pulse je Umdrehung; Restunwucht 0,14 g·mm = 5 % von G 6.3. Taschen Ø2,0 x 2,2 mm im CAD (heute Ø2,1 x 2,0), nach dem Druck mit 2,05 aufreiben, Wand zum Ring 1,0 mm. 1 Magnet nahe der Achse (r 5): 0,25 g·mm, braucht aber einen Sensor auf r 5 - dort ist keiner möglich (Tasche im freigegebenen 06 bei r 27,1). Die Nabe 03 braucht dann keine Taschen. Magnete vor dem Auswuchten einkleben. | 03 Nabe (keine Taschen), 05 Rotoradapter (Taschenmaß), Firmware (2 Pulse/U) |
 | D4 | Klopftest am montierten Ventilator | 18 Dämpfer |
 | D5 | Containmentblech: Material (S235JR geölt/lackiert oder verzinkt) | H1 |
 | D6 | Handteile Einlauf, Kammer, Düse neu als Volumenkörper (STEP und STL aus dem Bauteil, nicht aus der Zeichnung) exportieren; Messstrecke, Auslass, Versuchskammer zeichnen | Windkanal |
 | D7 | Fußplatte 21 und Prüfteil 30 als gedruckt bestätigen | Bauteilstatus |
 | D8 | Glockenschrauben: Einschraubtiefe 7,0 mm (2,3 d, 1 mm Reserve zum 8-mm-Gewindegrund) bestätigen oder 7,5 mm (2,5 d, Reserve 0,5 mm) wählen | 05 Rotoradapter (nur Senkungstiefe) |
 | D9 | Flash-Anschluss / Reverse-Schalter: Zugang nur vor dem Einbau oder bei abgenommenem Laufrad (Fenster in 07 sind nicht möglich, Bericht 21.3) – so akzeptiert? | 05, 07 |
+| D10 | Dichtnut mit 45-Grad-Dach (Variante, `varianten/dichtnut_dach/`): für die eigene Aderkrone 16 (noch nicht gedruckt) übernehmen? Gestutztes Dach, Brücke 3,5 statt 5,5 mm, dichtet (Bericht 22.1). Teil 01 bleibt freigegeben mit flacher Nut. | 16 Aderkrone Diffusor |
 
-## E. Wer was danach macht
+## E. Was fehlt bis zur SLS-Bestellung 03 / 04 / 05 / 12 / 13
+
+| Teil | Stand | Fehlt noch | Wer / wie |
+|---|---|---|---|
+| 12 Prüfstück Schaufelfuß | freigegeben, laut Bauteilstatus bei Xometry | Bestellstatus bestätigen (bestellt oder noch offen); danach nur Lieferung und Probe | Bestellung |
+| 13 Prüfstück Nabensegment | freigegeben, laut Bauteilstatus bei Xometry | wie 12; das Ergebnis (welcher Schlitz passt) ist **D2** und Voraussetzung für 03 und 04 | Bestellung, dann Probe |
+| 03 Nabe | konstruiert, Motormaße eingearbeitet | **D2** Schlitzspiel (0,08 / 0,125 / 0,18 mm) aus 13 eintragen (`BLADE_ROOT["clearance_per_side"]`); **D3** Magnete: mit der Empfehlung (in 05) bleibt die Nabe ohne Taschen; dann freigeben | nach Prüfstück 13 |
+| 04 Schaufel Rotor (9 + Ersatz) | konstruiert | **D2** wie 03 (Fuß passend zur Nut); Stückzahl mit Ersatz festlegen (Vorschlag 9 + 2) | nach Prüfstück 12/13 |
+| 05 Rotoradapter | konstruiert (Rev. 10: M3 x 16, 7,0 mm) | **D8** Einschraubtiefe 7,0 oder 7,5 mm; **D3** Taschenmaß Ø2,0 x 2,2 umsetzen (heute Ø2,1 x 2,0); **D9** Zugang Flash/Reverse bestätigen; dann freigeben | Entscheidungen D3, D8, D9 |
+| alle | | nach den Entscheidungen `generate_all.py`, Prüfskript ohne Fehler, Freigabe (`scripts/druckfreigabe.py`), Angebot PA12 nach ISO 2768-f mit den STEP-Dateien; Bauraum je Teil <= 100 mm (geprüft) | |
+
+Reihenfolge: 12/13 liefern -> D2 eintragen; D3, D8, D9 entscheiden -> 03, 04, 05 erzeugen, prüfen, freigeben -> bestellen.
+
+## F. Wer was danach macht
 
 - A3, B5a, B6a, C2a–C2c: Werte eintragen (`params/parameters.py`), `python scripts/generate_all.py`; danach Freigabe von 07, 22 (bzw. 40), 23, 28 und Bestellung SLS 03, 04, 05.
 - B1: nach dem Druck von Platte 15 `INLET["panel_t"]` setzen.
-- D2, D3, D8: vor der SLS-Bestellung.
+- D2, D3, D8, D9: vor der SLS-Bestellung (Übersicht Abschnitt E).
 
-## F. Erledigt (Rev. 10, gemessen 14.12.2026)
+## G. Erledigt (Rev. 10, gemessen 14.12.2026)
 
 | Nr | Ergebnis | Folge |
 |---|---|---|

@@ -1982,3 +1982,56 @@ vernachlässigbar). Beide Teile passen verschachtelt (282 x 109 mm) neben 9
 Hautstreifen 38,2 x 467 auf die Platte 500 x 500. Zuschneideschablone 1:1:
 `docs/pdf/Manschette_Schablone.pdf` (A3, A4-Kacheln mit Passkreuzen und
 100-mm-Prüfmaß, Anleitung mit Schnur und Nagel).
+
+## 22. Rev. 10 Nachtrag: Dichtnut stützfrei, Hall-Magnet, Weg zur SLS-Bestellung
+
+**22.1 Dichtnuten mit 45-Grad-Dach (Variante).** Alle Dichtnuten 5,5 x 1,5 mm für das Band 5 x 3:
+
+| Teil | Nut | beim Druck | Status |
+|---|---|---|---|
+| 01 Einlaufmodul | vorn, zur Aderkrone B | **unten offen** (Diffusorflansch auf dem Bett): flache Decke = Brücke 5,5 mm | freigegeben, bleibt flach |
+| 01 Einlaufmodul | hinten, zum Stator-Heckmodul | oben offen | freigegeben |
+| 16 Aderkrone Diffusor | zum Diffusorflansch | **unten offen** (Kronenflansch auf dem Bett) | konstruiert |
+| 35 Austrittsdiffusor vorn | Teilungsflansch | oben offen (Muffe auf dem Bett) | gedruckt |
+
+Für die beiden unten offenen Nuten gibt es eine Variante (`SEAL_DACH`, `scripts/_dichtnut.py`, Dateien in
+`varianten/dichtnut_dach/`): senkrechte Wand 1,0 mm, darüber ein 45-Grad-Dach. Bei 01
+(Flansch 6 mm) ist es ein Spitzdach, 3,75 mm tief, Restwand 2,25 mm. Bei
+16 (Flansch 3 mm) reicht die Dicke nicht für die Spitze; das Dach endet bei 2,00 mm
+(Restwand 1,0 mm) mit einer Brücke von 3,5 mm statt 5,5 mm.
+
+*Dichtwirkung:* In der flachen Nut ist das Band überall 50 % verpresst. In der Dachnut wird es an den Rändern
+bis 58 % verpresst (67 %, wenn es 0,25 mm aus der
+Mitte liegt); in der Mitte des Spitzdachs liegt es frei. Es dichtet als zwei geschlossene Ringe, je Seite
+mindestens 0,91 mm breit mit ≥ 20 % Verpressung (bei 16 2,50 mm).
+Annahmen: Moosgummi dichtet ab 20 % und verträgt bis 70 %; bei 300 Pa genügt ein Ring. Die Flansche liegen
+weiter satt aufeinander, die Nutöffnung (5,5 mm) bleibt gleich. Teil 01 ist freigegeben und wird nicht
+geändert; die Variante ist für den Nachbau. Für das eigene Gerät kann 16 (noch nicht gedruckt) die Variante
+übernehmen (Klärungsliste D10).
+
+**22.2 Hall-Magnet im Rotoradapter 05 (nur Rechnung).** Drehender Teil 230 g (Laufrad
+140 g + Glocke 90 g), zulässige Restunwucht nach ISO 21940-11 bei 5500 1/min:
+G 6.3 → 2,51 g·mm, G 2.5 → 1,00 g·mm. Magnet Ø2 x 2 NdFeB 47 mg.
+
+| Variante | Radius | Unwucht | Anteil G 6.3 / G 2.5 | Pulse/U | Sensor |
+|---|---|---|---|---|---|
+| A: 2 Magnete gegenüber | 28 mm | 0,14 g·mm (Rest aus Streuung) | 5,4 / 13,7 % | 2 | passt (06, r 27,1) |
+| B: 1 Magnet nahe der Achse | 5 mm | 0,25 g·mm | 10,1 / 25,5 % | 1 | nicht möglich |
+| C: 1 Magnet + Gegengewicht | 28 mm | 0,16 g·mm | 6,2 / 15,7 % | 1 | passt |
+| zum Vergleich: 1 Magnet ohne Ausgleich | 28 mm | 1,42 g·mm | 56 / 142 % | 1 | passt |
+
+Restunwucht aus Massenstreuung (3 % + 2 mg Kleber), Lage radial ±0,15 mm und ±0,5° (quadratisch addiert).
+Von der Unwucht her sind A und B gleichwertig klein. B scheitert am Sensor: Die Hall-Tasche sitzt im
+freigegebenen Stator-Heckmodul 06 bei r 27,1 mm vor dem Magnetring. Nahe der Achse liegen vor dem
+Rotoradapter Nabe und Spinner, dahinter der Motor; dort gibt es keinen stehenden Platz für einen Sensor.
+
+**Empfehlung A:** 2 Magnete gegenüber im Magnetring von 05, gleich gepolt (Südpol zum Sensor, DRV5023
+unipolar), 2 Pulse je Umdrehung (die Firmware zählt 2 Pulse/U). Taschen im CAD **Ø2,0 x
+2,2 mm** (heute Ø2,1 x 2,0), nach dem SLS-Druck mit Bohrer 2,05 aufreiben; Wand zum Ring
+1,0 mm (SLS-Mindestwand). Der Magnet bleibt 0,2 mm hinter der Stirn, Abstand zum Sensor
+1,7 mm, Feld ca. 37 mT (Schaltpunkt ≤ 12 mT). Magnete vor dem Auswuchten
+(Montageanleitung Abschnitt 5) einkleben; das Auswuchten gleicht dann auch die Reststreuung aus. Die Nabe 03
+braucht keine Taschen. Nicht umgesetzt; Entscheidung D3.
+
+**22.3 Weg zur SLS-Bestellung.** Übersicht in der Klärungsliste, Abschnitt E: 12/13 liefern, D2 eintragen;
+D3, D8, D9 entscheiden; 03, 04, 05 erzeugen, prüfen, freigeben, bestellen.

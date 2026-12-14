@@ -62,7 +62,9 @@ def build():
     # vorn zur Aderkrone B, hinten zum Stator-Heckmodul (neben dem Zentrierbund)
     SE = P.SEAL
     g0, g1 = P.seal_groove_radii(FL["pcd"], FAST["clearance_hole_d"])
-    model = model.cut(cq.Workplane("XY").circle(g1).circle(g0).extrude(SE["groove_d"]))
+    # Rev. 10 Nachtrag: vorn liegt die Nut beim Druck unten -> Dachvariante nur mit P.SEAL_DACH["aktiv"]
+    from scripts import _dichtnut as DN
+    model = model.cut(DN.groove(g0, g1, 0.0, +1, FL["thickness"], P.SEAL_DACH["aktiv"]))
     h0, h1 = P.seal_groove_radii(MF["pcd"], FAST["insert_hole_d"])
     model = model.cut(cq.Workplane("XY").workplane(offset=A["einlauf_rear_face"] - SE["groove_d"])
                       .circle(h1).circle(max(h0, MF["spigot_d"] / 2.0)).extrude(SE["groove_d"]))

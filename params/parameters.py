@@ -786,6 +786,20 @@ CONTAINMENT_HAND = dict(
 # Einlauf/Stator-Heckmodul). Nut innerhalb des Lochkreises, >= 1 mm zu den
 # Bohrungen (auch Einsatzbohrungen und Stifte). Verpressung 3 -> 1,5 mm (50 %).
 SEAL = dict(tape=(5.0, 3.0), groove_w=5.5, groove_d=1.5, hole_margin=1.0)
+# Rev. 10 Nachtrag: stuetzfrei druckbare Dichtnut (nur Variante fuer die Veroeffentlichung, scripts/_dichtnut.py,
+# Ausgabe varianten/dichtnut_dach/). Gilt fuer Nuten, die beim Drucken nach unten offen liegen (01 vorn, 16).
+# Freigegebene Teile bleiben mit flacher Nut (aktiv=False).
+SEAL_DACH = dict(
+    aktiv=False,
+    wall_d=1.0,               # mm, senkrechte Nutwand bis zum Dachansatz (Verpressung am Bandrand 58 %)
+    angle_deg=45.0,           # Dachneigung zur Flaeche (stuetzfrei)
+    rest_min=1.0,             # mm, Restwand hinter der Nut; reicht der Flansch nicht, wird das Dach gestutzt
+    c_min=0.20,               # Verpressung, ab der das Band dichtet (geschlossenzelliges Moosgummi, ANNAHME)
+    c_max=0.70,               # groesste zulaessige Verpressung (Herstellerbereich 25-70 %, ANNAHME)
+    w_ring_min=0.75,          # mm, je Bandseite mindestens so breit mit c >= c_min, auch bei 0,25 mm seitlich verrutschtem
+                              #    Band (zwei geschlossene Dichtringe; einer allein dichtet 300 Pa)
+    band_offset=0.25,         # mm, unguenstigste seitliche Lage des Bands in der 5,5-mm-Nut
+)
 
 
 def seal_groove_radii(pcd, hole_d):
@@ -1988,6 +2002,23 @@ def windkanal_verluste(q=Q_DESIGN, rho=RHO_LUFT):
 
 
 # Auswuchten (Kapitel 10): Guete nach ISO 21940-11, Ventilatoren ISO 14694
+# Rev. 10 Nachtrag: Hall-Magnet im Rotoradapter 05 - nur Rechnung fuer die Entscheidung vor der SLS-Bestellung
+# (scripts/_hallmagnet.py, Klaerungsliste D3). Teil 05 bleibt unveraendert.
+HALL_MAGNET = dict(
+    d=2.0, h=2.0,             # mm, Magnet Ø2 x 2 NdFeB (N35-N52), wie die heutigen Taschen
+    rho=7.5,                  # g/cm3 NdFeB
+    mass_tol=0.03,            # relative Massenstreuung der Magnete (ANNAHME, Toleranz +-0,05 mm auf Ø und Hoehe)
+    glue_tol_g=0.002,         # g, Kleber je Tasche (ANNAHME, Tropfen Sekundenkleber/Epoxid, Streuung)
+    cw_tol=0.05,              # relative Massenstreuung eines Gegengewichts (Stahlstift abgelaengt, ANNAHME)
+    pos_tol_r=0.15,           # mm, Lage der Tasche radial (SLS ISO 2768-f + Spiel)
+    pos_tol_deg=0.5,          # Grad, Lage im Winkel
+    r_achse=5.0,              # mm, "nahe der Achse": kleinster Radius neben Mittelbohrung und Glockenschrauben
+    pocket_clear_d=0.0,       # mm: Tasche im CAD Ø2,0 = Magnet; SLS-Bohrungen fallen 0,1-0,2 mm kleiner aus, nach dem
+                              #    Druck mit Bohrer 2,05 aufreiben. Wand zum Magnetring (r 26-30) im CAD 1,0 mm (SLS-Mindestwand)
+    sensor_bop_mt=12.0,       # mT, groesster Schaltpunkt DRV5023 (Variante FA, Datenblatt); Sensor unipolar (Suedpol)
+    pocket_extra_h=0.2,       # mm, Tasche tiefer als der Magnet (Kleber, Magnet bleibt hinter der Stirn)
+)
+
 BALANCING = dict(
     grade_mm_s=6.3,              # G 6.3: Ventilatoren Kategorie BV-3 (ISO 14694), ANNAHME fuer Laborbetrieb
     blade_mass_scatter=0.01,     # relative Massenstreuung der SLS-Schaufeln (ANNAHME, 1 %)

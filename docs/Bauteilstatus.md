@@ -39,7 +39,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 13 | Prüfstück Nabensegment (SLS) | freigegeben | bei Xometry |
 | 14 | Klemmring Diffusor | konstruiert | wartet auf den Handauslass (Flansch) |
 | 15 | Klemmring Ventilator | freigegeben | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 16 | Aderkrone Diffusor (TPU) | konstruiert | wartet auf den Handauslass |
+| 16 | Aderkrone Diffusor (TPU) | konstruiert | wartet auf den Handauslass; Rev. 10 Nachtrag: Variante mit Dachnut (stützfrei) in `varianten/dichtnut_dach/`, Entscheidung D10 |
 | 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 14, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
 | 19 | Zentrierlehre | freigegeben | Platte 8 |
@@ -66,6 +66,12 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 41 | Warnschild Berstgefahr (Rev. 9) | konstruiert | flach gedruckt (gelb, Schrift schwarz per Filamentwechsel), auf H1 in der Rotorebene geklebt; Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf`; kann freigegeben werden |
 | 42-44 | Halter Schutzkontakte | konzept | `docs/Konzept_Schutzkontakte.md`, noch nicht konstruiert |
 | H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, Blech 1,0 mm S235JR oder verzinkt, Zuschnitt je 281,9 x 109 mm, Laschen beim Einbau seitlich (STEP um -90° um die Achse gedreht), nach hinten gegen den Stützkegel; Teilfuge nachgewiesen (Berechnungen Kap. 7). Vorhandenes Blech 530 x 110 reicht nur für eine Halbschale. Wünsche Nr. 12-14 in `AENDERUNGSWUENSCHE.md` |
+
+## Varianten für die Veröffentlichung (`varianten/`, Rev. 10 Nachtrag)
+
+| Variante | Status | Bemerkung |
+|---|---|---|
+| Dichtnut mit 45-Grad-Dach für 01 (vorn) und 16 | konstruiert | stützfrei druckbar; 01 Spitzdach, 16 gestutzt (Flansch 3 mm); Dichtwirkung Bericht 22.1; nicht in `druckfreigabe/` |
 
 ## Adapter für gekaufte Antriebe (`adapter/`, Rev. 9)
 

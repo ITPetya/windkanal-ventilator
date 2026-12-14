@@ -76,6 +76,8 @@ konstruktion-hand/ Handkonstruktion des Windkanals (Einlauf, Kammer, Duese,
                    in AENDERUNGSWUENSCHE.md
 adapter/           Adapter fuer gekaufte Antriebe: windkanal_adapter.scad (Customizer,
                    MakerWorld), Presets (JSON), STL/STEP je Preset, README
+varianten/         Varianten fuer den Nachbau (Rev. 10 Nachtrag): dichtnut_dach/ - Dichtnut
+                   mit 45-Grad-Dach (stuetzfrei) fuer 01 und 16, STL/STEP, README
 docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergleich Rev. 2
                    review/                   - Messdaten vorher/nachher (JSON) + Vergleich
                    Auslegungsbericht.md      - Rechnung, Annahmen, Pruefergebnisse
@@ -656,6 +658,9 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
       Kastendeckel 23 mit Display 4.0 TFT SPI um 18 Grad geneigt (Pfosten M3,
       Flachkabel 14-pol.); Manschette Austrittsdiffusor als Kegelmantel-Abwicklung
       mit Zuschneideschablone (`docs/pdf/Manschette_Schablone.pdf`)
+      Nachtrag: Dichtnut mit 45-Grad-Dach als Variante (`varianten/dichtnut_dach/`),
+      Hall-Magnet gerechnet (Empfehlung 2 Magnete gegenueber in 05, nicht umgesetzt),
+      Uebersicht bis zur SLS-Bestellung (Klaerungsliste Abschnitt E)
 - [x] Rev. 9: Variante **Plug and Play** (Tischnetzteil GST280A24, Steuerkasten 40,
       Sicherung F3 15 A, Nachweise Spannungsfall/Querschnitt/Erwaermung fuer beide
       Varianten), **Adapter** fuer gekaufte Antriebe (`adapter/`, 9 Presets, STL +

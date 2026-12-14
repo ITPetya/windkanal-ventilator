@@ -1,10 +1,10 @@
 {
  "revision": 10,
  "revision_label": "Rev. 10 (Messwerte Motor, Kaufteile, Display; Manschette als Kegelabwicklung)",
- "commit": "f8e3375",
- "commit_text": "f8e3375 + Aenderungen",
+ "commit": "7790b84",
+ "commit_text": "7790b84 + Aenderungen",
  "datum": "14.12.2026",
- "params_hash": "5f3adfef916a808e",
+ "params_hash": "0cb25679e8701a42",
  "kapitel": [
   {
    "nr": 1,
@@ -3310,6 +3310,56 @@
      ]
     },
     {
+     "typ": "nachweis",
+     "nr": "10.2",
+     "titel": "Hall-Magnet: Unwucht der Varianten (Rev. 10 Nachtrag)",
+     "aufgabe": "Welche Unwucht bringen 2 Magnete gegenueber oder 1 Magnet nahe der Achse, und welche Variante passt zum Sensor in der Statornabe?",
+     "gegeben": [
+      [
+       "m_\"M\"",
+       "47",
+       "mg",
+       "Magnet Ø2 x 2 NdFeB"
+      ],
+      [
+       "r_\"R\"",
+       "28,0",
+       "mm",
+       "Magnetring 05"
+      ],
+      [
+       "r_\"A\"",
+       "5,0",
+       "mm",
+       "nahe der Achse"
+      ],
+      [
+       "Delta m",
+       "3",
+       "%",
+       "Magnet; dazu Kleber 2 mg - ANNAHME"
+      ]
+     ],
+     "gesucht": "Unwucht je Variante, Anteil an U_zul (G 6.3)",
+     "formel": [
+      "U_\"B\" = m_\"M\" r_\"A\" , quad U_\"A\" = sqrt(2 ((Delta m r_\"R\")^2 + (m_\"M\" Delta r)^2 + (m_\"M\" r_\"R\" Delta phi)^2))"
+     ],
+     "quelle": "[Bericht]",
+     "einsetzen": [
+      "U_\"B\" = \"0,0471 g\" dot \"5 mm\" = \"0,24 g mm\" , quad U_\"A\" = \"0,14 g mm\""
+     ],
+     "ergebnis": "U_\"A\"/U_\"zul\" = \"5,4\" \"%\" , quad U_\"B\"/U_\"zul\" = \"10,1\" \"%\"",
+     "grenzwert": "Empfehlung: 2 Magnete gegenueber (<= 10 % U_zul)",
+     "ok": true,
+     "bewertung": "Beide Varianten sind klein gegen U_zul = 2,51 g·mm; 1 Magnet am Ring ohne Ausgleich waere 56 %. 1 Magnet nahe der Achse braucht einen Sensor auf r 5 mm, der Sensor sitzt aber im freigegebenen Stator-Heckmodul bei r 27,1 mm. Taschen Ø2,0 x 2,2 mm (aufreiben 2,05), Wand 1,0 mm, Feld am Sensor ca. 37 mT (Schaltpunkt <= 12 mT). Magnete vor dem Auswuchten einkleben.",
+     "annahmen": [
+      {
+       "text": "Massenstreuung Magnet 3 %, Kleber 2 mg",
+       "grund": "Toleranz Ø/Hoehe +-0,05 mm"
+      }
+     ]
+    },
+    {
      "typ": "tabelle",
      "titel": "Steifigkeiten der Entkopplung (scripts/schwingung.py, Silikon-E-Modul nach [Gent])",
      "kopf": [
@@ -3390,7 +3440,7 @@
     },
     {
      "typ": "nachweis",
-     "nr": "10.2",
+     "nr": "10.3",
      "titel": "Schwingungsisolation",
      "aufgabe": "Liegen alle Eigenfrequenzen weit genug unter der Drehfrequenz?",
      "gegeben": [
@@ -3429,7 +3479,7 @@
     },
     {
      "typ": "nachweis",
-     "nr": "10.3",
+     "nr": "10.4",
      "titel": "Standsicherheit (Kippen, Rutschen)",
      "aufgabe": "Kippt oder rutscht das Geraet durch Schub oder Anlaufmoment?",
      "gegeben": [
@@ -3491,7 +3541,7 @@
     },
     {
      "typ": "nachweis",
-     "nr": "10.4",
+     "nr": "10.5",
      "titel": "Not-Aus-Platte: Druck auf den Pilz (Kippen, Rutschen)",
      "aufgabe": "Kippt oder rutscht das Geraet, wenn jemand kraeftig auf den Not-Aus schlaegt?",
      "gegeben": [
@@ -4591,6 +4641,50 @@
      ],
      "fuss": "FDM: Bambu Lab P2S, Bauraum <= 240 mm, Duese 0,4 mm, erste Schicht >= 0,8 mm breit; SLS <= 100 mm, Mindestwand 1,0 mm. Allgemeintoleranzen [ISO2768].",
      "breiten": "nr"
+    },
+    {
+     "typ": "nachweis",
+     "nr": "12.1",
+     "titel": "Dichtnut stuetzfrei: 45-Grad-Dach statt flacher Decke (Variante, Rev. 10 Nachtrag)",
+     "aufgabe": "Dichtet das Band 5 x 3 auch in einer Nut mit Dach, die beim Drucken nach unten offen liegt?",
+     "gegeben": [
+      [
+       "b x h",
+       "5",
+       "mm",
+       "Band 5 x 3 (Moosgummi)"
+      ],
+      [
+       "h_\"W\"",
+       "1,0",
+       "mm",
+       "senkrechte Wand"
+      ],
+      [
+       "c_\"min\"",
+       "20",
+       "%",
+       "dichtet ab - ANNAHME"
+      ]
+     ],
+     "gesucht": "Verpressung ueber die Bandbreite, Breite der Dichtringe",
+     "formel": [
+      "h(x) = min(h_\"W\" + (b_\"N\"/2 - abs(x)) tan 45 \"°\", t - s_\"min\") , quad c(x) = (3 - h(x))/3"
+     ],
+     "quelle": "[Bericht]",
+     "einsetzen": [
+      "\"01:\" h_\"max\" = \"3,75 mm\" (\"Spitzdach\") , quad \"16:\" h_\"max\" = \"2,00 mm\" (\"gestutzt, Bruecke\" \"3,5 mm\")"
+     ],
+     "ergebnis": "c_\"Rand\" = \"58\" \"%\" (\"verrutscht\" \"67\" \"%\") , quad \"Ring je Seite\" >= \"0,91 mm\"",
+     "grenzwert": "c <= 70 %, Ring >= 0,75 mm je Seite",
+     "ok": true,
+     "bewertung": "Nach unten offene Dichtnuten: Einlaufmodul 01 vorn (freigegeben, bleibt flach; Variante nur fuer den Nachbau) und Aderkrone 16. Die flache Nut verpresst das Band ueberall 50 %, die Dachnut an beiden Raendern bis 58 % und dichtet als zwei geschlossene Ringe. Dateien: varianten/dichtnut_dach/.",
+     "annahmen": [
+      {
+       "text": "Moosgummi dichtet ab 20 % Verpressung, bis 70 %",
+       "grund": "Herstellerbereich, geschlossenzellig"
+      }
+     ]
     }
    ]
   },
@@ -5260,7 +5354,7 @@
    "bloecke": [
     {
      "typ": "tabelle",
-     "titel": "Pruefskript [Pruefskript]: 191/191 bestanden",
+     "titel": "Pruefskript [Pruefskript]: 194/194 bestanden",
      "kopf": [
       "Nr",
       "Pruefung",
@@ -6413,6 +6507,24 @@
        "Warnschild 41: Mitte in der Rotorebene, ganz auf dem Containmentblech, frei von anderen Teilen, Biegedehnung <= 1 %, Schrift >= 4 mm",
        "(z 31-127, Blech 21-130, Rotorebene 79.2; Abstand 2 mm; Dehnung 0.61 %)",
        "ja"
+      ],
+      [
+       "192",
+       "Dichtnuten: Freigabestand mit flacher Nut (01 freigegeben, unveraendert), Dachvariante nur unter varianten/dichtnut_dach fuer die nach unten offenen Nuten",
+       "(nach unten offen: 01, 16; oben offen: 01 hinten, 35)",
+       "ja"
+      ],
+      [
+       "193",
+       "Dachnut dichtet mit Band 5 x 3: Verpressung <= 70 %, je Bandseite ein Ring >= 0,75 mm mit >= 20 % (auch Band 0,25 mm verrutscht), Restwand >= 1 mm, Dateien fuer 01 und 16 erzeugt",
+       "(01: Spitzdach 3.75 tief, Rand 58/67 %, Ring 0.91 mm, Rest 2.25 mm; 16: gestutzt, Bruecke 3.5 mm 2.00 tief, Rand 58/67 %, Ring 2.50 mm, Rest 1.00 mm)",
+       "ja"
+      ],
+      [
+       "194",
+       "Hall-Magnet (Empfehlung, nicht umgesetzt): 2 Magnete Ø2 x 2 gegenueber, Restunwucht <= 10 % von G 6.3, Tasche mit >= 1,0 mm Wand zum Magnetring, Feld am Sensor >= 2 x Schaltpunkt",
+       "(U 0.14 g mm = 5.4 %; Tasche Ø2.0 x 2.2, Wand 1.00 mm; Feld ca. 37 mT bei 2.2 mm)",
+       "ja"
       ]
      ],
      "fuss": null,
@@ -6787,6 +6899,11 @@
       ],
       [
        "10",
+       "Massenstreuung Magnet 3 %, Kleber 2 mg",
+       "Toleranz Ø/Hoehe +-0,05 mm"
+      ],
+      [
+       "10",
        "TPU 68D gedruckt: E_Z 600 MPa (nominal), E_XY x 1,2 dynamisch; Silikon 40 Shore A -> E nach Gent",
        "Datenblatt TPU for AMS; Gent-Formel"
       ],
@@ -6849,6 +6966,11 @@
        "11",
        "Mini-Fit Jr. 8 A je Kontakt bei 6 Kontakten, 16 AWG",
        "Molex-Tabelle 9 A bei 2-3 Kontakten, abgemindert"
+      ],
+      [
+       "12",
+       "Moosgummi dichtet ab 20 % Verpressung, bis 70 %",
+       "Herstellerbereich, geschlossenzellig"
       ],
       [
        "13",
@@ -8182,11 +8304,11 @@
     ]
    ]
   },
-  "ok_n": 191,
-  "n_checks": 191
+  "ok_n": 194,
+  "n_checks": 194
  },
- "ok_n": 191,
- "n_checks": 191,
+ "ok_n": 194,
+ "n_checks": 194,
  "auslegung": {
   "q": 0.3,
   "dp": 250.0,

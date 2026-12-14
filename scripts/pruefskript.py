@@ -314,6 +314,46 @@ def rev9_plugplay(check, placed, solids, dist, overlap_volume):
     return dict(r=r)
 
 
+def rev10_nachtrag(check):
+    """Rev. 10 Nachtrag: Dichtnut-Variante mit Dach (nur Veroeffentlichung) und Hall-Magnet (nur Rechnung)."""
+    import pathlib as _pl
+    from scripts import _dichtnut as DN
+    from scripts import _hallmagnet as HM
+    from scripts import varianten_export as VE
+    print("\n" + "=" * 78)
+    print("13d) REV. 10 NACHTRAG: DICHTNUT MIT 45-GRAD-DACH (VARIANTE), HALL-MAGNET IM ROTORADAPTER 05")
+    print("=" * 78)
+    for n_ in DN.NUTEN:
+        print(f"  Dichtnut {n_['nr']:02d} {n_['teil']:45s} {'UNTEN offen (Bruecke 5,5 mm)' if n_['unten'] else 'oben offen'}"
+              f"  - {n_['lage']}")
+    unten = sorted({n_["nr"] for n_ in DN.NUTEN if n_["unten"]})
+    check("Dichtnuten: Freigabestand mit flacher Nut (01 freigegeben, unveraendert), Dachvariante nur unter "
+          "varianten/dichtnut_dach fuer die nach unten offenen Nuten",
+          not P.SEAL_DACH["aktiv"] and unten == [1, 16],
+          f"(nach unten offen: {', '.join(f'{x:02d}' for x in unten)}; oben offen: 01 hinten, 35)")
+    vr = VE.rechnung()
+    root = _pl.Path(__file__).resolve().parent.parent / "varianten" / "dichtnut_dach" / "stl"
+    files = sorted(f.name[:2] for f in root.glob("*_Dichtnut_Dach.stl")) if root.exists() else []
+    check("Dachnut dichtet mit Band 5 x 3: Verpressung <= 70 %, je Bandseite ein Ring >= 0,75 mm mit >= 20 % "
+          "(auch Band 0,25 mm verrutscht), Restwand >= 1 mm, Dateien fuer 01 und 16 erzeugt",
+          all(x["ok"] for x in vr) and files == ["01", "16"],
+          "(" + "; ".join(f"{x['nr']:02d}: {'Spitzdach' if x['prof']['spitz'] else 'gestutzt, Bruecke ' + format(x['prof']['bridge'], '.1f') + ' mm'}"
+                          f" {x['prof']['top']:.2f} tief, Rand {x['mitte']['c_max']*100:.0f}/{x['schief']['c_max']*100:.0f} %, "
+                          f"Ring {min(x['schief']['w_ring']):.2f} mm, Rest {x['prof']['rest']:.2f} mm" for x in vr) + ")")
+    h = HM.rechnung()
+    for k_, v_ in h["var"].items():
+        print(f"  Hall {k_}: {v_['name']:34s} r {v_['r']:4.1f} mm  U {v_['u_ges']:.3f} g mm = {v_['anteil_g63']*100:5.1f} % "
+              f"von G 6.3 ({h['u_zul'][6.3]:.2f}), {v_['anteil_g25']*100:5.1f} % von G 2.5; {v_['pulse']} Puls/U; "
+              f"Sensor {'passt (06, r 27,1)' if v_['sensor_ok'] else 'nicht moeglich (Tasche in 06 bei r 27,1)'}")
+    A = h["var"]["A"]
+    check("Hall-Magnet (Empfehlung, nicht umgesetzt): 2 Magnete Ø2 x 2 gegenueber, Restunwucht <= 10 % von G 6.3, "
+          "Tasche mit >= 1,0 mm Wand zum Magnetring, Feld am Sensor >= 2 x Schaltpunkt",
+          A["anteil_g63"] <= 0.10 and h["wall"] >= P.PRINT_SLS["min_wall"] - 1e-9 and h["b_mt"] >= 2 * P.HALL_MAGNET["sensor_bop_mt"],
+          f"(U {A['u_ges']:.2f} g mm = {A['anteil_g63']*100:.1f} %; Tasche Ø{h['tasche'][0]:.1f} x {h['tasche'][1]:.1f}, "
+          f"Wand {h['wall']:.2f} mm; Feld ca. {h['b_mt']:.0f} mT bei {h['gap'] + 0.5:.1f} mm)")
+    return dict(dichtnut=vr, hall=h)
+
+
 def fe_e_max(fe, masses):
     """Groesste Bruchstueckenergie (Schaufel oder Nabensegment bei 1,2 n), wie Berechnungen Kap. 7."""
     om = P.N_RPM_DESIGN * P.N_OVERSPEED_FACTOR * 2 * math.pi / 60.0
@@ -1229,6 +1269,7 @@ def main():
 
     rev7 = rev7_austritt(check, placed, sw, SW, dist, overlap_volume)
     rev9_plugplay(check, placed, solids, dist, overlap_volume)
+    rev10_nachtrag(check)
 
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")

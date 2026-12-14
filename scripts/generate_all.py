@@ -41,6 +41,7 @@ def main():
     run(SCRIPTS / "warnschild_pdf.py")          # docs/pdf/Warnschild_Berstgefahr.pdf
     run(SCRIPTS / "manschette_schablone.py")    # docs/pdf/Manschette_Schablone.pdf (Rev. 10)
     run(SCRIPTS / "klaerungsliste_pdf.py")      # docs/pdf/Klaerungsliste.pdf
+    run(SCRIPTS / "varianten_export.py")        # varianten/dichtnut_dach (Dichtnut mit 45-Grad-Dach)
     run(SCRIPTS / "export_viewer_assets.py")
     run(SCRIPTS / "export_simulation.py")       # Viewer-Tab "Simulation" (web/assets/simulation.json)
     run(SCRIPTS / "pruefskript.py")             # schreibt out/pruefergebnis.json

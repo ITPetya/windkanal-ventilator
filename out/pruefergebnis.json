@@ -954,6 +954,21 @@
    "name": "Warnschild 41: Mitte in der Rotorebene, ganz auf dem Containmentblech, frei von anderen Teilen, Biegedehnung <= 1 %, Schrift >= 4 mm",
    "ok": true,
    "detail": "(z 31-127, Blech 21-130, Rotorebene 79.2; Abstand 2 mm; Dehnung 0.61 %)"
+  },
+  {
+   "name": "Dichtnuten: Freigabestand mit flacher Nut (01 freigegeben, unveraendert), Dachvariante nur unter varianten/dichtnut_dach fuer die nach unten offenen Nuten",
+   "ok": true,
+   "detail": "(nach unten offen: 01, 16; oben offen: 01 hinten, 35)"
+  },
+  {
+   "name": "Dachnut dichtet mit Band 5 x 3: Verpressung <= 70 %, je Bandseite ein Ring >= 0,75 mm mit >= 20 % (auch Band 0,25 mm verrutscht), Restwand >= 1 mm, Dateien fuer 01 und 16 erzeugt",
+   "ok": true,
+   "detail": "(01: Spitzdach 3.75 tief, Rand 58/67 %, Ring 0.91 mm, Rest 2.25 mm; 16: gestutzt, Bruecke 3.5 mm 2.00 tief, Rand 58/67 %, Ring 2.50 mm, Rest 1.00 mm)"
+  },
+  {
+   "name": "Hall-Magnet (Empfehlung, nicht umgesetzt): 2 Magnete Ø2 x 2 gegenueber, Restunwucht <= 10 % von G 6.3, Tasche mit >= 1,0 mm Wand zum Magnetring, Feld am Sensor >= 2 x Schaltpunkt",
+   "ok": true,
+   "detail": "(U 0.14 g mm = 5.4 %; Tasche Ø2.0 x 2.2, Wand 1.00 mm; Feld ca. 37 mT bei 2.2 mm)"
   }
  ],
  "masses": {
@@ -2073,5 +2088,5 @@
   "collisions": 0,
   "min_gap": 3.6577392578125
  },
- "params_hash": "5f3adfef916a808e"
+ "params_hash": "0cb25679e8701a42"
 }
