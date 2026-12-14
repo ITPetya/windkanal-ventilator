@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Minimal test framework: CHECK macros and counters.
 // =====================================================================
 // Minimale Testhilfen
 //

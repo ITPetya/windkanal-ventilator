@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Release state machine: requested in the browser, confirmed at the box.
 // =====================================================================
 // ReleaseGate - Freigabe mit Bestaetigung am Geraet
 //

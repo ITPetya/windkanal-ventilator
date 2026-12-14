@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for integration.
 // =====================================================================
 // Durchgaengiger Test: Zustandsmaschine + Regelung + Messkette
 // (Streckenmodell aus Simulation.h) + Resonanzlauf + Uebernahme der

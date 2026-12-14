@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Measured throttle/speed curve and the ESC dead band.
 // =====================================================================
 // Gas-Drehzahl-Kennlinie und Totband des Reglers
 //

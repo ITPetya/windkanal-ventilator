@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Timestamped event log, the record of what the controller did.
 // =====================================================================
 // Ereignisprotokoll mit Zeitstempel
 //

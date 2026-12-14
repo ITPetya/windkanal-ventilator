@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for signal.
 // Tests fuer die Signalauswertung (RMS, Goertzel, FFT).
 #include <cmath>
 #include <vector>

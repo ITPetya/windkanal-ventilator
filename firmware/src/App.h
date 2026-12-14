@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Ties everything together: control task, sensors, release, panel, logging.
 // =====================================================================
 // Gemeinsamer Zustand der Anwendung
 //

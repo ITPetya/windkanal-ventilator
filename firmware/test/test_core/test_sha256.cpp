@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for sha256.
 // Testvektoren fuer SHA-256 (FIPS 180-4 / RFC 6234) und Passworthash.
 #include <string>
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Ties everything together: control task, sensors, release, panel, logging.
 #include "App.h"
 
 #include <Arduino.h>

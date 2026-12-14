@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for pid.
 // Tests fuer den PID-Regler.
 #include "Pid.h"
 #include "test_support.h"

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Driving a resonance run step by step.
 #include "ResonanceRunner.h"
 
 #include <algorithm>

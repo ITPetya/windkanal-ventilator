@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Serialising the event log for the web interface.
 #include <ArduinoJson.h>
 
 #include "EventLog.h"

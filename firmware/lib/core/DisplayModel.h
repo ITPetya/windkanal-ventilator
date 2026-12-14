@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// What the panel shows: status, value lines, pages, prompt.
 // =====================================================================
 // DisplayModel - was auf der Anzeige am Steuerkasten steht
 //

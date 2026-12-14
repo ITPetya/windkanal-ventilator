@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for blocked.
 // Tests fuer die Sperrbereiche.
 #include "BlockedRanges.h"
 #include "test_support.h"

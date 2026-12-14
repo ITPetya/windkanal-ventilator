@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Rate limiter: no step change ever reaches the motor.
 #include "RampLimiter.h"
 
 #include <cmath>

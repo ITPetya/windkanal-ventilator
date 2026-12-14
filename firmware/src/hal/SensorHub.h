@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Collects every sensor into one snapshot per control cycle.
 // =====================================================================
 // Messkette: fuehrt alle Sensoren zu einem SensorSnapshot zusammen
 //

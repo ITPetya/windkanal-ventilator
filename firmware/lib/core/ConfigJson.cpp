@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Reading and writing the configuration as JSON.
 // =====================================================================
 // JSON-Serialisierung der Konfiguration (ArduinoJson 7).
 // Getrennt von Config.cpp, damit die Validierung ohne JSON-Bibliothek
@@ -136,6 +138,8 @@ std::string Config::toJson(bool include_secrets) const {
   n["csv_rows"] = net.csv_rows;
   n["csv_hz"] = net.csv_hz;
   n["ui_pass_set"] = !net.ui_pass_hash.empty();
+  n["ui_pass_initial"] = net.ui_pass_initial;
+  n["language"] = net.language;
   if (include_secrets) {
     n["sta_pass"] = net.sta_pass;
     n["sta_pass2"] = net.sta_pass2;
@@ -272,6 +276,8 @@ bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) 
     net.telemetry_hz = n["telemetry_hz"] | net.telemetry_hz;
     net.csv_rows = n["csv_rows"] | net.csv_rows;
     net.csv_hz = n["csv_hz"] | net.csv_hz;
+    net.ui_pass_initial = n["ui_pass_initial"] | net.ui_pass_initial;
+    net.language = n["language"] | net.language;
   }
 
   JsonArrayConst b = doc["blocked"].as<JsonArrayConst>();

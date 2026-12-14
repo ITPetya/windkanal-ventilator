@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Driving a resonance run step by step.
 // =====================================================================
 // Ablauf des Resonanzlaufs: verbindet ResonanceSweep mit dem
 // FanController und der Messkette

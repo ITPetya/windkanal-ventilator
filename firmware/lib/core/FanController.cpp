@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// The state machine that drives the fan: ramps, limits, faults.
 #include "FanController.h"
 
 #include <algorithm>

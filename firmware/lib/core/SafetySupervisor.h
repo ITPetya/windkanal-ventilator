@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Independent safety watchdog: overspeed, overcurrent, heartbeat, sensors.
 // =====================================================================
 // Sicherheitsueberwachung
 //

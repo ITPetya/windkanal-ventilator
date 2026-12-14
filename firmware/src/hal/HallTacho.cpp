@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Hall sensor speed measurement.
 #include "HallTacho.h"
 
 #include <Arduino.h>

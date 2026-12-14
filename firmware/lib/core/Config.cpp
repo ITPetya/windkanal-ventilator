@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// All limits and settings in one place, with validation.
 #include "Config.h"
 
 #include <algorithm>
@@ -241,11 +243,34 @@ void Config::validate(std::vector<std::string>* notes) {
   clampNote(net.telemetry_hz, 1u, 25u, "telemetry_hz", notes);
   clampNote(net.csv_hz, 1u, 50u, "csv_hz", notes);
   clampNote(net.csv_rows, 100u, 20000u, "csv_rows", notes);
-  if (net.hostname.empty()) net.hostname = "windkanal";
-  if (net.ap_ssid.empty()) net.ap_ssid = "Windkanal-Ventilator";
-  if (net.ap_pass.size() < 8) {
-    net.ap_pass = "windkanal24";
-    if (notes != nullptr) notes->push_back("AP-Passwort zu kurz, Standard gesetzt");
+  if (net.hostname.empty()) net.hostname = project::deviceName();
+  if (net.ap_ssid.empty()) net.ap_ssid = project::apSsidDefault();
+
+  // Das Zugangspunkt-Passwort wird hier NICHT repariert.
+  //
+  // Bis zur Veroeffentlichung stand hier: ist es kuerzer als 8 Zeichen,
+  // setze "windkanal24". Das war der gefaehrlichste Satz in dieser
+  // Datei. Er machte jedes Geraet mit fehlendem oder zu kurzem Passwort
+  // stillschweigend zu einem Geraet mit dem Passwort, das im Quelltext
+  // auf GitHub steht - und meldete es als harmlose Anmerkung.
+  //
+  // Ein zu kurzes Passwort ist kein Wert, den man falten kann. Es ist
+  // ein fehlendes Passwort. Also wird es geleert, und der Start
+  // wuerfelt ein neues (WebServerApp::begin, Credentials.h). WPA2
+  // verlangt mindestens 8 Zeichen; mit weniger kommt der Zugangspunkt
+  // gar nicht hoch, es geht hier also nicht um Bequemlichkeit.
+  if (!net.ap_pass.empty() && net.ap_pass.size() < 8) {
+    net.ap_pass.clear();
+    if (notes != nullptr) {
+      notes->push_back(
+          "AP-Passwort zu kurz - es wird beim Start neu gewuerfelt");
+    }
+  }
+  if (net.language != "de" && net.language != "en") {
+    if (notes != nullptr && !net.language.empty()) {
+      notes->push_back("Sprache unbekannt, auf \"de\" gesetzt");
+    }
+    net.language = "de";
   }
 
   blocked.sanitize();

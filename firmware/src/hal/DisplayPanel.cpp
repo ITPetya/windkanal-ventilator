@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPI panel and touch driver (ILI9486 / ST7796S, XPT2046 / FT6x36).
 #include "DisplayPanel.h"
 
 #if WK_WITH_DISPLAY

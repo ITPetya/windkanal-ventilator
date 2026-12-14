@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// GPIO assignment, with static assertions against collisions.
 // =====================================================================
 // Zentrale Pinbelegung - ESP32-DevKitC V4 (WROOM-32, klassisch)
 //

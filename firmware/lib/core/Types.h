@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Shared enums and small value types.
 // =====================================================================
 // Grundtypen der Ventilatorsteuerung - frei von Arduino/ESP-IDF,
 // damit alles in lib/core auf dem PC getestet werden kann.

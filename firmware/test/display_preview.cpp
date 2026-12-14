@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Renders the panel to PNG files on a PC, so layout is testable without hardware.
 // =====================================================================
 // Vorschau der Anzeige - als PNG, auf dem Rechner
 //

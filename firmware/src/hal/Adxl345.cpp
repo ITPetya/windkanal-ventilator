@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// ADXL345 accelerometer over I2C (vibration, stage 2).
 #include "Adxl345.h"
 
 #include <Arduino.h>

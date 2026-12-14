@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for safety.
 // Tests fuer die Sicherheitsueberwachung: jede Abschaltbedingung einzeln.
 #include "SafetySupervisor.h"
 #include "test_support.h"

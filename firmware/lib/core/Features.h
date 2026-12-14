@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Build options: which sensors exist, which stage, which environment.
 // =====================================================================
 // Ausbaustufe: welche Messgroessen die Anlage ueberhaupt besitzt
 //

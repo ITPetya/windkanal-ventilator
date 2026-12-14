@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host test runner: registers and runs every test group.
 // =====================================================================
 // Testlaeufer fuer lib/core
 //
@@ -27,6 +29,7 @@ void run_totband_tests();
 void run_release_tests();
 void run_release_config_tests();
 void run_display_tests();
+void run_credentials_tests();
 
 int main() {
   std::printf("\n=== Unit-Tests Windkanal-Ventilatorsteuerung ===\n\n");
@@ -48,6 +51,7 @@ int main() {
   run_release_tests();
   run_release_config_tests();
   run_display_tests();
+  run_credentials_tests();
 
   std::printf("\n-----------------------------------------------\n");
   std::printf("%d Pruefungen, %d Fehler\n", wktest::checks(), wktest::failures());

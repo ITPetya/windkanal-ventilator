@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// PID controller for closed-loop speed control (stage 2).
 // =====================================================================
 // PID-Drehzahlregler mit Vorsteuerung und Anti-Windup
 //

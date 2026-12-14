@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Entry point: brings up storage, control task, panel, network.
 // =====================================================================
 // Windkanal-Axialventilator - Steuerung
 // ESP32-DevKitC V4 (WROOM-32), Arduino-Framework auf ESP-IDF 4.4
@@ -15,6 +17,8 @@
 #include <Arduino.h>
 
 #include "App.h"
+#include "Credentials.h"
+#include "ProjectInfo.h"
 #include "hal/Pins.h"
 #include "net/WebServerApp.h"
 #include "net/WifiManager.h"
@@ -29,6 +33,8 @@ WebServerApp g_web;
 
 uint32_t g_last_print_ms = 0;
 bool g_print_status = false;
+
+void resetUiPassword();   // weiter unten, braucht g_web
 
 void printHelp() {
   Serial.println(F(
@@ -47,6 +53,7 @@ void printHelp() {
       "  i        Netzwerk- und Sensordiagnose\n"
       "  e        letzte Ereignisse\n"
       "  c        Konfiguration als JSON\n"
+      "  p        Anmeldepasswort neu wuerfeln (zweimal druecken)\n"
       "  ?        diese Hilfe\n"
       "-----------------------------------------------------------\n"
       "Die Konsole ist nur fuer die Inbetriebnahme. Im Betrieb wird\n"
@@ -180,6 +187,7 @@ void handleConsole() {
     case 'c':
       Serial.println(g_app.config().toJson(false).c_str());
       return;
+    case 'p': resetUiPassword(); return;
     case '?': printHelp(); return;
     case '\r':
     case '\n':
@@ -250,6 +258,86 @@ void handleConsole() {
   }
 }
 
+/// Anmeldepasswort neu wuerfeln - fuer den Fall, dass niemand es mehr
+/// kennt.
+///
+/// Wer an dieser Konsole sitzt, hat das Gehaeuse offen und ein Kabel am
+/// ESP32. Gegen jemanden, der so weit gekommen ist, schuetzt kein
+/// Passwort mehr - also ist das hier keine Luecke, sondern der Ersatz
+/// fuer das Zuruecksetzen auf Werkseinstellungen, das es sonst braeuchte.
+///
+/// Zweimal druecken: Ein 'p', das versehentlich in ein Terminal
+/// geraet, soll niemanden aussperren.
+void resetUiPassword() {
+  static uint32_t armed_until_ms = 0;
+  const uint32_t t = millis();
+  if (armed_until_ms == 0 || static_cast<int32_t>(t - armed_until_ms) > 0) {
+    armed_until_ms = t + 5000;
+    Serial.println(F(
+        "\n  Anmeldepasswort neu wuerfeln? Dann innerhalb von 5 Sekunden\n"
+        "  noch einmal 'p' druecken. Alle Sitzungen werden beendet."));
+    return;
+  }
+  armed_until_ms = 0;
+  const std::string fresh = credentials::randomPassword(&esp_random);
+  NetConfig& net = g_app.config().net;
+  net.ui_pass_salt = g_web.newSalt();
+  net.ui_pass_hash = g_web.hashPassword(net.ui_pass_salt, fresh);
+  net.ui_pass_initial = true;
+  g_app.storage().saveConfig(g_app.config(), g_app.log());
+  g_web.forgetSessionsAfterPasswordReset(fresh);
+  g_app.log().warn("web.password_reset",
+                   "Anmeldepasswort ueber die serielle Konsole neu "
+                   "gewuerfelt", t);
+  Serial.printf(
+      "\n  Neues Anmeldepasswort: %s\n"
+      "  Beim naechsten Anmelden verlangt die Oberflaeche eine\n"
+      "  Aenderung. Bis dahin faehrt das Geraet nicht.\n\n",
+      fresh.c_str());
+}
+
+/// Die beim ersten Start gewuerfelten Zugangsdaten auf die Konsole.
+///
+/// Das ist die einzige Stelle, an der sie im Klartext erscheinen - also
+/// auffaellig, mit Rahmen, und nicht zwischen zwei Statuszeilen
+/// versteckt. Wer das Gehaeuse schon zugeschraubt hat, findet sie
+/// ausserdem auf der Anzeige.
+void printInitialCredentials() {
+  const std::string& ui = g_web.initialUiPassword();
+  const std::string& ap = g_web.initialApPassword();
+  if (ui.empty() && ap.empty()) {
+    if (g_web.passwordIsInitial()) {
+      // Geraet lief schon, Passwort aber nie geaendert. Den Klartext
+      // haben wir nicht mehr - also nicht so tun, als haetten wir ihn.
+      Serial.println(F(
+          "\n  !! Das Anmeldepasswort steht noch auf dem Erstwert vom\n"
+          "     ersten Start. Steht er nirgends mehr, hilft nur\n"
+          "     'passwort' auf dieser Konsole oder 'reset' (setzt alles\n"
+          "     zurueck und wuerfelt neu).\n"));
+    }
+    return;
+  }
+  Serial.println(F(
+      "\n"
+      "  +---------------------------------------------------------+\n"
+      "  |  ERSTER START - ZUGANGSDATEN DIESES GERAETS              |\n"
+      "  |                                                          |\n"
+      "  |  Jetzt abschreiben. Sie erscheinen NUR HIER und auf der   |\n"
+      "  |  Anzeige, und nur bis das Passwort geaendert ist.         |\n"
+      "  +---------------------------------------------------------+"));
+  if (!ap.empty()) {
+    Serial.printf("     WLAN \"%s\"\n     Passwort:  %s\n",
+                  g_app.config().net.ap_ssid.c_str(), ap.c_str());
+  }
+  if (!ui.empty()) {
+    Serial.printf("     Oberflaeche http://%s.local\n     Passwort:  %s\n",
+                  g_app.config().net.hostname.c_str(), ui.c_str());
+  }
+  Serial.println(F(
+      "\n     Beim ersten Anmelden verlangt die Oberflaeche ein neues\n"
+      "     Passwort. Bis dahin faehrt das Geraet nicht.\n"));
+}
+
 }  // namespace
 
 void setup() {
@@ -273,9 +361,13 @@ void setup() {
 
   Serial.begin(115200);
   delay(200);
-  Serial.println(F("\n\n=== Windkanal-Ventilatorsteuerung ==="));
-  Serial.printf("Firmware %s %s, Chip %s, %lu kB Flash\n", __DATE__, __TIME__,
-                ESP.getChipModel(),
+  Serial.printf("\n\n=== %s - Steuerung ===\n", project::name());
+  Serial.printf("Version %s%s  (Lizenz %s)\n", project::version(),
+                project::isBeta() ? "  *** VORABVERSION ***" : "",
+                project::license());
+  if (project::isBeta()) Serial.printf("%s\n", project::betaNoticeDe());
+  Serial.printf("Uebersetzt %s %s, Chip %s, %lu kB Flash\n", __DATE__,
+                __TIME__, ESP.getChipModel(),
                 static_cast<unsigned long>(ESP.getFlashChipSize() / 1024));
 
   Serial.printf("Ausbaustufe %d (%s)\n", wk::Features::buildStage(),
@@ -310,6 +402,7 @@ void setup() {
   g_web.begin(g_app, g_wifi);
 
   Serial.println(g_wifi.describe().c_str());
+  printInitialCredentials();
   printHelp();
   printStatus();
 }

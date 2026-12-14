@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Shared enums and small value types.
 #include "Types.h"
 
 namespace wk {

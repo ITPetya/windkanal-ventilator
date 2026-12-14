@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for display.
 // =====================================================================
 // Inhalt der Anzeige am Steuerkasten
 //

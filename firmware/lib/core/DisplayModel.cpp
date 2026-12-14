@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// What the panel shows: status, value lines, pages, prompt.
 #include "DisplayModel.h"
 
 #include <cstdio>

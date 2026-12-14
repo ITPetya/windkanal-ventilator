@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// All limits and settings in one place, with validation.
 // =====================================================================
 // Konfiguration: alle Grenzwerte, Reglerparameter und Netzdaten an
 // einer Stelle. Wird als JSON in LittleFS (/config.json) gehalten und
@@ -16,6 +18,7 @@
 #include "BlockedRanges.h"
 #include "Features.h"
 #include "Pid.h"
+#include "ProjectInfo.h"
 #include "RampLimiter.h"
 #include "ReleaseGate.h"
 #include "ThrottleCurve.h"
@@ -146,16 +149,35 @@ struct SensorConfig {
 
 /// Netz und Zugriff.
 struct NetConfig {
-  std::string hostname = "windkanal";
+  /// Geraetename fuer mDNS (http://<hostname>.local). Vorgabe aus
+  /// ProjectInfo.h - dort umbenennen, nicht hier.
+  std::string hostname = project::deviceName();
   std::string sta_ssid;          ///< bekanntes Netz (leer = nur AP)
   std::string sta_pass;
   std::string sta_ssid2;         ///< zweites bekanntes Netz
   std::string sta_pass2;
-  std::string ap_ssid = "Windkanal-Ventilator";
-  std::string ap_pass = "windkanal24";   ///< ANNAHME, beim ersten Start aendern
+  std::string ap_ssid = project::apSsidDefault();
+
+  /// Passwort des eigenen Zugangspunkts.
+  ///
+  /// **Leer heisst: beim ersten Start wuerfeln.** Es gibt bewusst kein
+  /// Standardpasswort - ein Nachbau mit demselben Passwort wie alle
+  /// anderen Nachbauten ist ein offenes Geraet. Siehe Credentials.h.
+  std::string ap_pass;
   std::string ui_pass_hash;      ///< SHA-256(salt + Passwort), hex
   std::string ui_pass_salt;
-  std::string ota_pass = "windkanal24";  ///< ANNAHME, beim ersten Start aendern
+  /// Passwort fuer OTA-Updates. Leer heisst ebenfalls: wuerfeln.
+  std::string ota_pass;
+
+  /// Stehen die Zugangsdaten noch so, wie sie beim ersten Start
+  /// gewuerfelt wurden? Dann verlangt die Oberflaeche eine Aenderung,
+  /// bevor sie irgendetwas anderes zulaesst.
+  bool ui_pass_initial = false;
+
+  /// Sprache der Oberflaeche beim ersten Oeffnen: "de" oder "en".
+  /// Jeder Browser merkt sich danach seine eigene Wahl; das hier ist
+  /// nur die Vorgabe fuer ein frisches Geraet.
+  std::string language = "de";
   unsigned telemetry_hz = 10;
   unsigned csv_rows = 6000;      ///< Ringpuffer fuer den CSV-Download
   unsigned csv_hz = 10;

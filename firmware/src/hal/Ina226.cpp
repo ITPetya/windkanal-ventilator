@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// INA226 current, voltage and power measurement over I2C.
 #include "Ina226.h"
 
 #include <Arduino.h>

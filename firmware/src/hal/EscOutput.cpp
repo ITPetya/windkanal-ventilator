@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// The ESC servo pulse: LEDC hardware timer, silent during boot.
 #include "EscOutput.h"
 
 #include <Arduino.h>

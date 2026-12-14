@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Blocked speed ranges (resonances) the fan must traverse, never dwell in.
 #include "BlockedRanges.h"
 
 #include <algorithm>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Blocked speed ranges (resonances) the fan must traverse, never dwell in.
 // =====================================================================
 // Sperrbereiche (Drehzahlbaender, in denen nicht verweilt werden darf)
 //

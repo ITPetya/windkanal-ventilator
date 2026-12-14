@@ -1,0 +1,54 @@
+Windkanal-Ventilator / Wind Tunnel Fan
+Konstruktion und Dokumentation / Mechanical design and documentation
+
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+Copyright (c) 2026 Die Projektautoren des Windkanal-Ventilators
+Copyright (c) 2026 The Wind Tunnel Fan project authors
+
+Dieses Werk ist lizenziert unter CC BY-SA 4.0. Um eine Kopie dieser
+Lizenz einzusehen, besuchen Sie
+https://creativecommons.org/licenses/by-sa/4.0/deed.de
+
+This work is licensed under CC BY-SA 4.0. To view a copy of this
+licence, visit https://creativecommons.org/licenses/by-sa/4.0/
+
+Sie duerfen / You are free to:
+
+  Teilen (share)    - das Material in jedwedem Format vervielfaeltigen
+                      und weiterverbreiten
+  Bearbeiten (adapt)- das Material remixen, veraendern und darauf
+                      aufbauen, auch kommerziell
+
+Unter folgenden Bedingungen / Under the following terms:
+
+  Namensnennung (BY) - Nennen Sie "Die Projektautoren des
+                       Windkanal-Ventilators" und verlinken Sie das
+                       Projekt. Geben Sie an, ob Sie Aenderungen
+                       vorgenommen haben.
+  Weitergabe unter   - Wenn Sie das Material veraendern, duerfen Sie
+  gleichen Bedingungen Ihre Beitraege nur unter derselben Lizenz
+  (SA)                 verbreiten.
+
+WAS WORUNTER STEHT / WHAT IS COVERED BY WHAT
+
+  CC BY-SA 4.0 (diese Datei):  CAD-Dateien, STL/STEP/3MF, Zeichnungen,
+                               Schaltplaene, Berechnungen, Bilder und
+                               der gesamte Ordner docs/
+  MIT (firmware/LICENSE):      die Firmware im Ordner firmware/ samt
+                               Weboberflaeche
+  Jeweils eigene Lizenz:       Drittbibliotheken, siehe
+                               firmware/THIRD_PARTY.md
+
+KEINE GEWAEHRLEISTUNG / NO WARRANTY
+
+Das Material wird ohne Gewaehrleistung bereitgestellt. Es beschreibt
+eine Maschine mit einem 3D-gedruckten Rotor, der bei ueber 5000 1/min
+zerbersten kann. Nachbau auf eigene Verantwortung. Bauen Sie das
+Containmentblech, schliessen Sie das Gehaeuse, montieren Sie die
+Schutzgitter, und verwenden Sie einen netzseitigen Not-Aus.
+
+The material is provided without warranty. It describes a machine with
+a 3D-printed rotor that can burst above 5000 rpm. Build it at your own
+risk. Fit the containment ring, close the housing, fit the inlet and
+outlet guards, and use a mains-side emergency stop.

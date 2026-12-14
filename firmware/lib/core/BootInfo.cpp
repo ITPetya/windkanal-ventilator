@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Reset reason, boot id and restart counter - restart diagnosis.
 #include "BootInfo.h"
 
 #include <cstdio>

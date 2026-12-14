@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// ADXL345 accelerometer over I2C (vibration, stage 2).
 // =====================================================================
 // ADXL345: Vibration, I2C
 //

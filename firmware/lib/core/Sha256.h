@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SHA-256, used for password hashing only.
 // =====================================================================
 // SHA-256 (FIPS 180-4), kompakte Eigenimplementierung
 //

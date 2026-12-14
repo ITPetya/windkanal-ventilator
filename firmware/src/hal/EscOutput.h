@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// The ESC servo pulse: LEDC hardware timer, silent during boot.
 // =====================================================================
 // Servosignal fuer den integrierten Regler des BULLET 4108-320
 //

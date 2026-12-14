@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Ring buffer of telemetry samples for the CSV download.
 #include "TelemetryRing.h"
 
 #include <cstdio>

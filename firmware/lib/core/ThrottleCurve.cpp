@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Measured throttle/speed curve and the ESC dead band.
 #include "ThrottleCurve.h"
 
 #include <cmath>

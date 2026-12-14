@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for bootinfo.
 // =====================================================================
 // Tests fuer die Startdiagnose
 //

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for resonance.
 // Tests fuer Ablauf und Auswertung des Resonanzlaufs.
 #include <cmath>
 

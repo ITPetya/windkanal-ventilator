@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Reset reason, boot id and restart counter - restart diagnosis.
 // =====================================================================
 // Startdiagnose: Warum lief der ESP32 neu an?
 //

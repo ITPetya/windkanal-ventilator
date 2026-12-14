@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Configuration and event log on the LittleFS file system.
 // =====================================================================
 // Dauerhafte Ablage in LittleFS
 //

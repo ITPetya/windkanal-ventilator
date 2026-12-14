@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for config.
 // Tests fuer Konfiguration, Validierung, JSON und Ereignisprotokoll.
 #include "Config.h"
 #include "EventLog.h"
@@ -128,13 +130,52 @@ void run_config_tests() {
     CHECK(c.limits.voltage_min_v < c.limits.voltage_max_v);
   }
 
-  WK_CASE("zu kurzes AP-Passwort wird ersetzt") {
+  // Dieser Fall hat sich mit der Veroeffentlichung umgedreht.
+  //
+  // Vorher: ein zu kurzes AP-Passwort wurde durch "windkanal24"
+  // ersetzt. Das war bequem und falsch - es machte aus einem fehlenden
+  // Passwort stillschweigend ein allgemein bekanntes.
+  //
+  // Jetzt: es wird geleert, und der Start wuerfelt eins.
+  WK_CASE("zu kurzes AP-Passwort wird geleert, nicht ersetzt") {
     Config c;
     c.net.ap_pass = "123";
     std::vector<std::string> notes;
     c.validate(&notes);
-    CHECK(c.net.ap_pass.size() >= 8);
+    CHECK(c.net.ap_pass.empty());
     CHECK(!notes.empty());
+  }
+
+  WK_CASE("validate denkt sich nie ein Passwort aus") {
+    // Der Gegentest zum vorigen Fall. Faellt jemand in Versuchung,
+    // "der Einfachheit halber" wieder eine Vorgabe einzusetzen, faellt
+    // es hier auf - egal welche.
+    for (const char* start : {"", "123", "kurz", "windkanal24"}) {
+      Config c;
+      c.net.ap_pass = start;
+      c.validate();
+      CHECK(c.net.ap_pass.empty() || c.net.ap_pass == std::string(start));
+      CHECK(c.net.ap_pass != "windkanal24" || std::string(start) == "windkanal24");
+    }
+    Config fresh;
+    CHECK(fresh.net.ap_pass.empty());
+    CHECK(fresh.net.ota_pass.empty());
+  }
+
+  WK_CASE("unbekannte Sprache faellt auf Deutsch zurueck") {
+    Config c;
+    c.net.language = "kl";
+    std::vector<std::string> notes;
+    c.validate(&notes);
+    CHECK(c.net.language == "de");
+    CHECK(!notes.empty());
+
+    Config d;
+    d.net.language = "en";
+    std::vector<std::string> n2;
+    d.validate(&n2);
+    CHECK(d.net.language == "en");
+    CHECK(n2.empty());
   }
 
   WK_CASE("JSON: Rundlauf erhaelt alle Werte") {

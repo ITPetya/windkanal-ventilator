@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # =====================================================================
 # Host-Unit-Tests fuer lib/core ohne PlatformIO uebersetzen und laufen
 # lassen. Gedacht fuer Rechner ohne installiertes PlatformIO oder wenn

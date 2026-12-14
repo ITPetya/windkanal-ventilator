@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Release state machine: requested in the browser, confirmed at the box.
 #include "ReleaseGate.h"
 
 #include <algorithm>

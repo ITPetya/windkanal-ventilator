@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Collects every sensor into one snapshot per control cycle.
 #include "SensorHub.h"
 
 #include <Arduino.h>

@@ -1,32 +1,31 @@
-# Python / virtual environments
-.venv/
-venv/
-__pycache__/
-*.pyc
-*.pyo
-.mypy_cache/
-.pytest_cache/
 
-# Conda / Miniforge (falls genutzt)
-miniforge3/
-.conda/
-*.conda
-
-# Build-/Exportartefakte, die reproduzierbar erzeugt werden
-# (STEP/STL der eigentlichen Bauteile bleiben im Repo, damit sie ohne Build
-#  einsehbar sind - nur Diagnose-/Testausgaben werden ignoriert)
 /build/
-/out/test/
-*.log
-
-# OS/Editor
+# Build-/Exportartefakte, die reproduzierbar erzeugt werden
+*.conda
+.conda/
+# Conda / Miniforge (falls genutzt)
 .DS_Store
-.vscode/
-*.swp
-
-# PlatformIO (Firmware)
+#  einsehbar sind - nur Diagnose-/Testausgaben werden ignoriert)
+firmware/build/
+firmware/compile_commands.json
+firmware/display_preview
 firmware/.pio/
 firmware/.pioenvs/
 firmware/.piolibdeps/
-firmware/compile_commands.json
-firmware/build/
+firmware/release/
+*.log
+miniforge3/
+.mypy_cache/
+# OS/Editor
+/out/test/
+# PlatformIO (Firmware)
+*.pyc
+__pycache__/
+*.pyo
+.pytest_cache/
+# Python / virtual environments
+# (STEP/STL der eigentlichen Bauteile bleiben im Repo, damit sie ohne Build
+*.swp
+.venv/
+venv/
+.vscode/

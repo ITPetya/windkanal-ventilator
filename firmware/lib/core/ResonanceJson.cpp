@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Serialising resonance results.
 #include <ArduinoJson.h>
 
 #include "Resonance.h"

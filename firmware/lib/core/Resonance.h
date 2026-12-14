@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Resonance measurement run and its evaluation.
 // =====================================================================
 // Resonanzlauf: Ablaufsteuerung und Auswertung
 //

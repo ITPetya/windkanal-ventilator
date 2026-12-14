@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// HTTP and WebSocket interface: operation, telemetry, configuration.
 // =====================================================================
 // Weboberflaeche und API
 //
@@ -64,9 +66,12 @@ class WebServerApp {
  public:
   static constexpr int kMaxLoginFails = 5;
   static constexpr uint32_t kLockoutMs = 30000;
-  /// Standardpasswort beim allerersten Start. ANNAHME - die
-  /// Oberflaeche verlangt sichtbar, es zu aendern.
-  static constexpr const char* kDefaultPassword = "windkanal";
+  // Es gibt kein Standardpasswort. Hier stand bis zur
+  // Veroeffentlichung `kDefaultPassword = "windkanal"`. Fuer ein
+  // Projekt zum Nachbauen waere das dasselbe wie gar keins: Wer den
+  // Quelltext liest, kennt das Passwort jedes Nachbaus. Stattdessen
+  // wuerfelt jedes Geraet beim ersten Start seine eigenen - siehe
+  // lib/core/Credentials.h.
 
   void begin(App& app, WifiManager& wifi);
   void loop();
@@ -119,7 +124,40 @@ class WebServerApp {
   uint32_t last_telemetry_ms_ = 0;
   uint32_t last_event_seq_ = 0;
   bool ota_running_ = false;
-  bool password_is_default_ = false;
+  /// Steht das Anmeldepasswort noch auf dem gewuerfelten Erstwert?
+  /// Solange das so ist, laesst die Oberflaeche nichts anderes zu, als
+  /// es zu aendern.
+  bool password_is_initial_ = false;
+
+  /// Der Klartext der gewuerfelten Zugangsdaten - nur in der Sitzung
+  /// nach dem allerersten Start, damit die Anzeige ihn zeigen kann.
+  /// Wird beim Aendern geleert und nie gespeichert.
+  std::string initial_ui_pass_;
+  std::string initial_ap_pass_;
+
+ public:
+  /// Klartext der Erst-Zugangsdaten fuer Anzeige und Konsole, oder
+  /// leer. Leer heisst: schon geaendert, oder das Geraet lief vorher
+  /// schon einmal.
+  const std::string& initialUiPassword() const { return initial_ui_pass_; }
+  const std::string& initialApPassword() const { return initial_ap_pass_; }
+
+  /// Muss das Anmeldepasswort noch geaendert werden?
+  bool passwordIsInitial() const { return password_is_initial_; }
+
+  // --- Fuer das Zuruecksetzen ueber die serielle Konsole ------------
+  //
+  // Salz und Pruefsumme werden hier gebildet und nicht in main.cpp
+  // nachgebaut: Zwei Stellen, die dasselbe Verfahren kennen, laufen
+  // frueher oder spaeter auseinander, und dann passt ein Passwort
+  // nicht mehr zu seiner Pruefsumme.
+  std::string newSalt() const;
+  std::string hashPassword(const std::string& salt,
+                           const std::string& password) const;
+
+  /// Nach dem Zuruecksetzen: alle Sitzungen beenden und den Klartext
+  /// uebernehmen, damit die Anzeige ihn zeigen kann.
+  void forgetSessionsAfterPasswordReset(const std::string& plain);
 };
 
 }  // namespace wk

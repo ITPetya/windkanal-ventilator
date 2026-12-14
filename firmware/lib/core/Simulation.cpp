@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Simulated fan, so the firmware runs and is testable without hardware.
 #include "Simulation.h"
 
 #include <algorithm>

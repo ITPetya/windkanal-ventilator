@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for ramp.
 // Tests fuer die Rampenbegrenzung.
 #include "RampLimiter.h"
 #include "test_support.h"

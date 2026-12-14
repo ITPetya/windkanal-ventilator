@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for totband.
 // =====================================================================
 // Totband des Reglers und gemessene Gas-Drehzahl-Kennlinie
 //

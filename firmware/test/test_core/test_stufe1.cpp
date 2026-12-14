@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for stufe1.
 // =====================================================================
 // Tests fuer Ausbaustufe 1: nur Motor und Regler, keine Sensoren.
 //

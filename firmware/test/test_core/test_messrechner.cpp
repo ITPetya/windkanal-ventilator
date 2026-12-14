@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for messrechner.
 // =====================================================================
 // Tests zu den Aenderungswuenschen der Messeinrichtung
 // (messeinrichtung/docs/Schnittstellen.md, Abschnitt 4)

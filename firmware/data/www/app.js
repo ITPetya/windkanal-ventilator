@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /* =====================================================================
    Weboberflaeche der Ventilatorsteuerung
 

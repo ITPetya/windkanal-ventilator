@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// DS18B20 temperature sensors over 1-Wire.
 #include "Ds18b20.h"
 
 #include <Arduino.h>

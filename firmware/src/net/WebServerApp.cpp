@@ -1,4 +1,8 @@
+// SPDX-License-Identifier: MIT
+// HTTP and WebSocket interface: operation, telemetry, configuration.
 #include "WebServerApp.h"
+
+#include "Credentials.h"
 
 #include <ArduinoJson.h>
 #include <ArduinoOTA.h>
@@ -168,20 +172,52 @@ void WebServerApp::begin(App& app, WifiManager& wifi) {
   wifi_ = &wifi;
 
   NetConfig& net = app_->config().net;
-  if (net.ui_pass_hash.empty()) {
-    // Erster Start: Standardpasswort setzen und das deutlich melden.
-    net.ui_pass_salt = randomToken();
-    net.ui_pass_hash = passwordHash(net.ui_pass_salt, kDefaultPassword);
-    password_is_default_ = true;
+
+  // --- Erster Start: Zugangsdaten wuerfeln --------------------------
+  //
+  // Es gibt kein Standardpasswort. Jedes Geraet bekommt seine eigenen,
+  // und sie stehen genau einmal im Klartext: auf der seriellen Konsole
+  // und auf der Anzeige. Danach nur noch als Pruefsumme.
+  //
+  // Der Klartext wird in `initial_` gehalten, solange noch nichts
+  // geaendert wurde - die Anzeige braucht ihn, und wer den Kasten
+  // zuschraubt, bevor er ihn abgeschrieben hat, soll ihn dort noch
+  // finden. Nach der ersten Aenderung ist er fort.
+  const bool need_ui = net.ui_pass_hash.empty();
+  const bool need_ap = net.ap_pass.empty();
+  const bool need_ota = net.ota_pass.empty();
+
+  if (need_ui || need_ap || need_ota) {
+    const credentials::Initial fresh =
+        credentials::makeInitial(&esp_random, need_ui, need_ap, need_ota);
+    if (need_ui) {
+      net.ui_pass_salt = randomToken();
+      net.ui_pass_hash = passwordHash(net.ui_pass_salt, fresh.ui);
+      net.ui_pass_initial = true;
+      initial_ui_pass_ = fresh.ui;
+    }
+    if (need_ap) {
+      net.ap_pass = fresh.ap;
+      initial_ap_pass_ = fresh.ap;
+    }
+    if (need_ota) net.ota_pass = fresh.ota;
     app_->storage().saveConfig(app_->config(), app_->log());
-    app_->log().warn("web.default_pass",
-                     std::string("Zugangspasswort steht auf dem Standardwert \"") +
-                         kDefaultPassword + "\" - in der Oberflaeche aendern",
+    app_->log().warn(
+        "web.initial_pass",
+        "Erster Start: Zugangsdaten gewuerfelt - auf serieller Konsole "
+        "und Anzeige ablesen, Anmeldepasswort wird beim ersten "
+        "Anmelden geaendert",
+        millis());
+  } else if (net.ui_pass_initial) {
+    // Geraet lief schon, das gewuerfelte Passwort ist aber noch nicht
+    // geaendert. Den Klartext haben wir nicht mehr (nur die
+    // Pruefsumme) - die Anzeige muss also sagen, wo er steht.
+    app_->log().warn("web.initial_pass_open",
+                     "Anmeldepasswort steht noch auf dem gewuerfelten "
+                     "Erstwert - in der Oberflaeche aendern",
                      millis());
-  } else {
-    password_is_default_ =
-        (net.ui_pass_hash == passwordHash(net.ui_pass_salt, kDefaultPassword));
   }
+  password_is_initial_ = net.ui_pass_initial;
 
   server_ = new AsyncWebServer(80);
   ws_ = new AsyncWebSocket("/ws");
@@ -376,7 +412,7 @@ std::string WebServerApp::statusJson() {
   JsonDocument doc;
   deserializeJson(doc, telemetryJson());
   doc["t"] = "status";
-  doc["password_is_default"] = password_is_default_;
+  doc["password_is_initial"] = password_is_initial_;
   doc["simulate"] = app_->sensors().simulating();
   doc["clients"] = clients();
   doc["features"] = featuresJson();
@@ -954,11 +990,25 @@ void WebServerApp::handleLogin(AsyncWebServerRequest* request,
   out["ok"] = true;
   out["token"] = token;
   out["lifetime_s"] = SessionStore::kLifetimeMs / 1000;
-  out["password_is_default"] = password_is_default_;
+  out["password_is_initial"] = password_is_initial_;
   std::string text;
   serializeJson(out, text);
   app_->log().info("web.login", "Anmeldung erfolgreich", now);
   sendJson(request, 200, text);
+}
+
+std::string WebServerApp::newSalt() const { return randomToken(); }
+
+std::string WebServerApp::hashPassword(const std::string& salt,
+                                       const std::string& password) const {
+  return passwordHash(salt, password);
+}
+
+void WebServerApp::forgetSessionsAfterPasswordReset(
+    const std::string& plain) {
+  sessions_.clear();
+  password_is_initial_ = true;
+  initial_ui_pass_ = plain;
 }
 
 void WebServerApp::handlePasswordPost(AsyncWebServerRequest* request,
@@ -977,13 +1027,26 @@ void WebServerApp::handlePasswordPost(AsyncWebServerRequest* request,
     sendJson(request, 403, jsonError("altes Passwort stimmt nicht"));
     return;
   }
-  if (new_pass.size() < 8) {
-    sendJson(request, 400, jsonError("neues Passwort braucht mindestens 8 Zeichen"));
+  const credentials::PasswordCheck check =
+      credentials::checkNewPassword(new_pass);
+  if (!check.ok) {
+    sendJson(request, 400, jsonError(check.reason_de));
+    return;
+  }
+  // Das gewuerfelte Erstpasswort darf nicht als "neues" durchgehen.
+  if (constantTimeEquals(passwordHash(net.ui_pass_salt, new_pass),
+                         net.ui_pass_hash)) {
+    sendJson(request, 400,
+             jsonError("Das neue Passwort ist das alte."));
     return;
   }
   net.ui_pass_salt = randomToken();
   net.ui_pass_hash = passwordHash(net.ui_pass_salt, new_pass);
-  password_is_default_ = false;
+  net.ui_pass_initial = false;
+  password_is_initial_ = false;
+  // Der Klartext der Erstwerte wird jetzt nicht mehr gebraucht.
+  initial_ui_pass_.clear();
+  initial_ap_pass_.clear();
   app_->storage().saveConfig(app_->config(), app_->log());
   // Alle Sitzungen beenden - neu anmelden.
   sessions_.clear();
@@ -1001,6 +1064,27 @@ void WebServerApp::handleCommand(AsyncWebServerRequest* request,
   JsonObjectConst o = doc.as<JsonObjectConst>();
   const std::string cmd = strField(o, "cmd");
   const uint32_t now = millis();
+
+  // --- Solange das Erstpasswort gilt, wird nichts gefahren ----------
+  //
+  // Ein Geraet, das noch sein gewuerfeltes Erstpasswort traegt, ist ein
+  // Geraet, bei dem jemand gerade erst das Gehaeuse zugeschraubt hat.
+  // Der Hinweis "bitte aendern" in der Oberflaeche reicht dafuer nicht:
+  // Hinweise werden weggeklickt.
+  //
+  // Stop-Befehle bleiben erlaubt. Ein Verbot, das auch das Anhalten
+  // verbietet, waere keine Sicherheitsmassnahme, sondern ein Fehler.
+  //
+  // Das Lebenszeichen braucht hier keine Ausnahme: Es kommt ueber
+  // /api/heartbeat und ueber den WebSocket, nicht als Befehl.
+  if (password_is_initial_ && cmd != "stop" && cmd != "disable" &&
+      cmd != "estop") {
+    sendJson(request, 403,
+             jsonError("Zuerst das Anmeldepasswort aendern. Das Geraet "
+                       "traegt noch das beim ersten Start gewuerfelte "
+                       "Passwort."));
+    return;
+  }
 
   if (!app_->lock(100)) {
     sendJson(request, 503, jsonError("Steuerung belegt"));

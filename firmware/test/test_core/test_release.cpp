@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for release.
 // =====================================================================
 // Freigabe mit Bestaetigung am Geraet
 //

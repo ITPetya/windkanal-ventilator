@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Joins a known network, otherwise opens its own access point.
 #include "WifiManager.h"
 
 #include <Arduino.h>

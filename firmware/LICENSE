@@ -1,0 +1,45 @@
+MIT License
+
+Copyright (c) 2026 Die Projektautoren des Windkanal-Ventilators
+Copyright (c) 2026 The Wind Tunnel Fan project authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---------------------------------------------------------------------------
+
+WICHTIGER HINWEIS / IMPORTANT NOTICE
+
+Diese Lizenz gilt fuer die SOFTWARE. Konstruktion und Dokumentation
+dieses Projekts stehen unter CC BY-SA 4.0, siehe ../LICENSE.
+
+Der Haftungsausschluss oben ist nicht nur eine Formel. Dieses Projekt
+steuert eine Maschine mit einem 3D-gedruckten Rotor, der bei ueber
+5000 1/min zerbersten kann. Wer die Software einsetzt, traegt die
+Verantwortung fuer den Aufbau, in dem sie laeuft: Containmentblech,
+geschlossenes Gehaeuse, Schutzgitter, netzseitiger Not-Aus.
+
+This licence covers the SOFTWARE. The mechanical design and the
+documentation of this project are licensed under CC BY-SA 4.0, see
+../LICENSE.
+
+The disclaimer above is not boilerplate. This software drives a machine
+with a 3D-printed rotor that can burst above 5000 rpm. Whoever uses the
+software is responsible for the assembly it runs in: containment ring,
+closed housing, inlet and outlet guards, and a mains-side emergency
+stop.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Shared geometry and colours of the panel, so driver and preview agree.
 // =====================================================================
 // DisplayLayout - wo auf der Anzeige was steht
 //

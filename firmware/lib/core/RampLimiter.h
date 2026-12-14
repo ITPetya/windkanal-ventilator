@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Rate limiter: no step change ever reaches the motor.
 // =====================================================================
 // Rampenbegrenzung des Sollwerts (sanftes Anlaufen und Abbremsen)
 //

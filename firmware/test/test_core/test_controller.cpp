@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Host tests for controller.
 // Tests fuer die Zustandsmaschine und das Zusammenspiel von Regelung,
 // Rampe, Sperrbereichen und Abschaltungen.
 //

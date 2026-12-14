@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Hall sensor speed measurement.
 // =====================================================================
 // Drehzahlmessung mit dem Hall-Sensor (1 Impuls je Umdrehung)
 //

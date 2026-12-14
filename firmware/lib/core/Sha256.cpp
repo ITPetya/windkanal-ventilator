@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SHA-256, used for password hashing only.
 #include "Sha256.h"
 
 #include <cstring>
