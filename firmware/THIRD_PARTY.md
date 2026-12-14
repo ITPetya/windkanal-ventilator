@@ -94,3 +94,18 @@ system. The device does not call out to the internet.
 Die eingebettete 5x7-Schrift der Anzeige-Vorschau
 (`test/display_preview.cpp`) ist fuer dieses Projekt gezeichnet und
 steht unter MIT wie der uebrige Quelltext.
+
+## Nur in der Flasher-Seite
+
+| Baustein | Version | Lizenz | Wo |
+|---|---|---|---|
+| [ESP Web Tools](https://github.com/esphome/esp-web-tools) | 10.x (vom CDN) | Apache-2.0 | nur `tools/flash_index.html.in` |
+
+Das ist der **einzige** Ort in diesem Projekt, an dem etwas von aussen
+nachgeladen wird, und er liegt bewusst ausserhalb des Geraets: Die
+Flasher-Seite laeuft auf einem Rechner mit Internetverbindung, bevor
+das Geraet ueberhaupt Firmware hat. Die Oberflaeche **auf dem Geraet**
+kommt ohne jede fremde Adresse aus.
+
+Wer auch das vermeiden will, nimmt PlatformIO
+(`pio run -e esp32_stufe1 -t upload`) - dann wird nichts nachgeladen.

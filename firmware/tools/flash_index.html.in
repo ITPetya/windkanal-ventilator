@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@NAME@ – Firmware aufspielen</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 1.5rem 1rem 4rem;
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: #11161c; color: #dfe6ee;
+         max-width: 44rem; margin-inline: auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 0.2rem; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 0.6rem; }
+  .ver { color: #8fa3b8; margin: 0 0 1.5rem; }
+  .beta { display: inline-block; background: #4a2d0a; border: 1px solid #a86a1c;
+          color: #ffb84d; font-weight: 700; font-size: 0.75rem;
+          padding: 1px 7px; border-radius: 5px; letter-spacing: 0.06em;
+          vertical-align: 2px; }
+  .hazard { border-left: 4px solid #e2574c; background: #2a1715;
+            padding: 0.9rem 1rem; margin: 0 0 1.5rem; border-radius: 0 6px 6px 0; }
+  .hazard b { color: #ff8c80; }
+  .note { border-left: 3px solid #a86a1c; background: #2a2112;
+          padding: 0.7rem 0.9rem; margin: 1rem 0; color: #ffce7a;
+          font-size: 0.92rem; border-radius: 0 6px 6px 0; }
+  .card { border: 1px solid #263140; border-radius: 8px;
+          padding: 1rem 1.1rem; margin: 0 0 0.9rem; background: #161d26; }
+  .card h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+  .card p { margin: 0 0 0.8rem; color: #8fa3b8; font-size: 0.92rem; }
+  code { background: #0d1117; padding: 0.1rem 0.35rem; border-radius: 4px;
+         font-size: 0.88em; }
+  ol, ul { padding-left: 1.3rem; }
+  li { margin: 0.3rem 0; }
+  a { color: #6fb3ff; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #263140;
+           color: #6b7d91; font-size: 0.85rem; }
+  esp-web-install-button { --esp-tools-button-color: #11161c;
+                           --esp-tools-button-text-color: #dfe6ee; }
+  .nosupport { color: #ff8c80; }
+</style>
+</head>
+<body>
+
+<h1>@NAME@ <span class="beta">BETA</span></h1>
+<p class="ver">Firmware @VERSION@ · Software unter MIT, Konstruktion und
+Dokumentation unter CC BY-SA 4.0</p>
+
+<div class="hazard">
+  <p><b>Berstgefahr.</b> Der Rotor besteht aus 3D-gedruckten Teilen und
+  kann zerbersten. Nur mit montiertem Containmentblech, vollständig
+  verschlossenem Gehäuse und Schutzgittern an Einlass und Auslass
+  einschalten. Nicht in der Rotorebene aufhalten.</p>
+  <p style="margin-bottom:0"><b>Burst hazard.</b> The rotor is made of
+  3D-printed parts and can burst. Only switch on with the containment
+  ring fitted, the housing fully closed, and guards on the inlet and
+  outlet. Do not stand in the plane of the rotor.</p>
+</div>
+
+<p>Diese Seite spielt die Firmware direkt aus dem Browser auf einen
+ESP32-DevKitC V4. Es wird nichts installiert.</p>
+
+<h2>Vorher lesen</h2>
+<ul>
+  <li>Der Motor muss <b>abgesteckt</b> sein. Beim Aufspielen startet das
+      Gerät mehrfach neu.</li>
+  <li>Aufspielen <b>löscht die Konfiguration</b>, einschließlich der
+      Passwörter. Das Gerät würfelt danach neue und zeigt sie auf der
+      seriellen Konsole (115200 Baud) und auf der Anzeige. Diese
+      Passwörter abschreiben, bevor der Kasten zugeschraubt wird.</li>
+  <li>Browser: <b>Chrome, Edge oder Opera</b>. Firefox und Safari können
+      kein Web Serial. Am Telefon geht es nicht.</li>
+  <li>Unter Linux muss der Benutzer in der Gruppe <code>dialout</code>
+      sein, sonst erscheint das Gerät nicht in der Auswahl.</li>
+</ul>
+
+<h2>Welche Fassung?</h2>
+
+<div class="card">
+  <h3>Stufe 1 – ohne Sensoren</h3>
+  <p>Gasvorgabe, Sicherheitsabschaltungen, Weboberfläche. Für den Aufbau
+  ohne Hall-Geber, Strommessung, Beschleunigungsaufnehmer und
+  Temperaturfühler. <b>Damit anfangen.</b></p>
+  <esp-web-install-button manifest="esp32_stufe1/manifest.json">
+    <button slot="activate">Stufe 1 aufspielen</button>
+    <span slot="unsupported" class="nosupport">Dieser Browser kann kein
+      Web Serial. Chrome, Edge oder Opera verwenden.</span>
+    <span slot="not-allowed" class="nosupport">Nur über https:// oder
+      http://localhost.</span>
+  </esp-web-install-button>
+</div>
+
+<div class="card">
+  <h3>Stufe 2 – mit Sensoren</h3>
+  <p>Zusätzlich Drehzahlregelung, Leistungsmessung, Vibration,
+  Temperatur und Resonanzlauf. Setzt die Sensoren aus dem Schaltplan
+  voraus.</p>
+  <esp-web-install-button manifest="esp32_stufe2/manifest.json">
+    <button slot="activate">Stufe 2 aufspielen</button>
+    <span slot="unsupported" class="nosupport">Dieser Browser kann kein
+      Web Serial. Chrome, Edge oder Opera verwenden.</span>
+    <span slot="not-allowed" class="nosupport">Nur über https:// oder
+      http://localhost.</span>
+  </esp-web-install-button>
+</div>
+
+<div class="card">
+  <h3>Mit Anzeige im Kastendeckel</h3>
+  <p>Stufe 1 plus 4-Zoll-Anzeige mit Freigabe-Bestätigung am Gerät.
+  <b>Ohne angeschlossene Anzeige lässt sich damit nicht gefahren
+  werden</b> – das ist Absicht, keine Störung.</p>
+  <esp-web-install-button manifest="esp32_display/manifest.json">
+    <button slot="activate">Fassung mit Anzeige aufspielen</button>
+    <span slot="unsupported" class="nosupport">Dieser Browser kann kein
+      Web Serial. Chrome, Edge oder Opera verwenden.</span>
+    <span slot="not-allowed" class="nosupport">Nur über https:// oder
+      http://localhost.</span>
+  </esp-web-install-button>
+</div>
+
+<h2>Danach</h2>
+<ol>
+  <li>Serielle Konsole öffnen (115200 Baud) und die gewürfelten
+      Passwörter abschreiben.</li>
+  <li>Das Gerät öffnet einen eigenen WLAN-Zugangspunkt. Verbinden,
+      dann <code>http://windkanal.local</code> oder
+      <code>http://192.168.4.1</code> aufrufen.</li>
+  <li>Beim ersten Anmelden verlangt die Oberfläche ein neues Passwort.
+      Vorher fährt das Gerät nicht.</li>
+  <li>Erste Schritte: <code>docs/Steuerung-Inbetriebnahme.md</code>.</li>
+</ol>
+
+<div class="note">
+  <b>Vorabversion.</b> Diese Steuerung ist erprobt, aber nicht
+  abgenommen. Niemals unbeaufsichtigt betreiben.
+</div>
+
+<footer>
+  <p>Diese Seite lädt <a href="https://github.com/esphome/esp-web-tools"
+  rel="noopener">ESP Web Tools</a> von einem CDN (unpkg.com) – anders
+  als die Oberfläche auf dem Gerät, die ohne jede fremde Adresse
+  auskommt. Wer das nicht will, spielt mit PlatformIO auf:
+  <code>pio run -e esp32_stufe1 -t upload</code>.</p>
+  <p>Die aufgespielte Firmware ruft von sich aus keine Adresse im
+  Internet auf.</p>
+</footer>
+
+<script type="module"
+  src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module">
+</script>
+</body>
+</html>
