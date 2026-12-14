@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Laufender Mittelwert und Streuung nach Welford, ohne Feld und ohne
 // zweiten Durchlauf. Grund: Der Knoten mittelt bis zu 80 Werte/s ueber
 // 30 s (2400 Werte) je Kanal; ein Feld dafuer waere unnoetig, und die

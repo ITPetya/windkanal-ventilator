@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 107: untere Endscheibe Ø80 x 6.
 
 Hängt am Profil (keine Welle, keine Lagerung im Boden: jede Berührung

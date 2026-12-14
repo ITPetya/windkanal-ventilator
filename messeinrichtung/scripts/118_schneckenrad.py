@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 118: Schneckenrad z = 20, Modul 1, auf der Modellwelle.
 
 Mit der Schnecke (Teil 119) ergibt das 1:20 und Selbsthemmung

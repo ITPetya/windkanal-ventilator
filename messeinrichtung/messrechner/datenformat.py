@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Datenformat einer Messreihe (Konzept 10.4).
 
 Je Messreihe ein Verzeichnis:

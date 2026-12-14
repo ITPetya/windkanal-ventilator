@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 # Tests der hardwareunabhaengigen Logik auf dem Rechner laufen lassen.
 #
 # Nimmt den ersten Uebersetzer, den es findet: g++, clang++ oder den von

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Ablaufsteuerung einer Messreihe (Konzept 10.2 und 10.5).
 
 Der Ablauf ist die Kette aus dem Tab "Ablauf" der Oberfläche:
@@ -31,7 +33,7 @@ derselbe Ablauf ohne echtes Warten durch; nur so sind Tests möglich.
 import time
 import traceback
 
-from . import auswertung, datenformat, korrektur
+from . import auswertung, datenformat, korrektur, texte
 
 
 class Takt:
@@ -49,7 +51,16 @@ class Takt:
 
 
 class Abbruch(RuntimeError):
-    pass
+    """Abbruch mit zweisprachiger Begruendung.
+
+    `str(e)` gibt den deutschen Text (so bleiben Protokoll und Tests
+    lesbar), `e.texte` beide Sprachen fuer die Oberflaeche.
+    """
+
+    def __init__(self, schluessel, **kw):
+        self.schluessel = schluessel
+        self.texte = texte.beides(schluessel, **kw)
+        super().__init__(self.texte["de"])
 
 
 class Regler:
@@ -119,41 +130,54 @@ class Ablaufsteuerung:
         self._alphas = []
 
     # ------------------------------------------------------------- Hilfen
-    def _melde(self, phase=None, meldung=None, **rest):
+    def _melde(self, phase=None, schluessel=None, _texte=None, **rest):
+        """Zustand melden. `schluessel` ist ein Eintrag aus `texte`.
+
+        Der Zustand traegt die Meldung in beiden Sprachen: `meldung`
+        (deutsch, auch fuer Protokoll und Tests) und `meldung_texte`
+        mit `de` und `en` fuer die Oberflaeche.
+        """
         if phase:
             self.zustand["phase"] = phase
-        if meldung is not None:
-            self.zustand["meldung"] = meldung
+        paar = _texte
+        if paar is None and schluessel is not None:
+            kw = {k: rest.pop(k) for k in list(rest) if k.startswith("t_")}
+            paar = texte.beides(schluessel, **{k[2:]: v for k, v in kw.items()})
+        if paar is not None:
+            self.zustand["meldung"] = paar["de"]
+            self.zustand["meldung_texte"] = paar
         self.zustand.update(rest)
         self.beobachter(dict(self.zustand))
 
-    def _warne(self, text):
-        if text not in self.zustand["warnungen"]:
-            self.zustand["warnungen"].append(text)
+    def _warne(self, schluessel, **kw):
+        """Warnung anhaengen, zweisprachig, ohne Doppelung."""
+        paar = kw.pop("_texte", None) or texte.beides(schluessel, **kw)
+        if paar["de"] not in [w["de"] for w in self.zustand["warnungen"]]:
+            self.zustand["warnungen"].append(paar)
         if self.messreihe:
-            self.messreihe.warnung(text)
+            self.messreihe.warnung(paar["de"])
 
     def _pruefe_grenzen(self, q_pa=None):
         g = self.k.grenzen
         s = self.knoten.status()
         if self.abbruch_gewuenscht:
-            raise Abbruch("Abbruch durch den Bediener")
+            raise Abbruch("abbruch_bediener")
         if s.get("beruehrung"):
-            raise Abbruch("Beruehrungserkennung hat angesprochen")
+            raise Abbruch("abbruch_beruehrung")
         if s.get("anschlag"):
-            raise Abbruch("Anschlag erreicht")
+            raise Abbruch("abbruch_anschlag")
         if g.fenster_offen_verbietet_start and s.get("fenster_offen"):
-            raise Abbruch("Fensterschalter offen")
+            raise Abbruch("abbruch_fenster")
         dp = s.get("gehaeuse_dp_pa")
         if dp is not None and not (g.gehaeuse_dp_min_pa <= dp <= g.gehaeuse_dp_max_pa):
-            raise Abbruch(f"Gehaeusedruck {dp:.1f} Pa ausserhalb "
-                          f"{g.gehaeuse_dp_min_pa} bis {g.gehaeuse_dp_max_pa} Pa")
+            raise Abbruch("abbruch_gehaeusedruck", dp=dp,
+                          min=g.gehaeuse_dp_min_pa, max=g.gehaeuse_dp_max_pa)
         if q_pa is not None and q_pa > g.q_max_pa:
-            raise Abbruch(f"Staudruck {q_pa:.0f} Pa ueber dem Fenster")
+            raise Abbruch("abbruch_staudruck", q=q_pa)
         if self.vent is not None:
             m = self.vent.messwerte()
             if m.get("fault", "none") not in ("none", None):
-                raise Abbruch(f"Ventilator meldet {m['fault']}")
+                raise Abbruch("abbruch_ventilator", fault=m['fault'])
 
     def _regeln(self, dt):
         """Einen Reglertakt rechnen und den Kanal weiterlaufen lassen."""
@@ -173,13 +197,14 @@ class Ablaufsteuerung:
         self.zustand.update(re_ist=re, q_pa=q, v_m_s=v, gas_pct=gas)
         return re, q, v, rho, nu
 
-    def _warte(self, dauer_s, phase, meldung=""):
+    def _warte(self, dauer_s, phase, schluessel=None, **kw):
         dt = 1.0 / self.k.regler.takt_hz
         n = max(1, int(round(dauer_s / dt)))
         for i in range(n):
             self._regeln(dt)
             self._pruefe_grenzen(self.zustand["q_pa"])
-            self._melde(phase, meldung, rest_s=round((n - i - 1) * dt, 1))
+            self._melde(phase, schluessel, rest_s=round((n - i - 1) * dt, 1),
+                        **kw)
             self.takt.schlafe(dt)
 
     def _einregeln(self):
@@ -191,9 +216,9 @@ class Ablaufsteuerung:
             self._regeln(dt)
             self._pruefe_grenzen(self.zustand["q_pa"])
             stabil = stabil + dt if self.regler.im_fenster() else 0.0
-            self._melde("einschwingen",
-                        f"Re {self.zustand['re_ist']:.0f} von "
-                        f"{self.k.regler.re_soll:.0f}",
+            self._melde("einschwingen", "meld_einschwingen",
+                        t_ist=self.zustand["re_ist"],
+                        t_soll=self.k.regler.re_soll,
                         rest_s=round(max(0.0, self.k.regler.einschwingen_s - stabil), 1))
             self.takt.schlafe(dt)
             t += dt
@@ -220,13 +245,22 @@ class Ablaufsteuerung:
         except Abbruch as e:
             unvollstaendig = True
             self.zustand["fehler"] = str(e)
-            self._warne(f"Messreihe abgebrochen: {e}")
-            self._melde("abgebrochen", str(e))
+            self.zustand["fehler_texte"] = e.texte
+            self._warne("warn_abgebrochen", grund=e.texte["de"],
+                        _texte=dict(de=texte.text("warn_abgebrochen", "de",
+                                                  grund=e.texte["de"]),
+                                    en=texte.text("warn_abgebrochen", "en",
+                                                  grund=e.texte["en"])))
+            self._melde("abgebrochen", _texte=e.texte)
         except Exception as e:                      # unerwartet
             unvollstaendig = True
             self.zustand["fehler"] = f"{type(e).__name__}: {e}"
-            self._warne("Unerwarteter Fehler: " + traceback.format_exc(limit=2))
-            self._melde("abgebrochen", self.zustand["fehler"])
+            spur = traceback.format_exc(limit=2)
+            self.zustand["fehler_texte"] = texte.beides("warn_unerwartet", spur=spur)
+            self._warne("warn_unerwartet", spur=spur)
+            self._melde("abgebrochen",
+                        _texte=texte.beides("warn_unerwartet",
+                                            spur=self.zustand["fehler"]))
         finally:
             self._herunterfahren(unvollstaendig)
             self.zustand["laeuft"] = False
@@ -236,13 +270,13 @@ class Ablaufsteuerung:
                 self.messreihe.daten["unvollstaendig"] = True
             ziel = self.messreihe.schreibe(wurzel or self.k.datenverzeichnis)
             self._melde("fertig" if not unvollstaendig else "abgebrochen",
-                        f"geschrieben nach {ziel}")
+                        "meld_geschrieben", t_ziel=ziel)
         return ziel
 
     def _lauf_inhalt(self):
         a = self.k.ablauf
         # 1. Nullpunkt vor der Reihe
-        self._melde("nullpunkt_vor", "Nullpunkt bei stehendem Ventilator")
+        self._melde("nullpunkt_vor", "meld_nullpunkt_vor")
         self._pruefe_grenzen()
         null_vor = self.knoten.nullpunkt(a.nullpunkt_s)
         self.kal.nullpunkt = null_vor
@@ -251,11 +285,10 @@ class Ablaufsteuerung:
         if self.vent is not None:
             self.vent.freigeben()
             self.vent.starten()
-        self._melde("anfahren", "Ventilator laeuft an")
+        self._melde("anfahren", "meld_anfahren")
         self.regler.gas = max(self.k.regler.gas_min_pct, 20.0)
         if not self._einregeln():
-            raise Abbruch("Reynoldszahl nicht erreichbar (Gasgrenze oder "
-                          "zu viel Widerstand)")
+            raise Abbruch("abbruch_re_unerreichbar")
 
         # Zustand des Kanals festhalten
         s = self.knoten.lies(dt_s=0.0)
@@ -289,21 +322,19 @@ class Ablaufsteuerung:
         # 3. Winkel abfahren
         gesamt = len(self._alphas)
         for i, (alpha, zweig) in enumerate(self._alphas):
-            self._melde("winkel", f"alpha {alpha:+.1f} Grad, Zweig {zweig}",
+            self._melde("winkel", "meld_winkel", t_alpha=alpha, t_zweig=zweig,
                         alpha=alpha, zweig=zweig,
                         fortschritt=round(i / gesamt, 3))
             alpha_ist = self.knoten.alpha_fahren(alpha)
             if abs(alpha_ist - alpha) > self.k.grenzen.alpha_abweichung_grad:
-                raise Abbruch(f"Winkelgeber unplausibel: {alpha_ist:.2f} statt "
-                              f"{alpha:.2f} Grad")
-            self._warte(2.0, "winkel", "Winkel gestellt")
+                raise Abbruch("abbruch_winkelgeber", ist=alpha_ist, soll=alpha)
+            self._warte(2.0, "winkel", "meld_winkel", t_alpha=alpha, t_zweig=zweig)
             if not self._einregeln():
-                self._warne(f"Re bei alpha {alpha:+.1f} nicht erreicht, "
-                            "Polare abgebrochen")
-                raise Abbruch("Reynoldszahl nicht gehalten")
+                self._warne("warn_re_nicht_erreicht", alpha=alpha)
+                raise Abbruch("abbruch_re_nicht_gehalten")
 
             # Mitteln
-            self._melde("mitteln", f"{a.mittelungszeit_s:.0f} s mitteln")
+            self._melde("mitteln", "meld_mitteln", t_sekunden=a.mittelungszeit_s)
             m = self.knoten.mitteln(a.mittelungszeit_s,
                                     dt_s=1.0 / self.k.regler.takt_hz)
             self.takt.schlafe(a.mittelungszeit_s)
@@ -315,7 +346,7 @@ class Ablaufsteuerung:
             fahren = (zweig == "auf" and a.traverse_hinweg_alle) or \
                      (zweig == "ab" and alpha in a.traverse_rueckweg_alphas)
             if fahren:
-                self._melde("traversieren", "Nachlauf abfahren")
+                self._melde("traversieren", "meld_traversieren")
                 y, qw, q_inf = self.knoten.traverse_profil(
                     a.traverse_punkte, a.traverse_bereich_mm)
                 self.takt.schlafe(a.traverse_punkte * 0.3)
@@ -344,7 +375,8 @@ class Ablaufsteuerung:
                 p["_nachlauf"] = nachlauf
             self.messreihe.punkt_hinzu(p)
             self.zustand["punkte"] = len(self.messreihe.daten["punkte"])
-            self._melde("naechster", f"Punkt {self.zustand['punkte']} fertig",
+            self._melde("naechster", "meld_naechster",
+                        t_nummer=self.zustand["punkte"],
                         fortschritt=round((i + 1) / gesamt, 3))
 
     def _herunterfahren(self, unvollstaendig):
@@ -353,8 +385,8 @@ class Ablaufsteuerung:
                 self.vent.stopp()
                 self.vent.sperren()
         except Exception as e:                       # Verbindung weg
-            self._warne(f"Herunterfahren unvollstaendig: {e}")
-        self._melde("herunterfahren", "Ventilator aus")
+            self._warne("warn_herunterfahren", fehler=e)
+        self._melde("herunterfahren", "meld_herunterfahren")
         try:
             if hasattr(self.knoten, "schritt"):
                 for _ in range(10):
@@ -368,11 +400,11 @@ class Ablaufsteuerung:
                                 ["nullpunkt_vor"]))
                 self.messreihe.daten["kalibrierung"]["nullpunkt_drift_n"] = drift
                 if drift > 0.005:
-                    self._warne(f"Nullpunktdrift {drift * 1000:.1f} mN ueber "
-                                "der Abnahmegrenze von 5 mN")
+                    self._warne("warn_nullpunktdrift", drift=drift * 1000,
+                                grenze=5.0)
         except Exception as e:
-            self._warne(f"Nullpunkt danach nicht gemessen: {e}")
-        self._melde("nullpunkt_nach", "Nullpunkt nach der Reihe")
+            self._warne("warn_nullpunkt_nach", fehler=e)
+        self._melde("nullpunkt_nach", "meld_nullpunkt_nach")
 
     def abbrechen(self):
         self.abbruch_gewuenscht = True

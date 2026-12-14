@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Vergleichsrechnung: XFOIL, sonst eigenes Panelverfahren.
 
 Reihenfolge nach `docs/Konzept.md` 10.6:
@@ -369,6 +371,28 @@ def ersatzpolare(punkte, re, alphas, ncrit=9.0):
     return erg
 
 
+# Hinweise zur Herkunft der Vergleichsrechnung, zweisprachig: Die
+# Oberflaeche zeigt sie unter dem Diagramm, und gerade hier muss ein
+# Nachbauer verstehen, wie belastbar die Kurve ist.
+HINWEISE = dict(
+    xfoil=dict(
+        de="XFOIL ist bei Re unter 1e5 optimistisch (zu kleines cd, zu "
+           "grosses cl_max) und rechnet den Abriss nicht verlaesslich.",
+        en="Below Re = 1e5 XFOIL is optimistic (cd too low, cl_max too "
+           "high) and does not predict stall reliably."),
+    ersatz=dict(
+        de="XFOIL nicht verfuegbar. cl und cm aus dem reibungsfreien "
+           "Panelverfahren, Abriss und cd aus einem groben Ersatzmodell. "
+           "Nicht als Vorhersage verwenden.",
+        en="XFOIL not available. cl and cm from the inviscid panel method, "
+           "stall and cd from a crude substitute model. Do not use as a "
+           "prediction."),
+    panel=dict(
+        de="Reibungsfrei, ohne Grenzschicht: kein cd, kein Abriss.",
+        en="Inviscid, no boundary layer: no cd, no stall."),
+)
+
+
 def polare(punkte, re, alphas, xfoil_befehl="xfoil", erlaube_ersatz=True):
     """Vergleichsrechnung mit Quellenangabe.
 
@@ -378,18 +402,17 @@ def polare(punkte, re, alphas, xfoil_befehl="xfoil", erlaube_ersatz=True):
     p = polare_xfoil(punkte, re, alphas, xfoil_befehl)
     if p:
         return dict(quelle="xfoil", punkte=p,
-                    hinweis="XFOIL ist bei Re unter 1e5 optimistisch "
-                            "(zu kleines cd, zu grosses cl_max) und rechnet "
-                            "den Abriss nicht verlaesslich.")
+                    hinweis=HINWEISE["xfoil"]["de"],
+                    hinweis_texte=HINWEISE["xfoil"])
     if erlaube_ersatz:
-        return dict(quelle="panel+ersatzmodell", punkte=ersatzpolare(punkte, re, alphas),
-                    hinweis="XFOIL nicht verfuegbar. cl und cm aus dem "
-                            "reibungsfreien Panelverfahren, Abriss und cd aus "
-                            "einem groben Ersatzmodell. Nicht als Vorhersage "
-                            "verwenden.")
+        return dict(quelle="panel+ersatzmodell",
+                    punkte=ersatzpolare(punkte, re, alphas),
+                    hinweis=HINWEISE["ersatz"]["de"],
+                    hinweis_texte=HINWEISE["ersatz"])
     roh = []
     for a in alphas:
         cl, cm, _, _ = panel(punkte, a)
         roh.append(dict(alpha=a, cl=cl, cd=None, cm=cm))
     return dict(quelle="panel", punkte=roh,
-                hinweis="Reibungsfrei, ohne Grenzschicht: kein cd, kein Abriss.")
+                hinweis=HINWEISE["panel"]["de"],
+                hinweis_texte=HINWEISE["panel"])

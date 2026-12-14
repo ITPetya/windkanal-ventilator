@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Maßskizze der Referenz-Messstrecke als PDF.
 
 Drei bemaßte Ansichten (Draufsicht, Seitenansicht, Schnitt durch den

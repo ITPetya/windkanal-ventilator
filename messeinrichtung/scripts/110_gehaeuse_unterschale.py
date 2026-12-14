@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 110: Waagengehäuse, Unterschale (Z = 62 bis 170).
 
 Das Gehäuse ist die Antwort auf A1: es schließt die Waage, den

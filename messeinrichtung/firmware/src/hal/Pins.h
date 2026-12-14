@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Pinbelegung des Messknotens (ESP32-DevKitC V4, WROOM-32, 4 MB).
 // Begruendung jeder Wahl: docs/Elektroschema_Messknoten.md, Abschnitt 4.
 //

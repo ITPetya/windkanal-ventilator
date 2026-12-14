@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Zentrale Parameterdatei der Messeinrichtung (Etappe M1).
 
 Alle Maße in mm, Winkel in Grad, Kräfte in N, Drücke in Pa. Jede Zahl, die

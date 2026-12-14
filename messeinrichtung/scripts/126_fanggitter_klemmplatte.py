@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 126: Klemmplatte des Fanggitters.
 
 Zweite Hälfte des Zwischenteils. Sie presst das Drahtgewebe gegen den

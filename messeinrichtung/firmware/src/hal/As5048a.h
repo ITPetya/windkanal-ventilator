@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Winkelgeber AS5048A ueber SPI.
 //
 // Datenblatt: 14 bit, SPI Modus 1 (Ruhepegel des Takts low, Daten mit

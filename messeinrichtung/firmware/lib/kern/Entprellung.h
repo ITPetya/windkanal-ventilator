@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Entprellung eines Eingangs. Die Zeit wird hereingegeben, nicht
 // gemessen: so ist die Klasse ohne Hardware pruefbar.
 //

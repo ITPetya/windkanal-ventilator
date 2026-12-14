@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Konfiguration des Messrechners.
 
 Alles, was der Bediener ändern darf, steht hier oder in einer
@@ -8,15 +10,26 @@ zweite Wahrheit gibt.
 """
 
 import json
+import os
 import pathlib
 from dataclasses import dataclass, field, asdict
 
 
 @dataclass
 class Ventilator:
-    """Zugang zur Ventilatorsteuerung (docs/Steuerung-API.md)."""
+    """Zugang zur Ventilatorsteuerung (docs/Steuerung-API.md).
+
+    Das Passwort hat **absichtlich keinen Vorgabewert**. Es kommt aus
+    der Umgebungsvariablen `MESSRECHNER_VENTILATOR_PASSWORT`, aus der
+    Konfigurationsdatei oder von der Kommandozeile und wird nie
+    mitgeliefert und nie gespeichert (`Konfig.speichern`).
+
+    The controller password has no built-in default on purpose: set it
+    through the environment variable, the config file or the command
+    line. It is never shipped and never written to disk.
+    """
     basis: str = "http://windkanal.local"
-    passwort: str = "windkanal"
+    passwort: str = ""
     herzschlag_ms: int = 500          # Pflicht laut API, Frist 2000 ms
     zeitlimit_s: float = 2.0
     aktiv: bool = True                # False: Ablauf ohne Ventilator
@@ -91,6 +104,11 @@ class Konfig:
 
     @staticmethod
     def laden(pfad=None):
+        """Konfiguration lesen: Vorgaben, Datei, dann Umgebung.
+
+        Reihenfolge absichtlich so: Die Umgebung gewinnt, damit ein
+        Passwort nie in einer Datei stehen muss.
+        """
         k = Konfig()
         if pfad and pathlib.Path(pfad).exists():
             roh = json.loads(pathlib.Path(pfad).read_text())
@@ -102,8 +120,24 @@ class Konfig:
                             setattr(ziel, name, wert)
                 elif hasattr(k, gruppe):
                     setattr(k, gruppe, werte)
+        aus_umgebung = os.environ.get("MESSRECHNER_VENTILATOR_PASSWORT")
+        if aus_umgebung:
+            k.ventilator.passwort = aus_umgebung
         return k
 
     def speichern(self, pfad):
+        """Konfiguration schreiben, **ohne** das Passwort.
+
+        Sonst landet es im Klartext in einer Datei, die jemand in ein
+        Archiv legt. Wer die Datei liest, bekommt ein leeres Feld und
+        den Hinweis, woher das Passwort kommt.
+        """
+        d = asdict(self)
+        d["ventilator"]["passwort"] = ""
+        d["_hinweis_passwort"] = (
+            "Passwort nicht in dieser Datei speichern: Umgebungsvariable "
+            "MESSRECHNER_VENTILATOR_PASSWORT oder --ventilator-passwort "
+            "benutzen. / Set the controller password through the "
+            "environment variable or the command line, not here.")
         pathlib.Path(pfad).write_text(
-            json.dumps(asdict(self), indent=2, ensure_ascii=False))
+            json.dumps(d, indent=2, ensure_ascii=False))

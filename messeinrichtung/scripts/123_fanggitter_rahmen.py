@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 123: Rahmen des Fanggitters (Rev. 2).
 
 Eigenständiges Zwischenteil zwischen dem Austrittsflansch der

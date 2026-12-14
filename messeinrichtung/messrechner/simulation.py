@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Modellkanal für den Simulationsbetrieb.
 
 Erzeugt alles, was die Hardware später liefert: Zellenkräfte,

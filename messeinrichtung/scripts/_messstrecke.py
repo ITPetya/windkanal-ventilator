@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Rumpf und Einbauten der beiden Messstreckenmodule (Teile 101 und 102).
 
 Beide Module haben denselben Rumpf: Flansch, 45-Grad-Stützkegel, Rohr,

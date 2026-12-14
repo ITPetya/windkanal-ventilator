@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 111: Waagengehäuse, Oberschale (Z = 170 bis 275).
 
 Gleicher Querschnitt wie die Unterschale, Außenflansche an beiden

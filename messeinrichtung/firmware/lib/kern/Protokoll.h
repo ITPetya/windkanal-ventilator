@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Protokoll zwischen Messknoten und Messrechner.
 //
 // Eine Zeile ist eine Nachricht, JSON, abgeschlossen mit \n, ueber die

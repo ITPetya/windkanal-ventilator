@@ -1,4 +1,6 @@
-"""Messrechner der Windkanal-Messeinrichtung (Etappe M3).
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
+"""Messrechner der Windkanal-Messeinrichtung / wind tunnel measurement computer.
 
 Ablaufsteuerung, Auswertung, Datenformat, Vergleichsrechnung und
 Weboberfläche. Reine Standardbibliothek, damit das Ganze auf dem
@@ -17,4 +19,8 @@ Module:
   server        HTTP-Server und Weboberfläche
 """
 
-__version__ = "0.1.0"
+# Version der ganzen Veroeffentlichung (Messrechner, Firmware,
+# Konstruktion). BETA: gerechnet und geprueft, aber noch nicht
+# vollstaendig gebaut und gemessen. Siehe RELEASE_CHECK.md.
+__version__ = "0.9.0-beta"
+__stand__ = "beta"

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 115: Portalfuß (2 Stück).
 
 Nimmt das untere Ende eines Aluminiumprofils 30 x 60 auf und wird mit

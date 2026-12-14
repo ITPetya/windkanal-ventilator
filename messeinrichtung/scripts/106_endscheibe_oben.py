@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 106: obere Endscheibe Ø80 x 6.
 
 Sitzt bündig in der Deckentasche, geklemmt auf dem unteren Ende der

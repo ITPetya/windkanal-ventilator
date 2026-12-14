@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 117: Portalquerhaupt.
 
 Liegt auf den beiden Aluminiumprofilen und trägt die vier Pendeldrähte

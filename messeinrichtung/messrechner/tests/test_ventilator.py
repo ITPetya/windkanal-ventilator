@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 import time
 import unittest
 
@@ -12,13 +14,15 @@ class TestClientGegenAttrappe(unittest.TestCase):
         cls.server, cls.zustand = ventilator_attrappe.starte(0)
         port = cls.server.server_address[1]
         cls.basis = f"http://127.0.0.1:{port}"
+        # Die Attrappe erzeugt ihr Passwort selbst (kein festes im Code).
+        cls.passwort = cls.zustand.passwort
 
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown()
 
     def client(self, herzschlag_ms=200):
-        c = ventilator.Client(self.basis, "windkanal", 2.0, herzschlag_ms)
+        c = ventilator.Client(self.basis, self.passwort, 2.0, herzschlag_ms)
         c.anmelden()
         return c
 
@@ -33,8 +37,15 @@ class TestClientGegenAttrappe(unittest.TestCase):
         with self.assertRaises(ventilator.VentilatorFehler):
             c.anmelden()
 
+    def test_ohne_passwort_keine_anmeldung(self):
+        """Ohne Passwort gar nicht erst anfragen, mit klarer Meldung."""
+        c = ventilator.Client(self.basis, "")
+        with self.assertRaises(ventilator.VentilatorFehler) as f:
+            c.anmelden()
+        self.assertIn("MESSRECHNER_VENTILATOR_PASSWORT", str(f.exception))
+
     def test_ohne_token_kein_status(self):
-        c = ventilator.Client(self.basis)
+        c = ventilator.Client(self.basis, "unbenutzt")
         with self.assertRaises(ventilator.VentilatorFehler):
             c.status()
 

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Alle Bauteile der Messeinrichtung erzeugen und ausgeben.
 
 Schreibt je Teil eine STEP- und eine STL-Datei nach out/parts/ und eine

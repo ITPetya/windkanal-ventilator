@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 122: Kalibrierkreuz.
 
 Steckt wie ein Profil in der oberen Endscheibe (gleiche Zunge) und

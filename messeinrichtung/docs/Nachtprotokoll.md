@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Nachtprotokoll 9. auf 10.12.2026
 
 Auftrag: Prüfung der Handteile, Anforderungsliste Messstrecke,

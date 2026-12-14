@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Eine Achse: Schrittmotor an einem TMC2209, dazu Endschalter.
 //
 // Die Treiber laufen im **Standalone-Betrieb**: Mikroschritte ueber MS1

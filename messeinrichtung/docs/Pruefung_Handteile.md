@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Prüfung der handgezeichneten Windkanalteile
 
 Geprüft am 9./10.12.2026 gegen `docs/Schnittstellen.md` 2 (Stand

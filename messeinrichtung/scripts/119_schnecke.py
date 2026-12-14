@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 119: Schnecke, eingängig, Modul 1, Teilkreis Ø14.
 
 Steigung = pi * m = 3,1416 mm, Steigungswinkel 4,09 Grad. Achse in X,

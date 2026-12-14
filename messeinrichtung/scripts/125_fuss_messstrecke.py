@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 125: Fuß der Messstrecke (2 Stück).
 
 Trägt je ein Modul und stellt die Kanalachse auf 169 mm über der

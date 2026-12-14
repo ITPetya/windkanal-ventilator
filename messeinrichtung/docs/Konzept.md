@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Messeinrichtung Schul-Windkanal: Konzept (Etappe M0)
 
 Stand: Etappe M0 mit Nachtrag vom 9.12.2026. Dieses Dokument enthält die

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 124: Einlegeschale für den Wandversuch (4 Stück).
 
 Zwei Schalen je Seitenwand verengen die Messstrecke von h = 100 auf

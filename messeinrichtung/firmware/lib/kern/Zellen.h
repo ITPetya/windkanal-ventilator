@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Waegezellen: Rohwert des HX711 in Newton, Nullpunkt, Messbereich.
 //
 // Die Kennlinie ist bewusst nur Nullpunkt und Steigung. Eine Entkopplung

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Messknoten der Messeinrichtung: ESP32-DevKitC V4.
 //
 // Aufgabe: drei Waegezellen, drei Differenzdrucksensoren, Umgebungs-
@@ -33,7 +35,7 @@
 
 namespace {
 
-constexpr char FW_VERSION[] = "0.1.0";
+constexpr char FW_VERSION[] = "0.9.0-beta";
 
 Hx711Drei zellen_hw(pin::HX_TAKT, pin::HX_DATEN_Y1, pin::HX_DATEN_Y2,
                     pin::HX_DATEN_X);

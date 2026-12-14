@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 114: Festrahmen (ruhender Teil der Waage).
 
 Eine Ringplatte, die an zwei Stahlstäben Ø6 am Portalquerhaupt hängt

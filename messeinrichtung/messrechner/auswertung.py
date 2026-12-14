@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Rohwerte zu Beiwerten, mit Unsicherheiten.
 
 Kette: Zellenkräfte -> Kalibriermatrix -> Auftrieb, Widerstand,

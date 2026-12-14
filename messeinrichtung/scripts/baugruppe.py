@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Baugruppe der Messeinrichtung: alle Teile in Einbaulage.
 
 Jedes Bauteilskript baut schon in globalen Koordinaten, deshalb ist die

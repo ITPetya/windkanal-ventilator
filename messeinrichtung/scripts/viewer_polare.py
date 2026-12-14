@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Winkelplan der Polare als maschinenlesbare Datei (out/polare.json).
 
 Die Viewer-Sitzung zeigt die Simulation künftig als Drehung von Profil

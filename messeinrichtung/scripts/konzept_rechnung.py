@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Etappe M0: Groessenabschaetzungen fuer die Messeinrichtung (Konzept).
 
 Rechnet die Zahlen, die in messeinrichtung/docs/Konzept.md stehen:

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """HTTP-Server und Schnittstelle der Weboberfläche.
 
 Statisch wie der Viewer des Ventilatorprojekts: keine Bibliothek aus
@@ -38,8 +40,8 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import (ablauf, aero, auswertung, datenformat, konfig, messknoten,
-               ventilator)
+from . import (__stand__, __version__, ablauf, aero, auswertung, datenformat,
+               konfig, messknoten, texte, ventilator)
 
 WEB = pathlib.Path(__file__).resolve().parent / "web"
 TYPEN = {".html": "text/html; charset=utf-8", ".js": "application/javascript",
@@ -116,12 +118,14 @@ class Anlage:
         z["anzahl"] = len(self.punkte)
         z["nachlauf"] = self.nachlauf
         z["letzte_messreihe"] = self.letzte_messreihe
+        z["version"] = __version__
+        z["stand"] = __stand__
         return z
 
     # --------------------------------------------------------------- Ablauf
     def start(self, wunsch):
         if self.thread and self.thread.is_alive():
-            raise RuntimeError("Es laeuft bereits eine Messreihe")
+            raise ablauf.Abbruch("start_laeuft_schon")
         k = self.k
         k.regler.re_soll = float(wunsch.get("re_soll", k.regler.re_soll))
         k.ablauf.alpha_von = float(wunsch.get("alpha_von", k.ablauf.alpha_von))
@@ -293,9 +297,14 @@ class Griff(BaseHTTPRequestHandler):
             if pfad == "/api/notaus":
                 a.notaus()
                 return self._json({"ok": True})
+        except ablauf.Abbruch as e:
+            return self._json({"ok": False, "fehler": str(e),
+                               "fehler_texte": e.texte}, 409)
         except Exception as e:
-            return self._json({"ok": False, "fehler": str(e)}, 409)
-        return self._json({"fehler": "unbekannt"}, 404)
+            return self._json({"ok": False, "fehler": str(e),
+                               "fehler_texte": {"de": str(e), "en": str(e)}}, 409)
+        return self._json({"fehler": texte.text("unbekannt"),
+                           "fehler_texte": texte.beides("unbekannt")}, 404)
 
 
 def starte(k: konfig.Konfig, port=None):
@@ -316,6 +325,12 @@ def main():
     p.add_argument("--ventilator", default=None, help="Adresse der Steuerung")
     p.add_argument("--knoten", default=None,
                    help="serielle Schnittstelle des Messknotens, z. B. /dev/ttyUSB0")
+    p.add_argument("--ventilator-passwort", default=None, dest="vpass",
+                   help="Passwort der Ventilatorsteuerung. Besser: "
+                        "Umgebungsvariable MESSRECHNER_VENTILATOR_PASSWORT "
+                        "setzen, dann steht es in keiner Befehlszeile. / "
+                        "Controller password; prefer the environment "
+                        "variable over this option.")
     a = p.parse_args()
     k = konfig.Konfig.laden(a.konfig)
     k.simulation = not a.hardware
@@ -323,11 +338,16 @@ def main():
         k.ventilator.basis = a.ventilator
     if a.knoten:
         k.messknoten.geraet = a.knoten
+    if a.vpass:
+        k.ventilator.passwort = a.vpass
     server, anlage = starte(k, a.port)
     hafen = server.server_address[1]
-    print(f"Messrechner auf http://localhost:{hafen}")
-    print("Betrieb:", "Simulation" if k.simulation else "Hardware",
-          "| Ventilator:", k.ventilator.basis if not k.simulation else "Attrappe")
+    print(f"Messrechner {__version__} ({__stand__}) auf http://localhost:{hafen}")
+    print("Betrieb / mode:", "Simulation" if k.simulation else "Hardware",
+          "| Ventilator / fan:",
+          k.ventilator.basis if not k.simulation else "Attrappe / mock")
+    print("Oberflaeche deutsch und englisch, Umschalter oben rechts. / "
+          "Interface in German and English, switch at the top right.")
     try:
         while True:
             time.sleep(1.0)

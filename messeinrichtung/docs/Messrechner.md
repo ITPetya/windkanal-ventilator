@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Messrechner und Weboberfläche (Etappe M3)
 
 Der Messrechner fährt die Messreihe, regelt die Geschwindigkeit,

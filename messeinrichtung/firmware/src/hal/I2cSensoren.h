@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // I2C-Seite des Knotens: BME280 (Umgebung), TCA9548A (Umschalter) und
 // bis zu drei SDP810 (Differenzdruck).
 //

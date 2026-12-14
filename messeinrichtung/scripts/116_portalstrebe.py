@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 116: Portalstrebe (2 Stück).
 
 Verbindet die beiden Portalprofile vor und hinter dem Waagengehäuse zu

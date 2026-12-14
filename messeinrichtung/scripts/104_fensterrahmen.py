@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 104: Fensterrahmen (2 Stück, Modul A und Modul B).
 
 Drückt die PMMA-Scheibe 102 x 102 x 3 in die Tasche der Seitenwand.

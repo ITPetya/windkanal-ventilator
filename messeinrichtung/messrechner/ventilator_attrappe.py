@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Attrappe der Ventilatorsteuerung als HTTP-Server.
 
 Bildet den Teil von `docs/Steuerung-API.md` nach, den der Messrechner
@@ -33,6 +35,8 @@ class Zustand:
     def __init__(self, stufe=1, rampe_pct_s=40.0, watchdog_ms=2000):
         self.sperre = threading.Lock()
         self.tokens = set()
+        # wird von starte() gesetzt; kein festes Passwort im Quelltext
+        self.passwort = secrets.token_urlsafe(9)
         self.stufe = stufe
         self.state = "locked"
         self.enabled = False
@@ -198,13 +202,13 @@ class Griff(BaseHTTPRequestHandler):
         except json.JSONDecodeError:
             return self._sende(400, {"ok": False, "error": "kein JSON"})
         if self.path.startswith("/api/login"):
-            if daten.get("password") != "windkanal":
+            if daten.get("password") != z.passwort:
                 return self._sende(401, {"ok": False, "error": "Passwort falsch"})
             tok = secrets.token_hex(16)
             z.tokens.add(tok)
             return self._sende(200, {"ok": True, "token": tok,
                                      "lifetime_s": 43200,
-                                     "password_is_default": True})
+                                     "password_is_default": False})
         if not self._token_ok():
             return self._sende(401, {"ok": False, "error": "kein Token"})
         if self.path.startswith("/api/heartbeat"):
@@ -220,8 +224,14 @@ class Griff(BaseHTTPRequestHandler):
         self._sende(404, {"ok": False, "error": "unbekannt"})
 
 
-def starte(port=8080, stufe=1):
+def starte(port=8080, stufe=1, passwort=None):
+    """Attrappe starten. Ohne Vorgabe wird ein Zufallspasswort erzeugt.
+
+    Kein festes Passwort im Quelltext: Wer die Attrappe startet, liest
+    das Passwort aus der Ausgabe oder aus `zustand.passwort`.
+    """
     Griff.zustand = Zustand(stufe=stufe)
+    Griff.zustand.passwort = passwort or secrets.token_urlsafe(9)
     server = ThreadingHTTPServer(("127.0.0.1", port), Griff)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, Griff.zustand
@@ -234,7 +244,8 @@ if __name__ == "__main__":
     a = p.parse_args()
     s, z = starte(a.port, a.stufe)
     print(f"Attrappe der Ventilatorsteuerung auf http://127.0.0.1:{a.port}")
-    print("Passwort windkanal, Ausbaustufe", a.stufe,
+    print(f"Passwort dieses Laufs: {z.passwort}")
+    print("Ausbaustufe", a.stufe,
           "- Lebenszeichen alle 500 ms noetig, sonst watchdog")
     try:
         while True:

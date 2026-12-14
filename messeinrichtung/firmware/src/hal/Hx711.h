@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Treiber fuer den HX711, von Hand getaktet.
 //
 // Keine Bibliothek, weil der Knoten drei Module mit *gemeinsamem* Takt

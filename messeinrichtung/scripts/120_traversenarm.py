@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 120: Traversenarm mit Sondenhalter.
 
 Dreht um die senkrechte Achse bei X = 250 und führt die Nachlaufsonde

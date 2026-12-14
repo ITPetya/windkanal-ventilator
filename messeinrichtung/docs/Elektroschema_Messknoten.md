@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Elektroschema Messknoten (Etappe M2, Rev. 1)
 
 Verdrahtung der Messeinrichtung. **Nur Kleinspannung**: 12 V aus einem

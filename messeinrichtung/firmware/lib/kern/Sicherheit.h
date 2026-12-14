@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Ueberwachung im Knoten. Was hier entschieden wird, muss in
 // Millisekunden wirken und darf nicht am Messrechner oder am Netz
 // haengen. Alles, was warten kann, entscheidet der Messrechner.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Umrechnung der Rohwerte des BME280 in Temperatur, Druck und Feuchte.
 //
 // Der Code ist 1:1 die Vorlage aus dem Datenblatt (Bosch BME280,

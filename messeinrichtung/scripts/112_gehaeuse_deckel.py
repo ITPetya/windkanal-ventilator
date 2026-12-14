@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 112: Waagengehäuse, Deckel (Z = 275 bis 283).
 
 Trägt die vier Durchführungen der Pendeldrähte und die zwei des

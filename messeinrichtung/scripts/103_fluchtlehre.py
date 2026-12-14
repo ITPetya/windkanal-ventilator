@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 103: Fluchtlehre für die Flanschstöße.
 
 Ersetzt den Zentrierring des Konzepts. Die Module werden über zwei

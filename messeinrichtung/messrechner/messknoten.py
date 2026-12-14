@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Quelle der Messwerte: Simulation heute, Hardware ab Etappe M2.
 
 Die Oberfläche und die Ablaufsteuerung sprechen nur mit dieser

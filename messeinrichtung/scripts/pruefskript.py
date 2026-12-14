@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Prüfskript der Messeinrichtung (Etappe M1).
 
 Prüft, was man an einer Zeichnung nicht sieht:

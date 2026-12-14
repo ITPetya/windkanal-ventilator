@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Tests der hardwareunabhaengigen Logik des Messknotens.
 //
 // Aufruf:

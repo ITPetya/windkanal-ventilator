@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Pruefsumme und Umrechnung fuer die Sensirion-Sensoren (SDP810).
 //
 // CRC-8 nach Sensirion: Polynom 0x31 (x^8 + x^5 + x^4 + 1), Startwert

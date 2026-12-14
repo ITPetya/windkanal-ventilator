@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Rampe fuer die beiden Schrittmotoren: trapezfoermiges Profil mit
 // begrenzter Beschleunigung, Schritt fuer Schritt gerechnet.
 //

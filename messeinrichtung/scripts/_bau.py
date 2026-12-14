@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Gemeinsame Geometriehilfen der Messeinrichtung.
 
 Alle Maße in mm. Die Bauteilskripte bauen in **globalen** Koordinaten

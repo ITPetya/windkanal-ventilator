@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Auswertung des Absolutgebers AS5048A (14 bit, 0,022 Grad je Schritt am
 // Geber, 0,09 Grad gefordert).
 //

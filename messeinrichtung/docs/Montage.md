@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Montage und Druck der Messeinrichtung (Etappe M1)
 
 Alle Maße in mm. Die Geometrie steckt in `params/parameters.py` und in

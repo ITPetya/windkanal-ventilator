@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Handgezeichnete Windkanalteile vermessen und gegen die Schnittstelle prüfen.
 
 Aufruf:  python scripts/pruefe_handteile.py <datei.stl|datei.step> [...]

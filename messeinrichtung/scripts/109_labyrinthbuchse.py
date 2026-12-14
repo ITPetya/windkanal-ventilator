@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 109: Labyrinthbuchse der Wellendurchführung.
 
 Sitzt in der Bohrung Ø24,2 der Decke und ist die einzige Drosselstelle

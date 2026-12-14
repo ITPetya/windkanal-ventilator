@@ -1,3 +1,7 @@
+/*
+ * SPDX-License-Identifier: MIT
+ * SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
+ */
 :root{
   --hg:#10151c; --karte:#182029; --rand:#2a3542; --text:#e8edf2;
   --matt:#9aa8b6; --gut:#4ea172; --warn:#d8a13a; --schlecht:#d8584a;
@@ -73,3 +77,20 @@ svg{display:block;width:100%;height:auto}
 .rot{background:var(--schlecht);color:#fff;padding:8px;border-radius:6px;
   font-weight:600;margin:6px 0}
 ul{margin:4px 0;padding-left:18px}li{margin:3px 0;font-size:13px}
+
+/* --- Beta-Kennzeichen und Sprachwahl / beta marker and language switch --- */
+.beta{
+  font-size:.52em; vertical-align:super; letter-spacing:.08em;
+  background:#8a5a12; color:#ffe7bd; border-radius:4px;
+  padding:.15em .45em; margin-left:.5em; font-weight:700;
+}
+.betaband{
+  margin:0; padding:.35rem .9rem; background:#3a2a10; color:#e8c583;
+  border-bottom:1px solid #553d16; font-size:.78rem;
+}
+.sprachwahl{display:inline-flex; margin-right:.6rem}
+.sprachwahl button{
+  min-width:2.4rem; padding:.3rem .45rem; font-size:.78rem;
+  background:#1d2630; color:#9aa8b6; border:1px solid #2a3542;
+}
+.sprachwahl button.aktiv{background:#2a3b4d; color:#e6edf3}

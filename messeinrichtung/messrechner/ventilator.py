@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Client der Ventilatorsteuerung (docs/Steuerung-API.md).
 
 Umgesetzt sind genau die Regeln aus `docs/Konzept.md` 10.2:
@@ -33,7 +35,7 @@ class VentilatorFehler(RuntimeError):
 
 
 class Client:
-    def __init__(self, basis="http://windkanal.local", passwort="windkanal",
+    def __init__(self, basis="http://windkanal.local", passwort="",
                  zeitlimit_s=2.0, herzschlag_ms=500):
         self.basis = basis.rstrip("/")
         self.passwort = passwort
@@ -71,6 +73,13 @@ class Client:
 
     # ------------------------------------------------------------- Anmeldung
     def anmelden(self):
+        if not self.passwort:
+            raise VentilatorFehler(
+                "Kein Passwort fuer die Ventilatorsteuerung gesetzt. "
+                "Umgebungsvariable MESSRECHNER_VENTILATOR_PASSWORT setzen "
+                "oder --ventilator-passwort angeben. / No controller "
+                "password set: use the environment variable or the "
+                "command line option.")
         antwort = self._ruf("/api/login", {"password": self.passwort})
         if not antwort.get("ok"):
             raise VentilatorFehler("Anmeldung abgelehnt")

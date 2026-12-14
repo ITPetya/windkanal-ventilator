@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 113: Messrahmen (bewegter Teil der Waage).
 
 Trägt die Modellwelle in zwei Kugellagern 608 (Abstand 60 mm), das

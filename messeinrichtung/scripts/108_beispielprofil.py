@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 108: Beispielprofil NACA 0012, c = 40 mm, Spannweite 100 mm.
 
 Das ist der Platzhalter für jedes Profil, das der Optimierer später

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Wandkorrekturen und Nachlaufauswertung.
 
 Wandkorrektur nach Allen und Vincenti in der Form von Barlow, Rae,

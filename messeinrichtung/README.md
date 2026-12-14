@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Messeinrichtung fuer den Schul-Windkanal
 
 Messstrecke 100 x 100 mm mit Kraftwaage, Winkelantrieb,

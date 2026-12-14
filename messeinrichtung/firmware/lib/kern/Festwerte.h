@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 // Festwerte des Messknotens. Alles, was mit der Mechanik zusammenhaengt,
 // steht hier mit Quelle, damit kein Zahlenwert zweimal im Code auftaucht.
 // Quelle ist durchweg messeinrichtung/params/parameters.py; Abweichungen

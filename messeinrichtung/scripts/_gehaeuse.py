@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Gemeinsame Geometrie der drei Gehaeuseteile (110, 111, 112)."""
 
 import pathlib

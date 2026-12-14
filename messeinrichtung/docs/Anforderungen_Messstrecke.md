@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors -->
 # Anforderungen an die Messstrecke (Vorlage für die Handzeichnung)
 
 Die Messstrecke wird von Hand gezeichnet. Dieses Dokument sagt, was

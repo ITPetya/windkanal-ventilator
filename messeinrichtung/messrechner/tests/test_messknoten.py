@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Tests des Hardware-Messknotens gegen eine nachgebaute Firmware.
 
 Die Firmware selbst ist in C++ geschrieben und läuft auf dem ESP32; hier
