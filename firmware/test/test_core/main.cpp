@@ -25,6 +25,7 @@ void run_messrechner_tests();
 void run_bootinfo_tests();
 void run_totband_tests();
 void run_release_tests();
+void run_release_config_tests();
 
 int main() {
   std::printf("\n=== Unit-Tests Windkanal-Ventilatorsteuerung ===\n\n");
@@ -44,6 +45,7 @@ int main() {
   run_bootinfo_tests();
   run_totband_tests();
   run_release_tests();
+  run_release_config_tests();
 
   std::printf("\n-----------------------------------------------\n");
   std::printf("%d Pruefungen, %d Fehler\n", wktest::checks(), wktest::failures());

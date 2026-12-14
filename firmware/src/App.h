@@ -15,6 +15,7 @@
 #include <cstdint>
 
 #include "BootInfo.h"
+#include "ReleaseGate.h"
 #include "Config.h"
 #include "EventLog.h"
 #include "FanController.h"
@@ -78,6 +79,28 @@ class App {
   /// ermittelt, danach unveraenderlich.
   const BootInfo& boot() const { return boot_; }
 
+  /// Die Freigabe mit Bestaetigung an der Anzeige.
+  ///
+  /// Sie besteht auch in einem Programm ohne Anzeigenunterstuetzung -
+  /// dann aber ungenutzt, damit der Rest des Programms nicht an zwei
+  /// Stellen unterschiedlich uebersetzt wird. Ob sie wirkt, sagt
+  /// `releaseGateActive()`.
+  ReleaseGate& release() { return release_; }
+  const ReleaseGate& release() const { return release_; }
+
+  /// Ob die Freigabe ueber die Anzeige laeuft. In einem Programm ohne
+  /// WK_WITH_DISPLAY bleibt die Freigabe wie bisher: in der
+  /// Oberflaeche erteilt, nach jedem Neustart gesperrt.
+  /// Begruendung: Features.h und docs/Display-Konzept.md, Abschnitt 1.4.
+  static constexpr bool releaseGateActive() {
+    return WK_WITH_DISPLAY != 0;
+  }
+
+  /// Uebertraegt den Zustand der Freigabe auf den Regler. Wird in
+  /// jedem Regelschritt aufgerufen; oeffentlich, damit die Tests der
+  /// Anwendung sie einzeln aufrufen koennen.
+  void applyRelease(uint32_t now);
+
   /// Konfiguration speichern und an alle Module weitergeben.
   bool applyAndSaveConfig();
 
@@ -92,10 +115,13 @@ class App {
   /// Schreibt den Startgrund ins Protokoll (erst wenn es eine Senke
   /// hat, damit der Eintrag den naechsten Neustart ueberlebt).
   void logBootInfo();
+  /// Holt eine Meldung der Freigabe ab und schreibt sie ins Protokoll.
+  void drainReleaseNotes(uint32_t now);
 
   Config cfg_;
   EventLog log_{200};
   FanController ctrl_;
+  ReleaseGate release_{};
   ResonanceRunner runner_;
   SensorHub sensors_;
   Storage storage_;

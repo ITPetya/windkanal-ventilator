@@ -88,6 +88,14 @@ void App::begin() {
   // es ja. Ein Einschalten ist eine Information, ein Brownout eine
   // Warnung.
   logBootInfo();
+
+  // Freigabe: nach jedem Neustart KEIN AUFTRAG. Das steht hier und
+  // nicht im Regelschritt, damit der Wiederanlaufschutz der Freigabe
+  // genauso frueh gilt wie der des Reglers.
+  release_.setTimings(cfg_.release.timings);
+  release_.setAllowWithoutDisplay(cfg_.release.allow_without_display);
+  release_.begin(millis());
+  drainReleaseNotes(millis());
 }
 
 void App::readBootInfo() {
@@ -156,6 +164,66 @@ void App::unlock() {
   if (mutex_ != nullptr) xSemaphoreGive(mutex_);
 }
 
+void App::applyRelease(uint32_t now) {
+  release_.update(now);
+
+  const FanState fs = ctrl_.status().state;
+
+  // Dem Freigabewerk sagen, was der Antrieb tut. Es fuehrt daraus seine
+  // eigenen Fristen - etwa die 5 Minuten, die erst ab dem Anfahren
+  // zaehlen.
+  if (fs == FanState::Running) {
+    release_.noteStarted(now);
+  } else if (fs == FanState::Fault) {
+    release_.noteFault(now);
+  } else if (fs == FanState::Ready || fs == FanState::Locked ||
+             fs == FanState::Arming) {
+    // Der Antrieb steht. Fuer das Freigabewerk ist damit ein
+    // Herunterlauf zu Ende - und eine Freigabe, die den Stillstand
+    // nicht ueberlebt, erlischt hier.
+    release_.noteStopped(now);
+  }
+
+  if (!releaseGateActive()) {
+    // Programm ohne Anzeige: Die Freigabe laeuft wie bisher ueber die
+    // Oberflaeche. Das Freigabewerk wird mitgefuehrt (damit die
+    // Oberflaeche etwas anzeigen kann), greift aber nicht ein.
+    drainReleaseNotes(now);
+    return;
+  }
+
+  // --- Ab hier wirkt die Freigabe --------------------------------
+  if (release_.wantsRampDown()) {
+    // Normale Rampe, keine Notbremsung: Ein abgelaufener Zeitgeber ist
+    // kein Grund, das Laufrad hart abzubremsen (Konzept, Abschnitt 1.1).
+    if (fs == FanState::Running) ctrl_.stop(now);
+  } else if (!release_.releaseGranted()) {
+    // Keine Freigabe und der Antrieb steht: verriegeln. Laeuft er noch,
+    // faehrt er erst herunter - disable() wuerde den Stellwert hart auf
+    // null setzen.
+    if (fs == FanState::Running) {
+      ctrl_.stop(now);
+    } else if (fs == FanState::Ready || fs == FanState::Arming) {
+      ctrl_.disable(now);
+    }
+  } else {
+    // Freigabe liegt vor: armieren, falls noch verriegelt.
+    if (fs == FanState::Locked) ctrl_.enable(now);
+  }
+
+  drainReleaseNotes(now);
+}
+
+void App::drainReleaseNotes(uint32_t now) {
+  const ReleaseGate::Note n = release_.takeNote();
+  if (!n.valid) return;
+  if (n.warn) {
+    log_.warn(n.code, n.text, now);
+  } else {
+    log_.info(n.code, n.text, now);
+  }
+}
+
 void App::controlStep() {
   const int64_t t0 = esp_timer_get_time();
   const uint32_t now = millis();
@@ -172,6 +240,11 @@ void App::controlStep() {
   // der Regler ihn an den ESC gegeben hat. Nicht `esc_.lastPercent()`:
   // Im Simulationsbetrieb steht der Pin still (s. unten), das Modell
   // wuerde dann nie anlaufen.
+  // Die Freigabe VOR dem Regelschritt: Entzieht sie gerade die
+  // Freigabe, soll der Regler schon in diesem Takt herunterfahren und
+  // nicht erst im naechsten.
+  applyRelease(now);
+
   sensors_.update(now, last_throttle_pct_, kControlDt);
   const float throttle = ctrl_.update(sensors_.snapshot(), now, kControlDt);
   last_throttle_pct_ = throttle;
@@ -259,6 +332,8 @@ bool App::applyAndSaveConfig() {
   cfg_.validate();
   ctrl_.applyConfig();
   sensors_.applyConfig();
+  release_.setTimings(cfg_.release.timings);
+  release_.setAllowWithoutDisplay(cfg_.release.allow_without_display);
   csv_.setCapacity(cfg_.net.csv_rows);
   return storage_.saveConfig(cfg_, log_);
 }

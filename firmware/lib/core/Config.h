@@ -17,6 +17,7 @@
 #include "Features.h"
 #include "Pid.h"
 #include "RampLimiter.h"
+#include "ReleaseGate.h"
 #include "ThrottleCurve.h"
 
 namespace wk {
@@ -160,6 +161,39 @@ struct NetConfig {
   unsigned csv_hz = 10;
 };
 
+/// Freigabe mit Bestaetigung an der Anzeige.
+/// Fristen und Grenzen stehen in ReleaseTimings; hier steht, was
+/// darueber hinaus einstellbar ist.
+struct ReleaseConfig {
+  ReleaseTimings timings{};
+
+  /// Darf ohne bestaetigende Anzeige gefahren werden?
+  ///
+  /// **Vorgabe aus, und das ist keine Formalie.** Die Freigabe an der
+  /// Anzeige bezeugt, dass jemand am Geraet steht und hinsieht - dass
+  /// der Kanal frei ist und niemand die Haende drin hat. Wer diesen
+  /// Schalter anlegt, nimmt genau diese Bezeugung heraus.
+  ///
+  /// Gedacht ist er fuer Pruefzwecke am Schreibtisch, mit abgezogenem
+  /// Motor. Ist er an, traegt die Oberflaeche einen roten Dauerstreifen
+  /// und jeder Start steht so im Ereignisprotokoll - damit niemand
+  /// vergisst, dass er an ist.
+  bool allow_without_display = false;
+
+  /// Welcher Anzeigebaustein verbaut ist. "auto" erkennt ihn beim
+  /// Start; viele guenstige Module lassen sich aber nicht auslesen
+  /// (MISO nicht belegt), dann wird hier von Hand eingetragen.
+  /// Erlaubt: "auto", "ili9486", "st7796s".
+  std::string controller = "auto";
+
+  /// Helligkeit der Hintergrundbeleuchtung in Prozent.
+  float backlight_pct = 80.0f;
+
+  /// Reihenfolge der angezeigten Werte, als Kennungen. Leer heisst:
+  /// die eingebaute Reihenfolge.
+  std::vector<std::string> values;
+};
+
 struct Config {
   /// Ausbaustufe. Kommt aus der Build-Option und wird nicht aus der
   /// Konfigurationsdatei gelesen - wer keinen Sensor angeschlossen hat,
@@ -174,6 +208,7 @@ struct Config {
   SensorConfig sensors{};
   NetConfig net{};
   BlockedRanges blocked{};
+  ReleaseConfig release{};
 
   /// Gemessene Gas-Drehzahl-Kennlinie (ohne Laufrad). Dient der
   /// Anzeige und der Abschaetzung - NICHT der Gasgrenze, s. dort.

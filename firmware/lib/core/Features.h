@@ -35,6 +35,20 @@
 #define WK_STAGE 2
 #endif
 
+// Anzeige am Steuerkasten. Vorgabe AUS, und das aus einem bestimmten
+// Grund: Im heutigen Aufbau ist keine Anzeige bestueckt. Waere die
+// Anzeige ab sofort Pflicht fuer die Freigabe, liesse sich der fertige
+// Windkanal nach dem naechsten Update nicht mehr fahren. Ein Update,
+// das die Anlage stillegt, ist kein Sicherheitsgewinn.
+//
+// In einem Programm OHNE diese Option bleibt die Freigabe wie bisher:
+// in der Oberflaeche erteilt, nach jedem Neustart gesperrt.
+// Mit der Option gilt die Regel vollstaendig - ohne bestaetigende
+// Anzeige kein Betrieb. Siehe docs/Display-Konzept.md, Abschnitt 1.4.
+#ifndef WK_WITH_DISPLAY
+#define WK_WITH_DISPLAY 0
+#endif
+
 namespace wk {
 
 struct Features {
@@ -42,6 +56,7 @@ struct Features {
   bool power = false;        ///< INA226 vorhanden
   bool vibration = false;    ///< ADXL345 vorhanden
   bool temperature = false;  ///< DS18B20 vorhanden
+  bool display = false;      ///< Anzeige am Steuerkasten vorhanden
 
   /// Drehzahlregelung setzt eine Drehzahlmessung voraus. Ohne sie
   /// bleibt nur die Gasvorgabe - und die Gasbegrenzung aus KV und
@@ -52,6 +67,9 @@ struct Features {
   /// anzufahren, und die Vibration, um sie zu bewerten.
   bool resonance() const { return speed && vibration; }
 
+  /// Ob es ueberhaupt etwas zu messen gibt. Die Anzeige zaehlt hier
+  /// bewusst NICHT mit: Sie ist keine Messgroesse, und eine Anlage mit
+  /// Anzeige, aber ohne Sensoren, ist immer noch Stufe 1.
   bool any() const { return speed || power || vibration || temperature; }
 
   /// Vorgabe aus der Build-Option.
@@ -61,15 +79,21 @@ struct Features {
     f.power = (WK_WITH_INA226 != 0);
     f.vibration = (WK_WITH_ADXL345 != 0);
     f.temperature = (WK_WITH_DS18B20 != 0);
+    f.display = (WK_WITH_DISPLAY != 0);
     return f;
   }
 
   /// Alles vorhanden - im Simulationsbetrieb, und in den Unit-Tests,
   /// die die volle Ausbaustufe pruefen.
-  static Features all() { return Features{true, true, true, true}; }
+  /// Alles vorhanden. Die Anzeige bleibt auch hier aus: Ob sie da ist,
+  /// entscheidet die Bauoption und nicht der Simulationsbetrieb - sonst
+  /// verlangte eine Simulation ohne Anzeige deren Bestaetigung.
+  static Features all() { return Features{true, true, true, true, false}; }
 
   /// Stufe 1: nur Motor und Regler.
-  static Features none() { return Features{false, false, false, false}; }
+  static Features none() {
+    return Features{false, false, false, false, false};
+  }
 
   /// Nummer der Ausbaustufe aus der Build-Option, nur fuer die Anzeige.
   static int buildStage() { return WK_STAGE; }

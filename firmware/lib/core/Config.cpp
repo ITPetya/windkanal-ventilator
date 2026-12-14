@@ -129,6 +129,27 @@ void Config::validate(std::vector<std::string>* notes) {
   }
   clampNote(L.throttle_start_kick_ms, 0u, 3000u, "throttle_start_kick", notes);
 
+  // --- Freigabe ------------------------------------------------------
+  if (release.timings.clamp() && notes != nullptr) {
+    notes->push_back("Fristen der Freigabe auf ihre Grenzen begrenzt");
+  }
+  clampNote(release.backlight_pct, 10.0f, 100.0f, "release.backlight", notes);
+  if (release.controller != "auto" && release.controller != "ili9486" &&
+      release.controller != "st7796s") {
+    release.controller = "auto";
+    if (notes != nullptr) {
+      notes->push_back("release.controller unbekannt - auf \"auto\" gesetzt");
+    }
+  }
+  // Der Schalter wird NICHT stillschweigend hingenommen: Wer ohne
+  // bestaetigende Anzeige faehrt, soll es bei jedem Laden der
+  // Konfiguration lesen.
+  if (release.allow_without_display && notes != nullptr) {
+    notes->push_back(
+        "ACHTUNG: Freigabe ohne Anzeige ist eingeschaltet - es "
+        "bestaetigt niemand am Geraet, dass der Kanal frei ist");
+  }
+
   // --- Regler --------------------------------------------------------
   clampNote(pid.kp, 0.0f, 1.0f, "pid.kp", notes);
   clampNote(pid.ki, 0.0f, 5.0f, "pid.ki", notes);

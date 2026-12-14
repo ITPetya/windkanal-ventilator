@@ -10,6 +10,7 @@
 // =====================================================================
 #include <string>
 
+#include "Config.h"
 #include "ReleaseGate.h"
 #include "test_support.h"
 
@@ -625,5 +626,104 @@ void run_release_tests() {
     r.gate.noteStopped(r.t);
     CHECK(r.gate.state() == ReleaseState::NoJob);
     CHECK(!r.gate.releaseGranted());
+  }
+}
+
+// =====================================================================
+// Die Freigabe in der Konfiguration
+// =====================================================================
+void run_release_config_tests() {
+  std::printf("Freigabe in der Konfiguration\n");
+
+  WK_CASE("Vorgabe: Freigabe ohne Anzeige ist AUS") {
+    Config cfg;
+    // Das ist die wichtigste Vorgabe dieses ganzen Blocks.
+    CHECK(!cfg.release.allow_without_display);
+  }
+
+  WK_CASE("Vorgabe: Controller wird erkannt") {
+    Config cfg;
+    CHECK(cfg.release.controller == "auto");
+  }
+
+  WK_CASE("Unsinnige Fristen werden begrenzt und angemerkt") {
+    Config cfg;
+    cfg.release.timings.running_ms = 7200000;   // zwei Stunden
+    std::vector<std::string> notes;
+    cfg.validate(&notes);
+    CHECK(cfg.release.timings.running_ms == ReleaseTimings::kRunningMax);
+    CHECK(!notes.empty());
+  }
+
+  WK_CASE("Ein unbekannter Controller faellt auf 'auto' zurueck") {
+    Config cfg;
+    cfg.release.controller = "ili9341";         // gibt es hier nicht
+    std::vector<std::string> notes;
+    cfg.validate(&notes);
+    CHECK(cfg.release.controller == "auto");
+    CHECK(!notes.empty());
+  }
+
+  WK_CASE("Freigabe ohne Anzeige wird bei jedem Laden angemerkt") {
+    Config cfg;
+    cfg.release.allow_without_display = true;
+    std::vector<std::string> notes;
+    cfg.validate(&notes);
+    // Wer ohne bestaetigende Anzeige faehrt, soll es jedes Mal lesen.
+    bool warnt = false;
+    for (const std::string& n : notes) {
+      if (n.find("ohne Anzeige") != std::string::npos) warnt = true;
+    }
+    CHECK(warnt);
+  }
+
+  WK_CASE("Die Freigabe ueberlebt den Weg durch JSON") {
+    Config a;
+    a.release.timings.running_ms = 120000;      // 2 min
+    a.release.timings.reconfirm_ms = 20000;
+    a.release.allow_without_display = true;
+    a.release.controller = "st7796s";
+    a.release.backlight_pct = 55.0f;
+    a.release.values = {"thr", "u", "i", "p"};
+    const std::string json = a.toJson(false);
+
+    Config b;
+    CHECK(b.fromJson(json, nullptr));
+    CHECK(b.release.timings.running_ms == 120000);
+    CHECK(b.release.timings.reconfirm_ms == 20000);
+    CHECK(b.release.allow_without_display);
+    CHECK(b.release.controller == "st7796s");
+    CHECK_NEAR(b.release.backlight_pct, 55.0f, 0.01);
+    CHECK(b.release.values.size() == 4);
+    CHECK(b.release.values[0] == "thr");
+    CHECK(b.release.values[3] == "p");
+  }
+
+  WK_CASE("Der Schalter laesst sich auch wieder ausschalten") {
+    // JSON mit `| default` liest false als "nicht gesetzt", wenn man
+    // nicht aufpasst - dann liesse sich ein einmal gesetzter Schalter
+    // nie wieder loeschen. Hier wird genau das geprueft.
+    Config a;
+    a.release.allow_without_display = true;
+    const std::string on = a.toJson(false);
+
+    Config b;
+    b.release.allow_without_display = true;
+    CHECK(b.fromJson(on, nullptr));
+    CHECK(b.release.allow_without_display);
+
+    a.release.allow_without_display = false;
+    const std::string off = a.toJson(false);
+    CHECK(b.fromJson(off, nullptr));
+    CHECK(!b.release.allow_without_display);
+  }
+
+  WK_CASE("Die Grenzen stehen im JSON, damit die Oberflaeche sie kennt") {
+    Config a;
+    const std::string json = a.toJson(false);
+    // Die Oberflaeche soll die Schieberbereiche nicht selbst mit
+    // Zahlen fuellen, die hier schon stehen.
+    CHECK(json.find("running_min") != std::string::npos);
+    CHECK(json.find("running_max") != std::string::npos);
   }
 }

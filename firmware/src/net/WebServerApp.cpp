@@ -57,6 +57,22 @@ std::string strField(JsonObjectConst o, const char* field) {
   return (v != nullptr) ? std::string(v) : std::string();
 }
 
+/// Bezeichnung des anfordernden Geraets fuer die Anzeige.
+///
+/// Es gibt keine Benutzerverwaltung - alle teilen sich ein Passwort.
+/// Was es gibt, ist die Adresse im Netz, und die reicht fuer den
+/// Zweck: Wer am Kasten steht, soll erkennen, ob die Anforderung vom
+/// Messrechner oder von einem Handy kommt. Erfinden wir stattdessen
+/// einen Namen, waere das die schlechtere Auskunft - sie saehe nach
+/// Wissen aus, das niemand hat.
+std::string clientName(AsyncWebServerRequest* request) {
+  if (request == nullptr) return "unbekannt";
+  const IPAddress ip = request->client()->remoteIP();
+  char buf[32];
+  std::snprintf(buf, sizeof(buf), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+  return std::string("Geraet ") + buf;
+}
+
 /// Liest `field` als Zahl. `ok` wird false, wenn das Feld fehlt oder
 /// keine Zahl ist.
 ///
@@ -267,6 +283,34 @@ std::string WebServerApp::telemetryJson() {
   doc["state"] = toString(st.state);
   doc["mode"] = toString(st.mode);
   doc["enabled"] = st.enabled;
+
+  // Freigabe. Sie steht in der Telemetrie und nicht nur im Status,
+  // weil die Restzeiten laufend herunterzaehlen - wer anfordert, soll
+  // nicht raten muessen, wie lange er noch hat.
+  {
+    const ReleaseGate& g = app_->release();
+    const uint32_t now_ms = millis();
+    JsonObject rel = doc["release"].to<JsonObject>();
+    rel["state"] = toString(g.state());
+    rel["text"] = releaseStateText(g.state());
+    rel["granted"] = g.releaseGranted();
+    rel["active"] = App::releaseGateActive();
+    rel["remaining_ms"] = g.remainingMs(now_ms);
+    rel["display"] = g.displayPresent(now_ms);
+    rel["no_display_ok"] = g.allowWithoutDisplay();
+    if (g.lastEnd() != ReleaseEnd::None) {
+      rel["last_end"] = releaseEndCode(g.lastEnd());
+      rel["last_end_text"] = releaseEndText(g.lastEnd());
+    }
+    const ReleasePrompt p = g.prompt(now_ms);
+    if (p.active) {
+      JsonObject pr = rel["prompt"].to<JsonObject>();
+      pr["reconfirm"] = p.is_reconfirm;
+      pr["remaining_ms"] = p.remaining_ms;
+      pr["who"] = p.who;
+    }
+  }
+
   doc["test_mode"] = st.test_mode;
   doc["sweep"] = st.sweep_active;
   doc["n_req"] = st.n_request_rpm;
@@ -953,15 +997,64 @@ void WebServerApp::handleCommand(AsyncWebServerRequest* request,
   CommandResult res = CommandResult::reject("unbekannter Befehl: " + cmd);
 
   if (cmd == "enable") {
-    res = app_->controller().enable(now);
+    // Mit Anzeige wird nicht mehr in der Oberflaeche freigegeben,
+    // sondern angefordert. Die Ablehnung nennt den Grund, statt den
+    // Befehl stillschweigend anders zu verstehen - wer "enable"
+    // schickt, soll merken, dass sich etwas geaendert hat.
+    if (App::releaseGateActive()) {
+      res = CommandResult::reject(
+          "Freigabe wird jetzt am Geraet bestaetigt - "
+          "Befehl request_release verwenden");
+    } else {
+      res = app_->controller().enable(now);
+    }
+  } else if (cmd == "request_release") {
+    ReleaseGate& gate = app_->release();
+    // Wer anfordert, erscheint namentlich auf der Anzeige. Ohne Namen
+    // steht dort "unbekannt" - das ist ehrlicher als ein erfundener.
+    const std::string who = strField(o, "who");
+    if (gate.request(who.empty() ? clientName(request) : who, now)) {
+      res = CommandResult::accept();
+    } else if (!gate.displayPresent(now)) {
+      res = CommandResult::reject(
+          "Anzeige am Steuerkasten meldet sich nicht - keine Freigabe "
+          "moeglich");
+    } else if (gate.releaseGranted()) {
+      res = CommandResult::reject("Freigabe besteht bereits");
+    } else {
+      res = CommandResult::reject("Eine Anforderung laeuft bereits");
+    }
+  } else if (cmd == "confirm_release" || cmd == "reject_release") {
+    // Nur fuer den ausdruecklichen Pruefbetrieb ohne Anzeige. Sonst
+    // waere die ganze Trennung hinfaellig: Wer in der Oberflaeche
+    // anfordert UND dort bestaetigt, bezeugt nichts.
+    if (!app_->config().release.allow_without_display) {
+      res = CommandResult::reject(
+          "Bestaetigung nur am Geraet - "
+          "\"Freigabe ohne Anzeige\" ist ausgeschaltet");
+    } else {
+      const bool ok = (cmd == "confirm_release")
+                          ? app_->release().confirm(now)
+                          : app_->release().reject(now);
+      res = ok ? CommandResult::accept()
+               : CommandResult::reject("gerade ist nichts zu bestaetigen");
+    }
   } else if (cmd == "disable") {
     res = app_->controller().disable(now);
+    // Die Freigabe zurueckziehen heisst: Freigabe weg. Ohne das stuende
+    // der Regler verriegelt da, waehrend das Freigabewerk ihn im
+    // naechsten Takt wieder armiert.
+    app_->release().webStop(now);
   } else if (cmd == "start") {
     res = app_->controller().start(now);
   } else if (cmd == "stop") {
     res = app_->controller().stop(now);
+    // Stopp hat Vorrang und wirkt aus jedem Zustand, auch waehrend
+    // eine Nachfrage auf der Anzeige blinkt.
+    app_->release().webStop(now);
   } else if (cmd == "estop") {
     res = app_->controller().emergencyStop(now);
+    app_->release().webStop(now);
   } else if (cmd == "clear_fault") {
     res = app_->controller().clearFault(now);
   } else if (cmd == "setpoint") {

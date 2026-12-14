@@ -154,6 +154,29 @@ std::string Config::toJson(bool include_secrets) const {
     e["label"] = range.label;
   }
 
+  JsonObject rel = doc["release"].to<JsonObject>();
+  rel["request_ms"] = release.timings.request_ms;
+  rel["idle_ms"] = release.timings.idle_ms;
+  rel["running_ms"] = release.timings.running_ms;
+  rel["reconfirm_ms"] = release.timings.reconfirm_ms;
+  rel["display_timeout_ms"] = release.timings.display_timeout_ms;
+  rel["allow_without_display"] = release.allow_without_display;
+  rel["controller"] = release.controller;
+  rel["backlight_pct"] = release.backlight_pct;
+  // Die Grenzen mitsenden: Die Oberflaeche soll die Schieber nicht
+  // selbst mit Zahlen fuellen, die hier schon stehen.
+  JsonObject rl = rel["limits"].to<JsonObject>();
+  rl["request_min"] = ReleaseTimings::kRequestMin;
+  rl["request_max"] = ReleaseTimings::kRequestMax;
+  rl["idle_min"] = ReleaseTimings::kIdleMin;
+  rl["idle_max"] = ReleaseTimings::kIdleMax;
+  rl["running_min"] = ReleaseTimings::kRunningMin;
+  rl["running_max"] = ReleaseTimings::kRunningMax;
+  rl["reconfirm_min"] = ReleaseTimings::kReconfirmMin;
+  rl["reconfirm_max"] = ReleaseTimings::kReconfirmMax;
+  JsonArray rv = rel["values"].to<JsonArray>();
+  for (const std::string& v : release.values) rv.add(v);
+
   // Gas-Drehzahl-Kennlinie (Messung ohne Laufrad). Reine Anzeigedaten -
   // die Gasgrenze haengt NICHT daran, s. Config::throttleLimitPct.
   JsonArray cv = doc["curve"].to<JsonArray>();
@@ -257,6 +280,29 @@ bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) 
     for (JsonObjectConst e : b) {
       blocked.add(e["lo"] | 0.0f, e["hi"] | 0.0f, e["auto"] | false,
                   std::string(e["label"] | ""));
+    }
+  }
+
+  JsonObjectConst rel = doc["release"].as<JsonObjectConst>();
+  if (!rel.isNull()) {
+    ReleaseTimings& rt = release.timings;
+    rt.request_ms = rel["request_ms"] | rt.request_ms;
+    rt.idle_ms = rel["idle_ms"] | rt.idle_ms;
+    rt.running_ms = rel["running_ms"] | rt.running_ms;
+    rt.reconfirm_ms = rel["reconfirm_ms"] | rt.reconfirm_ms;
+    rt.display_timeout_ms = rel["display_timeout_ms"] | rt.display_timeout_ms;
+    release.allow_without_display =
+        rel["allow_without_display"] | release.allow_without_display;
+    release.controller =
+        std::string(rel["controller"] | release.controller.c_str());
+    release.backlight_pct = rel["backlight_pct"] | release.backlight_pct;
+    JsonArrayConst rv = rel["values"].as<JsonArrayConst>();
+    if (!rv.isNull()) {
+      release.values.clear();
+      for (JsonVariantConst v : rv) {
+        const char* name = v.as<const char*>();
+        if (name != nullptr && name[0] != '\0') release.values.push_back(name);
+      }
     }
   }
 

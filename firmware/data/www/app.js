@@ -413,13 +413,150 @@ function reportRestart(info) {
 
 /** Dauerhafter Hinweisstreifen oben (bleibt, bis er ersetzt oder
  *  geloescht wird) - anders als der Toast, der nach 4 s geht. */
-function banner(text, kind) {
+/** Hinweisstreifen oben.
+ *
+ *  `owner` sagt, wer ihn beschriftet hat. Das ist noetig, weil zwei
+ *  Quellen darauf schreiben: die Neustarterkennung (einmalig) und die
+ *  Freigabewarnung (bei jedem Telemetriepaket, also zehnmal je
+ *  Sekunde). Ohne Besitzer haette die haeufigere die seltenere nach
+ *  100 ms ueberschrieben - und ausgerechnet die Meldung "Steuerung
+ *  wurde neu gestartet" waere die gewesen, die verschwindet.
+ *
+ *  Regel: Ein Streifen wird nur von seinem eigenen Besitzer ersetzt
+ *  oder von einem mit hoeherem Rang. Rang: restart (2) vor release (1).
+ */
+const BANNER_RANK = { release: 1, restart: 2 };
+
+function banner(text, kind, owner) {
   const el = $('banner');
   if (!el) return;
-  if (!text) { el.hidden = true; return; }
+  const who = owner || 'restart';
+  if (!text) {
+    // Nur der eigene Streifen darf geloescht werden.
+    if (banner._owner && banner._owner !== who) return;
+    el.hidden = true;
+    banner._owner = '';
+    banner._text = '';
+    return;
+  }
+  if (banner._owner && banner._owner !== who &&
+      (BANNER_RANK[banner._owner] || 0) > (BANNER_RANK[who] || 0)) {
+    return;   // Wichtigeres steht schon da
+  }
+  if (banner._owner === who && banner._text === text) return;  // unveraendert
   el.textContent = text;
   el.className = 'banner' + (kind ? ' ' + kind : '');
   el.hidden = false;
+  banner._owner = who;
+  banner._text = text;
+}
+
+/* ---------------------------------------------------------------------
+   Freigabe
+
+   Mit Anzeige am Steuerkasten wird hier nur noch ANGEFORDERT.
+   Bestaetigt wird am Geraet - von jemandem, der hinsieht, ob der Kanal
+   frei ist. Diese Oberflaeche kann das nicht bezeugen, egal wer sie
+   bedient; deshalb zeigt sie den Vorgang, statt ihn abzuschliessen.
+   ------------------------------------------------------------------- */
+let lastReleaseState = '';
+
+function applyRelease(d) {
+  const r = d.release || {};
+  const btn = $('btnEnable');
+  const hint = $('relHint');
+
+  if (!r.active) {
+    // Programm ohne Anzeigenunterstuetzung: alles wie bisher.
+    btn.textContent = d.enabled ? 'Freigabe zurücknehmen' : 'Freigabe';
+    btn.classList.toggle('warn', !!d.enabled);
+    btn.disabled = false;
+    hint.hidden = true;
+    return;
+  }
+
+  const left = fmtDuration(Math.round((r.remaining_ms || 0) / 1000));
+
+  switch (r.state) {
+    case 'requested':
+      btn.textContent = 'Anforderung zurückziehen';
+      btn.classList.add('warn');
+      btn.disabled = false;
+      hint.hidden = false;
+      hint.innerHTML = '<b>Am Steuerkasten bestätigen.</b> Die ' +
+        'Anforderung verfällt in ' + left + '.';
+      break;
+    case 'granted_idle':
+      btn.textContent = 'Freigabe zurücknehmen';
+      btn.classList.add('warn');
+      btn.disabled = false;
+      hint.hidden = false;
+      hint.innerHTML = 'Freigegeben. Wird in <b>' + left + '</b> nicht ' +
+        'angefahren, verfällt sie.';
+      break;
+    case 'granted_running':
+      btn.textContent = 'Freigabe zurücknehmen';
+      btn.classList.add('warn');
+      btn.disabled = false;
+      hint.hidden = false;
+      hint.textContent = 'Nächste Bestätigung am Gerät in ' + left + '.';
+      break;
+    case 'reconfirm':
+      btn.textContent = 'Freigabe zurücknehmen';
+      btn.classList.add('warn');
+      btn.disabled = false;
+      hint.hidden = false;
+      hint.innerHTML = '<b>Jetzt am Steuerkasten bestätigen</b> – sonst ' +
+        'fährt der Ventilator in ' + left + ' herunter.';
+      break;
+    case 'lapsing':
+      btn.textContent = 'Freigabe erloschen';
+      btn.classList.add('warn');
+      btn.disabled = true;
+      hint.hidden = false;
+      hint.textContent = 'Fährt herunter: ' + (r.last_end_text || '');
+      break;
+    default:   // no_job
+      btn.textContent = 'Freigabe anfordern';
+      btn.classList.remove('warn');
+      // Ohne Anzeige kann niemand bestaetigen - dann ist der Knopf
+      // nicht nur wirkungslos, sondern irrefuehrend.
+      btn.disabled = !r.display;
+      if (!r.display) {
+        hint.hidden = false;
+        hint.innerHTML = '<b>Anzeige am Steuerkasten meldet sich nicht.</b> ' +
+          'Ohne sie kann niemand am Gerät bestätigen, also ist keine ' +
+          'Freigabe möglich.';
+      } else if (r.last_end_text && r.last_end !== 'none') {
+        hint.hidden = false;
+        hint.textContent = 'Zuletzt: ' + r.last_end_text + '.';
+      } else {
+        hint.hidden = true;
+      }
+      break;
+  }
+
+  // Zustandswechsel einmal melden, nicht bei jedem Telemetriepaket.
+  if (r.state !== lastReleaseState) {
+    if (lastReleaseState && r.state === 'reconfirm') {
+      toast('Bestätigung am Steuerkasten erforderlich', 'warn');
+    } else if (lastReleaseState === 'reconfirm' && r.state === 'lapsing') {
+      toast('Nicht bestätigt – Ventilator fährt herunter', 'warn');
+    } else if (lastReleaseState === 'requested' && r.state === 'granted_idle') {
+      toast('Am Gerät bestätigt – Freigabe erteilt', 'ok');
+    }
+    lastReleaseState = r.state || '';
+  }
+
+  // Der Pruefbetrieb ohne Anzeige bleibt sichtbar, solange er laeuft -
+  // wer ihn eingeschaltet hat, soll es nicht vergessen koennen.
+  if (r.no_display_ok) {
+    banner('Freigabe ohne Anzeige ist eingeschaltet – am Gerät bestätigt ' +
+           'niemand, dass der Kanal frei ist. Nur für Prüfzwecke.',
+           'bad', 'release');
+  } else if (banner._owner === 'release') {
+    banner('', '', 'release');
+  }
 }
 
 function applyTelemetry(d) {
@@ -493,8 +630,7 @@ function applyTelemetry(d) {
 
   // Schaltflaechen
   const running = (d.state === 'running' || d.state === 'stopping');
-  $('btnEnable').textContent = d.enabled ? 'Freigabe zurücknehmen' : 'Freigabe';
-  $('btnEnable').classList.toggle('warn', d.enabled);
+  applyRelease(d);
   $('btnStart').disabled = (d.state !== 'ready');
   if (d.state === 'arming' && d.arm_ms > 0) {
     $('armHint').hidden = false;
@@ -721,7 +857,19 @@ document.querySelectorAll('.btn.thrstep').forEach((b) => {
 /* ---------------------------------------------------------------------
    Bedienknoepfe
    ------------------------------------------------------------------- */
-$('btnEnable').onclick = () => command(last.enabled ? 'disable' : 'enable');
+$('btnEnable').onclick = () => {
+  const r = last.release || {};
+  if (!r.active) {
+    // Programm ohne Anzeige: Freigabe wie bisher in der Oberflaeche.
+    command(last.enabled ? 'disable' : 'enable');
+    return;
+  }
+  if (r.granted || r.state === 'requested') {
+    command('disable');
+  } else {
+    command('request_release');
+  }
+};
 $('btnStart').onclick = () => command('start');
 $('btnStop').onclick = () => command('stop');
 $('btnEstop').onclick = () => command('estop');
