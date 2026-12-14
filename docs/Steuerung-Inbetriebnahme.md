@@ -135,6 +135,53 @@ einem vergessenen Passwort wegwerfen muesste, waere schlechter.
 
 ---
 
+## 1b. Anzeige im Kastendeckel (nur wenn verbaut)
+
+Vor dem ersten Motorlauf, **Motor abgezogen**. Die vollstaendige
+Verdrahtung und die Fehlersuche stehen in
+[Elektroschema.md](Elektroschema.md), Abschnitt 9; hier nur, was am
+Geraet zu tun ist.
+
+1. **Kabel pruefen**, bevor Spannung anliegt: Durchgang Ader 1 gegen
+   Ader 1 des anderen Steckers, und zwischen Ader 1 und Ader 2
+   **kein** Durchgang. Der haeufigste Fehler beim Aufpressen von
+   Flachbandsteckern ist ein Versatz um eine Ader - und Ader 1 fuehrt
+   5 V.
+2. **Loetbruecke J1** auf der Anzeigeplatine ist **offen**. Nachsehen,
+   nicht annehmen: Geschlossen umgeht sie den Spannungsregler, und
+   dann liegen 5 V auf dem 3,3-V-Netz des Moduls.
+3. Einschalten. Es erscheint ein Bild.
+4. **Was erkannt wurde**, an der seriellen Konsole mit `e` nachsehen:
+
+   | Eintrag | bedeutet |
+   |---|---|
+   | `display.ready` … *(Kennung gelesen)* | Der Baustein hat sich gemeldet. Nichts zu tun. |
+   | `display.ready` … *(ANNAHME …)* | Das Modul laesst sich nicht auslesen. Die Firmware nimmt **ST7796S** an. Stimmt das Bild, ist alles gut; ist es verschoben oder verdreht, unter *System* `release.controller` auf `ili9486` stellen. |
+   | `display.missing` | Die Anzeige antwortet nicht. **Keine Freigabe moeglich** - sie traegt die Bestaetigung am Geraet. Elektroschema 9.10. |
+   | `display.touch` | Noch keine Kalibrierung gespeichert. Siehe Schritt 6. |
+
+5. **Touch grob pruefen:** an den linken und rechten Rand tippen - die
+   Seite wechselt. Reagiert nichts, fehlt meist der 10-kOhm-Pull-up an
+   `T_IRQ` (Elektroschema 9.4).
+6. **Touch kalibrieren:** Taste `t` an der Konsole, dann die vier
+   Marken nacheinander antippen. Das geht **nur bei gesperrtem Motor**
+   - die Kalibrierung blockiert die Anzeige, und waehrend einer Fahrt
+   waere das ein blindes Geraet. Die acht Rohwerte werden gespeichert
+   (`release.touch_cal`) und stehen im Protokoll.
+7. **Helligkeit:** unter *System* einstellbar von 10 bis **70 %**.
+   Mehr geht nicht, und das ist kein Fehler: Der DC/DC-Wandler ist mit
+   1 A knapp bemessen, und die Beleuchtung ist der groesste einzelne
+   Verbraucher am 5-V-Zweig (Elektroschema 9.7). Die Grenze steigt,
+   wenn der >= 2-A-Wandler verbaut ist.
+
+> **Vor dem ersten Lauf mit Laufrad** gehoert der Messauftrag aus
+> Elektroschema 9.8 abgearbeitet: acht Messungen am 5-V-Zweig. Bisher
+> ist dort jede Zahl gerechnet, keine gemessen - und ein Wandler nahe
+> der Grenze sieht am Ende aus wie ein Brownout-Neustart (Abschnitt 9
+> von [Steuerung-Hardware.md](Steuerung-Hardware.md)).
+
+---
+
 ## 2. Trockenlauf in der Simulation (ohne Motor)
 
 Der sinnvollste erste Schritt kostet nichts und kann nichts

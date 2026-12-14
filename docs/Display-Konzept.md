@@ -224,13 +224,13 @@ INA-Alert 36, 1-Wire 27. **Keine Ueberschneidung.**
 | `LCD_RST` | 17 | |
 | `LCD_BL` | 32 | LEDC, s. 2.3 |
 | `TOUCH_CS` | 33 | |
-| `TOUCH_IRQ` | 39 | nur Eingang, **10 kOhm Pull-up extern** |
-| `LED_R` | 4 | LEDC |
-| `LED_G` | 13 | LEDC |
-| `LED_B` | 14 | LEDC |
+| `TOUCH_IRQ` | 39 | nur Eingang, **10 kOhm Pull-up extern nach 3,3 V, im Kasten** (Elektroschema 9.4) |
+
+**Entfallen (14.12.2026):** `LED_R` 4, `LED_G` 13, `LED_B` 14. Es gibt
+keine RGB-LED - s. 2.6.
 
 Frei bleiben danach: 0, 2, 5, 12, 15, 35 (und die Flash-Pins 6-11,
-die nie frei waren).
+die nie frei waren), dazu **4, 13 und 14** als Reserve.
 
 ### 2.2 Warum GPIO26 statt GPIO5
 
@@ -269,9 +269,9 @@ Festlegung:
 |---|---|---|---|
 | Reglersignal (GPIO25) | **0** (high speed) | 50 Hz | 16 Bit |
 | Hintergrundbeleuchtung | **1** (high speed) | 5 kHz | 10 Bit |
-| RGB-LED (3 Kanaele) | **2** (high speed) | 1 kHz | 8 Bit |
+| ~~RGB-LED (3 Kanaele)~~ | ~~**2**~~ | - | **entfallen, s. 2.6** |
 
-Der ESP32 hat vier High-Speed- und vier Low-Speed-Zeitgeber; drei zu
+Der ESP32 hat vier High-Speed- und vier Low-Speed-Zeitgeber; zwei zu
 belegen ist unkritisch. Die Zuordnung wird in `EscOutput` und im
 Anzeigetreiber **als Konstante** hinterlegt und in einem Test
 gegeneinander geprueft, damit eine spaetere Ergaenzung nicht
@@ -285,47 +285,71 @@ Protokoll-Kern. Ein SPI-Transfer von 38 kB dauert bei 40 MHz rund 8 ms
 
 ### 2.4 Steckverbinder zum Deckel
 
-Die Anzeige sitzt im Kastendeckel, der Steuerkasten ist zu oeffnen.
-Zwoelf Signale plus 3,3 V, 5 V und zwei Massen = **16 Adern**.
+> **Stand 14.12.2026: entschieden.** Das Modul liegt vor
+> (`docs/img/display_rueckseite.jpg`). Die vollstaendige Belegung
+> steht in `docs/Elektroschema.md`, **Abschnitt 9** - und nur dort.
+> Was hier folgt, ist die Begruendung, nicht die Verdrahtungsanweisung.
 
-Vorgesehen: **FFC/FPC 16-polig, 1,0 mm, oder 2x8 Stiftleiste 2,54 mm
-mit Wannenstecker und Flachbandkabel**. Entschieden wird das mit dem
-Foto des Moduls (die Module bringen meist eine 2,54-mm-Leiste mit).
-Laenge rund 150 mm. SPI mit 40 MHz ueber Flachbandkabel: SCK und MOSI
-bekommen **je eine benachbarte Masseader**, sonst wird die Taktflanke
-auf dem Weg zum Deckel rund.
+**14 Adern, nicht 16.** Zwei Posten sind gegenueber der Planung
+entfallen:
+
+* Die **3,3-V-Ader**: Das Modul hat einen eigenen Spannungsregler (U1)
+  und wird mit 5 V gespeist. Die Loetbruecke J1 bleibt offen.
+* Die **drei Adern der RGB-LED**: Es gibt keine. "RGB" in der
+  Beschreibung des Moduls meinte das Farbdisplay (s. 2.6).
+
+Bleiben 10 Signale (VCC, LED, CS, RESET, DC, MOSI, SCK, MISO, T_CS,
+T_IRQ) und **4 Masseadern** - zusammen 14, also ein Flachband 2 x 7
+mit Wannensteckern.
+
+Der Touch bekommt keine eigenen Takt- und Datenleitungen: `T_CLK`,
+`T_DIN` und `T_DO` werden auf der **Adapterplatine im Deckel** mit
+`SCK`, `MOSI` und `MISO` gebrueckt. Panel und Touch haengen damit am
+selben Bus und werden ueber ihre getrennten Chip-Selects
+auseinandergehalten - mit verschiedenen Taktraten (27 MHz / 1 MHz),
+was die Firmware erledigt.
+
+SPI mit 27 MHz ueber 150 mm Flachbandkabel: **SCK und MOSI bekommen
+Masseadern auf beiden Seiten** und werden zusaetzlich durch eine Masse
+voneinander getrennt. Sie schalten gleichzeitig; das ist der Fall, auf
+den es ankommt.
 
 Der Stecker ist **verpolungssicher** auszufuehren (Wannenstecker mit
-Nase). Ein um 180 Grad gestecktes Flachbandkabel legt 5 V auf eine
-Signalleitung.
-
-Nachzutragen in `docs/Elektroschema.md` Abschnitt 4 und in der
-Teileliste.
+Nase). Ein um 180 Grad gestecktes Flachbandkabel legt die 5 V der
+Ader 1 auf Ader 14 - also auf MISO, einen Eingang des ESP32.
 
 ### 2.5 Strombedarf
 
+> **Stand 14.12.2026:** Der DC/DC-Wandler bleibt vorerst der verbaute
+> **1-A-Typ**. Deshalb faehrt die Beleuchtung gedimmt: Vorgabe 60 %,
+> harte Obergrenze 70 % (`Limits::kBacklightMaxPct`). Vollstaendige
+> Rechnung, Messauftrag und die Folgerungen: `docs/Elektroschema.md`
+> Abschnitte 9.7 und 9.8.
+
 | Posten | typ. | max. |
 |---|---|---|
-| Anzeige-Logik (3,3 V) | 25 mA | 40 mA |
-| Hintergrundbeleuchtung (meist 4 LEDs in Reihe, 5 V) | 120 mA | 160 mA |
-| Touch-Controller | 1 mA | 2 mA |
-| RGB-LED (3 x 5 mA) | 10 mA | 15 mA |
-| **zusammen** | **~156 mA** | **~217 mA** |
+| Anzeige-Logik (3,3 V hinter U1) | 25 mA | 40 mA |
+| Hintergrundbeleuchtung bei 100 % (4 LEDs in Reihe) | 120 mA | 160 mA |
+| Touch-Controller XPT2046 | 1 mA | 2 mA |
+| **Anzeige zusammen, 100 %** | **146 mA** | **202 mA** |
+| **Anzeige zusammen, 60 %** (Vorgabe) | **98 mA** | **138 mA** |
 
 Dazu der ESP32 mit WLAN: 80 mA Mittel, Spitzen bis 350 mA beim Senden.
-Zusammen also rund **240 mA Mittel, Spitzen bis 570 mA**.
+Mit der Vorgabe 60 % also rund **178 mA Mittel, Spitzen bis 488 mA**.
+
+Die RGB-LED mit ihren 10-15 mA ist aus dieser Rechnung verschwunden -
+es gab sie nie.
 
 > ### Befund: der DC/DC-Wandler ist zu knapp bemessen
 >
-> Die Teileliste fordert fuer E12 (24 V -> 5 V) bisher nur
-> **">= 1 A"** (`docs/Steuerung-Hardware.md` Abschnitt 3), mit einer
-> 2-A-Sicherung in der Zuleitung. Bisher reichte das mit grossem
-> Abstand: Der ESP32 allein zieht 80 mA Mittel.
+> Die Teileliste forderte fuer E12 (24 V -> 5 V) urspruenglich nur
+> **">= 1 A"**, mit einer 2-A-Sicherung in der Zuleitung. Bisher
+> reichte das mit grossem Abstand: Der ESP32 allein zieht 80 mA Mittel.
 >
-> Mit der Anzeige sind es **240 mA Mittel und bis zu 570 mA in der
-> Spitze** - also 24 % des Mittelwerts und **57 % der Spitzenlast** an
-> einem Bauteil mit 1 A Nennstrom. Das ist rechnerisch noch innerhalb,
-> aber zwei Dinge sprechen dagegen, es dabei zu belassen:
+> Mit der Anzeige sind es bei voller Helligkeit **226 mA Mittel und
+> bis zu 552 mA in der Spitze** - also 55 % der Spitzenlast an einem
+> Bauteil mit 1 A Nennstrom. Das ist rechnerisch noch innerhalb, aber
+> zwei Dinge sprechen dagegen, es dabei zu belassen:
 >
 > * Billige 1-A-Module erreichen ihren Nennstrom oft nur bei
 >   Raumtemperatur und mit Kuehlflaeche. Im geschlossenen Steuerkasten
@@ -333,13 +357,20 @@ Zusammen also rund **240 mA Mittel, Spitzen bis 570 mA**.
 > * Die Spitzen von WLAN und Hintergrundbeleuchtung koennen
 >   zusammenfallen. Ein Wandler nahe der Grenze antwortet darauf mit
 >   einem Spannungseinbruch - und der sieht am Ende aus wie ein
->   Brownout-Neustart, dessen Ursache man dann in Abschnitt 9 sucht.
+>   Brownout-Neustart, dessen Ursache man dann in
+>   `docs/Steuerung-Hardware.md` Abschnitt 9 sucht.
 >
 > **Festlegung: E12 wird auf ">= 2 A" angehoben**, die Sicherung in
-> der Zuleitung auf 3 A. Das kostet wenige Euro und ist die billigste
-> Stelle, an der sich dieses Problem loesen laesst. Nachzutragen in der
-> Teileliste; ohne diese Aenderung wird die Anzeige nicht in Betrieb
-> genommen.
+> der Zuleitung auf 3 A.
+>
+> **Nachtrag 14.12.2026:** Der Wandler ist noch nicht beschafft, und
+> es wird trotzdem in Betrieb genommen. Die Begrenzung der Helligkeit
+> auf 70 % ist die Antwort darauf - sie senkt den **Mittelwert** um
+> gut 20 % und damit die Erwaermung. Den schlechtesten Fall senkt sie
+> kaum (552 -> 504 mA), weil dort die WLAN-Spitze ueberwiegt. Das
+> Dimmen kauft Waerme, nicht Spitzenstrom. Es ersetzt den Tausch
+> nicht, es erlaubt nur, bis dahin zu arbeiten - und erst, nachdem der
+> Messauftrag in Elektroschema 9.8 abgearbeitet ist.
 
 **Unabhaengig davon bleibt der Spitzenstrom zu entkoppeln**, und zwar
 aus demselben Grund wie bei der Neustartsuche
@@ -361,6 +392,25 @@ die Beleuchtung schaltet und das WLAN sendet. Einbruch unter 3,0 V
 (bzw. 4,7 V) heisst nacharbeiten. Dieser Messpunkt gehoert in die
 Inbetriebnahmeanleitung, weil er genau den Fehler ausschliesst, der
 beim ersten Motorlauf schon einmal Stunden gekostet hat.
+
+### 2.6 Es gibt keine RGB-LED
+
+In allen Staenden bis Dezember 2026 war eine RGB-Leuchtdiode im
+Kastendeckel vorgesehen, an GPIO4/13/14, als Zustandsanzeige neben der
+Anzeige.
+
+**Sie war ein Missverstaendnis.** "RGB" in der Beschreibung des
+Anzeigemoduls bezeichnete das **Farbdisplay**. Eine zusaetzliche LED
+war nie bestellt, nie geliefert und auf dem Foto der Platine auch
+nicht vorgesehen.
+
+Das kostet nichts: Die Zustandsfarbe traegt die Statuszeile der
+Anzeige, und die faerbte sich schon vorher. Eine LED haette dasselbe
+gesagt, nur ungenauer - eine Farbe ohne Text sagt, dass etwas ist,
+nicht was.
+
+Gewonnen sind drei Pins, drei Adern im Deckelkabel, drei LEDC-Kanaele
+und 10-15 mA am 5-V-Zweig, auf dem es gerade eng ist (2.5).
 
 ---
 
@@ -507,32 +557,41 @@ eine, stimmt die Zeitgeberzuordnung aus Abschnitt 2.3 nicht.
 
 ## 4. Noch offen (ANNAHME)
 
-| Punkt | Annahme | Wird geklaert durch |
-|---|---|---|
-| Anzeigecontroller | ILI9486 **oder** ST7796S | Foto des Moduls |
-| Touch | XPT2046 (resistiv) **oder** FT6x36 (kapazitiv) | Foto des Moduls |
-| Steckerbauform am Modul | 2,54-mm-Stiftleiste | Foto des Moduls |
+> **Stand 14.12.2026: weitgehend erledigt.** Das Foto liegt vor
+> (`docs/img/display_rueckseite.jpg`). Was offen bleibt, steht unten
+> in der dritten Spalte.
 
-**Beide Varianten werden unterstuetzt**, und zwar nicht durch zwei
-Programme, sondern durch Erkennung beim Start: Der Controller wird
-ueber seine Kennung gelesen (ILI9486 antwortet auf `0xD3`, ST7796S auf
-`0xD3` mit anderem Wert), der Touch-Controller daran, ob auf der
-I2C-Adresse 0x38 ein FT6x36 antwortet - sonst wird der XPT2046 am
-SPI-Bus angenommen. Welche Kombination erkannt wurde, steht im
-Ereignisprotokoll und unter *System* in der Weboberflaeche.
+| Punkt | war Annahme | Stand jetzt |
+|---|---|---|
+| Steckerbauform am Modul | 2,54-mm-Stiftleiste | **bestaetigt**, 14-polig einreihig |
+| Touch | XPT2046 **oder** FT6x36 | **XPT2046** (U2), resistiv, am SPI-Bus |
+| Hintergrundlicht | Transistor auf dem Modul? | **ja** (Q1), `LED` ist ein Steuereingang |
+| Versorgung | 3,3 V oder 5 V? | **5 V** (Regler U1), Loetbruecke J1 bleibt offen |
+| Anzeigecontroller | ILI9486 **oder** ST7796S | **ST7796S, sehr wahrscheinlich** - aber nicht vom Foto ablesbar. Bestaetigt sich beim ersten Einschalten (Kennungsabfrage, Ereignisprotokoll) |
+| SD-Kartenhalter | - | vorhanden, **nicht benutzt**; haengt an eigenen Pads, nicht an der Stiftleiste |
+
+**Beide Panelvarianten bleiben unterstuetzt**, und zwar nicht durch
+zwei Programme, sondern durch Erkennung beim Start: Der Controller
+wird ueber seine Kennung gelesen (ILI9486 antwortet auf `0xD3`,
+ST7796S auf `0xD3` mit anderem Wert). Die Erkennung des
+Touch-Controllers ist entfallen - er ist bekannt, und ein FT6x36 waere
+am I2C-Bus gesucht worden, an dem in Stufe 2 die Sensoren haengen.
+Welcher Panelcontroller erkannt wurde, steht im Ereignisprotokoll und
+unter *System* in der Weboberflaeche.
 
 **Vorbehalt:** Viele guenstige Module lassen sich **nicht auslesen** -
 MISO ist entweder gar nicht herausgefuehrt oder haengt hinter einem
 Pegelwandler, der nur in eine Richtung arbeitet. Dann liefert die
 Kennungsabfrage 0x00 oder 0xFF, und zwar bei beiden Varianten gleich.
-Fuer diesen Fall gibt es `display.controller` in der Konfiguration
+Fuer diesen Fall gibt es `release.controller` in der Konfiguration
 (`auto` / `ili9486` / `st7796s`, Vorgabe `auto`): Schlaegt die
 Erkennung fehl, steht das im Protokoll, und der Wert wird von Hand
-eingetragen. Das ist dann eine Einstellung statt einer Bauoption -
+eingetragen. Die Annahme bei nicht lesbarer Kennung ist seit dem Foto
+**ST7796S** (vorher ILI9486). Das ist dann eine Einstellung statt einer Bauoption -
 aenderbar, ohne neu zu uebersetzen.
 
-Ob das Modul lesbar ist, zeigt sich am Foto (ist MISO belegt?) und
-spaetestens beim ersten Einschalten.
+MISO ist am Modul belegt (`SDO(MISO)`, Pin 9 der Stiftleiste); ob es
+auch wirklich antwortet, zeigt sich beim ersten Einschalten.
 
 Der Grund fuer die Erkennung statt einer Bauoption: Diese Anzeige wird
 einmal eingebaut, und wer sie in drei Jahren ersetzt, bekommt mit
@@ -569,7 +628,8 @@ aufzunehmen (Commit `fb7b162`).
    das zu grob. Ein nicht erkanntes Wischen fuehlt sich kaputt an; eine
    Randflaeche von einem Viertel der Breite trifft man auch ohne
    Hinsehen.
-6. **RGB-LED** als Zustandsfarbe.
+6. ~~**RGB-LED** als Zustandsfarbe.~~ **Entfallen** - es gibt keine
+   (2.6). Die Zustandsfarbe traegt die Statuszeile der Anzeige.
 7. **Simulationsbetrieb**: dieselbe Seitenlogik gegen einen
    Rechner-Rahmen, der ein PNG schreibt - damit die Anzeige im
    Browser-Simulator sichtbar und als Bildvergleich pruefbar ist.

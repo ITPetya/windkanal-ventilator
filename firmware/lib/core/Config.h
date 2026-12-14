@@ -189,7 +189,7 @@ struct ResonanceConfig {
 /// Messkette.
 struct SensorConfig {
   /// I2C-Takt. 100 kHz passt zu den 4,7-kOhm-Pull-ups und den 0,6 m
-  /// Leitung der GX12-8 (docs/Elektroschema.md 4.1). Mehr braucht
+  /// Leitung der GX16-8 (docs/Elektroschema.md 4.1). Mehr braucht
   /// kleinere Pull-ups - Hardwareaenderung, nicht Konfiguration.
   unsigned i2c_hz = 100000;
   /// Abtastrate des ADXL345. Ueber I2C sind bei 100 kHz rund 1200
@@ -325,12 +325,26 @@ struct Config {
   /// Erlaubt: "" (nicht angegeben), "builtin" (Netzteil im Sockel,
   /// LRS-350-24), "external" (externes 24-V-Tischnetzteil).
   ///
-  /// PLATZHALTER: Die Variante "external" ist hier vorbereitet, aber
-  /// in der Konstruktionsdokumentation noch nicht ausgearbeitet - auf
-  /// main gibt es bisher nur den Aufbau mit eingebautem Netzteil.
-  /// Sobald die Variante dort steht, bekommt sie hier ihre eigenen
-  /// Hinweise. Bis dahin steht die Vorgabe auf "" und die Oberflaeche
-  /// sagt ehrlich "nicht angegeben", statt eine Variante zu behaupten.
+  /// Seit Rev. 9 (14.12.2026) sind beide Varianten konstruktiv da:
+  ///
+  /// * "builtin"  - Netzteil **LRS-350-24 im Steuerkasten 22**, 230 V
+  ///                im Geraet, Beruehrungsschutz 28. Verdrahtung nur
+  ///                durch oder mit Abnahme einer Elektrofachkraft.
+  ///                `docs/Elektroschema.md` Abschnitte 1 bis 7.
+  /// * "external" - **Tischnetzteil Mean Well GST280A24-C6P**
+  ///                ausserhalb des Geraets, Steuerkasten 40 ohne
+  ///                230 V. `docs/Elektroschema.md` Abschnitt 8.
+  ///
+  /// **Die Elektronik dahinter ist dieselbe, und die Firmware
+  /// unterscheidet nicht.** Der Wert ist rein informativ: Er
+  /// entscheidet, welche Hinweise die Oberflaeche zeigt, und sonst
+  /// nichts. Es gibt bewusst keine Logik, die daran haengt - eine
+  /// Sicherheitsfunktion, die von einem frei eintragbaren Textfeld
+  /// abhaengt, waere keine.
+  ///
+  /// Die Vorgabe bleibt "" (nicht angegeben). Ein Geraet soll nicht
+  /// behaupten, mit 230 V im Inneren gebaut zu sein, nur weil das die
+  /// aeltere Variante ist - wer es wissen muss, traegt es ein.
   std::string variant;
 
   /// Gemessene Gas-Drehzahl-Kennlinie (ohne Laufrad). Dient der

@@ -4,7 +4,7 @@ dem Ventilator, ueber die Schiene der Fussplatte gesteckt und verrastet
 4 Augen (Luft darunter, Bodenschlitze), 230-V-Bereich hinten mit C14 und
 Haube (28), Steuerraum vorn an der Bedienseite (ESP32 auf Lochraster, USB in
 der Vorderwand, Antenne am Rand), DC/DC-Mulde, Reserve Stufe 2 (INA226,
-Shunt-Augen), Kabelkanal, Kabelbinder-Bruecken. Rueckwand: C14, XT60, GX12-8.
+Shunt-Augen), Kabelkanal, Kabelbinder-Bruecken. Rueckwand: C14, XT60, GX16-8.
 Koordinaten = Baugruppe. Gedruckt mit dem Boden auf dem Bett; die Nut hat
 eine 45-Grad-Decke (stuetzfrei)."""
 import sys

@@ -369,7 +369,7 @@ void SensorHub::vibrationTaskBody() {
       vTaskDelay(pdMS_TO_TICKS(200));
       continue;
     }
-    // Es gibt keine Interruptleitung (kein Pin in der GX12-8), also
+    // Es gibt keine Interruptleitung (kein Pin in der GX16-8), also
     // wird im Rhythmus eines halben FIFO-Inhalts abgefragt.
     vTaskDelay(pdMS_TO_TICKS(simulate_ ? 8 : 20));
     readVibrationBlock(f_rot_hz_);

@@ -20,7 +20,7 @@ Grundlage: Sensitivitätsprüfung am 14.12.2026. Jeder offene Wert wurde im Mode
 | B1 | C14 im Prüfteil 30: welches Feld (1,5 / 2,0 / 2,5 mm) rastet sauber, passt der Ausschnitt 47,2 x 27,5 | Einsetzen, Spiel und Rastung beurteilen | 22 Steuerkasten |
 | B2 | C14 Einbautiefe hinter der Wand bis Ende Flachstecker | Messschieber | 28 Berührungsschutz (Prüfung), 22 |
 | B3 | XT60-Einbaubuchse: Typ (XT60BE-F oder XT60E-F), Lochabstand, Ausschnitt | Messschieber | 22, 40 |
-| B4 | GX12-8: Gewinde-Ø, nutzbare Gewindelänge (= max. Wanddicke) | Messschieber | 22, 40 |
+| B4 | **GX16-8 statt GX12-8 (Rev. 10): Das Loch in der Rückwand ist in `params/parameters.py` noch `CONN["gx12"]["d"] = 12,2 mm`.** GX16 braucht rund 16,2 mm. Gewinde-Ø und nutzbare Gewindelänge (= max. Wanddicke) am gelieferten Stecker messen, **dann** den Parameter ändern und 22/40 neu erzeugen | Messschieber | 22, 40 — **betrifft gedruckte Teile** |
 | B5 | ESP32-DevKitC: Länge x Breite, USB an welcher Schmalseite | Messschieber | 22, 40 |
 | B6 | DC/DC 24 auf 5 V: Entscheidung stärkerer Wandler (mind. 3 A empfohlen, Display), dann Maße L x B x H und Löcher | Messschieber | 22, 40 |
 | B7 | Lochrasterplatine: Größe | Messschieber | 22, 40 |
@@ -29,12 +29,15 @@ Grundlage: Sensitivitätsprüfung am 14.12.2026. Jeder offene Wert wurde im Mode
 
 | Nr | Was | Betrifft |
 |---|---|---|
-| C1 | Foto der Rückseite mit Beschriftung der Stiftleiste (Controller, Touch) | Firmware, Verdrahtungsplan |
+| C1 | ~~Foto der Rückseite~~ **erledigt 14.12.2026** (`docs/img/display_rueckseite.jpg`): Modul „4.0 TFT SPI 480X320 V1.1", 14-polige Stiftleiste, Touch XPT2046, Controller sehr wahrscheinlich ST7796S | Firmware, Verdrahtungsplan |
 | C2 | Platine L x B, Glas außen L x B, Höhe über und unter der Platine, Lage der Stiftleiste | 23 Kastendeckel |
 | C3 | Lochdurchmesser der Befestigung (geplant M2,5-Pfosten, gemessen Ø3) | 23 |
 | C4 | IPS oder TN (Blickwinkel; TN braucht eine schräge Konsole) | 23 |
-| C5 | Eigene RGB-LED vorhanden oder nur Farbdisplay? (16 oder 13 Adern) | Stecker im Kasten, Verdrahtungsplan |
-| C6 | Hintergrundlicht: Transistor auf dem Modul vorhanden? Sonst MOSFET auf der Adapterplatine | Adapterplatine Deckel |
+| C5 | ~~Eigene RGB-LED?~~ **erledigt: nein**, „RGB" war das Farbdisplay. Es gibt keine separate LED; GPIO4/13/14 sind frei. Kabel: **14 Adern** (2 x 7) | Stecker im Kasten, Verdrahtungsplan |
+| C6 | ~~Hintergrundlicht: Transistor auf dem Modul?~~ **erledigt: ja**, Q1 auf der Anzeigeplatine. Der LED-Pin ist ein Steuereingang, GPIO-PWM direkt möglich; kein MOSFET auf der Adapterplatine nötig | Adapterplatine Deckel |
+| C7 | **Controller bestätigen:** Beim ersten Einschalten die Kennung lesen (Ereignisprotokoll `display.ready`: „Kennung gelesen" oder „ANNAHME"). Ist sie nicht lesbar und das Bild falsch, `release.controller` von Hand setzen | Firmware |
+| C8 | **Touch kalibrieren:** serielle Konsole, Taste `t`, vier Marken antippen. Vorher reichen die Eckwerte des Treibers nur für die beiden großen Schaltflächen | Firmware |
+| C9 | **Pull-up T_IRQ:** auf der ESP32-Seite nach 3,3 V, **nicht** auf der Adapterplatine im Deckel — dort gibt es keine 3,3 V, und 5 V an GPIO39 zerstört den Eingang (Elektroschema 9.4) | Lochraster, Adapterplatine |
 
 ## D. Entscheidungen und Lieferungen
 

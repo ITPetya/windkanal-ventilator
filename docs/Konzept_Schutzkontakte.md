@@ -49,7 +49,7 @@ Strapping-Pin. Der Pull-up 10 kOhm und das RC-Glied 1 kOhm / 100 nF kommen auf d
 Lochrasterplatine. Ob GPIO35 frei ist, wird in der Software festgelegt
 (`firmware/src/hal/Pins.h`).
 
-**Leitung und Stecker.** Die GX12-8 in der Rückwand ist in Ausbaustufe 2 voll
+**Leitung und Stecker.** Die GX16-8 in der Rückwand ist in Ausbaustufe 2 voll
 belegt (Elektroschema 4.1). Die Schleife bekommt deshalb einen **eigenen
 3-poligen Rundsteckverbinder GX12-3** in der Rückwand. Pin 1 ist die Schleife,
 Pin 2 GND, Pin 3 bleibt frei. Ein vertauschter Stecker kann damit nichts

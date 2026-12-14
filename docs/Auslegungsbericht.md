@@ -1421,7 +1421,7 @@ Nachtrag, Achse 238 mm) durch eine flache **Fussplatte 21** und einen
   Nutende. Verriegelung: ein **Rastarm** im Schienenblock (2,4 mm,
   24 mm frei, durch Schlitze freigeschnitten) mit Zahn 1,4 mm hinter
   einem Nocken auf der Schiene. Loesen: Arm an der Griffmulde anheben,
-  Kasten nach hinten abziehen. Danach sind nur **GX12-8 und XT60** zu
+  Kasten nach hinten abziehen. Danach sind nur **GX16-8 und XT60** zu
   ziehen; Werkzeug ist nicht noetig.
 - **Netzteil LRS-350-24** an der Ventilatorseite des Kastens, laengs zur
   Achse, auf 4 Augen 5 mm ueber dem Boden (Luft unter dem Netzteil,
@@ -1443,7 +1443,7 @@ Nachtrag, Achse 238 mm) durch eine flache **Fussplatte 21** und einen
   darueber (Deckel PETG). Daneben die DC/DC-Mulde, Reserve fuer Stufe 2
   (INA226-Mulde, 2 Shunt-Augen M4) und eine Bodenrippe neben dem Netzteil.
 - **Rueckwand:** C14, **XT60** (AWG 12 von Klemme 9/4 im Kanal oben auf der
-  Haube) und **GX12-8** (alle Signale, Stufe 1 und 2; Belegung
+  Haube) und **GX16-8** (alle Signale, Stufe 1 und 2; Belegung
   `docs/Elektroschema.md` 4.1).
 - **Kastendeckel 23** auf 7 Einsaetzen M3, Rippen 17 x 2 mm im Raster
   60 mm. Schlitzfeld 3 mm ueber dem Netzteilluefter; 22 mm frei ueber dem
@@ -1489,7 +1489,7 @@ integrals), L/N/PE 1,0 mm² ohne Knick zu den Klemmen 1-3, PE an FG
 (Netzteilgehaeuse). AWG 12 von Klemme 9/4 zur XT60; die Strombegrenzung
 des Netzteils (max. 140 % = 20,4 A) schuetzt AWG 12 (16-25 A) und XT60
 (30 A). DC/DC ueber eigene 2-A-Sicherung von Klemme 8/5. Signal GPIO25 ueber
-330 Ohm an GX12-8 Pin 1, getrennt von der Leistung (XT60). 230 V liegt nur unter der
+330 Ohm an GX16-8 Pin 1, getrennt von der Leistung (XT60). 230 V liegt nur unter der
 Haube 28, SELV verlaesst das Netzteil an den Klemmen 4-9 davor.
 
 **230-V-Verdrahtung nur durch oder unter Abnahme einer
@@ -1743,7 +1743,7 @@ der Parameterdatei bzw. dem Pruefskript beider Staende.
 | Aufstellung / Achshoehe | Elektroniksockel unter dem Ventilator / 238 mm | **Fussplatte + steckbarer Steuerkasten / 169 mm** |
 | Geraet gesamt / Kippen (Schub, Moment, beides) / Rutschen | 4,38 kg / 4,4, 4,2, 2,1 / 2,9 | **4,69 kg / 7, 5,3, 5,3 / 3,1** |
 | Hoechste Starrkoerper-Eigenfrequenz | 26,2 Hz | 25,3 Hz |
-| Signalstecker | GX12-3 + GX16-8 | **eine GX12-8** (Stufe 1: Puls, GND) |
+| Signalstecker | GX12-3 + GX16-8 | **eine GX16-8** (Stufe 1: Puls, GND) |
 | XT60-Befestigung | 2 Blechschrauben 2,2 | **2 M3-Senkschrauben + Muttern** |
 | Hautschaeftung | Sekundenkleber | **Sil-Poxy** (Sitz in den Kronen weiter SF 770 + 406) |
 | Steuerung | ESP32-S3 (Umstellung beschrieben, offen) | **ESP32-DevKitC V4**, Ausbaustufe 1 ohne Sensoren (Teilprojekt Steuerung) |

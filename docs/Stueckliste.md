@@ -28,8 +28,9 @@ Netzteil GST360, Relais, Not-Aus-Taster und -Gehaeuse, Gummifuesse.
 238 mm ueber dem Tisch); daneben der **Steuerkasten 22** (ein Druckteil)
 mit **Kastendeckel 23**, ueber Schwalbenschwanz-Schiene und Rastarm
 werkzeuglos an die Fussplatte gesteckt. Teil 24 (Anschlussplatte)
-entfaellt, Kabelkanaele 25/26 je 4, Fuesse 29 je 8, Signalstecker
-GX12-8 statt GX12-3 und GX16-8. Neu: Einlaufduese 31 und Einlaufgitter 32.
+entfaellt, Kabelkanaele 25/26 je 4, Fuesse 29 je 8, **ein** Signalstecker
+(8-polig) statt der beiden GX12-3 und GX16-8 der Rev. 4. Neu: Einlaufduese
+31 und Einlaufgitter 32.
 **Rev. 5 Nachtrag:** Kanalbohrungen der FDM-Teile 01, 06, 09, 10, 16, 17,
 31, 32 um +0,15 mm vorgehalten (Pruefring-Messung, Bericht 11); Gitter
 09/32 mit flach aufliegenden Lamellen (druckbar, Verlust neu bewertet);
@@ -88,7 +89,7 @@ das Flachkabel).
 | 21 | Fussplatte | 1 | FDM (P2S) | PETG | ISO 2768-m | 215 x 167 x 16 | 292,9 g | Unterseite unten | 4 Einsaetze M3 (Daempfer unten); Schiene + Rastnocken fuer den Kasten |
 | 22 | Steuerkasten | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 77 | 475,2 g | Boden unten | 7 Einsaetze M3 (Deckel), 2 (Haube), 2 M4 (Shunt, erst Stufe 2); C14-Ausschnitt mit dem Pruefteil 30 abgestimmt; Rastarm-Schlitze frei halten |
 | 23 | Kastendeckel | 1 | FDM (P2S) | PETG | ISO 2768-m | 238 x 236 x 26 | 258,8 g | Oberseite unten | Rev. 8: Displayausschnitt 61,5 x 95 mm mit Fase entgraten, Kernloecher Ø2,2 der 4 Pfosten frei; Aufkleber "230 V" |
-| 24 | *entfaellt (Rev. 5)* | - | - | - | - | - | - | - | Anschlussplatte: XT60 und GX12-8 sitzen in der Rueckwand des Steuerkastens |
+| 24 | *entfaellt (Rev. 5)* | - | - | - | - | - | - | - | Anschlussplatte: XT60 und GX16-8 sitzen in der Rueckwand des Steuerkastens |
 | 25 | Kabelkanal | 4 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 80 x 31,6 x 16 | 11,3 g | Boden unten | keine |
 | 26 | Kabelkanal_Deckel | 4 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) - Rasthaken in PLA bruchempfindlich | ISO 2768-m | 80 x 34,3 x 5,2 | 5,17 g | Oberseite unten | keine |
 | 27 | Zugentlastung | 2 | FDM (P2S) | PETG | ISO 2768-m | 32 x 12 x 11,9 | 1,74 g | Grundplatte unten | keine |
@@ -138,7 +139,7 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | Isolierte Gabelkabelschuhe M3,5 fuer 0,5-1,5 mm² / fuer 4-6 mm² | 5 / 2 | kaufen | Netzteilklemmen (L, N, FG, DC/DC-Zuleitung; AWG 12) |
 | Silikonlitze **AWG 12 (3,3 mm²)** rot/schwarz | je 0,3 m | **vorhanden/bestellt** | Netzteil Klemme 9/4 -> XT60 |
 | **XT60-Einbaubuchse** Amass XT60BE-F bzw. XT60E-F (genauer Typ nach Lieferung) mit **2 M3-Senkschrauben + Muttern** (Lieferumfang) | 1 | **vorhanden/bestellt** | Rueckwand Steuerkasten, Senkungen aussen (Ø3,1 / Ø6,7), Muttern innen; Masse `CONN["xt60"]` ANNAHME, nach Lieferung messen. Gegenstueck am Motorkabel |
-| Rundsteckverbinder **GX12-8** Einbaubuchse + Kabelstecker | 1 | **vorhanden/bestellt** (GX12 3- bis 8-polig) | Rueckwand Steuerkasten; Stufe 1: Puls, GND; Stufe 2: I2C, Hall, 1-Wire, 3,3 V (Elektroschema 4.1) |
+| Rundsteckverbinder **GX16-8** Einbaubuchse + Kabelstecker | 1 | **kaufen** (Rev. 10: GX16 statt GX12) | Rueckwand Steuerkasten; Stufe 1: Puls, GND; Stufe 2: I2C, Hall, 1-Wire, 3,3 V (Elektroschema 4.1). **Das Loch in der Rueckwand ist noch auf 12,2 mm gezeichnet** - s. Klaerungsliste B4 |
 | DC/DC-Wandler 24 -> 5 V, ≥ 1 A (ANNAHME 43 x 21 x 14 mm, `CTRL["dcdc"]`) | 1 | **vorhanden/bestellt** | in der Mulde im Steuerraum, Kabelbinder; Ausgang vor dem Aufstecken des ESP32 auf 5,0 V |
 | Mini-Flachsicherung **2 A** + Inline-Halter 0,5-1 mm² | 1 | kaufen | F2 in der DC/DC-Zuleitung |
 | Litze LiYY 0,5 mm² rot/schwarz | je 0,6 m | kaufen | DC/DC-Zuleitung und 5 V |
@@ -180,7 +181,7 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 Ersetzt **Netzteil LRS-350-24, C14-Einbaustecker, Sicherung F1, Flachsteckhuelsen,
 Gabelkabelschuhe M3,5 und Beruehrungsschutz 28**; Steuerkasten **40** statt 22.
 Alles andere aus Stufe 1 bleibt (Not-Aus-Zwischenstecker, Verlaengerung,
-Kaltgeraetekabel, ESP32, DC/DC, F2, XT60, GX12-8, Display). Begruendung:
+Kaltgeraetekabel, ESP32, DC/DC, F2, XT60, GX16-8, Display). Begruendung:
 `docs/Elektroschema.md` Abschnitt 8.
 
 | Bezeichnung | Anzahl | Stand | Bemerkung |
@@ -208,9 +209,9 @@ Platz, Befestigung und GX12-Pins sind im Steuerkasten und am Ventilator vorberei
 | **INA226**-Modul + Shunt 20 A / 75 mV (ANNAHME Lochabstand 70 mm) + 2 Gewindeeinsaetze M4 | 1 | kaufen | Leistungsmessung; Mulde und Shunt-Augen im Kasten vorhanden |
 | Hall-Sensor, digital, 3,3-V-tauglich, z. B. **TI DRV5023 (SOT-23)** | 1 | kaufen | Tasche Ø3,4 in der Statornaben-Stirn (TO-92 passt nicht); GX12 Pin 6 |
 | Magnet NdFeB Ø2 x 2 mm + gleich schweres Gegengewicht | 1 + 1 | kaufen | Rotoradapter, gegenueberliegende Taschen |
-| ADXL345-Modul (GY-291 o. ae.) + 2 Blechschrauben 2,5 x 8 | 1 | kaufen | Sockel am Stator-Heckmodul, **I2C** an der GX12-8 (Pins 4/5); Lochbild ANNAHME |
+| ADXL345-Modul (GY-291 o. ae.) + 2 Blechschrauben 2,5 x 8 | 1 | kaufen | Sockel am Stator-Heckmodul, **I2C** an der GX16-8 (Pins 4/5); Lochbild ANNAHME |
 | DS18B20 (wasserdichter Fuehler Ø6 oder TO-92) + Waermeleitpaste + 4,7 kΩ | 1 | kaufen | im Motoradapter an der Motorunterseite; GX12 Pin 7 |
-| Leitung LiYCY 8 x 0,25 geschirmt + GX12-8-Kabelstecker | Laenge Kasten -> Ventilator | kaufen (Stecker **vorhanden/bestellt**) | alle Stufe-2-Signale ueber die eine GX12-8 (Elektroschema 4.1) |
+| Leitung LiYCY 8 x 0,25 geschirmt + GX16-8-Kabelstecker | Laenge Kasten -> Ventilator | kaufen (Stecker **vorhanden/bestellt**) | alle Stufe-2-Signale ueber die eine GX16-8 (Elektroschema 4.1) |
 
 Schraubenlaengen fuer Motor und Glocke: Lochbilder seit 12.12.2026
 gemessen; die Gewindetiefen (3 mm) sind weiter ANNAHME - vor dem Einbau

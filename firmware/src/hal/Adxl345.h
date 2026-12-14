@@ -12,7 +12,7 @@
 // ohnehin am selben Bus.
 //
 // WAS DAS KOSTET
-// 1. Keine Interruptleitung. In der GX12-8 ist kein Pin fuer INT1
+// 1. Keine Interruptleitung. In der GX16-8 ist kein Pin fuer INT1
 //    uebrig, also wird der FIFO abgefragt statt gemeldet.
 // 2. Eine viel niedrigere Abtastrate. Ein Messwert sind 6 Byte; mit
 //    Registeradresse und Quittungsbits sind das rund 83 Bitzeiten,

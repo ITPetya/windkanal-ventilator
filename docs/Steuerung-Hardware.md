@@ -2,7 +2,7 @@
 
 > **Stand Rev. 5, Ausbaustufe 1.** Steuerrechner ist das klassische
 > ESP32-DevKitC V4 (WROOM-32, 4 MB). Die Verdrahtung im Steuerkasten
-> und die Belegung der GX12-8 stehen in
+> und die Belegung der GX16-8 stehen in
 > [Elektroschema.md](Elektroschema.md); diese Datei beschreibt die
 > Pinbelegung des ESP32 und die Sensorbeschaltung. Bei Widerspruch
 > gilt das Elektroschema.
@@ -59,7 +59,7 @@ Die Versorgung des ESP32 laeuft ueber einen eigenen Wandler mit eigener
 Hiccup-Betrieb, der ESP32 startet danach neu und bleibt gesperrt.
 
 Stufe 2 (INA226 mit Shunt, Hall, ADXL345, DS18B20) ist im Sockel und
-in der GX12-8 vorbereitet, aber nicht bestueckt. Die Firmware dafuer
+in der GX16-8 vorbereitet, aber nicht bestueckt. Die Firmware dafuer
 ist vorhanden und wird mit `pio run -e esp32_stufe2` uebersetzt.
 
 ---
@@ -67,9 +67,9 @@ ist vorhanden und wird mit `pio run -e esp32_stufe2` uebersetzt.
 ## 2. Pinbelegung ESP32-DevKitC V4 (klassischer ESP32, 4 MB)
 
 Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
-(GX12-8) und 4.2 (Anzeige). Diese Tabelle bildet beides ab.
+(GX16-8) und 4.2 (Anzeige). Diese Tabelle bildet beides ab.
 
-| GPIO | Richtung | Funktion | GX12-8 | Beschaltung |
+| GPIO | Richtung | Funktion | GX16-8 | Beschaltung |
 |---|---|---|---|---|
 | **25** | OUT | **ESC-Servosignal** 50 Hz, 1000-2000 µs (LEDC-Kanal 0) | Pin 1 | 330 Ohm in Reihe; **10 kOhm Pull-down nach GND** (s. unten) |
 | GND | - | Masse Regler | Pin 2 | - |
@@ -89,20 +89,36 @@ Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
 | **32** | OUT | **LCD Beleuchtung** (PWM 5 kHz, LEDC-Kanal 4) | X4 | eigener Zeitgeber, s. unten |
 | **33** | OUT | **Touch CS** | X4 | - |
 | **39** | IN | **Touch IRQ** | X4 | **nur Eingang, kein interner Pull-up**: 10 kOhm extern |
-| **4** | OUT | **RGB-LED rot** (LEDC-Kanal 8) | X4 | 330 Ohm |
-| **13** | OUT | **RGB-LED gruen** (LEDC-Kanal 9) | X4 | 330 Ohm |
-| **14** | OUT | **RGB-LED blau** (LEDC-Kanal 10) | X4 | 330 Ohm |
+| 4 | - | **frei** (Reserve) | - | war RGB-LED rot - es gibt keine, s. unten |
+| 13 | - | **frei** (Reserve) | - | war RGB-LED gruen |
+| 14 | - | **frei** (Reserve) | - | war RGB-LED blau |
 | 6-11 | - | **frei halten** | - | SPI-Flash des Moduls |
 | 1, 3 | - | **frei halten** | - | UART0 (serielle Konsole, USB-Bruecke) |
 | 0, 2, 5, 12, 15 | - | **frei halten** | - | Strapping-Pins (Bootmodus) |
 | **35** | IN | **Schutzeinrichtungen montiert** (optional, Vorgabe aus) | X5 | nur Eingang, **kein interner Pull-up**: 10 kOhm extern |
 
-Nach Anzeige und Schutzeinrichtungs-Eingang sind **alle brauchbaren
-Pins belegt.** Frei sind nur noch die Strapping-Pins (0, 2, 5, 12, 15),
-und die sind es aus gutem Grund: Ein Pegel daran beim Einschalten
-entscheidet, ob der ESP32 ueberhaupt startet. Wer etwas ergaenzen
-will, braucht einen I2C-Portbaustein (der Bus liegt ohnehin an) oder
-ein groesseres Modul.
+### Es gibt keine RGB-LED
+
+Bis Dezember 2026 standen hier drei Pins fuer eine RGB-Leuchtdiode im
+Kastendeckel. Der Grund war ein Missverstaendnis: **"RGB" in der
+Beschreibung des Anzeigemoduls meinte das Farbdisplay**, nicht eine
+zusaetzliche LED. Eine solche LED war nie bestellt und nie verbaut.
+
+Die Zustandsfarbe traegt deshalb allein die Anzeige - die Statuszeile
+oben faerbt sich. Das ist ohnehin die bessere Anzeige: Eine Farbe ohne
+Text sagt nur, dass etwas ist, nicht was.
+
+**GPIO4, GPIO13 und GPIO14 sind damit frei.** Sie sind die einzige
+Reserve dieses Aufbaus und koennen Ein- und Ausgang; anders als
+GPIO34-39 haben sie einen internen Pull-up. Wer sie belegt, traegt es
+in `firmware/src/hal/Pins.h` ein - dort stehen auch die Zusicherungen
+gegen Kollisionen.
+
+Ohne diese drei waeren **alle brauchbaren Pins belegt**: Frei blieben
+nur die Strapping-Pins (0, 2, 5, 12, 15), und die sind es aus gutem
+Grund - ein Pegel daran beim Einschalten entscheidet, ob der ESP32
+ueberhaupt startet. Wer mehr braucht als die drei, braucht einen
+I2C-Portbaustein (der Bus liegt ohnehin an) oder ein groesseres Modul.
 
 ### Schutzeinrichtungen (GPIO35, Stufe 2)
 
@@ -187,7 +203,7 @@ Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert.
   SPI-Signalleitungen nicht; der ADXL345 laeuft deshalb am I2C-Bus.
   Was das fuer die Messung bedeutet, steht in Abschnitt 4.4.
 * **GPIO36 fuer ALERT**, weil der INA226 im Kasten sitzt und keinen Pin
-  der GX12-8 braucht; ein reiner Eingangspin genuegt.
+  der GX16-8 braucht; ein reiner Eingangspin genuegt.
 
 ---
 
@@ -206,14 +222,15 @@ Alle Pins sind in `firmware/src/hal/Pins.h` an einer Stelle definiert.
 | E9 | Temperatur | DS18B20 (wasserdichte Ausfuehrung) | am Motoradapter/Motorunterseite |
 | E10 | Pegelanpassung | 330 Ohm (ESC), **10 kOhm Pull-down (ESC-Pin nach GND)**, 2x 4,7 kOhm (I2C), 4,7 kOhm (1-Wire), 10 kOhm (Hall, ALERT) | der ESC-Pull-down haelt die Leitung waehrend des Bootens definiert |
 | E11 | Entstoerung | 470 µF/35 V Elko + 100 nF am Motoranschluss | nahe am Regler |
-| E12 | 24 V -> 5 V | DC/DC-Wandler, **>= 2 A**, galvanisch nicht getrennt ausreichend | eigene **3-A**-Sicherung in der Zuleitung; mit Anzeige 240 mA Mittel / 570 mA Spitze, s. `docs/Display-Konzept.md` Abschnitt 2.5 |
+| E12 | 24 V -> 5 V | DC/DC-Wandler, **>= 2 A**, galvanisch nicht getrennt ausreichend | **noch nicht beschafft - verbaut ist der 1-A-Typ.** Solange das so ist, faehrt die Beleuchtung gedimmt (Vorgabe 60 %, Grenze 70 %): 178 mA Mittel, bis 488 mA Spitze. Rechnung und Messauftrag: Elektroschema 9.7/9.8 |
 | E13 | Sicherungen | T 5 A H 5 x 20 im Einbaustecker; 3 A Mini-Flachsicherung DC/DC | Hauptleitung AWG 12 durch die Strombegrenzung des Netzteils geschuetzt |
 | E14 | Motorstecker | XT60 (Einbaubuchse in der Anschlussplatte des Sockels) | Ventilator ohne Werkzeug trennbar; Signal getrennt ueber GX12 |
-| E15 | Anzeige | TFT 4,0", 480 x 320, SPI + Touch; Flaeche 94,0 x 60,5 mm, 4 x Ø3 auf 102,0 x 55,0 mm | Baustein ILI9486 **oder** ST7796S, Touch XPT2046 **oder** FT6x36 - beide werden beim Start erkannt (ANNAHME bis zum Foto des Moduls) |
-| E16 | Anzeigekabel | Flachband 16-adrig, 1,27 mm, ca. 150 mm, 2 x Pfostenbuchse 2x8 | Wannenstecker **mit Nase**: verpolt gesteckt liegen 5 V auf einer Signalleitung |
-| E17 | Stuetzung Anzeige | 220 µF / 10 V | **im Deckel**, dicht an der Anzeige - die Beleuchtung schaltet 150 mA mit 5 kHz |
-| E18 | Zustands-LED | RGB, gemeinsame Kathode, 3 x 330 Ohm | GPIO4/13/14 |
-| E19 | Pull-up Touch-IRQ | 10 kOhm | GPIO39 hat keinen internen |
+| E15 | Anzeige | **"4.0 TFT SPI 480X320 V1.1"**, rote Platine, 14-polige Stiftleiste; Flaeche 94,0 x 60,5 mm, 4 x Ø3 auf 102,0 x 55,0 mm | Controller **ST7796S** (ANNAHME, ILI9486 ebenso unterstuetzt), Touch **XPT2046**; Foto `docs/img/display_rueckseite.jpg`, Anschluss Elektroschema 9 |
+| E16 | Anzeigekabel | Flachband **14-adrig (2 x 7)**, 1,27 mm, ca. 150 mm, 2 x Pfostenbuchse 2x7 | Wannenstecker **mit Nase**: verpolt gesteckt liegen 5 V auf MISO. Aderbelegung: Elektroschema 9.5 |
+| E16b | Adapterplatine Deckel | Lochraster, Wannenstecker 2x7 + Buchsenleiste 14-polig, drei Draht-Bruecken | `T_CLK`->`SCK`, `T_DIN`->`MOSI`, `T_DO`->`MISO`; Elektroschema 9.3 |
+| E17 | Stuetzung Anzeige | 220 µF / 10 V | **im Deckel**, auf der Adapterplatine dicht an der Stiftleiste - die Beleuchtung schaltet 150 mA mit 5 kHz |
+| E18 | ~~Zustands-LED~~ | **entfaellt** | "RGB" in der Modulbeschreibung meinte das Farbdisplay, nicht eine LED. Die Zustandsfarbe traegt die Statuszeile der Anzeige; GPIO4/13/14 sind Reserve |
+| E19 | Pull-up Touch-IRQ | 10 kOhm nach **3,3 V** | **auf der Lochrasterplatine im Kasten**, nicht im Deckel - dort gibt es keine 3,3 V, und 5 V an GPIO39 zerstoert den Eingang (Elektroschema 9.4) |
 | E20 | Schutzkontakte (optional, Stufe 2) | Reedkontakte + Magnete, 1 Satz je Schutzeinrichtung, in Reihe | Containmentblech und beide Schutzgitter; Vorgabe abgeschaltet |
 | E21 | Pull-up Schutzkontakte | 10 kOhm | GPIO35 hat keinen internen |
 
@@ -301,7 +318,7 @@ ADXL345                  ESP32-DevKitC V4
   SCL    <------ GX12 Pin 5  ------  GPIO22   (4,7 kOhm Pull-up)
   SDO    <------ GND am Sensor  (I2C-Adresse 0x53)
   CS     <------ 3,3 V am Sensor (I2C-Betrieb statt SPI)
-  INT1          nicht verdrahtet - in der GX12-8 ist kein Pin frei
+  INT1          nicht verdrahtet - in der GX16-8 ist kein Pin frei
 ```
 
 **Warum I2C und nicht SPI.** Der Sensor sitzt am Ventilator, die

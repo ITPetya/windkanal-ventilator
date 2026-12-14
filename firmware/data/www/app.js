@@ -2113,9 +2113,9 @@ function applyGuards(g) {
    unterscheidet, sind die Hinweise - eingebautes Netzteil heisst
    Netzspannung im Kasten.
 
-   PLATZHALTER: "external" ist vorbereitet, in der Konstruktions-
-   dokumentation aber noch nicht ausgearbeitet. Bis dahin steht hier
-   "nicht angegeben" statt einer Behauptung.
+   Seit Rev. 9 gibt es beide Varianten auch konstruktiv. Die Firmware
+   unterscheidet trotzdem nicht - dahinter liegt dieselbe Elektronik.
+   Der Wert steuert nur, welcher Hinweis hier erscheint.
    --------------------------------------------------------------------- */
 let variantNow = '';
 
@@ -2126,6 +2126,12 @@ function applyVariant(v) {
   if (v === 'builtin') el.textContent = t('variant_builtin');
   else if (v === 'external') el.textContent = t('variant_external');
   else el.textContent = t('variant_unknown');
+  const note = $('variantNote');
+  if (note) {
+    note.textContent = v === 'builtin' ? t('variant_note_builtin')
+                     : v === 'external' ? t('variant_note_external')
+                                        : t('variant_note_unknown');
+  }
 }
 
 /// Wird aus der Telemetrie aufgerufen.

@@ -15,7 +15,7 @@ Es gibt zwei Varianten der Stromversorgung:
 Verdrahtung im Steuerkasten (22) neben dem Ventilator: Kaltgeraete-
 Einbaustecker mit Schalter und Sicherung, Netzteil Mean Well LRS-350-24,
 DC/DC-Wandler, ESP32-DevKit auf Lochraster, Steckverbinder zum Ventilator
-(XT60 und GX12-8 in der Rueckwand). Mechanische Lage: `scripts/_sockel.py`,
+(XT60 und GX16-8 in der Rueckwand). Mechanische Lage: `scripts/_sockel.py`,
 Teile 21-30 und 33 (Not-Aus-Platte, Rev. 6). Parameter: `params/parameters.py` (`KASTEN`, `PSU`, `INLET`,
 `HOOD`, `CTRL`, `CONN`, `ELECTRICS`, `NOTAUS`).
 Datenblaetter: Mean Well LRS-350-SPEC (Stand 2025-09-12) und
@@ -24,7 +24,7 @@ Installationsanleitung "Enclosed Type".
 Dieses Schema ersetzt den Rev.-4-Stand mit Netzteil GST360, Leistungs-
 relais und Not-Aus am Geraet. **Stufe 2** (Strommessung INA226 mit Shunt,
 Sensoren Hall/ADXL345/DS18B20) ist mechanisch vorbereitet (Platz,
-Befestigungspunkte, freie Pins der GX12-8), aber nicht bestueckt.
+Befestigungspunkte, freie Pins der GX16-8), aber nicht bestueckt.
 
 > **230-V-Verdrahtung nur durch eine Elektrofachkraft oder unter ihrer
 > Abnahme.** Vor dem ersten Einschalten: Wahlschalter 115/230 V am Netzteil
@@ -63,8 +63,8 @@ Befestigungspunkte, freie Pins der GX12-8), aber nicht bestueckt.
     |                                  5 V -+  +- GND                                 |
     |                                       |  |                                      |
     |                                 [A1] Lochraster: ESP32-DevKit 5V/GND            |
-    |                                       GPIO25 --[R1 330 Ohm]-- [X3] GX12-8 Pin 1 --+
-    |                                       GND -------------------- [X3] GX12-8 Pin 2
+    |                                       GPIO25 --[R1 330 Ohm]-- [X3] GX16-8 Pin 1 --+
+    |                                       GND -------------------- [X3] GX16-8 Pin 2
     |                                       SPI/Touch/BL ----------- [X4] Anzeige im Deckel
     |                                                                     (16-adrig, Abschnitt 4.2)
     |
@@ -142,7 +142,7 @@ typ. >= 20 A), Dauer der Einschaltstromspitze (hier 3 ms).
 | DC/DC -> Lochraster (5 V, GND) | < 0,5 A | LiYY | 0,5 mm² | Schraubklemme 5 mm |
 | ESP32 GPIO25 -> 330 Ohm -> GX12, GND | Signal | LiYY 2 x 0,25 verdrillt | 0,25 mm² | Loetkelch GX12 |
 | GX12 -> Regler (Puls, GND) | Signal | LiYY 2 x 0,25 / Servokabel | 0,25 mm² | GX12-Kabelstecker |
-| Reserve Stufe 2: Sensoren | Signal | LiYCY 8 x 0,25 geschirmt | 0,25 mm² | GX12-8 Pins 3-8 |
+| Reserve Stufe 2: Sensoren | Signal | LiYCY 8 x 0,25 geschirmt | 0,25 mm² | GX16-8 Pins 3-8 |
 
 Spannungsfall bei 14,6 A: 2 x 0,25 m AWG 12 = 0,04 V; Motorleitung
 2 x 0,6 m = 0,09 V; zusammen < 1 % von 24 V.
@@ -159,17 +159,17 @@ Spannungsfall bei 14,6 A: 2 x 0,25 m AWG 12 = 0,04 V; Motorleitung
   vor der Haube. AWG 12 laeuft im Kabelkanal 25 Nr. 2 **oben auf der
   Haube** zur XT60 in der Rueckwand (Kabelbinder am Kanalende). Die
   DC/DC-Zuleitung laeuft frei im Steuerraum zur Mulde (Kabelbinder an der
-  Bruecke), die Signale im Bodenkanal 25 Nr. 1 vom Lochraster zur GX12-8.
+  Bruecke), die Signale im Bodenkanal 25 Nr. 1 vom Lochraster zur GX16-8.
 - 230-V- und SELV-Leitungen werden nicht zusammen gefuehrt; die Haube
   trennt sie raeumlich.
 - Vom Kasten zum Ventilator: Kanaele 25 Nr. 3/4 auf dem Kastendeckel,
   dann je eine lose Schlaufe zu den Zugentlastungen 27 am
   Ventilatortraeger (Motor und Signal getrennt). Die Schlaufe darf die
   Schwingungsentkopplung nicht ueberbruecken.
-- Abnehmen ohne Werkzeug: nur GX12-8 und XT60 ziehen, dann den Kasten
+- Abnehmen ohne Werkzeug: nur GX16-8 und XT60 ziehen, dann den Kasten
   nach Loesen des Rastarms von der Fussplatte abziehen.
 
-### 4.1 Belegung GX12-8 (X3), Stufe 1 und Stufe 2
+### 4.1 Belegung GX16-8 (X3), Stufe 1 und Stufe 2
 
 Eine 8-polige Buchse fuer alle Signale; die Motorleistung geht nur ueber
 die XT60. GPIO fuer den klassischen ESP32 (esp32dev), Pull-ups auf dem
@@ -186,67 +186,16 @@ Lochraster.
 | 7 | frei | DS18B20 (1-Wire) | GPIO27 | 4,7 kOhm Pull-up |
 | 8 | frei | GND Sensoren, Schirm | GND | Schirm nur kastenseitig auflegen |
 
-### 4.2 Belegung X4 (Anzeige im Kastendeckel)
+### 4.2 Anzeige im Kastendeckel (X4)
 
-Die Anzeige (4,0", 480 x 320, SPI) sitzt im Deckel, der Rest der
-Elektronik im Kasten. Dazwischen ein **Flachbandkabel, 16-adrig,
-1,27 mm Raster, ca. 150 mm**, an beiden Enden Pfostenverbinder 2x8 auf
-Wannenstecker **mit Nase**.
+Die Anzeige sitzt im Deckel, der Rest der Elektronik im Kasten.
+Dazwischen ein **14-adriges Flachbandkabel (2 x 7)** mit Wannensteckern
+an beiden Enden.
 
-Konzept und Begruendung der Pinwahl: `docs/Display-Konzept.md`,
-Abschnitt 2. Massgeblich fuer die Firmware ist `firmware/src/hal/Pins.h`.
-
-| Ader | Signal | ESP32 | Beschaltung |
-|---|---|---|---|
-| 1 | +5 V | - | Beleuchtung, aus dem DC/DC |
-| 2 | GND | GND | |
-| 3 | +3,3 V | 3V3 | Logik des Moduls |
-| 4 | GND | GND | |
-| 5 | LCD_SCK | GPIO18 | |
-| 6 | **GND** | GND | **Begleitmasse zu SCK** |
-| 7 | LCD_MOSI | GPIO23 | |
-| 8 | **GND** | GND | **Begleitmasse zu MOSI** |
-| 9 | LCD_MISO | GPIO19 | nur fuer Touch und Kennungsabfrage |
-| 10 | LCD_CS | GPIO26 | **nicht GPIO5**, s. unten |
-| 11 | LCD_DC | GPIO16 | |
-| 12 | LCD_RST | GPIO17 | |
-| 13 | LCD_BL | GPIO32 | PWM 5 kHz, eigener LEDC-Zeitgeber |
-| 14 | TOUCH_CS | GPIO33 | |
-| 15 | TOUCH_IRQ | GPIO39 | **10 kOhm Pull-up gegen 3,3 V, im Kasten** |
-| 16 | GND | GND | |
-
-**Warum GPIO26 und nicht GPIO5 fuer LCD_CS:** GPIO5 ist ein
-Strapping-Pin. Ein CS ruht zwar HIGH und passt damit zufaellig - aber
-diese Leitung geht ueber einen Stecker in den Deckel. Ein abgezogener
-Stecker oder ein Pull-down auf der Anzeigeplatine zieht sie LOW, und
-dann bootet der ESP32 anders oder gar nicht. Niemand sucht den Fehler
-dann beim Display-CS.
-
-**Warum Begleitmassen:** SPI laeuft mit 27 MHz ueber 150 mm
-Flachbandkabel. Ohne eine Masseader neben SCK und MOSI wird die
-Taktflanke auf dem Weg zum Deckel rund.
-
-**Warum ein Wannenstecker mit Nase:** Ein um 180 Grad gestecktes
-Flachbandkabel legt die 5 V auf eine Signalleitung.
-
-**Warum 10 kOhm extern an TOUCH_IRQ:** GPIO34 bis 39 haben **keine**
-internen Pull-ups. Ohne den Widerstand flattert der Eingang.
-
-Dazu im Deckel, **dicht an der Anzeige**: ein Stuetzkondensator
-**220 µF / 10 V**. Die Beleuchtung schaltet mit 5 kHz rund 150 mA; ohne
-den Kondensator liegt dieser Strom auf 150 mm Flachbandkabel.
-
-Die **RGB-LED** (Zustandsfarbe) sitzt ebenfalls im Deckel, mit drei
-eigenen Adern oder - einfacher - direkt neben der Anzeige auf derselben
-Platine: GPIO4 (R), GPIO13 (G), GPIO14 (B), je 330 Ohm in Reihe,
-gemeinsame Kathode an GND.
-
-> **Folge fuer das Netzteil:** Mit Anzeige zieht die Steuerung
-> 240 mA im Mittel und bis 570 mA in der Spitze. Der DC/DC-Wandler
-> (U1) war mit ">= 1 A" angesetzt - das sind 57 % Spitzenlast an einem
-> Bauteil, das seinen Nennstrom oft nur mit Kuehlflaeche erreicht.
-> **U1 ist auf >= 2 A und F2 auf 3 A angehoben** (s. Abschnitt 5 und
-> `docs/Display-Konzept.md`, Abschnitt 2.5).
+**Der vollstaendige Anschluss steht in Abschnitt 9** - Stiftleiste des
+Moduls, Adapterplatine im Deckel, Aderbelegung und Wannenstecker auf
+der ESP32-Platine. Er steht dort und nur dort; eine zweite Tabelle
+hier waere die naechste, die niemand pflegt (vgl. Abschnitt 7).
 
 ---
 
@@ -254,7 +203,7 @@ gemeinsame Kathode an GND.
 
 Der INA226 mit Shunt sitzt in Stufe 2 im Kasten (Mulde und Shunt-Augen im
 Steuerraum) und haengt am selben I2C-Bus. Er braucht keinen Pin der
-GX12-8. ANNAHME: Der ADXL345 laeuft in Stufe 2 ueber I2C, nicht ueber SPI,
+GX16-8. ANNAHME: Der ADXL345 laeuft in Stufe 2 ueber I2C, nicht ueber SPI,
 weil SPI nicht ueber die 8-polige Buchse reicht. Die Abtastrate sinkt
 dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 (92-275 Hz).
@@ -271,15 +220,15 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 | F1 | Geraetesicherung | T 5 A H 250 V, 5 x 20 mm (2 Stueck: eingesetzt + Ersatz) |
 | G1 | Netzteil | Mean Well LRS-350-24 |
 | F2 | DC/DC-Sicherung | Mini-Flachsicherung **3 A** + Inline-Halter 0,5-1 mm² (war 2 A; mit Anzeige zu knapp) |
-| U1 | DC/DC | Step-down 24 -> 5 V, **>= 2 A** (war >= 1 A; mit Anzeige 240 mA Mittel / 570 mA Spitze, s. Abschnitt 4.2) (ANNAHME Modul 43 x 21 x 14 mm, `CTRL["dcdc"]`) |
+| U1 | DC/DC | Step-down 24 -> 5 V, **>= 2 A** gefordert - **verbaut ist noch der 1-A-Typ.** Solange das so ist, faehrt die Beleuchtung gedimmt (60 %, Grenze 70 %): 178 mA Mittel, bis 488 mA Spitze, s. Abschnitt 9.7. (ANNAHME Modul 43 x 21 x 14 mm, `CTRL["dcdc"]`) |
 | A1 | Steuerung | ESP32-DevKit (klassisch, ANNAHME DevKitC V4 54,4 x 27,9 mm, `CTRL["esp_board"]`) in 2 Buchsenleisten 1 x 19 auf Lochraster 50 x 70 mm; darauf R1 330 Ohm und Schraubklemmen 5 mm (5 V, GND, Signal) |
 | X2 | XT60 Einbaubuchse | **Amass XT60BE-F bzw. XT60E-F** (female, Netzteilseite), Flansch mit **2 M3-Senkschrauben + Muttern** (Lieferumfang): von aussen durch Senkungen Ø3,1 / 90° auf Ø6,7, Muttern innen; Koerperausschnitt 16,2 x 8,4, Lochabstand 23 mm, Wand am Ausschnitt 2,5 mm - **ANNAHME**, nach Lieferung messen (`CONN["xt60"]`, README "Kaufteile vermessen"). Litzen vor dem Einbau anloeten |
-| X4 | Anzeige-Steckverbinder | Wannenstecker 2x8, 2,54 mm, **mit Nase**, im Kasten; Gegenstueck Pfostenbuchse auf Flachbandkabel 16-adrig 1,27 mm, ca. 150 mm (Belegung Abschnitt 4.2) |
-| H1 | Anzeige | TFT 4,0", 480 x 320, SPI, Touch; Anzeigeflaeche 94,0 x 60,5 mm, 4 Bohrungen Ø3 auf 102,0 x 55,0 mm. Baustein **ILI9486 oder ST7796S**, Touch **XPT2046 oder FT6x36** - beide werden erkannt (**ANNAHME bis zum Foto des Moduls**) |
-| C1 | Stuetzung Anzeige | 220 µF / 10 V, **im Deckel dicht an der Anzeige** |
-| H2 | Zustands-LED | RGB, gemeinsame Kathode, 3 x 330 Ohm |
-| R2 | Pull-up Touch-IRQ | 10 kOhm gegen 3,3 V, im Kasten (GPIO39 hat keinen internen) |
-| X3 | GX12-8 | Einbaubuchse Ø12 in der Rueckwand, Belegung Abschnitt 4.1 (Stufe 1: Pin 1 Puls, Pin 2 GND); Loch 12,2 mm, Wand 2,5 mm (ANNAHME max. 4 mm, messen) |
+| X4 | Anzeige-Steckverbinder | Wannenstecker **2x7**, 2,54 mm, **mit Nase**, im Kasten; Gegenstueck Pfostenbuchse auf Flachbandkabel **14-adrig** 1,27 mm, ca. 150 mm (Belegung Abschnitt 9.5) |
+| H1 | Anzeige | **"4.0 TFT SPI 480X320 V1.1"**, 480 x 320, SPI; Anzeigeflaeche 94,0 x 60,5 mm, 4 Bohrungen Ø3 auf 102,0 x 55,0 mm. Controller **ST7796S** (ANNAHME, ILI9486 wird ebenso erkannt), Touch **XPT2046**. Abschnitt 9.1 |
+| A2 | Adapterplatine Deckel | Lochraster, Wannenstecker 2x7 + Buchsenleiste 14-polig, drei Draht-Bruecken (`T_CLK`/`T_DIN`/`T_DO`), Abschnitt 9.3 |
+| C1 | Stuetzung Anzeige | 220 µF / 10 V, **im Deckel auf der Adapterplatine, dicht an der Stiftleiste** |
+| R2 | Pull-up Touch-IRQ | 10 kOhm gegen 3,3 V, **im Kasten** (GPIO39 hat keinen internen; warum nicht im Deckel: Abschnitt 9.4) |
+| X3 | GX16-8 | Einbaubuchse in der Rueckwand, Belegung Abschnitt 4.1 (Stufe 1: Pin 1 Puls, Pin 2 GND). **Das Loch ist noch auf 12,2 mm gezeichnet** (GX12); GX16 braucht rund 16,2 mm - Gewindemass am gelieferten Stecker messen, dann `params/parameters.py` aendern (Klaerungsliste B4) |
 | - | Kleinteile | vollisolierte Flachsteckhuelsen 4,8 (3), isolierte Gabelkabelschuhe M3,5 fuer 0,5-1,5 mm² (5) und 4-6 mm² (2), Kabelbinder, Schrumpfschlauch, Aufkleber "230 V" und "Netzteil auf 230 V stellen" |
 
 ---
@@ -328,7 +277,7 @@ dadurch auf ca. 800 Hz; das reicht fuer die 1. bis 3. Drehordnung
 > |---|---|
 > | `ADXL_CS = 5` | GPIO5 ist Strapping-Pin und bleibt frei; der ADXL345 haengt am **I2C** |
 > | `ADXL_INT1 = 35` | GPIO35 ist der Eingang der **Schutzeinrichtungen** |
-> | `ONEWIRE = 4` | GPIO4 ist die rote Leitung der **Zustands-LED**; 1-Wire liegt auf GPIO27 |
+> | `ONEWIRE = 4` | 1-Wire liegt auf GPIO27. (GPIO4 trug danach die rote Leitung einer Zustands-LED - auch die ist inzwischen entfallen, s. 9.1; der Pin ist heute Reserve) |
 > | `BUZZER = 26` | GPIO26 ist das **Chip-Select der Anzeige** |
 >
 > Zwei davon standen in einem Absatz weiter unten berichtigt, zwei
@@ -362,7 +311,9 @@ Der Stand, auf den sich dieses Dokument bezieht:
 | Freigabe | in der Oberflaeche angefordert, **an der Anzeige bestaetigt** (Abschnitt 4.2) |
 | Schutzeinrichtungen | optionaler Eingang **GPIO35**, Vorgabe abgeschaltet |
 | Summer | nicht bestueckt (`BUZZER = -1`) |
-| Zustands-LED | RGB auf GPIO4/13/14, im Kastendeckel |
+| Zustands-LED | **entfaellt** - es gibt keine separate LED ("RGB" war das Farbdisplay). Die Statuszeile der Anzeige traegt die Farbe; GPIO4/13/14 sind Reserve |
+| Anzeige | Modul "4.0 TFT SPI 480X320 V1.1", Touch XPT2046, Anschluss **Abschnitt 9** |
+| Helligkeit | Vorgabe 60 %, harte Grenze 70 % (`Limits::kBacklightMaxPct`), Abschnitt 9.7 |
 
 ---
 
@@ -396,7 +347,7 @@ noch 24 V. Rechnung: `scripts/_plugplay.py`, Berechnungen Kap. 11, Prüfskript 1
     |                                              --- 0,5 mm2 -> [U1] DC/DC (-)
     |
  Ab hier wie Budget-Variante: DC/DC 24 -> 5 V, ESP32-DevKit auf Lochraster, Display im Deckel 23,
- GX12-8 (Signale), XT60 -> Motor BULLET 4108-320 (Regler integriert)
+ GX16-8 (Signale), XT60 -> Motor BULLET 4108-320 (Regler integriert)
 ```
 
 **Not-Aus.** Der Not-Aus-Zwischenstecker trennt das Tischnetzteil vom Netz. Die
@@ -523,3 +474,285 @@ Tischnetzteil ist ein fertiges Gerät.
 Hinweis: Beim GST280 ist −V mit dem Schutzleiter verbunden (Datenblatt). Masse
 der Steuerung, USB-Masse des Laptops und Schutzleiter liegen damit auf gleichem
 Potential. Das ist gewollt (PELV) und kein Fehler.
+
+---
+
+## 9. Anzeige im Kastendeckel: vollstaendiger Anschluss (Rev. 10)
+
+Stand 14.12.2026. Das Modul liegt vor und ist fotografiert
+(`docs/img/display_rueckseite.jpg`). Damit ist dieser Abschnitt keine
+Planung mehr, sondern eine Verdrahtungsanweisung.
+
+**Massgeblich fuer die Firmware bleibt `firmware/src/hal/Pins.h`.**
+Weicht etwas voneinander ab, gilt diese Datei fuer das Loeten und
+Pins.h fuer das Uebersetzen - und dann stimmt eines von beiden nicht
+und gehoert berichtigt, statt umgangen.
+
+### 9.1 Das Modul
+
+| | |
+|---|---|
+| Aufdruck | `4.0 TFT SPI 480X320 V1.1`, rote Platine, CE/RoHS |
+| Anzeige | 4,0", 480 x 320, SPI |
+| Panelcontroller | **ST7796S** (ANNAHME, sehr wahrscheinlich; ILI9486 wird ebenso unterstuetzt - die Firmware liest die Kennung) |
+| Touch | **XPT2046**, resistiv (U2), eigener Chip-Select |
+| Spannungsregler | U1 auf der Platine: **VCC darf 5 V sein**, die Logik laeuft mit 3,3 V |
+| Loetbruecke **J1** | nur schliessen, wenn VCC **3,3 V** ist. **Bleibt hier offen** - wir speisen mit 5 V |
+| Hintergrundlicht | Transistor **Q1** auf der Platine. Der Pin `LED` ist ein **Steuereingang**, kein LED-Anschluss: GPIO-PWM direkt, kein MOSFET auf der Adapterplatine noetig |
+| SD-Kartenhalter | **nicht benutzt.** Er haengt an vier eigenen Pads (`SD_SCK`, `SD_MISO`, `SD_MOSI`, `SD_CS`) am oberen Rand und **nicht** an der 14-poligen Stiftleiste. Er belastet unseren Bus also nicht; die Pads bleiben unbestueckt |
+
+### 9.2 Stiftleiste des Moduls (14-polig, einreihig)
+
+Reihenfolge wie aufgedruckt:
+
+| Nr | Aufdruck | geht an |
+|---|---|---|
+| 1 | `VCC` | +5 V |
+| 2 | `GND` | GND |
+| 3 | `CS` | LCD Chip Select |
+| 4 | `RESET` | LCD Reset |
+| 5 | `DC/RS` | Daten/Befehl |
+| 6 | `SDI(MOSI)` | SPI, Daten zum Modul |
+| 7 | `SCK` | SPI-Takt |
+| 8 | `LED` | **Steuereingang** Hintergrundlicht (an Q1) |
+| 9 | `SDO(MISO)` | SPI, Daten vom Modul |
+| 10 | `T_CLK` | Touch-Takt - **auf der Adapterplatine mit `SCK` gebrueckt** |
+| 11 | `T_CS` | Touch Chip Select (eigene Ader) |
+| 12 | `T_DIN` | Touch-Daten hin - **mit `SDI(MOSI)` gebrueckt** |
+| 13 | `T_DO` | Touch-Daten zurueck - **mit `SDO(MISO)` gebrueckt** |
+| 14 | `T_IRQ` | Touch-Interrupt (eigene Ader) |
+
+Die drei Bruecken sind der Grund, warum 14 Stiftleistenpins mit
+11 Signalen auskommen: Panel und Touch teilen sich SPI-Takt und beide
+Datenrichtungen und werden ueber ihre getrennten Chip-Selects
+auseinandergehalten. Dass der Touch dabei mit **1 MHz** statt den
+27 MHz des Panels gefahren wird, erledigt die Firmware
+(`DisplayPanel.cpp`, `kTouchSpiHz`) - der XPT2046 vertraegt nach
+Datenblatt 2,5 MHz.
+
+### 9.3 Adapterplatine im Deckel
+
+Eine kleine Lochrasterplatine dicht an der Anzeige. Sie tut drei
+Dinge:
+
+1. **Wannenstecker 2 x 7 mit Nase** auf einreihige Buchsenleiste 14-polig
+   fuer die Stiftleiste des Moduls.
+2. **Die drei Bruecken:** `T_CLK` -> `SCK`, `T_DIN` -> `SDI(MOSI)`,
+   `T_DO` -> `SDO(MISO)`. Kurze Draehte, nicht ueber die ganze Platine.
+3. **Stuetzkondensator 220 µF / 10 V** zwischen `VCC` und `GND`, so
+   dicht wie moeglich an der Stiftleiste. Die Beleuchtung schaltet mit
+   5 kHz rund 150 mA; ohne den Kondensator liegt dieser Strom auf
+   150 mm Flachbandkabel, und zwar als Rechteck.
+
+Nicht auf der Adapterplatine: der Pull-up an `T_IRQ`. Warum, steht in
+9.4.
+
+### 9.4 Der Pull-up an T_IRQ gehoert auf die ESP32-Seite
+
+**Abweichung von der Vorgabe, mit Begruendung - bitte lesen.**
+
+Vorgesehen war der 10-kOhm-Pull-up auf der Adapterplatine im Deckel.
+Das geht mit dieser Aderbelegung nicht sicher:
+
+* Auf der Adapterplatine liegen nur **+5 V und GND**. Eine 3,3-V-Ader
+  gibt es nicht - die 14 Adern sind voll.
+* `T_IRQ` geht an **GPIO39**. Der ESP32 vertraegt dort hoechstens
+  3,6 V. Ein Pull-up nach 5 V legt im Ruhezustand - also fast immer -
+  **5 V an einen 3,3-V-Eingang**. Das zerstoert ihn, und zwar nicht
+  sofort, sondern irgendwann.
+* Die 3,3 V des Moduls liegen hinter U1 und sind nur am Pad von J1
+  abgreifbar. Dort anzuloeten ist moeglich, aber heikel: Schliesst
+  spaeter jemand J1 - was die Aufschrift fuer den 3,3-V-Betrieb
+  vorsieht - liegen 5 V direkt auf dem 3,3-V-Netz des Moduls.
+
+**Also:** 10 kOhm von `T_IRQ` nach **3,3 V auf der Lochrasterplatine
+im Steuerkasten**, neben dem ESP32. Elektrisch ist das gleichwertig -
+`T_IRQ` ist ein langsames Gleichsignal, keine 27-MHz-Leitung - und es
+hat einen Vorteil: Der Eingang ist auch dann definiert, wenn das
+Deckelkabel abgezogen ist.
+
+Hat das Modul bereits einen eigenen Pull-up an `T_IRQ` (einige haben
+ihn), schadet der zweite nicht: Die beiden parallel ergeben 5 kOhm,
+und der PENIRQ-Ausgang des XPT2046 zieht das muehelos gegen Masse.
+
+### 9.5 Flachbandkabel 2 x 7, Aderbelegung
+
+**14-adriges Flachband, 1,27 mm Raster, ca. 150 mm**, an beiden Enden
+Pfostenverbinder 2 x 7 auf **Wannenstecker mit Nase**.
+
+Wichtig zum Lesen der Tabelle: Im Flachbandkabel liegen die Adern
+**n und n+1 nebeneinander** - auch dann, wenn sie am Stecker in
+verschiedenen Reihen landen (ungerade Nummern in der einen Reihe,
+gerade in der anderen). Fuer das Uebersprechen zaehlt die Ader, nicht
+die Reihe. Deshalb ist die Reihenfolge unten so gewaehlt und nicht
+anders.
+
+| Ader | Signal | ESP32 | Modul-Pin | Bemerkung |
+|---|---|---|---|---|
+| 1 | **+5 V** | - | `VCC` | aus dem DC/DC, Abschnitt 5 |
+| 2 | **GND** | GND | `GND` | Rueckleiter der Versorgung, direkt neben Ader 1 |
+| 3 | LCD_BL | GPIO32 | `LED` | PWM 5 kHz an Q1, eigener LEDC-Zeitgeber |
+| 4 | LCD_CS | GPIO26 | `CS` | **nicht GPIO5**, s. unten |
+| 5 | LCD_RST | GPIO17 | `RESET` | |
+| 6 | LCD_DC | GPIO16 | `DC/RS` | |
+| 7 | **GND** | GND | (Adapterplatine) | **Begleitmasse** |
+| 8 | LCD_MOSI | GPIO23 | `SDI(MOSI)` + Bruecke `T_DIN` | 27 MHz - **Masse auf beiden Seiten** |
+| 9 | **GND** | GND | (Adapterplatine) | **Begleitmasse, trennt MOSI von SCK** |
+| 10 | LCD_SCK | GPIO18 | `SCK` + Bruecke `T_CLK` | 27 MHz - **Masse auf beiden Seiten** |
+| 11 | **GND** | GND | (Adapterplatine) | **Begleitmasse** |
+| 12 | TOUCH_IRQ | GPIO39 | `T_IRQ` | 10 kOhm Pull-up nach 3,3 V **im Kasten** (9.4) |
+| 13 | TOUCH_CS | GPIO33 | `T_CS` | |
+| 14 | LCD_MISO | GPIO19 | `SDO(MISO)` + Bruecke `T_DO` | Panel und Touch, nacheinander |
+
+Zusammen: 10 Signale und **4 Masseadern**. Die Masseadern liegen so,
+dass die beiden schnellen Leitungen - MOSI und SCK - auf **beiden**
+Seiten eine Masse haben und zusaetzlich durch eine Masse voneinander
+getrennt sind. Das ist der Fall, auf den es ankommt: MOSI und SCK
+schalten gleichzeitig.
+
+`T_IRQ` (Ader 12) ist die einzige hochohmige Leitung im Buendel
+(10 kOhm) und bekommt deshalb die Masse auf Ader 11 als Nachbarn.
+`LED` (Ader 3) ist die einzige, die dauernd mit 5 kHz schaltet, und
+liegt an der Masse auf Ader 2.
+
+### 9.6 Wannenstecker auf der ESP32-Platine
+
+Auf der Lochrasterplatine im Steuerkasten: **Wannenstecker 2 x 7,
+2,54 mm, gerade, mit Nase**. Daneben, auf derselben Platine:
+
+| Bauteil | Wert | wohin |
+|---|---|---|
+| R(T_IRQ) | 10 kOhm | `T_IRQ` (Ader 12) nach **3,3 V** |
+| C(5V) | 100 nF | zwischen Ader 1 und Ader 2, dicht am Stecker |
+
+Die vier Masseadern (2, 7, 9, 11) gehen **alle** auf die Massflaeche
+der Platine - nicht nur eine davon. Zusammengefasst erst dort, nicht
+schon im Deckel: Sonst sind die drei Begleitmassen keine Rueckleiter
+mehr, sondern Antennen mit einem Ende.
+
+**Warum GPIO26 und nicht GPIO5 fuer LCD_CS:** GPIO5 ist ein
+Strapping-Pin. Ein CS ruht zwar HIGH und passt damit zufaellig - aber
+diese Leitung geht ueber einen Stecker in den Deckel. Ein abgezogener
+Stecker oder ein Pull-down auf der Anzeigeplatine zieht sie LOW, und
+dann bootet der ESP32 anders oder gar nicht. Niemand sucht den Fehler
+dann beim Display-CS.
+
+**Warum ein Wannenstecker mit Nase:** Ein um 180 Grad gestecktes
+Flachbandkabel legt die 5 V von Ader 1 auf Ader 14 - also auf MISO,
+einen Eingang des ESP32.
+
+### 9.7 Strombedarf und was daraus folgt
+
+Der DC/DC-Wandler (U1, Abschnitt 5) **bleibt vorerst der verbaute
+1-A-Typ**. Die Teileliste fordert laengst >= 2 A, das Teil liegt noch
+nicht vor. Solange das so ist, faehrt die Firmware das Hintergrundlicht
+**gedimmt**: Vorgabe 60 %, harte Obergrenze 70 %
+(`Limits::kBacklightMaxPct`), auch ueber die Konfigurationsdatei nicht
+anhebbar.
+
+Rechnung am 5-V-Zweig (Posten wie `docs/Display-Konzept.md` 2.5, ohne
+die entfallene RGB-LED):
+
+| | Logik 3,3 V | Beleuchtung | Touch | **Anzeige** | + ESP32 | **gesamt** |
+|---|---|---|---|---|---|---|
+| typisch, 100 % | 25 mA | 120 mA | 1 mA | 146 mA | 80 mA | **226 mA** |
+| typisch, 70 % | 25 mA | 84 mA | 1 mA | 110 mA | 80 mA | **190 mA** |
+| typisch, **60 %** | 25 mA | 72 mA | 1 mA | 98 mA | 80 mA | **178 mA** |
+| schlechtester Fall, 60 % | 40 mA | 96 mA | 2 mA | 138 mA | 350 mA (Senden) | **488 mA** |
+| schlechtester Fall, 70 % | 40 mA | 112 mA | 2 mA | 154 mA | 350 mA (Senden) | **504 mA** |
+| schlechtester Fall, 100 % | 40 mA | 160 mA | 2 mA | 202 mA | 350 mA (Senden) | **552 mA** |
+
+**Was das Dimmen bringt und was nicht.** Es senkt den **Mittelwert**
+von 226 auf 178 mA, also um gut 20 %. Den schlechtesten Fall senkt es
+kaum - von 552 auf 488 mA -, weil dort die 350-mA-Spitze des WLAN
+ueberwiegt, und die ist von der Helligkeit unabhaengig. Das Dimmen
+kauft also **Waerme**, nicht Spitzenstrom. Genau darauf kommt es bei
+einem billigen 1-A-Modul im geschlossenen Kasten neben einem
+350-W-Netzteil an: Sein Nennstrom gilt bei Raumtemperatur und mit
+Kuehlflaeche, und beides ist dort nicht gegeben.
+
+Der Spitzenstrom bleibt bei rund **0,5 A, also der Haelfte** des
+Nennstroms. Das ist vertretbar, aber es ist kein Zustand, in dem man
+bleibt.
+
+> **Festlegung bleibt:** U1 auf **>= 2 A**, F2 auf 3 A. Sobald der
+> Wandler verbaut ist, darf `kBacklightMaxPct` steigen - anders als die
+> Gasgrenze schuetzt diese Grenze kein Laufrad, sondern ein Bauteil.
+> Wer sie anhebt, traegt den Tausch in `docs/Steuerung-Hardware.md`
+> Abschnitt 3 (E12) nach.
+
+### 9.8 Messauftrag: Strom am 5-V-Zweig
+
+Bisher ist jede Zahl in 9.7 gerechnet, keine gemessen. Vor dem ersten
+Lauf mit Laufrad ist das nachzuholen - **ohne Motor**, der Ventilator
+bleibt am XT60 abgezogen.
+
+**Aufbau.** Strommesser (Multimeter, 10-A-Bereich, oder besser ein
+Zangenamperemeter bzw. ein Shunt mit Oszilloskop) **in die 5-V-Leitung
+zwischen DC/DC-Ausgang und Verteilung**. Ein Multimeter zeigt den
+Mittelwert; die Spitzen sieht nur, wer ueber einen Shunt (z. B.
+0,1 Ohm) mit dem Oszilloskop misst. Beides ist aufschlussreich, der
+Mittelwert ist das Pflichtprogramm.
+
+| Nr | Zustand | erwartet | notieren |
+|---|---|---|---|
+| M1 | ESP32 allein, Deckelkabel abgezogen, WLAN verbunden, im Leerlauf | ca. 80 mA | Mittel |
+| M2 | wie M1, waehrend eines Downloads der CSV-Datei (WLAN sendet dauernd) | 150-350 mA | Mittel **und** Spitze |
+| M3 | Anzeige angeschlossen, Beleuchtung 10 % | ca. 115 mA | Mittel |
+| M4 | Anzeige, Beleuchtung **60 %** (Vorgabe) | ca. 178 mA | Mittel |
+| M5 | Anzeige, Beleuchtung **70 %** (Obergrenze) | ca. 190 mA | Mittel |
+| M6 | wie M5, dazu CSV-Download | ca. 250 mA Mittel, bis 500 mA Spitze | Mittel **und** Spitze |
+| M7 | **Volle Helligkeit.** Nicht ueber die Firmware - die laesst nur 70 % zu. Stattdessen: Deckelkabel vom Kasten abziehen, Anzeige **allein** aus einem Labornetzteil mit 5 V speisen, `LED` fest auf 3,3 V legen | ca. 202 mA (nur Anzeige) | Mittel |
+| M8 | Temperatur des DC/DC-Wandlers nach 30 min im **geschlossenen** Kasten bei M6 | < 70 °C Gehaeuse | °C |
+
+**Warum M7 getrennt gemessen wird:** Die Firmware laesst 100 % nicht
+zu, und die Begrenzung soll nicht fuer eine Messung aufgehoben werden
+- eine Grenze, die man zum Messen wegnimmt, nimmt man beim naechsten
+Mal aus Gewohnheit weg. Die Anzeige allein am Labornetzteil liefert
+dieselbe Zahl und gefaehrdet dabei nichts.
+
+**Was mit dem Ergebnis geschieht.** Liegt M6 ueber 600 mA Mittelwert
+oder M8 ueber 70 °C, wird nicht weiter gedimmt, sondern der Wandler
+getauscht. Liegen alle Werte darunter, wird er trotzdem getauscht -
+die Messung sagt nur, ob bis dahin mit Anzeige gearbeitet werden darf.
+Die Zahlen gehoeren in `docs/Steuerung-Hardware.md` Abschnitt 9, neben
+die Neustart-Diagnose: Wer dort spaeter einem `brownout` nachgeht,
+findet die gemessene Stromaufnahme an derselben Stelle.
+
+### 9.9 Erste Inbetriebnahme der Anzeige
+
+In dieser Reihenfolge, **Motor abgezogen**:
+
+1. Kabel pruefen: Durchgang Ader 1 gegen Ader 1, Ader 1 gegen Ader 2
+   **kein** Durchgang. Der haeufigste Fehler beim Aufpressen von
+   Flachbandsteckern ist ein Versatz um eine Ader.
+2. `J1` auf dem Modul ist **offen**. Nachsehen, nicht annehmen.
+3. Einschalten. Es erscheint ein Bild. Bleibt die Anzeige weiss oder
+   dunkel, zuerst Abschnitt 9.10 lesen.
+4. Serielle Konsole, Taste `e`: Im Ereignisprotokoll steht
+   `display.ready` mit dem erkannten Baustein und dem Zusatz
+   "Kennung gelesen" oder "ANNAHME". Steht dort ANNAHME und das Bild
+   ist verschoben oder verdreht, `release.controller` von Hand auf
+   `st7796s` bzw. `ili9486` setzen.
+5. Touch pruefen: An den linken und rechten Rand tippen - die Seite
+   wechselt. Danach Taste `t` an der Konsole und die vier Marken
+   antippen. Die acht Rohwerte werden gespeichert
+   (`release.touch_cal`).
+6. Helligkeit: In der Oberflaeche unter *System* von 10 bis 70 %
+   durchstellen. Ueber 70 % geht nicht - das ist kein Fehler.
+
+### 9.10 Wenn das Bild ausbleibt
+
+| Bild | wahrscheinliche Ursache |
+|---|---|
+| ganz dunkel, auch kein Hintergrundlicht | Ader 1 (+5 V) oder Ader 3 (`LED`). Ader 3 ist ein **Steuereingang**: 3,3 V daran muessen das Licht einschalten |
+| Hintergrundlicht an, Bild weiss | SPI kommt nicht an: Ader 8 (MOSI), 10 (SCK), 4 (CS), 6 (DC). Oder der falsche Controller - Protokoll lesen, `release.controller` setzen |
+| Bild da, aber Farben verdreht | `rgb_order` bzw. `invert` in `DisplayPanel.cpp` - erst pruefen, ob der richtige Controller erkannt wurde |
+| Bild da, Touch reagiert nicht | Ader 13 (`T_CS`), Ader 12 (`T_IRQ`) oder der fehlende 10-kOhm-Pull-up (9.4). Bei fehlendem Pull-up meldet der Eingang dauernd "gedrueckt" oder nie |
+| Touch trifft daneben | nicht kalibriert - Konsole, Taste `t` |
+| Anzeige flackert beim Senden | 220 µF im Deckel fehlt oder sitzt zu weit weg; sonst der DC/DC-Wandler (9.7) |
+
+**Ohne Anzeige ist keine Freigabe moeglich** - sie traegt die
+Bestaetigung am Geraet. Ein Modul, das nicht antwortet, ist deshalb
+eine Stoerung und steht als `display.missing` im Protokoll, nicht als
+Randnotiz.

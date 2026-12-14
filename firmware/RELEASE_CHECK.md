@@ -82,12 +82,19 @@ nicht. Der zweite Teil ist der wichtigere.
 
 ### Pruefstand
 
-- [x] 4699 Einzelpruefungen in 364 Testfaellen, dazu 11 Pruefungen
-      der Oberflaeche. Alle gruen.
-- [x] `esp32_stufe1`, `esp32_stufe2`, `esp32_display` uebersetzen
-      warnungsfrei.
-- [x] Belegung: Stufe 1 62,0 %, Stufe 2 63,4 %, mit Anzeige 67,1 % des
+- [x] 4722 Einzelpruefungen in 373 Testfaellen, dazu 11 Pruefungen
+      der Oberflaeche und 33 der Dokumentation. Alle gruen.
+- [x] Alle fuenf Umgebungen uebersetzen warnungsfrei: `esp32_stufe1`,
+      `esp32_stufe2`, `esp32_display`, `esp32_stufe1-ota`,
+      `esp32_stufe2-ota`.
+- [x] Belegung: Stufe 1 61,8 %, Stufe 2 63,2 %, mit Anzeige 67,2 % des
       App-Slots.
+- [x] `test/check_docs.py` prueft die Pintabellen in
+      `docs/Elektroschema.md` 9.5 und `docs/Steuerung-Hardware.md`
+      gegen `src/hal/Pins.h` - inklusive der Zusage, dass MOSI und SCK
+      im Flachbandkabel Masse auf beiden Seiten haben. Gegenproben
+      gemacht: falscher Pin in der Doku, fehlende Begleitmasse,
+      wiederauferstandene RGB-LED - alle drei fallen auf.
 
 ---
 
@@ -95,13 +102,25 @@ nicht. Der zweite Teil ist der wichtigere.
 
 ### Muss vor dem ersten Lauf mit Laufrad geschehen
 
-- [ ] **Der DC/DC-Wandler ist zu knapp bemessen.** Mit Anzeige 240 mA
-      im Mittel, 570 mA Spitze an einem 1-A-Teil im geschlossenen
-      Kasten. In der Stueckliste steht bereits **>= 2 A** (E12,
-      Sicherung 3 A) - **verbaut ist er noch nicht.** Fallen die
-      Spitzen von WLAN und Beleuchtung zusammen, sieht das Ergebnis
-      aus wie ein Brownout-Neustart, und man sucht an der falschen
-      Stelle.
+- [ ] **Der DC/DC-Wandler ist zu knapp bemessen.** In der Stueckliste
+      steht **>= 2 A** (E12, Sicherung 3 A) - **verbaut ist der
+      1-A-Typ, und er bleibt es vorerst.** Fallen die Spitzen von WLAN
+      und Beleuchtung zusammen, sieht das Ergebnis aus wie ein
+      Brownout-Neustart, und man sucht an der falschen Stelle.
+
+      Gegenmassnahme seit 14.12.2026: Die Hintergrundbeleuchtung
+      laeuft gedimmt - Vorgabe 60 %, harte Obergrenze 70 %
+      (`Limits::kBacklightMaxPct`), auch ueber die Konfigurationsdatei
+      nicht anhebbar. Das senkt den Mittelwert von 226 auf 178 mA.
+      **Den schlechtesten Fall senkt es kaum** (552 -> 488 mA): Dort
+      ueberwiegt die 350-mA-Spitze des WLAN, und die haengt nicht an
+      der Helligkeit. Das Dimmen kauft Waerme, nicht Spitzenstrom - es
+      ersetzt den Tausch nicht.
+- [ ] **Messauftrag Strom am 5-V-Zweig abarbeiten**
+      (`docs/Elektroschema.md` 9.8, acht Messungen M1-M8). Bisher ist
+      jede Zahl gerechnet, keine gemessen. Ergebnis gehoert in
+      `docs/Steuerung-Hardware.md` Abschnitt 9, neben die
+      Neustart-Diagnose.
 - [ ] Die Freigabe-Zustandsmaschine ist **nur am Rechner** geprueft.
       Alle Fristen, Ablehnung, Countdown, Ausfall der Anzeige, Neustart
       und Stopp waehrend des Dialogfelds sind getestet - aber nie mit
@@ -111,27 +130,28 @@ nicht. Der zweite Teil ist der wichtigere.
 
 ### Haengt an fehlender Hardware
 
-- [ ] **Anzeigebaustein und Touch sind ANNAHME.** ILI9486 oder
-      ST7796S, XPT2046 oder FT6x36 - beide Paare werden beim Start
-      erkannt, aber viele guenstige Module lassen sich gar nicht
-      auslesen (MISO nicht belegt). Dann muss `release.controller` von
-      Hand gesetzt werden. Klaert sich mit dem Foto des Moduls.
-- [ ] **Touch nicht kalibriert.** `getTouch()` wird unkalibriert
-      benutzt. Das reicht fuer zwei grosse Schaltflaechen, aber die
-      Kalibrierung fehlt und sollte nach dem Einbau nachgeholt werden.
+- [x] **Modul bekannt** (14.12.2026, `docs/img/display_rueckseite.jpg`):
+      "4.0 TFT SPI 480X320 V1.1", Touch **XPT2046**, Versorgung 5 V
+      (Regler U1, J1 offen), Hintergrundlicht ueber Q1. Anschluss
+      vollstaendig in `docs/Elektroschema.md` Abschnitt 9.
+- [ ] **Der Panelcontroller ist weiterhin ANNAHME** (ST7796S). Vom
+      Foto nicht ablesbar. Die Firmware liest die Kennung beim Start;
+      laesst sich das Modul nicht auslesen (MISO hinter einem
+      einseitigen Pegelwandler), gilt die Annahme, und das steht so im
+      Ereignisprotokoll. Dann `release.controller` von Hand setzen.
+- [ ] **Touch kalibrieren.** Die Kalibrierung ist jetzt da (serielle
+      Konsole, Taste `t`, acht Rohwerte in `release.touch_cal`), aber
+      noch nicht durchgefuehrt - das geht erst am Geraet. Bis dahin
+      gelten die Eckwerte des Treibers; die reichen fuer die beiden
+      grossen Schaltflaechen des Freigabe-Dialogs.
+- [ ] **Pull-up an T_IRQ loeten** (10 kOhm nach 3,3 V, **im Kasten**,
+      nicht im Deckel - Elektroschema 9.4). Ohne ihn meldet GPIO39
+      dauernd "gedrueckt" oder nie.
+- [ ] **Adapterplatine im Deckel bauen**: drei Bruecken
+      (`T_CLK`/`T_DIN`/`T_DO`) und 220 µF, Elektroschema 9.3.
 - [ ] **Schutzeinrichtungs-Eingang**: Logik und Konfiguration sind
       fertig und getestet, Reedkontakte und Pull-up sind nicht
       verbaut. Vorgabe abgeschaltet, also ohne Wirkung.
-
-### Haengt an einer anderen Arbeitssitzung
-
-- [ ] **Variante "Plug and Play"** (externes 24-V-Tischnetzteil).
-      Das Konfigurationsfeld `variant` ist da und die Oberflaeche
-      zeigt es an, aber auf `main` gibt es die Variante baulich noch
-      nicht - die Dokumentation kennt nur den LRS-350-24 im Sockel.
-      Vorgabe steht deshalb auf leer, und die Oberflaeche sagt "nicht
-      angegeben", statt eine Variante zu behaupten. Wird ausgearbeitet,
-      sobald sie auf `main` steht (so abgesprochen).
 
 ### Bewusst nicht gemacht
 
@@ -181,4 +201,5 @@ nicht. Der zweite Teil ist der wichtigere.
 4. `bash tools/make_release.sh` - erzeugt `release/`.
 5. `release/` als GitHub Release anhaengen, `release/index.html` auf
    Pages legen.
-6. **Vor dem ersten Lauf mit Laufrad:** DC/DC-Wandler tauschen.
+6. **Vor dem ersten Lauf mit Laufrad:** Messauftrag 9.8 abarbeiten,
+   DC/DC-Wandler tauschen.

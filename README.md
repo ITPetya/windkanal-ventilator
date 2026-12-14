@@ -45,7 +45,7 @@ Rev. 5: Der Ventilator steht auf vier Daempferelementen aus TPU for AMS
 Daneben steckt werkzeuglos der **Steuerkasten** (ein Druckteil) mit
 Netzteil Mean Well LRS-350-24, C14-Einbaustecker (Schalter, Sicherung),
 klassischem ESP32-DevKit, DC/DC-Wandler und Kabelkanaelen; zum Ventilator
-gehen nur GX12-8 (Signale) und XT60 (Motor). Ins Geraet geht nur ein
+gehen nur GX16-8 (Signale) und XT60 (Motor). Ins Geraet geht nur ein
 Kaltgeraetekabel, der Not-Aus ist ein Zwischenstecker in der Zuleitung
 (Rev. 6: fest am Geraet auf der Not-Aus-Platte 33 an der Bedienseite).
 Mit dem Diffusor ist der Ventilator nur ueber eine kurze Kupplung
@@ -135,7 +135,7 @@ docs/              Design-Review.md          - Review Rev. 1, Schwaechen, Vergle
                    Montageanleitung.md       - Schritt-fuer-Schritt-Montage
                    Elektroschema.md          - Steuerkasten Stufe 1 (Budget: C14, LRS-350;
                                                Plug and Play: Tischnetzteil, Abschnitt 8),
-                                               Sicherungen, Querschnitte, GX12-8-
+                                               Sicherungen, Querschnitte, GX16-8-
                                                Belegung Stufe 1/2 (Rev. 5)
                    Konzept_Schutzkontakte.md - Kontakte "Schutzeinrichtungen montiert" (Konzept)
                    pdf/Warnschild_Berstgefahr.pdf - Aufkleber-Vorlage (Typst, src/warnschild.typ)
@@ -383,7 +383,7 @@ und hier markiert. Nach dem Messen nur den Parameter aendern und
 | C14-Einbaustecker | `INLET["panel_t"]` | Pruefteil 30 drucken, Stecker in die Felder 1,5 / 2,0 / 2,5 mm einrasten: dickste Wand, in der er fest sitzt und die Sicherungslade sich ziehen laesst | 2,0 mm |
 | C14-Einbaustecker | `INLET["cutout"]`, `["frame"]`, `["depth"]` | Ausschnitt, Frontrahmen, Bautiefe inkl. Fahnen (Herstellerzeichnung) | 47,2 x 27,5 / 50 x 30,8 / 29,7 mm |
 | XT60-Einbaubuchse (Amass XT60BE-F / XT60E-F) | `CONN["xt60"]`: `cut`, `holes`, `hole_d`, `csk_d`, `wall_t` | Koerperausschnitt (B x H), Lochabstand Mitte-Mitte der beiden Flanschloecher, Senkkopf-Ø der mitgelieferten M3-Senkschrauben, groesste Wanddicke, bei der die Buchse noch einrastet/vorsteht | 16,2 x 8,4 / 23,0 / 3,1 / 6,7 / 2,5 mm |
-| GX12-8-Einbaubuchse | `CONN["gx12"]`: `d`, `wall_max` | Gewinde-Ø des Einbauteils (Loch = Gewinde + 0,2), Gewindelaenge = groesste Wanddicke mit Mutter | 12,2 / 4,0 mm |
+| GX16-8-Einbaubuchse | `CONN["gx12"]`: `d`, `wall_max` | Gewinde-Ø des Einbauteils (Loch = Gewinde + 0,2), Gewindelaenge = groesste Wanddicke mit Mutter. **Der Schluessel heisst noch `gx12` und der Wert ist noch 12,2 mm** - der Stecker ist auf GX16-8 gewechselt, die Bohrung noch nicht. Erst messen, dann aendern (Klaerungsliste B4) | 12,2 / 4,0 mm |
 | ESP32-DevKitC V4 | `CTRL["esp_board"]`, `["esp_pin_row"]` | Platinenlaenge und -breite, Reihenabstand der Stiftleisten, Lage der USB-Buchse | 54,4 x 27,9 / 22,86 mm |
 | Lochrasterplatine | `CTRL["perf"]` | Laenge x Breite | 50 x 70 mm |
 | DC/DC-Wandler 24 -> 5 V | `CTRL["dcdc"]` | Laenge, Breite, Hoehe ueber alles (Poti, Spule) | 43 x 21 x 14 mm (LM2596-Modul) |
@@ -714,6 +714,34 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
    aus statt vom Typenschild.
 
 ## Status
+
+- [x] Rev. 10 (Steuerung): **Anzeige-Hardware bekannt.** Modul
+      "4.0 TFT SPI 480X320 V1.1" fotografiert
+      (`docs/img/display_rueckseite.jpg`), Touch **XPT2046**,
+      Versorgung 5 V, Hintergrundlicht ueber Q1. Daraus:
+      * Der Touch war in der Firmware **nie konfiguriert** - LovyanGFX
+        bekam kein Touch-Objekt, `getTouch()` haette immer false
+        geliefert und die Freigabe am Geraet waere nicht zu
+        bestaetigen gewesen. Jetzt angebunden, mit eigenem Chip-Select
+        und 1 MHz statt der 27 MHz des Panels.
+      * **Vierpunkt-Kalibrierung** ueber die serielle Konsole
+        (Taste `t`), nur bei gesperrtem Motor; acht Rohwerte in
+        `release.touch_cal`.
+      * **Es gibt keine RGB-LED** - "RGB" meinte das Farbdisplay.
+        GPIO4/13/14 sind wieder frei und die einzige Reserve.
+      * Hintergrundlicht **gedimmt**: Vorgabe 60 %, harte Grenze 70 %,
+        solange der DC/DC-Wandler der 1-A-Typ ist. Rechnung und
+        **Messauftrag** in `docs/Elektroschema.md` 9.7/9.8.
+      * Anschluss **vollstaendig** in `docs/Elektroschema.md`
+        Abschnitt 9: Stiftleiste, Adapterplatine im Deckel,
+        14-adrige Flachbandbelegung (2 x 7), Wannenstecker,
+        Inbetriebnahme, Fehlersuche.
+      * Der Signalstecker heisst jetzt **GX16-8** (gleiche
+        Pinbelegung). **Die Bohrung in der Rueckwand ist noch auf
+        12,2 mm gezeichnet** - Klaerungsliste B4.
+      * Neue Pruefung `firmware/test/check_docs.py`: Die Pintabellen
+        der Dokumentation werden bei jedem Testlauf gegen `Pins.h`
+        geprueft.
 
 - [x] Rev. 9: Variante **Plug and Play** (Tischnetzteil GST280A24, Steuerkasten 40,
       Sicherung F3 15 A, Nachweise Spannungsfall/Querschnitt/Erwaermung fuer beide

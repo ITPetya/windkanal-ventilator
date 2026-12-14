@@ -1079,6 +1079,14 @@ CONN = dict(
     # Ausschnitt, Lochabstand, Wanddicke: ANNAHME (Zeichnung), nach Lieferung messen (README).
     xt60=dict(u=204.0, v=62.0, cut=(16.2, 8.4), holes=23.0, hole_d=3.1, csk_d=6.7,
               csk_deg=90.0, wall_t=2.5, nut_af=5.5),
+    # ACHTUNG (Rev. 10, 14.12.2026): Der Signalstecker heisst jetzt
+    # GX16-8 statt GX12-8 (gleiche Pinbelegung, groesseres Gewinde).
+    # Das Loch hier ist noch auf 12,2 mm gezeichnet - ein GX16 braucht
+    # rund 16,2 mm. Der Wert wurde BEWUSST noch nicht geaendert: davon
+    # haengen gedruckte Teile ab (22, 40), und das Gewindemass ist am
+    # gelieferten Stecker noch nicht gemessen (Klaerungsliste B4).
+    # Der Schluesselname "gx12" bleibt, damit keine stille Umbenennung
+    # quer durch Skripte und Pruefungen laeuft.
     gx12=dict(u=218.0, v=30.0, d=12.2, pins=8, wall_max=4.0),              # ANNAHME Loch 12,2, Wand <= 4 mm (messen)
 )
 

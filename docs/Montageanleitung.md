@@ -282,7 +282,7 @@ Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
        ist ohne Oeffnen erreichbar. Die **Antenne** zeigt zur Aussenwand;
        darueber und daneben ist kein Metall.
     d) Signale vom Lochraster im Bodenkanal (25/26 Nr. 1) zur
-       **GX12-8-Buchse** in der Rueckwand. Belegung: `docs/Elektroschema.md`,
+       **GX16-8-Buchse** in der Rueckwand. Belegung: `docs/Elektroschema.md`,
        Abschnitt GX12. In Stufe 1 sind nur Puls, GND und Reserve belegt;
        Stufe 2 nutzt die uebrigen Pins (ADXL345 ueber I2C, Hall,
        DS18B20).
@@ -566,7 +566,7 @@ P4. **Prüfung** nach Elektroschema 8.6. Es ist keine Elektrofachkraft nötig,
 35. **Elektrik pruefen** nach `docs/Elektroschema.md` Abschnitt 6
     (Netzteil auf 230 V, Not-Aus-Zwischenstecker trennt, nach dem
     Wiedereinschalten bleibt der Motor gesperrt). Stufe 1: nur Puls und
-    GND am GX12-8; Stufe 2 (Hall, DS18B20, ADXL345 ueber I2C) nutzt die
+    GND am GX16-8; Stufe 2 (Hall, DS18B20, ADXL345 ueber I2C) nutzt die
     uebrigen Pins derselben Buchse (Elektroschema 4.1). Bedienung der
     Weboberflaeche: `firmware/README.md`, "Inbetriebnahme Stufe 1".
 

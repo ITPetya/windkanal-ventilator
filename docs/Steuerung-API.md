@@ -760,6 +760,53 @@ falsche ist die sichtbare.
 
 ---
 
+## 7f. Anzeige: Baustein, Helligkeit, Touch-Kalibrierung
+
+Im Block `release` der Konfiguration (`GET`/`POST /api/config`):
+
+```json
+"release": {
+  "controller": "auto",
+  "backlight_pct": 60,
+  "backlight_max_pct": 70,
+  "touch_cal": [],
+  "...": "..."
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `controller` | `auto` (Vorgabe), `ili9486`, `st7796s`. Bei `auto` wird die Kennung beim Start gelesen; laesst sich das Modul nicht auslesen, gilt die Annahme **ST7796S**, und das steht als `display.ready` im Ereignisprotokoll |
+| `backlight_pct` | Helligkeit in Prozent, 10 bis `backlight_max_pct` |
+| `backlight_max_pct` | **nur lesbar.** Wird mitgesendet, damit eine Oberflaeche den Schieber begrenzen kann; ein geschriebener Wert wird ignoriert |
+| `touch_cal` | Acht Rohwerte der Vierpunkt-Kalibrierung (vier Ecken, je x und y) oder leer. Andere Laengen werden verworfen - eine halbe Kalibrierung bildet irgendwohin ab, und zwar moeglicherweise so, dass "Ablehnen" dort liegt, wo man "Bestaetigen" drueckt |
+
+**Die Helligkeitsgrenze ist eine Grenze, kein Vorschlag.** Ein
+`backlight_pct` von 100 im JSON wird auf `backlight_max_pct` geklemmt,
+und zwar an zwei Stellen: beim Pruefen der Konfiguration und noch
+einmal dort, wo der Strom tatsaechlich gestellt wird. Der Grund ist
+nicht das Laufrad, sondern der DC/DC-Wandler - Begruendung in
+`docs/Elektroschema.md` 9.7.
+
+Die Kalibrierung wird **nicht** ueber die API angestossen. Sie
+blockiert die Anzeige, bis vier Marken angetippt sind; ein Befehl, der
+das aus der Ferne ausloest, macht aus einem Geraet mit Anzeige ein
+Geraet ohne. Angestossen wird sie an der seriellen Konsole (Taste `t`)
+und nur bei gesperrtem Motor. Die acht Werte landen danach in
+`touch_cal` und lassen sich von dort lesen, sichern und auf ein
+zweites Geraet uebertragen.
+
+Im Ereignisprotokoll:
+
+| Kennung | wann |
+|---|---|
+| `display.ready` | Anzeige erkannt, mit Baustein und ob die Kennung gelesen wurde |
+| `display.missing` | Anzeige antwortet nicht - **keine Freigabe moeglich** |
+| `display.touch` | beim Start: keine Kalibrierung gespeichert |
+| `display.touch_cal` | nach einer Kalibrierung, mit den acht Werten |
+
+---
+
 ## 8. CSV-Format
 
 `GET /api/data.csv` liefert den Ringpuffer (Standard 6000 Zeilen, bei

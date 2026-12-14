@@ -73,8 +73,14 @@ RC=$?
 # nicht mehr ernst genommen.
 if command -v python3 >/dev/null 2>&1; then
   python3 -I test/check_web.py || RC=1
+  echo
+  # Und die Pintabellen der Dokumentation gegen Pins.h. Warum das eine
+  # Pruefung wert ist, steht in docs/Elektroschema.md Abschnitt 7: Eine
+  # Tabelle, die stehen bleibt, waehrend die Firmware weiterlaeuft,
+  # schlaegt irgendwann Pins vor, die etwas anderes tun.
+  python3 -I test/check_docs.py || RC=1
 else
-  echo "Weboberflaeche: uebersprungen (kein python3)"
+  echo "Weboberflaeche und Dokumentation: uebersprungen (kein python3)"
 fi
 
 exit "${RC}"
