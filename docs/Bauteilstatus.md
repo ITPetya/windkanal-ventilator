@@ -39,7 +39,7 @@ Stand: 14.12.2026, Rev. 8 (Motor gemessen 12.12.2026: Glocke 4 x M3 auf Lochkrei
 | 17 | Aderkrone Ventilator (TPU) | konstruiert | mit 01 zusammen freigeben |
 | 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
 | 19 | Zentrierlehre | freigegeben | Platte 8 |
-| 20 | Ventilatorträger | freigegeben | Platte 1 |
+| 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
 | 21 | Fußplatte | gedruckt | 09./10.12.2026, PETG (bitte bestätigen) |
 | 22 | Steuerkasten | konstruiert | wartet auf Kaufteilmaße (C14, XT60, GX12, ESP32, DC/DC) |
 | 23 | Kastendeckel | konstruiert | **zur Freigabe vorgeschlagen (14.12.2026)**, wartet auf Bestätigung der Displaymaße: 4,0-Zoll-Touchdisplay flach mit Blende, 4 Pfosten M2,5, Rahmenrippen, Zugentlastung; Platine, Glas, Bauhöhe, Pinzahl (12-pol. Platzhalter) ANNAHME; noch nicht gedruckt |
@@ -49,15 +49,15 @@ Stand: 14.12.2026, Rev. 8 (Motor gemessen 12.12.2026: Glocke 4 x M3 auf Lochkrei
 | 28 | Berührungsschutz 230 V | konstruiert | wartet auf Einbautiefe C14 |
 | 29 | Fuß x 16 (TPU) | freigegeben | Platte 9 |
 | 30 | Prüfteil C14-Ausschnitt | gedruckt | 09./10.12.2026, PETG (bitte bestätigen) |
-| 31 | Einlaufdüse (Einlaufschutz) | freigegeben | Platte 7, nur für Betrieb ohne Kanal |
+| 31 | Einlaufdüse (Einlaufschutz) | gedruckt | Platte 7, gedruckt bis 14.12.2026 |
 | 32 | Einlaufgitter | gedruckt | PLA |
-| 33 | Not-Aus-Platte | freigegeben | Platte 1 |
+| 33 | Not-Aus-Platte | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
 | 34 | Anschlussring | freigegeben | Platte 6 |
-| 35 | Austrittsdiffusor vorn | freigegeben | Platte 3 |
-| 36 | Austrittsdiffusor hinten | freigegeben | Platte 4 |
-| 37 | Diffusorsattel vorn | freigegeben | Platte 5 |
-| 38 | Diffusorsattel hinten | freigegeben | Platte 5 |
-| 39 | Unterlegplatte x 48 | freigegeben | Platten 5 (21), 6 (19), 8 (8) |
+| 35 | Austrittsdiffusor vorn | gedruckt | Platte 3, gedruckt bis 14.12.2026 |
+| 36 | Austrittsdiffusor hinten | gedruckt | Platte 4, gedruckt bis 14.12.2026 |
+| 37 | Diffusorsattel vorn | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
+| 38 | Diffusorsattel hinten | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
+| 39 | Unterlegplatte x 48 | freigegeben | 21 von 48 gedruckt (Platte 5, bis 14.12.2026); offen: Platte 6 (19), Platte 8 (8) |
 | H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, Blech 1,0 mm S235JR oder verzinkt, Zuschnitt je 281,9 x 109 mm, Laschen beim Einbau seitlich (STEP um -90° um die Achse gedreht), nach hinten gegen den Stützkegel; Teilfuge nachgewiesen (Berechnungen Kap. 7). Vorhandenes Blech 530 x 110 reicht nur für eine Halbschale. Wünsche Nr. 12-14 in `AENDERUNGSWUENSCHE.md` |
 
 ## Windkanal (Handkonstruktion, `konstruktion-hand/`)
