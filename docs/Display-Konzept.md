@@ -563,6 +563,12 @@ aufzunehmen (Commit `fb7b162`).
 4. **Anzeigetreiber** (`src/hal/DisplayPanel.*`) hinter der
    Schnittstelle `DisplayView`, mit Erkennung der Variante.
 5. **Seiten und Werteliste**, Reihenfolge aus der Konfiguration.
+   Geblaettert wird durch **Tippen auf den linken oder rechten Rand**,
+   nicht durch Wischen: Ein echtes Wischen braucht die Bewegung
+   zwischen zwei Abfragen, und bei 5 Hz mit einem resistiven Touch ist
+   das zu grob. Ein nicht erkanntes Wischen fuehlt sich kaputt an; eine
+   Randflaeche von einem Viertel der Breite trifft man auch ohne
+   Hinsehen.
 6. **RGB-LED** als Zustandsfarbe.
 7. **Simulationsbetrieb**: dieselbe Seitenlogik gegen einen
    Rechner-Rahmen, der ein PNG schreibt - damit die Anzeige im

@@ -261,10 +261,10 @@ void App::displayStep() {
         unlock();
       }
       break;
-    case TouchEvent::Kind::SwipeLeft:
+    case TouchEvent::Kind::PageNext:
       display_.nextPage(s.pages);
       break;
-    case TouchEvent::Kind::SwipeRight:
+    case TouchEvent::Kind::PagePrev:
       display_.prevPage();
       break;
     case TouchEvent::Kind::None:

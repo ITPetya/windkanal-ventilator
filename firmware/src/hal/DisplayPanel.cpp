@@ -409,12 +409,13 @@ TouchEvent DisplayPanel::poll(const Screen& s, uint32_t t_ms) {
     return ev;
   }
 
-  // Kein Dialogfeld: Wischen blaettert. Links/rechts an den Raendern,
-  // damit ein Tippen in der Mitte nichts tut.
+  // Kein Dialogfeld: Tippen auf den linken oder rechten Rand blaettert.
+  // In der Mitte passiert nichts - dort stehen die Werte, und wer sie
+  // mit dem Finger nachfaehrt, soll nicht die Seite wechseln.
   if (x < kWidth / 4) {
-    ev.kind = TouchEvent::Kind::SwipeRight;   // zurueck
+    ev.kind = TouchEvent::Kind::PagePrev;
   } else if (x > kWidth * 3 / 4) {
-    ev.kind = TouchEvent::Kind::SwipeLeft;    // weiter
+    ev.kind = TouchEvent::Kind::PageNext;
   }
   return ev;
 }

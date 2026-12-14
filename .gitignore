@@ -29,3 +29,4 @@ firmware/.pio/
 firmware/.pioenvs/
 firmware/.piolibdeps/
 firmware/compile_commands.json
+firmware/build/

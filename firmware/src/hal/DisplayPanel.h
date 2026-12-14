@@ -43,8 +43,15 @@ enum class PanelKind : uint8_t {
 const char* toString(PanelKind k);
 
 /// Was der Touch gemeldet hat.
+///
+/// Geblaettert wird durch Tippen auf den linken oder rechten Rand,
+/// nicht durch Wischen. Ein echtes Wischen braucht die Bewegung
+/// zwischen zwei Abfragen; bei 5 Hz und einem resistiven Touch ist
+/// das zu grob, und ein nicht erkanntes Wischen fuehlt sich kaputt
+/// an. Die Randflaechen sind ein Viertel der Breite - gross genug,
+/// um sie ohne Hinsehen zu treffen.
 struct TouchEvent {
-  enum class Kind : uint8_t { None = 0, Confirm, Reject, SwipeLeft, SwipeRight };
+  enum class Kind : uint8_t { None = 0, Confirm, Reject, PageNext, PagePrev };
   Kind kind = Kind::None;
 };
 
