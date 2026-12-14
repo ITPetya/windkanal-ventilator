@@ -149,6 +149,8 @@ std::string Config::toJson(bool include_secrets) const {
     n["ota_pass"] = net.ota_pass;
   }
 
+  doc["variant"] = variant;
+
   JsonObject g = doc["guards"].to<JsonObject>();
   g["enabled"] = guards.enabled;
   g["closed_means_mounted"] = guards.closed_means_mounted;
@@ -266,6 +268,8 @@ bool Config::fromJson(const std::string& json, std::vector<std::string>* notes) 
     sensors.blade_count = c["blade_count"] | sensors.blade_count;
     sensors.simulate = c["simulate"] | sensors.simulate;
   }
+
+  variant = doc["variant"] | variant;
 
   JsonObjectConst g = doc["guards"].as<JsonObjectConst>();
   if (!g.isNull()) {

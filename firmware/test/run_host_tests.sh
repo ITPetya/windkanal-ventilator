@@ -62,3 +62,19 @@ echo "ArduinoJson: ${AJ}"
   test/test_core/*.cpp lib/core/*.cpp -o "${OUT}"
 
 "${OUT}"
+RC=$?
+
+# --- Weboberflaeche -------------------------------------------------
+#
+# HTML ausgeglichen, Uebersetzungen vollstaendig. Braucht nur python3
+# aus der Standardbibliothek; fehlt der, wird uebersprungen statt
+# fehlzuschlagen - der C++-Teil ist der wichtigere, und ein Test, der
+# auf einem fremden Rechner aus Umgebungsgruenden rot wird, wird bald
+# nicht mehr ernst genommen.
+if command -v python3 >/dev/null 2>&1; then
+  python3 -I test/check_web.py || RC=1
+else
+  echo "Weboberflaeche: uebersprungen (kein python3)"
+fi
+
+exit "${RC}"

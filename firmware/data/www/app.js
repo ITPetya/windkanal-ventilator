@@ -36,6 +36,106 @@ let features = {
 let featuresApplied = '';
 
 /* ---------------------------------------------------------------------
+   Sprache
+
+   Deutsch ist die Quellsprache und steht so im HTML. Englisch kommt aus
+   i18n.js. Die Wahl haengt am Browser, nicht am Geraet: Zwei Leute
+   koennen gleichzeitig dieselbe Anlage bedienen und verschiedene
+   Sprachen lesen wollen. Das Geraet gibt nur die Vorgabe fuer einen
+   Browser, der noch nichts gewaehlt hat.
+   --------------------------------------------------------------------- */
+let lang = localStorage.getItem('wk_lang') || '';
+
+/// Das gerade eingegebene Anmeldepasswort - nur, um es beim erzwungenen
+/// Wechsel als "altes" mitschicken zu koennen. Wird sofort danach
+/// geleert und nie gespeichert.
+let pendingOldPassword = '';
+
+/// Projektangaben und die freigegebene Gasgrenze, beide aus
+/// /api/info. Die Oberflaeche rechnet nichts davon nach - sonst
+/// stuenden hier und in der Firmware zwei Zahlen, die auseinanderlaufen
+/// koennen, und die falsche waere die sichtbare.
+let projectInfo = {};
+let approved = {};
+
+/// Traegt Projektname, Version und das BETA-Kennzeichen ein.
+function applyProject(p) {
+  projectInfo = p || {};
+  const title = (lang === 'en' && p.name_en) ? p.name_en : p.name;
+  if (title) {
+    document.title = title;
+    document.querySelectorAll('[data-i18n="windkanal_ventilator"]')
+      .forEach((el) => { el.textContent = title; });
+  }
+  const badge = $('betaBadge');
+  if (badge) {
+    badge.hidden = !p.beta;
+    badge.textContent = p.beta_tag || 'BETA';
+    badge.title = (lang === 'en' ? p.beta_notice_en : p.beta_notice_de) || '';
+  }
+  const v = $('verText');
+  if (v) {
+    v.textContent = (p.version || '') +
+      (p.license ? '  ·  ' + p.license : '');
+  }
+  const link = $('projLink');
+  if (link && p.url) {
+    link.href = p.url;
+    link.textContent = p.url.replace(/^https?:\/\//, '');
+    link.hidden = false;
+  }
+  const note = $('betaNote');
+  if (note) {
+    const text = (lang === 'en' ? p.beta_notice_en : p.beta_notice_de) || '';
+    note.textContent = text;
+    note.hidden = !p.beta || !text;
+  }
+}
+
+/// Uebersetzt einen Schluessel aus I18N_DYN. Fehlt er, kommt der
+/// Schluessel selbst zurueck - sichtbar falsch ist besser als leer.
+function t(key) {
+  const table = I18N_DYN[lang === 'en' ? 'en' : 'de'] || {};
+  return table[key] !== undefined ? table[key] : key;
+}
+
+/// Uebersetzt eine Meldung der Firmware ueber ihre Kennung.
+/// Ohne Eintrag bleibt der deutsche Text des Geraets stehen.
+function tEvent(code, fallback) {
+  if (lang !== 'en') return fallback;
+  return I18N_EVENTS_EN[code] !== undefined ? I18N_EVENTS_EN[code] : fallback;
+}
+
+/// Setzt die Sprache und schreibt die ganze Oberflaeche um.
+function setLang(next, remember) {
+  lang = (next === 'en') ? 'en' : 'de';
+  if (remember !== false) localStorage.setItem('wk_lang', lang);
+  document.documentElement.lang = lang;
+  const table = I18N[lang] || {};
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (table[key] !== undefined) el.textContent = table[key];
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (table[key] !== undefined) el.title = table[key];
+  });
+  const btn = $('langBtn');
+  // Die Schaltflaeche zeigt, wohin sie fuehrt, nicht wo man ist.
+  if (btn) btn.textContent = (lang === 'de') ? 'EN' : 'DE';
+  // Was aus Daten gebaut wird, muss neu gebaut werden.
+  if (typeof renderValueList === 'function' && displayKeys.length) {
+    renderValueList();
+  }
+  if (last && last.release) applyRelease(last);
+  if (last && last.guards) showGuards(last.guards);
+  if (typeof applyVariant === 'function') applyVariant(variantNow);
+  if (projectInfo && projectInfo.name) applyProject(projectInfo);
+  renderEvents();
+}
+
+
+/* ---------------------------------------------------------------------
    Neustarterkennung
 
    Eine abgelaufene Sitzung, eine abgerissene Verbindung und ein
@@ -210,13 +310,18 @@ $('loginForm').addEventListener('submit', async (ev) => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Anmeldung fehlgeschlagen');
+    pendingOldPassword = $('pw').value;
     token = data.token;
     localStorage.setItem('wk_token', token);
     $('pw').value = '';
     $('login').style.display = 'none';
-    if (data.password_is_default) {
-      notice('Das Zugangspasswort steht auf dem Standardwert. ' +
-             'Unter „System“ ändern.');
+    if (data.password_is_initial) {
+      // Nicht nur ein Hinweis: Das Geraet faehrt nicht, bevor das
+      // Passwort geaendert ist (die Firmware lehnt alle Befehle ab
+      // ausser Stopp). Ein Hinweis, den man wegklicken kann, waere
+      // hier irrefuehrend.
+      forcePasswordChange();
+      return;
     }
     await boot();
   } catch (e) {
@@ -466,10 +571,13 @@ function applyRelease(d) {
   const r = d.release || {};
   const btn = $('btnEnable');
   const hint = $('relHint');
+  // Platzhalter {t} fuellen. Die Texte stehen in i18n.js, damit hier
+  // keine deutschen Saetze im Quelltext kleben.
+  const T = (key, val) => t(key).replace('{t}', val === undefined ? '' : val);
 
   if (!r.active) {
     // Programm ohne Anzeigenunterstuetzung: alles wie bisher.
-    btn.textContent = d.enabled ? 'Freigabe zurücknehmen' : 'Freigabe';
+    btn.textContent = d.enabled ? t('rel_btn_withdraw') : t('rel_btn_enable');
     btn.classList.toggle('warn', !!d.enabled);
     btn.disabled = false;
     hint.hidden = true;
@@ -480,71 +588,72 @@ function applyRelease(d) {
 
   switch (r.state) {
     case 'requested':
-      btn.textContent = 'Anforderung zurückziehen';
+      btn.textContent = t('rel_btn_cancel_request');
       btn.classList.add('warn');
       btn.disabled = false;
       hint.hidden = false;
-      hint.innerHTML = '<b>Am Steuerkasten bestätigen.</b> Die ' +
-        'Anforderung verfällt in ' + left + '.';
+      hint.innerHTML = T('rel_hint_requested', left);
       break;
     case 'granted_idle':
-      btn.textContent = 'Freigabe zurücknehmen';
+      btn.textContent = t('rel_btn_withdraw');
       btn.classList.add('warn');
       btn.disabled = false;
       hint.hidden = false;
-      hint.innerHTML = 'Freigegeben. Wird in <b>' + left + '</b> nicht ' +
-        'angefahren, verfällt sie.';
+      hint.innerHTML = T('rel_hint_idle', left);
       break;
     case 'granted_running':
-      btn.textContent = 'Freigabe zurücknehmen';
+      btn.textContent = t('rel_btn_withdraw');
       btn.classList.add('warn');
       btn.disabled = false;
       hint.hidden = false;
-      hint.textContent = 'Nächste Bestätigung am Gerät in ' + left + '.';
+      hint.textContent = T('rel_hint_running', left);
       break;
     case 'reconfirm':
-      btn.textContent = 'Freigabe zurücknehmen';
+      btn.textContent = t('rel_btn_withdraw');
       btn.classList.add('warn');
       btn.disabled = false;
       hint.hidden = false;
-      hint.innerHTML = '<b>Jetzt am Steuerkasten bestätigen</b> – sonst ' +
-        'fährt der Ventilator in ' + left + ' herunter.';
+      hint.innerHTML = T('rel_hint_reconfirm', left);
       break;
     case 'lapsing':
-      btn.textContent = 'Freigabe erloschen';
+      btn.textContent = t('rel_btn_lapsed');
       btn.classList.add('warn');
       btn.disabled = true;
       hint.hidden = false;
-      hint.textContent = 'Fährt herunter: ' + (r.last_end_text || '');
+      hint.textContent = T('rel_hint_lapsing', r.last_end_text || '');
       break;
-    default:   // no_job
-      btn.textContent = 'Freigabe anfordern';
+    default: {  // no_job
+      btn.textContent = t('rel_btn_request');
       btn.classList.remove('warn');
-      // Ohne Anzeige kann niemand bestaetigen - dann ist der Knopf
-      // nicht nur wirkungslos, sondern irrefuehrend.
-      btn.disabled = !r.display;
-      if (!r.display) {
+      // Ohne Anzeige kann niemand bestaetigen, und bei offenen
+      // Schutzeinrichtungen darf ohnehin nicht gefahren werden - dann
+      // ist der Knopf nicht nur wirkungslos, sondern irrefuehrend.
+      const guardsBlock = d.guards && d.guards.enabled && !d.guards.mounted;
+      btn.disabled = !r.display || guardsBlock;
+      if (guardsBlock) {
         hint.hidden = false;
-        hint.innerHTML = '<b>Anzeige am Steuerkasten meldet sich nicht.</b> ' +
-          'Ohne sie kann niemand am Gerät bestätigen, also ist keine ' +
-          'Freigabe möglich.';
+        hint.innerHTML = t('rel_hint_guards');
+      } else if (!r.display) {
+        hint.hidden = false;
+        hint.innerHTML = t('rel_hint_nodisplay');
       } else if (r.last_end_text && r.last_end !== 'none') {
         hint.hidden = false;
-        hint.textContent = 'Zuletzt: ' + r.last_end_text + '.';
+        hint.textContent = T('rel_hint_last', r.last_end_text);
       } else {
         hint.hidden = true;
       }
       break;
+    }
   }
 
   // Zustandswechsel einmal melden, nicht bei jedem Telemetriepaket.
   if (r.state !== lastReleaseState) {
     if (lastReleaseState && r.state === 'reconfirm') {
-      toast('Bestätigung am Steuerkasten erforderlich', 'bad');
+      toast(t('rel_toast_reconfirm'), 'bad');
     } else if (lastReleaseState === 'reconfirm' && r.state === 'lapsing') {
-      toast('Nicht bestätigt – Ventilator fährt herunter', 'bad');
+      toast(t('rel_toast_lapsed'), 'bad');
     } else if (lastReleaseState === 'requested' && r.state === 'granted_idle') {
-      toast('Am Gerät bestätigt – Freigabe erteilt', 'good');
+      toast(t('rel_toast_granted'), 'good');
     }
     lastReleaseState = r.state || '';
   }
@@ -763,6 +872,7 @@ function applyTelemetry(d) {
   // Schaltflaechen
   const running = (d.state === 'running' || d.state === 'stopping');
   applyRelease(d);
+  showGuards(d.guards);
   $('btnStart').disabled = (d.state !== 'ready');
   if (d.state === 'arming' && d.arm_ms > 0) {
     $('armHint').hidden = false;
@@ -1018,16 +1128,78 @@ $('btnRelSave').onclick = async () => {
 $('btnEnable').onclick = () => {
   const r = last.release || {};
   if (!r.active) {
-    // Programm ohne Anzeige: Freigabe wie bisher in der Oberflaeche.
-    command(last.enabled ? 'disable' : 'enable');
+    // Programm ohne Anzeige: Freigabe wie bisher in der Oberflaeche -
+    // die Berstgefahr wird aber genauso bestaetigt. Der Rotor weiss
+    // nicht, welche Firmware ihn dreht.
+    if (last.enabled) { command('disable'); return; }
+    askHazard(() => command('enable'));
     return;
   }
   if (r.granted || r.state === 'requested') {
     command('disable');
   } else {
-    command('request_release');
+    askHazard(() => command('request_release', { hazard_ack: true }));
   }
 };
+
+/* ---------------------------------------------------------------------
+   Berstgefahr
+
+   Vor jeder Freigabe-Anforderung. Kein window.confirm(): Der Text ist
+   zu lang dafuer, und ein Systemdialog laesst sich nicht so gestalten,
+   dass man ihn liest.
+
+   Das Haekchen muss gesetzt werden, und es ist bei jedem Oeffnen
+   wieder leer. Eine Schaltflaeche allein klickt man nach dem dritten
+   Mal weg, ohne hinzusehen; ein Haekchen, das man jedes Mal neu setzt,
+   dauert eine Sekunde laenger - und genau diese Sekunde ist der Zweck.
+
+   Die Firmware verlangt hazard_ack ohnehin. Dieser Dialog ist also
+   nicht die Sperre, sondern ihre lesbare Seite.
+   --------------------------------------------------------------------- */
+let hazardThen = null;
+
+function askHazard(then) {
+  hazardThen = then;
+  $('hazTitle').textContent = t('hazard_title');
+  $('hazText').textContent = t('hazard_text');
+  $('hazCheckText').textContent = t('hazard_check');
+  $('hazGo').textContent = t('hazard_go');
+  $('hazCancel').textContent = t('hazard_cancel');
+  $('hazOk').checked = false;
+  $('hazGo').disabled = true;
+  $('hazErr').hidden = true;
+  $('hazard').hidden = false;
+  $('hazOk').focus();
+}
+
+function closeHazard() {
+  $('hazard').hidden = true;
+  hazardThen = null;
+}
+
+$('hazOk').addEventListener('change', () => {
+  $('hazGo').disabled = !$('hazOk').checked;
+  if ($('hazOk').checked) $('hazErr').hidden = true;
+});
+
+$('hazGo').onclick = () => {
+  if (!$('hazOk').checked) {
+    $('hazErr').textContent = t('hazard_need');
+    $('hazErr').hidden = false;
+    return;
+  }
+  const then = hazardThen;
+  closeHazard();
+  if (then) then();
+};
+
+$('hazCancel').onclick = closeHazard;
+
+// Escape schliesst den Dialog - aber nur ihn, und ohne anzufordern.
+$('hazard').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') closeHazard();
+});
 $('btnStart').onclick = () => command('start');
 $('btnStop').onclick = () => command('stop');
 $('btnEstop').onclick = () => command('estop');
@@ -1310,7 +1482,16 @@ async function loadConfig() {
     minRunPct = cfg.limits.throttle_min_run_pct;
   }
   curvePts = Array.isArray(cfg.curve) ? cfg.curve.slice() : [];
+  // Sprachvorgabe des Geraets - aber nur fuer einen Browser, der noch
+  // nichts gewaehlt hat. Wer umgeschaltet hat, soll nicht beim
+  // naechsten Laden wieder umgestellt werden.
+  if (!localStorage.getItem('wk_lang') && cfg.net && cfg.net.language) {
+    setLang(cfg.net.language, false);
+    applyProject(projectInfo);
+  }
   applyReleaseConfig(cfg.release || {});
+  applyGuards(cfg.guards || {});
+  applyVariant(cfg.variant || '');
   $('rampUp').value = cfg.ramp.up_rpm_s;
   $('rampDown').value = cfg.ramp.down_rpm_s;
   $('rampTrav').value = cfg.ramp.traverse_rpm_s;
@@ -1357,27 +1538,41 @@ async function loadConfig() {
 /* ---------------------------------------------------------------------
    Ereignisse
    ------------------------------------------------------------------- */
+/// Alle bisher angezeigten Ereignisse, damit beim Sprachwechsel neu
+/// gezeichnet werden kann, ohne sie vom Geraet nachzuladen.
+let eventItems = [];
+
 function addEvents(items) {
-  const list = $('eventList');
   for (const e of items) {
     if (e.seq <= lastEventSeq) continue;
-    const li = document.createElement('li');
-    li.className = e.level;
-    const when = e.epoch_ms
-      ? new Date(e.epoch_ms).toLocaleTimeString('de-DE')
-      : '+' + (e.uptime_ms / 1000).toFixed(1) + ' s';
-    li.innerHTML = '<time>' + when + ' · ' + escapeHtml(e.code) + '</time>' +
-                   escapeHtml(e.text);
-    list.insertBefore(li, list.firstChild);
+    eventItems.push(e);
   }
   const maxSeq = items.reduce((m, e) => Math.max(m, e.seq), lastEventSeq);
   lastEventSeq = maxSeq;
-  while (list.children.length > 200) list.removeChild(list.lastChild);
+  while (eventItems.length > 200) eventItems.shift();
+  renderEvents();
+}
+
+function renderEvents() {
+  const list = $('eventList');
+  if (!list) return;
+  list.innerHTML = '';
+  const loc = (lang === 'en') ? 'en-GB' : 'de-DE';
+  for (const e of eventItems) {
+    const li = document.createElement('li');
+    li.className = e.level;
+    const when = e.epoch_ms
+      ? new Date(e.epoch_ms).toLocaleTimeString(loc)
+      : '+' + (e.uptime_ms / 1000).toFixed(1) + ' s';
+    li.innerHTML = '<time>' + when + ' · ' + escapeHtml(e.code) + '</time>' +
+                   escapeHtml(tEvent(e.code, e.text));
+    list.insertBefore(li, list.firstChild);
+  }
 }
 
 async function loadEvents() {
   const items = await request('/api/events');
-  $('eventList').innerHTML = '';
+  eventItems = [];
   lastEventSeq = 0;
   addEvents(items.slice().reverse());
 }
@@ -1388,6 +1583,8 @@ async function loadEvents() {
 async function loadInfo() {
   const d = await request('/api/info');
   if (d.features) applyFeatures(d.features);
+  if (d.project) applyProject(d.project);
+  if (d.approved) approved = d.approved;
   // Die gerechneten Gasgrenzen stehen in /api/info, nicht in /api/limits
   // (sie sind abgeleitet, nicht eingestellt).
   limits.throttle_limit_pct = d.throttle_limit_pct;
@@ -1865,9 +2062,136 @@ async function boot() {
   }
 }
 
+// Sprache noch vor allem anderen: Die Anmeldemaske ist das erste, was
+// jemand sieht, und sie soll nicht erst auf Deutsch aufblitzen.
+setLang(lang || 'de', lang !== '');
+
 if (token) {
   $('login').style.display = 'none';
   boot();
 } else {
   showLogin();
 }
+
+
+/* ---------------------------------------------------------------------
+   Schutzeinrichtungen
+
+   In Stufe 1 gibt es den Eingang nicht, und dann steht hier auch
+   nichts. Erst wer ihn einschaltet, bekommt eine Zeile - sonst waere
+   die Oberflaeche voller Angaben ueber Hardware, die niemand hat.
+   --------------------------------------------------------------------- */
+let guardsCfg = {};
+
+function applyGuards(g) {
+  guardsCfg = g || {};
+  const row = $('guardRow');
+  if (row) row.hidden = !guardsCfg.enabled;
+}
+
+/* ---------------------------------------------------------------------
+   Variante der Stromversorgung
+
+   Rein informativ: Die Elektronik dahinter ist in beiden Varianten
+   dieselbe, und die Regelung kennt den Unterschied nicht. Was sich
+   unterscheidet, sind die Hinweise - eingebautes Netzteil heisst
+   Netzspannung im Kasten.
+
+   PLATZHALTER: "external" ist vorbereitet, in der Konstruktions-
+   dokumentation aber noch nicht ausgearbeitet. Bis dahin steht hier
+   "nicht angegeben" statt einer Behauptung.
+   --------------------------------------------------------------------- */
+let variantNow = '';
+
+function applyVariant(v) {
+  variantNow = v || '';
+  const el = $('variantState');
+  if (!el) return;
+  if (v === 'builtin') el.textContent = t('variant_builtin');
+  else if (v === 'external') el.textContent = t('variant_external');
+  else el.textContent = t('variant_unknown');
+}
+
+/// Wird aus der Telemetrie aufgerufen.
+function showGuards(g) {
+  const el = $('guardState');
+  if (!el || !g) return;
+  const row = $('guardRow');
+  if (row) row.hidden = !g.enabled;
+  if (!g.enabled) { el.textContent = t('guards_off'); el.className = 'muted'; return; }
+  el.textContent = g.mounted ? t('guards_ok') : t('guards_open');
+  el.className = g.mounted ? 'good' : 'err';
+}
+
+/* ---------------------------------------------------------------------
+   Erzwungene Passwortaenderung
+
+   Ein frisches Geraet hat sein Anmeldepasswort gewuerfelt und auf der
+   seriellen Konsole und der Anzeige gezeigt. Solange es so steht,
+   lehnt die Firmware alle Befehle ab ausser Stopp. Diese Maske ist die
+   lesbare Seite davon - sie laesst sich nicht wegklicken, weil es
+   nichts zu bedienen gaebe.
+   --------------------------------------------------------------------- */
+function forcePasswordChange() {
+  $('login').style.display = 'none';
+  $('pwForce').hidden = false;
+  $('pwForceText').textContent = t('pw_must_change');
+  $('pwForceTitle').textContent = (I18N[lang] || I18N.de).passwort_aendern;
+  $('pwNewLabel').textContent = t('pw_new');
+  $('pwRepeatLabel').textContent = t('pw_repeat');
+  $('pwForceGo').textContent = (I18N[lang] || I18N.de).aendern;
+  $('pwNew1').value = '';
+  $('pwNew2').value = '';
+  $('pwNew1').focus();
+}
+
+$('pwForceForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  $('pwForceErr').hidden = true;
+  const a = $('pwNew1').value;
+  const b = $('pwNew2').value;
+  if (a !== b) {
+    $('pwForceErr').textContent = t('pw_mismatch');
+    $('pwForceErr').hidden = false;
+    return;
+  }
+  try {
+    // Das alte Passwort ist das, mit dem gerade angemeldet wurde - es
+    // steht nicht mehr im Feld, also wird es noch einmal verlangt.
+    // Stattdessen: Die Sitzung gilt, also nimmt der Server sie als
+    // Nachweis; das alte Passwort kommt aus dem Anmeldefeld, das wir
+    // uns kurz gemerkt haben.
+    await request('/api/password', {
+      method: 'POST',
+      body: JSON.stringify({ old: pendingOldPassword, new: a })
+    });
+    pendingOldPassword = '';
+    $('pwForce').hidden = true;
+    // Alle Sitzungen sind jetzt ungueltig - also neu anmelden.
+    token = '';
+    localStorage.removeItem('wk_token');
+    $('login').style.display = '';
+    $('loginErr').textContent = t('pw_changed');
+    $('loginErr').hidden = false;
+    $('pw').focus();
+  } catch (e) {
+    $('pwForceErr').textContent = e.message;
+    $('pwForceErr').hidden = false;
+  }
+});
+
+/* ---------------------------------------------------------------------
+   Sprachumschalter
+   --------------------------------------------------------------------- */
+$('langBtn').onclick = () => {
+  setLang(lang === 'de' ? 'en' : 'de');
+  // Die Dialogtexte haengen nicht am HTML, sondern an t().
+  if (!$('hazard').hidden) {
+    $('hazTitle').textContent = t('hazard_title');
+    $('hazText').textContent = t('hazard_text');
+    $('hazCheckText').textContent = t('hazard_check');
+    $('hazGo').textContent = t('hazard_go');
+    $('hazCancel').textContent = t('hazard_cancel');
+  }
+  if (!$('pwForce').hidden) forcePasswordChange();
+};

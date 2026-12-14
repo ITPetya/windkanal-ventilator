@@ -24,18 +24,31 @@
 # ist dieser Spielraum wichtiger als ein grosses Dateisystem.
 #
 # WARUM 384 kB DATEISYSTEM REICHEN
-#   Weboberflaeche    100 kB  (Stand 12/2026, mit Freigabe und Anzeige)
+#   Weboberflaeche    142 kB  (Stand 12/2026, zweisprachig)
+#       app.js            82 kB
+#       index.html        24 kB
+#       i18n.js           22 kB  (beide Sprachen)
+#       app.css           14 kB
 #   Ereignisprotokoll 128 kB  (Storage::kEventMaxBytes, rotiert)
 #   Resonanzlauf       32 kB
 #   Konfiguration    2 x 8 kB  (config.json + config.bak)
 #   -----------------------
-#   zusammen          276 kB, dazu LittleFS-Verwaltung
-# Bleiben rund 90 kB Reserve. Die Oberflaeche ist seit der Einfuehrung
-# der Anzeige um 30 kB gewachsen; wird es eng, ist sie der Posten, der
-# sich kuerzen laesst (das Protokoll gehoert nicht gekuerzt - es ist
-# das, was nach einem Neustart noch da ist). Ein Dateisystemabbild muss beim Update
-# ausserdem durch den freien App-Slot passen - 384 kB tun das mit
-# grossem Abstand.
+#   zusammen          318 kB, dazu LittleFS-Verwaltung
+#
+# Bleiben rund 50 kB Reserve - deutlich weniger als die 90 kB vor der
+# Zweisprachigkeit. Das ist noch genug, aber es ist der Posten, den man
+# im Auge behalten muss: Die naechsten 50 kB Oberflaeche passen nicht
+# mehr.
+#
+# Wenn es eng wird, in dieser Reihenfolge:
+#   1. Die Oberflaeche verkleinern (Leerzeichen und Kommentare beim
+#      Hochladen entfernen - spart grob ein Drittel).
+#   2. i18n.js nachladen statt mitliefern.
+#   3. Erst ganz zuletzt das Ereignisprotokoll - es ist das, was nach
+#      einem Neustart noch da ist, und damit das Wertvollste hier.
+#
+# Ein Dateisystemabbild muss beim Update ausserdem durch den freien
+# App-Slot passen - 384 kB tun das mit grossem Abstand.
 #
 # Name,     Type, SubType, Offset,   Size,     Flags
 nvs,        data, nvs,     0x9000,   0x5000,

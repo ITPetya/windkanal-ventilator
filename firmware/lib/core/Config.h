@@ -271,6 +271,25 @@ struct Config {
   /// Eingang "Schutzeinrichtungen montiert" (Stufe 2, Vorgabe aus).
   GuardConfig guards{};
 
+  /// Welche Stromversorgung verbaut ist.
+  ///
+  /// **Rein informativ.** Die Elektronik hinter dem Netzteil ist in
+  /// beiden Varianten dieselbe, und die Regelung kennt den Unterschied
+  /// nicht. Was sich unterscheidet, sind die Hinweise: Wer ein
+  /// eingebautes Netzteil hat, muss bei Arbeiten im Kasten an die
+  /// Netzspannung denken; wer ein Tischnetzteil hat, zieht den Stecker.
+  ///
+  /// Erlaubt: "" (nicht angegeben), "builtin" (Netzteil im Sockel,
+  /// LRS-350-24), "external" (externes 24-V-Tischnetzteil).
+  ///
+  /// PLATZHALTER: Die Variante "external" ist hier vorbereitet, aber
+  /// in der Konstruktionsdokumentation noch nicht ausgearbeitet - auf
+  /// main gibt es bisher nur den Aufbau mit eingebautem Netzteil.
+  /// Sobald die Variante dort steht, bekommt sie hier ihre eigenen
+  /// Hinweise. Bis dahin steht die Vorgabe auf "" und die Oberflaeche
+  /// sagt ehrlich "nicht angegeben", statt eine Variante zu behaupten.
+  std::string variant;
+
   /// Gemessene Gas-Drehzahl-Kennlinie (ohne Laufrad). Dient der
   /// Anzeige und der Abschaetzung - NICHT der Gasgrenze, s. dort.
   /// Vorbelegt mit den beiden gesicherten Messpunkten.

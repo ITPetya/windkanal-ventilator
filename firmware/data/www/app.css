@@ -321,3 +321,66 @@ label.danger { color: var(--err); font-weight: 600; }
 /* Ein Hinweis, der kein Fehler ist: der Totmann nach dem Wechsel in den
    Hintergrund. Rot waere dort die falsche Auskunft. */
 .toast.warn { background: #40340f; border-color: #8a6d1f; }
+
+/* --- BETA-Kennzeichen und Sprachumschalter ------------------------- */
+.badge.beta {
+  background: #4a2d0a;
+  border-color: #a86a1c;
+  color: #ffb84d;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.langbtn {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--fg-dim);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.langbtn:hover { color: var(--fg); border-color: var(--fg-dim); }
+
+/* --- Berstgefahr ---------------------------------------------------- */
+.hazardbox { max-width: 32rem; }
+h2.hazard {
+  color: var(--err);
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+}
+/* Ein roter Streifen links: Der Text soll nicht aussehen wie die
+   uebrigen Hinweise, von denen es in dieser Oberflaeche viele gibt. */
+#hazText {
+  border-left: 4px solid var(--err);
+  padding-left: 0.7rem;
+  margin: 0 0 0.9rem;
+  line-height: 1.45;
+}
+.hazcheck {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0 0 0.9rem;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.hazcheck input { margin-top: 0.25rem; flex: none; width: 1.1rem; height: 1.1rem; }
+.hazardbox .row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.hazardbox .row .btn { flex: 1 1 10rem; }
+
+/* Hinweis auf die Vorabversion: sichtbar, aber nicht alarmierend -
+   es ist kein Fehler, sondern eine Eigenschaft dieser Fassung. */
+.warnnote {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid #a86a1c;
+  background: #2a2112;
+  color: #ffce7a;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+#verLine { margin: 0.6rem 0 0; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+#verLine a { color: var(--fg-dim); }

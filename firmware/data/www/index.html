@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11161c">
-<title>Windkanal-Ventilator</title>
+<title data-i18n="windkanal_ventilator">Windkanal-Ventilator</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -13,11 +13,11 @@
 <!-- ============ Anmeldung ============ -->
 <div id="login" class="overlay">
   <form id="loginForm" class="card login">
-    <h1>Windkanal-Ventilator</h1>
-    <p class="muted">Steuerung des Axialventilators</p>
-    <label for="pw">Passwort</label>
+    <h1 data-i18n="windkanal_ventilator">Windkanal-Ventilator</h1>
+    <p class="muted" data-i18n="steuerung_des_axialventilators">Steuerung des Axialventilators</p>
+    <label for="pw" data-i18n="passwort">Passwort</label>
     <input type="password" id="pw" autocomplete="current-password" required>
-    <button type="submit" class="btn primary big">Anmelden</button>
+    <button type="submit" class="btn primary big" data-i18n="anmelden">Anmelden</button>
     <p id="loginErr" class="err" hidden></p>
   </form>
 </div>
@@ -27,14 +27,16 @@
   <div class="statusline">
     <span id="stateBadge" class="badge">—</span>
     <span id="connDot" class="dot" title="Verbindung"></span>
-    <span id="stageBadge" class="badge">Stufe –</span>
+    <span id="stageBadge" class="badge" data-i18n="stufe">Stufe –</span>
     <span id="simBadge" class="badge sim" hidden
-          title="Alle Messwerte kommen aus einem Modell. Der Reglerausgang bleibt im Leerlauf (1000 µs) - ein angeschlossener Motor läuft nicht an.">SIMULATION · Ausgang aus</span>
-    <span id="testBadge" class="badge test" hidden>PRÜFMODUS</span>
+          title="Alle Messwerte kommen aus einem Modell. Der Reglerausgang bleibt im Leerlauf (1000 µs) - ein angeschlossener Motor läuft nicht an." data-i18n="simulation_ausgang_aus">SIMULATION · Ausgang aus</span>
+    <span id="testBadge" class="badge test" hidden data-i18n="pruefmodus">PRÜFMODUS</span>
+    <span id="betaBadge" class="badge beta" hidden>BETA</span>
+    <button id="langBtn" class="langbtn" type="button" title="Deutsch / English">EN</button>
   </div>
   <div class="bigread">
     <span id="nAct">0</span><span class="unit">1/min</span>
-    <span class="sub">Soll <b id="nSet">0</b></span>
+    <span class="sub"><span data-i18n="soll">Soll</span> <b id="nSet">0</b></span>
   </div>
   <div id="faultBar" class="faultbar" hidden></div>
   <div id="noticeBar" class="noticebar" hidden></div>
@@ -44,15 +46,54 @@
   <div id="banner" class="banner" hidden></div>
 </header>
 
+<!-- ============ Berstgefahr: vor jeder Freigabe-Anforderung ============
+     Kein window.confirm(): Der Text ist zu lang dafuer, und ein
+     Systemdialog laesst sich nicht so gestalten, dass man ihn liest.
+     Das Haekchen muss gesetzt werden - eine Schaltflaeche allein
+     klickt man weg, ohne hinzusehen. -->
+<div id="hazard" class="overlay" hidden>
+  <div class="card hazardbox">
+    <h2 id="hazTitle" class="hazard">Berstgefahr</h2>
+    <p id="hazText">Der Rotor besteht aus 3D-gedruckten Teilen und kann
+      zerbersten. Nur mit montiertem Containmentblech, vollständig
+      verschlossenem Gehäuse und Schutzgittern an Einlass und Auslass
+      einschalten. Nicht in der Rotorebene aufhalten.</p>
+    <label class="hazcheck">
+      <input type="checkbox" id="hazOk">
+      <span id="hazCheckText">Containment, Gehäuse und Schutzgitter sind
+        montiert. Niemand steht in der Rotorebene.</span>
+    </label>
+    <p id="hazErr" class="err" hidden></p>
+    <div class="row">
+      <button id="hazGo" class="btn primary big" type="button" disabled>Verstanden – Freigabe anfordern</button>
+      <button id="hazCancel" class="btn big" type="button">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Erzwungene Passwortaenderung ============ -->
+<div id="pwForce" class="overlay" hidden>
+  <form id="pwForceForm" class="card login">
+    <h2 id="pwForceTitle">Passwort ändern</h2>
+    <p id="pwForceText" class="muted"></p>
+    <label for="pwNew1" id="pwNewLabel">Neues Passwort</label>
+    <input type="password" id="pwNew1" autocomplete="new-password" required minlength="8">
+    <label for="pwNew2" id="pwRepeatLabel">Noch einmal</label>
+    <input type="password" id="pwNew2" autocomplete="new-password" required minlength="8">
+    <button type="submit" class="btn primary big" id="pwForceGo">Ändern</button>
+    <p id="pwForceErr" class="err" hidden></p>
+  </form>
+</div>
+
 <!-- ============ Reiter ============ -->
 <nav id="tabs">
-  <button class="tab active" data-tab="run">Bedienen</button>
-  <button class="tab" data-tab="meas">Messen</button>
-  <button class="tab" data-tab="block" data-need="resonance">Sperren</button>
-  <button class="tab" data-tab="reso" data-need="resonance">Resonanz</button>
-  <button class="tab" data-tab="limits">Grenzen</button>
-  <button class="tab" data-tab="log">Protokoll</button>
-  <button class="tab" data-tab="sys">System</button>
+  <button class="tab active" data-tab="run" data-i18n="bedienen">Bedienen</button>
+  <button class="tab" data-tab="meas" data-i18n="messen">Messen</button>
+  <button class="tab" data-tab="block" data-need="resonance" data-i18n="sperren">Sperren</button>
+  <button class="tab" data-tab="reso" data-need="resonance" data-i18n="resonanz">Resonanz</button>
+  <button class="tab" data-tab="limits" data-i18n="grenzen">Grenzen</button>
+  <button class="tab" data-tab="log" data-i18n="protokoll">Protokoll</button>
+  <button class="tab" data-tab="sys" data-i18n="system">System</button>
 </nav>
 
 <main>
@@ -62,8 +103,8 @@
 
   <div class="card">
     <div class="rowbtns">
-      <button id="btnEnable" class="btn big">Freigabe</button>
-      <button id="btnStart" class="btn primary big">Start</button>
+      <button id="btnEnable" class="btn big" data-i18n="freigabe">Freigabe</button>
+      <button id="btnStart" class="btn primary big" data-i18n="start">Start</button>
     </div>
     <p id="armHint" class="muted small" hidden></p>
     <p id="relHint" class="muted small" hidden></p>
@@ -71,7 +112,7 @@
 
   <div class="card" id="cardThrottle">
     <div class="cardhead">
-      <h2>Gasvorgabe</h2>
+      <h2 data-i18n="gasvorgabe">Gasvorgabe</h2>
       <span class="val"><b id="thrVal">0</b> %</span>
     </div>
     <div class="sliderwrap">
@@ -89,7 +130,7 @@
 
   <div class="card" id="cardSpeed">
     <div class="cardhead">
-      <h2>Solldrehzahl</h2>
+      <h2 data-i18n="solldrehzahl">Solldrehzahl</h2>
       <span class="val"><b id="spVal">3000</b> 1/min</span>
     </div>
     <div class="sliderwrap">
@@ -107,50 +148,50 @@
       <button class="btn preset" data-n="2000">2000</button>
       <button class="btn preset" data-n="3500">3500</button>
       <button class="btn preset" data-n="4500">4500</button>
-      <button class="btn preset" data-n="5500">5500 Nenn</button>
+      <button class="btn preset" data-n="5500" data-i18n="5500_nenn">5500 Nenn</button>
     </div>
   </div>
 
   <div class="card">
-    <div class="cardhead"><h2>Messwerte</h2></div>
+    <div class="cardhead"><h2 data-i18n="messwerte">Messwerte</h2></div>
     <div class="grid">
-      <div class="tile" data-need="speed"><span class="k">Istdrehzahl</span><span class="v"><b id="vN">0</b> 1/min</span></div>
-      <div class="tile" data-need="speed_control"><span class="k">Führungsgröße</span><span class="v"><b id="vCmd">0</b> 1/min</span></div>
-      <div class="tile"><span class="k">Gas</span><span class="v"><b id="vThr">0</b> %</span></div>
-      <div class="tile"><span class="k">ESC-Puls</span><span class="v"><b id="vUs">1000</b> µs</span></div>
-      <div class="tile"><span class="k">Gasgrenze</span><span class="v"><b id="vThrLim">0</b> %</span></div>
-      <div class="tile" data-need="power"><span class="k">Spannung</span><span class="v"><b id="vU">0</b> V</span></div>
-      <div class="tile" data-need="power"><span class="k">Strom</span><span class="v"><b id="vI">0</b> A</span></div>
-      <div class="tile" data-need="power"><span class="k">Leistung</span><span class="v"><b id="vP">0</b> W</span></div>
-      <div class="tile" data-need="temperature"><span class="k">Temperatur</span><span class="v"><b id="vT">0</b> °C</span></div>
-      <div class="tile" data-need="vibration"><span class="k">Vibration</span><span class="v"><b id="vVib">0</b> g</span></div>
-      <div class="tile" data-need="vibration"><span class="k">1. Ordnung</span><span class="v"><b id="vO1">0</b> g</span></div>
-      <div class="tile" data-need="blade_order"><span class="k">Schaufelordnung</span><span class="v"><b id="vOb">0</b> g</span></div>
-      <div class="tile" data-need="speed"><span class="k">Abschaltdrehzahl</span><span class="v"><b id="vTrip">0</b> 1/min</span></div>
+      <div class="tile" data-need="speed"><span class="k" data-i18n="istdrehzahl">Istdrehzahl</span><span class="v"><b id="vN">0</b> 1/min</span></div>
+      <div class="tile" data-need="speed_control"><span class="k" data-i18n="fuehrungsgroesse">Führungsgröße</span><span class="v"><b id="vCmd">0</b> 1/min</span></div>
+      <div class="tile"><span class="k" data-i18n="gas">Gas</span><span class="v"><b id="vThr">0</b> %</span></div>
+      <div class="tile"><span class="k" data-i18n="esc_puls">ESC-Puls</span><span class="v"><b id="vUs">1000</b> µs</span></div>
+      <div class="tile"><span class="k" data-i18n="gasgrenze">Gasgrenze</span><span class="v"><b id="vThrLim">0</b> %</span></div>
+      <div class="tile" data-need="power"><span class="k" data-i18n="spannung">Spannung</span><span class="v"><b id="vU">0</b> V</span></div>
+      <div class="tile" data-need="power"><span class="k" data-i18n="strom">Strom</span><span class="v"><b id="vI">0</b> A</span></div>
+      <div class="tile" data-need="power"><span class="k" data-i18n="leistung">Leistung</span><span class="v"><b id="vP">0</b> W</span></div>
+      <div class="tile" data-need="temperature"><span class="k" data-i18n="temperatur">Temperatur</span><span class="v"><b id="vT">0</b> °C</span></div>
+      <div class="tile" data-need="vibration"><span class="k" data-i18n="vibration">Vibration</span><span class="v"><b id="vVib">0</b> g</span></div>
+      <div class="tile" data-need="vibration"><span class="k" data-i18n="1_ordnung">1. Ordnung</span><span class="v"><b id="vO1">0</b> g</span></div>
+      <div class="tile" data-need="blade_order"><span class="k" data-i18n="schaufelordnung">Schaufelordnung</span><span class="v"><b id="vOb">0</b> g</span></div>
+      <div class="tile" data-need="speed"><span class="k" data-i18n="abschaltdrehzahl">Abschaltdrehzahl</span><span class="v"><b id="vTrip">0</b> 1/min</span></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="cardhead"><h2>Betriebsart und Rampen</h2></div>
+    <div class="cardhead"><h2 data-i18n="betriebsart_und_rampen">Betriebsart und Rampen</h2></div>
     <div class="rowbtns tight" id="modeButtons">
-      <button id="btnModeSpeed" class="btn seg active">Drehzahlregelung</button>
-      <button id="btnModeThr" class="btn seg">Gasvorgabe</button>
+      <button id="btnModeSpeed" class="btn seg active" data-i18n="drehzahlregelung">Drehzahlregelung</button>
+      <button id="btnModeThr" class="btn seg" data-i18n="gasvorgabe">Gasvorgabe</button>
     </div>
     <div class="fields">
-      <label>Hochfahren <input type="number" id="rampUp" step="10" min="20" max="4000"> 1/min/s</label>
-      <label>Herunterfahren <input type="number" id="rampDown" step="10" min="20" max="6000"> 1/min/s</label>
-      <label>Sperrbereich durchfahren <input type="number" id="rampTrav" step="50" min="100" max="10000"> 1/min/s</label>
+      <label><span data-i18n="hochfahren">Hochfahren</span> <input type="number" id="rampUp" step="10" min="20" max="4000"> 1/min/s</label>
+      <label><span data-i18n="herunterfahren">Herunterfahren</span> <input type="number" id="rampDown" step="10" min="20" max="6000"> 1/min/s</label>
+      <label><span data-i18n="sperrbereich_durchfahren">Sperrbereich durchfahren</span> <input type="number" id="rampTrav" step="50" min="100" max="10000"> 1/min/s</label>
     </div>
-    <button id="btnSaveRamp" class="btn">Rampen speichern</button>
+    <button id="btnSaveRamp" class="btn" data-i18n="rampen_speichern">Rampen speichern</button>
   </div>
 
   <div class="card danger">
-    <div class="cardhead"><h2>Prüfmodus Überdrehzahl</h2></div>
+    <div class="cardhead"><h2 data-i18n="pruefmodus_ueberdrehzahl">Prüfmodus Überdrehzahl</h2></div>
     <p class="muted small" id="tmText"></p>
     <div class="rowbtns tight">
       <input type="text" id="tmConfirm" placeholder="UEBERDREHZAHL" autocapitalize="characters">
-      <button id="btnTestOn" class="btn warn">Freischalten</button>
-      <button id="btnTestOff" class="btn">Zurücknehmen</button>
+      <button id="btnTestOn" class="btn warn" data-i18n="freischalten">Freischalten</button>
+      <button id="btnTestOff" class="btn" data-i18n="zuruecknehmen">Zurücknehmen</button>
     </div>
   </div>
 
@@ -159,63 +200,63 @@
 <!-- ---------- Messen ---------- -->
 <section id="tab-meas" class="tabpage">
   <div class="card" data-need="speed">
-    <div class="cardhead"><h2>Drehzahl</h2><span class="muted small">letzte 2 min</span></div>
+    <div class="cardhead"><h2 data-i18n="drehzahl">Drehzahl</h2><span class="muted small" data-i18n="letzte_2_min">letzte 2 min</span></div>
     <canvas id="chartN" height="150"></canvas>
   </div>
   <div class="card" data-need="!speed">
-    <div class="cardhead"><h2>Gas</h2><span class="muted small">letzte 2 min</span></div>
+    <div class="cardhead"><h2 data-i18n="gas">Gas</h2><span class="muted small" data-i18n="letzte_2_min">letzte 2 min</span></div>
     <canvas id="chartG" height="150"></canvas>
-    <p class="muted small">Ohne Drehzahlmessung ist die Gasstellung die
+    <p class="muted small" data-i18n="ohne_drehzahlmessung_ist_die_gasstellung">Ohne Drehzahlmessung ist die Gasstellung die
     einzige Groesse, die den Betriebspunkt beschreibt.</p>
   </div>
   <div class="card" data-need="power">
-    <div class="cardhead"><h2>Leistung und Strom</h2></div>
+    <div class="cardhead"><h2 data-i18n="leistung_und_strom">Leistung und Strom</h2></div>
     <canvas id="chartP" height="150"></canvas>
   </div>
   <div class="card" data-need="vibration">
-    <div class="cardhead"><h2>Vibration</h2></div>
+    <div class="cardhead"><h2 data-i18n="vibration">Vibration</h2></div>
     <canvas id="chartV" height="150"></canvas>
   </div>
   <div class="card" data-need="temperature">
-    <div class="cardhead"><h2>Temperatur</h2></div>
+    <div class="cardhead"><h2 data-i18n="temperatur">Temperatur</h2></div>
     <canvas id="chartT" height="150"></canvas>
   </div>
   <div class="card" data-need="vibration">
-    <div class="cardhead"><h2>Spektrum</h2>
-      <button id="btnSpec" class="btn small">Abrufen</button></div>
+    <div class="cardhead"><h2 data-i18n="spektrum">Spektrum</h2>
+      <button id="btnSpec" class="btn small" data-i18n="abrufen">Abrufen</button></div>
     <canvas id="chartS" height="150"></canvas>
-    <p class="muted small" id="specNote">Amplitudenspektrum,
+    <p class="muted small" id="specNote" data-i18n="amplitudenspektrum_hann_fenster_die_mark">Amplitudenspektrum,
     Hann-Fenster. Die Marken zeigen die Ordnungen der aktuellen
     Drehzahl.</p>
   </div>
   <div class="card">
-    <div class="cardhead"><h2>Messdaten</h2></div>
-    <p class="muted small">Ringpuffer im Gerät, Semikolon als
-    Trennzeichen, Punkt als Dezimaltrenner.
-    <b id="csvRows">0</b> von <b id="csvCap">0</b> Zeilen.</p>
-    <button id="btnCsv" class="btn big">CSV herunterladen</button>
+    <div class="cardhead"><h2 data-i18n="messdaten">Messdaten</h2></div>
+    <p class="muted small"><span data-i18n="ringpuffer_im_geraet_semikolon_als_trenn">Ringpuffer im Gerät, Semikolon als
+    Trennzeichen, Punkt als Dezimaltrenner.</span>
+    <b id="csvRows">0</b> <span data-i18n="von">von</span> <b id="csvCap">0</b> <span data-i18n="zeilen">Zeilen.</span></p>
+    <button id="btnCsv" class="btn big" data-i18n="csv_herunterladen">CSV herunterladen</button>
   </div>
 </section>
 
 <!-- ---------- Sperrbereiche ---------- -->
 <section id="tab-block" class="tabpage">
   <div class="card">
-    <div class="cardhead"><h2>Sperrbereiche</h2></div>
-    <p class="muted small">Drehzahlbänder, in denen nicht verweilt wird.
+    <div class="cardhead"><h2 data-i18n="sperrbereiche">Sperrbereiche</h2></div>
+    <p class="muted small"><span data-i18n="drehzahlbaender_in_denen_nicht_verweilt_">Drehzahlbänder, in denen nicht verweilt wird.
     Ein Sollwert darin wird auf die nächste zulässige Drehzahl verschoben
-    (Sicherheitsabstand <b id="snapMargin">25</b> 1/min). Beim Hoch- und
-    Herunterfahren werden sie mit der höchsten Rampe durchfahren.</p>
+    (Sicherheitsabstand</span> <b id="snapMargin">25</b> <span data-i18n="1_min_beim_hoch_und_herunterfahren_werde">1/min). Beim Hoch- und
+    Herunterfahren werden sie mit der höchsten Rampe durchfahren.</span></p>
     <table id="blockTable" class="tbl"><thead><tr>
-      <th>von</th><th>bis</th><th>Quelle</th><th></th></tr></thead><tbody></tbody></table>
+      <th data-i18n="von">von</th><th data-i18n="bis">bis</th><th data-i18n="quelle">Quelle</th><th></th></tr></thead><tbody></tbody></table>
     <div class="fields inline">
-      <label>von <input type="number" id="newLo" step="25" min="0" placeholder="2800"> 1/min</label>
-      <label>bis <input type="number" id="newHi" step="25" min="0" placeholder="3400"> 1/min</label>
-      <label>Bezeichnung <input type="text" id="newLabel" placeholder="z. B. Gehäuseresonanz"></label>
+      <label><span data-i18n="von">von</span> <input type="number" id="newLo" step="25" min="0" placeholder="2800"> 1/min</label>
+      <label><span data-i18n="bis">bis</span> <input type="number" id="newHi" step="25" min="0" placeholder="3400"> 1/min</label>
+      <label><span data-i18n="bezeichnung">Bezeichnung</span> <input type="text" id="newLabel" placeholder="z. B. Gehäuseresonanz"></label>
     </div>
     <div class="rowbtns tight">
-      <button id="btnAddBlock" class="btn primary">Hinzufügen</button>
-      <button id="btnClearAuto" class="btn">Automatische löschen</button>
-      <button id="btnClearAll" class="btn warn">Alle löschen</button>
+      <button id="btnAddBlock" class="btn primary" data-i18n="hinzufuegen">Hinzufügen</button>
+      <button id="btnClearAuto" class="btn" data-i18n="automatische_loeschen">Automatische löschen</button>
+      <button id="btnClearAll" class="btn warn" data-i18n="alle_loeschen">Alle löschen</button>
     </div>
   </div>
 </section>
@@ -223,23 +264,23 @@
 <!-- ---------- Resonanzlauf ---------- -->
 <section id="tab-reso" class="tabpage">
   <div class="card">
-    <div class="cardhead"><h2>Resonanzlauf</h2></div>
-    <p class="muted small">Der Controller fährt den Drehzahlbereich in
+    <div class="cardhead"><h2 data-i18n="resonanzlauf">Resonanzlauf</h2></div>
+    <p class="muted small" data-i18n="der_controller_faehrt_den_drehzahlbereic">Der Controller fährt den Drehzahlbereich in
     Stufen ab, beruhigt, misst je Stufe Effektivwert, 1. Ordnung
     (Unwucht) und Schaufelordnung, und schlägt daraus Sperrbereiche vor.
     Während des Laufs sind die bestehenden Sperrbereiche ausgesetzt – die
     Abschaltungen nicht.</p>
     <div class="fields inline">
-      <label>von <input type="number" id="resFrom" step="100" value="1500"> 1/min</label>
-      <label>bis <input type="number" id="resTo" step="100" value="6000"> 1/min</label>
-      <label>Schritt <input type="number" id="resStep" step="25" value="100"> 1/min</label>
-      <label>beruhigen <input type="number" id="resSettle" step="100" value="1500"> ms</label>
-      <label>messen <input type="number" id="resMeas" step="100" value="2000"> ms</label>
+      <label><span data-i18n="von">von</span> <input type="number" id="resFrom" step="100" value="1500"> 1/min</label>
+      <label><span data-i18n="bis">bis</span> <input type="number" id="resTo" step="100" value="6000"> 1/min</label>
+      <label><span data-i18n="schritt">Schritt</span> <input type="number" id="resStep" step="25" value="100"> 1/min</label>
+      <label><span data-i18n="beruhigen">beruhigen</span> <input type="number" id="resSettle" step="100" value="1500"> ms</label>
+      <label><span data-i18n="res_messen">messen</span> <input type="number" id="resMeas" step="100" value="2000"> ms</label>
     </div>
     <p id="resEstimate" class="muted small"></p>
     <div class="rowbtns tight">
-      <button id="btnResStart" class="btn primary big">Lauf starten</button>
-      <button id="btnResAbort" class="btn warn">Abbrechen</button>
+      <button id="btnResStart" class="btn primary big" data-i18n="lauf_starten">Lauf starten</button>
+      <button id="btnResAbort" class="btn warn" data-i18n="abbrechen">Abbrechen</button>
     </div>
     <div id="resProgWrap" class="progwrap" hidden>
       <div id="resProg" class="prog"></div>
@@ -247,15 +288,15 @@
     </div>
   </div>
   <div class="card">
-    <div class="cardhead"><h2>Ergebnis</h2>
-      <button id="btnResReload" class="btn small">Neu laden</button></div>
+    <div class="cardhead"><h2 data-i18n="ergebnis">Ergebnis</h2>
+      <button id="btnResReload" class="btn small" data-i18n="neu_laden">Neu laden</button></div>
     <canvas id="chartR" height="170"></canvas>
     <p id="resSummary" class="muted small"></p>
     <div class="rowbtns tight">
-      <button id="btnResApply" class="btn primary">Als Sperrbereiche übernehmen</button>
+      <button id="btnResApply" class="btn primary" data-i18n="als_sperrbereiche_uebernehmen">Als Sperrbereiche übernehmen</button>
     </div>
     <table id="resTable" class="tbl small"><thead><tr>
-      <th>1/min</th><th>RMS g</th><th>O1 g</th><th>O9 g</th><th>A</th><th>°C</th><th></th>
+      <th>1/min</th><th data-i18n="rms_g">RMS g</th><th data-i18n="o1_g">O1 g</th><th data-i18n="o9_g">O9 g</th><th>A</th><th>°C</th><th></th>
     </tr></thead><tbody></tbody></table>
   </div>
 </section>
@@ -263,59 +304,59 @@
 <!-- ---------- Grenzwerte ---------- -->
 <section id="tab-limits" class="tabpage">
   <div class="card">
-    <div class="cardhead"><h2>Grenzwerte</h2>
-      <button id="btnLimitEdit" class="btn small">Bearbeiten</button></div>
-    <p class="muted small">Alle Abschaltgrenzen. Änderungen sind nur im
+    <div class="cardhead"><h2 data-i18n="grenzwerte">Grenzwerte</h2>
+      <button id="btnLimitEdit" class="btn small" data-i18n="bearbeiten">Bearbeiten</button></div>
+    <p class="muted small" data-i18n="alle_abschaltgrenzen_aenderungen_sind_nu">Alle Abschaltgrenzen. Änderungen sind nur im
     Stillstand möglich und werden gegen feste Obergrenzen geprüft.</p>
     <table id="limitTable" class="tbl"><tbody></tbody></table>
     <div id="limitEditBox" hidden>
-      <p class="muted small">Werte bearbeiten und speichern. Was die
+      <p class="muted small" data-i18n="werte_bearbeiten_und_speichern_was_die_f">Werte bearbeiten und speichern. Was die
       Firmware begrenzt, wird nach dem Speichern angezeigt.</p>
       <textarea id="limitJson" rows="18" spellcheck="false"></textarea>
       <div class="rowbtns tight">
-        <button id="btnLimitSave" class="btn primary">Speichern</button>
-        <button id="btnLimitCancel" class="btn">Abbrechen</button>
+        <button id="btnLimitSave" class="btn primary" data-i18n="speichern">Speichern</button>
+        <button id="btnLimitCancel" class="btn" data-i18n="abbrechen">Abbrechen</button>
       </div>
       <p id="limitNotes" class="muted small"></p>
     </div>
   </div>
   <div class="card">
-    <div class="cardhead"><h2>Regelung und Messkette</h2></div>
+    <div class="cardhead"><h2 data-i18n="regelung_und_messkette">Regelung und Messkette</h2></div>
     <table id="pidTable" class="tbl"><tbody></tbody></table>
   </div>
 
   <div class="card" id="cardRelease">
-    <div class="cardhead"><h2>Freigabe und Anzeige</h2>
-      <button id="btnRelSave" class="btn small primary">Speichern</button></div>
-    <p class="muted small">Die Freigabe wird hier <b>angefordert</b> und am
+    <div class="cardhead"><h2 data-i18n="freigabe_und_anzeige">Freigabe und Anzeige</h2>
+      <button id="btnRelSave" class="btn small primary" data-i18n="speichern">Speichern</button></div>
+    <p class="muted small"><span data-i18n="die_freigabe_wird_hier">Die Freigabe wird hier</span> <b data-i18n="angefordert">angefordert</b> <span data-i18n="und_am_steuerkasten_bestaetigt_die_frist">und am
     Steuerkasten bestätigt. Die Fristen lassen sich ändern, aber nur in
     sinnvollen Grenzen – die Firmware begrenzt sie und schreibt es ins
-    Protokoll.</p>
+    Protokoll.</span></p>
 
-    <label>Anforderung gilt <input type="number" id="relRequest" step="5"> s</label>
-    <label>Freigabe im Stillstand <input type="number" id="relIdle" step="5"> s</label>
-    <label>Nachbestätigung im Lauf <input type="number" id="relRunning" step="30"> s</label>
-    <label>Countdown der Nachbestätigung <input type="number" id="relReconfirm" step="5"> s</label>
+    <label><span data-i18n="anforderung_gilt">Anforderung gilt</span> <input type="number" id="relRequest" step="5"> s</label>
+    <label><span data-i18n="freigabe_im_stillstand">Freigabe im Stillstand</span> <input type="number" id="relIdle" step="5"> s</label>
+    <label><span data-i18n="nachbestaetigung_im_lauf">Nachbestätigung im Lauf</span> <input type="number" id="relRunning" step="30"> s</label>
+    <label><span data-i18n="countdown_der_nachbestaetigung">Countdown der Nachbestätigung</span> <input type="number" id="relReconfirm" step="5"> s</label>
     <p id="relRanges" class="muted small"></p>
 
-    <label>Helligkeit der Anzeige <input type="number" id="relBacklight" step="5" min="10" max="100"> %</label>
-    <label>Anzeigebaustein
+    <label><span data-i18n="helligkeit_der_anzeige">Helligkeit der Anzeige</span> <input type="number" id="relBacklight" step="5" min="10" max="100"> %</label>
+    <label><span data-i18n="anzeigebaustein">Anzeigebaustein</span>
       <select id="relController">
-        <option value="auto">automatisch erkennen</option>
+        <option value="auto" data-i18n="automatisch_erkennen">automatisch erkennen</option>
         <option value="ili9486">ILI9486</option>
         <option value="st7796s">ST7796S</option>
       </select></label>
 
     <label class="danger"><input type="checkbox" id="relNoDisplay">
-      Freigabe ohne Anzeige</label>
-    <p class="muted small"><b>Nur für Prüfzwecke am Schreibtisch, mit
-    abgezogenem Motor.</b> Ist das eingeschaltet, bestätigt niemand am
+      <span data-i18n="freigabe_ohne_anzeige">Freigabe ohne Anzeige</span></label>
+    <p class="muted small"><b data-i18n="nur_fuer_pruefzwecke_am_schreibtisch_mit">Nur für Prüfzwecke am Schreibtisch, mit
+    abgezogenem Motor.</b> <span data-i18n="ist_das_eingeschaltet_bestaetigt_niemand">Ist das eingeschaltet, bestätigt niemand am
     Gerät, dass der Kanal frei ist und niemand die Hände darin hat. Die
     Oberfläche trägt dann einen roten Streifen und jeder Start steht so
-    im Protokoll.</p>
+    im Protokoll.</span></p>
 
-    <h3 class="sub">Werte auf der Anzeige</h3>
-    <p class="muted small">Reihenfolge von oben nach unten, acht je Seite.
+    <h3 class="sub" data-i18n="werte_auf_der_anzeige">Werte auf der Anzeige</h3>
+    <p class="muted small" data-i18n="reihenfolge_von_oben_nach_unten_acht_je_">Reihenfolge von oben nach unten, acht je Seite.
     Abwählen entfernt den Wert ganz.</p>
     <div id="relValues" class="vallist"></div>
     <p id="relNotes" class="muted small"></p>
@@ -325,8 +366,8 @@
 <!-- ---------- Protokoll ---------- -->
 <section id="tab-log" class="tabpage">
   <div class="card">
-    <div class="cardhead"><h2>Ereignisprotokoll</h2>
-      <a id="btnLogDl" class="btn small" href="#">Datei laden</a></div>
+    <div class="cardhead"><h2 data-i18n="ereignisprotokoll">Ereignisprotokoll</h2>
+      <a id="btnLogDl" class="btn small" href="#" data-i18n="datei_laden">Datei laden</a></div>
     <ul id="eventList" class="events"></ul>
   </div>
 </section>
@@ -334,39 +375,52 @@
 <!-- ---------- System ---------- -->
 <section id="tab-sys" class="tabpage">
   <div class="card">
-    <div class="cardhead"><h2>Gerät</h2>
-      <button id="btnInfo" class="btn small">Aktualisieren</button></div>
+    <div class="cardhead"><h2 data-i18n="geraet">Gerät</h2>
+      <button id="btnInfo" class="btn small" data-i18n="aktualisieren">Aktualisieren</button></div>
     <table id="infoTable" class="tbl"><tbody></tbody></table>
+    <p id="verLine" class="muted small">
+      <span id="verText"></span>
+      <a id="projLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Projekt</a>
+    </p>
+    <p id="betaNote" class="warnnote" hidden></p>
+    <p id="guardRow" class="muted small" hidden>
+      <span data-i18n="schutzeinrichtungen">Schutzeinrichtungen</span>:
+      <span id="guardState" class="muted">–</span>
+    </p>
+    <p id="variantRow" class="muted small">
+      <span data-i18n="stromversorgung">Stromversorgung</span>:
+      <span id="variantState" class="muted">–</span>
+    </p>
   </div>
   <div class="card">
-    <div class="cardhead"><h2>Simulationsbetrieb</h2></div>
-    <p class="muted small">Rechnet Drehzahl, Strom, Temperatur und
+    <div class="cardhead"><h2 data-i18n="simulationsbetrieb">Simulationsbetrieb</h2></div>
+    <p class="muted small" data-i18n="rechnet_drehzahl_strom_temperatur_und_vi">Rechnet Drehzahl, Strom, Temperatur und
     Vibration aus einem Modell, ohne Motor und Sensoren. Nur im
     Stillstand umschaltbar.</p>
     <div class="rowbtns tight">
-      <button id="btnSimOn" class="btn warn">Einschalten</button>
-      <button id="btnSimOff" class="btn">Ausschalten</button>
+      <button id="btnSimOn" class="btn warn" data-i18n="einschalten">Einschalten</button>
+      <button id="btnSimOff" class="btn" data-i18n="ausschalten">Ausschalten</button>
     </div>
   </div>
   <div class="card">
-    <div class="cardhead"><h2>Passwort ändern</h2></div>
+    <div class="cardhead"><h2 data-i18n="passwort_aendern">Passwort ändern</h2></div>
     <div class="fields">
-      <label>bisher <input type="password" id="pwOld" autocomplete="current-password"></label>
-      <label>neu (mind. 8 Zeichen) <input type="password" id="pwNew" autocomplete="new-password"></label>
+      <label><span data-i18n="bisher">bisher</span> <input type="password" id="pwOld" autocomplete="current-password"></label>
+      <label><span data-i18n="neu_mind_8_zeichen">neu (mind. 8 Zeichen)</span> <input type="password" id="pwNew" autocomplete="new-password"></label>
     </div>
-    <button id="btnPw" class="btn primary">Ändern</button>
+    <button id="btnPw" class="btn primary" data-i18n="aendern">Ändern</button>
   </div>
   <div class="card">
-    <div class="cardhead"><h2>Firmware über WLAN (OTA)</h2></div>
-    <p class="muted small">Nur im gesperrten Zustand. Nach dem Schreiben
+    <div class="cardhead"><h2 data-i18n="firmware_ueber_wlan_ota">Firmware über WLAN (OTA)</h2></div>
+    <p class="muted small" data-i18n="nur_im_gesperrten_zustand_nach_dem_schre">Nur im gesperrten Zustand. Nach dem Schreiben
     startet das Gerät neu.</p>
-    <label class="filelabel">Firmware (.bin)
+    <label class="filelabel"><span data-i18n="firmware_bin">Firmware (.bin)</span>
       <input type="file" id="otaFw" accept=".bin"></label>
-    <label class="filelabel">Oberfläche (littlefs.bin)
+    <label class="filelabel"><span data-i18n="oberflaeche_littlefs_bin">Oberfläche (littlefs.bin)</span>
       <input type="file" id="otaFs" accept=".bin"></label>
     <div id="otaProgWrap" class="progwrap" hidden><div id="otaProg" class="prog"></div></div>
     <p id="otaMsg" class="muted small"></p>
-    <button id="btnRestart" class="btn warn">Gerät neu starten</button>
+    <button id="btnRestart" class="btn warn" data-i18n="geraet_neu_starten">Gerät neu starten</button>
   </div>
 </section>
 
@@ -374,12 +428,13 @@
 
 <!-- ============ Stopp-Leiste, immer sichtbar ============ -->
 <div id="stopbar">
-  <button id="btnStop" class="stopbtn">STOPP</button>
-  <button id="btnEstop" class="estopbtn">NOT-HALT</button>
+  <button id="btnStop" class="stopbtn" data-i18n="stopp">STOPP</button>
+  <button id="btnEstop" class="estopbtn" data-i18n="not_halt">NOT-HALT</button>
 </div>
 
 <div id="toast" class="toast" hidden></div>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -309,6 +309,14 @@ void Config::validate(std::vector<std::string>* notes) {
     net.language = "de";
   }
 
+  // --- Stromversorgung (nur informativ) -----------------------------
+  if (!variant.empty() && variant != "builtin" && variant != "external") {
+    if (notes != nullptr) {
+      notes->push_back("Unbekannte Variante der Stromversorgung - geleert");
+    }
+    variant.clear();
+  }
+
   // --- Schutzeinrichtungen ------------------------------------------
   // Die Entprellzeiten in Grenzen, und die Richtung erhalten: schnell
   // sperren, langsam freigeben. Waere es umgekehrt eingetragen, wuerde
