@@ -20,10 +20,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def rotor_mass_kg():
-    """Laufrad (02, 03, 9 x 04, 05) aus out/pruefergebnis.json, sonst Richtwert; dazu die mitdrehende Motormasse."""
+    """Laufrad (02, 03, 05; bis Rev. 10 dazu 9 x 04) aus out/pruefergebnis.json, sonst Richtwert; dazu die mitdrehende Motormasse."""
     try:
         m = json.loads((ROOT / "out" / "pruefergebnis.json").read_text())["masses"]
-        lauf = sum(m[k]["m_g"] * m[k]["qty"] for k in ("2", "3", "4", "5")) / 1000.0
+        lauf = sum(m[k]["m_g"] * m[k]["qty"] for k in ("2", "3", "4", "5") if k in m) / 1000.0   # Rev. 11: 04 entfaellt
     except (OSError, KeyError, ValueError):
         lauf = 0.140
     return lauf + P.BALANCING["motor_rotor_kg"], lauf

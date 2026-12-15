@@ -84,9 +84,9 @@ Scheibe an der Nabe, 9 Einsaetze mehr, 0,5 m Dichtband.
 |---|---|---|---|---|---|---|---|---|---|
 | 01 | Einlaufmodul | 1 | FDM (P2S) | PETG | ISO 2768-m | 190 x 190 x 150,9 | 518,1 g | stehend, Diffusorflansch unten | Einsaetze (6x Rueckflansch); Vorderflansch: 8 Durchgangsbohrungen, 2 Stiftbohrungen Ø3 nachbohren; Dichtnut pruefen |
 | 02 | Spinner | 1 | FDM (P2S) | PETG¹ | ISO 2768-m | 60 x 60 x 54 | 17,5 g | stehend, Spitze oben | Stuetzen in der Kuppel entfernen; Senkungen pruefen |
-| 03 | Laufrad (Rev. 11, einteilig) | 1 | SLS | PA12 | ISO 2768-f | 147,7 x 148,5 x 39 | **84,9 g** (bisher 48,6 + 9 x 5,0 = 93,6 g) | beliebig (Bauraum > 150 mm) | Entpulvern (9 Taschen, nach hinten offen); Spitzendurchmesser messen (Soll 148,5); Einsaetze (3x radial vorn, 3x hinten); auswuchten |
+| 03 | Laufrad (Rev. 11, einteilig) | 1 | SLS | PA12 | ISO 2768-f | 147,7 x 148,45 x 39 | **84,9 g** (bisher 48,6 + 9 x 5,0 = 93,6 g) | beliebig (Bauraum > 150 mm) | Entpulvern (9 Taschen, nach hinten offen); Spitzendurchmesser messen (Soll 148,45, aus Bohrung 01 festgelegt); Einsaetze (3x radial vorn, 3x hinten); auswuchten |
 | 04 | ~~Schaufel_Rotor~~ | 0 | – | – | – | – | – | – | Rev. 11 entfallen (im Laufrad 03) |
-| 05 | Rotoradapter | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 52,4 | **28,4 g** (Rev. 2: 42,1 g) | beliebig | Entpulvern (3 Taschen und Ringnut nach hinten offen, 9 Kuehlluft-Austritte und 6 Bypassschlitze frei); **Rev. 8:** Sackbohrung Ø4,05 (7 mm, von hinten) aufreiben, Mittelbohrung Ø3 von vorn frei; Magnet + Gegengewicht einkleben; **Rev. 10:** Kopfsenkungen 6,0 mm tief fuer M3 x 16 |
+| 05 | Rotoradapter | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 52,4 | **28,4 g** (Rev. 2: 42,1 g) | beliebig | Entpulvern (3 Taschen und Ringnut nach hinten offen, 9 Kuehlluft-Austritte und 6 Bypassschlitze frei); **Rev. 8:** Sackbohrung Ø4,05 (7 mm, von hinten) aufreiben, Mittelbohrung Ø3 von vorn frei; **Rev. 11 (D3):** Magnettaschen 2x Ø2,0 x 2,2 mit 2,05 aufreiben, 2 Magnete gleich gepolt einkleben; **Rev. 10:** Kopfsenkungen 6,0 mm tief fuer M3 x 16 |
 | 06A | Statorstueck (Rev. 11) | 1 | FDM (P2S) | PETG | ISO 2768-m | 192 x 184 x 46,5 | 348,1 g | stehend, Trennflaeche unten | Einsaetze (6x Schraubenaugen Mantelstoss, 3x Nabe fuer Gewindestangen, 4x Motoradapter, 2x vordere Staenderaugen); Hinterkanten auf dem Bett entgraten (Elefantenfuss), Kernloecher ADXL345 entgraten |
 | 06B | Heckstueck (Rev. 11) | 1 | FDM (P2S) | PETG | ISO 2768-m | 190 x 180 x 146,5 | 553,1 g | stehend, Trennflaeche unten | Einsaetze (3x radial Heckkegel, 6x Gitterflansch, 2x hintere Staenderaugen); Kabel-Langloch, 6 Kuehlluft-Hutzen (Muendung und Durchtritt frei) |
 | 06D | Zentrierhuelse_Nabe (Rev. 11) | 1 | FDM (P2S) | PETG | ISO 2768-m | 34 x 34 x 11,6 | 3,0 g | stehend | in die Senkungen beider Naben |
@@ -230,7 +230,7 @@ Platz, Befestigung und GX16-Pins sind im Steuerkasten und am Ventilator vorberei
 |---|---|---|---|
 | **INA226**-Modul + Shunt 20 A / 75 mV (ANNAHME Lochabstand 70 mm) + 2 Gewindeeinsaetze M4 | 1 | kaufen | Leistungsmessung; Mulde und Shunt-Augen im Kasten vorhanden |
 | Hall-Sensor, digital, 3,3-V-tauglich, z. B. **TI DRV5023 (SOT-23)** | 1 | kaufen | Tasche Ø3,4 in der Statornaben-Stirn (TO-92 passt nicht); GX16 Pin 6 |
-| Magnet NdFeB Ø2 x 2 mm + gleich schweres Gegengewicht | 1 + 1 | kaufen | Rotoradapter, gegenueberliegende Taschen |
+| Magnet NdFeB Ø2 x 2 mm (2 gleiche, Rev. 11: D3) | 2 | kaufen | Rotoradapter, gegenueberliegende Taschen, gleicher Pol nach aussen (Suedpol zum Sensor), 2 Impulse/U |
 | ADXL345-Modul (GY-291 o. ae.) + 2 Blechschrauben 2,5 x 8 | 1 | kaufen | Sockel am Stator-Heckmodul, **I2C** an der GX16-8 (Pins 4/5); Lochbild ANNAHME |
 | DS18B20 (wasserdichter Fuehler Ø6 oder TO-92) + Waermeleitpaste + 4,7 kΩ | 1 | kaufen | im Motoradapter an der Motorunterseite; GX16 Pin 7 |
 | Leitung LiYCY 8 x 0,25 geschirmt + GX16-8-Kabelstecker | Laenge Kasten -> Ventilator | kaufen (Stecker **vorhanden/bestellt**) | alle Stufe-2-Signale ueber die eine GX16-8 (Elektroschema 4.1) |

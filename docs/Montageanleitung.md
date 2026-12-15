@@ -47,7 +47,11 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
    Pruefstuecke 12/13 haben gezeigt, dass der Schwalbenschwanz in SLS PA12
    nicht haelt (Klaerungsliste D2); sie bleiben als Lehre. Beim
    Wareneingang den Spitzendurchmesser an 3 Schaufelpaaren messen
-   (Soll 148,5 mm, Klaerungsliste D12).
+   (Soll **148,45 mm**, festgelegt aus der gemessenen Bohrung 01, Bericht
+   24.5), dazu Nabenbohrung 03 (Soll 30,1-30,2) und Zapfen 05 (29,9).
+   Im Einlaufmodul 01 den Nahtwulst auf Rotorhoehe flach abschaben -
+   mit stehen gebliebenem Wulst ist das Spitzenspiel im ungünstigsten
+   Fall aufgebraucht.
 3. **C14-Pruefteil (30)** zuerst drucken: den Einbaustecker in die drei
    Felder (1,5 / 2,0 / 2,5 mm, 1/2/3 Punkte) einrasten. Die Dicke, in der
    er fest sitzt, ohne zu klemmen, und deren Sicherungslade sich noch
@@ -161,9 +165,18 @@ Reglerteils frei.
     Laufrad dabei an der Nabe halten, nicht an den Schaufeln.
 12. Sichtpruefung: Schaufelwurzeln (Kehle) ohne Risse, Hinterkanten
     ganz; Spitzendurchmesser messen (siehe Schritt 2).
-13. Drehzahlmagnet (Ø2 x 2) in eine der beiden Taschen am Ring des
-    Rotoradapters kleben, in die gegenueberliegende Tasche ein gleich
-    schweres Gegenstueck.
+13. **Zwei gleiche Drehzahlmagnete** (NdFeB Ø2 x 2) in die beiden
+    gegenueberliegenden Taschen am Ring des Rotoradapters kleben
+    (Taschen vorher mit Bohrer 2,05 aufreiben, Tropfen Sekundenkleber
+    oder Epoxid, Magnet 0,2 mm hinter der Stirn). **Polung: beide mit
+    demselben Pol nach aussen** (zur Stirn, zum Sensor), beim
+    DRV5023 der **Suedpol**. Vor dem Kleben pruefen: Den Sensor
+    (oder einen Kompass/Polfinder) vor jede Tasche halten - beide
+    Magnete muessen gleich reagieren; ein verkehrt herum eingeklebter
+    Magnet schaltet den unipolaren Sensor nicht. Ergebnis: **2 Impulse
+    pro Umdrehung**. Hinweis fuer die Firmware: Impulse pro Umdrehung =
+    2 (als Einstellwert fuehren, nicht fest einbauen). Magnete vor dem
+    Auswuchten (Abschnitt 5) einkleben.
 14. Rotoradapter mit dem Zapfen in die Nabenbohrung stecken, 3x M3 x 12
     Senkschrauben (ISO 10642) von hinten in die Nabe - die Koepfe
     muessen buendig oder leicht versenkt sein, weil dort spaeter die
@@ -636,12 +649,15 @@ P4. **Prüfung** nach Elektroschema 8.6. Es ist keine Elektrofachkraft nötig,
        herunter.
     2. **Spitzenspiel** mit schmaler Fuehlerlehre an allen 9 Schaufeln,
        Laufrad montiert, Gehaeuse geschlossen, Einlaufschutz ab: **0,50 mm
-       geht ueberall durch, 1,00 mm nicht** (Soll 0,75 mm). Laufrad von
-       Hand mehrmals drehen: nichts schleift, kein Kratzen. Geht 0,50 an
-       einer Stelle nicht durch: Nahtwulst in der Bohrung nachschaben,
-       Sitz der Schaufeln und Rundlauf pruefen. Die 0,30-mm-Lehre muss
-       ueberall durchgehen (Untergrenze aus dem Toleranzbudget, Bericht
-       11), sonst nicht in Betrieb nehmen.
+       geht in der Regel ueberall durch, 1,00 mm nicht** (Rev. 11: nominal
+       0,73 mm mit der gemessenen Bohrung 01, kleinstes Spiel statistisch
+       0,44 mm). Laufrad von Hand mehrmals drehen: nichts schleift, kein
+       Kratzen. Geht 0,50 an einer Stelle nicht durch: Nahtwulst in der
+       Bohrung nachschaben, Rundlauf pruefen (Laufrad 03 auf dem Zapfen
+       von 05 vor dem Anziehen der 3 Schrauben mittig halten). Die
+       **0,20-mm-Lehre muss ueberall durchgehen** (Untergrenze aus dem
+       Toleranzbudget, Bericht 24.5: arithmetisch 0,22 mm im Stand),
+       sonst nicht in Betrieb nehmen.
     3. **Mit Laufrad, Einlaufschutz (31/32) und Auslassgitter (09):**
        Geraet hinter eine Abdeckung (Plexiglas/Holzplatte seitlich der
        Rotorebene), **niemand in der Rotorebene**, alle Anwesenden mit

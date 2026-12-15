@@ -95,7 +95,7 @@ def _cache_key():
     h = hashlib.sha1()
     h.update((__import__("pathlib").Path(__file__).resolve().parent / "_laufrad.py").read_bytes())
     h.update(b"cad_werte v2")                      # bei Aenderung von _cad_werte/_drittel hochzaehlen
-    geo = {k: LR[k] for k in ("fillet_r", "skin", "fillet_top_inside", "fuse_tol")}
+    geo = {k: LR[k] for k in ("fillet_r", "skin", "fillet_top_inside", "fuse_tol", "d_tip")}
     h.update(repr((sorted(geo.items()), sorted(P.NABE.items()), P.rotor_sections(), RHO)).encode())
     return h.hexdigest()[:16]
 
@@ -333,11 +333,31 @@ def eigenfrequenzen():
 
 
 # --------------------------------------------------------------------------- Spitzenspiel
+def bohrung_01():
+    """Gemessene Bohrung 01 auf Rotorhoehe: 3 Durchmesser je 60 Grad. Fit d(t) = D0 + a cos 2t + b sin 2t
+    (Ovalitaet, 2 Wellen; 3 Messungen bestimmen ihn genau). Kleinster Durchmesser D0 - sqrt(a^2 + b^2)."""
+    M = P.EINLAUF_BOHRUNG_MESSUNG
+    th = np.radians(M["winkel_deg"])
+    A = np.column_stack([np.ones_like(th), np.cos(2 * th), np.sin(2 * th)])
+    D0, a, b = np.linalg.lstsq(A, np.array(M["d"]), rcond=None)[0]
+    amp = math.hypot(a, b)
+    d_cad = P.DUCT_ID + P.FDM_BORE_COMP
+    return dict(d=M["d"], D0=D0, amp=amp, d_min=D0 - amp, d_max=D0 + amp, oval=2 * amp, span_mess=max(M["d"]) - min(M["d"]),
+                d_cad=d_cad, schrumpf=d_cad - D0, comp_neu=P.FDM_BORE_COMP + (P.DUCT_ID - D0))
+
+
 def spitzenspiel(cw):
-    """Budget: Gehaeuse wie bisher (Kap. 9) + SLS-Toleranz Spitzenradius + Exzentrizitaet auf dem Zapfen +
-    elastisches Wachstum (Drehzahl) + Kriechen PA12 bei Betriebstemperatur (Dauerlast n)."""
-    Bd = P.spitzenspiel_budget()
+    """Rev. 11 Zusatz: Budget mit der GEMESSENEN Bohrung 01 (statt Pruefring 10 / Kap. 9).
+    Gehaeuse: Mittel + Ovalitaet (Fit), Achslage Bohrung/Motor (Bericht 11), Messunsicherheit.
+    Laufrad: SLS-Streuung Spitzenradius, Lage Schaufelkranz zur Bohrung, Rundlauf (Spiel Zapfen 05 in 03,
+    Wellenbohrung 05 auf der Motorwelle), elastisches Wachstum (Drehzahl) + Kriechen PA12 40 Grad C.
+    Festlegung des Spitzendurchmessers: groesster Wert im Raster, mit dem das kleinste Spiel (RSS) >= Ziel und
+    der unguenstigste Fall (arithmetisch, Durchgehen, Nahtwulst abgeschabt) noch frei laeuft. Mit stehen gebliebenem
+    Nahtwulst nur informativ (Abschaben ist Pflicht, Druckempfehlungen; Fuehlerlehre bei der Inbetriebnahme)."""
+    Bd = P.spitzenspiel_budget()          # Nahtwulst aus Pruefring 10
+    bo = bohrung_01()
     nn = drehzahlen()
+    RA = P.ROTOR_ADAPTER
 
     def wachstum(n, E):
         om = _om(n)
@@ -360,20 +380,38 @@ def spitzenspiel(cw):
     g_12, _ = wachstum(nn["n12"], E0)
     g_d, _ = wachstum(nn["durch"], E0)
     g_kr, _ = wachstum(nn["n"], LR["e_kriech_mpa"])                     # Dauer: Kriechmodul statt E
-    sls, ecc = LR["sls_tol"], LR["ecc_bore"]
-    base_terms = [Bd["ov"], Bd["e_axis"], Bd["sc"], abs(min(0.0, Bd["rest_comp"]))]
-    rot_terms = [sls, ecc]
-    worst = P.TIP_CLEARANCE - sum(base_terms) - sum(rot_terms) - g_kr
-    worst_12 = P.TIP_CLEARANCE - sum(base_terms) - sum(rot_terms) - max(g_kr, g_12)
-    worst_d = P.TIP_CLEARANCE - sum(base_terms) - sum(rot_terms) - (g_kr - g_n + g_d)
-    rss = P.TIP_CLEARANCE - abs(min(0.0, Bd["rest_comp"])) - g_kr - math.sqrt(
-        sum(x ** 2 for x in base_terms[:3]) + sls ** 2 + ecc ** 2)
-    # Nach Wareneingang: Spitzendurchmesser gemessen (Messunsicherheit statt Prozessstreuung)
-    worst_mess = worst + sls - LR["mess_tip"]
-    return dict(Bd=Bd, sls=sls, ecc=ecc, g_n=g_n, g_12=g_12, g_d=g_d, g_kr=g_kr, s_max_n=s_n,
-                worst=worst, worst_12=worst_12, worst_d=worst_d, rss=rss, worst_seam=worst - Bd["seam"],
-                worst_d_seam=worst_d - Bd["seam"], worst_mess=worst_mess, worst_mess_seam=worst_mess - Bd["seam"],
-                frei=worst_d - Bd["seam"] > 0.0)
+    terms = [  # (Name, radial mm, Seite)
+        ("Ovalitaet Bohrung 01 (Fit aus 3 Durchmessern)", bo["amp"] / 2.0, "Gehaeuse"),
+        ("Achslage Bohrung zur Motorachse (⌀ 0,30)", P.SPITZENSPIEL_TOL["axis_pos_dia"] / 2.0, "Gehaeuse"),
+        ("Messunsicherheit Bohrung", LR["mess_bohrung"], "Gehaeuse"),
+        ("SLS-Streuung Spitzenradius", LR["sls_tol"], "Laufrad"),
+        ("Schaufelkranz zur Bohrung (ein Baujob)", LR["ecc_bore"], "Laufrad"),
+        ("Rundlauf: Spiel Zapfen 05 in Bohrung 03 (CAD 30,2 / 29,9, Bohrung -0,1)",
+         (P.NABE["bore_d"] - LR["sls_bohrung_schrumpf"] - (RA["hub_interface_d"] - RA["bore_clearance"])) / 2.0, "Laufrad"),
+        ("Rundlauf: Wellenbohrung 05 auf der Motorwelle", (RA["shaft_fit_d"] - P.MOTOR["shaft_d"]) / 2.0, "Laufrad"),
+    ]
+    s_ar = sum(t[1] for t in terms)
+    s_q = math.sqrt(sum(t[1] ** 2 for t in terms))
+    s_geh = sum(t[1] for t in terms if t[2] == "Gehaeuse")
+
+    def bewerte(d_tip):
+        nom = (bo["D0"] - d_tip) / 2.0
+        worst = nom - s_ar - g_kr
+        worst_d = worst - (g_d - g_n)
+        worst_d_seam = worst_d - Bd["seam"]
+        return dict(d_tip=d_tip, nom=nom, worst=worst, worst_seam=worst - Bd["seam"], worst_d=worst_d, worst_d_seam=worst_d_seam,
+                    rss_seam=nom - g_kr - s_q - Bd["seam"],
+                    rss=nom - g_kr - s_q, geh=nom - s_geh, worst_mess=worst + LR["sls_tol"] - LR["mess_tip"],
+                    ok=(nom - g_kr - s_q >= LR["spiel_min_ziel"] - 1e-9) and worst_d > 0.0)
+    st = LR["d_tip_raster"]
+    raster = [round(bo["D0"] - 2 * LR["spiel_nom_ziel"] + k * st, 2) for k in range(-6, 3)]
+    tab = [bewerte(d) for d in raster]
+    ok_d = [t["d_tip"] for t in tab if t["ok"]]
+    d_wahl = max(ok_d) if ok_d else None
+    cur = bewerte(LR["d_tip"])
+    return dict(Bd=Bd, bo=bo, terms=terms, s_ar=s_ar, s_q=s_q, s_geh=s_geh, g_n=g_n, g_12=g_12, g_d=g_d, g_kr=g_kr,
+                s_max_n=s_n, tab=tab, d_wahl=d_wahl, auslegung=bewerte(P.D_TIP_BLADE), **cur,
+                frei=cur["worst_d"] > 0.0)
 
 
 # --------------------------------------------------------------------------- Containment
@@ -443,12 +481,15 @@ def bewertung(R):
                 f"(1. Schlag {e['tab']['0']['schlag'][0]:.0f} Hz stehend / {e['tab']['n']['schlag'][0]:.0f} Hz bei n, "
                 f"1. Schwenk {e['tab']['n']['schwenk'][0]:.0f} Hz; Abstand zur 2. Ordnung min {e['abstand_2'] * 100:.0f} %; "
                 "Kreuzungen " + ", ".join(f"{k['mode']}/{k['k']}. bei {k['n']:.0f}" for k in e["kreuz"]) + ")"))
-    out.append(("Laufrad Spitzenspiel (SLS +-0,1, Exzentrizitaet, Kriechen PA12 40 Grad C): kein Anstreifen im "
-                "unguenstigsten Fall (arithmetisch, mit Nahtwulst, Durchgehen); quadratisch >= 0,40 mm",
-                s["frei"] and s["rss"] >= 0.40,
-                f"(arithmetisch {s['worst']:.2f} mm, mit Naht {s['worst_seam']:.2f}, Durchgehen + Naht {s['worst_d_seam']:.2f}; "
-                f"RSS {s['rss']:.2f}; Spitze gemessen: {s['worst_mess']:.2f} / mit Naht {s['worst_mess_seam']:.2f} mm; "
-                f"Wachstum n {s['g_n']:.3f}, Kriechen {s['g_kr']:.3f} mm)"))
+    out.append(("Laufrad Spitzenspiel mit gemessener Bohrung 01: Spitzendurchmesser = groesster Wert im 0,05-Raster mit "
+                f"kleinstem Spiel (RSS) >= {LR['spiel_min_ziel']:.2f} mm und freiem Lauf im unguenstigsten Fall "
+                "(arithmetisch, Durchgehen, Nahtwulst abgeschabt); nominal ca. 0,7 mm",
+                s["d_wahl"] is not None and abs(s["d_tip"] - s["d_wahl"]) < 1e-6 and s["ok"]
+                and abs(s["nom"] - LR["spiel_nom_ziel"]) <= 0.05,
+                f"(Bohrung Mittel {s['bo']['D0']:.2f}, Ovalitaet {s['bo']['oval']:.2f} mm; d_Spitze {s['d_tip']:.2f} mm: "
+                f"nominal {s['nom']:.3f}, RSS {s['rss']:.3f}, arithmetisch {s['worst']:.2f}, Durchgehen {s['worst_d']:.2f}; "
+                f"Naht stehen geblieben: RSS {s['rss_seam']:.2f}, arithm. {s['worst_d_seam']:.2f}; nur Gehaeuse {s['geh']:.2f} mm; "
+                f"Kriechen {s['g_kr']:.3f} mm)"))
     ok_c = (c["cap_b"] / c["E"]["n12"]["E_seg"] >= c["sf_min"]
             and c["cap_b"] / c["E"]["durch"]["E_seg"] >= c["sf_durch"])
     out.append(("Laufrad Containment, Blech 1,0 mm: Schaufel mit ausgerissener Nabenhaut (groesstes plausibles "
@@ -477,7 +518,13 @@ if __name__ == "__main__":
         print("Eigen", k, round(v["n"]), [round(x) for x in v["schlag"]], [round(x) for x in v["schwenk"]])
     print("Kreuzungen", [(c["mode"], c["k"], round(c["n"])) for c in e["kreuz"]], "Abstand 2. Ordnung", round(e["abstand_2"], 2), "ok", e["ok"])
     s = R["spiel"]
-    print("Spiel", {k: (round(v, 3) if isinstance(v, float) else None) for k, v in s.items() if k != "Bd"})
+    print("Bohrung 01", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in s["bo"].items()})
+    for t in s["terms"]:
+        print(f"   {t[0]:50s} {t[1]:.3f} {t[2]}")
+    print(f"   Summe {s['s_ar']:.3f}, RSS {s['s_q']:.3f}, Gehaeuse {s['s_geh']:.3f}; g_n {s['g_n']:.3f} g_kr {s['g_kr']:.3f} g_d {s['g_d']:.3f}")
+    for t in s["tab"]:
+        print("   ", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in t.items()})
+    print("Spiel gewaehlt", s["d_wahl"], "Parameter", s["d_tip"], "ok", s["ok"])
     c = R["cont"]
     print("Containment", round(c["m3"] * 1e3, 1), "g r", round(c["r3"], 1), {k: {kk: round(vv, 2) for kk, vv in v.items()} for k, v in c["E"].items()},
           "Blech", round(c["cap_b"], 1), round(c["cap_3"], 1))

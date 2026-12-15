@@ -695,8 +695,11 @@ ROTOR_ADAPTER = dict(
                               # in der Wellenbohrung); Wand zu den Kopfsenkungen 1,5 mm (SLS-Mindestwand)
     # Senkung von vorn: Plattendicke + Zapfen - (Schraubenlaenge - Einschraubtiefe)
     bell_counterbore_depth=None,   # wird unten aus Schraubenlaenge und Einschraubtiefe berechnet
-    magnet_d=2.1,             # mm, Tasche fuer Drehzahlmagnet Ø2 x 2 (Hall-Sensor)
-    magnet_depth=2.0,
+    # Rev. 11 (Entscheidung D3): 2 gleiche Magnete Ø2 x 2 gegenueber im Ring, gleicher Pol nach aussen
+    # (zum Sensor), unipolarer Hall-Sensor, 2 Impulse je Umdrehung. Tasche Ø2,0 x 2,2 (Magnet 0,2 hinter der
+    # Stirn, Kleber); nach dem SLS-Druck mit Bohrer 2,05 aufreiben (HALL_MAGNET)
+    magnet_d=2.0,             # mm, Tasche fuer Drehzahlmagnet Ø2 x 2 (Rev. 10: 2,1)
+    magnet_depth=2.2,         # mm (Rev. 10: 2,0)
     # Rev. 5: Kuehlluft-Austritt ueber die Taschen der Deckplatte (KUEHLUNG),
     # die 8 Mantelbohrungen von Rev. 3 entfallen
     # Erleichterung (Rev. 3): 3 Taschen von hinten in der Deckplatte
@@ -1466,7 +1469,27 @@ LAUFRAD = dict(
     m_korr_max_g=3.0,         # g, groesste Ausgleichsmasse (Harz/Klebeband innen im Mantel 05), ANNAHME
     kosten_eur_cm3=(0.4, 1.5),  # EUR/cm³ Teilevolumen, SLS PA12 Online-Fertiger, ANNAHME (kein Angebot)
     kosten_min_eur=30.0,      # EUR Mindestpreis je Teil, ANNAHME
+    # Rev. 11 Zusatz: Spitzendurchmesser aus der gemessenen Bohrung 01 festgelegt (_laufrad_rechnung.spitzenspiel;
+    # Pruefskript prueft, dass es der groesste Wert im 0,05-mm-Raster ist, der die Ziele erfuellt)
+    d_tip=148.45,             # mm, Spitzendurchmesser Laufrad 03 (Rev. 10 / Auslegung: D_TIP_BLADE = 148,50)
+    d_tip_raster=0.05,        # mm, Raster fuer die Festlegung
+    spiel_nom_ziel=0.70,      # mm, Ziel Spitzenspiel nominal (ca.)
+    spiel_min_ziel=0.44,      # mm, Ziel kleinstes Spitzenspiel (statistisch, RSS)
+    mess_bohrung=0.02,        # mm radial, Messunsicherheit Bohrung 01 (Messschieber; steifes Modul 0,05 mm/N), ANNAHME
+    sls_bohrung_schrumpf=0.10,  # mm im Ø, SLS-Bohrungen fallen 0,1-0,2 kleiner aus (HALL_MAGNET); fuer das Spiel
+                              # Zapfen 05 / Bohrung 03 (CAD 30,2 / 29,9) der kleine Wert = groesstes Spiel, ANNAHME
 )
+
+# Rev. 11 Zusatz: Bohrung des gedruckten Einlaufmoduls 01 auf Rotorhoehe gemessen, 3 Durchmesser je 60 Grad versetzt.
+# CAD-Soll 150,15 (DUCT_ID + FDM_BORE_COMP). Auswertung: Mittel + Ovalitaet (2-Wellen-Fit), Spitzenspiel-Budget.
+EINLAUF_BOHRUNG_MESSUNG = dict(
+    d=(149.8, 150.0, 149.9),  # mm
+    winkel_deg=(0.0, 60.0, 120.0),
+)
+# Schrumpfvorhalt fuer kuenftige Drucke der Kanalbohrung (Bericht 11/24.5): gemessen am Modul 01 fehlen 0,25 mm
+# im Durchmesser (Pruefring 10: 0,17). FDM_BORE_COMP bleibt 0,15, weil die freigegebenen Teile (01, 09, 10, 16, 17,
+# ...) unveraendert bleiben; neue Teile/Varianten der Kanalbohrung mit diesem Wert zeichnen.
+FDM_BORE_COMP_KUENFTIG = 0.25    # mm im Durchmesser
 
 SPINNER = dict(
     length=48.0,                  # mm, elliptische Nase (Halbachsen length / D_HUB/2)
@@ -2098,7 +2121,7 @@ def windkanal_verluste(q=Q_DESIGN, rho=RHO_LUFT):
 
 # Auswuchten (Kapitel 10): Guete nach ISO 21940-11, Ventilatoren ISO 14694
 # Rev. 10 Nachtrag: Hall-Magnet im Rotoradapter 05 - nur Rechnung fuer die Entscheidung vor der SLS-Bestellung
-# (scripts/_hallmagnet.py, Klaerungsliste D3). Teil 05 bleibt unveraendert.
+# (scripts/_hallmagnet.py, Klaerungsliste D3). Rev. 11: Variante A in 05 umgesetzt (D3 entschieden).
 HALL_MAGNET = dict(
     d=2.0, h=2.0,             # mm, Magnet Ø2 x 2 NdFeB (N35-N52), wie die heutigen Taschen
     rho=7.5,                  # g/cm3 NdFeB
@@ -2112,6 +2135,8 @@ HALL_MAGNET = dict(
                               #    Druck mit Bohrer 2,05 aufreiben. Wand zum Magnetring (r 26-30) im CAD 1,0 mm (SLS-Mindestwand)
     sensor_bop_mt=12.0,       # mT, groesster Schaltpunkt DRV5023 (Variante FA, Datenblatt); Sensor unipolar (Suedpol)
     pocket_extra_h=0.2,       # mm, Tasche tiefer als der Magnet (Kleber, Magnet bleibt hinter der Stirn)
+    anzahl=2,                 # Rev. 11 (D3): 2 Magnete gegenueber, gleicher Pol nach aussen
+    impulse_je_u=2,           # Hinweis fuer die Firmware: Impulse pro Umdrehung = 2 (dort einstellbar halten)
 )
 
 BALANCING = dict(

@@ -34,7 +34,7 @@ NB = P.NABE
 FAST = P.FASTENER_M3
 SC = P.SPIGOT_COVER
 R_HUB = P.D_HUB / 2.0
-R_TIP = P.D_TIP_BLADE / 2.0
+R_TIP = LR["d_tip"] / 2.0         # Rev. 11 Zusatz: aus der gemessenen Bohrung 01 (Auslegung D_TIP_BLADE 148,5)
 R_SPIGOT = R_HUB - P.SPINNER["wall"] - SC["clearance_dia"] / 2.0
 
 

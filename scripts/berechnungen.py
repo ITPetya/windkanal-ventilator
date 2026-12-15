@@ -1739,22 +1739,47 @@ def build(R):
              "im Drehzahlbereich; sie sind schwach erregt und werden durchfahren. Inbetriebnahme: Hochlauf langsam, ADXL345 "
              "beobachten; bei Ausschlag die Drehzahl dort nicht stationaer fahren.")
     sp = LRR["spiel"]
-    Bd_ = sp["Bd"]
-    k.nachweis("Spitzenspiel mit SLS-Toleranz und Kriechen", "Bleibt das Spitzenspiel mit den Toleranzen des einteiligen "
-               "Laufrads und dem Kriechen des PA12 bei Betriebstemperatur erhalten?") \
-        .g('delta_"Geh"', Bd_["worst"], "mm", "Kap. 9, Gehaeuseseite arithmetisch", 2) \
-        .g('t_"SLS"', sp["sls"], "mm", "Spitzenradius ±0,1 (Pruefstueck 13)", 2) \
-        .g('e', sp["ecc"], "mm", "Schaufelkranz zur Bohrung", 2) \
+    Bd_, bo_ = sp["Bd"], sp["bo"]
+    k.tabelle("Spitzenspiel: Beitraege mit der gemessenen Bohrung 01 (radial)", ["Beitrag", "Seite", "radial [mm]"],
+              [[t[0], t[2], f(t[1], 3)] for t in sp["terms"]]
+              + [["Summe arithmetisch / quadratisch (RSS)", "", f"{f(sp['s_ar'], 3)} / {f(sp['s_q'], 3)}"],
+                 ["Wachstum bei n kurz / Kriechen (Dauer) / Durchgehen", "Laufrad",
+                  f"{f(sp['g_n'], 3)} / {f(sp['g_kr'], 3)} / {f(sp['g_d'], 3)}"],
+                 ["Nahtwulst, falls nicht abgeschabt (Pruefring 10)", "Gehaeuse", f(Bd_["seam"], 3)]],
+              fuss="Bohrung 01 auf Rotorhoehe gemessen: " + " / ".join(f(x, 2) for x in bo_["d"])
+                   + " mm (je 60 Grad). Fit d(t) = D_0 + a cos 2t + b sin 2t: D_0 = " + f(bo_["D0"], 2) + ", Ovalitaet "
+                   + f(bo_["oval"], 3) + " mm (kleinster Ø " + f(bo_["d_min"], 3) + "). Spitzenradius ±0,1 aus Pruefstueck 13.")
+    k.tabelle("Spitzenspiel je Spitzendurchmesser (0,05-mm-Raster)",
+              ["d_Spitze [mm]", "nominal", "RSS", "arithm.", "Durchgehen", "Naht: RSS / arithm.", "Ziele erfuellt"],
+              [[f(t["d_tip"], 2), f(t["nom"], 3), f(t["rss"], 3), f(t["worst"], 3), f(t["worst_d"], 3),
+                f"{f(t['rss_seam'], 2)} / {f(t['worst_d_seam'], 2)}", "ja" if t["ok"] else "nein"] for t in sp["tab"]],
+              fuss="Ziele: kleinstes Spiel (RSS) >= " + f(LR_["spiel_min_ziel"], 2) + " mm, unguenstigster Fall beim Durchgehen "
+                   "> 0 (Nahtwulst abgeschabt), nominal ca. " + f(LR_["spiel_nom_ziel"], 2) + " mm; gewaehlt der groesste "
+                   "Durchmesser, der alle Ziele erfuellt (kleinster Spaltverlust).")
+    k.nachweis("Spitzenspiel mit gemessener Bohrung 01, Festlegung des Spitzendurchmessers",
+               "Welcher Spitzendurchmesser des einteiligen Laufrads ergibt mit der gemessenen Bohrung, der SLS-Toleranz, dem "
+               "Rundlauf und dem Kriechen nominal ca. 0,7 mm und kleinstes Spiel >= 0,44 mm?") \
+        .g('D_0', bo_["D0"], "mm", "Bohrung 01 gemessen, Mittel", 2) \
+        .g('D_"min"', bo_["d_min"], "mm", "Ovalitaet aus 3 Durchmessern (Fit)", 3) \
+        .g('t_"SLS"', LR_["sls_tol"], "mm", "Spitzenradius ±0,1 (Pruefstueck 13)", 2) \
+        .g('s_"Zapfen"', (P.NABE["bore_d"] - LR_["sls_bohrung_schrumpf"] - (P.ROTOR_ADAPTER["hub_interface_d"]
+                                                                         - P.ROTOR_ADAPTER["bore_clearance"])), "mm",
+           "Spiel Zapfen 05 / Bohrung 03 im Ø", 2, annahme=("SLS-Bohrung 03 faellt 0,1 mm kleiner aus als gezeichnet (30,2 -> 30,1)",
+                                                         "untere Grenze der ueblichen 0,1-0,2 mm: groesstes Spiel, ungunstig",
+                                                         "Bohrung 03 und Zapfen 05 beim Wareneingang messen")) \
         .g('E_"Kriech"', LR_["e_kriech_mpa"], "MPa", "", 0, annahme=("Kriechmodul PA12 bei 40 °C, 1000 h, niedrige Spannung 500 MPa (ca. 30 % von E)", "kein Datenblattwert fuer SLS-PA12 gefunden; vorsichtig", "Spitzendurchmesser nach 10 h Betrieb nachmessen")) \
-        .such("Wachstum (elastisch, Kriechen), δ_min, δ_RSS") \
-        .formel('Delta r = integral sigma(r)/E d r + sigma_"Nabe" r_"N"/E , quad delta_"min" = delta_"Geh" - t - e - Delta r', "Roark") \
-        .ein(f'Delta r = {v(sp["g_n"], 3, "mm")} "(n, kurz)" ; {v(sp["g_kr"], 3, "mm")} "(n, Kriechen)" ; {v(sp["g_d"], 3, "mm")} "(Durchgehen)"') \
-        .erg(f'delta_"min" = {v(sp["worst"], 2, "mm")} , quad "mit Naht" {v(sp["worst_seam"], 2, "mm")} , quad "Durchgehen + Naht" {v(sp["worst_d_seam"], 2, "mm")} , quad delta_"RSS" = {v(sp["rss"], 2, "mm")}') \
-        .bew("kein Anstreifen (> 0) im unguenstigsten Fall; RSS >= 0,40 mm", sp["frei"] and sp["rss"] >= 0.40,
-             f"Die Zielwerte aus Kap. 9 (arithmetisch >= 0,40, mit Naht >= 0,20 mm) werden mit den Laufradtoleranzen nicht "
-             f"mehr erreicht ({f(sp['worst'], 2)} / {f(sp['worst_seam'], 2)} mm). Mit gemessenem Spitzendurchmesser "
-             f"(Wareneingang) {f(sp['worst_mess'], 2)} / {f(sp['worst_mess_seam'], 2)} mm. Nahtwulst abschaben; Entscheidung "
-             f"Klaerungsliste D12.")
+        .such("Spitzendurchmesser d_Sp, Spiel nominal, kleinstes Spiel (RSS, arithmetisch)") \
+        .formel('delta_"nom" = (D_0 - d_"Sp")/2 , quad delta_"RSS" = delta_"nom" - Delta r_"Kriech" - sqrt(sum t_i^2) , quad '
+                'delta_"min" = delta_"nom" - Delta r - sum t_i', "Gross") \
+        .ein(f'd_"Sp" = {v(sp["d_tip"], 2, "mm")} , quad sum t_i = {v(sp["s_ar"], 3, "mm")} , quad sqrt(sum t_i^2) = {v(sp["s_q"], 3, "mm")}') \
+        .erg(f'delta_"nom" = {v(sp["nom"], 3, "mm")} , quad delta_"RSS" = {v(sp["rss"], 3, "mm")} , quad delta_"min" = {v(sp["worst"], 2, "mm")} , quad "Durchgehen" {v(sp["worst_d"], 2, "mm")}') \
+        .bew(f"RSS >= {f(LR_['spiel_min_ziel'], 2)} mm, unguenstigster Fall > 0, groesster Durchmesser im Raster",
+             sp["ok"] and sp["d_wahl"] is not None and abs(sp["d_wahl"] - sp["d_tip"]) < 1e-6,
+             f"Festgelegt d_Sp = {f(sp['d_tip'], 2)} mm (Auslegung bisher {f(P.D_TIP_BLADE, 2)}: RSS {f(sp['auslegung']['rss'], 3)} mm, "
+             f"Ziel verfehlt). Nur die Gehaeusebeitraege (vergleichbar mit Kap. 9): {f(sp['geh'], 2)} mm. Mit stehen gebliebenem "
+             f"Nahtwulst arithmetisch {f(sp['worst_d_seam'], 2)} mm: Wulst in 01 abschaben ist Pflicht, Fuehlerlehre 0,20 mm "
+             f"muss bei der Inbetriebnahme ueberall durchgehen. Schrumpfvorhalt fuer kuenftige Drucke der Kanalbohrung: "
+             f"{f(bo_['comp_neu'], 2)} mm statt {f(P.FDM_BORE_COMP, 2)} mm im Ø (Bericht 24.5).")
     ct = LRR["cont"]
     k.tabelle("Containment: Bruchstuecke des einteiligen Laufrads (Blech 1,0 mm, Durchstanzen d = 10 mm: "
               + f(ct["cap_b"], 1) + " J)", ["Bruchstueck", "m [g]", "E bei 1,2 n [J]", "E Durchgehen [J]", "Faktor 1,2 n / Durchgehen"], [

@@ -36,15 +36,16 @@ unten in Abschnitt G. Freigegebene Teile waren davon nicht betroffen.
 |---|---|---|
 | D1 | Hand-Auslass (Diffusor) mit Flansch nach FLANGE_DIFFUSOR | 14 Klemmring Diffusor, 16 Aderkrone Diffusor |
 | D2 | **Erledigt (Rev. 11): Laufrad einteilig.** Prüfstück 13 (SLS PA12, Xometry): seitliches Spiel gesamt Nut 1/2/3 am geschlossenen Ende 0,10/0,15/0,18, am offenen Ende 0,33/0,40/0,38 mm (Streuung ±0,1 mm, Nut trichterförmig, Fuß kippelt); die Plattform lässt sich am offenen Ende mit viel Kraft 1,2–1,3 mm herausziehen (Nutlippen verformen sich), die Fliehkraft (ca. 80 N je Schaufel) übersteigt das, das Spitzenspiel 0,75 mm wäre aufgebraucht. Entscheidung: Nabe und Schaufeln als ein SLS-Teil, **03 Laufrad** (neu), 04 entfällt, 12/13 bleiben als Lehre (Bericht 24, Berechnungen Kap. 18). | 03 Laufrad (SLS) |
-| D3 | Stufe 2 Drehzahlmessung: Lage der Hall-Magnete. **Vor der SLS-Bestellung entscheiden.** Gerechnet (Rev. 10, Bericht 22.2): **Empfehlung 2 Magnete Ø2 x 2 gegenüber im Magnetring von 05** (r 28 mm, vor der Hall-Tasche in 06A bei r 27,1), gleich gepolt (Südpol zum Sensor), 2 Pulse je Umdrehung; Restunwucht 0,14 g·mm = 5 % von G 6.3. Taschen Ø2,0 x 2,2 mm im CAD (heute Ø2,1 x 2,0), nach dem Druck mit 2,05 aufreiben, Wand zum Ring 1,0 mm. 1 Magnet nahe der Achse (r 5): 0,25 g·mm, braucht aber einen Sensor auf r 5 - dort ist keiner möglich, vor dem Rotoradapter liegen Nabe und Spinner, dahinter der Motor (Tasche in 06A bei r 27,1). Die Nabe 03 braucht dann keine Taschen. Magnete vor dem Auswuchten einkleben. | 03 Nabe (keine Taschen), 05 Rotoradapter (Taschenmaß), Firmware (2 Pulse/U) |
+| D3 | **Erledigt (Rev. 11): 2 gleiche Magnete Ø2 x 2 gegenüber im Rotoradapter 05**, Taschen Ø2,0 x 2,2 mm im CAD (nach dem Druck mit 2,05 aufreiben, Wand zum Ring 1,0 mm). Polung: beide mit demselben Pol nach außen (Südpol zum Sensor), unipolarer Hall-Sensor (DRV5023), **2 Impulse pro Umdrehung**. Hinweis für die Firmware: Impulse pro Umdrehung = 2, einstellbar halten (`HALL_MAGNET["impulse_je_u"]`). Montageanleitung Schritt 13, Bericht 22.2. Das Laufrad 03 hat keine Magnettaschen. | 05 Rotoradapter, Firmware (Einstellwert) |
 | D4 | Klopftest am montierten Ventilator | 18 Dämpfer |
 | D5 | Containmentblech: Material (S235JR geölt/lackiert oder verzinkt) | H1 |
 | D6 | Handteile Einlauf, Kammer, Düse neu als Volumenkörper (STEP und STL aus dem Bauteil, nicht aus der Zeichnung) exportieren; Messstrecke, Auslass, Versuchskammer zeichnen | Windkanal |
 | D7 | Fußplatte 21 und Prüfteil 30 als gedruckt bestätigen | Bauteilstatus |
-| D8 | Glockenschrauben: Einschraubtiefe 7,0 mm (2,3 d, 1 mm Reserve zum 8-mm-Gewindegrund) bestätigen oder 7,5 mm (2,5 d, Reserve 0,5 mm) wählen | 05 Rotoradapter (nur Senkungstiefe) |
-| D9 | Flash-Anschluss / Reverse-Schalter: Zugang nur vor dem Einbau oder bei abgenommenem Laufrad (Fenster in 07 sind nicht möglich, Bericht 21.3) – so akzeptiert? | 05, 07 |
+| D8 | **Erledigt (Rev. 11): Einschraubtiefe 7,0 mm bestätigt** (ISO 4762 M3 x 16, 2,3 d, 1 mm Reserve zum 8-mm-Gewindegrund; Senkung 6,0 mm). | 05 Rotoradapter |
+| D9 | **Erledigt (Rev. 11): akzeptiert.** Flash-Anschluss und Reverse-Schalter sind nur bei zerlegtem Ventilator zugänglich (Laufrad ab); nichts wird verklebt, damit das Zerlegen möglich bleibt. | 05, 07 |
 | D10 | Dichtnut mit 45-Grad-Dach (Variante, `varianten/dichtnut_dach/`): für die eigene Aderkrone 16 (noch nicht gedruckt) übernehmen? Gestutztes Dach, Brücke 3,5 statt 5,5 mm, dichtet (Bericht 22.1). Teil 01 bleibt freigegeben mit flacher Nut. | 16 Aderkrone Diffusor |
-| D12 | Rev. 11 Spitzenspiel mit dem einteiligen Laufrad: Mit SLS ±0,1 mm am Spitzenradius, 0,05 mm Lage zur Bohrung und Kriechen (0,06 mm) bleiben arithmetisch 0,23 mm, mit Nahtwulst 0,06 mm, beim Durchgehen mit Wulst 0,03 mm (kein Anstreifen); quadratisch 0,46 mm. Die Zielwerte aus Kap. 9 (≥ 0,40 / ≥ 0,20 mm) werden arithmetisch nicht erreicht. Vorschlag: so lassen, Spitzendurchmesser beim Wareneingang messen (dann 0,31 / 0,14 mm), Nahtwulst abschaben, Fühlerlehre 0,50 mm bei der Inbetriebnahme. Alternative: Spitzendurchmesser 0,1 mm kleiner (Spalt 0,85 mm, etwas weniger Druck). | 03 Laufrad, 01 |
+| D12 | **Erledigt (Rev. 11): Spitzendurchmesser 148,45 mm** aus der gemessenen Bohrung 01 auf Rotorhöhe (149,8 / 150,0 / 149,9 mm je 60 Grad, Mittel 149,90, Ovalität 0,23 mm aus dem Fit; Soll im CAD 150,15). Budget mit Ovalität, Achslage 0,15, Messunsicherheit, SLS ±0,1 am Spitzenradius, Rundlauf (Kranz 0,05, Zapfen 05 in Bohrung 03 0,10, Welle 0,025) und Kriechen 0,06: nominal **0,725 mm**, kleinstes Spiel statistisch **0,44 mm**, arithmetisch 0,16 mm (Durchgehen 0,14). 148,50 verfehlt das Ziel (RSS 0,42). Nahtwulst in 01 abschaben ist Pflicht (sonst arithmetisch −0,04 mm). Schrumpfvorhalt für künftige Drucke der Kanalbohrung 0,25 statt 0,15 mm (Bericht 24.5, D13). | 03 Laufrad, 01 |
+| D13 | Schrumpfvorhalt der Kanalbohrung: gemessen am gedruckten 01 fehlen 0,25 mm im Durchmesser (Prüfring 10: 0,17). `FDM_BORE_COMP` bleibt 0,15, weil freigegebene Teile unverändert bleiben; 06A ist freigegeben (Platte 16) und bleibt bei 0,15; für das zurückgezogene 06B (Überarbeitung) und künftige Teile mit Kanalbohrung 0,25 übernehmen (`FDM_BORE_COMP_KUENFTIG`)? | 06B, künftige Kanalteile |
 | D11 | Rev. 11: 06 geteilt in 06A/06B (stützfrei). Zentrierung über die eingelegte Hülse 06D in beiden Naben (beide Fügeflächen liegen auf dem Bett, ein angeformter Bund geht nicht); am Mantel Dichtring + 6 Schraubenaugen statt Vollflansch, Masse 06A + 06B wie bisher 06. Der Motorsitz liegt vorn in der Nabe und damit in 06A, nicht im Heckstück. So freigeben (Platte neu) oder Änderung? | 06A, 06B, 06D |
 
 ## E. Was fehlt bis zur SLS-Bestellung 03 / 05
@@ -52,17 +53,18 @@ unten in Abschnitt G. Freigegebene Teile waren davon nicht betroffen.
 | Teil | Stand | Fehlt noch | Wer / wie |
 |---|---|---|---|
 | 12 / 13 Prüfstücke | geliefert und geprüft (D2) | nichts; bleiben als Lehre (Ergebnis: Schwalbenschwanz in SLS PA12 ungeeignet) | – |
-| 03 Laufrad (Rev. 11, einteilig) | konstruiert, Nachweise gerechnet (Kap. 18) | **D12** Spitzenspiel; **D3** Magnete (in 05, Laufrad ohne Taschen); Bauraum 148,5 mm: Fertiger mit Bauraum > 150 mm (Xometry SLS ca. 330 x 330 mm); Sofortangebot mit der STEP-Datei; dann freigeben | nach D3, D12 |
-| 05 Rotoradapter | konstruiert (Rev. 10: M3 x 16, 7,0 mm) | **D8** Einschraubtiefe 7,0 oder 7,5 mm; **D3** Taschenmaß Ø2,0 x 2,2 umsetzen (heute Ø2,1 x 2,0); **D9** Zugang Flash/Reverse bestätigen; dann freigeben | Entscheidungen D3, D8, D9 |
-| alle | | nach den Entscheidungen `generate_all.py`, Prüfskript ohne Fehler, Freigabe (`scripts/druckfreigabe.py`), Angebot PA12 nach ISO 2768-f mit den STEP-Dateien; Bauraum 05 <= 100 mm, 03 <= 330 mm (geprüft) | |
+| 03 Laufrad (Rev. 11, einteilig) | bestellbereit: Spitzendurchmesser 148,45 (D12), STEP und Bestellnotiz in `bestellung_sls/` | Freigabe; Sofortangebot mit der STEP-Datei (Bauraum > 150 mm, Xometry SLS ca. 330 x 330 mm) | Nutzer |
+| 05 Rotoradapter | bestellbereit: D3 (Taschen Ø2,0 x 2,2), D8 (7,0 mm), D9 (akzeptiert) umgesetzt; STEP und Bestellnotiz in `bestellung_sls/` | Freigabe; Angebot zusammen mit 03 | Nutzer |
+| alle | `generate_all.py`, Prüfskript ohne Fehler | Freigabe (`scripts/druckfreigabe.py`), Angebot PA12 nach ISO 2768-f, kein Vapor Smoothing; Bauraum 05 <= 100 mm, 03 <= 330 mm (geprüft) | |
 
-Reihenfolge: D3, D8, D9, D12 entscheiden -> 03, 05 erzeugen, prüfen, freigeben -> bestellen.
+Reihenfolge: D3, D8, D9, D12 entschieden (Rev. 11) -> 03, 05 erzeugt und geprüft -> freigeben -> bestellen.
 
 ## F. Wer was danach macht
 
 - A3, B5a, B6a, C2a–C2c: Werte eintragen (`params/parameters.py`), `python scripts/generate_all.py`; danach Freigabe von 07, 22 (bzw. 40), 23, 28 und Bestellung SLS 03, 05.
 - B1: nach dem Druck von Platte 15 `INLET["panel_t"]` setzen.
-- D3, D8, D9, D12: vor der SLS-Bestellung (Übersicht Abschnitt E).
+- SLS 03, 05: freigeben und bestellen (`bestellung_sls/BESTELLNOTIZ.md`); beim Wareneingang Spitzendurchmesser 03, Bohrung 03 und Zapfen 05 messen.
+- Firmware: Drehzahl aus dem Hall-Sensor mit Impulse pro Umdrehung = 2 (einstellbar, D3).
 
 ## G. Erledigt (Rev. 10, gemessen 14.12.2026)
 

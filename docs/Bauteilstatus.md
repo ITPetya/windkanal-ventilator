@@ -28,14 +28,14 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 |---|---|---|---|
 | 01 | Einlaufmodul | gedruckt | Platte 10, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 02 | Spinner | gedruckt | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 03 | Laufrad (SLS, Rev. 11 einteilig: Nabe + 9 Schaufeln) | konstruiert | ersetzt Nabe 03 und Schaufeln 04 (Befund Prüfstück 13, Klärungsliste D2); wartet auf D3, D12; nicht bestellt |
+| 03 | Laufrad (SLS, Rev. 11 einteilig: Nabe + 9 Schaufeln) | bestellbereit | ersetzt Nabe 03 und Schaufeln 04 (Befund Prüfstück 13, Klärungsliste D2); Spitzendurchmesser 148,45 aus der gemessenen Bohrung 01 (D12); STEP und Bestellnotiz in `bestellung_sls/`; nicht freigegeben, nicht bestellt |
 | 04 | Schaufel Rotor x 9 (SLS) | entfällt | Rev. 11: im Laufrad 03 aufgegangen |
-| 05 | Rotoradapter (SLS) | konstruiert | Rev. 10: Gewindetiefe Glocke gemessen 8 mm, jetzt ISO 4762 M3 x 16 mit 7,0 mm Einschraubtiefe (Senkung 6,0 mm); wartet auf Entscheidung D8 (7,0 oder 7,5 mm) und Prüfstück 13 (SLS-Bestellung mit 03, 04) |
+| 05 | Rotoradapter (SLS) | bestellbereit | ISO 4762 M3 x 16 mit 7,0 mm Einschraubtiefe (D8 bestätigt, Senkung 6,0 mm); Rev. 11: 2 Magnettaschen Ø2,0 x 2,2 gegenüber (D3), Zugang Flash/Reverse nur zerlegt (D9); STEP und Bestellnotiz in `bestellung_sls/`; nicht freigegeben, nicht bestellt |
 | 06 | Stator-Heckmodul (bis Rev. 10) | zurückgezogen | Platte 11 (zurückgezogen), freigegeben 14.12.2026, **Freigabe am 15.12.2026 zurückgezogen, nicht gedruckt** (Nabe und Leitschaufel-Unterkanten brauchten Stützen); Dateien unter `druckfreigabe/_zurueckgezogen/Platte_11/`. Ersetzt durch 06A-06D |
 | 06A | Statorstück (Rev. 11) | freigegeben | Platte 16, freigegeben 15.12.2026 (kein offener Messwert; Insel- und Überhangprüfung ohne Fundstelle); Vorderflansch, Mantel, Leitrad, vorderer Nabenteil mit Motorsitz, vordere Ständeraugen, ADXL-Sockel; Druck Trennfläche unten, ohne Stützen (Inselprüfung 0 Fundstellen) |
 | 06B | Heckstück (Rev. 11) | konstruiert | Platte 17 am 15.12.2026 freigegeben und am selben Abend zurückgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter Unterseite frei zwischen Nabe und Mantel, Gitterflansch-Kegel mit geschlossenem Hohlraum; Dateien unter `druckfreigabe/_zurueckgezogen/Platte_17/`; Mantel, Gitterflansch auf 45-Grad-Kegel, Kabelstrebe, Hutzen, hinterer Nabenteil (Heckkegel-Bund), hintere Ständeraugen; Druck Trennfläche unten, ohne Stützen |
 | 06D | Zentrierhülse Nabe (Rev. 11) | freigegeben | Platte 16, freigegeben 15.12.2026 (kein offener Messwert; Insel- und Überhangprüfung ohne Fundstelle); in den Senkungen beider Naben |
-| 07 | Motoradapter | konstruiert | Rev. 10: Gewindetiefe Grundplatte 4 mm (M3 x 12 greift 3 mm), Teil unverändert; Flash/Reverse sitzen am Mantel im drehenden Nabenmantel, Fenster in 07 nicht möglich (D9); kann nach Bestätigung von D9 freigegeben werden |
+| 07 | Motoradapter | konstruiert | Rev. 10: Gewindetiefe Grundplatte 4 mm (M3 x 12 greift 3 mm), Teil unverändert; Flash/Reverse sitzen am Mantel im drehenden Nabenmantel, Fenster in 07 nicht möglich (D9); D9 bestätigt (Rev. 11: Zugang nur zerlegt), kann freigegeben werden |
 | 08 | Heckkegel | gedruckt | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 09 | Schutzgitter | gedruckt | PLA |
 | 10 | Prüfring Gehäusebohrung | gedruckt | vermessen, Schrumpfvorhalt +0,15 mm umgesetzt |

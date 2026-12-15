@@ -138,8 +138,11 @@ Alle anderen FDM-Teile, auch 06A-06D: keine Insel, kein Ueberhang ueber
 SLS-Teile (03 Laufrad, 05 Rotoradapter; 12, 13 geliefert) werden beim
 Dienstleister ohne Stuetzstruktur gedruckt, Ausrichtung beliebig.
 Rev. 11: Das Laufrad 03 ist einteilig (Nabe + 9 Schaufeln, Huelle
-148,5 x 148,5 x 39 mm, Bauraum des Fertigers > 150 mm noetig) und wird
+148,45 x 148,45 x 39 mm, Bauraum des Fertigers > 150 mm noetig) und wird
 **ohne Vapor Smoothing** bestellt (Spitzendurchmesser und Hinterkanten).
+Bestellunterlagen (STEP 03, 05, Bestellnotiz mit kritischen Massen):
+`bestellung_sls/`. Kanalbohrungen kuenftiger FDM-Teile: Schrumpfvorhalt
+0,25 mm (gemessen an 01, Auslegungsbericht 24.5).
 Schaufel-Hinterkante 1,0 mm (SLS-Mindestwand), runde Profilnase.
 Laufrad und Rotoradapter haben Erleichterungstaschen, die zur Rueckseite
 offen sind: beim Dienstleister "Entpulvern mit Druckluft" angeben.

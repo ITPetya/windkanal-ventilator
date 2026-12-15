@@ -351,9 +351,13 @@ def rev10_nachtrag(check):
               f"von G 6.3 ({h['u_zul'][6.3]:.2f}), {v_['anteil_g25']*100:5.1f} % von G 2.5; {v_['pulse']} Puls/U; "
               f"Sensor {'passt (06A, r 27,1)' if v_['sensor_ok'] else 'nicht moeglich (Tasche in 06A bei r 27,1)'}")
     A = h["var"]["A"]
-    check("Hall-Magnet (Empfehlung, nicht umgesetzt): 2 Magnete Ø2 x 2 gegenueber, Restunwucht <= 10 % von G 6.3, "
+    RA_, HMp = P.ROTOR_ADAPTER, P.HALL_MAGNET
+    check("Hall-Magnet (Rev. 11, D3 umgesetzt in 05): 2 Magnete Ø2 x 2 gegenueber, gleicher Pol nach aussen, "
+          "2 Impulse/U; Taschen im CAD Ø2,0 x 2,2; Restunwucht <= 10 % von G 6.3, "
           "Tasche mit >= 1,0 mm Wand zum Magnetring, Feld am Sensor >= 2 x Schaltpunkt",
-          A["anteil_g63"] <= 0.10 and h["wall"] >= P.PRINT_SLS["min_wall"] - 1e-9 and h["b_mt"] >= 2 * P.HALL_MAGNET["sensor_bop_mt"],
+          A["anteil_g63"] <= 0.10 and h["wall"] >= P.PRINT_SLS["min_wall"] - 1e-9 and h["b_mt"] >= 2 * HMp["sensor_bop_mt"]
+          and abs(RA_["magnet_d"] - h["tasche"][0]) < 1e-9 and abs(RA_["magnet_depth"] - h["tasche"][1]) < 1e-9
+          and HMp["anzahl"] == 2 and HMp["impulse_je_u"] == HMp["anzahl"],
           f"(U {A['u_ges']:.2f} g mm = {A['anteil_g63']*100:.1f} %; Tasche Ø{h['tasche'][0]:.1f} x {h['tasche'][1]:.1f}, "
           f"Wand {h['wall']:.2f} mm; Feld ca. {h['b_mt']:.0f} mT bei {h['gap'] + 0.5:.1f} mm)")
     return dict(dichtnut=vr, hall=h)
@@ -393,6 +397,23 @@ def laufrad_rev11(check):
           max(kv) <= 0.1, "(" + " / ".join(f"{x:.3f}" for x in kv) + " mm)")
     for name, ok, det in R["checks"]:
         check("Rev. 11 " + name, ok, det)
+    import re as _re
+    from scripts import bestellung_sls as BS
+    from scripts._geom_utils import part_filename_stem as _stem
+
+    def _norm(pth):
+        return _re.sub(r"FILE_NAME\([^;]*;", "", pth.read_text(encoding="latin1"), flags=_re.S) if pth.exists() else None
+    gleich = []
+    for p_ in BS.teile():
+        nm = f"{_stem(p_)}.step"
+        a_, b_ = _norm(ROOT_DIR / "out" / "parts" / nm), _norm(BS.OUT / nm)
+        gleich.append(a_ is not None and a_ == b_)
+    nt = (BS.OUT / "BESTELLNOTIZ.md").read_text(encoding="utf-8") if (BS.OUT / "BESTELLNOTIZ.md").exists() else ""
+    check("Rev. 11 Bestellordner bestellung_sls/: STEP 03 und 05 gleich out/parts, Notiz mit PA12, ohne Vapor Smoothing, "
+          "ISO 2768-f, Stueckzahl und Spitzendurchmesser",
+          all(gleich) and len(gleich) == 2 and "PA12" in nt and "kein Vapor Smoothing" in nt
+          and P.TOLERANCE_CLASS_SLS_SLA in nt and f"Ø{P.LAUFRAD['d_tip']:.2f}" in nt and "nicht bestellt" in nt,
+          f"({sum(gleich)}/2 STEP gleich, Notiz {len(nt)} Zeichen)")
     g = P.NABE
     check("Rev. 11 Laufrad Entpulverung: 9 Taschen nach hinten offen, Restwand Bohrung >= 1,5 mm, Haut >= 3 mm",
           g["pocket_wall_bore"] >= 1.5 and P.LAUFRAD["skin"] >= 3.0,
@@ -634,11 +655,13 @@ def main():
     print("  entlang der Spitze: " + ", ".join(f"{a['pos']} {a['clearance']:.3f}"
                                            for a in clr["along_tip"]))
     tol = 0.02
-    soll_cad = P.TIP_CLEARANCE + P.FDM_BORE_COMP / 2.0   # CAD-Bohrung um die Schrumpfung vorgehalten
-    check("Spitzenspiel an allen Schaufeln = Soll + Schrumpfvorhalt +- 0,02 mm (CAD)",
+    # Rev. 11 Zusatz: Spitzendurchmesser des Laufrads aus der gemessenen Bohrung 01 (LAUFRAD d_tip, Abschnitt 9b)
+    sp_soll = (P.DUCT_ID - P.LAUFRAD["d_tip"]) / 2.0
+    soll_cad = sp_soll + P.FDM_BORE_COMP / 2.0   # CAD-Bohrung um die Schrumpfung vorgehalten
+    check("Spitzenspiel an allen Schaufeln = Soll (Spitze Ø" + f"{P.LAUFRAD['d_tip']:.2f}" + ") + Schrumpfvorhalt +- 0,02 mm (CAD)",
           abs(clr["min"] - soll_cad) < tol and abs(clr["max"] - soll_cad) < tol,
-          f"(min {clr['min']:.3f} / max {clr['max']:.3f}, Soll {P.TIP_CLEARANCE} + {P.FDM_BORE_COMP / 2:.3f}"
-          f" -> gedruckt {clr['min'] - P.FDM_BORE_COMP / 2:.3f} mm)")
+          f"(min {clr['min']:.3f} / max {clr['max']:.3f}, Soll {sp_soll:.3f} + {P.FDM_BORE_COMP / 2:.3f}"
+          f" -> auf Nennbohrung 150 {clr['min'] - P.FDM_BORE_COMP / 2:.3f} mm)")
     sb_ = P.spitzenspiel_budget()
     print(f"  Pruefring 10 gemessen: Mittel {sb_['mean']:.2f} mm, Spanne {sb_['span']:.2f} mm; Vorhalt "
           f"{P.FDM_BORE_COMP:.2f} -> Rest {sb_['rest_comp']:+.3f} mm radial")
@@ -684,8 +707,8 @@ def main():
                    default=(1e9, ""))
     check("Rotierend gegen stehend (ohne Schaufelspitze): kleinster Abstand >= 1,0 mm",
           worst_ex[0] >= 1.0, f"({worst_ex[0]:.3f} mm, {worst_ex[1]})")
-    check("Schaufelspitze gegen Gehaeuse = Spitzenspiel (Vorgabe 0,75 mm + Schrumpfvorhalt im CAD)",
-          abs(worst[0] - P.TIP_CLEARANCE - P.FDM_BORE_COMP / 2.0) < 0.02 or worst[0] >= 1.0,
+    check("Schaufelspitze gegen Gehaeuse = Spitzenspiel (Spitze LAUFRAD d_tip + Schrumpfvorhalt im CAD)",
+          abs(worst[0] - (P.DUCT_ID - P.LAUFRAD["d_tip"]) / 2.0 - P.FDM_BORE_COMP / 2.0) < 0.02 or worst[0] >= 1.0,
           f"({worst[0]:.3f} mm)")
     del proj_ok
 

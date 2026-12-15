@@ -661,7 +661,13 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
       Taschen nach hinten offen, Anschluss 05/02 unveraendert. Nachweise
       Festigkeit (Gasgrenze, Durchgehen 8448 1/min), Unwucht, Eigenfrequenzen,
       Spitzenspiel mit SLS-Toleranz und Kriechen, Containment (Berechnungen
-      Kap. 18, Bericht 24). Offen: D12 Spitzenspiel. Nichts bestellt.
+      Kap. 18, Bericht 24). Nichts bestellt.
+- [x] Rev. 11 Zusatz: D3 (2 Magnete Ø2 x 2 gegenueber in 05, gleicher Pol nach
+      aussen, 2 Impulse/U - Firmware: einstellbar), D8 (7,0 mm), D9 (Zugang nur
+      zerlegt) umgesetzt. Bohrung 01 gemessen (149,8 / 150,0 / 149,9):
+      Spitzendurchmesser **148,45 mm** (nominal 0,725, kleinstes Spiel RSS 0,44 mm,
+      Bericht 24.5); Schrumpfvorhalt kuenftig 0,25 mm. 03 und 05 bestellbereit in
+      `bestellung_sls/` (STEP + Bestellnotiz); nicht freigegeben, nicht bestellt.
 
 - [x] Rev. 11: Stator-Heckmodul 06 (Platte 11, nicht gedruckt) zurueckgezogen und
       in **06A Statorstueck** und **06B Heckstueck** geteilt, beide stuetzfrei mit

@@ -37,6 +37,7 @@ def main():
             f.unlink()
 
     run(SCRIPTS / "assembly.py")
+    run(SCRIPTS / "bestellung_sls.py")          # bestellung_sls/: STEP 03, 05 + Bestellnotiz (Rev. 11)
     run(SCRIPTS / "adapter_export.py")          # adapter/: STL (OpenSCAD, falls vorhanden), STEP, Abschaetzung
     run(SCRIPTS / "warnschild_pdf.py")          # docs/pdf/Warnschild_Berstgefahr.pdf
     run(SCRIPTS / "manschette_schablone.py")    # docs/pdf/Manschette_Schablone.pdf (Rev. 10)

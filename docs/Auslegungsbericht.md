@@ -819,7 +819,10 @@ Spitze eben statt zylindrisch beschnitten war).
   (`bore_r_cad`); im CAD misst das Spitzenspiel 0,825 mm, gedruckt
   erwartet 0,75 mm. Restfehler des Vorhalts −0,008 mm radial.
   Einsatz-, Schrauben- und Stiftbohrungen bleiben nominal (dort sind
-  andere Effekte massgebend, Pruefkoerper 11). Der Aussendurchmesser
+  andere Effekte massgebend, Pruefkoerper 11). **Rev. 11:** Am gedruckten
+  Einlaufmodul 01 fehlen auf Rotorhoehe 0,25 mm (gemessen 149,90); fuer
+  kuenftige Drucke gilt 0,25 mm (Abschnitt 24.5, `FDM_BORE_COMP_KUENFTIG`).
+  Der Aussendurchmesser
   (Zentrierlehre 19, `FDM_SHAFT_COMP`) ist nicht gemessen: ANNAHME 0.
 - **Ist die Spanne Unrundheit?** Der lose Ring (Wand 3,975 mm, Hoehe 15 mm,
   R 77 mm, PETG E = 1800 MPa ANNAHME) gibt bei einer Einzelkraft um
@@ -2031,7 +2034,9 @@ unipolar), 2 Pulse je Umdrehung (die Firmware zählt 2 Pulse/U). Taschen im CAD 
 1,0 mm (SLS-Mindestwand). Der Magnet bleibt 0,2 mm hinter der Stirn, Abstand zum Sensor
 1,7 mm, Feld ca. 37 mT (Schaltpunkt ≤ 12 mT). Magnete vor dem Auswuchten
 (Montageanleitung Abschnitt 5) einkleben; das Auswuchten gleicht dann auch die Reststreuung aus. Die Nabe 03
-braucht keine Taschen. Nicht umgesetzt; Entscheidung D3.
+braucht keine Taschen. **Rev. 11: so umgesetzt (D3).** Beide Magnete mit demselben Pol nach außen, 2 Impulse pro
+Umdrehung; Hinweis für die Firmware: Impulse pro Umdrehung = 2, als Einstellwert führen. D8 (7,0 mm) bestätigt,
+D9 (Zugang nur zerlegt) akzeptiert.
 
 **22.3 Weg zur SLS-Bestellung.** Übersicht in der Klärungsliste, Abschnitt E: 12/13 liefern, D2 eintragen;
 D3, D8, D9 entscheiden; 03, 04, 05 erzeugen, prüfen, freigeben, bestellen.
@@ -2110,7 +2115,7 @@ nicht brauchbar. 12 und 13 bleiben als Lehre; ihre Geometrie liegt in `scripts/_
 
 **24.2 Konstruktion.** Nabe und 9 Schaufeln sind ein SLS-Teil (`scripts/03_laufrad.py`, Geometrie
 `scripts/_laufrad.py`). Das Schaufelblatt ist unverändert (5 Auslegungsschnitte, Spitze auf dem Zylinder
-r 74,25). An der Wurzel sitzt eine Kehle r 2 mm, gebaut als Regelfläche aus versetzten Profilschnitten (der
+r 74,225, Ø148,45 nach 24.5). An der Wurzel sitzt eine Kehle r 2 mm, gebaut als Regelfläche aus versetzten Profilschnitten (der
 CAD-Verrundungsbefehl liefert an Loft und Zylinder keinen gültigen Körper); am oberen Kehlenrand geht sie mit
 höchstens 0,06 mm Versatz ins Blatt über. Die Nabe behält Bohrung, Spinnerbund mit 3 radialen Einsätzen und
 3 axiale Einsätze für den Rotoradapter 05 an derselben Stelle; 05 und 02 bleiben unverändert. Unter jeder Schaufel
@@ -2130,12 +2135,10 @@ Gasgrenze 5683 (Leerlauf bei der größten Gasstellung im Normalbetrieb), 1,2 n 
 | Unwucht aus SLS-Streuung | ca. 31 g·mm = 14 x zulässig (G 6.3); Ausgleich 1,1 g bei r 28,5 | Auswuchten Pflicht, Ausgleich ≤ 3 g |
 | 1. Schlag / 1. Schwenk | 262 Hz stehend, 295 Hz bei n / 2420 Hz | ≥ 10 % über 2. Ordnung (min. 19 %) |
 | Kreuzungen (Campbell) | 13. Ordnung bei 1200 1/min, 4. bei 4200, 3. bei 6000 1/min | 13. nicht zwischen 0,5 n und Gasgrenze |
-| Spitzenspiel (SLS ±0,1, Lage 0,05, Kriechen 0,06 mm) | arithmetisch 0,23, mit Wulst 0,06, Durchgehen + Wulst 0,03; RSS 0,46 mm | kein Anstreifen; RSS ≥ 0,40 |
+| Spitzenspiel mit gemessener Bohrung 01 (24.5) | Spitze Ø148,45: nominal 0,725, RSS 0,44, arithmetisch 0,16 (Durchgehen 0,14) mm | RSS ≥ 0,44, kein Anstreifen, nominal ca. 0,7 |
 | Containment: Schaufel mit Nabenhaut (5,9 g) | 2,73 J bei 1,2 n, 4,47 J beim Durchgehen gegen 11,3 J | ≥ 2 / ≥ 1 |
 
-Die Zielwerte des Spitzenspiels aus Abschnitt 11 (arithmetisch ≥ 0,40, mit Wulst ≥ 0,20 mm) werden mit den
-Laufradtoleranzen nicht mehr erreicht. Angestreift wird aber auch im ungünstigsten Fall nicht. Entscheidung:
-Klärungsliste D12. Kriechen: Für SLS-PA12 wurde kein Kriechmodul gefunden; angesetzt ist 500 MPa bei 40 °C
+Spitzenspiel: siehe 24.5 (D12 erledigt). Kriechen: Für SLS-PA12 wurde kein Kriechmodul gefunden; angesetzt ist 500 MPa bei 40 °C
 (ANNAHME, ca. 30 % von E). Das Blatt wächst damit bei n um 0,06 mm, kurzzeitig um 0,02 mm.
 
 Containment: Ein Drittel des Laufrads (28,7 g) hätte bei 1,2 n 10,6 J, beim Durchgehen 17,4 J; das 1,0-mm-Blech
@@ -2145,3 +2148,47 @@ Bruchstück ist deshalb eine Schaufel, die mit der Haut über ihrer Tasche ausre
 
 **24.4 Kosten grob.** 84 cm³ SLS PA12: ca. 34 bis 126 EUR (ANNAHME 0,4 bis 1,5 EUR/cm³, mindestens 30 EUR;
 öffentliche Preisbeispiele, kein Angebot). Nichts bestellt, nichts freigegeben.
+
+**24.5 Spitzenspiel mit der gemessenen Bohrung 01, Spitzendurchmesser, Schrumpfvorhalt** (Berechnungen Kap. 18,
+`_laufrad_rechnung.spitzenspiel`). Die Bohrung des gedruckten Einlaufmoduls 01 misst auf Rotorhöhe 149,8 / 150,0 /
+149,9 mm (je 60 Grad versetzt; CAD 150,15). Drei Durchmesser bestimmen eine Ovalität (2 Wellen,
+d = D0 + a cos 2t + b sin 2t) genau: Mittel **149,90**, Ovalität **0,23 mm** (kleinster Ø 149,785).
+
+| Beitrag (radial) | mm |
+|---|---|
+| Ovalität (Fit) | 0,058 |
+| Achslage Bohrung zur Motorachse (⌀ 0,30, Abschnitt 11) | 0,150 |
+| Messunsicherheit Bohrung (ANNAHME) | 0,020 |
+| SLS-Streuung Spitzenradius (Prüfstück 13) | 0,100 |
+| Schaufelkranz zur Bohrung im selben Baujob (ANNAHME) | 0,050 |
+| Rundlauf: Zapfen 05 Ø29,9 in Bohrung 03 Ø30,2 (gedruckt ca. 30,1) | 0,100 |
+| Rundlauf: Wellenbohrung 05 Ø4,05 auf Welle Ø4 | 0,025 |
+| Summe / quadratisch (RSS) | 0,503 / 0,222 |
+| Kriechen PA12 bei n, 40 °C (Dauer) | 0,059 |
+
+Ziel: nominal ca. 0,7 mm, kleinstes Spiel ≥ 0,44 mm. Ein kleinstes Spiel von 0,44 mm ist arithmetisch nicht
+mit 0,7 mm nominal vereinbar (das bräuchte 1,00 mm nominal); es gilt deshalb statistisch (RSS), und arithmetisch
+darf im ungünstigsten Fall beim Durchgehen nichts anstreifen. Im 0,05-mm-Raster:
+
+| Spitze Ø | nominal | RSS | arithm. (Durchgehen) | Ziele |
+|---|---|---|---|---|
+| 148,40 | 0,750 | 0,469 | 0,19 (0,16) | ja |
+| **148,45** | **0,725** | **0,444** | **0,16 (0,14)** | **ja, gewählt** |
+| 148,50 (Auslegung) | 0,700 | 0,419 | 0,14 (0,11) | nein |
+
+**Festgelegt: Spitzendurchmesser 148,45 mm** (`LAUFRAD["d_tip"]`, größter Wert mit erfüllten Zielen, kleinster
+Spaltverlust). Bleibt der Nahtwulst (0,175 mm) stehen, ist arithmetisch nichts mehr übrig (−0,04 mm): Abschaben ist
+Pflicht. Im Stand (ohne Kriechen) bleiben arithmetisch 0,22 mm; deshalb muss bei der Inbetriebnahme die 0,20-mm-Lehre
+überall durchgehen (Montageanleitung). Werden Bohrung 03 und Zapfen 05 beim Wareneingang gemessen, ersetzt das die
+Annahme zum Zapfenspiel.
+
+**Schrumpfvorhalt.** Am Prüfring 10 fehlten 0,17 mm im Durchmesser (Vorhalt seither 0,15). Am Einlaufmodul 01
+fehlen auf Rotorhöhe 150,15 − 149,90 = **0,25 mm**. Das lange, beidseitig geflanschte Modul schrumpft also
+stärker als der lose Ring. Für künftige Drucke der Kanalbohrung gilt **0,25 mm im Durchmesser**
+(`FDM_BORE_COMP_KUENFTIG`). `FDM_BORE_COMP` bleibt 0,15, weil die freigegebenen Teile unverändert bleiben; ob
+das zurückgezogene Heckstück 06B bei der Überarbeitung den neuen Wert bekommt (06A ist freigegeben und bleibt), ist
+Klärungsliste D13.
+
+**24.6 Bestellordner.** `bestellung_sls/` enthält die STEP-Dateien von 03 und 05 und eine Bestellnotiz
+(`scripts/bestellung_sls.py`): SLS PA12, kein Vapor Smoothing, ISO 2768-f, je 1 Stück, kritische Maße. Das
+Prüfskript vergleicht die Kopien mit `out/parts`. Nichts bestellt, nichts freigegeben.

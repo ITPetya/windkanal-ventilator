@@ -31,9 +31,9 @@
    "detail": "(alle Fundstellen zugeordnet)"
   },
   {
-   "name": "Spitzenspiel an allen Schaufeln = Soll + Schrumpfvorhalt +- 0,02 mm (CAD)",
+   "name": "Spitzenspiel an allen Schaufeln = Soll (Spitze Ø148.45) + Schrumpfvorhalt +- 0,02 mm (CAD)",
    "ok": true,
-   "detail": "(min 0.825 / max 0.825, Soll 0.75 + 0.075 -> gedruckt 0.750 mm)"
+   "detail": "(min 0.850 / max 0.850, Soll 0.775 + 0.075 -> auf Nennbohrung 150 0.775 mm)"
   },
   {
    "name": "Schrumpfvorhalt: gedruckter Mittelwert nach Kompensation innerhalb +-0,05 mm (Durchmesser)",
@@ -58,7 +58,7 @@
   {
    "name": "Schaufel/Nachbarschaufel",
    "ok": true,
-   "detail": "(Abstand 10.81 mm)"
+   "detail": "(Abstand 10.72 mm)"
   },
   {
    "name": "Rotierend gegen stehend (ohne Schaufelspitze): kleinster Abstand >= 1,0 mm",
@@ -66,9 +66,9 @@
    "detail": "(1.500 mm, 05_rotoradapter / 06A_statorstueck)"
   },
   {
-   "name": "Schaufelspitze gegen Gehaeuse = Spitzenspiel (Vorgabe 0,75 mm + Schrumpfvorhalt im CAD)",
+   "name": "Schaufelspitze gegen Gehaeuse = Spitzenspiel (Spitze LAUFRAD d_tip + Schrumpfvorhalt im CAD)",
    "ok": true,
-   "detail": "(0.825 mm)"
+   "detail": "(0.850 mm)"
   },
   {
    "name": "Flansch Einlauf/Statorstueck 06A: liegt an, ohne Durchdringung",
@@ -438,7 +438,7 @@
   {
    "name": "Rev. 11 Laufrad Wurzelkehle: Uebergang Kehle/Blatt stetig (Versatz <= 0,1 mm am oberen Kehlenrand)",
    "ok": true,
-   "detail": "(0.063 / 0.028 / 0.000 mm)"
+   "detail": "(0.026 / 0.000 / 0.000 mm)"
   },
   {
    "name": "Rev. 11 Laufrad Festigkeit: S >= 4 bei 1,2 n und an der Gasgrenze, S >= 2 beim Durchgehen des Reglers (Kehle mit Kerbfaktor, Nabenhaut, Rippen, Bohrung)",
@@ -448,22 +448,27 @@
   {
    "name": "Rev. 11 Laufrad Unwucht: SLS-Streuung allein ueberschreitet G 6.3 -> statisches Auswuchten bleibt Pflicht; Ausgleichsmasse innen im Mantel des Rotoradapters <= 3 g",
    "ok": true,
-   "detail": "(U geschaetzt 30.9 g mm = 14 x U_zul 2.22 g mm; Ausgleich 1.08 g bei r 28.5 mm)"
+   "detail": "(U geschaetzt 31.0 g mm = 14 x U_zul 2.22 g mm; Ausgleich 1.09 g bei r 28.5 mm)"
   },
   {
    "name": "Rev. 11 Laufrad Eigenfrequenzen (Campbell): 1. Schlag >= 10 % ueber 2. Ordnung bis zum Durchgehen; keine Kreuzung mit Ordnung 13 (Leitrad) zwischen 0,5 n und Gasgrenze",
    "ok": true,
-   "detail": "(1. Schlag 262 Hz stehend / 295 Hz bei n, 1. Schwenk 2423 Hz; Abstand zur 2. Ordnung min 19 %; Kreuzungen 1. Schlag/3. bei 6021, 1. Schlag/4. bei 4226, 1. Schlag/13. bei 1216)"
+   "detail": "(1. Schlag 262 Hz stehend / 295 Hz bei n, 1. Schwenk 2425 Hz; Abstand zur 2. Ordnung min 19 %; Kreuzungen 1. Schlag/3. bei 6027, 1. Schlag/4. bei 4230, 1. Schlag/13. bei 1216)"
   },
   {
-   "name": "Rev. 11 Laufrad Spitzenspiel (SLS +-0,1, Exzentrizitaet, Kriechen PA12 40 Grad C): kein Anstreifen im unguenstigsten Fall (arithmetisch, mit Nahtwulst, Durchgehen); quadratisch >= 0,40 mm",
+   "name": "Rev. 11 Laufrad Spitzenspiel mit gemessener Bohrung 01: Spitzendurchmesser = groesster Wert im 0,05-Raster mit kleinstem Spiel (RSS) >= 0.44 mm und freiem Lauf im unguenstigsten Fall (arithmetisch, Durchgehen, Nahtwulst abgeschabt); nominal ca. 0,7 mm",
    "ok": true,
-   "detail": "(arithmetisch 0.23 mm, mit Naht 0.06, Durchgehen + Naht 0.03; RSS 0.46; Spitze gemessen: 0.31 / mit Naht 0.14 mm; Wachstum n 0.018, Kriechen 0.059 mm)"
+   "detail": "(Bohrung Mittel 149.90, Ovalitaet 0.23 mm; d_Spitze 148.45 mm: nominal 0.725, RSS 0.444, arithmetisch 0.16, Durchgehen 0.14; Naht stehen geblieben: RSS 0.27, arithm. -0.04; nur Gehaeuse 0.50 mm; Kriechen 0.059 mm)"
   },
   {
    "name": "Rev. 11 Laufrad Containment, Blech 1,0 mm: Schaufel mit ausgerissener Nabenhaut (groesstes plausibles Bruchstueck, Nabe birst erst weit ueber der Durchgehdrehzahl) S >= 2 bei 1,2 n, >= 1 beim Durchgehen",
    "ok": true,
-   "detail": "(5.9 g: 2.73 J / 4.47 J gegen 11.3 J; Nabe birst bei ca. 25763 1/min; Drittel nur informativ 10.6 / 17.4 J)"
+   "detail": "(5.9 g: 2.73 J / 4.47 J gegen 11.3 J; Nabe birst bei ca. 25777 1/min; Drittel nur informativ 10.6 / 17.3 J)"
+  },
+  {
+   "name": "Rev. 11 Bestellordner bestellung_sls/: STEP 03 und 05 gleich out/parts, Notiz mit PA12, ohne Vapor Smoothing, ISO 2768-f, Stueckzahl und Spitzendurchmesser",
+   "ok": true,
+   "detail": "(2/2 STEP gleich, Notiz 1962 Zeichen)"
   },
   {
    "name": "Rev. 11 Laufrad Entpulverung: 9 Taschen nach hinten offen, Restwand Bohrung >= 1,5 mm, Haut >= 3 mm",
@@ -1031,9 +1036,9 @@
    "detail": "(01: Spitzdach 3.75 tief, Rand 58/67 %, Ring 0.91 mm, Rest 2.25 mm; 16: gestutzt, Bruecke 3.5 mm 2.00 tief, Rand 58/67 %, Ring 2.50 mm, Rest 1.00 mm)"
   },
   {
-   "name": "Hall-Magnet (Empfehlung, nicht umgesetzt): 2 Magnete Ø2 x 2 gegenueber, Restunwucht <= 10 % von G 6.3, Tasche mit >= 1,0 mm Wand zum Magnetring, Feld am Sensor >= 2 x Schaltpunkt",
+   "name": "Hall-Magnet (Rev. 11, D3 umgesetzt in 05): 2 Magnete Ø2 x 2 gegenueber, gleicher Pol nach aussen, 2 Impulse/U; Taschen im CAD Ø2,0 x 2,2; Restunwucht <= 10 % von G 6.3, Tasche mit >= 1,0 mm Wand zum Magnetring, Feld am Sensor >= 2 x Schaltpunkt",
    "ok": true,
-   "detail": "(U 0.14 g mm = 5.4 %; Tasche Ø2.0 x 2.2, Wand 1.00 mm; Feld ca. 37 mT bei 2.2 mm)"
+   "detail": "(U 0.14 g mm = 5.7 %; Tasche Ø2.0 x 2.2, Wand 1.00 mm; Feld ca. 37 mT bei 2.2 mm)"
   },
   {
    "name": "Rev. 11 Trennebene hinter der hintersten Schaufel-Hinterkante, Verlaengerung <= 5 mm",
@@ -1132,11 +1137,11 @@
    "material": "PA12",
    "qty": 1,
    "dims": [
-    148.50000440716315,
-    147.748303774215,
+    148.45145382575345,
+    147.7043430499411,
     39.0000002
    ],
-   "m_g": 84.92509671440169
+   "m_g": 84.88097502832343
   },
   "5": {
    "name": "Rotoradapter",
@@ -1148,7 +1153,7 @@
     60.0,
     52.400000000000006
    ],
-   "m_g": 28.43846695380652
+   "m_g": 28.438498683892337
   },
   "06A": {
    "name": "Statorstueck",
@@ -1596,47 +1601,47 @@
   }
  },
  "laufrad": {
-  "m_g": 130.8675079813804,
+  "m_g": 130.823418025388,
   "cg": [
-   -0.00200290315243385,
-   -0.005897266969894047,
-   77.75158756559266
+   -0.0020828650930623557,
+   -0.005446946201055305,
+   77.75466730311908
   ]
  },
  "festigkeit": {
-  "F_blade": 97.27902109578379,
-  "m_blade_g": 3.8976057220146445,
-  "r_cg_mm": 52.248783161575396,
+  "F_blade": 97.16555248092396,
+  "m_blade_g": 3.8927035524278764,
+  "r_cg_mm": 52.25356023619709,
   "omega": 691.1503837897545,
   "rows": [
    {
     "name": "Schaufel am oberen Kehlenrand (Zug + Biegung, Kerbfaktor Kehle)",
-    "sigma_mpa": 3.8364325853507086,
-    "sf": 12.511623476269703,
-    "detail": "F = 94.7 N, A = 66.4 mm², W_min = 24.7 mm³, M = 37.7 N mm"
+    "sigma_mpa": 3.8333121424866134,
+    "sf": 12.521808351579505,
+    "detail": "F = 94.6 N, A = 66.4 mm², W_min = 24.7 mm³, M = 37.7 N mm"
    },
    {
     "name": "Schaufelfuss in der Kehle (Nabenoberflaeche)",
-    "sigma_mpa": 1.0517970949218172,
-    "sf": 45.63617852887107,
-    "detail": "F = 97.3 N, A = 159 mm² (mit Kehle)"
+    "sigma_mpa": 1.0296790959499873,
+    "sf": 46.61646544908727,
+    "detail": "F = 97.2 N, A = 162 mm² (mit Kehle)"
    },
    {
     "name": "Nabenhaut unter den Schaufeln (Ringzug + Biegung + Eigenfliehkraft)",
-    "sigma_mpa": 3.150076993020629,
-    "sf": 15.237722794188752,
+    "sigma_mpa": 3.1468597682661703,
+    "sf": 15.253301238283848,
     "detail": "Haut 3.0 mm x 31 mm, T = 139 N, M = 82 N mm"
    },
    {
     "name": "Rippe zwischen den Taschen (Zug)",
-    "sigma_mpa": 1.5690164692868354,
-    "sf": 30.592413106930245,
+    "sigma_mpa": 1.5671863303374833,
+    "sf": 30.628138512198174,
     "detail": "Breite 2.0 mm x 31 mm"
    },
    {
     "name": "Nabe an der Bohrung (rotierender Ring + Randzug der Schaufeln, ohne Taschen)",
-    "sigma_mpa": 0.786923770521538,
-    "sf": 60.9970136855667,
+    "sigma_mpa": 0.786455641958373,
+    "sf": 61.03332144769664,
     "detail": "Randzug 0.15 MPa"
    },
    {
@@ -1652,7 +1657,7 @@
     "detail": "Restwand vorn 1.5 mm"
    }
   ],
-  "sf_min": 12.511623476269703
+  "sf_min": 12.521808351579505
  },
  "kuehlstrom": {
   "res": {
@@ -1736,20 +1741,20 @@
   }
  },
  "schwingung": {
-  "m": 2.6915101999841093,
+  "m": 2.6915905931051194,
   "cg": [
-   0.6269605454650623,
-   -9.205783535019773,
-   146.430926782224
+   0.6269380162770911,
+   -9.205488090230368,
+   146.4289425944314
   ],
   "nom": {
    "f": [
-    6.656361379014318,
-    16.04563646299918,
-    16.40897473951646,
-    17.38717275038247,
-    19.77941226959726,
-    24.586688777619116
+    6.6562930914918965,
+    16.045505507017577,
+    16.40862124391982,
+    17.38674103713158,
+    19.779018746322524,
+    24.586332071715262
    ],
    "names": [
     "x quer",
@@ -1762,12 +1767,12 @@
   },
   "up": {
    "f": [
-    8.745042167687757,
-    19.863896490824516,
-    22.104046971549757,
-    24.404012588816457,
-    25.79220214226688,
-    34.03144603823875
+    8.744946139519502,
+    19.86352725396254,
+    22.103814634541266,
+    24.403346102321606,
+    25.791751169667283,
+    34.03095868249783
    ],
    "names": [
     "x quer",
@@ -1810,39 +1815,39 @@
    "torque_nmm": 1193.6620731892149,
    "ohne Moment": {
     "u": [
-     0.007348855652317729,
-     -0.8656578961677511,
-     -0.1701409285705263,
-     0.0007317990131793523,
-     2.19834478675654e-05,
-     -0.00011911633633740983
+     0.00734880264792749,
+     -0.8656800885874789,
+     -0.17014220445685418,
+     0.0007317406196318229,
+     2.1983314518079708e-05,
+     -0.00011911561378914076
     ],
     "u_coupling": [
-     0.004676772018319092,
-     -0.7401302318768939,
-     -0.16339036250958983
+     0.0046767436494686895,
+     -0.7401638898039848,
+     -0.1633923927221005
     ],
-    "sigma": 4.577570456057784,
-    "roll_deg": -0.006824863343194389,
-    "u_circ": 0.009029018294375664
+    "sigma": 4.577635514795339,
+    "roll_deg": -0.006824821944228077,
+    "u_circ": 0.00902896352521687
    },
    "Anlaufmoment": {
     "u": [
-     -0.5225535157021972,
-     -0.860272871649414,
-     -0.16914709842594314,
-     0.0007317990131793523,
-     -0.0015631723514434887,
-     0.008469979990836764
+     -0.5225529610635571,
+     -0.8602952575745074,
+     -0.169148410024544,
+     0.0007317406196318228,
+     -0.0015631724847929756,
+     0.008469980713385034
     ],
     "u_coupling": [
-     -0.3325502331154836,
-     -0.7401302318768939,
-     -0.16339036250958985
+     -0.33255026148433425,
+     -0.7401638898039848,
+     -0.16339239272210052
     ],
-    "sigma": 6.801108233237042,
-    "roll_deg": 0.4852941060352023,
-    "u_circ": 0.6420244833054267
+    "sigma": 6.801173676752372,
+    "roll_deg": 0.4852941474341686,
+    "u_circ": 0.6420245380745855
    }
   },
   "steps": [
@@ -1871,59 +1876,59 @@
     "hi": 0.3000000000000028
    }
   ],
-  "sag": 1.0074111792628984,
-  "share_front": 0.4813005632136616,
+  "sag": 1.0074412697781943,
+  "share_front": 0.4813158261966816,
   "stab": {
-   "m": 5.351259205762933,
+   "m": 5.351339598883943,
    "cg": [
-    99.44596171455099,
-    -73.11559588534635,
-    160.6089535021963
+    99.44446582606894,
+    -73.11448716750397,
+    160.60774250878137
    ],
-   "h": 95.88440411465365,
+   "h": 95.88551283249603,
    "torque": 1.193662073189215,
-   "d_min": 0.10770004595171875,
-   "tilt_deg": 48.3216083959326,
-   "sf_thrust": 8.673567650377946,
-   "sf_torque": 7.188160988806341,
-   "sf_both": 7.113913563095103,
-   "sf_slide": 3.5792626914909795,
+   "d_min": 0.10770073860662324,
+   "tilt_deg": 48.32146237092788,
+   "sf_thrust": 8.673626885039532,
+   "sf_torque": 7.188203189696122,
+   "sf_both": 7.1139621463631935,
+   "sf_slide": 3.579316463526237,
    "ohne_kasten": {
-    "m": 3.034499510055566,
+    "m": 3.034579903176576,
     "cg": [
-     3.7393307673312917,
-     -25.82412128975186,
-     144.64817439099716
+     3.7392283305801732,
+     -25.82341897954022,
+     144.64646169917995
     ],
-    "h": 143.17587871024813,
+    "h": 143.17658102045976,
     "torque": 1.193662073189215,
-    "d_min": 0.0677393307673313,
-    "tilt_deg": 25.319754058611082,
-    "sf_thrust": 4.42956369270362,
-    "sf_torque": 1.6893342445883326,
-    "sf_both": 1.6893342445883326,
-    "sf_slide": 2.029666376839439
+    "d_min": 0.06773922833058017,
+    "tilt_deg": 25.319611914493215,
+    "sf_thrust": 4.429612479536842,
+    "sf_torque": 1.6893764454781144,
+    "sf_both": 1.6893764454781144,
+    "sf_slide": 2.0297201488746963
    },
    "notaus": {
     "geraet": {
-     "m": 5.351259205762933,
-     "W": 52.49585280853437,
+     "m": 5.351339598883943,
+     "W": 52.49664146505148,
      "h_pilz": 0.1045,
-     "sf_tip": 9.881384717381131,
-     "d_cg": 0.163445961714551,
+     "sf_tip": 9.881394358261819,
+     "d_cg": 0.16344446582606895,
      "d_p": 0.4305,
-     "sf_slide": 0.9149751168512062,
-     "mu_req": 0.3278777689959695
+     "sf_slide": 0.9149798487903088,
+     "mu_req": 0.3278760733327939
     },
     "geraet_alle": {
-     "m": 5.351259205762933,
-     "W": 52.49585280853437,
+     "m": 5.351339598883943,
+     "W": 52.49664146505148,
      "h_pilz": 0.1045,
-     "sf_tip": 2.6008336153777614,
-     "d_cg": 0.1149248526697793,
+     "sf_tip": 2.600862422084095,
+     "d_cg": 0.11492598993991547,
      "d_p": 0.07540392266389181,
-     "sf_slide": 0.9149751168512062,
-     "mu_req": 0.3278777689959695
+     "sf_slide": 0.9149798487903088,
+     "mu_req": 0.3278760733327939
     },
     "platte": {
      "m": 0.504957788632726,
@@ -2040,15 +2045,15 @@
   "tol": {
    "unterlegplatte": 0.5,
    "setzen": 0.3,
-   "betrieb": 0.4325502331154836,
+   "betrieb": 0.4325502614843343,
    "sattel": 0.3,
    "druck": 0.3
   },
-  "s_al": 1.8325502331154837,
-  "s_un": 2.531668567154982,
-  "sag_thin": 2.3879376101046486,
+  "s_al": 1.8325502614843345,
+  "s_un": 2.531735848391394,
+  "sag_thin": 2.3880089357705354,
   "margin": 2.9000000000000057,
-  "ax_need": 1.6633903625095898,
+  "ax_need": 1.6633923927221006,
   "ax_stop": 2.854309336266775,
   "w_strip": 43.799999999999976,
   "l_strip": 282.2923749962105,
@@ -2929,5 +2934,5 @@
   "collisions": 0,
   "min_gap": 3.6577392578125
  },
- "params_hash": "8dcd00b1214319a8"
+ "params_hash": "5074f6141f262aec"
 }

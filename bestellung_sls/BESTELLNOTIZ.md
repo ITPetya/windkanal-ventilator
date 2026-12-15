@@ -1,0 +1,37 @@
+# Bestellnotiz SLS (Rev. 11)
+
+Stand: bestellbereit, **nicht bestellt** und nicht freigegeben. Vor der Bestellung: Prüfskript ohne Fehler, Freigabe (`scripts/druckfreigabe.py`).
+
+| Teil | Datei | Stückzahl |
+|---|---|---|
+| 03 Laufrad | `03_Laufrad_SLS_PA12_x1.step` | 1 |
+| 05 Rotoradapter | `05_Rotoradapter_SLS_PA12_x1.step` | 1 |
+
+## Für alle Teile
+
+- Verfahren und Werkstoff: **SLS, PA12** (PA 2200 oder gleichwertig), Farbe natur/grau
+- Nachbearbeitung: Pulver entfernen (Strahlen), **kein Vapor Smoothing**, nicht färben, nicht beschichten
+- Allgemeintoleranz: **ISO 2768-f**
+- Einheit mm, Lage wie in der STEP-Datei; Ausrichtung im Bauraum frei
+- Laufrad 03 Hüllmaß ca. 148,5 x 148,5 x 39 mm: Fertiger mit Bauraum > 150 mm (geprüft <= 330 mm)
+
+## 03 Laufrad: kritische Maße
+
+- Spitzendurchmesser (Hüllkreis der 9 Schaufelspitzen) Ø148.45 mm: Prüfmaß beim Wareneingang (Spitzenspiel, Berechnungen Kap. 18)
+- Nabenbohrung Ø30.2 mm (Zapfen 05 Ø29.9), Nabe Ø60 x 39 mm
+- Bohrungen Ø4.0 mm für Gewindeeinsätze M3 (hinten 3x auf Lochkreis 42, vorn radial für den Spinner): nicht nacharbeiten
+- Schaufeln mit Wurzelkehle R 2: keine Stützstrukturreste, Kanten nicht verrunden
+- Erleichterungstaschen sind nach hinten offen: Pulver vollständig entfernen (Strahlen)
+
+## 05 Rotoradapter: kritische Maße
+
+- Zapfen Ø29.9 x 8 mm (in Nabenbohrung 03 Ø30.2)
+- Wellenbohrung Ø4.05 mm (Sackbohrung, Motorwelle Ø4; wird nach dem Druck aufgerieben)
+- Kopfsenkungen der Glockenschrauben Ø6.0, Tiefe 6.0 mm (ISO 4762 M3 x 16, Einschraubtiefe 7.0 mm)
+- 2 Magnettaschen Ø2.0 x 2.2 mm gegenüber in der Ringstirn (werden nach dem Druck mit 2,05 aufgerieben)
+- Senkungen der Nabenschrauben auf Lochkreis 42 (Köpfe bündig, dort liegt die Glockenstirn an)
+
+## Nach dem Wareneingang
+
+- Spitzendurchmesser 03 an 3 Stellen messen, Nabenbohrung 03 und Zapfen 05 messen (Werte in die Klärungsliste)
+- Bohrungen aufreiben (Welle 05 Ø4,05, Magnettaschen Ø2,05), Montageanleitung Abschnitt 4
