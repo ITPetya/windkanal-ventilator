@@ -13,7 +13,7 @@ Jedes Bauteil hat genau einen Status:
 | **gedruckt** | gefertigt (Datum, wer, Material) |
 | **zurückgezogen** | Freigabe aufgehoben, nicht drucken; Dateien unter `druckfreigabe/_zurueckgezogen/` (Rev. 11) |
 
-Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufgenommen wird
+Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufgenommen wird Gedruckte Platten heißen `Platte_N_gedruckt/` (Inhalt bleibt zum Nachdrucken).
 (`scripts/druckfreigabe.py`). Danach wird an diesem Teil nichts mehr ohne ausdrückliche
 Rückfrage geändert; nötige Änderungen werden eine neue Teilnummer oder Revision.
 Nach dem Druck hier auf **gedruckt** setzen.
@@ -26,34 +26,34 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | Nr | Bauteil | Status | Platte / Bemerkung |
 |---|---|---|---|
 | 01 | Einlaufmodul | gedruckt | Platte 10, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 02 | Spinner | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 02 | Spinner | gedruckt | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 03 | Laufrad (SLS, Rev. 11 einteilig: Nabe + 9 Schaufeln) | konstruiert | ersetzt Nabe 03 und Schaufeln 04 (Befund Prüfstück 13, Klärungsliste D2); wartet auf D3, D12; nicht bestellt |
 | 04 | Schaufel Rotor x 9 (SLS) | entfällt | Rev. 11: im Laufrad 03 aufgegangen |
 | 05 | Rotoradapter (SLS) | konstruiert | Rev. 10: Gewindetiefe Glocke gemessen 8 mm, jetzt ISO 4762 M3 x 16 mit 7,0 mm Einschraubtiefe (Senkung 6,0 mm); wartet auf Entscheidung D8 (7,0 oder 7,5 mm) und Prüfstück 13 (SLS-Bestellung mit 03, 04) |
-| 06 | Stator-Heckmodul (bis Rev. 10) | zurückgezogen | Platte 11, freigegeben 14.12.2026, **Freigabe am 15.12.2026 zurückgezogen, nicht gedruckt** (Nabe und Leitschaufel-Unterkanten brauchten Stützen); Dateien unter `druckfreigabe/_zurueckgezogen/Platte_11/`. Ersetzt durch 06A-06D |
+| 06 | Stator-Heckmodul (bis Rev. 10) | zurückgezogen | Platte 11 (zurückgezogen), freigegeben 14.12.2026, **Freigabe am 15.12.2026 zurückgezogen, nicht gedruckt** (Nabe und Leitschaufel-Unterkanten brauchten Stützen); Dateien unter `druckfreigabe/_zurueckgezogen/Platte_11/`. Ersetzt durch 06A-06D |
 | 06A | Statorstück (Rev. 11) | konstruiert | Vorderflansch, Mantel, Leitrad, vorderer Nabenteil mit Motorsitz, vordere Ständeraugen, ADXL-Sockel; Druck Trennfläche unten, ohne Stützen (Inselprüfung 0 Fundstellen) |
 | 06B | Heckstück (Rev. 11) | konstruiert | Mantel, Gitterflansch auf 45-Grad-Kegel, Kabelstrebe, Hutzen, hinterer Nabenteil (Heckkegel-Bund), hintere Ständeraugen; Druck Trennfläche unten, ohne Stützen |
 | 06D | Zentrierhülse Nabe (Rev. 11) | konstruiert | in den Senkungen beider Naben |
 | 07 | Motoradapter | konstruiert | Rev. 10: Gewindetiefe Grundplatte 4 mm (M3 x 12 greift 3 mm), Teil unverändert; Flash/Reverse sitzen am Mantel im drehenden Nabenmantel, Fenster in 07 nicht möglich (D9); kann nach Bestätigung von D9 freigegeben werden |
-| 08 | Heckkegel | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 08 | Heckkegel | gedruckt | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 09 | Schutzgitter | gedruckt | PLA |
 | 10 | Prüfring Gehäusebohrung | gedruckt | vermessen, Schrumpfvorhalt +0,15 mm umgesetzt |
-| 11 | Prüfstück Flansch | freigegeben | Platte 8 |
+| 11 | Prüfstück Flansch | gedruckt | Platte 8 |
 | 12 | Prüfstück Schaufelfuß (SLS) | freigegeben | geliefert, geprüft; Lehre (Klärungsliste D2) |
 | 13 | Prüfstück Nabensegment (SLS) | freigegeben | geliefert, geprüft; Lehre: Schwalbenschwanz in SLS PA12 ungeeignet (D2) |
 | 14 | Klemmring Diffusor | konstruiert | wartet auf den Handauslass (Flansch) |
-| 15 | Klemmring Ventilator | freigegeben | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 15 | Klemmring Ventilator | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 16 | Aderkrone Diffusor (TPU) | konstruiert | wartet auf den Handauslass; Rev. 10 Nachtrag: Variante mit Dachnut (stützfrei) in `varianten/dichtnut_dach/`, Entscheidung D10 |
 | 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 14, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
-| 19 | Zentrierlehre | freigegeben | Platte 8 |
+| 19 | Zentrierlehre | gedruckt | Platte 8 |
 | 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
 | 21 | Fußplatte | freigegeben | Platte 15 (noch nicht gedruckt) |
 | 22 | Steuerkasten | konstruiert | Rev. 10: GX16-8 (D-Loch), XT60 25 mm, ESP32-Platine 40 x 60 auf 4 Abstandshaltern M3, DC/DC auf 2 Augen M3 (47); wartet auf B1 (C14-Wand, Prüfteil 30) und B5a (Lage ESP32-Modul, USB-Öffnung) |
 | 23 | Kastendeckel | konstruiert | Rev. 10: Display 4.0 TFT SPI 18 Grad zum Bediener geneigt, versenkt mit Rampe, 4 Pfosten M3, Flachkabel 14-pol.; wartet auf Querabstand der Löcher (C2a, ANNAHME 55) und Glasmaß (C2c); noch nicht gedruckt |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
-| 27 | Zugentlastung x 2 | freigegeben | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 27 | Zugentlastung x 2 | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 28 | Berührungsschutz 230 V | konstruiert | Rev. 10: C14-Bautiefe gemessen (30 mm mit Leitungen), passt unverändert (18 mm frei bis zur Haubenwand); Freigabe mit 22 |
 | 29 | Fuß x 16 (TPU) | freigegeben | Platte 9 |
 | 30 | Prüfteil C14-Ausschnitt | freigegeben | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
@@ -65,7 +65,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 36 | Austrittsdiffusor hinten | gedruckt | Platte 4, gedruckt bis 14.12.2026 |
 | 37 | Diffusorsattel vorn | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
 | 38 | Diffusorsattel hinten | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
-| 39 | Unterlegplatte x 48 | freigegeben | 21 von 48 gedruckt (Platte 5, bis 14.12.2026); offen: Platte 6 (19), Platte 8 (8) |
+| 39 | Unterlegplatte x 48 | gedruckt | 48 von 48 gedruckt (Platten 5, 6, 8) |
 | 40 | Steuerkasten 24 V (Variante Plug and Play, Rev. 9) | konstruiert | statt 22 + 28 bei externem Tischnetzteil GST280A24; Rev. 10 wie 22 (GX16-8, XT60, ESP32-Platine, DC/DC); wartet auf Kaufteilmaße Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Ausschnitt, Wanddicke) und B5a |
 | 41 | Warnschild Berstgefahr (Rev. 9) | konstruiert | flach gedruckt (gelb, Schrift schwarz per Filamentwechsel), auf H1 in der Rotorebene geklebt; Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf`; kann freigegeben werden |
 | 42-44 | Halter Schutzkontakte | konzept | `docs/Konzept_Schutzkontakte.md`, noch nicht konstruiert |

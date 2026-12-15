@@ -281,12 +281,30 @@ def pdf(nummer, titel, material, inhalt, layout, ordner):
     png.unlink()
 
 
+# Platten, die gedruckt sind: Ordner heisst dann Platte_N_gedruckt
+# (Inhalt bleibt, damit nachdrucken moeglich ist).
+GEDRUCKT = {1, 3, 4, 5, 6, 7, 8, 10, 12, 13}
+
+
+def ordnername(nummer):
+    return f"Platte_{nummer}_gedruckt" if nummer in GEDRUCKT else f"Platte_{nummer}"
+
+
 def main():
     # Nur erzeugte Inhalte ersetzen (PDF, stl/, stp/). Alles andere in den
     # Plattenordnern (z. B. gesliced .gcode.3mf vom Team) bleibt erhalten.
     OUT.mkdir(exist_ok=True)
     for nummer, titel, material, inhalt in PLATTEN:
-        ordner = OUT / f"Platte_{nummer}"
+        ordner = OUT / ordnername(nummer)
+        for alt_ordner in (OUT / f"Platte_{nummer}", OUT / f"Platte_{nummer}_gedruckt"):
+            if alt_ordner != ordner and alt_ordner.exists():
+                if ordner.exists():
+                    for f in alt_ordner.iterdir():
+                        if not (ordner / f.name).exists():
+                            shutil.move(str(f), ordner / f.name)
+                    shutil.rmtree(alt_ordner)
+                else:
+                    alt_ordner.rename(ordner)
         ordner.mkdir(exist_ok=True)
         for sub in ("stl", "stp"):
             if (ordner / sub).exists():
