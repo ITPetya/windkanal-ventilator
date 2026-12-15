@@ -13,9 +13,10 @@ Jedes Bauteil hat genau einen Status:
 | **gedruckt** | gefertigt (Datum, wer, Material) |
 | **zurückgezogen** | Freigabe aufgehoben, nicht drucken; Dateien unter `druckfreigabe/_zurueckgezogen/` (Rev. 11) |
 
-Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufgenommen wird Gedruckte Platten heißen `Platte_N_gedruckt/` (Inhalt bleibt zum Nachdrucken).
+Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufgenommen wird
 (`scripts/druckfreigabe.py`). Danach wird an diesem Teil nichts mehr ohne ausdrückliche
 Rückfrage geändert; nötige Änderungen werden eine neue Teilnummer oder Revision.
+Gedruckte Platten heißen `Platte_N_gedruckt/` (Inhalt bleibt zum Nachdrucken).
 Nach dem Druck hier auf **gedruckt** setzen.
 
 Stand: 15.12.2026, Rev. 11 (Stator-Heckmodul 06 geteilt in 06A/06B, stützfrei; Inselprüfung aller FDM-Teile)
