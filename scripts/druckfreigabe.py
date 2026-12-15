@@ -159,7 +159,8 @@ PLATTEN = [
     (15, "Fussplatte und Pruefteil C14", "PETG", [("21", 1), ("30", 1)]),
     # Freigabe 15.12.2026 (Rev. 11): 06A/06B haengen an keinem offenen Messwert; Insel-/Ueberhangpruefung 0 Fundstellen
     (16, "Statorstueck und Zentrierhuelse", "PETG", [("06A", 1), ("06D", 1)]),
-    (17, "Heckstueck", "PETG", [("06B", 1)]),
+    # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
+    # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]
 
 
