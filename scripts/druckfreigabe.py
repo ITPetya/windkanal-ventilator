@@ -63,15 +63,20 @@ T = {
                waende="3 (1,2 mm)", infill="massiv (Wand 1,6 mm)", stuetzen="nur innen",
                hinweis="Baumstuetzen nur in der Kuppel (oberste ca. 30 %, Innenseite nicht sichtbar). Alternativ SLA.",
                nacharbeit="Stuetzen in der Kuppel entfernen, Senkungen pruefen."),
-    "06": dict(name="Stator-Heckmodul", rot="achse_umgekehrt", lage="stehend, Gitterflansch unten", schicht="0,20 mm",
-               waende="4 (1,6 mm)", infill="20 %, Leitschaufeln und Strebe massiv", stuetzen="JA, nur gemalt (Baum, nur Bauplatte)",
-               hinweis="KORREKTUR 15.12.: Die Nabe (Ring r 12 bis 33) beginnt bei z 74 frei in der Luft und haengt erst ab z 86 "
-                       "ueber die Kabelstrebe am Mantel. Die Leitschaufeln beginnen bei z 146 mit fast waagerechter Unterkante. "
-                       "Stuetzen malen: Unterseite der Nabe (z 74 bis 80) und Unterkanten der 13 Leitschaufeln. Typ Baum (auto), "
-                       "nur auf der Bauplatte. Kontaktschicht an der Nabe moeglichst PLA ueber AMS (Z-Abstand 0). "
-                       "Naht an die Kabelstrebe malen, Scarf-Naht. Vorderflansch auf 45-Grad-Stuetzkegel. Groesstes Teil (ca. 877 g).",
-               nacharbeit="Stuetzen entfernen, Nabenunterseite plan pruefen (Auflage Motoradapter/Heckkegel). Einsaetze: 4 Motoradapter, "
-                          "3 radial Heckkegel, 6 Gitterflansch, 4 Staenderaugen; Kabel-Langloch und Kuehlluft-Hutzen frei machen."),
+    # Rev. 11 (noch nicht freigegeben, keiner Platte zugeordnet)
+    "06A": dict(name="Statorstueck", rot="achse_umgekehrt", lage="stehend, Trennflaeche unten (Schaufel-Hinterkanten auf dem Bett)",
+                schicht="0,20 mm", waende="4 (1,6 mm)", infill="20 %, Leitschaufeln massiv", stuetzen="Nein",
+                hinweis="Alle 13 Hinterkanten stehen plan auf dem Bett (0,8 mm breit): erste Schicht langsam, Bett sauber. "
+                        "Dichtnut liegt unten offen, mit 45-Grad-Dach (keine Bruecke). Vorderflansch oben "
+                        "auf 45-Grad-Stuetzkegel; Kopfauflagen der Vorderflansch-Schrauben sind kurze Bruecken (Ø7,2).",
+                nacharbeit="Einsaetze: 6 Schraubenaugen Mantelstoss, 3 Nabe (Gewindestangen), 4 Motoradapter, 2 Staenderaugen; Nut entgraten."),
+    "06B": dict(name="Heckstueck", rot="achse", lage="stehend, Trennflaeche unten, Gitterflansch oben",
+                schicht="0,20 mm", waende="4 (1,6 mm)", infill="20 %, Kabelstrebe massiv", stuetzen="Nein",
+                hinweis="Gitterflansch auf 45-Grad-Stuetzkegel (innen hohl, Bruecke 3,6 mm), Nabentaschen oben offen, Strebennase mit 45-Grad-Keil, hintere Staenderaugen mit "
+                        "45-Grad-Unterseite. Kabel-Langloch oben rund (Bruecke 5,5 mm). Naht an die Kabelstrebe malen.",
+                nacharbeit="Einsaetze: 6 Gitterflansch, 3 radial Heckkegel, 2 Staenderaugen; Kabel-Langloch und Hutzen frei machen."),
+    "06D": dict(name="Zentrierhuelse Nabe", rot="achse", lage="stehend", schicht="0,20 mm", waende="massiv",
+                infill="100 %", stuetzen="Nein", hinweis="", nacharbeit="Entgraten, in beide Senkungen probieren."),
     "08": dict(name="Heckkegel", rot="achse", lage="stehend, Spitze oben", schicht="0,16 mm (auf Platte 0,12)",
                waende="3 (1,2 mm)", infill="massiv (Wand 1,6 mm)", stuetzen="Nein",
                hinweis="Parabelkontur, innen erst auf den letzten mm steiler als 45 Grad.", nacharbeit="Senkungen pruefen."),
@@ -142,7 +147,8 @@ PLATTEN = [
     (9, "Fuesse", "TPU for AMS 68D", [("29", 16)]),
     # Freigabe 14.12.2026: Form haengt an keinem offenen Messwert (Sensitivitaetspruefung)
     (10, "Einlaufmodul", "PETG", [("01", 1)]),
-    (11, "Stator-Heckmodul", "PETG", [("06", 1)]),
+    # Platte 11 (Stator-Heckmodul 06) am 15.12.2026 zurueckgezogen (nicht gedruckt): Stuetzen an Nabe und
+    # Leitschaufeln noetig. Rev. 11: 06A/06B stuetzfrei, Freigabe folgt (Eintraege "06A".."06D" in T vorbereitet).
     (12, "Spinner und Heckkegel", "PETG (Spinner alternativ SLA)", [("02", 1), ("08", 1)]),
     (13, "Klemmring Ventilator und Zugentlastungen", "PETG", [("15", 1), ("27", 2)]),
     (14, "Aderkrone Ventilator", "TPU for AMS 68D", [("17", 1)]),

@@ -69,7 +69,9 @@ Segmenten.
 |---|---|---|---|---|---|---|
 | 01 | Einlaufmodul | stehend, Diffusorflansch unten | 0,20 mm | 4 (1,6 mm) | 15 % | Nein - Rueckflansch auf 45°-Stuetzkegel, untere Blechschulter mit 45°-Unterseite. **Naht** in der Bohrung auf die Linie der oberen Flanschbohrung (Einbaulage oben) malen, Scarf-Naht, Wulst abschaben |
 | 02 | Spinner | stehend, Spitze oben | 0,12 mm | 3 (1,2 mm) | massiv (Wand 1,6 mm) | Innen: Baumstuetzen nur in der Kuppel (oberste ca. 30 %, Innenseite nicht sichtbar); alternativ SLA Tough-Resin |
-| 06 | Stator-Heckmodul | stehend, **Gitterflansch unten** | 0,20 mm | 4 (1,6 mm) | 20 %, Leit­schaufeln/Strebe massiv | **Naht** an die Kabelstrebe malen (dort ist die Bohrung ohnehin unterbrochen), Scarf-Naht. Stuetzen: Nein - Vorderflansch auf 45°-Stuetzkegel; Leitschaufelflaechen max. ca. 40° gegen die Senkrechte (Nabe, Vorderkante); Kabel-Langloch 5,5 x 22 mm steht senkrecht (nur 5,5 mm Bruecke oben); Rev. 5: 6 Kuehlluft-Hutzen - Rampe aussen 45°-Ueberhang, Kanaldecke parallel, Durchtritt 45° geneigt (stuetzfrei) |
+| 06A | Statorstueck (Rev. 11) | stehend, **Trennflaeche unten** (13 Schaufel-Hinterkanten auf dem Bett) | 0,20 mm | 4 (1,6 mm) | 20 %, Leitschaufeln massiv | Nein - Hinterkanten bis an die Trennebene verlaengert (0,8 mm breit auf dem Bett, erste Schicht langsam), Schaufelflaechen max. ca. 34° gegen die Senkrechte; Dicht- und Zentriernut unten offen mit 45°-Dach; Vorderflansch oben auf 45°-Stuetzkegel; Kopfauflagen der 6 Vorderflansch-Schrauben sind kurze Bruecken (Ø7,2). **Naht** an die Strebenseite (13,8°) malen |
+| 06B | Heckstueck (Rev. 11) | stehend, **Trennflaeche unten**, Gitterflansch oben | 0,20 mm | 4 (1,6 mm) | 20 %, Kabelstrebe massiv | Nein - Gitterflansch auf 45°-Stuetzkegel, Strebennase mit 45°-Keil (1,4 mm), hintere Staenderaugen mit 45°-Unterseite, Hutzen beginnen auf dem Bett, Zentriernut und Senkung unten mit 45°-Dach; Kabel-Langloch oben rund (Bruecke 5,5 mm). **Naht** an die Kabelstrebe malen |
+| 06D | Zentrierhuelse Nabe (Rev. 11) | stehend | 0,20 mm | massiv | 100 % | Nein |
 | 07 | Motoradapter | liegend, Scheibe unten (Augen oben) | 0,20 mm | 5 (2,0 mm) | 60 % | Nein. **Waermebelastung:** sitzt direkt unter dem Regler im Motor; bei > 60 °C im Probelauf aus ASA oder als SLS-PA12 nachfertigen |
 | 08 | Heckkegel | stehend, Spitze oben | 0,16 mm | 3 (1,2 mm) | massiv (Wand 1,6 mm) | Nein - Parabelkontur, Innenseite erst auf den letzten mm steiler als 45° |
 | 09 | Schutzgitter (PETG **oder PLA**) | liegend, Flansch unten | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - Lamellen 1,2 / Speichen 1,6 mm stehen mit voller Dicke auf dem Bett (Rev. 5 Nachtrag); erste Schicht langsam (30 mm/s), Bett sauber |
@@ -102,13 +104,36 @@ Segmenten.
 | 41 | Warnschild Berstgefahr (Rev. 9, 96 x 62 x 1,6) | **flach**, Rückseite unten | 0,20 mm | 2 | 100 % | Nein - PETG gelb bis 1,0 mm, **Filamentwechsel bei 1,0 mm** auf Schwarz (AMS oder Pause), Schrift und Rahmen 0,6 mm erhaben. Glattes Bett für eine glatte Klebefläche |
 | 30 | Pruefteil C14-Ausschnitt | liegend | 0,20 mm | 3 (1,2 mm) | 100 % | Nein - drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte); **zuerst drucken**, Einbaustecker einrasten, Wanddicke in `INLET["panel_t"]` eintragen |
 
-Das Stator-Heckmodul hat seit dem Nachtrag zu Rev. 3 unten vier
-Anschraubaugen und aussen den ADXL345-Sockel mit Kabelrinne. Alle drei
-haben eine 45-Grad-Unterseite zum Gitterflansch hin und drucken stuetzfrei.
+**Rev. 11:** Das ungeteilte Stator-Heckmodul 06 (bis Rev. 10, Gitterflansch
+unten) war entgegen der frueheren Angabe nicht stuetzfrei: die Nabe begann
+in 74 mm Hoehe frei in der Luft, die Leitschaufel-Unterkanten lagen in
+146 mm Hoehe fast waagerecht. Platte 11 ist zurueckgezogen. 06 ist jetzt
+an der Schaufel-Hinterkante (z 39,5 ab Stator-Stirn) in 06A und 06B
+geteilt; beide liegen mit der Trennflaeche auf dem Bett. Die Gehaeuseteile
+(01, 06A, 06B) stehend mit der Rotationsachse senkrecht drucken, damit die
+Bohrung rund wird (06B 146,5 mm hoch, 06A 46,5 mm).
 
-Gehaeusemodule (01, 06) stehend mit der Rotationsachse senkrecht drucken,
-damit die Bohrung rund wird. Das Stator-Heckmodul ist 189 mm hoch
-(Bauraum 256 mm) und vereint Rev.-1-Statormodul und Heckmodul.
+### Inselpruefung (Rev. 11, Pruefskript Abschnitt 1b)
+
+`scripts/_insel.py` schneidet jedes FDM-Teil in Druckausrichtung in
+Schichten von 0,2 mm. Jede Flaeche einer Schicht muss auf der Schicht
+darunter oder dem Bett stehen (sonst **Insel**), und jede Unterseite
+flacher als 45 Grad wird gemeldet (**Ueberhang**, mit Spannweite = groesster
+Inkreis der Draufsicht). Bis 8 mm Spannweite (Scheitel waagerechter
+Bohrungen, Bruecken ueber Senkungen und Nuten) gilt ein Ueberhang als ohne
+Stuetzen druckbar. Fundstellen darueber (Stand Rev. 11, Teile unveraendert):
+
+| Nr | Fundstelle | Bewertung |
+|---|---|---|
+| 02 | Kuppel innen, Spannweite 28,5 mm | Stuetzen nur innen (wie bisher vorgesehen) |
+| 21, 33 | je 4 Taschen von unten Ø10,2, Decke 5,5 mm | Bruecke ohne Stuetzen; 33 ist so gedruckt |
+| 22, 40 | je 2 Inseln 9 mm² in 11,5 mm Hoehe (Kastenecken) | vor der Freigabe klaeren (Klaerungsliste B8) |
+| 23 | Rampe am Displayfeld 40° | Stuetzen am Displayfeld oder Rampe 45° (Klaerungsliste C7) |
+| 28 | 2 Taschen Ø10, Decke 40,5 mm | Bruecke ohne Stuetzen |
+| 29 | Unterseite Mulde Ø18 x 0,6 und Ø10,7 (TPU) | Bruecke; freigegeben, nicht geaendert |
+
+Alle anderen FDM-Teile, auch 06A-06D: keine Insel, kein Ueberhang ueber
+8 mm.
 
 SLS-Teile (03 Nabe, 04 Schaufeln x 9, 05 Rotoradapter, 12, 13) werden beim
 Dienstleister ohne Stuetzstruktur gedruckt, Ausrichtung beliebig.

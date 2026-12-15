@@ -21,6 +21,16 @@
    "detail": "(Dicke 1.2 / Speiche 1.6 mm)"
   },
   {
+   "name": "Rev. 11 06A/06B/06D ohne Stuetzen: keine Insel, kein Ueberhang flacher als 45 Grad ueber 8 mm Spannweite",
+   "ok": true,
+   "detail": "(06A: 0 Inseln, 0 Ueberhaenge, kurz max 7.2 mm; 06B: 0 Inseln, 0 Ueberhaenge, kurz max 3.8 mm; 06D: 0 Inseln, 0 Ueberhaenge, kurz max 0.0 mm)"
+  },
+  {
+   "name": "Inseln/Ueberhaenge > 8 mm nur bei Teilen mit vorgesehenen Stuetzen (params.PRINT_STUETZEN, Druckempfehlungen)",
+   "ok": true,
+   "detail": "(alle Fundstellen zugeordnet)"
+  },
+  {
    "name": "Spitzenspiel an allen Schaufeln = Soll + Schrumpfvorhalt +- 0,02 mm (CAD)",
    "ok": true,
    "detail": "(min 0.825 / max 0.825, Soll 0.75 + 0.075 -> gedruckt 0.750 mm)"
@@ -53,7 +63,7 @@
   {
    "name": "Rotierend gegen stehend (ohne Schaufelspitze): kleinster Abstand >= 1,0 mm",
    "ok": true,
-   "detail": "(1.500 mm, 05_rotoradapter / 06_stator_heckmodul)"
+   "detail": "(1.500 mm, 05_rotoradapter / 06A_statorstueck)"
   },
   {
    "name": "Schaufelspitze gegen Gehaeuse = Spitzenspiel (Vorgabe 0,75 mm + Schrumpfvorhalt im CAD)",
@@ -61,7 +71,12 @@
    "detail": "(0.825 mm)"
   },
   {
-   "name": "Flansch Einlauf/Stator-Heck: liegt an, ohne Durchdringung",
+   "name": "Flansch Einlauf/Statorstueck 06A: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Rev. 11 Mantel- und Nabenstoss 06A/06B: liegt an, ohne Durchdringung",
    "ok": true,
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
@@ -81,7 +96,7 @@
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
-   "name": "Motoradapter/Statornabe: liegt an, ohne Durchdringung",
+   "name": "Motoradapter/Statornabe 06A: liegt an, ohne Durchdringung",
    "ok": true,
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
@@ -91,12 +106,12 @@
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
-   "name": "Heckkegel/Statornabe: liegt an, ohne Durchdringung",
+   "name": "Heckkegel/Nabe 06B: liegt an, ohne Durchdringung",
    "ok": true,
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
-   "name": "Schutzgitter/Gitterflansch: liegt an, ohne Durchdringung",
+   "name": "Schutzgitter/Gitterflansch 06B: liegt an, ohne Durchdringung",
    "ok": true,
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
@@ -116,7 +131,12 @@
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
-   "name": "Traeger/Anschraubaugen: liegt an, ohne Durchdringung",
+   "name": "Traeger/vordere Anschraubaugen 06A: liegt an, ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Traeger/hintere Anschraubaugen 06B: liegt an, ohne Durchdringung",
    "ok": true,
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
@@ -231,6 +251,16 @@
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
+   "name": "Rev. 11 Zentrierhuelse 06D/06A: Spiel wie ausgelegt (radial 0.10 mm, +-0,01), ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.100 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
+   "name": "Rev. 11 Zentrierhuelse 06D/06B: Spiel wie ausgelegt (radial 0.10 mm, +-0,01), ohne Durchdringung",
+   "ok": true,
+   "detail": "(Abstand 0.100 mm, Ueberschneidung 0.000 mm3)"
+  },
+  {
    "name": "Beruehrungsschutz liegt mit Luft ueber dem Netzteil (0,1 ... 1 mm)",
    "ok": true,
    "detail": "(0.20 mm)"
@@ -261,9 +291,9 @@
    "detail": "(Abstand 0.000 mm, Ueberschneidung 0.000 mm3)"
   },
   {
-   "name": "Laschen, Schrauben und Muttern seitlich frei: >= 5 mm zu allen anderen Teilen (Traeger 20, Steuerkasten, Kabelstrebe/Stator-Heckmodul, Zugentlastungen, Austrittsdiffusor, Kupplung)",
+   "name": "Laschen, Schrauben und Muttern seitlich frei: >= 5 mm zu allen anderen Teilen (Traeger 20, Steuerkasten, Kabelstrebe/Heckstueck 06B, Zugentlastungen, Austrittsdiffusor, Kupplung)",
    "ok": true,
-   "detail": "(06_stator_heckmodul 17.6, 20_ventilatortraeger 20.0, 17_aderkrone_ventilator 20.9, 15_klemmring_ventilator 23.9 mm)"
+   "detail": "(06A_statorstueck 17.6, 20_ventilatortraeger 20.0, 17_aderkrone_ventilator 20.9, 15_klemmring_ventilator 23.9 mm)"
   },
   {
    "name": "Laschenschrauben M3 x 8 mit Mutter: Klemmlaenge 1 + 3 + 1 mm + Mutter 2,4 mm, Ueberstand >= 1 Gang",
@@ -498,7 +528,7 @@
   {
    "name": "Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
    "ok": true,
-   "detail": "(max 24.5 Hz, Faktor 3.73)"
+   "detail": "(max 24.5 Hz, Faktor 3.74)"
   },
   {
    "name": "Obere Abschaetzung (Haut x1,3, 68D E_XY x1,2): Faktor >= 2,5 (Isolation wirksam)",
@@ -578,22 +608,22 @@
   {
    "name": "Daempfer: Einfederung <= 2 mm, Last vorn/hinten 40-60 %",
    "ok": true,
-   "detail": "(1.00 mm, vorn 48 %)"
+   "detail": "(1.01 mm, vorn 48 %)"
   },
   {
    "name": "Daempfer axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
    "ok": true,
-   "detail": "(Schwerpunkt z 146.6, Daempfermitte 144.0)"
+   "detail": "(Schwerpunkt z 146.1, Daempfermitte 144.0)"
   },
   {
    "name": "Daempfer-Dauerspannung (Gewicht + Schub + Unterdruckzug) <= 5 MPa (0,45 Rm_Z, Kriechen)",
    "ok": true,
-   "detail": "(4.56 MPa)"
+   "detail": "(4.59 MPa)"
   },
   {
    "name": "Daempfer-Spannung kurzzeitig mit Anlaufmoment (40 A) <= 7,8 MPa (0,7 Rm_Z)",
    "ok": true,
-   "detail": "(6.78 MPa)"
+   "detail": "(6.81 MPa)"
   },
   {
    "name": "Sockel/Traeger ohne Verbindung zur Kanalseite (Abstand > 5 mm)",
@@ -618,7 +648,7 @@
   {
    "name": "Explosion: >= 50 Zwischenstellungen mit echter Netzkollision abgetastet",
    "ok": true,
-   "detail": "(10763 Stellungen, 14141 Schnitttests)"
+   "detail": "(12012 Stellungen, 14104 Schnitttests)"
   },
   {
    "name": "Explosion: kein Teil durchdringt ein anderes (Schnittvolumen <= 0,5 mm3)",
@@ -843,7 +873,7 @@
   {
    "name": "Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)",
    "ok": true,
-   "detail": "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.52 mm, Einfederung 1.00 / 2.38 mm)"
+   "detail": "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.54 mm, Einfederung 1.01 / 2.40 mm)"
   },
   {
    "name": "Diffusoreintritt Ø161 > Stutzen Ø155,2: auch beim groessten Versatz keine Kante gegen den Strom",
@@ -969,6 +999,71 @@
    "name": "Hall-Magnet (Empfehlung, nicht umgesetzt): 2 Magnete Ø2 x 2 gegenueber, Restunwucht <= 10 % von G 6.3, Tasche mit >= 1,0 mm Wand zum Magnetring, Feld am Sensor >= 2 x Schaltpunkt",
    "ok": true,
    "detail": "(U 0.14 g mm = 5.4 %; Tasche Ø2.0 x 2.2, Wand 1.00 mm; Feld ca. 37 mT bei 2.2 mm)"
+  },
+  {
+   "name": "Rev. 11 Trennebene hinter der hintersten Schaufel-Hinterkante, Verlaengerung <= 5 mm",
+   "ok": true,
+   "detail": "(Hinterkante bis z 39.30, Trennebene z 39.5; Verlaengerung je Schnitt 4.6 / 1.2 / 0.3 / 0.4 / 1.3 mm, Nabe bis Spitze)"
+  },
+  {
+   "name": "Rev. 11 Verlaengerungsstreifen in Abstroemrichtung (Winkel = kappa2 je Schnitt, +-0,5 Grad)",
+   "ok": true,
+   "detail": "(groesste Abweichung 0.19 Grad; kappa2 -6.6 ... -9.9 Grad)"
+  },
+  {
+   "name": "Rev. 11 Mantelstoss: 6 Schrauben frei von ADXL-Durchgang und Staenderaugen",
+   "ok": true,
+   "detail": "(Strebe/ADXL 30.0 Grad >= 10.0; Augen 290-299 Grad und gespiegelt, Schrauben 44, 104, 164, 224, 284, 344 Grad)"
+  },
+  {
+   "name": "Rev. 11 Nabenstoss: 3 Gewindestangen zwischen den Kuehlluft-Durchtritten, nicht an Strebe und Heckkegel-Einsaetzen",
+   "ok": true,
+   "detail": "(zu den Durchtritten 30.0 Grad >= 20.5; Strebe 60, Heckkegel-Einsaetze 44 Grad)"
+  },
+  {
+   "name": "Rev. 11 Schraube M3x12: Einschraubtiefe >= Einsatzlaenge, Spitze im Sackloch",
+   "ok": true,
+   "detail": "(6.0 mm; Einsatz 5.7, Sackloch 6.2 mm)"
+  },
+  {
+   "name": "Rev. 11 Mantelstoss: Dichtring traegt die Dachnut mit Wand >= 1,2 mm; Schraubenaugen schliessen an den Dichtring an, Einsatz mit Wand >= 2,5 mm im Auge",
+   "ok": true,
+   "detail": "(Dichtnut r 76.28-81.78, Dichtring bis r 83.0 (4 / 3 mm); Augen 9 mm breit, 8 / 6 mm hoch, Lochkreis Ø170)"
+  },
+  {
+   "name": "Rev. 11 Zentrierhuelse 06D in den Senkungen, Kabeldurchgang >= Fenster Motoradapter",
+   "ok": true,
+   "detail": "(Huelse Ø34.0/Ø30.0 x 11.6 in Senkung Ø34.2 x 2 x 6; Fenster Ø16)"
+  },
+  {
+   "name": "Rev. 11 Dichtband 5 x 3 in der Dachnut 06A gegen 06B eben (Verpressung, zwei Dichtringe)",
+   "ok": true,
+   "detail": "(c_max 67 %, Ringe 0.91 / 1.41 mm)"
+  },
+  {
+   "name": "Rev. 11 Rundlauf: Zentrierung nur ueber die Huelse 06D (keine Ueberbestimmung); Stufe am Mantelstoss << Grenzschichtdicke",
+   "ok": true,
+   "detail": "(Stufe <= 0.50 mm, RSS 0.25; Grenzschicht 5.8 mm; Achsversatz Nabe 0.20 mm)"
+  },
+  {
+   "name": "Rev. 11 Lastpfad: Anfahrmoment (Dauerstrom) ueber Reibschluss Mantelstoss und - ungunstig - ganz ueber den Nabenstoss, Sicherheit >= 2; Einsatzauszug >= 1,25",
+   "ok": true,
+   "detail": "(M_max 1.16 Nm; Mantel 42.5 Nm S 37; Nabe 3.15 Nm S 2.7; F_V 667 N / Auszug 1000 N)"
+  },
+  {
+   "name": "Rev. 11 Hohlraum im Stuetzkegel 06B: Bruecke unter der Deckhaut <= 8 mm, Wand und Deckhaut >= 1,6 mm (4 Bahnen/Schichten), Augen um die Gitter-Einsaetze",
+   "ok": true,
+   "detail": "(Bruecke 3.6 mm, Wand 2.0, Haut 1.6, Auge Ø7.6)"
+  },
+  {
+   "name": "Rev. 11 ADXL345-Platine mit Stecker (12 mm hoch) frei durch beide Dichtringe",
+   "ok": true,
+   "detail": "(Platine z 20.0-40.3, Trennebene z 39.5; Statorstueck 0.00 mm³, Heckstueck 0.00 mm³)"
+  },
+  {
+   "name": "Rev. 11 Zugang Vorderflansch-Schrauben (01/06A): Hoehe ueber dem Kopf bis zum Trennflansch >= Schraube M3 x 12 + 3 mm und >= kurzer Schenkel Winkelschluessel 2,5 (20 mm)",
+   "ok": true,
+   "detail": "(23.5 mm)"
   }
  ],
  "masses": {
@@ -1032,17 +1127,41 @@
    ],
    "m_g": 28.43846695380652
   },
-  "6": {
-   "name": "Stator_Heckmodul",
+  "06A": {
+   "name": "Statorstueck",
    "process": "FDM",
    "material": "PETG",
    "qty": 1,
    "dims": [
-    193.00000009999997,
     192.0000001,
-    184.0000002
+    184.0000002,
+    46.50000080000001
    ],
-   "m_g": 876.7705753835294
+   "m_g": 348.082697773099
+  },
+  "06B": {
+   "name": "Heckstueck",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    190.0,
+    180.0,
+    146.49999999999997
+   ],
+   "m_g": 553.0915719720778
+  },
+  "06D": {
+   "name": "Zentrierhuelse_Nabe",
+   "process": "FDM",
+   "material": "PETG",
+   "qty": 1,
+   "dims": [
+    34.0,
+    34.0,
+    11.600000000000001
+   ],
+   "m_g": 2.9620443502518294
   },
   "7": {
    "name": "Motoradapter",
@@ -1594,25 +1713,25 @@
   }
  },
  "schwingung": {
-  "m": 2.677119044708262,
+  "m": 2.704484783420165,
   "cg": [
-   0.652396124223907,
-   -9.428575506825078,
-   146.64137611522514
+   0.6240445755142209,
+   -9.161346193774882,
+   146.10960769455164
   ],
   "nom": {
    "f": [
-    6.670574837768544,
-    16.058233897547744,
-    16.390953042296495,
-    17.457489618721663,
-    19.810752651129313,
-    24.54975935738643
+    6.647233556996958,
+    16.028383761428408,
+    16.38624425482687,
+    17.370356444301713,
+    19.722810488667058,
+    24.54063995171291
    ],
    "names": [
     "x quer",
     "y vertikal",
-    "Gieren um y",
+    "Rollen um z (Achse)",
     "Rollen um z (Achse)",
     "z axial",
     "z axial"
@@ -1620,12 +1739,12 @@
   },
   "up": {
    "f": [
-    8.766495495451379,
-    19.792861991474336,
-    22.109710347514564,
-    24.554219732875413,
-    25.86829337194218,
-    33.954254981259
+    8.73254882043887,
+    19.82596824943965,
+    22.075306777256575,
+    24.394471158092824,
+    25.720779605311286,
+    33.9724078686614
    ],
    "names": [
     "x quer",
@@ -1668,39 +1787,39 @@
    "torque_nmm": 1193.6620731892149,
    "ohne Moment": {
     "u": [
-     0.00758342996083524,
-     -0.8613837617858122,
-     -0.17022576568122472,
-     0.0007349270959092109,
-     2.2752997659831496e-05,
-     -0.00012328610772341662
+     0.007348166480360278,
+     -0.8692383016484256,
+     -0.17035304847120078,
+     0.0007222427651275365,
+     2.1986683308166823e-05,
+     -0.00011913386742867456
     ],
     "u_coupling": [
-     0.004840486507368069,
-     -0.7351594323207398,
-     -0.1632816060979453
+     0.004677460327912875,
+     -0.7455812806034958,
+     -0.16372261179346617
     ],
-    "sigma": 4.5621119212530274,
-    "roll_deg": -0.007063773645146995,
-    "u_circ": 0.00934508696543498
+    "sigma": 4.588017758112998,
+    "roll_deg": -0.006825867800734117,
+    "u_circ": 0.009030347151093531
    },
    "Anlaufmoment": {
     "u": [
-     -0.5207389546675906,
-     -0.8557802686313781,
-     -0.1691916161814631,
-     0.0007349270959092109,
-     -0.001562402801651222,
-     0.008465810219450759
+     -0.5224265406633775,
+     -0.8638783226768835,
+     -0.1693638405932958,
+     0.0007222427651275365,
+     -0.0015631691160028875,
+     0.008469962459745498
     ],
     "u_coupling": [
-     -0.33238651862643454,
-     -0.73515943232074,
-     -0.16328160609794526
+     -0.33254954480588983,
+     -0.7455812806034958,
+     -0.16372261179346614
     ],
-    "sigma": 6.783429175003194,
-    "roll_deg": 0.48505519573324973,
-    "u_circ": 0.6417084146343675
+    "sigma": 6.811546199480939,
+    "roll_deg": 0.4852931015776625,
+    "u_circ": 0.6420231544487087
    }
   },
   "steps": [
@@ -1729,59 +1848,59 @@
     "hi": 0.3000000000000028
    }
   ],
-  "sag": 1.002024682601105,
-  "share_front": 0.4796817221905758,
+  "sag": 1.0122674641842184,
+  "share_front": 0.4837722485034489,
   "stab": {
-   "m": 5.336868050487086,
+   "m": 5.364233789198988,
    "cg": [
-    99.72519171391379,
-    -73.39969072328665,
-    160.75275246707525
+    99.20547600442133,
+    -72.93861193139453,
+    160.41266142857538
    ],
-   "h": 95.60030927671335,
+   "h": 96.06138806860547,
    "torque": 1.193662073189215,
-   "d_min": 0.10764902194895926,
-   "tilt_deg": 48.39254954974129,
-   "sf_thrust": 8.657681190459115,
-   "sf_torque": 7.18107703026888,
-   "sf_both": 7.100883757224942,
-   "sf_slide": 3.5696369710417026,
+   "d_min": 0.10781292982116578,
+   "tilt_deg": 48.29894192059374,
+   "sf_thrust": 8.683030607907885,
+   "sf_torque": 7.194987375449118,
+   "sf_both": 7.121674920893043,
+   "sf_slide": 3.587940918548323,
    "ohne_kasten": {
-    "m": 3.0201083547797185,
+    "m": 3.0474740934916213,
     "cg": [
-     3.776708457859721,
-     -26.10079934617341,
-     144.82622828432585
+     3.7234921081638372,
+     -25.713932946002885,
+     144.37060940188275
     ],
-    "h": 142.8992006538266,
+    "h": 143.2860670539971,
     "torque": 1.193662073189215,
-    "d_min": 0.06777670845785973,
-    "tilt_deg": 25.374860312032478,
-    "sf_thrust": 4.415650629757701,
-    "sf_torque": 1.6822502860508723,
-    "sf_both": 1.6822502860508723,
-    "sf_slide": 2.020040656390161
+    "d_min": 0.06772349210816384,
+    "tilt_deg": 25.297541626782827,
+    "sf_thrust": 4.437343907359509,
+    "sf_torque": 1.6961606312311126,
+    "sf_both": 1.6961606312311126,
+    "sf_slide": 2.038344603896782
    },
    "notaus": {
     "geraet": {
-     "m": 5.336868050487086,
-     "W": 52.354675575278314,
+     "m": 5.364233789198988,
+     "W": 52.62313347204208,
      "h_pilz": 0.1045,
-     "sf_tip": 9.87976637237937,
-     "d_cg": 0.16372519171391378,
+     "sf_tip": 9.882944219550014,
+     "d_cg": 0.1632054760044213,
      "d_p": 0.4305,
-     "sf_slide": 0.9141280534516699,
-     "mu_req": 0.3281815921382409
+     "sf_slide": 0.9157388008322523,
+     "mu_req": 0.3276043340386478
     },
     "geraet_alle": {
-     "m": 5.336868050487086,
-     "W": 52.354675575278314,
+     "m": 5.364233789198988,
+     "W": 52.62313347204208,
      "h_pilz": 0.1045,
-     "sf_tip": 2.5964192929937417,
-     "d_cg": 0.11479471911243666,
+     "sf_tip": 2.6054961800855017,
+     "d_cg": 0.11510929078107637,
      "d_p": 0.07540392266389181,
-     "sf_slide": 0.9141280534516699,
-     "mu_req": 0.3281815921382409
+     "sf_slide": 0.9157388008322523,
+     "mu_req": 0.3276043340386478
     },
     "platte": {
      "m": 0.504957788632726,
@@ -1898,15 +2017,15 @@
   "tol": {
    "unterlegplatte": 0.5,
    "setzen": 0.3,
-   "betrieb": 0.4323865186264345,
+   "betrieb": 0.4325495448058898,
    "sattel": 0.3,
    "druck": 0.3
   },
-  "s_al": 1.8323865186264348,
-  "s_un": 2.519600923924853,
-  "sag_thin": 2.3751696180174346,
+  "s_al": 1.83254954480589,
+  "s_un": 2.5425289913177958,
+  "sag_thin": 2.399448803992222,
   "margin": 2.9000000000000057,
-  "ax_need": 1.6632816060979452,
+  "ax_need": 1.663722611793466,
   "ax_stop": 2.854309336266775,
   "w_strip": 43.799999999999976,
   "l_strip": 282.2923749962105,
@@ -2076,6 +2195,705 @@
   "d_s2": 0.29835656861043347,
   "d_rig": 2.9999999999999885
  },
+ "insel": {
+  "01": {
+   "name": "Einlaufmodul",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 1,
+   "kurz_max": 5.5,
+   "erlaubt": null,
+   "hoehe": 150.9
+  },
+  "02": {
+   "name": "Spinner",
+   "down": "+Z",
+   "inseln": [],
+   "kritisch": [
+    {
+     "flaeche": 775.7,
+     "z": [
+      45.8,
+      52.4
+     ],
+     "spannweite": 28.5,
+     "laenge": 29.2,
+     "neigung": 57.5,
+     "lage": [
+      -0.0,
+      0.0,
+      -43.1
+     ],
+     "kritisch": true
+    }
+   ],
+   "n_kurz": 3,
+   "kurz_max": 0.3,
+   "erlaubt": "Kuppel innen Ø28,5 (Stuetzen nur innen, Druckanweisung Platte 12)",
+   "hoehe": 54.0
+  },
+  "06A": {
+   "name": "Statorstueck",
+   "down": "+Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 13,
+   "kurz_max": 7.2,
+   "erlaubt": null,
+   "hoehe": 46.5
+  },
+  "06B": {
+   "name": "Heckstueck",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 7,
+   "kurz_max": 3.8,
+   "erlaubt": null,
+   "hoehe": 146.5
+  },
+  "06D": {
+   "name": "Zentrierhuelse_Nabe",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 11.6
+  },
+  "07": {
+   "name": "Motoradapter",
+   "down": "+Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 9.0
+  },
+  "08": {
+   "name": "Heckkegel",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 4,
+   "kurz_max": 2.0,
+   "erlaubt": null,
+   "hoehe": 74.8
+  },
+  "09": {
+   "name": "Schutzgitter",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 10.0
+  },
+  "10": {
+   "name": "Pruefring_Gehaeusebohrung",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 15.0
+  },
+  "11": {
+   "name": "Pruefstueck_Flansch",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 6.0
+  },
+  "14": {
+   "name": "Klemmring_Diffusor",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 8,
+   "kurz_max": 4.0,
+   "erlaubt": null,
+   "hoehe": 8.0
+  },
+  "15": {
+   "name": "Klemmring_Ventilator",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 10,
+   "kurz_max": 4.0,
+   "erlaubt": null,
+   "hoehe": 8.0
+  },
+  "16": {
+   "name": "Aderkrone_Diffusor",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 1,
+   "kurz_max": 5.5,
+   "erlaubt": null,
+   "hoehe": 35.5
+  },
+  "17": {
+   "name": "Aderkrone_Ventilator",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 35.5
+  },
+  "18": {
+   "name": "Daempferelement",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 10,
+   "kurz_max": 6.0,
+   "erlaubt": null,
+   "hoehe": 50.0
+  },
+  "19": {
+   "name": "Zentrierlehre",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 1,
+   "kurz_max": 0.2,
+   "erlaubt": null,
+   "hoehe": 23.0
+  },
+  "20": {
+   "name": "Ventilatortraeger",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 8,
+   "kurz_max": 6.5,
+   "erlaubt": null,
+   "hoehe": 8.0
+  },
+  "21": {
+   "name": "Fussplatte",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [
+    {
+     "flaeche": 81.7,
+     "z": [
+      5.5,
+      5.5
+     ],
+     "spannweite": 10.2,
+     "laenge": 10.2,
+     "neigung": 90.0,
+     "lage": [
+      -64.0,
+      -160.5,
+      34.0
+     ],
+     "kritisch": true
+    },
+    {
+     "flaeche": 81.7,
+     "z": [
+      5.5,
+      5.5
+     ],
+     "spannweite": 10.2,
+     "laenge": 10.2,
+     "neigung": 90.0,
+     "lage": [
+      -64.0,
+      -160.5,
+      221.0
+     ],
+     "kritisch": true
+    },
+    {
+     "flaeche": 81.7,
+     "z": [
+      5.5,
+      5.5
+     ],
+     "spannweite": 10.2,
+     "laenge": 10.2,
+     "neigung": 90.0,
+     "lage": [
+      72.0,
+      -160.5,
+      34.0
+     ],
+     "kritisch": true
+    },
+    {
+     "flaeche": 81.7,
+     "z": [
+      5.5,
+      5.5
+     ],
+     "spannweite": 10.2,
+     "laenge": 10.2,
+     "neigung": 90.0,
+     "lage": [
+      72.0,
+      -160.5,
+      221.0
+     ],
+     "kritisch": true
+    }
+   ],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": "4 Taschen von unten Ø10,2, Decke 5,5 mm ueber dem Bett: Bruecke ohne Stuetzen (wie 33, gedruckt)",
+   "hoehe": 16.0
+  },
+  "22": {
+   "name": "Steuerkasten",
+   "down": "-Y",
+   "inseln": [
+    {
+     "z": 11.5,
+     "flaeche": 9.0,
+     "lage": [
+      315.2,
+      -154.5,
+      287.4
+     ],
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 9.0,
+     "lage": [
+      89.4,
+      -154.5,
+      54.6
+     ],
+     "z_bis": 11.5
+    }
+   ],
+   "kritisch": [],
+   "n_kurz": 44,
+   "kurz_max": 8.0,
+   "erlaubt": "2 Inseln je 9 mm² in 11,5 mm Hoehe (Kastenecken) - vor der Freigabe klaeren (Klaerungsliste B8)",
+   "hoehe": 77.0
+  },
+  "23": {
+   "name": "Kastendeckel",
+   "down": "+Y",
+   "inseln": [],
+   "kritisch": [
+    {
+     "flaeche": 4015.9,
+     "z": [
+      0.0,
+      22.1
+     ],
+     "spannweite": 26.3,
+     "laenge": 124.0,
+     "neigung": 50.0,
+     "lage": [
+      293.4,
+      -97.3,
+      168.0
+     ],
+     "kritisch": true
+    }
+   ],
+   "n_kurz": 8,
+   "kurz_max": 6.2,
+   "erlaubt": "Rampe am Displayfeld 40 Grad (DISPLAY ramp_deg) - Stuetzen am Displayfeld oder Rampe 45 Grad (Klaerungsliste C7)",
+   "hoehe": 30.0
+  },
+  "25": {
+   "name": "Kabelkanal",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 2,
+   "kurz_max": 0.8,
+   "erlaubt": null,
+   "hoehe": 16.0
+  },
+  "26": {
+   "name": "Kabelkanal_Deckel",
+   "down": "+Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 2,
+   "kurz_max": 1.0,
+   "erlaubt": null,
+   "hoehe": 5.2
+  },
+  "27": {
+   "name": "Zugentlastung",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 3,
+   "kurz_max": 6.2,
+   "erlaubt": null,
+   "hoehe": 11.9
+  },
+  "28": {
+   "name": "Beruehrungsschutz_230V",
+   "down": "+Y",
+   "inseln": [],
+   "kritisch": [
+    {
+     "flaeche": 90.9,
+     "z": [
+      40.5,
+      40.5
+     ],
+     "spannweite": 10.0,
+     "laenge": 10.0,
+     "neigung": 90.0,
+     "lage": [
+      234.3,
+      -154.5,
+      233.0
+     ],
+     "kritisch": true
+    },
+    {
+     "flaeche": 90.9,
+     "z": [
+      40.5,
+      40.5
+     ],
+     "spannweite": 10.0,
+     "laenge": 10.0,
+     "neigung": 90.0,
+     "lage": [
+      260.3,
+      -154.5,
+      233.0
+     ],
+     "kritisch": true
+    }
+   ],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": "2 Taschen Ø10 von unten, Decke 40,5 mm: Bruecke ohne Stuetzen",
+   "hoehe": 48.8
+  },
+  "29": {
+   "name": "Fuss",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [
+    {
+     "flaeche": 248.6,
+     "z": [
+      0.6,
+      0.6
+     ],
+     "spannweite": 18.4,
+     "laenge": 23.9,
+     "neigung": 90.0,
+     "lage": [
+      0.0,
+      0.6,
+      0.0
+     ],
+     "kritisch": true
+    },
+    {
+     "flaeche": 11.4,
+     "z": [
+      4.2,
+      4.2
+     ],
+     "spannweite": 10.7,
+     "laenge": 10.7,
+     "neigung": 90.0,
+     "lage": [
+      -0.0,
+      4.2,
+      0.0
+     ],
+     "kritisch": true
+    }
+   ],
+   "n_kurz": 2,
+   "kurz_max": 0.4,
+   "erlaubt": "Unterseite: Mulde Ø18 x 0,6 und Bohrung Ø10,7 (TPU, Bruecke); freigegeben, nicht geaendert",
+   "hoehe": 8.0
+  },
+  "30": {
+   "name": "Pruefteil_C14_Ausschnitt",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 3.0
+  },
+  "31": {
+   "name": "Einlaufduese",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 10,
+   "kurz_max": 3.0,
+   "erlaubt": null,
+   "hoehe": 30.0
+  },
+  "32": {
+   "name": "Einlaufgitter",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 8.0
+  },
+  "33": {
+   "name": "Notaus_Platte",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [
+    {
+     "flaeche": 81.7,
+     "z": [
+      5.5,
+      5.5
+     ],
+     "spannweite": 10.2,
+     "laenge": 10.2,
+     "neigung": 90.0,
+     "lage": [
+      333.6,
+      -160.5,
+      139.2
+     ],
+     "kritisch": true
+    },
+    {
+     "flaeche": 81.7,
+     "z": [
+      5.5,
+      5.5
+     ],
+     "spannweite": 10.2,
+     "laenge": 10.2,
+     "neigung": 90.0,
+     "lage": [
+      333.6,
+      -160.5,
+      287.0
+     ],
+     "kritisch": true
+    },
+    {
+     "flaeche": 81.7,
+     "z": [
+      5.5,
+      5.5
+     ],
+     "spannweite": 10.2,
+     "laenge": 10.2,
+     "neigung": 90.0,
+     "lage": [
+      391.4,
+      -160.5,
+      139.2
+     ],
+     "kritisch": true
+    },
+    {
+     "flaeche": 81.7,
+     "z": [
+      5.5,
+      5.5
+     ],
+     "spannweite": 10.2,
+     "laenge": 10.2,
+     "neigung": 90.0,
+     "lage": [
+      391.4,
+      -160.5,
+      287.0
+     ],
+     "kritisch": true
+    }
+   ],
+   "n_kurz": 4,
+   "kurz_max": 3.0,
+   "erlaubt": "4 Taschen von unten Ø10,2 wie 21: Bruecke ohne Stuetzen, so gedruckt",
+   "hoehe": 16.5
+  },
+  "34": {
+   "name": "Anschlussring",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 42.4
+  },
+  "35": {
+   "name": "Austrittsdiffusor_vorn",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 181.7
+  },
+  "36": {
+   "name": "Austrittsdiffusor_hinten",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 179.7
+  },
+  "37": {
+   "name": "Diffusorsattel_vorn",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 2,
+   "kurz_max": 3.0,
+   "erlaubt": null,
+   "hoehe": 123.6
+  },
+  "38": {
+   "name": "Diffusorsattel_hinten",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 2,
+   "kurz_max": 3.0,
+   "erlaubt": null,
+   "hoehe": 115.2
+  },
+  "39": {
+   "name": "Unterlegplatte",
+   "down": "-Y",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 1.0
+  },
+  "40": {
+   "name": "Steuerkasten_24V",
+   "down": "-Y",
+   "inseln": [
+    {
+     "z": 11.5,
+     "flaeche": 9.0,
+     "lage": [
+      315.2,
+      -154.5,
+      287.4
+     ],
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 9.0,
+     "lage": [
+      89.4,
+      -154.5,
+      54.6
+     ],
+     "z_bis": 11.5
+    }
+   ],
+   "kritisch": [],
+   "n_kurz": 41,
+   "kurz_max": 8.0,
+   "erlaubt": "wie 22: 2 Inseln je 9 mm² in 11,5 mm Hoehe (Kastenecken) - vor der Freigabe klaeren (Klaerungsliste B8)",
+   "hoehe": 77.0
+  },
+  "41": {
+   "name": "Warnschild_Berstgefahr",
+   "down": "-Z",
+   "inseln": [],
+   "kritisch": [],
+   "n_kurz": 0,
+   "kurz_max": 0.0,
+   "erlaubt": null,
+   "hoehe": 1.6
+  }
+ },
+ "teilung": {
+  "m_d": 0.21110164282471672,
+  "m_max": 1.1638205213594845,
+  "kt": 0.029841551829730376,
+  "f_ax": 4.186810983625272,
+  "f_ax_max": 7.681108227936827,
+  "a_ring": 0.014492363260550565,
+  "e_shell": 0.5,
+  "e_shell_rss": 0.25495097567963926,
+  "e_hub": 0.2,
+  "play": 0.2,
+  "mismatch": 0.0,
+  "x": 0.1874,
+  "u": 20.21015150373274,
+  "re_x": 252492.15945330102,
+  "delta": 5.761316463884864,
+  "f_v0": 666.6666666666665,
+  "f_v": 333.33333333333326,
+  "f_vs": 199.99999999999994,
+  "t_shell": 42.49999999999999,
+  "t_hub": 3.149999999999999,
+  "s_shell": 36.51765819557366,
+  "s_hub": 2.706602901554283,
+  "f_seal": 74.47930783498002,
+  "f_seal_per": 12.41321797249667,
+  "s_aus": 1.5000000000000004,
+  "f_shear_rod": 18.473341608880705,
+  "tau_rod": 3.672632526616442,
+  "p_loch": 0.6157780536293569,
+  "sig_hub": 1.2913220802687453,
+  "a_hub": 1548.8002803946222,
+  "eng": 6.0,
+  "rod_len": 77.59999999999998,
+  "omega": 575.9586531581286,
+  "seal": {
+   "c_max": 0.6666666666666666,
+   "c_mitte": 0.0,
+   "w_ring": [
+    0.9125000000000001,
+    1.4125
+   ],
+   "area": 12.5,
+   "ok": true,
+   "prof": {
+    "wall_d": 1.0,
+    "apex": 3.7499999999999996,
+    "top": 3.0,
+    "bridge": 1.4999999999999991,
+    "half": 2.75,
+    "tan": 0.9999999999999999,
+    "spitz": false,
+    "rest": 1.0
+   }
+  }
+ },
  "schwingung_konst": {
   "f_rot": 91.66666666666667,
   "f_target": 30.0,
@@ -2083,10 +2901,10 @@
   "thrust_n": 4.4
  },
  "explosion": {
-  "n_samples": 10763,
-  "n_bool": 14141,
+  "n_samples": 12012,
+  "n_bool": 14104,
   "collisions": 0,
   "min_gap": 3.6577392578125
  },
- "params_hash": "0cb25679e8701a42"
+ "params_hash": "6be128e3a01ff6cd"
 }

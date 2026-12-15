@@ -27,9 +27,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     expected = set()
     for part in P.PARTS:
-        script = next(SCRIPTS.glob(f"{part['nr']:02d}_*.py"))
+        script = next(SCRIPTS.glob(f"{P.nr_txt(part['nr'])}_*.py"))
         run(script)
-        stem = f"{part['nr']:02d}_{part['name']}_{part['process']}_{part['material']}_x{part['qty']}"
+        stem = f"{P.nr_txt(part['nr'])}_{part['name']}_{part['process']}_{part['material']}_x{part['qty']}"
         expected |= {f"{stem}.step", f"{stem}.stl"}
     for f in out.iterdir():          # veraltete Dateien (umbenannte/entfallene Teile)
         if f.name not in expected:

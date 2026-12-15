@@ -1,4 +1,4 @@
-# Montageanleitung (Rev. 9)
+# Montageanleitung (Rev. 11)
 
 > Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
 > Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
@@ -57,24 +57,51 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
    ziehen laesst, in `INLET["panel_t"]` eintragen (Standard 2,0 mm) und
    Steuerkasten (22) neu erzeugen.
 
-## 2. Stator-Heckmodul vorbereiten (06)
+## 2. Stator-Heckmodul vorbereiten (06A, 06B, 06D)
 
-3. Gewindeeinsaetze M3 einschmelzen: 4x axial in den Boden der
-   Motoradapter-Tasche (Statornaben-Stirn), 3x radial in den Bund am
-   Ende der Statornabe (Heckkegel), 6x in den Gitterflansch, 4x von
-   unten in die Anschraubaugen fuer den Staender.
+Ab Rev. 11 besteht das Stator-Heckmodul aus zwei Druckteilen: **06A
+Statorstueck** (Vorderflansch, Leitrad, vorderer Nabenteil mit der Tasche
+fuer den Motoradapter, vordere Staenderaugen, ADXL-Sockel) und **06B
+Heckstueck** (Mantel bis zum Gitterflansch, Kabelstrebe, Hutzen, hinterer
+Nabenteil mit dem Bund fuer den Heckkegel, hintere Staenderaugen). Zentriert
+werden sie ueber die **Zentrierhuelse 06D** in beiden Naben; am Mantel liegen
+ein schmaler Dichtring und 6 Schraubenaugen aufeinander.
+
+3. Gewindeeinsaetze M3 einschmelzen. **06A:** 6x axial in die Schraubenaugen am Mantelstoss
+   (von der Trennflaeche), 3x axial in die Nabe (Trennflaeche, fuer die
+   Gewindestangen), 4x axial in den Boden der Motoradapter-Tasche
+   (Statornaben-Stirn), 2x von unten in die vorderen Anschraubaugen.
+   **06B:** 3x radial in den Bund am Ende der Nabe (Heckkegel), 6x in den
+   Gitterflansch, 2x von unten in die hinteren Anschraubaugen.
+3a. **06A und 06B fuegen** (vor dem Motor, Rev. 11):
+   - 3 Gewindestangen **M3 x 78** (DIN 976-1, A2) mit einem Tropfen Loctite
+     243 bis zum Grund in die Nabeneinsaetze von 06A drehen.
+   - Schaumstoffband 5 x 3 mm in die Dichtnut von 06A kleben (innerer Ring
+     am Mantel, Stoss stumpf, nicht ueberlappen).
+   - Zentrierhuelse 06D in die Senkung der Nabe von 06A stecken.
+   - 06B mit den Bohrungen der Nabe ueber die Gewindestangen fuehren und
+     aufsetzen: die Huelse muss ohne Kraft in die Gegensenkung gleiten, die
+     Kabelstrebe liegt dann ueber dem ADXL-Sockel, die Schraubenaugen
+     liegen aufeinander.
+   - 6x **M3 x 12** (ISO 4762) von hinten durch die Augen von 06B in die
+     Einsaetze, ueber Kreuz, 0,4 N·m.
+   - Hinten an der Nabe von 06B je Scheibe M3 + Mutter M3 in die Senkungen
+     auf die Gewindestangen, 0,4 N·m; Ueberstand buendig abschneiden.
+   - Pruefen: Innen am Mantelstoss mit dem Finger keine fuehlbare Stufe
+     (rechnerisch hoechstens 0,5 mm), Dichtringe liegen rundum satt an.
 4. Hall-Sensor (optional) in die Tasche Ø3,4 in der Statornaben-Stirn
    einkleben, Leitung durch die Ø1,6-Bohrung (erst axial, dann radial
    unter dem Taschenboden) in die Nabenbohrung fuehren.
-4a. **ADXL345-Modul** auf den Sockel aussen ueber dem Leitrad schrauben
+4a. **ADXL345-Modul** auf den Sockel aussen ueber dem Leitrad (06A) schrauben
    (2x Blechschraube 2,5 x 8 in die Kernloecher Ø2,1, Loecher stromauf,
    Stiftleiste zur Kabelrinne). Lochbild vorher an der Platine pruefen
    (ANNAHME 15 mm). Steif befestigen: Platine plan aufliegend, zusaetzlich
    mit einem Tropfen Sekundenkleber - **kein** Schaumklebeband, sonst misst
    der Sensor die Eigenschwingung der Befestigung. Leitung (SPI, 7 Adern
    0,14 mm²: 3,3 V, GND, CS, SDO, SDI, SCL, INT1 - Belegung
-   `docs/Steuerung-Hardware.md`) in der Rinne zum Kabel-Langloch und
-   dort aussen mit den Motorleitungen zum ESP32.
+   `docs/Steuerung-Hardware.md`) durch den ADXL-Durchgang in beiden
+   Dichtringen und weiter in der Rinne auf 06B zum Kabel-Langloch und dort
+   aussen mit den Motorleitungen zum ESP32.
 
 ## 3. Motor einbauen (07 + Motor D-Power BULLET 4108-320)
 
@@ -92,8 +119,9 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
    vier Augen nach vorn; 4x M3 x 8 von vorn (Kopfsenkungen) in die
    Einsaetze.
 7. Versorgungs- und Signalleitungen des Motors durch das Mittelfenster
-   des Motoradapters in die hohle Statornabe und weiter durch das
-   Langloch in der Kabelstrebe nach aussen ziehen (das Hall-Sensor-Kabel
+   des Motoradapters in die hohle Statornabe, durch die Zentrierhuelse
+   (Ø30) und weiter durch das Langloch in der Kabelstrebe (06B) nach aussen
+   ziehen (das Hall-Sensor-Kabel
    ebenso). Das Langloch aussen nach dem Einziehen mit etwas Dichtmasse
    verschliessen, damit dort keine Nebenluft in die Nabe gelangt.
 8. Motor auf die vier Augen setzen; 4x M3 x 12 (ISO 4762) von hinten durch
@@ -109,8 +137,9 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
    sichern. Leitung zusammen mit dem Hall-Sensor in **einem** 4-adrigen
    Kabel (3,3 V und GND gemeinsam) durch das Kabel-Langloch - sonst wird
    der Kanal zu voll.
-9. Heckkegel (08) ueber den Bund am Nabenende schieben, 3x M3-Senk-
-   schrauben radial.
+9. Heckkegel (08) ueber den Bund am Nabenende (06B) schieben, 3x M3-Senk-
+   schrauben radial. Vorher die Muttern der Gewindestangen pruefen: danach
+   sind sie verdeckt.
 
 **Spaeterer Zugang zu Reverse-Schalter/Flash-Anschluss (Rev. 10):** Beide
 sitzen am Mantel des Reglerteils, der ganz im drehenden Nabenmantel des
@@ -196,9 +225,12 @@ Reglerteils frei.
     Schaumstoffband 5 x 3 mm in die Dichtnut am Rueckflansch kleben
     (neben dem Zentrierbund, Stoss stumpf, nicht ueberlappen).
 21. Einlaufmodul vorsichtig ueber Spinner und Laufrad schieben, bis der
-    Zentrierbund in der Tasche des Stator-Heckmoduls sitzt und die
+    Zentrierbund in der Tasche des Statorstuecks 06A sitzt und die
     Flansche satt aufeinander liegen. 6x M3 x 12 von hinten durch den
     Stator-Vorderflansch (Kopfsenkungen im Stuetzkegel) in die Einsaetze.
+    Rev. 11: Ueber den Koepfen liegen Dichtring und Augen von 06A; frei sind
+    23,5 mm (Schraube 15 mm lang). Kurzen Schenkel eines Winkelschluessels
+    2,5 oder Kugelkopf verwenden.
     Laufrad von Hand drehen: kein Schleifen an der Blattspitze (Spalt
     0,75 mm).
 22. Schutzgitter (09) auf den Gitterflansch, 6x M3 x 8.
@@ -335,7 +367,7 @@ Verlaengerung -> Not-Aus -> Kaltgeraetekabel -> C14 an der Rueckwand.
     den Ringen quer zur Ventilatorachse** (Ringachse = Ventilatorachse)
     oben mit je 1x M3 x 8 an den Traeger schrauben (Schraube von innen
     durch die offenen Ringe). Den Ventilator auf den Traeger setzen und
-    4x M3 x 10 von unten in die Anschraubaugen des Stator-Heckmoduls
+    4x M3 x 10 von unten in die Anschraubaugen (vorn 06A, hinten 06B)
     drehen. Ventilator samt Traeger auf die Fussplatte stellen; die
     Daempfer unten mit je 1x **M3 x 10** in die Einsaetze der Fussplatte
     schrauben.
@@ -485,9 +517,9 @@ verbinden (sonst sind die Daempfer ueberbrueckt).
 1. **Anschlussring (34) an das Gitter:** Die 6 Schrauben M3 x 8 des
    Schutzgitters (09) heraus, Ring mit dem Flansch auf das Gitter legen
    (Augen ueber den Bohrungen), **6x Zylinderschraube ISO 4762 M3 x 12**
-   durch Ring und Gitter in die Einsaetze des Stator-Heckmoduls, ueber
+   durch Ring und Gitter in die Einsaetze des Heckstuecks 06B, ueber
    Kreuz handfest (0,5 N·m). Einschraubtiefe 5,0 mm (vorher 4,0 mm), die
-   Spitze bleibt 1,2 mm vor dem Sacklochgrund. Gitter und Stator-Heckmodul
+   Spitze bleibt 1,2 mm vor dem Sacklochgrund. Gitter und Heckstueck
    bleiben unveraendert.
 2. **Diffusor zusammenbauen:** Dichtband 5 x 3 in die Nut am
    Teilungsflansch von 35, Teil 36 mit der Tasche ueber den Zentrierbund
@@ -635,8 +667,8 @@ P4. **Prüfung** nach Elektroschema 8.6. Es ist keine Elektrofachkraft nötig,
        und mit Sicherheitsabstand, ca. 30 s. Danach alles kontrollieren:
        Schaufeln und Nabe (Risse, Sitz), Spitzenspiel (Schritt 2),
        Schrauben, Kupplung/Einlaufschutz, Daempfer.
-37. **Klopftest (ohne Motorlauf):** ADXL345 (Stufe 2; in Stufe 1 ein Handy mit Beschleunigungs-App auf dem Stator-Heckmodul) auslesen,
-    gegen das Stator-Heckmodul klopfen (quer, senkrecht, axial) und das
+37. **Klopftest (ohne Motorlauf):** ADXL345 (Stufe 2; in Stufe 1 ein Handy mit Beschleunigungs-App auf dem Statorstueck 06A) auslesen,
+    gegen das Statorstueck 06A klopfen (quer, senkrecht, axial) und das
     Spektrum ansehen. Die Starrkoerper-Eigenfrequenzen des Ventilators auf
     den Daempfern muessen unter 30 Hz liegen (Bericht Abschnitt 16).
     Liegen sie hoeher, ist das 68D-Material steifer als angenommen:

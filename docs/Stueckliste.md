@@ -1,4 +1,4 @@
-# Stueckliste (Rev. 10)
+# Stueckliste (Rev. 11)
 
 > Projekt Windkanal – Teilprojekt Turbine. Status **BETA**.
 > Lizenz: CC BY-SA 4.0 (Konstruktion, Dokumentation), MIT (Software).
@@ -64,6 +64,12 @@ Lochraster mehr) mit Wannenstecker 2 x 7, DC/DC auf 2 Augen M3 (Abstand 47).
 Kastendeckel 23: Display 4.0 TFT SPI um 18 Grad geneigt, Pfosten M3,
 Flachbandkabel 14-pol. Manschette Austrittsdiffusor als
 Kegelmantel-Abwicklung (Schablone `docs/pdf/Manschette_Schablone.pdf`).
+**Rev. 11:** Stator-Heckmodul 06 (Platte 11, nicht gedruckt) zurueckgezogen und
+an der Leitschaufel-Hinterkante geteilt: **06A Statorstueck** und **06B
+Heckstueck**, beide stuetzfrei mit der Trennflaeche auf dem Bett. Zentriert
+wird ueber die **Zentrierhuelse 06D** in beiden Naben.
+Neu: 6x M3 x 12 in den Schraubenaugen am Mantelstoss, 3 Gewindestangen M3 x 78 mit Mutter und
+Scheibe an der Nabe, 9 Einsaetze mehr, 0,5 m Dichtband.
 
 > **230-V-Verdrahtung im Steuerkasten (Einbaustecker -> Netzteil) nur durch eine
 > Elektrofachkraft oder unter ihrer Abnahme.** Vor dem ersten Einschalten
@@ -78,7 +84,9 @@ Kegelmantel-Abwicklung (Schablone `docs/pdf/Manschette_Schablone.pdf`).
 | 03 | Nabe | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 39 | **48,6 g** (Rev. 2: 67,2 g) | beliebig | Entpulvern (9 Taschen, nach hinten offen); Nuten mit Pruefstueck 12 pruefen; Einsaetze (3x radial vorn, 3x hinten) |
 | 04 | Schaufel_Rotor | 9 | SLS | PA12 | ISO 2768-f | 49,3 x 30,1 x 28,8 | 5,00 g | beliebig | Entpulvern; Fuss mit Pruefstueck 13 pruefen; alle 9 aus einem Baujob (gleiche Masse) |
 | 05 | Rotoradapter | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 52,4 | **28,4 g** (Rev. 2: 42,1 g) | beliebig | Entpulvern (3 Taschen und Ringnut nach hinten offen, 9 Kuehlluft-Austritte und 6 Bypassschlitze frei); **Rev. 8:** Sackbohrung Ø4,05 (7 mm, von hinten) aufreiben, Mittelbohrung Ø3 von vorn frei; Magnet + Gegengewicht einkleben; **Rev. 10:** Kopfsenkungen 6,0 mm tief fuer M3 x 16 |
-| 06 | Stator_Heckmodul | 1 | FDM (P2S) | PETG | ISO 2768-m | 193 x 192 x 184 | 876,8 g | stehend, Gitterflansch unten | Einsaetze (4x Motoradapter, 3x radial Heckkegel, 6x Gitterflansch, 4x Staenderaugen); Kabel-Langloch, 6 Kuehlluft-Hutzen (Muendung und Durchtritt frei), Kernloecher ADXL345 entgraten |
+| 06A | Statorstueck (Rev. 11) | 1 | FDM (P2S) | PETG | ISO 2768-m | 192 x 184 x 46,5 | 348,1 g | stehend, Trennflaeche unten | Einsaetze (6x Schraubenaugen Mantelstoss, 3x Nabe fuer Gewindestangen, 4x Motoradapter, 2x vordere Staenderaugen); Hinterkanten auf dem Bett entgraten (Elefantenfuss), Kernloecher ADXL345 entgraten |
+| 06B | Heckstueck (Rev. 11) | 1 | FDM (P2S) | PETG | ISO 2768-m | 190 x 180 x 146,5 | 553,1 g | stehend, Trennflaeche unten | Einsaetze (3x radial Heckkegel, 6x Gitterflansch, 2x hintere Staenderaugen); Kabel-Langloch, 6 Kuehlluft-Hutzen (Muendung und Durchtritt frei) |
+| 06D | Zentrierhuelse_Nabe (Rev. 11) | 1 | FDM (P2S) | PETG | ISO 2768-m | 34 x 34 x 11,6 | 3,0 g | stehend | in die Senkungen beider Naben |
 | 07 | Motoradapter | 1 | FDM (P2S) | PETG (bei > 60 °C im Probelauf: ASA oder SLS-PA12) | ISO 2768-m | 48 x 48 x 9 | 10,3 g | liegend, Augen oben | Bohrung Ø6,2 fuer DS18B20 frei |
 | 08 | Heckkegel | 1 | FDM (P2S) | PETG | ISO 2768-m | 60 x 60 x 74,8 | 22,9 g | stehend, Spitze oben | Senkungen pruefen |
 | 09 | Schutzgitter | 1 | FDM (P2S) | PETG oder **PLA** (Druckempfehlungen) | ISO 2768-m | 180 x 180 x 10 | 70,3 g | liegend, Flansch unten, Lamellen mit voller Dicke auf dem Bett | Entgraten |
@@ -156,13 +164,13 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | Zylinderschraube M3 x 10 | 4 + 7 + 4 | **vorhanden/bestellt** | Daempfer unten an die Fussplatte; Kastendeckel; Ventilatortraeger an die Anschraubaugen |
 | Zylinderschraube M3 x 8 (+ Mutter M3 fuer die Kanaele) | 8 + 8; 2; 18 | **vorhanden/bestellt** | Kabelkanaele (2 je Kanal); Haube 28; Motoradapter in Statornabe 4, Schutzgitter 6 (Rev. 7: M3 x 12, s. unten), Daempfer oben 4, Zugentlastungen 4 |
 | Senkschraube M3 x 6 / M3 x 12 (ISO 10642) | 6 / 3 | **vorhanden/bestellt** | Spinner 3, Heckkegel 3 (radial) / Rotoradapter an Nabe |
-| Zylinderschraube M3 x 12 | 10 + 6 + 8 | **vorhanden/bestellt** | Einlauf/Stator-Heck 6, Motor an Motoradapter 4; Einlaufgitter auf Duese 6; Duese an Einlauf 8 |
+| Zylinderschraube M3 x 12 | 10 + 6 + 8 | **vorhanden/bestellt** | Einlauf/Statorstueck 06A 6, Motor an Motoradapter 4; Einlaufgitter auf Duese 6; Duese an Einlauf 8 |
 | Zylinderschraube M3 x 14 | 8 | **vorhanden/bestellt** | Einlauf-Vorderflansch + Krone 17 in Klemmring 15 |
 | Zylinderschraube **ISO 4762 M3 x 16** (8.8) | 4 (+2) | kaufen | Rev. 10: Laufrad an Glockenstirn (Lochkreis 12, Einschraubtiefe 7,0 mm bei 8 mm Gewindetiefe, 0,4 N·m, Loctite 243); Laenge vor dem Einbau nachmessen, nicht laenger als 16,0 mm |
 | Schrauben Diffusorflansch M3 | 8 | **vorhanden/bestellt** | durch Krone 16 in Klemmring 14; Laenge = Diffusorflanschdicke + 8 mm (bei 6 mm: M3 x 14) |
 | Zylinderstift Ø3 x 12 (ISO 8734) | 2 + 2 | **vorhanden/bestellt** | Klemmring 15 / Krone 17 / Einlaufmodul; Einlaufduese |
 | **Silikonplatte 500 x 500 x 1,0 mm, 40 Shore A** | 1 | **vorhanden** (gekauft) | **Haut**: Streifen **38,2 x 467 mm** (462 mm + 5 mm Schaeftung), reicht fuer ca. 10 Streifen (Ersatz und Klebetest); 3 % Umfangs-, 7 % Axialvordehnung; nicht auf den Adern verklebt (Bericht 16.1) |
-| **Rev. 7 Austrittsdiffusor:** Zylinderschraube **ISO 4762 M3 x 12** (A2 oder 8.8) | 6 | kaufen | **ersetzen die 6x M3 x 8 am Schutzgitter 09**: durch Anschlussring 34 (3 mm) und Gitterflansch (4 mm) in die Einsaetze des Stator-Heckmoduls, Einschraubtiefe 5,0 mm (Einsatz 5,7, Sackloch 6,2) |
+| **Rev. 7 Austrittsdiffusor:** Zylinderschraube **ISO 4762 M3 x 12** (A2 oder 8.8) | 6 | kaufen | **ersetzen die 6x M3 x 8 am Schutzgitter 09**: durch Anschlussring 34 (3 mm) und Gitterflansch (4 mm) in die Einsaetze des Heckstuecks 06B, Einschraubtiefe 5,0 mm (Einsatz 5,7, Sackloch 6,2) |
 | Zylinderschraube **ISO 4762 M3 x 10** + Gewindeeinsatz M3 x 5,7 | 6 + 6 | kaufen (Einsaetze: vorhanden) | Teilung Austrittsdiffusor 36 -> 35 (Flansch 36 5 mm, 5 mm im Einsatz) |
 | Silikonmanschette (Rev. 10): **2 Bogenteile, Kegelmantel-Abwicklung R 484,5 / 528,3 mm, Breite 43,8 mm, je 31,0 Grad** (Sehne aussen 282 mm) aus dem Rest der Silikonplatte 500 x 500 x 1,0 mm (40 Shore A; daneben Platz fuer 9 Hautstreifen), Stoesse 15 mm ueberlappt, Sil-Poxy | 1 Ring | **vorhanden** (Restplatte) | Spalt Stutzen 34 (Ø158,4) / Muffe 35 (Ø168,4), lose Schlaufe +5 mm; Schablone `docs/pdf/Manschette_Schablone.pdf` |
 | **Loesbarer Kabelbinder 7,6 x 750 mm** (wiederverwendbar) | 1 (+1) | kaufen | Manschette am Stutzen, werkzeuglos loesbar |
@@ -178,6 +186,10 @@ Stand der Beschaffung (Rev.-5-Auftrag und Nachtrag): **vorhanden/bestellt** = li
 | **Loctite 243** (mittelfest) | 1 | kaufen | Glockenschrauben M3 x 16, Laschenschrauben Containment |
 | Silberstahl **Ø3 x 100 mm** + Messingrohr **4 x 0,5 mm**, 7 mm lang | 1 + 1 | kaufen | Auswuchtdorn (Rev. 8: Rotoradapter ohne durchgehende Wellenbohrung), Montageanleitung Schritt 15 |
 | Schaumstoff-/Moosgummiband **5 x 3 mm, selbstklebend** | ca. 1,6 m | kaufen | Dichtnuten 5,5 x 1,5 an Krone 16, Einlaufmodul vorn und hinten |
+| **Rev. 11 Teilung 06A/06B:** Zylinderschraube **ISO 4762 M3 x 12** (A2) | 6 | kaufen | Schraubenaugen 06B (6 mm) in die Einsaetze von 06A, Einschraubtiefe 6 mm |
+| Gewindestange **M3 x 78 DIN 976-1** (A2; oder M3 x 1 m abgelaengt) + Mutter M3 ISO 4032 + Scheibe 3,2 ISO 7089 | 3 + 3 + 3 | kaufen | Nabenstoss 06A/06B: in den Nabeneinsaetzen von 06A (Loctite 243), hinten an der Nabe von 06B gekontert |
+| Gewindeeinsatz M3 x 5,7 | 26 statt 17 (+9) | aus dem Vorrat | 06A 15 (6 Mantelstoss, 3 Nabe, 4 Motoradapter, 2 Augen), 06B 11 (3 Heckkegel, 6 Gitter, 2 Augen) |
+| Dichtband 5 x 3 mm (wie Dichtnuten) | ca. 0,50 m | aus dem vorhandenen Band | Dichtnut im Dichtring 06A (r 76,3 bis 81,8) |
 | Dichtmasse (z. B. Silikon) | wenig | kaufen | Kabel-Langloch aussen abdichten (Kuehlluftweg) |
 | Servo-Verlaengerung 3-adrig | 1 | kaufen (falls noetig) | falls 600 mm Signalkabel nicht reichen |
 | Filament **PETG** (Teile ca. 3,4 kg inkl. Einlaufschutz und Pruefkoerper, mit Stuetzen und Fehldrucken ca. 4 kg) und **Bambu TPU for AMS 68D** (Teile 0,11 kg); optional **PLA** fuer 09, 19, 25, 26, 31, 32 | - | **vorhanden** (PETG, TPU) | Druckempfehlungen |

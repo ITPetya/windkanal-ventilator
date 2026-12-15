@@ -651,6 +651,13 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
 
 ## Status
 
+- [x] Rev. 11: Stator-Heckmodul 06 (Platte 11, nicht gedruckt) zurueckgezogen und
+      in **06A Statorstueck** und **06B Heckstueck** geteilt, beide stuetzfrei mit
+      der Trennflaeche auf dem Bett; Zentrierung ueber die eingelegte Huelse 06D
+      (Nabe), Dichtring + 6 Augen mit M3 x 12 am Mantel, 3 Gewindestangen M3 an der
+      Nabe, Dichtband; Rundlauf und Lastpfad gerechnet (Berechnungen Kap. 17);
+      **Inselpruefung** aller FDM-Teile im Pruefskript (Abschnitt 1b, Fundstellen in
+      `docs/Druckempfehlungen.md`)
 - [x] Rev. 10: Messwerte eingearbeitet (Klaerungsliste): Motor (Gewindetiefen,
       Reglerteil 17 mm, Flash/Reverse am Mantel; Rotoradapter 05 mit M3 x 16 und
       7 mm Einschraubtiefe), Steuerkasten 22/40 (GX16-8, XT60 25 mm, C14-Bautiefe,

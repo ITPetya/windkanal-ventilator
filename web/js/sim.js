@@ -10,7 +10,7 @@
  * ------------------------------------------------------------------- */
 
 const ROTATING = /^(02_|03_|04_|05_|00_motor_glocke)/;
-const HOUSING = /^(01_|06_|09_|14_|15_|16_|17_|00_containment|00_gummihaut|31_|32_)/;
+const HOUSING = /^(01_|06[A-D]?_|09_|14_|15_|16_|17_|00_containment|00_gummihaut|31_|32_)/;
 // Austrittsdiffusor (Rev. 7) zaehlt, wenn die Teile des Stroemungswegs sichtbar sind
 const DIFFUSOR_IDS = ["34_anschlussring", "35_austrittsdiffusor_vorn", "36_austrittsdiffusor_hinten",
   "00_manschette_austritt"];

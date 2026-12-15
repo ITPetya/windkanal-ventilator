@@ -1443,6 +1443,30 @@ NABE = dict(
 # Stapelpunkt der Schaufel (z=0 im Schaufelskript) in Nabenkoordinaten
 NABE["z_stack"] = NABE["length"] - PLATFORM["z_max"]
 
+# Rev. 11: einteiliges Laufrad 03 (Nabe + Schaufeln ein SLS-Teil; 04 und die Schaufelnut entfallen)
+LAUFRAD = dict(
+    fillet_r=2.0,             # mm, Wurzelkehle (ca. 0,75 x Profildicke an der Nabe)
+    skin=3.0,                 # mm, Aussenhaut der Nabe ueber den Erleichterungstaschen (Schaufelfuss + Kehle)
+    fillet_top_inside=0.92,   # Profilmassstab am oberen Kehlenrand (Kehle taucht ins Blatt ein, nur CAD-Robustheit)
+    fuse_tol=1e-3,            # mm, Toleranz der Booleschen Vereinigung Nabe/Schaufeln/Kehlen (CAD)
+    # Nachweise (scripts/_laufrad_rechnung.py, Berechnungen Kap. 18)
+    e_lean=0.2,               # mm, Schwerpunktversatz der Schaufel quer zur Fliehkraft (Stapelung, SLS-Verzug), ANNAHME
+    kt_kehle=1.3,             # Kerbfaktor an der Wurzelkehle (rho/t ca. 0,7; Peterson, Absatz unter Biegung), ANNAHME
+    sls_tol=0.1,              # mm, Prozessstreuung SLS PA12 (Befund Pruefstueck 13: +-0,1 mm), am Spitzenradius angesetzt
+    mess_tip=0.02,            # mm radial, Messunsicherheit Spitzendurchmesser beim Wareneingang (Messschieber)
+    ecc_bore=0.05,            # mm, Lage Schaufelkranz zur Bohrung im selben SLS-Teil, ANNAHME
+    e_betrieb_mpa=1400.0,     # MPa, E-Modul PA12 bei ca. 40 Grad C (Kurzzeit), ANNAHME (1650 bei 23 Grad C)
+    e_kriech_mpa=500.0,       # MPa, Kriechmodul PA12 bei 40 Grad C, 1000 h, niedrige Spannung, ANNAHME (ca. 30 % von E)
+    resonanz_abstand=0.10,    # Mindestabstand 1. Schlag zur 2. Ordnung bis zum Durchgehen
+    u_trim_max=1.10,          # Netzteil am oberen Ende des Trimmbereichs (Mean Well LRS-350-24: +-10 %)
+    impact_d_drittel=10.0,    # mm, Kontaktdurchmesser Laufrad-Drittel (wie Einzelschaufel, ungunstig klein)
+    containment_sf_durch=1.0, # Mindestfaktor Blech/Energie beim Durchgehen (Ausnahmefall; 2,0 bei 1,2 n bleibt)
+    m_adapter_kg=0.0284,      # kg, Rotoradapter 05 (Stueckliste)
+    m_korr_max_g=3.0,         # g, groesste Ausgleichsmasse (Harz/Klebeband innen im Mantel 05), ANNAHME
+    kosten_eur_cm3=(0.4, 1.5),  # EUR/cm³ Teilevolumen, SLS PA12 Online-Fertiger, ANNAHME (kein Angebot)
+    kosten_min_eur=30.0,      # EUR Mindestpreis je Teil, ANNAHME
+)
+
 SPINNER = dict(
     length=48.0,                  # mm, elliptische Nase (Halbachsen length / D_HUB/2)
     wall=1.6,
@@ -1485,6 +1509,55 @@ HECKKEGEL = dict(
 STATOR_HECK = dict(
     tail_zone=HECKKEGEL["laenge"] + 4.0,   # Aussenschale hinter der Statornabe
     rear_flange_t=7.0,            # mm, Gitterflansch (Gewindeeinsatz 5,7 mm muss hineinpassen)
+)
+
+# Rev. 11: 06 geteilt in 06A Statorstueck (Druck: Trennebene unten, -z nach oben) und 06B Heckstueck
+# (Druck: Trennebene unten, +z nach oben); beide ohne Stuetzen (scripts/_stator_heck.py, Bericht Abschn. 23).
+# Beide Fuegeflaechen liegen auf dem Bett -> kein angeformter Bund moeglich (ein Bund auf einer Bettflaeche laesst
+# den Rest dieser Flaeche in der Luft beginnen). Zentrierung daher ueber eine eingelegte Zentrierhuelse 06D in
+# Senkungen beider Naben; sie legt auch den Mantel fest (Nabe und Mantel je Teil in einem Druck). Ein zusaetzlicher
+# Zentrierring am Mantel (06C im ersten Entwurf) ueberbestimmt nur und kostet Masse - entfallen.
+STATOR_TEILUNG = dict(
+    z_split=39.5,             # mm ab Stator-Stirn: hinterste Schaufel-Hinterkante z 39,3 + 0,2
+    te_overlap=0.5,           # mm, Verlaengerungsstreifen der Hinterkante beginnt so weit in der Schaufel
+    # Mantelstoss: schmaler Dichtring an beiden Teilen (Dichtnut in 06A) + 6 Schraubenaugen; Schraubenkoepfe auf 06B
+    # (Zugang von hinten), Einsaetze in 06A. Kein durchgehender Flansch: die Teilung soll die Masse auf den Daempfern
+    # (Einfederung, Diffusoreintritt) kaum erhoehen.
+    land_r=83.0,              # mm, Aussenradius Dichtring (Dichtnut r 76,3-81,8 + Wand 1,2)
+    t_land_a=4.0,             # mm, Dichtring 06A (Dachnut, gestutzt)
+    t_land_b=3.0,             # mm, Dichtring 06B (eben)
+    t_a=8.0,                  # mm, Schraubenauge 06A (Einsatz 5,7 + Bohrspitze)
+    t_b=6.0,                  # mm, Schraubenauge 06B (Kopfauflage)
+    boss_w=9.0,               # mm, Breite der Augen (Einsatz Ø4 + 2 x 2,5)
+    n_bolts=6,
+    pcd=170.0,
+    bolt_offset_deg=30.0,     # Lochkreis um 30 Grad gegen die Kabelstrebe versetzt (Strebe mittig zwischen 2 Schrauben)
+    screw_len=12.0,           # M3x12 ISO 4762: 6 Auge 06B + 6 im Einsatz
+    seal_gap=1.2,             # mm, Wand zwischen Kanal und Dichtnut (Nut in 06A, mit 45-Grad-Dach)
+    adxl_margin=1.0,          # mm, Durchgang fuer ADXL-Platine/-Kabel in beiden Flanschen (u > Sockeloberkante)
+    te_bed_w=1.0,             # mm, Breite der verlaengerten Hinterkante auf dem Bett (>= 0,8 Mindestauflage + Reserve)
+    # Hohlraum im 45-Grad-Stuetzkegel unter dem Gitterflansch 06B (Masse und Schwerpunkt wie bisher, Daempfer)
+    grille_cavity=dict(wall=2.0, skin=1.6, boss_d=7.6, bridge_max=8.0),
+    # Taschen in der Nabe 06B von hinten (offen nach oben im Druck), zwischen Gewindestangen und Heckkegel-Einsaetzen
+    hub_pocket=dict(wall=1.6, gap_rod_deg=16.0, gap_insert_deg=12.0, z_clear=3.0),
+    # Nabenstoss: Zentrierhuelse in Senkungen (zentriert 06B auch am Mantel), 3 Gewindestangen M3 von 06A (Einsatz)
+    # bis zur Nabenrueckseite 06B
+    sleeve_cb_r=17.1,         # mm, Senkung fuer die Huelse (Bohrung r 16)
+    sleeve_cb_d=6.0,          # mm tief je Teil, Grund 45 Grad zur Bohrung
+    sleeve_clear=0.1,         # mm radial
+    sleeve_wall=2.0,
+    rod_r=21.0,               # mm, Gewindestangen M3 (DIN 976-1, A2), zwischen den Kuehlluft-Durchtritten
+    rod_n=3,
+    nut_cb=(7.0, 3.5),        # mm, Senkung fuer Scheibe + Mutter in der Nabenrueckseite (Ø, Tiefe)
+    # Rechenwerte (Bericht Kap. 17)
+    pos_tol=0.15,             # mm radial, Lage Senkung zum Mantel im selben Druck (= SPITZENSPIEL_TOL axis_pos_dia/2)
+    m_a_nm=0.4,               # Nm, Anzugsmoment M3 in Einsatz / Mutter (ANNAHME, Herstellerbereich Heatset 0,3-0,5)
+    k_reib=0.2,               # F_V = M_A / (k d) (ANNAHME, trocken)
+    rest_vorspann=0.5,        # Anteil der Vorspannkraft nach Setzen/Kriechen des PETG (ANNAHME)
+    rest_vorspann_stange=0.3, # Gewindestange ueber 72 mm PETG-Nabenwand (ANNAHME, mehr Kriechlaenge)
+    mu=0.25,                  # Haftreibung PETG/PETG (ANNAHME)
+    f_aus_n=1000.0,           # N, Auszugkraft Gewindeeinsatz M3 x 5,7 in PETG (ANNAHME, Herstellerangaben 1-2 kN)
+    seal_p_mpa=0.03,          # MPa, Flaechenpressung Moosgummiband bei 40 % Verpressung (ANNAHME, weich)
 )
 
 TESTPIECES = dict(
@@ -1847,12 +1920,25 @@ PRINT_FDM = dict(
 # Druckausrichtung der FDM-Teile (Druckempfehlungen): Richtung im
 # Bauteil-Koordinatensystem, die auf dem Bett liegt ("-Z" = kleinstes z unten).
 PRINT_ORIENT = {
-    1: "-Z", 2: "+Z", 6: "+Z", 7: "+Z", 8: "-Z", 9: "-Z", 10: "-Z", 11: "-Z",
+    1: "-Z", 2: "+Z", "06A": "+Z", "06B": "-Z", "06D": "-Z", 7: "+Z", 8: "-Z", 9: "-Z", 10: "-Z", 11: "-Z",
     14: "-Z", 15: "-Z", 16: "-Z", 17: "-Z", 18: "-Y", 19: "-Z", 20: "-Y",
     21: "-Y", 22: "-Y", 23: "+Y", 25: "-Y", 26: "+Y", 27: "-Y", 28: "+Y",
     29: "-Y", 30: "-Y", 31: "-Z", 32: "-Z", 33: "-Y",
     34: "-Z", 35: "-Z", 36: "-Z", 37: "-Y", 38: "-Y", 39: "-Y",
     40: "-Y", 41: "-Z",
+}
+
+# Rev. 11: Fundstellen der Inselpruefung (scripts/_insel.py) mit Bewertung. Jedes FDM-Teil mit Insel oder Ueberhang
+# flacher als 45 Grad ueber 8 mm Spannweite muss hier stehen (Pruefskript 1b); die Teile selbst sind nicht geaendert.
+PRINT_STUETZEN = {
+    2: "Kuppel innen Ø28,5 (Stuetzen nur innen, Druckanweisung Platte 12)",
+    21: "4 Taschen von unten Ø10,2, Decke 5,5 mm ueber dem Bett: Bruecke ohne Stuetzen (wie 33, gedruckt)",
+    22: "2 Inseln je 9 mm² in 11,5 mm Hoehe (Kastenecken) - vor der Freigabe klaeren (Klaerungsliste B8)",
+    23: "Rampe am Displayfeld 40 Grad (DISPLAY ramp_deg) - Stuetzen am Displayfeld oder Rampe 45 Grad (Klaerungsliste C7)",
+    28: "2 Taschen Ø10 von unten, Decke 40,5 mm: Bruecke ohne Stuetzen",
+    29: "Unterseite: Mulde Ø18 x 0,6 und Bohrung Ø10,7 (TPU, Bruecke); freigegeben, nicht geaendert",
+    33: "4 Taschen von unten Ø10,2 wie 21: Bruecke ohne Stuetzen, so gedruckt",
+    40: "wie 22: 2 Inseln je 9 mm² in 11,5 mm Hoehe (Kastenecken) - vor der Freigabe klaeren (Klaerungsliste B8)",
 }
 
 PRINT_SLS = dict(
@@ -1894,7 +1980,10 @@ PARTS = [
     dict(nr=3, name="Nabe", process="SLS", material="PA12", qty=1),
     dict(nr=4, name="Schaufel_Rotor", process="SLS", material="PA12", qty=Z_ROTOR),
     dict(nr=5, name="Rotoradapter", process="SLS", material="PA12", qty=1),
-    dict(nr=6, name="Stator_Heckmodul", process="FDM", material="PETG", qty=1),
+    # Rev. 11: 06 (Stator_Heckmodul) geteilt -> 06A/06B, dazu die Zentrierhuelse 06D (Nummer als Text; 06C entfallen)
+    dict(nr="06A", name="Statorstueck", process="FDM", material="PETG", qty=1),
+    dict(nr="06B", name="Heckstueck", process="FDM", material="PETG", qty=1),
+    dict(nr="06D", name="Zentrierhuelse_Nabe", process="FDM", material="PETG", qty=1),
     dict(nr=7, name="Motoradapter", process="FDM", material="PETG", qty=1),
     dict(nr=8, name="Heckkegel", process="FDM", material="PETG", qty=1),
     dict(nr=9, name="Schutzgitter", process="FDM", material="PETG", qty=1),
@@ -1933,12 +2022,17 @@ PARTS = [
 ]
 
 
+def nr_txt(nr):
+    """Teilenummer als Text: 1 -> "01", "06A" bleibt "06A" (Rev. 11: geteilte Teile tragen einen Buchstaben)."""
+    return nr if isinstance(nr, str) else f"{nr:02d}"
+
+
 # ---------------------------------------------------------------------------
 # 12. Berechnungsdokumentation (docs/pdf, scripts/berechnungen.py)
 # ---------------------------------------------------------------------------
 
-REVISION = 10                    # Revisionsnummer -> docs/pdf/Berechnungen_Rev10.pdf
-REVISION_LABEL = "Rev. 10 (Messwerte Motor, Kaufteile, Display; Manschette als Kegelabwicklung)"
+REVISION = 11                    # Revisionsnummer -> docs/pdf/Berechnungen_Rev11.pdf
+REVISION_LABEL = "Rev. 11 (Stator-Heckmodul 06 geteilt in 06A/06B, stuetzfrei; Inselpruefung)"
 # Revisionsvergleich: Parameterdatei dieser Commits wird aus git gelesen
 REV_COMMITS = {1: "201007d", 2: "19306c1", 3: "b1df1ab", 4: "c949f8e", 5: "0d1f9e1", 6: "9e81bbe"}
 

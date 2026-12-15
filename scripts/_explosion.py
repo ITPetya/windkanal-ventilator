@@ -60,6 +60,8 @@ def stages(keys):
         dict(name="Aderkrone B", keys=["17_aderkrone_ventilator"], dir=-Z),
         dict(name="Schutzgitter", keys=["09_schutzgitter"], dir=Z),
         dict(name="Heckkegel", keys=["08_heckkegel"], dir=Z),
+        # Rev. 11: 06 geteilt; Muttern der Gewindestangen (Nabe) und 6 Schrauben M3 x 12 loesen, 06B nach hinten
+        dict(name="Heckstueck 06B", keys=["06B_heckstueck"], dir=Z),
         dict(name="Einlaufmodul", keys=["01_einlaufmodul"] + cont + sign, dir=-Z),
         # Rev. 8: Containmentblech aus 2 Halbschalen (Handkonstruktion), Laschen seitlich verschraubt
         dict(name="Warnschild (geklebt)", keys=sign, dir=Y),
@@ -74,7 +76,9 @@ def stages(keys):
         dict(name="Rotoradapter", keys=["05_rotoradapter"], dir=-Z),
         dict(name="Motor", keys=["00_motor_glocke", "00_motor_grundplatte"], dir=-Z),
         dict(name="Motoradapter", keys=["07_motoradapter"], dir=-Z),
-        dict(name="Zugentlastungen Ventilator", keys=["27_zugentlastung_1", "27_zugentlastung_2"], dir=-Z),
+        # Rev. 11: nach hinten (06B ist dann ab), nach vorn stuende 06A im Weg
+        dict(name="Zugentlastungen Ventilator", keys=["27_zugentlastung_1", "27_zugentlastung_2"], dir=Z),
+        dict(name="Zentrierhuelse 06D", keys=["06D_zentrierhuelse_nabe"], dir=Z),
         dict(name="Not-Aus-Platte abziehen", keys=notaus, dir=Z),   # Rastarm (Rueckwand) anheben, nach hinten
         dict(name="Not-Aus", keys=["00_notaus"], dir=Y),
         dict(name="Fuesse Not-Aus-Platte", keys=[k for k in keys if k.startswith("29_fuss_n")], dir=-Y),

@@ -262,7 +262,8 @@ def export_part(solid, out_dir, filename_stem):
 
 def part_filename_stem(part: dict) -> str:
     """Dateiname nach Muster Nr_Bauteil_Verfahren_Werkstoff_Anzahl."""
-    return f"{part['nr']:02d}_{part['name']}_{part['process']}_{part['material']}_x{part['qty']}"
+    from params import parameters as P
+    return f"{P.nr_txt(part['nr'])}_{part['name']}_{part['process']}_{part['material']}_x{part['qty']}"
 
 
 def find_part(parts, name):

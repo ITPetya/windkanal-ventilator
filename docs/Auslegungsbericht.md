@@ -2035,3 +2035,64 @@ braucht keine Taschen. Nicht umgesetzt; Entscheidung D3.
 
 **22.3 Weg zur SLS-Bestellung.** Übersicht in der Klärungsliste, Abschnitt E: 12/13 liefern, D2 eintragen;
 D3, D8, D9 entscheiden; 03, 04, 05 erzeugen, prüfen, freigeben, bestellen.
+
+## 23. Rev. 11: Stator-Heckmodul geteilt (06A Statorstück, 06B Heckstück)
+
+**23.1 Anlass.** Das ungeteilte Stator-Heckmodul 06 wurde mit dem Gitterflansch unten gedruckt. Dabei begann
+die Nabe (r 16 bis 28) in 74 mm Höhe frei in der Luft. Die 13 Leitschaufeln begannen in 146 mm Höhe mit fast
+waagerechter Hinterkante. Beides braucht Stützen. Die neue Inselprüfung (23.5) findet am alten Teil genau
+diese Stellen. Platte 11 ist zurückgezogen; 06 war noch nicht gedruckt.
+
+**23.2 Trennung.** Die Trennebene liegt bei z 39,5 ab Stator-Stirn, 0,2 mm hinter der hintersten
+Schaufel-Hinterkante (z 39,3 bei r 57). Die Hinterkanten werden je Schnitt mit einem geraden Streifen in
+Abströmrichtung κ₂ (−6,6 bis −9,9°) und in Hinterkantendicke 0,8 mm bis an die Ebene verlängert: an der
+Nabe 4,6 mm, an der Spitze 1,3 mm, in der Mitte 0,3 mm. So steht jede Schaufel mit ihrer Hinterkante plan auf
+dem Bett. Die Skelettlinie wird nur gerade verlängert; die Minderumlenkung wird eher kleiner, der Mehrverlust
+durch 2 bis 5 mm mehr benetzte Länge ist vernachlässigbar.
+
+- **06A Statorstück** (46,5 mm hoch): Vorderflansch mit Zentriertasche zum Einlaufmodul, Mantel, Leitrad,
+  vorderer Nabenteil mit der Tasche für den Motoradapter (Motorsitz) und der Hall-Tasche, vordere
+  Ständeraugen, ADXL-Sockel. Druck: Trennfläche unten, −z nach oben (wie bisher 06).
+- **06B Heckstück** (146,5 mm hoch): Mantel bis zum Gitterflansch (jetzt auf 45-Grad-Stützkegel), Kabelstrebe
+  (Nase mit 45-Grad-Keil, 1,4 mm), Kühlluft-Hutzen (beginnen 1 mm früher, auf dem Bett), hinterer Nabenteil
+  mit dem Bund für den Heckkegel, hintere Ständeraugen (gespiegelt: 45-Grad-Unterseite stromauf,
+  Auflagefläche und Einsatz unverändert). Druck: Trennfläche unten, +z nach oben.
+
+Der Motorsitz liegt vorn in der Nabe (z −7 bis −1), also in 06A und nicht im hinteren Nabenteil. Das ist
+günstig: Motorsitz und Vorderflansch zum Einlaufmodul liegen weiter in einem Druck. Die Kette Motorachse →
+Einlaufmodul → Spitzenspiel (Abschnitt 11, Berechnungen Kap. 9) ändert sich durch die Teilung nicht.
+
+**23.3 Zentrierung.** Beide Fügeflächen liegen beim Druck auf dem Bett. Ein angeformter Bund auf einer davon
+ginge nicht: Der Rest dieser Fläche finge dann um die Bundhöhe über dem Bett in der Luft an. Zentriert wird
+deshalb über ein eingelegtes Teil: die Zentrierhülse 06D in Senkungen beider Naben. Sie legt auch den Mantel
+fest, weil Nabe und Mantel je Teil in einem Druck entstehen. Ein erster Entwurf hatte zusätzlich einen
+Zentrierring am Mantel und an beiden Teilen einen Vollflansch Ø186. Das überbestimmt die Lage und brachte rund
+110 cm³ (≈ 140 g) mehr Masse ans hintere Ende des Moduls; die Dämpfer federten dann weiter ein, und die
+Reserve am Diffusoreintritt (Abschnitt 16) wurde knapp. Deshalb jetzt nur Dichtring und Schraubenaugen am
+Mantel, ein Hohlraum im Stützkegel des Gitterflansches und Taschen in der Nabe von 06B (von hinten offen).
+06A + 06B haben zusammen 721 cm³, das alte 06 hatte 726 cm³.
+
+| Stelle | Ausführung | Spiel / Wirkung |
+|---|---|---|
+| Zentrierung | Zentrierhülse 06D Ø34/Ø30 x 11,6 in Senkung Ø34,2 x 6 beider Naben | 0,10 mm radial je Senkung; Kabeldurchgang Ø30 ≥ Fenster Motoradapter Ø16 |
+| Dichtung | Moosgummiband 5 x 3 in Dachnut 06A, r 76,3 bis 81,8, gegen 06B eben | Verpressung max. 67 %, zwei Dichtringe 0,9 / 1,4 mm |
+| Mantelstoß | Dichtring bis r 83 (06A 4 mm, 06B 3 mm), 6 Schraubenaugen 9 mm breit (06A 8 mm mit Einsatz, 06B 6 mm); 6 x M3 x 12 ISO 4762 von hinten, Lochkreis 170, um 30° gegen die Strebe versetzt | Einschraubtiefe 6 mm |
+| Nabenstoß | 3 Gewindestangen M3 x 78 (DIN 976-1) in Einsätzen 06A, durch die Nabenwand 06B, Scheibe + Mutter in Senkung Ø7 der Nabenrückseite | zwischen den Kühlluft-Durchtritten, Mutter vor dem Heckkegel zugänglich |
+| ADXL | Durchgang über der Sockeloberkante in beiden Dichtringen (Platine mit Stecker frei), Kabelrinne auf 06B ab Oberkante Dichtring | Dichtung bleibt innerhalb r 82 geschlossen |
+
+**23.4 Rundlauf und Lastpfad** (Berechnungen Kap. 17). Versatz 06B zu 06A am Mantel höchstens
+2 · 0,10 (Hülsenspiel) + 2 · 0,15 (Lage Senkung zum Mantel je Druck) = 0,50 mm (quadratisch 0,26 mm). Die
+Grenzschicht an dieser Stelle ist 5,8 mm dick; eine Stufe von 0,5 mm ist strömungstechnisch bedeutungslos.
+Die Achse des Heckkegels liegt höchstens 0,20 mm neben der Motorachse. Im Betrieb stützt der Motor sein Moment in 06A ab, und das Leitrad nimmt
+den Drall ebenfalls in 06A auf; über die Fügung geht fast kein Drehmoment. Ungünstig gerechnet:
+Anfahrmoment mit Dauerstrom 1,16 Nm ganz über eine Fuge. Reibschluss Mantel 42,5 Nm (S = 37), Nabe
+3,2 Nm (S = 2,7) mit 50 % bzw. 30 % Restvorspannung aus 0,4 Nm Anzugsmoment. Gleitet der Nabenstoß doch,
+trägt jede Gewindestange 18 N (τ = 3,7 MPa). Schub (≤ 8 N) und Dichtband (74 N) sind klein gegen die
+Vorspannkraft 667 N; Einsatz-Auszug ANNAHME 1000 N (S = 1,5).
+
+**23.5 Inselprüfung (Prüfskript 1b).** `scripts/_insel.py` schneidet jedes FDM-Teil in Druckausrichtung in
+0,2-mm-Schichten und meldet Flächen ohne Auflage auf der Schicht darunter (Insel) und Unterseiten flacher
+als 45° (Überhang, mit Spannweite). Am alten 06 meldet sie die Nabe (Insel 1712 mm² in 74 mm Höhe) und die
+13 Schaufel-Unterkanten (Inseln ab 145,7 mm). 06A, 06B, 06D: keine Insel, kein Überhang über 8 mm. Die
+Fundstellen der übrigen Teile stehen in `docs/Druckempfehlungen.md` (bewertet in `params.PRINT_STUETZEN`,
+Teile unverändert).

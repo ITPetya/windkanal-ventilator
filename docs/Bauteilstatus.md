@@ -11,13 +11,14 @@ Jedes Bauteil hat genau einen Status:
 | **konstruiert** | CAD fertig, hängt aber noch an einer Messung, einem Kaufteil oder einer Entscheidung |
 | **freigegeben** | fertig, wird nicht mehr angepasst; liegt in `druckfreigabe/` (Druckteile) |
 | **gedruckt** | gefertigt (Datum, wer, Material) |
+| **zurückgezogen** | Freigabe aufgehoben, nicht drucken; Dateien unter `druckfreigabe/_zurueckgezogen/` (Rev. 11) |
 
 Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufgenommen wird
 (`scripts/druckfreigabe.py`). Danach wird an diesem Teil nichts mehr ohne ausdrückliche
 Rückfrage geändert; nötige Änderungen werden eine neue Teilnummer oder Revision.
 Nach dem Druck hier auf **gedruckt** setzen.
 
-Stand: 14.12.2026, Rev. 10 (Messwerte Motor, Kaufteile Steuerkasten, Display; Manschette als Kegelabwicklung)
+Stand: 15.12.2026, Rev. 11 (Stator-Heckmodul 06 geteilt in 06A/06B, stützfrei; Inselprüfung aller FDM-Teile)
 Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 
 ## Turbine (Ventilator, Steuerung)
@@ -29,7 +30,10 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 03 | Nabe (SLS) | konstruiert | Motormaße gemessen, Teil unverändert; wartet auf Prüfstück 13, sonst nur noch `base_length` (Achslage) |
 | 04 | Schaufel Rotor x 9 (SLS) | konstruiert | wartet auf Prüfstück 13 |
 | 05 | Rotoradapter (SLS) | konstruiert | Rev. 10: Gewindetiefe Glocke gemessen 8 mm, jetzt ISO 4762 M3 x 16 mit 7,0 mm Einschraubtiefe (Senkung 6,0 mm); wartet auf Entscheidung D8 (7,0 oder 7,5 mm) und Prüfstück 13 (SLS-Bestellung mit 03, 04) |
-| 06 | Stator-Heckmodul | freigegeben | Platte 11, freigegeben 14.12.2026; Druckanweisung 15.12. korrigiert: Nabe beginnt frei in der Luft (z 74 bis 86) und Leitschaufel-Unterkanten fast waagerecht, Stützen nötig (gemalt, Baum, nur Bauplatte). Stützfreie Variante beauftragt |
+| 06 | Stator-Heckmodul (bis Rev. 10) | zurückgezogen | Platte 11, freigegeben 14.12.2026, **Freigabe am 15.12.2026 zurückgezogen, nicht gedruckt** (Nabe und Leitschaufel-Unterkanten brauchten Stützen); Dateien unter `druckfreigabe/_zurueckgezogen/Platte_11/`. Ersetzt durch 06A-06D |
+| 06A | Statorstück (Rev. 11) | konstruiert | Vorderflansch, Mantel, Leitrad, vorderer Nabenteil mit Motorsitz, vordere Ständeraugen, ADXL-Sockel; Druck Trennfläche unten, ohne Stützen (Inselprüfung 0 Fundstellen) |
+| 06B | Heckstück (Rev. 11) | konstruiert | Mantel, Gitterflansch auf 45-Grad-Kegel, Kabelstrebe, Hutzen, hinterer Nabenteil (Heckkegel-Bund), hintere Ständeraugen; Druck Trennfläche unten, ohne Stützen |
+| 06D | Zentrierhülse Nabe (Rev. 11) | konstruiert | in den Senkungen beider Naben |
 | 07 | Motoradapter | konstruiert | Rev. 10: Gewindetiefe Grundplatte 4 mm (M3 x 12 greift 3 mm), Teil unverändert; Flash/Reverse sitzen am Mantel im drehenden Nabenmantel, Fenster in 07 nicht möglich (D9); kann nach Bestätigung von D9 freigegeben werden |
 | 08 | Heckkegel | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 09 | Schutzgitter | gedruckt | PLA |

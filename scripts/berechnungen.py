@@ -114,6 +114,7 @@ QUELLEN_LISTE = {
     "DPower": "D-Power / Derkum Modellbau: BULLET 4108-320 Motor & Regler System, Haendlerangaben (KV, Strom, Leistung, Masse).",
     "Gent": "Gent, A. N.: On the relation between indentation hardness and Young's modulus. Trans. IRI 34 (1958) 46-57 (Shore A -> E).",
     "Pruefring": "Eigene Messung am gedruckten Pruefring 10 (PETG, Rev. 5), 6 Durchmesser, Wand, Naht (params.PRUEFRING_MESSUNG).",
+    "VDI2230": "VDI 2230 Blatt 1:2015 Systematische Berechnung hochbeanspruchter Schraubenverbindungen (Vorspannkraft aus Anzugsmoment, Reibschluss).",
     "Pruefskript": "scripts/pruefskript.py: Geometrie-, Kollisions- und Rechennachweise an den erzeugten Bauteilen (out/pruefergebnis.json).",
     "Bericht": "docs/Auslegungsbericht.md (Begruendungen, Variantenvergleiche).",
     "VDE": "DIN VDE 0100-430 / IEC 60364-4-43 (Schutz bei Ueberstrom), Herstellertabellen der Sicherungen.",
@@ -290,7 +291,7 @@ def build(R):
     fe = FE.nachweis()
     sw = R["schwingung"]
     swk = R["schwingung_konst"]
-    masses = {int(k): x for k, x in R["masses"].items()}
+    masses = {(int(k) if k.isdigit() else k): x for k, x in R["masses"].items()}
 
     # ======================================================================
     k = Kapitel(1, "Anforderungen und Auslegungspunkt",
@@ -1058,7 +1059,7 @@ def build(R):
         .bew("Empfehlung: 2 Magnete gegenueber (<= 10 % U_zul)", hm["var"]["A"]["anteil_g63"] <= 0.10,
              f"Beide Varianten sind klein gegen U_zul = {f(hm['u_zul'][6.3], 2)} g·mm; 1 Magnet am Ring ohne Ausgleich waere "
              f"{f(hm['var']['0']['anteil_g63'] * 100, 0)} %. 1 Magnet nahe der Achse braucht einen Sensor auf r "
-             f"{f(HMp['r_achse'], 0)} mm, der Sensor sitzt aber im freigegebenen Stator-Heckmodul bei r {f(hm['r_sensor'], 1)} mm. "
+             f"{f(HMp['r_achse'], 0)} mm, der Sensor sitzt aber im Statorstueck 06A (stehend) bei r {f(hm['r_sensor'], 1)} mm. "
              f"Taschen Ø{f(hm['tasche'][0], 1)} x {f(hm['tasche'][1], 1)} mm (aufreiben 2,05), Wand {f(hm['wall'], 1)} mm, Feld am "
              f"Sensor ca. {f(hm['b_mt'], 0)} mT (Schaltpunkt <= {f(HMp['sensor_bop_mt'], 0)} mT). Magnete vor dem Auswuchten einkleben.")
     dmp = sw["damper"]
@@ -1336,7 +1337,7 @@ def build(R):
             grund = why["GROSS"] + f" ({f(max(dims), 0)} mm); " + grund
         if p["nr"] in pla:
             grund += "; " + why["PLA"]
-        rows.append([f"{p['nr']:02d}", p["name"].replace("_", " "), p["process"], p["material"] + (" / PLA" if p["nr"] in pla else ""),
+        rows.append([P.nr_txt(p["nr"]), p["name"].replace("_", " "), p["process"], p["material"] + (" / PLA" if p["nr"] in pla else ""),
                      p["qty"], f(mg, 1) if mg else "-", grund])
     k.tabelle("Teile, Werkstoff, Verfahren, Begruendung (Massen aus dem Pruefskript)",
               ["Nr", "Teil", "Verf.", "Werkstoff", "Anz.", "m [g]", "Begruendung"], rows,
@@ -1580,6 +1581,84 @@ def build(R):
         ["Durchdringungen", str(R["explosion"]["collisions"])], ["kleinster Abstand bei 100 %", f"{f(R['explosion']['min_gap'], 1)} mm"]])
 
     # ======================================================================
+    from scripts import _stator_heck as SHT
+    TT = P.STATOR_TEILUNG
+    rc = SHT.rechnung()
+    k = Kapitel(17, "Teilung des Stator-Heckmoduls in 06A und 06B (Rev. 11)",
+                "06 wird an der Hinterkante der Leitschaufeln geteilt, damit beide Teile ohne Stuetzen druckbar sind: "
+                "06A (Statorstueck) und 06B (Heckstueck) liegen jeweils mit der Trennebene auf dem Bett. Weil dann beide "
+                "Fuegeflaechen Bettflaechen sind, kann keine einen angeformten Bund tragen (der Rest der Flaeche finge "
+                "in der Luft an). Zentriert wird deshalb ueber ein eingelegtes Teil: Zentrierhuelse 06D in Senkungen "
+                "mit 45-Grad-Grund in beiden Naben. Sie legt auch den Mantel fest (Nabe und Mantel sind je Teil ein Druck); "
+                "ein zweiter Zentrierring am Mantel wuerde nur ueberbestimmen. Am Mantel sitzen statt eines Flansches ein "
+                "schmaler Dichtring und 6 Schraubenaugen, damit die Masse auf den Daempfern nicht steigt.")
+    ins = R.get("insel", {})
+    if ins:
+        k.tabelle("Inselpruefung und Ueberhaenge flacher als 45 Grad (Pruefskript 1b, alle FDM-Teile)",
+                  ["Nr", "Teil", "Inseln", "Ueberh. > 8 mm", "kurz (max)", "Stuetzen"],
+                  [[n, d["name"].replace("_", " "), len(d["inseln"]), len(d["kritisch"]),
+                    f"{d['n_kurz']} ({f(d['kurz_max'], 1)} mm)" if d["n_kurz"] else "-", d["erlaubt"] or "nein"]
+                   for n, d in ins.items()],
+                  fuss="Insel: Flaeche einer Schicht ohne Ueberdeckung mit der Schicht darunter (beginnt in der Luft). "
+                       "Ueberhang: Unterseite flacher als 45 Grad, nicht auf dem Bett; Spannweite = groesster Inkreis "
+                       "der Draufsicht. Kurz: Scheitel waagerechter Bohrungen, Bruecken ueber Senkungen/Nuten bis 8 mm.")
+    k.nachweis("Lage der Trennebene", "Wo endet die hinterste Schaufel, und wie lang wird die Verlaengerung?") \
+        .g('z_"HK,max"', SHT.ZS - min(SHT.te_ext_len()), "mm", "Profilschnitte, ab Stator-Stirn", 2) \
+        .g('z_"T"', SHT.ZS, "mm", "params.STATOR_TEILUNG", 1) \
+        .such("Verlaengerung je Schnitt (Nabe ... Spitze)") \
+        .formel('Delta z_i = z_"T" - z_"HK",i') \
+        .erg('Delta z = ' + " ; ".join(v(e, 1) for e in SHT.te_ext_len()) + ' "mm"') \
+        .bew("<= 5 mm, Streifen in Abstroemrichtung kappa_2 (Dicke = Hinterkante)", max(SHT.te_ext_len()) <= 5.0,
+             "Der Streifen verlaengert die Skelettlinie gerade; Minderumlenkung eher kleiner, Verluste vernachlaessigbar.")
+    k.nachweis("Rundlauf und Versatz an der Trennstelle", "Wie weit koennen 06B und 06A gegeneinander versetzt sein, und "
+               "beruehrt das das Spitzenspiel?") \
+        .g('s_"Huelse"', TT["sleeve_clear"], "mm", "radial je Senkung", 2) \
+        .g('e_"Lage"', TT["pos_tol"], "mm", "Senkung zum Mantel im selben Druck (wie Kap. 9)", 2) \
+        .g('delta_"GS"', rc["delta"], "mm", "turbulente Grenzschicht, x = " + f(rc["x"] * 1000, 0) + " mm", 1) \
+        .such("Stufe in der Kanalwand, Mittenversatz Heckkegel") \
+        .formel('e_"max" = 2 s + 2 e_"Lage" , quad e_"RSS" = sqrt(2 s^2 + 2 e_"Lage"^2) , quad '
+                'delta = 0.37 x "Re"_x^(-0.2)', "Schlichting") \
+        .ein(f'e_"Mantel" = 2 dot {v(TT["sleeve_clear"], 2)} + 2 dot {v(TT["pos_tol"], 2)} = {v(rc["e_shell"], 2, "mm")} , quad '
+             f'"Re"_x = {v(rc["re_x"], 0)}') \
+        .erg(f'e_"Mantel" = {v(rc["e_shell"], 2, "mm")} quad ("RSS" {v(rc["e_shell_rss"], 2, "mm")}) , quad '
+             f'e_"Nabe" = {v(rc["e_hub"], 2, "mm")}') \
+        .bew("Stufe <= δ/5 (nur eine Zentrierstelle, keine Ueberbestimmung)", rc["e_shell"] <= rc["delta"] / 5,
+             "Motorsitz (Tasche Motoradapter) und Vorderflansch liegen beide in 06A wie bisher in 06: die Kette Motorachse - "
+             "Einlaufmodul - Spitzenspiel (Kap. 9) ist von der Teilung nicht beruehrt. 06B traegt nur Heckkegel und Gitter.")
+    k.nachweis("Lastpfad und Schrauben der Fuegestellen", "Halten Mantel- und Nabenstoss das Anfahrmoment des Motors "
+               "und den Schub, auch wenn (unguenstig) alles ueber die Nabe ginge?") \
+        .g('M_"Ausl"', rc["m_d"], "Nm", "Wellenleistung/ω", 3).g('M_"max"', rc["m_max"], "Nm", "k_t (I_Dauer - I_0)", 2) \
+        .g('F_"ax"', rc["f_ax_max"], "N", "Schub bei Leerlaufdrehzahl", 1) \
+        .g('M_A', TT["m_a_nm"], "Nm", "", 1, annahme=("Anzugsmoment M3 in Einsatz/Mutter 0,4 Nm", "Heatset-Hersteller 0,3-0,5 Nm")) \
+        .g('mu', TT["mu"], "", "", 2, annahme=("Haftreibung PETG/PETG 0,25; Restvorspannung 50 % (Mantel) / 30 % (Gewindestange, 72 mm PETG)",
+                                               "Setzen und Kriechen des Kunststoffs, vorsichtig")) \
+        .such("Vorspannkraft, Reibmoment, Sicherheiten") \
+        .formel('F_V = M_A/(0.2 d) , quad T_R = n mu F_"V,Rest" r , quad S = T_R / M_"max"', "VDI2230") \
+        .ein(f'F_V = {v(rc["f_v0"], 0, "N")} ; quad "Mantel:" 6 dot {v(TT["mu"], 2)} dot {v(rc["f_v"], 0)} dot {v(TT["pcd"] / 2000, 3)} ; quad '
+             f'"Nabe:" 3 dot {v(TT["mu"], 2)} dot {v(rc["f_vs"], 0)} dot {v(TT["rod_r"] / 1000, 3)}') \
+        .erg(f'T_"R,Mantel" = {v(rc["t_shell"], 1, "Nm")} (S = {v(rc["s_shell"], 0)}) , quad T_"R,Nabe" = {v(rc["t_hub"], 2, "Nm")} '
+             f'(S = {v(rc["s_hub"], 1)}) , quad F_V / F_"Auszug" = {v(rc["f_v0"], 0)}/{v(TT["f_aus_n"], 0)}') \
+        .bew("S >= 2; Einsatz-Auszug >= 1,25-fach ueber F_V", rc["s_shell"] >= 2 and rc["s_hub"] >= 2 and rc["s_aus"] >= 1.25,
+             f"Im Betrieb ist das Drehmoment am Stator fast null (Leitrad nimmt den Drall, Motor stuetzt ab - beides in 06A). "
+             f"Gleitet der Nabenstoss doch, traegt jede Stange {f(rc['f_shear_rod'], 1)} N auf Abscherung (τ = {f(rc['tau_rod'], 1)} MPa) "
+             f"und Lochleibung {f(rc['p_loch'], 2)} MPa; Druck in der Nabenwand {f(rc['sig_hub'], 1)} MPa. Schub {f(rc['f_ax_max'], 1)} N "
+             f"und Dichtband {f(rc['f_seal'], 0)} N ({f(rc['f_seal_per'], 0)} N je Schraube) sind klein gegen F_V.")
+    k.annahme("Auszugkraft Gewindeeinsatz M3 x 5,7 in PETG 1000 N", "Herstellerangaben 1-2 kN",
+              "06A: einen Einsatz zur Probe setzen und Schraube mit 0,4 Nm anziehen (dreht nicht durch)")
+    k.tabelle("Fuegeteile 06A/06B", ["Stelle", "Teil / Mass", "Begruendung"], [
+        ["Mantelstoss", f"6 x M3x{TT['screw_len']:.0f} ISO 4762 (Kopf 06B), Einsaetze M3 x 5,7 in 06A, Lochkreis {f(TT['pcd'], 0)}",
+         "Kopf von hinten zugaenglich; Einschraubtiefe 6 mm"],
+        ["Dichtung", f"Band 5 x 3 in Dachnut 06A, r {f(SHT.seal_radii()[0], 2)}-{f(SHT.seal_radii()[1], 2)}",
+         f"c_max {f(rc['seal']['c_max'] * 100, 0)} %, Ringe {f(rc['seal']['w_ring'][0], 2)}/{f(rc['seal']['w_ring'][1], 2)} mm"],
+        ["Mantelstoss Form", f"Dichtring bis r {f(TT['land_r'], 0)} ({f(TT['t_land_a'], 0)} / {f(TT['t_land_b'], 0)} mm), "
+         f"6 Augen {f(TT['boss_w'], 0)} mm breit ({f(TT['t_a'], 0)} / {f(TT['t_b'], 0)} mm)",
+         "kein Vollflansch: Masse 06A+06B wie bisher 06 (Daempfer, Einfederung)"],
+        ["Zentrierung", f"06D Huelse Ø{f(2 * SHT.sleeve_dims()[1], 1)}/Ø{f(2 * SHT.sleeve_dims()[0], 1)} x {f(SHT.sleeve_dims()[2], 1)}",
+         f"Kabeldurchgang Ø{f(2 * SHT.sleeve_dims()[0], 0)} >= Fenster Motoradapter Ø{f(P.MOTOR_ADAPTER['window_d'], 0)}"],
+        ["Nabenstoss", f"3 x Gewindestange M3 x {math.ceil(rc['rod_len']):.0f} DIN 976-1, Einsatz 06A, Scheibe + Mutter in Senkung 06B",
+         "Mutter von hinten (vor dem Heckkegel) zugaenglich"],
+    ])
+    # ======================================================================
     k = Kapitel(16, "Offene Punkte und Annahmen",
                 "Alle in diesem Dokument verwendeten ANNAHMEN (automatisch gesammelt) und was noch gemessen "
                 "werden muss.")
@@ -1646,7 +1725,7 @@ def main():
         revision=P.REVISION, revision_label=P.REVISION_LABEL, commit=commit,
         commit_text=commit + (" + Aenderungen" if dirty else ""),
         datum=datetime.date.today().strftime("%d.%m.%Y"), params_hash=ph,
-        kapitel=KAPITEL, symbole=[list(s) for s in SYMBOLE],
+        kapitel=sorted(KAPITEL, key=lambda kk: kk["nr"]), symbole=[list(s) for s in SYMBOLE],
         quellen=[[k_, QUELLEN_LISTE[k_]] for k_ in QUELLEN_LISTE if k_ in QUELLEN],
         diagramm=extra, ok_n=extra["ok_n"], n_checks=extra["n_checks"],
         auslegung=dict(q=P.Q_DESIGN, dp=P.DP_T_DESIGN, n=P.N_RPM_DESIGN),

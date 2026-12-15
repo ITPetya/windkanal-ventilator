@@ -23,6 +23,7 @@ from scripts import assembly as asm_mod
 from scripts import design_review as DR
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent
+ROOT_DIR = SCRIPTS.parent
 
 ENVELOPE = {"FDM": P.PRINT_FDM["part_envelope_max"], "SLS": P.PRINT_SLS["bbox_max"],
             "SLA": P.PRINT_SLA["bbox_max"]}
@@ -30,7 +31,7 @@ DENSITY = {k: v["density_kg_m3"] for k, v in P.MATERIALS.items()}
 
 
 def script_for(part):
-    return next(SCRIPTS.glob(f"{part['nr']:02d}_*.py"))
+    return next(SCRIPTS.glob(f"{P.nr_txt(part['nr'])}_*.py"))
 
 
 def mass_kg(shape, material):
@@ -154,7 +155,7 @@ def rev7_austritt(check, placed, sw, SW, dist, overlap_volume):
     out.update(w_strip=w_strip, l_strip=l_strip)
     # Keine starre Bruecke
     dif = [k for k in placed if k.startswith(("35_", "36_", "37_", "38_", "39_", "29_fuss_d"))]
-    fan = [k for k in placed if k.startswith(("01_", "06_", "08_", "09_", "14_", "15_", "16_", "17_", "18_", "20_",
+    fan = [k for k in placed if k.startswith(("01_", "06A_", "06B_", "06D_", "08_", "09_", "14_", "15_", "16_", "17_", "18_", "20_",
                                               "21_", "34_"))]
     d_rig = min(dist(placed[a], placed[b]) for a in dif for b in fan)
     check("Kein starres Teil verbindet Diffusor und Ventilator (nur die Manschette): Abstand >= 2,5 mm",
@@ -344,7 +345,7 @@ def rev10_nachtrag(check):
     for k_, v_ in h["var"].items():
         print(f"  Hall {k_}: {v_['name']:34s} r {v_['r']:4.1f} mm  U {v_['u_ges']:.3f} g mm = {v_['anteil_g63']*100:5.1f} % "
               f"von G 6.3 ({h['u_zul'][6.3]:.2f}), {v_['anteil_g25']*100:5.1f} % von G 2.5; {v_['pulse']} Puls/U; "
-              f"Sensor {'passt (06, r 27,1)' if v_['sensor_ok'] else 'nicht moeglich (Tasche in 06 bei r 27,1)'}")
+              f"Sensor {'passt (06A, r 27,1)' if v_['sensor_ok'] else 'nicht moeglich (Tasche in 06A bei r 27,1)'}")
     A = h["var"]["A"]
     check("Hall-Magnet (Empfehlung, nicht umgesetzt): 2 Magnete Ø2 x 2 gegenueber, Restunwucht <= 10 % von G 6.3, "
           "Tasche mit >= 1,0 mm Wand zum Magnetring, Feld am Sensor >= 2 x Schaltpunkt",
@@ -365,6 +366,147 @@ def fe_e_max(fe, masses):
 def K_block_top_ok(KA, CN):
     """Nutblock (Hoehe v = block[1]) bleibt unter dem GX16 (Loch Ø d um v)."""
     return KA["block"][1] <= CN["gx16"]["v"] - (CN["gx16"]["d"] + CN["gx16"]["clear"]) / 2.0 - 3.0
+
+
+def insel_pruefung(check):
+    """Rev. 11: Inselpruefung (jede Schicht steht auf der Schicht darunter oder dem Bett) und Ueberhaenge flacher
+    als 45 Grad fuer alle FDM-Teile in Druckausrichtung (scripts/_insel.py, STL aus out/parts)."""
+    from scripts import _insel as I
+    from scripts._geom_utils import part_filename_stem
+    print("\n" + "=" * 78)
+    print("1b) INSELPRUEFUNG UND UEBERHAENGE < 45 GRAD (FDM, Druckausrichtung, Schicht "
+          f"{P.PRINT_FDM['first_layer_h']:.1f} mm, scripts/_insel.py)")
+    print("=" * 78)
+    out = {}
+    for part in P.PARTS:
+        if part["process"] != "FDM":
+            continue
+        nr = P.nr_txt(part["nr"])
+        down = P.PRINT_ORIENT.get(part["nr"])
+        r = I.pruefe_cached(ROOT_DIR / "out" / "parts" / f"{part_filename_stem(part)}.stl", down,
+                            P.PRINT_FDM["first_layer_h"])
+        krit = [o for o in r["ueberhaenge"] if o["kritisch"]]
+        kurz = [o for o in r["ueberhaenge"] if not o["kritisch"]]
+        erlaubt = P.PRINT_STUETZEN.get(part["nr"])
+        print(f"  {nr:>3s} {part['name']:28s} unten {down}  Inseln {len(r['inseln'])}  Ueberhaenge > "
+              f"{I.SPAN_OK:.0f} mm: {len(krit)}  kurz (<= {I.SPAN_OK:.0f} mm): {len(kurz)}"
+              + (f"  [Stuetzen vorgesehen: {erlaubt}]" if erlaubt else ""))
+        for i in r["inseln"]:
+            print(f"        INSEL ab Hoehe {i['z']:.1f} mm, {i['flaeche']:.1f} mm², bei {i['lage']} (Teilkoordinaten)")
+        for o in krit:
+            print(f"        UEBERHANG {o['flaeche']:.0f} mm², Hoehe {o['z'][0]:.1f}-{o['z'][1]:.1f}, Spannweite "
+                  f"{o['spannweite']:.1f} mm, Laenge {o['laenge']:.1f} mm, Neigung {o['neigung']:.0f} Grad, bei {o['lage']}")
+        out[nr] = dict(name=part["name"], down=down, inseln=r["inseln"], kritisch=krit, n_kurz=len(kurz),
+                       kurz_max=max((o["spannweite"] for o in kurz), default=0.0), erlaubt=erlaubt,
+                       hoehe=r["hoehe"])
+    neu = [k for k in ("06A", "06B", "06D")]
+    check("Rev. 11 06A/06B/06D ohne Stuetzen: keine Insel, kein Ueberhang flacher als 45 Grad ueber "
+          f"{I.SPAN_OK:.0f} mm Spannweite",
+          all(not out[k]["inseln"] and not out[k]["kritisch"] for k in neu),
+          "(" + "; ".join(f"{k}: {len(out[k]['inseln'])} Inseln, {len(out[k]['kritisch'])} Ueberhaenge, kurz max "
+                          f"{out[k]['kurz_max']:.1f} mm" for k in neu) + ")")
+    offen = [k for k, v in out.items() if (v["inseln"] or v["kritisch"]) and not v["erlaubt"]]
+    check("Inseln/Ueberhaenge > 8 mm nur bei Teilen mit vorgesehenen Stuetzen (params.PRINT_STUETZEN, "
+          "Druckempfehlungen)", not offen,
+          f"({', '.join(offen) if offen else 'alle Fundstellen zugeordnet'})")
+    return out
+
+
+def rev11_teilung(check, solids):
+    """Rev. 11: Stator-Heckmodul 06 geteilt in 06A/06B (+ Zentrierhuelse 06D)."""
+    import math as _m
+    from scripts import _stator_heck as SH
+    TT = P.STATOR_TEILUNG
+    FAST = P.FASTENER_M3
+    print("\n" + "=" * 78)
+    print("13e) REV. 11: STATOR-HECKMODUL GETEILT (06A STATORSTUECK, 06B HECKSTUECK, 06D ZENTRIERHUELSE)")
+    print("=" * 78)
+    vb = SH.vane_solid().val().BoundingBox()
+    te_max = vb.zmax + SH.Z_VANE
+    check("Rev. 11 Trennebene hinter der hintersten Schaufel-Hinterkante, Verlaengerung <= 5 mm",
+          te_max < SH.ZS and SH.ZS - te_max <= 0.5 and max(SH.te_ext_len()) <= 5.0,
+          f"(Hinterkante bis z {te_max:.2f}, Trennebene z {SH.ZS:.1f}; Verlaengerung je Schnitt "
+          + " / ".join(f"{e:.1f}" for e in SH.te_ext_len()) + " mm, Nabe bis Spitze)")
+    dirs = SH.te_direction_deg()
+    dmax = max(abs(a - b) for _, a, b in dirs)
+    check("Rev. 11 Verlaengerungsstreifen in Abstroemrichtung (Winkel = kappa2 je Schnitt, +-0,5 Grad)", dmax <= 0.5,
+          f"(groesste Abweichung {dmax:.2f} Grad; kappa2 {dirs[0][1]:.1f} ... {dirs[-1][1]:.1f} Grad)")
+    a_cut = _m.degrees(_m.asin((SH.adxl_geom()["W"] / 2 + TT["adxl_margin"]) / (TT["pcd"] / 2.0)))
+    head = _m.degrees(_m.asin(3.6 / (TT["pcd"] / 2.0)))
+    d_strut = min(abs((a - SH.STRUT_ANGLE + 180) % 360 - 180) for a in SH.bolt_angles())
+    SD = P.STAND
+    lug_a = [_m.degrees(_m.atan2(-_m.sqrt(max(0.0, (TT["pcd"] / 2) ** 2 - x ** 2)), x))
+             for x in (SD["lug_x"] - SD["lug_w"] / 2, SD["lug_x"] + SD["lug_w"] / 2)]
+    lug_lo, lug_hi = sorted(a % 360 for a in lug_a)
+    d_lug = min(min(abs(a - lug_lo), abs(a - lug_hi)) for a in SH.bolt_angles()
+                if not lug_lo - 1 <= a <= lug_hi + 1)
+    in_lug = [a for a in SH.bolt_angles() if lug_lo - head <= a <= lug_hi + head or
+              (360 - lug_hi) - head <= a <= (360 - lug_lo) + head]
+    check("Rev. 11 Mantelstoss: 6 Schrauben frei von ADXL-Durchgang und Staenderaugen",
+          d_strut - head >= a_cut and not in_lug,
+          f"(Strebe/ADXL {d_strut:.1f} Grad >= {a_cut + head:.1f}; Augen {lug_lo:.0f}-{lug_hi:.0f} Grad und "
+          f"gespiegelt, Schrauben {', '.join(f'{a:.0f}' for a in SH.bolt_angles())} Grad)")
+    port_half = _m.degrees(_m.asin((P.KUEHLUNG["port_w"] / 2 + FAST["insert_hole_d"] / 2) / TT["rod_r"]))
+    d_port = min(abs((a - b + 180) % 360 - 180) for a in SH.rod_angles() for b in SH.scoop_angles())
+    d_rod_strut = min(abs((a - SH.STRUT_ANGLE + 180) % 360 - 180) for a in SH.rod_angles())
+    hk = min(abs((a - b + 180) % 360 - 180) for a in SH.rod_angles() for b in (30.0, 150.0, 270.0))
+    check("Rev. 11 Nabenstoss: 3 Gewindestangen zwischen den Kuehlluft-Durchtritten, nicht an Strebe und "
+          "Heckkegel-Einsaetzen", d_port >= port_half + 1.0 and d_rod_strut >= 30 and hk >= 20,
+          f"(zu den Durchtritten {d_port:.1f} Grad >= {port_half + 1:.1f}; Strebe {d_rod_strut:.0f}, "
+          f"Heckkegel-Einsaetze {hk:.0f} Grad)")
+    eng = TT["screw_len"] - TT["t_b"]
+    check("Rev. 11 Schraube M3x12: Einschraubtiefe >= Einsatzlaenge, Spitze im Sackloch",
+          FAST["insert_length"] <= eng <= FAST["insert_blind_depth"],
+          f"({eng:.1f} mm; Einsatz {FAST['insert_length']}, Sackloch {FAST['insert_blind_depth']} mm)")
+    s0, s1 = SH.seal_radii()
+    check("Rev. 11 Mantelstoss: Dichtring traegt die Dachnut mit Wand >= 1,2 mm; Schraubenaugen schliessen an den "
+          "Dichtring an, Einsatz mit Wand >= 2,5 mm im Auge", SH.R_F - s1 >= 1.2 - 1e-6 and SH.R_F >= TT["pcd"] / 2 - TT["boss_w"] / 2
+          and TT["boss_w"] / 2 - FAST["insert_hole_d"] / 2 >= 2.5 - 1e-6,
+          f"(Dichtnut r {s0:.2f}-{s1:.2f}, Dichtring bis r {SH.R_F:.1f} ({TT['t_land_a']:.0f} / {TT['t_land_b']:.0f} mm); "
+          f"Augen {TT['boss_w']:.0f} mm breit, {TT['t_a']:.0f} / {TT['t_b']:.0f} mm hoch, Lochkreis Ø{TT['pcd']:.0f})")
+    si, so, sh = SH.sleeve_dims()
+    check("Rev. 11 Zentrierhuelse 06D in den Senkungen, Kabeldurchgang >= Fenster Motoradapter",
+          so < TT["sleeve_cb_r"] and sh < 2 * TT["sleeve_cb_d"] and 2 * si >= P.MOTOR_ADAPTER["window_d"],
+          f"(Huelse Ø{2 * so:.1f}/Ø{2 * si:.1f} x {sh:.1f} in Senkung Ø{2 * TT['sleeve_cb_r']:.1f} x 2 x "
+          f"{TT['sleeve_cb_d']:.0f}; Fenster Ø{P.MOTOR_ADAPTER['window_d']:.0f})")
+    rc = SH.rechnung()
+    check("Rev. 11 Dichtband 5 x 3 in der Dachnut 06A gegen 06B eben (Verpressung, zwei Dichtringe)",
+          rc["seal"]["ok"], f"(c_max {rc['seal']['c_max'] * 100:.0f} %, Ringe {rc['seal']['w_ring'][0]:.2f} / "
+                            f"{rc['seal']['w_ring'][1]:.2f} mm)")
+    check("Rev. 11 Rundlauf: Zentrierung nur ueber die Huelse 06D (keine Ueberbestimmung); Stufe am Mantelstoss "
+          "<< Grenzschichtdicke", rc["e_shell"] <= rc["delta"] / 5.0,
+          f"(Stufe <= {rc['e_shell']:.2f} mm, RSS {rc['e_shell_rss']:.2f}; Grenzschicht {rc['delta']:.1f} mm; "
+          f"Achsversatz Nabe {rc['e_hub']:.2f} mm)")
+    check("Rev. 11 Lastpfad: Anfahrmoment (Dauerstrom) ueber Reibschluss Mantelstoss und - ungunstig - ganz ueber "
+          "den Nabenstoss, Sicherheit >= 2; Einsatzauszug >= 1,25",
+          rc["s_shell"] >= 2 and rc["s_hub"] >= 2 and rc["s_aus"] >= 1.25,
+          f"(M_max {rc['m_max']:.2f} Nm; Mantel {rc['t_shell']:.1f} Nm S {rc['s_shell']:.0f}; Nabe {rc['t_hub']:.2f} Nm "
+          f"S {rc['s_hub']:.1f}; F_V {rc['f_v0']:.0f} N / Auszug {TT['f_aus_n']:.0f} N)")
+    _cav, _br = SH.grille_cavity_profile()
+    GC_ = TT["grille_cavity"]
+    check("Rev. 11 Hohlraum im Stuetzkegel 06B: Bruecke unter der Deckhaut <= 8 mm, Wand und Deckhaut >= 1,6 mm "
+          "(4 Bahnen/Schichten), Augen um die Gitter-Einsaetze", _br <= GC_["bridge_max"] and GC_["wall"] >= 1.6
+          and GC_["skin"] >= 1.6 and GC_["boss_d"] >= P.FASTENER_M3["insert_hole_d"] + 2 * 1.6,
+          f"(Bruecke {_br:.1f} mm, Wand {GC_['wall']:.1f}, Haut {GC_['skin']:.1f}, Auge Ø{GC_['boss_d']:.1f})")
+    g = SH.adxl_geom()
+    import cadquery as _cq
+    bl, bw = P.SENSORS["adxl_board"]
+    board = (_cq.Workplane("XY").box(1.6 + 12.0, bw, bl, centered=False)      # liegt auf dem Sockel (u_top) auf
+             .translate((g["u_top"] + 0.02, -bw / 2, g["board"][0])).rotate((0, 0, 0), (0, 0, 1), SH.STRUT_ANGLE))
+    vols = {k: board.intersect(solids[k]).val().Volume() if board.intersect(solids[k]).vals() else 0.0
+            for k in ("Statorstueck", "Heckstueck")}
+    check("Rev. 11 ADXL345-Platine mit Stecker (12 mm hoch) frei durch beide Dichtringe",
+          all(v < 1e-3 for v in vols.values()),
+          f"(Platine z {g['board'][0]:.1f}-{g['board'][1]:.1f}, Trennebene z {SH.ZS:.1f}; "
+          + ", ".join(f"{k} {v:.2f} mm³" for k, v in vols.items()) + ")")
+    MF_ = P.MODULE_FLANGE
+    frei = (SH.ZS - TT["t_a"]) - (MF_["thickness"] + 3.0)
+    check("Rev. 11 Zugang Vorderflansch-Schrauben (01/06A): Hoehe ueber dem Kopf bis zum Trennflansch >= Schraube "
+          "M3 x 12 + 3 mm und >= kurzer Schenkel Winkelschluessel 2,5 (20 mm)", frei >= max(15.0 + 3.0, 20.0),
+          f"({frei:.1f} mm)")
+    print(f"  Gewindestange M3 x {_m.ceil(rc['rod_len']):.0f} (rechnerisch {rc['rod_len']:.1f} mm), Keil vor der Strebennase "
+          f"{SH.strut_le_wedge_len():.2f} mm, Schaufelverlaengerung bis z {SH.ZS:.1f}")
+    return rc
 
 
 def _jsonable(x):
@@ -410,7 +552,7 @@ def main():
         limit = ENVELOPE[part["process"]]
         ok = all(d <= limit[0] + 1e-6 for d in dims) and solid.val().isValid()
         bbox_ok &= ok
-        print(f"  {part['nr']:2d} {part['name']:28s} {part['process']:4s} "
+        print(f"  {P.nr_txt(part['nr']):>3s} {part['name']:28s} {part['process']:4s} "
               f"{dims[0]:6.1f} x {dims[1]:6.1f} x {dims[2]:6.1f} mm <= {limit[0]:.0f}  "
               f"[{'OK' if ok else 'FAIL'}]  m = {mass_kg(solid, part['material'])*1000:7.2f} g")
         masses[part["nr"]] = dict(name=part["name"], process=part["process"], material=part["material"],
@@ -431,7 +573,7 @@ def main():
             fl_bad.append(f"{part['nr']} ohne Druckausrichtung")
             continue
         r = ES.check(solids[part["name"]].val(), down, FD["first_layer_h"], FD["min_bed_width"])
-        print(f"  {part['nr']:2d} {part['name']:28s} unten {down}  Auflage {r['area']:8.0f} mm²  "
+        print(f"  {P.nr_txt(part['nr']):>3s} {part['name']:28s} unten {down}  Auflage {r['area']:8.0f} mm²  "
               f"[{'OK' if r['ok'] else 'FAIL'}]"
               + ("" if r["ok"] else f"  {r['n_bad']} schmale Bereiche in Schicht z = {r['z']:.1f} mm, bei {r['where']}"))
         if not r["ok"]:
@@ -442,6 +584,7 @@ def main():
         check(f"Gitter {name}: Lamellen mit flacher Auflage in voller Dicke >= 0,6 mm hoch",
               g.get("le_flat") and g.get("foot_h", 0) >= 0.6 and g["slat_t"] >= FD["min_bed_width"],
               f"(Dicke {g['slat_t']} / Speiche {g['spoke_t']} mm)")
+    insel = insel_pruefung(check)
 
     _, info = asm_mod.main()
     parts = info["parts"]
@@ -515,18 +658,20 @@ def main():
     print("\n" + "=" * 78)
     print("4) ANLAGEFLAECHEN / VERBINDUNGEN")
     print("=" * 78)
-    for a, b, name in [("01_einlaufmodul", "06_stator_heckmodul", "Flansch Einlauf/Stator-Heck"),
+    for a, b, name in [("01_einlaufmodul", "06A_statorstueck", "Flansch Einlauf/Statorstueck 06A"),
+                       ("06A_statorstueck", "06B_heckstueck", "Rev. 11 Mantel- und Nabenstoss 06A/06B"),
                        ("03_nabe", "05_rotoradapter", "Nabe/Rotoradapter"),
                        ("05_rotoradapter", "00_motor_glocke", "Rotoradapter/Motorglocke"),
                        ("07_motoradapter", "00_motor_grundplatte", "Motoradapter/Motor"),
-                       ("07_motoradapter", "06_stator_heckmodul", "Motoradapter/Statornabe"),
+                       ("07_motoradapter", "06A_statorstueck", "Motoradapter/Statornabe 06A"),
                        ("02_spinner", "03_nabe", "Spinner/Nabe"),
-                       ("08_heckkegel", "06_stator_heckmodul", "Heckkegel/Statornabe"),
-                       ("09_schutzgitter", "06_stator_heckmodul", "Schutzgitter/Gitterflansch"),
+                       ("08_heckkegel", "06B_heckstueck", "Heckkegel/Nabe 06B"),
+                       ("09_schutzgitter", "06B_heckstueck", "Schutzgitter/Gitterflansch 06B"),
                        ("17_aderkrone_ventilator", "01_einlaufmodul", "Aderkrone B/Einlauf"),
                        ("15_klemmring_ventilator", "17_aderkrone_ventilator", "Klemmring B/Aderkrone B"),
                        ("14_klemmring_diffusor", "16_aderkrone_diffusor", "Klemmring A/Aderkrone A"),
-                       ("20_ventilatortraeger", "06_stator_heckmodul", "Traeger/Anschraubaugen"),
+                       ("20_ventilatortraeger", "06A_statorstueck", "Traeger/vordere Anschraubaugen 06A"),
+                       ("20_ventilatortraeger", "06B_heckstueck", "Traeger/hintere Anschraubaugen 06B"),
                        ("18_daempferelement_1", "20_ventilatortraeger", "Daempfer/Traeger"),
                        ("18_daempferelement_1", "21_fussplatte", "Daempfer/Fussplatte"),
                        ("29_fuss_p1", "21_fussplatte", "Fuss/Fussplatte"),
@@ -553,6 +698,14 @@ def main():
         vv = overlap_volume(placed[a], placed[b])
         check(f"{name}: liegt an, ohne Durchdringung", dd < 1e-3 and vv < 1e-2,
               f"(Abstand {dd:.3f} mm, Ueberschneidung {vv:.3f} mm3)")
+    # Rev. 11: Zentrierhuelse sitzt mit Spiel (Auslegung radial an der zentrierenden Wand)
+    TT_ = P.STATOR_TEILUNG
+    for a, b, name, play in [("06D_zentrierhuelse_nabe", "06A_statorstueck", "Zentrierhuelse 06D/06A", TT_["sleeve_clear"]),
+                             ("06D_zentrierhuelse_nabe", "06B_heckstueck", "Zentrierhuelse 06D/06B", TT_["sleeve_clear"])]:
+        dd, _, _ = DR.min_distance(placed[a], placed[b])
+        vv = overlap_volume(placed[a], placed[b])
+        check(f"Rev. 11 {name}: Spiel wie ausgelegt (radial {play:.2f} mm, +-0,01), ohne Durchdringung",
+              abs(dd - play) <= 0.01 and vv < 1e-2, f"(Abstand {dd:.3f} mm, Ueberschneidung {vv:.3f} mm3)")
     dd, _, _ = DR.min_distance(placed["28_beruehrungsschutz_230v"], placed["00_netzteil"])
     check("Beruehrungsschutz liegt mit Luft ueber dem Netzteil (0,1 ... 1 mm)", 0.1 <= dd <= 1.0, f"({dd:.2f} mm)")
     for i in range(P.Z_ROTOR):
@@ -616,11 +769,11 @@ def main():
             near.append((min(dist(placed[k], placed[c]) for c in cont), k))
     near.sort()
     check("Laschen, Schrauben und Muttern seitlich frei: >= 5 mm zu allen anderen Teilen (Traeger 20, "
-          "Steuerkasten, Kabelstrebe/Stator-Heckmodul, Zugentlastungen, Austrittsdiffusor, Kupplung)",
+          "Steuerkasten, Kabelstrebe/Heckstueck 06B, Zugentlastungen, Austrittsdiffusor, Kupplung)",
           all(d_ >= 5.0 for d_, _ in near),
           "(" + ", ".join(f"{k} {d_:.1f}" for d_, k in near[:4]) + " mm)" if near else "(nichts naeher als 40 mm)")
     far = {k: min(bbox_gap(placed[k], placed[c]) for c in cont)
-           for k in ("20_ventilatortraeger", "22_steuerkasten", "23_kastendeckel", "06_stator_heckmodul",
+           for k in ("20_ventilatortraeger", "22_steuerkasten", "23_kastendeckel", "06B_heckstueck",
                      "27_zugentlastung_1", "34_anschlussring", "35_austrittsdiffusor_vorn")}
     print("  Abstand Huellquader Containment -> " + ", ".join(f"{k[:2]} {v_:.0f}" for k, v_ in far.items()) + " mm")
     d_cone = min(dist(placed[k], placed["01_einlaufmodul"]) for k in ("00_containment_schrauben", "00_containment_muttern"))
@@ -851,7 +1004,7 @@ def main():
           f"{MO['flash_port_deg']:.0f} Grad, Reverse {MO['reverse_switch_deg']:.0f} Grad, Kabel {MO['cable_exit_deg']:.0f} "
           f"Grad; radial {gap_side:.1f} mm bei {MO['side_protrusion']:.0f} mm Ueberstand ANNAHME)")
     bell_end = P.AXIAL["bell_front"] + MO["body_length"] - MO["base_length"] - 0.5
-    d_bell = min(dist(placed["00_motor_glocke"], placed[k]) for k in ("06_stator_heckmodul", "07_motoradapter"))
+    d_bell = min(dist(placed["00_motor_glocke"], placed[k]) for k in ("06A_statorstueck", "07_motoradapter"))
     check("Rev. 10 Reglerteil 17 mm (gemessen): drehende Glocke endet vor dem stehenden Teil, Abstand Glocke zu "
           "06/07 >= 1 mm; Achslage unveraendert (aus der Gesamtlaenge)",
           bell_end < z_base - MO["base_length"] + 1e-9 and d_bell >= 1.0,
@@ -1052,7 +1205,7 @@ def main():
     vv = overlap_volume(placed["21_fussplatte"], placed["22_steuerkasten"])
     check("Schiene/Nut: Spiel 0,1-0,5 mm, keine Durchdringung, Zahn hinter dem Nocken",
           0.1 <= d_rail <= 0.5 and vv < 1e-2, f"({d_rail:.2f} mm)")
-    fan_keys = [k for k in placed if k.startswith(("01_", "06_", "09_", "15_", "17_", "20_", "27_", "18_"))]
+    fan_keys = [k for k in placed if k.startswith(("01_", "06A_", "06B_", "09_", "15_", "17_", "20_", "27_", "18_"))]
     box_keys = [k for k in placed if k.startswith(("22_", "23_", "25_", "26_"))]
     d_fb = min(dist(placed[a], placed[b]) for a in fan_keys for b in box_keys)
     check("Kasten beruehrt den Ventilator nicht (Daempfer werden nicht ueberbrueckt, >= 5 mm)", d_fb >= 5.0,
@@ -1270,6 +1423,7 @@ def main():
     rev7 = rev7_austritt(check, placed, sw, SW, dist, overlap_volume)
     rev9_plugplay(check, placed, solids, dist, overlap_volume)
     rev10_nachtrag(check)
+    rev11 = rev11_teilung(check, solids)
 
     print("\n" + "=" * 78)
     print("ZUSAMMENFASSUNG")
@@ -1303,7 +1457,7 @@ def main():
                                                        "static", "steps", "sag", "share_front", "stab",
                                                        "coupling_mass", "sockel", "manschette",
                                                        "manschette_up", "diffusor")},
-                        austritt=rev7,
+                        austritt=rev7, insel=insel, teilung=rev11,
                         schwingung_konst=dict(f_rot=SW.F_ROT, f_target=SW.F_TARGET, mu=SW.MU_FLOOR,
                                               thrust_n=SW.THRUST_N),
                         explosion=dict(n_samples=explosion_result["n_samples"], n_bool=explosion_result["n_bool"],

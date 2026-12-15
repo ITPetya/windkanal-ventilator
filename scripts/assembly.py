@@ -92,7 +92,7 @@ def main():
     from scripts import _explosion as EX
     m = {k: load_part_module(SCRIPTS / f"{k}.py") for k in (
         "01_einlaufmodul", "02_spinner", "03_nabe", "04_schaufel_rotor", "05_rotoradapter",
-        "06_stator_heckmodul", "07_motoradapter", "08_heckkegel", "09_schutzgitter",
+        "06A_statorstueck", "06B_heckstueck", "06D_zentrierhuelse_nabe", "07_motoradapter", "08_heckkegel", "09_schutzgitter",
         "14_klemmring_diffusor", "15_klemmring_ventilator", "16_aderkrone_diffusor",
         "17_aderkrone_ventilator", "18_daempferelement", "20_ventilatortraeger",
         "21_fussplatte", "22_steuerkasten", "23_kastendeckel",
@@ -117,8 +117,13 @@ def main():
         return d
 
     parts = [
-        part("06_stator_heckmodul", "Stator_Heckmodul", "FDM", "PETG", 1,
-             m["06_stator_heckmodul"].build(), A["stator_offset"]),
+        # Rev. 11: 06 geteilt; 06D liegt in den Senkungen beider Naben
+        part("06A_statorstueck", "Statorstueck", "FDM", "PETG", 1,
+             m["06A_statorstueck"].build(), A["stator_offset"]),
+        part("06D_zentrierhuelse_nabe", "Zentrierhuelse_Nabe", "FDM", "PETG", 1,
+             m["06D_zentrierhuelse_nabe"].build(), A["stator_offset"], color=(0.3, 0.55, 0.8, 1.0)),
+        part("06B_heckstueck", "Heckstueck", "FDM", "PETG", 1,
+             m["06B_heckstueck"].build(), A["stator_offset"]),
         part("07_motoradapter", "Motoradapter", "FDM", "PETG", 2,
              m["07_motoradapter"].build(), A["motor_base"], color=(0.5, 0.5, 0.55, 1.0)),
         part("00_motor_grundplatte", "Motor_Grundplatte", "Kaufteil", "KAUFTEIL", 3,

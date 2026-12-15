@@ -191,8 +191,8 @@ def aero_review():
     r_tip = P.D_TIP_BLADE / 2.0
 
     m04 = load_part_module(SCRIPTS / "04_schaufel_rotor.py")
-    stator_script = (SCRIPTS / "06_stator_heckmodul.py") if (SCRIPTS / "06_stator_heckmodul.py").exists() \
-        else (SCRIPTS / "07_statormodul.py")
+    stator_script = next(f for f in (SCRIPTS / "_stator_heck.py", SCRIPTS / "06_stator_heckmodul.py",
+                                     SCRIPTS / "07_statormodul.py") if f.exists())   # Rev. 11: Geometrie 06A/06B
     m07 = load_part_module(stator_script)
     blade = m04.build()
     vane = m07.vane_solid()
@@ -371,9 +371,10 @@ def interface_review(info):
         n_s, r_s = placed_of(pk["03_nabe"]), placed_of(pk["05_rotoradapter"])
         res["abstand_rotoradapter_nabe"] = min_distance(n_s, r_s)[0]
         res["ueberdeckung_rotoradapter_nabe_mm3"] = _wp_shape(n_s).intersect(_wp_shape(r_s)).Volume()
-    if "01_einlaufmodul" in pk and "06_stator_heckmodul" in pk:
+    k06 = next((k for k in ("06A_statorstueck", "06_stator_heckmodul") if k in pk), None)
+    if "01_einlaufmodul" in pk and k06:
         res["abstand_flansch_einlauf_stator"] = min_distance(
-            placed_of(pk["01_einlaufmodul"]), placed_of(pk["06_stator_heckmodul"]))[0]
+            placed_of(pk["01_einlaufmodul"]), placed_of(pk[k06]))[0]
     # Nabenkontur: Laenge, auf der bei r = r_Nabe - 0,5 mm kein Bauteil liegt
     r_t = P.D_HUB / 2.0 - 0.5
     inner = []

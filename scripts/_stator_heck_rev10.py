@@ -1,4 +1,7 @@
-"""Stator-Heckmodul (Rev. 3: Kuehlluft-Eintritt, Langloch-Kabelkanal; Rev. 2, ersetzt Statormodul + Heckmodul-Aussenschale
+"""BIS REV. 10: ungeteiltes Stator-Heckmodul 06 (Rev. 11 ersetzt durch 06A/06B, scripts/_stator_heck.py).
+Nur noch Vergleichsgeometrie (Inselpruefung zeigt hier die Stuetzstellen, die zur Teilung gefuehrt haben).
+
+Stator-Heckmodul (Rev. 3: Kuehlluft-Eintritt, Langloch-Kabelkanal; Rev. 2, ersetzt Statormodul + Heckmodul-Aussenschale
 aus Rev. 1 -> eine Flanschverbindung, 6 Schrauben und 6 Einsaetze weniger).
 
 Enthaelt:
@@ -32,7 +35,6 @@ import cadquery as cq
 from params import parameters as P
 from scripts._geom_utils import (
     revolve_profile, blade_loft, annulus_solid, bolt_circle_positions, radial_holes,
-    export_part, find_part, part_filename_stem,
 )
 
 MF = P.MODULE_FLANGE
@@ -264,12 +266,3 @@ def build():
     except Exception:
         pass
     return model
-
-
-if __name__ == "__main__":
-    solid = build()
-    bb = solid.val().BoundingBox()
-    print(f"Stator_Heckmodul BBox: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm, "
-          f"gueltig {solid.val().isValid()}")
-    part = find_part(P.PARTS, "Stator_Heckmodul")
-    export_part(solid, "out/parts", part_filename_stem(part))
