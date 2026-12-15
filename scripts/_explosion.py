@@ -36,7 +36,6 @@ X, Y, Z = np.eye(3)
 
 def stages(keys):
     """Ablauf (umgekehrte Montagereihenfolge). keys: alle Teileschluessel."""
-    blades = sorted(k for k in keys if k.startswith("04_schaufel_rotor"))
     kasten = [k for k in keys if k.startswith(("22_", "23_", "25_", "26_", "28_", "29_fuss_k",
                                                 "00_netzteil", "00_c14", "00_lochraster", "00_dcdc", "00_display"))]
     notaus = [k for k in keys if k.startswith(("33_", "00_notaus", "29_fuss_n"))]
@@ -70,9 +69,7 @@ def stages(keys):
         dict(name="Containment: Halbschale oben", keys=["00_containment_oben"], dir=Y),
         dict(name="Containment: Halbschale unten", keys=["00_containment_unten"], dir=-Y),
         dict(name="Spinner", keys=["02_spinner"], dir=-Z),
-        dict(name="Nabe", keys=["03_nabe"], dir=-Z),
-        dict(name="Rotorschaufeln abheben", keys=blades, dir=-Z),     # aus den Taschen des Rotoradapters
-        dict(name="Rotorschaufeln auffaechern", keys=blades, dir="radial"),
+        dict(name="Laufrad (einteilig, Rev. 11)", keys=["03_laufrad"], dir=-Z),
         dict(name="Rotoradapter", keys=["05_rotoradapter"], dir=-Z),
         dict(name="Motor", keys=["00_motor_glocke", "00_motor_grundplatte"], dir=-Z),
         dict(name="Motoradapter", keys=["07_motoradapter"], dir=-Z),

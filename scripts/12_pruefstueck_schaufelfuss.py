@@ -13,7 +13,7 @@ SCRIPTS = pathlib.Path(__file__).resolve().parent
 
 
 def build():
-    return load_part_module(SCRIPTS / "04_schaufel_rotor.py").root_solid()
+    return load_part_module(SCRIPTS / "_schaufel_rotor_rev10.py").root_solid()
 
 
 if __name__ == "__main__":

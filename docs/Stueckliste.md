@@ -64,6 +64,9 @@ Lochraster mehr) mit Wannenstecker 2 x 7, DC/DC auf 2 Augen M3 (Abstand 47).
 Kastendeckel 23: Display 4.0 TFT SPI um 18 Grad geneigt, Pfosten M3,
 Flachbandkabel 14-pol. Manschette Austrittsdiffusor als
 Kegelmantel-Abwicklung (Schablone `docs/pdf/Manschette_Schablone.pdf`).
+**Rev. 11 Laufrad:** Nabe 03 und 9 Schaufeln 04 sind jetzt ein SLS-Teil
+**03 Laufrad** (04 entfaellt; Pruefstuecke 12/13 als Lehre, Klaerungsliste D2).
+Nicht bestellt.
 **Rev. 11:** Stator-Heckmodul 06 (Platte 11, nicht gedruckt) zurueckgezogen und
 an der Leitschaufel-Hinterkante geteilt: **06A Statorstueck** und **06B
 Heckstueck**, beide stuetzfrei mit der Trennflaeche auf dem Bett. Zentriert
@@ -81,8 +84,8 @@ Scheibe an der Nabe, 9 Einsaetze mehr, 0,5 m Dichtband.
 |---|---|---|---|---|---|---|---|---|---|
 | 01 | Einlaufmodul | 1 | FDM (P2S) | PETG | ISO 2768-m | 190 x 190 x 150,9 | 518,1 g | stehend, Diffusorflansch unten | Einsaetze (6x Rueckflansch); Vorderflansch: 8 Durchgangsbohrungen, 2 Stiftbohrungen Ø3 nachbohren; Dichtnut pruefen |
 | 02 | Spinner | 1 | FDM (P2S) | PETG¹ | ISO 2768-m | 60 x 60 x 54 | 17,5 g | stehend, Spitze oben | Stuetzen in der Kuppel entfernen; Senkungen pruefen |
-| 03 | Nabe | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 39 | **48,6 g** (Rev. 2: 67,2 g) | beliebig | Entpulvern (9 Taschen, nach hinten offen); Nuten mit Pruefstueck 12 pruefen; Einsaetze (3x radial vorn, 3x hinten) |
-| 04 | Schaufel_Rotor | 9 | SLS | PA12 | ISO 2768-f | 49,3 x 30,1 x 28,8 | 5,00 g | beliebig | Entpulvern; Fuss mit Pruefstueck 13 pruefen; alle 9 aus einem Baujob (gleiche Masse) |
+| 03 | Laufrad (Rev. 11, einteilig) | 1 | SLS | PA12 | ISO 2768-f | 147,7 x 148,5 x 39 | **84,9 g** (bisher 48,6 + 9 x 5,0 = 93,6 g) | beliebig (Bauraum > 150 mm) | Entpulvern (9 Taschen, nach hinten offen); Spitzendurchmesser messen (Soll 148,5); Einsaetze (3x radial vorn, 3x hinten); auswuchten |
+| 04 | ~~Schaufel_Rotor~~ | 0 | – | – | – | – | – | – | Rev. 11 entfallen (im Laufrad 03) |
 | 05 | Rotoradapter | 1 | SLS | PA12 | ISO 2768-f | 60 x 60 x 52,4 | **28,4 g** (Rev. 2: 42,1 g) | beliebig | Entpulvern (3 Taschen und Ringnut nach hinten offen, 9 Kuehlluft-Austritte und 6 Bypassschlitze frei); **Rev. 8:** Sackbohrung Ø4,05 (7 mm, von hinten) aufreiben, Mittelbohrung Ø3 von vorn frei; Magnet + Gegengewicht einkleben; **Rev. 10:** Kopfsenkungen 6,0 mm tief fuer M3 x 16 |
 | 06A | Statorstueck (Rev. 11) | 1 | FDM (P2S) | PETG | ISO 2768-m | 192 x 184 x 46,5 | 348,1 g | stehend, Trennflaeche unten | Einsaetze (6x Schraubenaugen Mantelstoss, 3x Nabe fuer Gewindestangen, 4x Motoradapter, 2x vordere Staenderaugen); Hinterkanten auf dem Bett entgraten (Elefantenfuss), Kernloecher ADXL345 entgraten |
 | 06B | Heckstueck (Rev. 11) | 1 | FDM (P2S) | PETG | ISO 2768-m | 190 x 180 x 146,5 | 553,1 g | stehend, Trennflaeche unten | Einsaetze (3x radial Heckkegel, 6x Gitterflansch, 2x hintere Staenderaugen); Kabel-Langloch, 6 Kuehlluft-Hutzen (Muendung und Durchtritt frei) |

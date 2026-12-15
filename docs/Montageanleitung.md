@@ -43,14 +43,11 @@ Reihenfolge nacheinander heraus (Stufenname unter dem Regler).
    Bohrung ist um +0,15 mm vorgehalten; Soll-Mittelwert **150,00 ±
    0,05 mm**. Weicht er ab, `FDM_BORE_COMP` korrigieren (README) und alle
    Gehaeuseteile neu erzeugen.
-2. SLS-Schaufelwurzel (12, ohne Vapor Smoothing wie die Schaufeln) und
-   Nabensegment (13) **vor** Nabe und Schaufeln bestellen. Das Segment
-   hat drei Nuten mit 0,08 / 0,125 / 0,18 mm Spiel je Seite (1 / 2 / 3
-   Punkte auf der Vorderseite). Die Wurzel von hinten in jede Nut
-   schieben und die passende Nut nach README, Abschnitt "Schaufelnut-Spiel
-   bestimmen", waehlen; den Wert in `BLADE_ROOT.clearance_per_side`
-   eintragen und neu erzeugen. Erst dann Nabe (03) und Schaufeln (04)
-   bestellen.
+2. Rev. 11: Das Laufrad 03 ist einteilig (Nabe + 9 Schaufeln). Die
+   Pruefstuecke 12/13 haben gezeigt, dass der Schwalbenschwanz in SLS PA12
+   nicht haelt (Klaerungsliste D2); sie bleiben als Lehre. Beim
+   Wareneingang den Spitzendurchmesser an 3 Schaufelpaaren messen
+   (Soll 148,5 mm, Klaerungsliste D12).
 3. **C14-Pruefteil (30)** zuerst drucken: den Einbaustecker in die drei
    Felder (1,5 / 2,0 / 2,5 mm, 1/2/3 Punkte) einrasten. Die Dicke, in der
    er fest sitzt, ohne zu klemmen, und deren Sicherungslade sich noch
@@ -149,9 +146,9 @@ Spinner (3 Schrauben) ab, die 4 Glockenschrauben loesen, Laufrad nach
 vorn abziehen (Abschnitt 6 rueckwaerts); dann liegt der Mantel des
 Reglerteils frei.
 
-## 4. Laufrad (03 Nabe, 04 Schaufeln, 05 Rotoradapter)
+## 4. Laufrad (03 Laufrad, 05 Rotoradapter)
 
-10. Nabe und Rotoradapter vollstaendig entpulvern - die Erleichterungs-
+10. Laufrad und Rotoradapter vollstaendig entpulvern - die Erleichterungs-
     taschen sind zur Rueckseite offen (Druckluft hineinblasen).
     Zentrierbohrung Ø4,05 im Rotoradapter mit einer 4-mm-Reibahle
     aufreiben, bis die Motorwelle saugend hineingeht. Die 9 Kuehlluft-
@@ -159,10 +156,11 @@ Reglerteils frei.
     muessen frei sein (Rev. 5, gegen das Licht pruefen). Am Stator-
     Heckmodul die 6 Hutzen hinter dem Leitrad durchblasen, am
     Motoradapter die 3 Nieren entgraten.
-11. Gewindeeinsaetze in die Nabe: 3x radial in den Spinnerbund vorn,
-    3x axial in die Augen auf der Rueckseite.
-12. Die 9 Rotorschaufeln von der Nabenrueckseite aus axial in die Nuten
-    schieben, bis die Plattform vorn an der Nutstirn anliegt.
+11. Gewindeeinsaetze in die Nabe des Laufrads: 3x radial in den
+    Spinnerbund vorn, 3x axial in die Augen auf der Rueckseite. Das
+    Laufrad dabei an der Nabe halten, nicht an den Schaufeln.
+12. Sichtpruefung: Schaufelwurzeln (Kehle) ohne Risse, Hinterkanten
+    ganz; Spitzendurchmesser messen (siehe Schritt 2).
 13. Drehzahlmagnet (Ø2 x 2) in eine der beiden Taschen am Ring des
     Rotoradapters kleben, in die gegenueberliegende Tasche ein gleich
     schweres Gegenstueck.

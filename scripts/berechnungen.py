@@ -736,11 +736,12 @@ def build(R):
     # ======================================================================
     k = Kapitel(6, "Festigkeit des Laufrads",
                 "Handrechnung (keine FEM) mit Masse und Schwerpunktradius der Schaufel aus dem CAD-Modell "
-                "(scripts/festigkeit.py). Gefordert: Sicherheit >= 4 bei 1,2-facher Nenndrehzahl gegen R_m bzw. "
+                "(scripts/festigkeit.py). Rev. 11: Laufrad einteilig (Nabe + Schaufeln ein SLS-Teil, Kap. 18); "
+                "die Schwalbenschwanz-Nachweise entfallen, massgebend ist der Schaufelquerschnitt ueber der Wurzelkehle. Gefordert: Sicherheit >= 4 bei 1,2-facher Nenndrehzahl gegen R_m bzw. "
                 "R_m/√3 (Schub, Gestaltaenderungshypothese).")
     mat = P.MATERIALS["PA12"]
     k.tabelle("Werkstoffkennwerte", ["Werkstoff", "Dichte [kg/m³]", "R_m [MPa]", "E [MPa]", "Quelle"], [
-        ["SLS-PA12 (Nabe, Schaufeln, Rotoradapter)", f(mat["density_kg_m3"], 0), f(mat["rm_mpa"], 0), f(mat["e_mpa"], 0), Q("PA2200")],
+        ["SLS-PA12 (Laufrad, Rotoradapter)", f(mat["density_kg_m3"], 0), f(mat["rm_mpa"], 0), f(mat["e_mpa"], 0), Q("PA2200")],
         ["PETG (FDM)", f(P.MATERIALS["PETG"]["density_kg_m3"], 0), "-", f(P.MATERIALS["PETG"]["e_mpa"], 0) + " (ANNAHME)", Q("PETG")],
         ["TPU for AMS 68D", f(P.MATERIALS["TPU68D"]["density_kg_m3"], 0), "Z 11,2", f"E_Z {f(P.COUPLING['tpu68_e_z'], 0)} / E_XY {f(P.COUPLING['tpu68_e_xy'], 0)}", Q("TPU68D")],
         ["Stahlblech verzinkt (Containment)", f(P.MATERIALS["STAHLBLECH_VERZINKT"]["density_kg_m3"], 0), f(P.CONTAINMENT["rm_mpa"], 0), "-", "ANNAHME DX51D+Z"],
@@ -748,7 +749,7 @@ def build(R):
     k.annahme("SLS-PA12 in allen Richtungen mit R_m 48 MPa", "Datenblattwert XY; Z-Richtung etwas geringer -> durch SF 4 abgedeckt",
               "Probelauf bei 1,2 n hinter zusaetzlicher Abdeckung (Inbetriebnahme)")
     om12 = fe["omega"]
-    k.nachweis("Fliehkraft einer Schaufel bei 1,2 n", "Welche Fliehkraft zieht eine Schaufel aus der Nut?") \
+    k.nachweis("Fliehkraft einer Schaufel bei 1,2 n", "Welche Fliehkraft zieht an der Schaufelwurzel?") \
         .g('m_"S"', fe["m_blade_g"], "g", "CAD-Volumen x Dichte", 2).g('r_"S"', fe["r_cg_mm"], "mm", "Schwerpunktradius (CAD)", 1) \
         .g("omega", om12, "1/s", "2π·1,2·n/60", 1) \
         .such("F_S") \
@@ -758,14 +759,23 @@ def build(R):
         .bew("-", None, f"Das {f(fe['F_blade'] / (fe['m_blade_g'] / 1000 * 9.81), 0)}-fache des Schaufelgewichts.")
     BR = P.BLADE_ROOT
     rw = fe["rows"][0]
-    k.nachweis("Schaufelhals (Schwalbenschwanz) auf Zug", "Haelt der engste Querschnitt des Schaufelfusses?") \
-        .g('F_"S"', fe["F_blade"], "N", "Nachweis 6.1", 1).g('b_"H"', BR["neck_width"], "mm", "Halsbreite", 1) \
-        .g("L", P.PLATFORM["length"], "mm", "Nutlaenge", 1).g('R_m', mat["rm_mpa"], "MPa", "PA 2200", 0) \
+    LRK = _load("_laufrad_rechnung")
+    LRR = LRK.rechnung()
+    cwl = LRR["cw"]
+    s1_ = LRK.section_props(LRK.R_HUB + P.LAUFRAD["fillet_r"])
+    al_ = LRR["aero"]
+    k.nachweis("Schaufel ueber der Wurzelkehle auf Zug und Biegung", "Haelt der kleinste Schaufelquerschnitt "
+               "(oberer Rand der Kehle r 2 mm) Fliehkraft, Gaskraft und Stapelfehler?") \
+        .g('F', LRR["fest"]["n12"]["F1"], "N", "Fliehkraft des Blatts ueber der Kehle, 1,2 n", 1) \
+        .g("A", cwl["A_r1"], "mm²", "Querschnitt CAD", 1).g('W_"min"', s1_["w_min"], "mm³", "Profil, schwache Achse", 1) \
+        .g('F_"Gas"', al_["f"], "N", "Umfangs- + Axialkraft je Schaufel bei n, ~ n²", 2) \
+        .g("e", P.LAUFRAD["e_lean"], "mm", "", 1, annahme=("Schwerpunktversatz der Schaufel quer 0,2 mm", "Stapelung, SLS-Verzug")) \
+        .g('K_t', P.LAUFRAD["kt_kehle"], "", "", 1, annahme=("Kerbfaktor Wurzelkehle 1,3", "Kehlenradius/Profildicke ca. 0,7, Absatz unter Biegung")) \
         .such("σ, Sicherheit S") \
-        .formel('sigma = F_"S"/(b_"H" L) , quad S = R_m/sigma', "Gross") \
-        .ein(f'sigma = {v(fe["F_blade"], 1, "N")}/({v(BR["neck_width"], 1, "mm")} dot {v(P.PLATFORM["length"], 1, "mm")})') \
+        .formel('sigma = K_t (F/A + (F_"Gas" h + F e)/W_"min") , quad S = R_m/sigma', "Gross") \
+        .ein(f'sigma = {v(P.LAUFRAD["kt_kehle"], 1)} dot ({v(LRR["fest"]["n12"]["F1"], 1, "N")}/{v(cwl["A_r1"], 1, "mm²")} + ...)') \
         .erg(f'sigma = {v(rw["sigma_mpa"], 2, "MPa")} , quad S = {v(rw["sf"], 1)}') \
-        .bew(f">= {f(FE.SF_MIN, 0)}", rw["sf"] >= FE.SF_MIN, "")
+        .bew(f">= {f(FE.SF_MIN, 0)}", rw["sf"] >= FE.SF_MIN, "Gasgrenze und Durchgehen des Reglers: Kap. 18.")
     gov = min(fe["rows"], key=lambda r: r["sf"])
     r_zul = gov["sf"] * gov["sigma_mpa"]
     k.nachweis(f"Massgebende Stelle: {gov['name']}", "Welche Stelle des Laufrads hat die kleinste Sicherheit, und "
@@ -820,9 +830,8 @@ def build(R):
     r_b = fe["r_cg_mm"] / 1000
     v_b = om12 * r_b
     E_b = 0.5 * m_b * v_b ** 2
-    m_hub = masses[3]["m_g"] / 1000
-    m_seg = m_hub / P.Z_ROTOR
-    r_seg = P.D_HUB / 2000
+    m_seg = cwl["m_seg"]
+    r_seg = cwl["r_seg"] / 1000
     v_seg = om12 * r_seg
     E_seg = 0.5 * m_seg * v_seg ** 2
     k.nachweis("Energie einer abgerissenen Schaufel", "Welche Bewegungsenergie hat eine bei 1,2 n abreissende "
@@ -833,14 +842,16 @@ def build(R):
         .ein(f'v = {v(om12, 1, "s-1")} dot {v(r_b, 4, "m")} = {v(v_b, 1, "m/s")}') \
         .erg(f'E_"S" = 1/2 dot {v(m_b, 5, "kg")} dot ({v(v_b, 1, "m/s")})^2 = {v(E_b, 2, "J")}') \
         .bew("-", None, "Translationsenergie des Schwerpunkts; Rotation des Bruchstuecks vernachlaessigt.")
-    k.nachweis("Energie eines Nabensegments", "Welche Energie hat ein abgerissenes Nabensegment (1/Z der Nabe)?") \
-        .g('m_"N"', masses[3]["m_g"], "g", "Pruefskript (CAD)", 1).g("Z", P.Z_ROTOR, "", "", 0) \
-        .g("r", r_seg * 1000, "mm", "konservativ Aussenradius", 1) \
+    k.nachweis("Energie einer Schaufel mit ausgerissener Nabenhaut (Rev. 11)", "Welche Energie hat das groesste "
+               "plausible Bruchstueck des einteiligen Laufrads?") \
+        .g('m', m_seg * 1000, "g", "Schaufel + Haut ueber der Tasche (1/Z, CAD)", 2).g("r", r_seg * 1000, "mm", "Schwerpunkt CAD", 1) \
         .such("E_Seg") \
-        .formel('E = 1/2 (m_"N"/Z) (omega r)^2', "Gross") \
-        .ein(f'E = 1/2 dot {v(m_seg, 5, "kg")} dot ({v(om12, 1)} dot {v(r_seg, 3, "m")})^2') \
-        .erg(f'E_"Seg" = {v(E_seg, 2, "J")}') \
-        .bew("-", None, "")
+        .formel('E = 1/2 m (omega r)^2', "Gross") \
+        .ein(f'E = 1/2 dot {v(m_seg, 5, "kg")} dot ({v(om12, 1)} dot {v(r_seg, 4, "m")})^2') \
+        .erg(f'E_"Seg" = {v(E_seg, 2, "J")} quad ("Durchgehen:" {v(LRR["cont"]["E"]["durch"]["E_seg"], 2, "J")})') \
+        .bew("-", None, f"Ein groesseres Stueck (Drittel des Laufrads, {f(LRR['cont']['E']['n12']['E_3'], 1)} J) setzt "
+                        f"Bersten der Nabe voraus; das liegt bei ca. {f(LRR['berst']['nabe'], 0)} 1/min, das "
+                        f"{f(LRR['berst']['nabe'] / LRR['nn']['durch'], 1)}-fache der Durchgehdrehzahl (Kap. 18).")
     E_max = max(E_b, E_seg)
     d_i = CT["impact_d"]
     t = CT["sheet_thickness"]
@@ -849,7 +860,7 @@ def build(R):
     k.nachweis("Arbeitsvermoegen des Stahlblechs", "Haelt das 1,0-mm-Blech das energiereichste Bruchstueck auf?") \
         .g("t", t, "mm", "params.CONTAINMENT", 2).g("tau", CT["tau_mpa"], "MPa", "Scherfestigkeit", 0,
                                                     annahme=("Blech DX51D+Z-aehnlich, R_m 300, τ 180 MPa", "verzinktes Stahlband, typische Werte")) \
-        .g("d", d_i, "mm", "Kontaktdurchmesser", 0, annahme=("Kontaktdurchmesser 10 mm", "Schaufelplattform/Nabensegment trifft mit Kante")) \
+        .g("d", d_i, "mm", "Kontaktdurchmesser", 0, annahme=("Kontaktdurchmesser 10 mm", "Schaufel/Nabenhaut trifft mit Kante")) \
         .g('E_"max"', E_max, "J", "Nachweise 7.1/7.2", 2) \
         .such("Scherkraft F, aufnehmbare Arbeit E_Blech, Faktor") \
         .formel('F = tau pi d t , quad E_"Blech" approx F dot 2 t', "Gross") \
@@ -1011,7 +1022,7 @@ def build(R):
     MF = P.MODULE_FLANGE
     FM = P.FASTENER_M3
     k.tabelle("Passungen", ["Stelle", "Spiel / Mass", "Begruendung"], [
-        ["Schaufelfuss in der Nabennut (SLS)", f"{f(BR['clearance_per_side'], 3)} mm je Seite", "Pruefstueck 13 mit 0,08 / 0,125 / 0,18 mm"],
+        ["Schaufel/Nabe (Rev. 11)", "keine Passung: Laufrad einteilig", "Pruefstueck 13: Nut trichterfoermig, Lippen geben nach (Kap. 18)"],
         ["Zentrierbund Einlauf -> Stator-Heckmodul (FDM)", f"{f(MF['spigot_clearance_dia'], 2)} mm im Ø, Bund {f(MF['spigot_depth'], 1)} in {f(MF['spigot_depth'] + MF['spigot_pocket_extra'], 1)} mm Tasche", "Flansche liegen satt an"],
         ["Rotoradapter-Zapfen in der Nabe", f"{f(RA['bore_clearance'], 2)} mm im Ø", "SLS-Toleranz ISO 2768-f"],
         ["Rotoradapter auf der Motorwelle Ø4", f"Bohrung Ø{f(RA['shaft_fit_d'], 2)}, aufreiben", "Zentrierung; Moment ueber 4 Schrauben"],
@@ -1025,18 +1036,18 @@ def build(R):
     BAL = P.BALANCING
     m_rot = R["laufrad"]["m_g"] / 1000 + BAL["motor_rotor_kg"]
     U_per = 9549 * BAL["grade_mm_s"] * m_rot / n0          # g mm
-    U_sch = math.sqrt(P.Z_ROTOR) * BAL["blade_mass_scatter"] * fe["m_blade_g"] * fe["r_cg_mm"]
+    U_sch = LRR["unwucht"]["U"]                  # Rev. 11: einteiliges Laufrad, SLS-Streuung (Kap. 18)
     F_u = U_per * 1e-6 * om ** 2
     k.nachweis("Zulaessige Unwucht und Auswuchtbedarf", "Wie gross darf die Restunwucht sein, und genuegt die "
                "Fertigungsgenauigkeit der Schaufeln ohne Auswuchten?") \
         .g("G", BAL["grade_mm_s"], "mm/s", "Auswuchtguete", 1, annahme=("Auswuchtguete G 6.3 (Ventilator BV-3)", "ISO 14694 fuer kleine Ventilatoren")) \
         .g('m_"rot"', m_rot, "kg", "Laufrad (Pruefskript) + mitdrehender Motor", 3,
            annahme=("Mitdrehende Motormasse 90 g", "Glocke mit Magneten, ca. 46 % der Motormasse", "Glocke beim Ersatzmotor wiegen")) \
-        .g('s_m', BAL["blade_mass_scatter"], "", "Massenstreuung je Schaufel", 2, annahme=("Massenstreuung SLS-Schaufeln 1 %", "ein Baujob, gleiche Ausrichtung", "Schaufeln wiegen (0,01 g)")) \
+        .g('t_"SLS"', P.LAUFRAD["sls_tol"], "mm", "Prozessstreuung (Pruefstueck 13)", 2) \
         .such("U_zul, Unwucht aus Schaufelstreuung U_S, Fliehkraft der Restunwucht") \
-        .formel('U_"zul" = 9549 G m_"rot"/n quad ["g mm"] , quad U_"S" = sqrt(Z) s_m m_"S" r_"S" , quad F = U omega^2', "ISO21940", "ISO14694") \
+        .formel('U_"zul" = 9549 G m_"rot"/n quad ["g mm"] , quad U_"S" "aus SLS-Streuung (Kap. 18)" , quad F = U omega^2', "ISO21940", "ISO14694") \
         .ein(f'U_"zul" = 9549 dot {v(BAL["grade_mm_s"], 1)} dot {v(m_rot, 3)}/{v(n0, 0)} = {v(U_per, 2, "g mm")}') \
-        .ein(f'U_"S" = sqrt({P.Z_ROTOR}) dot {v(BAL["blade_mass_scatter"], 2)} dot {v(fe["m_blade_g"], 2, "g")} dot {v(fe["r_cg_mm"], 1, "mm")} = {v(U_sch, 1, "g mm")}') \
+        .ein(f'U_"S" = {v(U_sch, 1, "g mm")} quad ("Ausgleich" {v(LRR["unwucht"]["m_korr"], 2, "g")} "bei r" {v(LRR["unwucht"]["r_korr"], 1, "mm")})') \
         .erg(f'U_"S"/U_"zul" = {v(U_sch / U_per, 1)} , quad F(U_"zul") = {v(F_u, 2, "N")}') \
         .bew("U_zul (Restunwucht nach dem Auswuchten)", None if U_sch > U_per else True,
              (f"Ohne Auswuchten waere die Unwucht {f(U_sch / U_per, 1)}-mal zu gross: statisches Auswuchten vor "
@@ -1658,6 +1669,111 @@ def build(R):
         ["Nabenstoss", f"3 x Gewindestange M3 x {math.ceil(rc['rod_len']):.0f} DIN 976-1, Einsatz 06A, Scheibe + Mutter in Senkung 06B",
          "Mutter von hinten (vor dem Heckkegel) zugaenglich"],
     ])
+    # ======================================================================
+    LR_ = P.LAUFRAD
+    nn_ = LRR["nn"]
+    k = Kapitel(18, "Einteiliges Laufrad 03 (Rev. 11)",
+                "Pruefstueck 13 (SLS PA12) zeigte am Schwalbenschwanz trichterfoermiges Spiel (gesamt 0,10-0,18 mm am "
+                "geschlossenen, 0,33-0,40 mm am offenen Ende, Fuss kippelt) und Nutlippen, die sich schon unter Handkraft "
+                "1,2-1,3 mm aufbiegen lassen - weniger als die Fliehkraft einer Schaufel. Das Laufrad ist deshalb ab Rev. 11 "
+                "ein SLS-Teil: Nabe + 9 Schaufeln mit Wurzelkehle r " + f(LR_["fillet_r"], 1) + " mm, Nabe mit 9 Taschen "
+                "nach hinten offen (Entpulvern), Anschluss Rotoradapter 05 und Spinner 02 unveraendert. 04 entfaellt; "
+                "Pruefstuecke 12/13 bleiben als Lehre. Drehzahlen: n " + f(nn_["n"], 0) + ", Gasgrenze (Leerlauf bei "
+                "groesster Gasstellung) " + f(nn_["gas"], 0) + ", 1,2 n " + f(nn_["n12"], 0) + ", Durchgehen des Reglers "
+                "(voll ausgesteuert, ohne Last, Netzteil +10 %) " + f(nn_["durch"], 0) + " 1/min.")
+    k.annahme("Durchgehen: Leerlaufdrehzahl k_V · U bei Netzteil am oberen Trimmende (LRS-350-24: 26,4 V)",
+              "Datenblatt Mean Well LRS-350-24 (Einstellbereich ±10 %); GST280A24 fest 24 V -> 7680 1/min",
+              "Trimmpoti am Netzteil auf 24,0 V pruefen und versiegeln")
+    rows18 = []
+    for key, lab in (("n", "n"), ("gas", "Gasgrenze"), ("n12", "1,2 n"), ("durch", "Durchgehen")):
+        fz = LRR["fest"][key]
+        for r in fz["rows"]:
+            rows18.append([lab, f(fz["n"], 0), r["name"], f(r["sigma"], 2), f(r["sf"], 1)])
+    k.tabelle("Festigkeit je Drehzahl (Fliehkraft + Gaskraft ~ n², Kerbfaktor an der Kehle)",
+              ["Fall", "n [1/min]", "Stelle", "σ [MPa]", "S"], rows18,
+              fuss=f"Gefordert S >= 4 bei 1,2 n und an der Gasgrenze, S >= 2 beim Durchgehen. Berstdrehzahl (S = 1, σ ~ n²): "
+                   f"Schaufel ca. {f(LRR['berst']['schaufel'], 0)}, Nabe ca. {f(LRR['berst']['nabe'], 0)} 1/min.")
+    fd = LRR["fest"]["durch"]
+    k.nachweis("Festigkeit beim Durchgehen des Reglers", "Haelt das Laufrad die hoechste Drehzahl, die der Motor ohne "
+               "Last erreichen kann?") \
+        .g("n", nn_["durch"], "1/min", "k_V 320 · 26,4 V", 0).g('R_m', mat["rm_mpa"], "MPa", "PA 2200", 0) \
+        .such("kleinste Sicherheit") \
+        .formel('S = R_m / sigma_"max"', "Gross") \
+        .ein(f'sigma_"max" = {v(max(r["sigma"] for r in fd["rows"]), 2, "MPa")}') \
+        .erg(f'S = {v(fd["sf_min"], 1)} quad ("Gasgrenze:" {v(LRR["fest"]["gas"]["sf_min"], 1)}, "1,2 n:" {v(LRR["fest"]["n12"]["sf_min"], 1)})') \
+        .bew(">= 2 (Durchgehen), >= 4 (Gasgrenze, 1,2 n)", fd["sf_min"] >= 2 and LRR["fest"]["gas"]["sf_min"] >= 4
+             and LRR["fest"]["n12"]["sf_min"] >= 4, "")
+    uw = LRR["unwucht"]
+    k.nachweis("Unwucht aus der SLS-Streuung", "Wie gross ist die Unwucht des einteiligen Laufrads vor dem Auswuchten?") \
+        .g('t', LR_["sls_tol"], "mm", "Prozessstreuung, gleichverteilt (σ = t/√3)", 2) \
+        .g('A_"S"', cwl["A_surf"], "mm²", "Oberflaeche einer Schaufel (CAD)", 0) \
+        .g('e', LR_["ecc_bore"], "mm", "", 2, annahme=("Lage Schaufelkranz zur Bohrung im selben SLS-Teil 0,05 mm", "ein Baujob")) \
+        .such("U vor dem Auswuchten, Ausgleichsmasse") \
+        .formel('U_"S" = sqrt(Z) sqrt((Delta m r_"S")^2 + (m_"S" sigma)^2) , quad Delta m = rho A_"S" sigma , quad '
+                'U_"E" = m_"L" (e + sigma) , quad U = sqrt(U_"S"^2 + U_"E"^2)', "ISO21940") \
+        .ein(f'Delta m = {v(uw["dm"], 3, "g")} , quad U_"S" = {v(uw["U_b"], 1, "g mm")} , quad U_"E" = {v(uw["U_e"], 1, "g mm")}') \
+        .erg(f'U = {v(uw["U"], 1, "g mm")} = {v(uw["ratio"], 0)} U_"zul" , quad m_"Ausgl" = {v(uw["m_korr"], 2, "g")} "bei r" {v(uw["r_korr"], 1, "mm")}') \
+        .bew(f"Ausgleich <= {f(LR_['m_korr_max_g'], 0)} g", uw["m_korr"] <= LR_["m_korr_max_g"],
+             "Auswuchten bleibt Pflicht (Montageanleitung Abschnitt 5); das einteilige Teil streut nicht mehr als die 9 "
+             "Einzelschaufeln, die Masse ist nur besser verteilt.")
+    eg = LRR["eigen"]
+    et = eg["tab"]
+    k.tabelle("Eigenfrequenzen einer Schaufel (Balken eingespannt an der Nabe, Fliehkraftversteifung)",
+              ["Drehzahl [1/min]", "1. Schlag [Hz]", "2. Schlag [Hz]", "1. Schwenk [Hz]"],
+              [[f(et[kk]["n"], 0), f(et[kk]["schlag"][0], 0), f(et[kk]["schlag"][1], 0), f(et[kk]["schwenk"][0], 0)]
+               for kk in ("0", "n", "n12", "durch")],
+              fuss=f"E = {f(LR_['e_betrieb_mpa'], 0)} MPa (PA12 bei ca. 40 °C, ANNAHME; ±20 % E -> ±10 % f). Querschnitte aus "
+                   f"den Auslegungsprofilen; Wurzelkehle und Nabe starr (Frequenzen eher etwas zu hoch).")
+    k.annahme("E-Modul PA12 bei Betriebstemperatur 1400 MPa (23 °C: 1650)", "Abfall von E mit der Temperatur bei PA12",
+              "Klopftest an einer Schaufel des gelieferten Laufrads (Handy-App), 1. Schlag gegen Tabelle")
+    kr = ", ".join(f"{c['mode']} / {c['k']}. Ordnung bei {f(c['n'], 0)} 1/min" for c in eg["kreuz"])
+    k.nachweis("Resonanzen (Campbell-Diagramm)", "Welche Erregerordnungen schneiden die Eigenformen im Drehzahlbereich, "
+               "und sind sie kritisch?") \
+        .g("Z_\"Leit\"", P.Z_STATOR, "", "Leitschaufeln hinter dem Laufrad", 0) \
+        .such("Kreuzungen, Abstand 1. Schlag zur 2. Ordnung") \
+        .formel('f_"Err" = k n/60 , quad f(n)^2 = f_0^2 + c n^2 quad "(Southwell)"', "Gross") \
+        .ein(f'"Kreuzungen:" "{kr}"') \
+        .erg(f'"Abstand 1. Schlag / 2. Ordnung bis Durchgehen" >= {v(eg["abstand_2"] * 100, 0)} %') \
+        .bew(">= 10 %; Ordnung 13 nicht zwischen 0,5 n und Gasgrenze", eg["ok"],
+             "Die 3. und 4. Ordnung (nur Ungleichfoermigkeit der Zustroemung aus dem glatten Einlauf) schneiden den 1. Schlag "
+             "im Drehzahlbereich; sie sind schwach erregt und werden durchfahren. Inbetriebnahme: Hochlauf langsam, ADXL345 "
+             "beobachten; bei Ausschlag die Drehzahl dort nicht stationaer fahren.")
+    sp = LRR["spiel"]
+    Bd_ = sp["Bd"]
+    k.nachweis("Spitzenspiel mit SLS-Toleranz und Kriechen", "Bleibt das Spitzenspiel mit den Toleranzen des einteiligen "
+               "Laufrads und dem Kriechen des PA12 bei Betriebstemperatur erhalten?") \
+        .g('delta_"Geh"', Bd_["worst"], "mm", "Kap. 9, Gehaeuseseite arithmetisch", 2) \
+        .g('t_"SLS"', sp["sls"], "mm", "Spitzenradius ±0,1 (Pruefstueck 13)", 2) \
+        .g('e', sp["ecc"], "mm", "Schaufelkranz zur Bohrung", 2) \
+        .g('E_"Kriech"', LR_["e_kriech_mpa"], "MPa", "", 0, annahme=("Kriechmodul PA12 bei 40 °C, 1000 h, niedrige Spannung 500 MPa (ca. 30 % von E)", "kein Datenblattwert fuer SLS-PA12 gefunden; vorsichtig", "Spitzendurchmesser nach 10 h Betrieb nachmessen")) \
+        .such("Wachstum (elastisch, Kriechen), δ_min, δ_RSS") \
+        .formel('Delta r = integral sigma(r)/E d r + sigma_"Nabe" r_"N"/E , quad delta_"min" = delta_"Geh" - t - e - Delta r', "Roark") \
+        .ein(f'Delta r = {v(sp["g_n"], 3, "mm")} "(n, kurz)" ; {v(sp["g_kr"], 3, "mm")} "(n, Kriechen)" ; {v(sp["g_d"], 3, "mm")} "(Durchgehen)"') \
+        .erg(f'delta_"min" = {v(sp["worst"], 2, "mm")} , quad "mit Naht" {v(sp["worst_seam"], 2, "mm")} , quad "Durchgehen + Naht" {v(sp["worst_d_seam"], 2, "mm")} , quad delta_"RSS" = {v(sp["rss"], 2, "mm")}') \
+        .bew("kein Anstreifen (> 0) im unguenstigsten Fall; RSS >= 0,40 mm", sp["frei"] and sp["rss"] >= 0.40,
+             f"Die Zielwerte aus Kap. 9 (arithmetisch >= 0,40, mit Naht >= 0,20 mm) werden mit den Laufradtoleranzen nicht "
+             f"mehr erreicht ({f(sp['worst'], 2)} / {f(sp['worst_seam'], 2)} mm). Mit gemessenem Spitzendurchmesser "
+             f"(Wareneingang) {f(sp['worst_mess'], 2)} / {f(sp['worst_mess_seam'], 2)} mm. Nahtwulst abschaben; Entscheidung "
+             f"Klaerungsliste D12.")
+    ct = LRR["cont"]
+    k.tabelle("Containment: Bruchstuecke des einteiligen Laufrads (Blech 1,0 mm, Durchstanzen d = 10 mm: "
+              + f(ct["cap_b"], 1) + " J)", ["Bruchstueck", "m [g]", "E bei 1,2 n [J]", "E Durchgehen [J]", "Faktor 1,2 n / Durchgehen"], [
+        ["Schaufel ueber der Kehle", f(cwl["m_b1"] * 1000, 2), f(ct["E"]["n12"]["E_b"], 2), f(ct["E"]["durch"]["E_b"], 2),
+         f"{f(ct['cap_b'] / ct['E']['n12']['E_b'], 1)} / {f(ct['cap_b'] / ct['E']['durch']['E_b'], 1)}"],
+        ["Schaufel mit Nabenhaut (massgebend)", f(ct["m_seg"] * 1000, 2), f(ct["E"]["n12"]["E_seg"], 2), f(ct["E"]["durch"]["E_seg"], 2),
+         f"{f(ct['cap_b'] / ct['E']['n12']['E_seg'], 1)} / {f(ct['cap_b'] / ct['E']['durch']['E_seg'], 1)}"],
+        ["Drittel (nur informativ, setzt Nabenbersten voraus)", f(ct["m3"] * 1000, 1), f(ct["E"]["n12"]["E_3"], 1), f(ct["E"]["durch"]["E_3"], 1),
+         f"{f(ct['cap_b'] / ct['E']['n12']['E_3'], 1)} / {f(ct['cap_b'] / ct['E']['durch']['E_3'], 1)}"],
+    ], fuss=f"Drittel: Translation des Schwerpunkts (r {f(ct['r3'], 1)} mm) + Eigendrehung. Die Nabe birst rechnerisch erst bei "
+            f"ca. {f(LRR['berst']['nabe'], 0)} 1/min ({f(LRR['berst']['nabe'] / nn_['durch'], 1)}-fache Durchgehdrehzahl); "
+            f"gefordert Faktor >= {f(ct['sf_min'], 0)} bei 1,2 n und >= {f(ct['sf_durch'], 0)} beim Durchgehen.")
+    ko = LRR["kosten"]
+    k.tabelle("Kosten grob (keine Anfrage, nichts bestellt)", ["Teil", "Volumen", "Huelle", "Schaetzung"], [
+        ["03 Laufrad SLS PA12", f"{f(ko['v_cm3'], 1)} cm³", f"{f(ko['bbox'][0], 0)} x {f(ko['bbox'][1], 0)} x {f(ko['bbox'][2], 0)} mm",
+         f"ca. {f(ko['lo'], 0)} bis {f(ko['hi'], 0)} EUR"]],
+              fuss="ANNAHME 0,4 bis 1,5 EUR/cm³, mindestens 30 EUR je Teil (oeffentliche Preisbeispiele von SLS-Dienstleistern; "
+                   "Xometry-Sofortangebot mit der STEP-Datei einholen). Entfallen: 9 Schaufeln 04 und die alte Nabe 03.")
+
     # ======================================================================
     k = Kapitel(16, "Offene Punkte und Annahmen",
                 "Alle in diesem Dokument verwendeten ANNAHMEN (automatisch gesammelt) und was noch gemessen "

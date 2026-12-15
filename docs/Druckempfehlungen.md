@@ -135,14 +135,13 @@ Stuetzen druckbar. Fundstellen darueber (Stand Rev. 11, Teile unveraendert):
 Alle anderen FDM-Teile, auch 06A-06D: keine Insel, kein Ueberhang ueber
 8 mm.
 
-SLS-Teile (03 Nabe, 04 Schaufeln x 9, 05 Rotoradapter, 12, 13) werden beim
+SLS-Teile (03 Laufrad, 05 Rotoradapter; 12, 13 geliefert) werden beim
 Dienstleister ohne Stuetzstruktur gedruckt, Ausrichtung beliebig.
-Die Schaufeln (04) und die Schaufelwurzel (12) werden **ohne Vapor
-Smoothing** bestellt; 12 und 13 im selben Auftrag und in derselben
-Oberflaechenausfuehrung wie Schaufeln bzw. Nabe, sonst stimmt das
-gemessene Spiel nicht.
+Rev. 11: Das Laufrad 03 ist einteilig (Nabe + 9 Schaufeln, Huelle
+148,5 x 148,5 x 39 mm, Bauraum des Fertigers > 150 mm noetig) und wird
+**ohne Vapor Smoothing** bestellt (Spitzendurchmesser und Hinterkanten).
 Schaufel-Hinterkante 1,0 mm (SLS-Mindestwand), runde Profilnase.
-Nabe und Rotoradapter haben Erleichterungstaschen, die zur Rueckseite
+Laufrad und Rotoradapter haben Erleichterungstaschen, die zur Rueckseite
 offen sind: beim Dienstleister "Entpulvern mit Druckluft" angeben.
 Tragende Waende ≥ 1,5 mm, Nabenring unter den Nuten 2,0 mm.
 

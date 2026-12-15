@@ -237,7 +237,11 @@ Schraube in Glocke oder Grundplatte oder ein zu voller
 Kabelkanal. Geaendert werden dann automatisch nur Rotoradapter (05),
 Motoradapter (07) und gegebenenfalls die Achslage (01, 06).
 
-## Schaufelnut-Spiel bestimmen (vor der Bestellung von Nabe und Schaufeln)
+## Schaufelnut-Spiel bestimmen (bis Rev. 10; erledigt)
+
+> Rev. 11: Die Pruefung ist gemacht (Klaerungsliste D2). Ergebnis: Der
+> Schwalbenschwanz haelt in SLS PA12 nicht; das Laufrad 03 ist jetzt
+> einteilig. Der Abschnitt bleibt als Beschreibung der Pruefstuecke 12/13.
 
 Die Spielpassung zwischen Schaufelfuss und Nabennut haengt vom
 SLS-Dienstleister ab. Deshalb zuerst nur die beiden Pruefstuecke
@@ -650,6 +654,14 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
    aus statt vom Typenschild.
 
 ## Status
+
+- [x] Rev. 11: Laufrad **einteilig** (03 Laufrad = Nabe + 9 Schaufeln als ein
+      SLS-Teil, 04 entfaellt) nach dem Befund von Pruefstueck 13 (Nut
+      trichterfoermig, Lippen geben nach; Klaerungsliste D2). Wurzelkehle r 2,
+      Taschen nach hinten offen, Anschluss 05/02 unveraendert. Nachweise
+      Festigkeit (Gasgrenze, Durchgehen 8448 1/min), Unwucht, Eigenfrequenzen,
+      Spitzenspiel mit SLS-Toleranz und Kriechen, Containment (Berechnungen
+      Kap. 18, Bericht 24). Offen: D12 Spitzenspiel. Nichts bestellt.
 
 - [x] Rev. 11: Stator-Heckmodul 06 (Platte 11, nicht gedruckt) zurueckgezogen und
       in **06A Statorstueck** und **06B Heckstueck** geteilt, beide stuetzfrei mit

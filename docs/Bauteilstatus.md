@@ -27,8 +27,8 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 |---|---|---|---|
 | 01 | Einlaufmodul | gedruckt | Platte 10, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 02 | Spinner | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 03 | Nabe (SLS) | konstruiert | Motormaße gemessen, Teil unverändert; wartet auf Prüfstück 13, sonst nur noch `base_length` (Achslage) |
-| 04 | Schaufel Rotor x 9 (SLS) | konstruiert | wartet auf Prüfstück 13 |
+| 03 | Laufrad (SLS, Rev. 11 einteilig: Nabe + 9 Schaufeln) | konstruiert | ersetzt Nabe 03 und Schaufeln 04 (Befund Prüfstück 13, Klärungsliste D2); wartet auf D3, D12; nicht bestellt |
+| 04 | Schaufel Rotor x 9 (SLS) | entfällt | Rev. 11: im Laufrad 03 aufgegangen |
 | 05 | Rotoradapter (SLS) | konstruiert | Rev. 10: Gewindetiefe Glocke gemessen 8 mm, jetzt ISO 4762 M3 x 16 mit 7,0 mm Einschraubtiefe (Senkung 6,0 mm); wartet auf Entscheidung D8 (7,0 oder 7,5 mm) und Prüfstück 13 (SLS-Bestellung mit 03, 04) |
 | 06 | Stator-Heckmodul (bis Rev. 10) | zurückgezogen | Platte 11, freigegeben 14.12.2026, **Freigabe am 15.12.2026 zurückgezogen, nicht gedruckt** (Nabe und Leitschaufel-Unterkanten brauchten Stützen); Dateien unter `druckfreigabe/_zurueckgezogen/Platte_11/`. Ersetzt durch 06A-06D |
 | 06A | Statorstück (Rev. 11) | konstruiert | Vorderflansch, Mantel, Leitrad, vorderer Nabenteil mit Motorsitz, vordere Ständeraugen, ADXL-Sockel; Druck Trennfläche unten, ohne Stützen (Inselprüfung 0 Fundstellen) |
@@ -39,8 +39,8 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 09 | Schutzgitter | gedruckt | PLA |
 | 10 | Prüfring Gehäusebohrung | gedruckt | vermessen, Schrumpfvorhalt +0,15 mm umgesetzt |
 | 11 | Prüfstück Flansch | freigegeben | Platte 8 |
-| 12 | Prüfstück Schaufelfuß (SLS) | freigegeben | bei Xometry |
-| 13 | Prüfstück Nabensegment (SLS) | freigegeben | bei Xometry |
+| 12 | Prüfstück Schaufelfuß (SLS) | freigegeben | geliefert, geprüft; Lehre (Klärungsliste D2) |
+| 13 | Prüfstück Nabensegment (SLS) | freigegeben | geliefert, geprüft; Lehre: Schwalbenschwanz in SLS PA12 ungeeignet (D2) |
 | 14 | Klemmring Diffusor | konstruiert | wartet auf den Handauslass (Flansch) |
 | 15 | Klemmring Ventilator | freigegeben | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 16 | Aderkrone Diffusor (TPU) | konstruiert | wartet auf den Handauslass; Rev. 10 Nachtrag: Variante mit Dachnut (stützfrei) in `varianten/dichtnut_dach/`, Entscheidung D10 |

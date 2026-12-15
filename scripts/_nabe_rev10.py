@@ -1,4 +1,7 @@
-"""Nabe (Rotor, Rev. 2): traegt Z_ROTOR Schaufeln. Je Schaufel eine axial
+"""Rev. 11: NICHT MEHR GEFERTIGT (Laufrad einteilig, 03_laufrad.py). Bleibt als Geometrie fuer die
+Pruefstuecke 12/13 (Lehre, Bericht 24).
+
+Nabe (Rotor, Rev. 2): traegt Z_ROTOR Schaufeln. Je Schaufel eine axial
 nach hinten offene Nut = Schwalbenschwanz + Plattformtasche (die
 Plattform-Aussenflaeche ist buendig mit dem Nabenzylinder). Vorn ist die
 Nut geschlossen (Stirnwand); hinten haelt die Deckplatte des Rotoradapters
@@ -107,10 +110,3 @@ def build():
     return model.cut(c1).cut(c2).cut(pockets())
 
 
-if __name__ == "__main__":
-    solid = build()
-    bb = solid.val().BoundingBox()
-    print(f"Nabe BBox: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
-    assert max(bb.xlen, bb.ylen, bb.zlen) <= P.PRINT_SLS["bbox_max"][0], "SLS-Bauraum ueberschritten"
-    part = find_part(P.PARTS, "Nabe")
-    export_part(solid, "out/parts", part_filename_stem(part))

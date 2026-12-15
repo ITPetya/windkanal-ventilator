@@ -190,7 +190,7 @@ def aero_review():
     r_hub = P.D_HUB / 2.0
     r_tip = P.D_TIP_BLADE / 2.0
 
-    m04 = load_part_module(SCRIPTS / "04_schaufel_rotor.py")
+    m04 = load_part_module(SCRIPTS / "_schaufel_rotor_rev10.py")   # Rev. 11: Blattgeometrie unveraendert
     stator_script = next(f for f in (SCRIPTS / "_stator_heck.py", SCRIPTS / "06_stator_heckmodul.py",
                                      SCRIPTS / "07_statormodul.py") if f.exists())   # Rev. 11: Geometrie 06A/06B
     m07 = load_part_module(stator_script)
@@ -320,6 +320,18 @@ def placed_of(part):
     return asm_mod.place(part["raw_shape"], part["z"], do_flip=part["flip"], rot_z=part["rot_z"])
 
 
+def blades_placed():
+    """Rev. 11: Schaufeln des einteiligen Laufrads (Blatt + Wurzelkehle aus scripts/_laufrad.py) in Einbaulage,
+    je Schaufel (Winkel, Workplane) - fuer Spitzenspiel und Nachbarschaufel-Abstand."""
+    from scripts import _laufrad as LRD
+    b = cq.Workplane("XY").add(LRD.blade().translate(cq.Vector(0, 0, P.NABE["z_stack"])))
+    out = []
+    for i in range(P.Z_ROTOR):
+        ang = 360.0 * i / P.Z_ROTOR
+        out.append((ang, asm_mod.place(b, P.AXIAL["nabe_front"], rot_z=ang)))
+    return out
+
+
 def clearance_review(info):
     casing_part = _find(info, "01_einlaufmodul")
     casing = placed_of(casing_part)
@@ -328,10 +340,8 @@ def clearance_review(info):
     per_blade = []
     along = None
     root_gaps = []
-    for p in info["parts"]:
-        if not p.get("is_blade"):
-            continue
-        b = placed_of(p)
+    for ang, b in blades_placed():
+        p = dict(angle_deg=ang)
         d, _, _ = min_distance(b, casing)
         per_blade.append(dict(angle=p["angle_deg"], min_clearance=d))
         V, _ = mesh_of(b, tol=0.003, ang=0.03)
@@ -367,8 +377,9 @@ def interface_review(info):
     """Kraftschluss Laufrad, Flanschanlage, Nabenkontur, Motor-Freigang."""
     res = {}
     pk = {p["key"]: p for p in info["parts"]}
-    if "03_nabe" in pk and "05_rotoradapter" in pk:
-        n_s, r_s = placed_of(pk["03_nabe"]), placed_of(pk["05_rotoradapter"])
+    k03 = next((k for k in ("03_laufrad", "03_nabe") if k in pk), None)
+    if k03 and "05_rotoradapter" in pk:
+        n_s, r_s = placed_of(pk[k03]), placed_of(pk["05_rotoradapter"])
         res["abstand_rotoradapter_nabe"] = min_distance(n_s, r_s)[0]
         res["ueberdeckung_rotoradapter_nabe_mm3"] = _wp_shape(n_s).intersect(_wp_shape(r_s)).Volume()
     k06 = next((k for k in ("06A_statorstueck", "06_stator_heckmodul") if k in pk), None)

@@ -34,7 +34,11 @@ def script_for(part):
     return next(SCRIPTS.glob(f"{P.nr_txt(part['nr'])}_*.py"))
 
 
-def mass_kg(shape, material):
+def mass_kg(shape, material, genau=False):
+    """genau: Volumenintegration mit 1e-6 Toleranz (B-Spline-Koerper wie das Laufrad; Standard bis 10 % zu klein)."""
+    if genau:
+        from scripts._laufrad_rechnung import vol_props
+        return vol_props(shape.val())[0] * 1e-9 * DENSITY[material]
     return shape.val().Volume() * 1e-9 * DENSITY[material]
 
 
@@ -356,16 +360,44 @@ def rev10_nachtrag(check):
 
 
 def fe_e_max(fe, masses):
-    """Groesste Bruchstueckenergie (Schaufel oder Nabensegment bei 1,2 n), wie Berechnungen Kap. 7."""
+    """Groesste plausible Bruchstueckenergie bei 1,2 n (Rev. 11, einteiliges Laufrad: Schaufel mit ausgerissener
+    Nabenhaut, scripts/_laufrad_rechnung.py), wie Berechnungen Kap. 7."""
+    from scripts import _laufrad_rechnung as LRR
     om = P.N_RPM_DESIGN * P.N_OVERSPEED_FACTOR * 2 * math.pi / 60.0
     e_b = 0.5 * fe["m_blade_g"] / 1000 * (om * fe["r_cg_mm"] / 1000) ** 2
-    e_s = 0.5 * masses[3]["m_g"] / 1000 / P.Z_ROTOR * (om * P.D_HUB / 2000) ** 2
+    cw = LRR.cad_werte()
+    e_s = 0.5 * cw["m_seg"] * (om * cw["r_seg"] / 1000) ** 2
     return max(e_b, e_s)
 
 
 def K_block_top_ok(KA, CN):
     """Nutblock (Hoehe v = block[1]) bleibt unter dem GX16 (Loch Ø d um v)."""
     return KA["block"][1] <= CN["gx16"]["v"] - (CN["gx16"]["d"] + CN["gx16"]["clear"]) / 2.0 - 3.0
+
+
+def laufrad_rev11(check):
+    """Rev. 11: einteiliges Laufrad 03 - Festigkeit (Gasgrenze, Durchgehen), Unwucht, Eigenfrequenzen,
+    Spitzenspiel mit SLS-Toleranz und Kriechen, Containment (scripts/_laufrad_rechnung.py)."""
+    from scripts import _laufrad_rechnung as LRR
+    print("\n" + "=" * 78)
+    print("9b) REV. 11: LAUFRAD EINTEILIG (NACHWEISE, scripts/_laufrad_rechnung.py)")
+    print("=" * 78)
+    R = LRR.rechnung()
+    cw = R["cw"]
+    print(f"  Laufrad {cw['m_rot'] * 1e3:.1f} g, Schaufel {cw['m_b'] * 1e3:.2f} g bei r {cw['r_b']:.1f} mm, "
+          f"Huelle {cw['bbox'].xlen:.1f} x {cw['bbox'].ylen:.1f} x {cw['bbox'].zlen:.1f} mm")
+    for k, f in R["fest"].items():
+        print(f"  {k:6s} n {f['n']:6.0f} 1/min  F {f['F0']:6.1f} N  S_min {f['sf_min']:5.1f}")
+    kv = [u["versatz"] for u in cw["uebergang"]]
+    check("Rev. 11 Laufrad Wurzelkehle: Uebergang Kehle/Blatt stetig (Versatz <= 0,1 mm am oberen Kehlenrand)",
+          max(kv) <= 0.1, "(" + " / ".join(f"{x:.3f}" for x in kv) + " mm)")
+    for name, ok, det in R["checks"]:
+        check("Rev. 11 " + name, ok, det)
+    g = P.NABE
+    check("Rev. 11 Laufrad Entpulverung: 9 Taschen nach hinten offen, Restwand Bohrung >= 1,5 mm, Haut >= 3 mm",
+          g["pocket_wall_bore"] >= 1.5 and P.LAUFRAD["skin"] >= 3.0,
+          f"(Bohrungswand {g['pocket_wall_bore']:.1f} mm, Haut {P.LAUFRAD['skin']:.1f} mm, Rippen {g['pocket_rib']:.1f} mm)")
+    return R
 
 
 def insel_pruefung(check):
@@ -550,13 +582,16 @@ def main():
         bb = solid.val().BoundingBox()
         dims = sorted([bb.xlen, bb.ylen, bb.zlen], reverse=True)
         limit = ENVELOPE[part["process"]]
+        if part["name"] == "Laufrad":                 # Rev. 11: einteilig, Bauraum des Fertigers
+            limit = (P.LAUFRAD["bbox_sls_max"],) * 3
+        genau = part["name"] == "Laufrad"
         ok = all(d <= limit[0] + 1e-6 for d in dims) and solid.val().isValid()
         bbox_ok &= ok
         print(f"  {P.nr_txt(part['nr']):>3s} {part['name']:28s} {part['process']:4s} "
               f"{dims[0]:6.1f} x {dims[1]:6.1f} x {dims[2]:6.1f} mm <= {limit[0]:.0f}  "
-              f"[{'OK' if ok else 'FAIL'}]  m = {mass_kg(solid, part['material'])*1000:7.2f} g")
+              f"[{'OK' if ok else 'FAIL'}]  m = {mass_kg(solid, part['material'], genau)*1000:7.2f} g")
         masses[part["nr"]] = dict(name=part["name"], process=part["process"], material=part["material"],
-                                  qty=part["qty"], dims=dims, m_g=mass_kg(solid, part["material"]) * 1000)
+                                  qty=part["qty"], dims=dims, m_g=mass_kg(solid, part["material"], genau) * 1000)
     check("Bauraum je Verfahren + gueltige Volumenkoerper (alle Teile)", bbox_ok)
 
     print("\n" + "=" * 78)
@@ -622,8 +657,8 @@ def main():
     print("\n" + "=" * 78)
     print("3) KOLLISIONEN UND FREIGAENGIGKEIT")
     print("=" * 78)
-    b1 = placed["04_schaufel_rotor_1"]
-    b2 = placed["04_schaufel_rotor_2"]
+    _bl = DR.blades_placed()                       # Rev. 11: Schaufeln des einteiligen Laufrads
+    b1, b2 = _bl[0][1], _bl[1][1]
     v = overlap_volume(b1, b2)
     d, _, _ = DR.min_distance(b1, b2)
     check("Schaufel/Nachbarschaufel", v < 1e-3 and d > 1.0, f"(Abstand {d:.2f} mm)")
@@ -633,8 +668,6 @@ def main():
     stationary = [p["key"] for p in parts if not p.get("rotating")]
     worst = (1e9, "")
     for r in rotating:
-        if r.startswith("04_schaufel_rotor_") and r != "04_schaufel_rotor_1":
-            continue
         for s in stationary:
             if r == "00_motor_glocke" and s == "00_motor_grundplatte":
                 continue      # Luftspalt im Kaufteil selbst, nicht Teil der Konstruktion
@@ -643,10 +676,11 @@ def main():
                 worst = (dd, f"{r} / {s}")
             if dd < 1.0:
                 print(f"    knapp: {r} / {s}: {dd:.3f} mm")
-    # Ausnahme: Spitzenspiel ist Vorgabe (0,75 mm), separat in Abschnitt 2 geprueft
+    # Ausnahme: Spitzenspiel ist Vorgabe (0,75 mm), separat in Abschnitt 2 geprueft (Laufrad gegen Einlaufmodul)
     worst_ex = min(((dist(placed[r], placed[s]), f"{r} / {s}")
-                    for r in rotating if not r.startswith("04_")
-                    for s in stationary if not (r == "00_motor_glocke" and s == "00_motor_grundplatte")),
+                    for r in rotating
+                    for s in stationary if not (r == "00_motor_glocke" and s == "00_motor_grundplatte")
+                    and not (r == "03_laufrad" and s == "01_einlaufmodul")),
                    default=(1e9, ""))
     check("Rotierend gegen stehend (ohne Schaufelspitze): kleinster Abstand >= 1,0 mm",
           worst_ex[0] >= 1.0, f"({worst_ex[0]:.3f} mm, {worst_ex[1]})")
@@ -660,11 +694,11 @@ def main():
     print("=" * 78)
     for a, b, name in [("01_einlaufmodul", "06A_statorstueck", "Flansch Einlauf/Statorstueck 06A"),
                        ("06A_statorstueck", "06B_heckstueck", "Rev. 11 Mantel- und Nabenstoss 06A/06B"),
-                       ("03_nabe", "05_rotoradapter", "Nabe/Rotoradapter"),
+                       ("03_laufrad", "05_rotoradapter", "Laufrad/Rotoradapter"),
                        ("05_rotoradapter", "00_motor_glocke", "Rotoradapter/Motorglocke"),
                        ("07_motoradapter", "00_motor_grundplatte", "Motoradapter/Motor"),
                        ("07_motoradapter", "06A_statorstueck", "Motoradapter/Statornabe 06A"),
-                       ("02_spinner", "03_nabe", "Spinner/Nabe"),
+                       ("02_spinner", "03_laufrad", "Spinner/Laufrad"),
                        ("08_heckkegel", "06B_heckstueck", "Heckkegel/Nabe 06B"),
                        ("09_schutzgitter", "06B_heckstueck", "Schutzgitter/Gitterflansch 06B"),
                        ("17_aderkrone_ventilator", "01_einlaufmodul", "Aderkrone B/Einlauf"),
@@ -708,20 +742,15 @@ def main():
               abs(dd - play) <= 0.01 and vv < 1e-2, f"(Abstand {dd:.3f} mm, Ueberschneidung {vv:.3f} mm3)")
     dd, _, _ = DR.min_distance(placed["28_beruehrungsschutz_230v"], placed["00_netzteil"])
     check("Beruehrungsschutz liegt mit Luft ueber dem Netzteil (0,1 ... 1 mm)", 0.1 <= dd <= 1.0, f"({dd:.2f} mm)")
-    for i in range(P.Z_ROTOR):
-        bl = placed[f"04_schaufel_rotor_{i+1}"]
-        vv = overlap_volume(bl, placed["03_nabe"]) + overlap_volume(bl, placed["05_rotoradapter"])
-        if vv > 1e-2:
-            check(f"Schaufel {i+1} in Nut ohne Durchdringung", False, f"({vv:.3f} mm3)")
-            break
-    else:
-        check("Schaufelfuesse in den Nuten ohne Durchdringung (alle)", True)
+    _lr = placed["03_laufrad"].val()
+    check("Rev. 11 Laufrad 03 einteilig: ein gueltiger Volumenkoerper (Nabe + 9 Schaufeln + Wurzelkehlen)",
+          len(_lr.Solids()) == 1 and _lr.isValid(), f"({len(_lr.Solids())} Koerper)")
 
     print("\n" + "=" * 78)
     print("5) CONTAINMENT-ABDECKUNG (Laufrad + je eine mittlere Sehne)")
     print("=" * 78)
     zr = [placed[k].val().BoundingBox() for k in rotating
-          if k.startswith("04_") or k == "03_nabe"]
+          if k == "03_laufrad"]
     z_min = min(b.zmin for b in zr)
     z_max = max(b.zmax for b in zr)
     cb = P.ROTOR_MEAN_CHORD
@@ -891,7 +920,7 @@ def main():
         if not p.get("rotating") or p.get("purchased"):
             continue
         s = placed[p["key"]]
-        mm = mass_kg(s, p["material"])
+        mm = mass_kg(s, p["material"], genau=p["key"] == "03_laufrad")
         total += mm
         mom = mom + s.val().Center() * mm
     cg = mom * (1.0 / total)
@@ -915,6 +944,7 @@ def main():
           min(nb_g["pocket_wall_bore"], nb_g["pocket_floor"], nb_g["pocket_rib"],
               P.ROTOR_ADAPTER["pocket_skin"], P.ROTOR_ADAPTER["pocket_wall"],
               (P.D_HUB - P.ROTOR_ADAPTER["skirt_id"]) / 2.0) >= 1.5 - 1e-9)
+    laufrad_r = laufrad_rev11(check)
 
     print("\n" + "=" * 78)
     print("10) MOTOR, KABELKANAL, ZUGAENGLICHKEIT (params.MOTOR / CABLES / CONTROL)")

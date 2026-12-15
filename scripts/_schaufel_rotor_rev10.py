@@ -1,4 +1,7 @@
-"""Rotorschaufel (Rev. 2): B-Spline-Loft durch 5 Auslegungsschnitte auf
+"""Rev. 11: NICHT MEHR GEFERTIGT (Laufrad einteilig, 03_laufrad.py). Bleibt als Geometrie fuer die
+Pruefstuecke 12/13 (Lehre, Bericht 24).
+
+Rotorschaufel (Rev. 2): B-Spline-Loft durch 5 Auslegungsschnitte auf
 Zylinderflaechen (Kreisbogen-Skelettlinie + NACA-Dicke, Bericht Abschnitt 6),
 im Flaechenschwerpunkt radial gestapelt. Die Spitze wird mit dem exakten
 Zylinder r = D_TIP_BLADE/2 beschnitten (Spitzenspiel ueberall 0,75 mm), die
@@ -48,11 +51,3 @@ def build():
     return airfoil_solid().union(root_solid())
 
 
-if __name__ == "__main__":
-    solid = build()
-    bb = solid.val().BoundingBox()
-    print(f"Schaufel_Rotor BBox: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm, "
-          f"Volumen {solid.val().Volume():.0f} mm3, gueltig: {solid.val().isValid()}")
-    assert max(bb.xlen, bb.ylen, bb.zlen) <= P.PRINT_SLS["bbox_max"][0], "SLS-Bauraum ueberschritten"
-    part = find_part(P.PARTS, "Schaufel_Rotor")
-    export_part(solid, "out/parts", part_filename_stem(part))

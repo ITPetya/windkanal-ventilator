@@ -91,7 +91,7 @@ def sockel_purchased():
 def main():
     from scripts import _explosion as EX
     m = {k: load_part_module(SCRIPTS / f"{k}.py") for k in (
-        "01_einlaufmodul", "02_spinner", "03_nabe", "04_schaufel_rotor", "05_rotoradapter",
+        "01_einlaufmodul", "02_spinner", "03_laufrad", "05_rotoradapter",
         "06A_statorstueck", "06B_heckstueck", "06D_zentrierhuelse_nabe", "07_motoradapter", "08_heckkegel", "09_schutzgitter",
         "14_klemmring_diffusor", "15_klemmring_ventilator", "16_aderkrone_diffusor",
         "17_aderkrone_ventilator", "18_daempferelement", "20_ventilatortraeger",
@@ -106,7 +106,6 @@ def main():
               "vane_center", "strut_center", "stator_hub_rear", "grille_offset"):
         print(f"  {k:20s} z = {A[k]:7.1f}")
 
-    blade = m["04_schaufel_rotor"].build()
     base, bell = motor_parts()
 
     def part(key, name, process, material, order, shape, z, rot=0.0, rotating=False,
@@ -132,14 +131,10 @@ def main():
              bell, 0.0, rotating=True, color=(0.2, 0.2, 0.22, 1.0), purchased=True, group="motor"),
         part("08_heckkegel", "Heckkegel", "FDM", "PETG", 4,
              m["08_heckkegel"].build(), A["stator_hub_rear"]),
-        part("03_nabe", "Nabe", "SLS", "PA12", 5,
-             m["03_nabe"].build(), A["nabe_front"], rotating=True, color=(0.9, 0.5, 0.2, 1.0)),
+        # Rev. 11: Laufrad einteilig (Nabe + 9 Schaufeln, SLS); 04 entfaellt
+        part("03_laufrad", "Laufrad", "SLS", "PA12", 5,
+             m["03_laufrad"].build(), A["nabe_front"], rotating=True, color=(0.9, 0.6, 0.25, 1.0)),
     ]
-    for i in range(P.Z_ROTOR):
-        ang = 360.0 * i / P.Z_ROTOR
-        parts.append(part(f"04_schaufel_rotor_{i+1}", f"Schaufel_Rotor_{i+1}", "SLS", "PA12", 6,
-                          blade, A["blade_stack_z"], rot=ang, rotating=True,
-                          color=(0.9, 0.7, 0.3, 1.0), is_blade=True, angle_deg=ang))
     from scripts import _containment_hand as CHM
     ch = CHM.parts()
     steel = (0.62, 0.64, 0.68, 1.0)

@@ -2096,3 +2096,52 @@ als 45° (Überhang, mit Spannweite). Am alten 06 meldet sie die Nabe (Insel 171
 13 Schaufel-Unterkanten (Inseln ab 145,7 mm). 06A, 06B, 06D: keine Insel, kein Überhang über 8 mm. Die
 Fundstellen der übrigen Teile stehen in `docs/Druckempfehlungen.md` (bewertet in `params.PRINT_STUETZEN`,
 Teile unverändert).
+
+## 24. Rev. 11: Laufrad einteilig (03 Laufrad, 04 entfällt)
+
+**24.1 Befund Prüfstück 13.** Das Nabensegment 13 (SLS PA12, Xometry) mit drei Schwalbenschwanznuten
+(Spiel je Seite 0,08 / 0,125 / 0,18 mm) und der Schaufelfuß 12 ergaben ein seitliches Gesamtspiel von
+0,10 / 0,15 / 0,18 mm am geschlossenen und 0,33 / 0,40 / 0,38 mm am offenen Ende: Die Nut ist trichterförmig, der
+Fuß kippelt, die Prozessstreuung liegt bei ±0,1 mm. Mit viel Handkraft lässt sich die Plattform am offenen Ende
+1,2 bis 1,3 mm nach außen ziehen, weil die Nutlippen nachgeben. Die Fliehkraft einer Schaufel (ca. 80 N bei n)
+ist größer; das Spitzenspiel von 0,75 mm wäre aufgebraucht. Die Steckverbindung ist in SLS PA12 bei dieser Größe
+nicht brauchbar. 12 und 13 bleiben als Lehre; ihre Geometrie liegt in `scripts/_nabe_rev10.py` und
+`scripts/_schaufel_rotor_rev10.py`.
+
+**24.2 Konstruktion.** Nabe und 9 Schaufeln sind ein SLS-Teil (`scripts/03_laufrad.py`, Geometrie
+`scripts/_laufrad.py`). Das Schaufelblatt ist unverändert (5 Auslegungsschnitte, Spitze auf dem Zylinder
+r 74,25). An der Wurzel sitzt eine Kehle r 2 mm, gebaut als Regelfläche aus versetzten Profilschnitten (der
+CAD-Verrundungsbefehl liefert an Loft und Zylinder keinen gültigen Körper); am oberen Kehlenrand geht sie mit
+höchstens 0,06 mm Versatz ins Blatt über. Die Nabe behält Bohrung, Spinnerbund mit 3 radialen Einsätzen und
+3 axiale Einsätze für den Rotoradapter 05 an derselben Stelle; 05 und 02 bleiben unverändert. Unter jeder Schaufel
+liegt eine nach hinten offene Tasche (Haut 3 mm, Rippen 2 mm, Wand zur Bohrung 1,5 mm), das Pulver kann
+vollständig heraus. Masse 84,9 g (bisher Nabe 48,6 g + 9 x 5,0 g). Hülle 148,5 x 148,5 x 39 mm: größer als
+die bisherige SLS-Grenze von 100 mm, der Fertiger braucht mehr Bauraum (Xometry SLS ca. 330 x 330 mm).
+
+**24.3 Nachweise** (`scripts/_laufrad_rechnung.py`, Berechnungen Kap. 18, Prüfskript 9b). Drehzahlen: n 5500,
+Gasgrenze 5683 (Leerlauf bei der größten Gasstellung im Normalbetrieb), 1,2 n 6600 und Durchgehen des Reglers
+8448 1/min (k_V 320 · 26,4 V, Netzteil am oberen Trimmende).
+
+| Nachweis | Ergebnis | Forderung |
+|---|---|---|
+| Schaufel über der Kehle (Zug + Biegung aus Gaskraft und 0,2 mm Stapelfehler, K_t 1,3) | S = 18 / 16,9 / 12,5 / 7,6 (n / Gasgrenze / 1,2 n / Durchgehen) | ≥ 4, beim Durchgehen ≥ 2 |
+| Nabenhaut, Rippen, Bohrung | S ≥ 9,3 beim Durchgehen | wie oben |
+| Berstdrehzahl (σ ~ n²) | Schaufel ca. 23 000, Nabe ca. 26 000 1/min | ≫ 8448 |
+| Unwucht aus SLS-Streuung | ca. 31 g·mm = 14 x zulässig (G 6.3); Ausgleich 1,1 g bei r 28,5 | Auswuchten Pflicht, Ausgleich ≤ 3 g |
+| 1. Schlag / 1. Schwenk | 262 Hz stehend, 295 Hz bei n / 2420 Hz | ≥ 10 % über 2. Ordnung (min. 19 %) |
+| Kreuzungen (Campbell) | 13. Ordnung bei 1200 1/min, 4. bei 4200, 3. bei 6000 1/min | 13. nicht zwischen 0,5 n und Gasgrenze |
+| Spitzenspiel (SLS ±0,1, Lage 0,05, Kriechen 0,06 mm) | arithmetisch 0,23, mit Wulst 0,06, Durchgehen + Wulst 0,03; RSS 0,46 mm | kein Anstreifen; RSS ≥ 0,40 |
+| Containment: Schaufel mit Nabenhaut (5,9 g) | 2,73 J bei 1,2 n, 4,47 J beim Durchgehen gegen 11,3 J | ≥ 2 / ≥ 1 |
+
+Die Zielwerte des Spitzenspiels aus Abschnitt 11 (arithmetisch ≥ 0,40, mit Wulst ≥ 0,20 mm) werden mit den
+Laufradtoleranzen nicht mehr erreicht. Angestreift wird aber auch im ungünstigsten Fall nicht. Entscheidung:
+Klärungsliste D12. Kriechen: Für SLS-PA12 wurde kein Kriechmodul gefunden; angesetzt ist 500 MPa bei 40 °C
+(ANNAHME, ca. 30 % von E). Das Blatt wächst damit bei n um 0,06 mm, kurzzeitig um 0,02 mm.
+
+Containment: Ein Drittel des Laufrads (28,7 g) hätte bei 1,2 n 10,6 J, beim Durchgehen 17,4 J; das 1,0-mm-Blech
+nimmt im Stanzmodell 11,3 J auf. Dieser Fall setzt voraus, dass die Nabe birst. Das geschieht rechnerisch erst
+beim Dreifachen der Durchgehdrehzahl, die der Motor ohne Last nicht überschreiten kann. Das größte plausible
+Bruchstück ist deshalb eine Schaufel, die mit der Haut über ihrer Tasche ausreißt (Fehlstelle, Fremdkörper).
+
+**24.4 Kosten grob.** 84 cm³ SLS PA12: ca. 34 bis 126 EUR (ANNAHME 0,4 bis 1,5 EUR/cm³, mindestens 30 EUR;
+öffentliche Preisbeispiele, kein Angebot). Nichts bestellt, nichts freigegeben.

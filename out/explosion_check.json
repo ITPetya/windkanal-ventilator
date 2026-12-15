@@ -1,7 +1,7 @@
 {
-  "n_samples": 12012,
-  "n_parts": 116,
-  "n_bool": 14104,
+  "n_samples": 11806,
+  "n_parts": 107,
+  "n_bool": 9635,
   "collisions": 0,
   "snap_pairs": 24,
   "snap_max_mm3": 1545.5,

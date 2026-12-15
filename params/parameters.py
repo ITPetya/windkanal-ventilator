@@ -1462,6 +1462,7 @@ LAUFRAD = dict(
     impact_d_drittel=10.0,    # mm, Kontaktdurchmesser Laufrad-Drittel (wie Einzelschaufel, ungunstig klein)
     containment_sf_durch=1.0, # Mindestfaktor Blech/Energie beim Durchgehen (Ausnahmefall; 2,0 bei 1,2 n bleibt)
     m_adapter_kg=0.0284,      # kg, Rotoradapter 05 (Stueckliste)
+    bbox_sls_max=330.0,       # mm, Bauraum des Fertigers (Xometry SLS ca. 330 x 330 x 508 mm); PRINT_SLS 100 mm gilt sonst
     m_korr_max_g=3.0,         # g, groesste Ausgleichsmasse (Harz/Klebeband innen im Mantel 05), ANNAHME
     kosten_eur_cm3=(0.4, 1.5),  # EUR/cm³ Teilevolumen, SLS PA12 Online-Fertiger, ANNAHME (kein Angebot)
     kosten_min_eur=30.0,      # EUR Mindestpreis je Teil, ANNAHME
@@ -1977,8 +1978,8 @@ STAHL_FESTIGKEIT_SF_MIN = 4.0
 PARTS = [
     dict(nr=1, name="Einlaufmodul", process="FDM", material="PETG", qty=1),
     dict(nr=2, name="Spinner", process="FDM", material="PETG", qty=1),
-    dict(nr=3, name="Nabe", process="SLS", material="PA12", qty=1),
-    dict(nr=4, name="Schaufel_Rotor", process="SLS", material="PA12", qty=Z_ROTOR),
+    # Rev. 11: Nabe 03 + Schaufeln 04 als ein SLS-Teil (Befund Pruefstueck 13); 04 entfaellt
+    dict(nr=3, name="Laufrad", process="SLS", material="PA12", qty=1),
     dict(nr=5, name="Rotoradapter", process="SLS", material="PA12", qty=1),
     # Rev. 11: 06 (Stator_Heckmodul) geteilt -> 06A/06B, dazu die Zentrierhuelse 06D (Nummer als Text; 06C entfallen)
     dict(nr="06A", name="Statorstueck", process="FDM", material="PETG", qty=1),

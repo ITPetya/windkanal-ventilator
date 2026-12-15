@@ -55,7 +55,7 @@ def mark_dots(angle_deg, count):
 
 
 def build():
-    m03 = load_part_module(SCRIPTS / "03_nabe.py")
+    m03 = load_part_module(SCRIPTS / "_nabe_rev10.py")
     length = P.NABE["length"]
     block = cq.Workplane("XY").circle(R_HUB).circle(R_HUB - RING_T).extrude(length)
     for k, (ang, c) in enumerate(zip(slot_angles(), T["nabensegment_clearances"])):
