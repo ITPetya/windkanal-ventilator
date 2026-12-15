@@ -9,15 +9,15 @@
 //   2. Gelingt das nicht, wird ein eigener Zugangspunkt aufgespannt
 //      (WPA2, Passwort aus der Konfiguration, Standard-SSID
 //      "Windkanal-Ventilator"). Damit ist die Anlage auch im Keller
-//      ohne Schulnetz bedienbar.
+//      ohne vorhandenes WLAN bedienbar.
 //   3. mDNS: erreichbar unter http://<hostname>.local (Standard
 //      windkanal.local). Auf dem Handy funktioniert das unter iOS
 //      direkt, unter Android je nach Version nicht - deshalb wird die
 //      IP-Adresse immer auch auf der seriellen Konsole ausgegeben.
 //
 // Im Betrieb wird die Verbindung ueberwacht und bei Abriss neu
-// aufgebaut; faellt das Schulnetz weg, wird nach kFallbackAfterMs auf
-// den eigenen Zugangspunkt umgeschaltet, damit die Bedienung nicht
+// aufgebaut; faellt das vorhandene WLAN weg, wird nach
+// kFallbackAfterMs auf den eigenen Zugangspunkt umgeschaltet, damit die Bedienung nicht
 // verloren geht. WICHTIG: Der Verlust der Bedienverbindung fuehrt
 // ueber den Totmann (2 s) zum Herunterfahren - das ist Absicht und
 // unabhaengig von diesem Modul.

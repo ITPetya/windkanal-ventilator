@@ -46,10 +46,16 @@ let featuresApplied = '';
    --------------------------------------------------------------------- */
 let lang = localStorage.getItem('wk_lang') || '';
 
-/// Das gerade eingegebene Anmeldepasswort - nur, um es beim erzwungenen
-/// Wechsel als "altes" mitschicken zu koennen. Wird sofort danach
-/// geleert und nie gespeichert.
-let pendingOldPassword = '';
+/// Steht das Anmeldepasswort noch auf dem Standardwert? Das Geraet
+/// sagt es in /api/login, /api/status und /api/info; hier dient es nur
+/// dem Hinweisstreifen in der Kopfzeile. Gesperrt wird nichts.
+let passwordIsDefault = false;
+
+/// Schluessel, unter dem sich das Wegklicken des Hinweises merkt.
+/// Steht hier oben, nicht beim Hinweis selbst: Der Hinweis wird aus
+/// einer asynchronen Funktion gezeigt, und eine Konstante, die erst
+/// weiter unten in der Datei steht, waere dann noch nicht gueltig.
+const PW_HINT_DISMISSED = 'wk_pwhint_dismissed';
 
 /// Projektangaben und die freigegebene Gasgrenze, beide aus
 /// /api/info. Die Oberflaeche rechnet nichts davon nach - sonst
@@ -310,19 +316,14 @@ $('loginForm').addEventListener('submit', async (ev) => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Anmeldung fehlgeschlagen');
-    pendingOldPassword = $('pw').value;
     token = data.token;
     localStorage.setItem('wk_token', token);
     $('pw').value = '';
     $('login').style.display = 'none';
-    if (data.password_is_initial) {
-      // Nicht nur ein Hinweis: Das Geraet faehrt nicht, bevor das
-      // Passwort geaendert ist (die Firmware lehnt alle Befehle ab
-      // ausser Stopp). Ein Hinweis, den man wegklicken kann, waere
-      // hier irrefuehrend.
-      forcePasswordChange();
-      return;
-    }
+    // Steht das Standardpasswort, gibt es einen Hinweis - und sonst
+    // nichts. Vorher stand hier ein Dialog, der die Oberflaeche
+    // verschloss, bis das Passwort geändert war.
+    showPasswordHint(data.password_is_initial);
     await boot();
   } catch (e) {
     $('loginErr').textContent = e.message;
@@ -1602,12 +1603,9 @@ async function loadEvents() {
    ------------------------------------------------------------------- */
 async function loadInfo() {
   const d = await request('/api/info');
-  // Steht das Erstpasswort noch, muss der Zwangsdialog auch nach dem
-  // Neuladen der Seite kommen. Vorher erschien er nur unmittelbar nach
-  // der Anmeldung; wer mit gültiger Sitzung neu lud, bekam eine
-  // vollständige Oberfläche, in der jeder Befehl mit 403 zurückkam -
-  // ohne dass irgendwo stand, warum.
-  if (d.password_is_initial && $('pwForce').hidden) forcePasswordChange();
+  // Auch nach dem Neuladen der Seite: /api/info ist die einzige
+  // Antwort, die die Oberfläche dann noch holt.
+  showPasswordHint(d.password_is_initial);
   if (d.features) applyFeatures(d.features);
   if (d.project) applyProject(d.project);
   if (d.approved) approved = d.approved;
@@ -1696,16 +1694,24 @@ $('btnSimOn').onclick = () =>
 $('btnSimOff').onclick = () =>
   command('simulate', { value: false }).then((ok) => { if (ok) reload(); });
 
+// Passwort ändern: der einzige Weg, seit der Zwangsdialog weg ist.
+// "bisher" ist Pflicht - das Gerät verlangt es, und raten lässt es
+// sich hier nicht mehr, weil die Oberfläche kein Passwort mehr
+// zwischenspeichert.
 $('btnPw').onclick = async () => {
+  const old = $('pwOld').value;
+  const fresh = $('pwNew').value;
+  if (!old) { toast(t('pw_old_needed'), 'bad'); $('pwOld').focus(); return; }
+  if (fresh.length < 8) { toast(t('pw_too_short'), 'bad'); $('pwNew').focus(); return; }
   try {
     await request('/api/password', {
       method: 'POST',
-      body: JSON.stringify({ old: $('pwOld').value, new: $('pwNew').value })
+      body: JSON.stringify({ old: old, new: fresh })
     });
     $('pwOld').value = ''; $('pwNew').value = '';
     localStorage.removeItem('wk_token');
     token = '';
-    showLogin('Passwort geändert – bitte neu anmelden');
+    showLogin(t('pw_changed'));
   } catch (e) { toast(e.message, 'bad'); }
 };
 
@@ -2171,104 +2177,42 @@ function showGuards(g) {
 }
 
 /* ---------------------------------------------------------------------
-   Erzwungene Passwortaenderung
+   Hinweis "Standardpasswort aktiv"
 
-   Ein frisches Geraet hat sein Anmeldepasswort gewuerfelt und auf der
-   seriellen Konsole und der Anzeige gezeigt. Solange es so steht,
-   lehnt die Firmware alle Befehle ab ausser Stopp. Diese Maske ist die
-   lesbare Seite davon - sie laesst sich nicht wegklicken, weil es
-   nichts zu bedienen gaebe.
+   Was hier stand: ein Zwangsdialog. Ein frisches Gerät hatte sein
+   Anmeldepasswort gewürfelt, die Firmware lehnte jeden Befehl außer
+   Stopp ab, und dieser Dialog war der einzige Weg weiter. Er ließ sich
+   nicht wegklicken, weil es nichts zu bedienen gab.
+
+   Warum er weg ist: Er ließ sich auch dann nicht wegklicken, wenn er
+   nicht weiterführte - und das war der Normalfall. Das Aufspielen der
+   Firmware löscht die Konfiguration, das Gerät würfelt ein neues
+   Passwort und zeigt es nur auf der seriellen Konsole. Wer die nicht
+   offen hatte, stand vor einem Fenster, das nach dem bisherigen
+   Passwort fragte, das niemand kannte.
+
+   Jetzt: ein Streifen in der Kopfzeile, wegklickbar, und das Ändern
+   liegt im Reiter System, wo es hingehört.
+
+   Das Wegklicken merkt sich sessionStorage, nicht localStorage: Beim
+   nächsten Öffnen der Seite steht der Hinweis wieder da. Ein Hinweis,
+   den man einmal wegklickt und nie wieder sieht, ist keiner.
    --------------------------------------------------------------------- */
-function forcePasswordChange() {
-  $('login').style.display = 'none';
-  $('pwForce').hidden = false;
-  $('pwForceText').textContent = t('pw_must_change');
-  $('pwForceTitle').textContent = (I18N[lang] || I18N.de).passwort_aendern;
-  $('pwNewLabel').textContent = t('pw_new');
-  $('pwRepeatLabel').textContent = t('pw_repeat');
-  $('pwForceOldLabel').textContent = t('pw_old');
-  $('pwForceGo').textContent = (I18N[lang] || I18N.de).aendern;
-  $('pwForceLogout').textContent = t('pw_logout');
-  // Das bisherige Passwort kennen wir nur direkt nach der Anmeldung.
-  // Nach dem Neuladen der Seite ist die Variable leer - dann muss es
-  // abgefragt werden, sonst scheitert die Änderung mit "falsches
-  // Passwort" und niemand kommt aus diesem Fenster heraus.
-  const needOld = !pendingOldPassword;
-  $('pwForceOldRow').hidden = !needOld;
-  $('pwForceOld').required = needOld;
-  $('pwForceOld').value = '';
-  $('pwNew1').value = '';
-  $('pwNew2').value = '';
-  (needOld ? $('pwForceOld') : $('pwNew1')).focus();
+function showPasswordHint(isDefault) {
+  passwordIsDefault = !!isDefault;
+  const bar = $('pwHint');
+  if (!bar) return;
+  const dismissed = sessionStorage.getItem(PW_HINT_DISMISSED) === '1';
+  $('pwHintText').textContent = t('pw_default_active');
+  $('pwHintClose').title = t('pw_hint_close');
+  $('pwHintClose').setAttribute('aria-label', t('pw_hint_close'));
+  bar.hidden = !passwordIsDefault || dismissed;
 }
 
-/// Fehler im Zwangsdialog anzeigen - sichtbar, nicht nur gesetzt.
-function pwForceError(text) {
-  const el = $('pwForceErr');
-  el.textContent = text;
-  el.hidden = false;
-  // Auch als Hinweisleiste: Wer das Fenster mit der Tastatur bedient
-  // und gerade unten steht, sieht die Zeile oben sonst nicht.
-  toast(text, 'bad');
-  el.scrollIntoView({ block: 'nearest' });
-}
-
-$('pwForceLogout').onclick = () => {
-  pendingOldPassword = '';
-  token = '';
-  localStorage.removeItem('wk_token');
-  $('pwForce').hidden = true;
-  $('login').style.display = '';
-  $('loginErr').textContent = t('pw_still_initial');
-  $('loginErr').hidden = false;
-  $('pw').focus();
+$('pwHintClose').onclick = () => {
+  sessionStorage.setItem(PW_HINT_DISMISSED, '1');
+  $('pwHint').hidden = true;
 };
-
-$('pwForceForm').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  $('pwForceErr').hidden = true;
-  const a = $('pwNew1').value;
-  const b = $('pwNew2').value;
-  // Das bisherige Passwort: entweder das von der Anmeldung gemerkte
-  // oder das aus dem Feld, das in diesem Fall eingeblendet ist.
-  const old = pendingOldPassword || $('pwForceOld').value;
-  if (!old) {
-    pwForceError(t('pw_old_needed'));
-    $('pwForceOldRow').hidden = false;
-    $('pwForceOld').required = true;
-    $('pwForceOld').focus();
-    return;
-  }
-  if (a !== b) {
-    pwForceError(t('pw_mismatch'));
-    return;
-  }
-  try {
-    await request('/api/password', {
-      method: 'POST',
-      body: JSON.stringify({ old: old, new: a })
-    });
-    pendingOldPassword = '';
-    $('pwForce').hidden = true;
-    // Alle Sitzungen sind jetzt ungueltig - also neu anmelden.
-    token = '';
-    localStorage.removeItem('wk_token');
-    $('login').style.display = '';
-    $('loginErr').textContent = t('pw_changed');
-    $('loginErr').hidden = false;
-    $('pw').focus();
-  } catch (e) {
-    pwForceError(e.message);
-    // Lag es am bisherigen Passwort, war das gemerkte falsch oder
-    // veraltet. Dann wird es abgefragt, statt es noch einmal
-    // ungefragt zu schicken.
-    pendingOldPassword = '';
-    $('pwForceOldRow').hidden = false;
-    $('pwForceOld').required = true;
-    $('pwForceOld').value = '';
-    $('pwForceOld').focus();
-  }
-});
 
 /* ---------------------------------------------------------------------
    Sprachumschalter
@@ -2283,5 +2227,7 @@ $('langBtn').onclick = () => {
     $('hazGo').textContent = t('hazard_go');
     $('hazCancel').textContent = t('hazard_cancel');
   }
-  if (!$('pwForce').hidden) forcePasswordChange();
+  // Der Hinweisstreifen hängt ebenfalls an t() - ohne das stünde er
+  // nach dem Umschalten weiter in der alten Sprache da.
+  showPasswordHint(passwordIsDefault);
 };

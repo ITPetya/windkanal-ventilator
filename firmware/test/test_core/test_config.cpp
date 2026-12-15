@@ -130,13 +130,16 @@ void run_config_tests() {
     CHECK(c.limits.voltage_min_v < c.limits.voltage_max_v);
   }
 
-  // Dieser Fall hat sich mit der Veroeffentlichung umgedreht.
+  // Die Standardpasswoerter sind zurueck - aber nicht hier.
   //
-  // Vorher: ein zu kurzes AP-Passwort wurde durch "windkanal24"
-  // ersetzt. Das war bequem und falsch - es machte aus einem fehlenden
-  // Passwort stillschweigend ein allgemein bekanntes.
+  // validate() laeuft beim Laden jeder Konfiguration und setzt nie ein
+  // Passwort ein: Ein zu kurzes wird geleert, und damit sichtbar
+  // fehlend. Welcher Wert dann gilt, entscheidet eine einzige Stelle
+  // beim Start (WebServerApp::begin), und die schreibt es ins
+  // Ereignisprotokoll.
   //
-  // Jetzt: es wird geleert, und der Start wuerfelt eins.
+  // Zwei Stellen, die Passwoerter einsetzen, waeren eine zu viel:
+  // Eine davon tut es irgendwann stillschweigend.
   WK_CASE("zu kurzes AP-Passwort wird geleert, nicht ersetzt") {
     Config c;
     c.net.ap_pass = "123";
@@ -148,8 +151,8 @@ void run_config_tests() {
 
   WK_CASE("validate denkt sich nie ein Passwort aus") {
     // Der Gegentest zum vorigen Fall. Faellt jemand in Versuchung,
-    // "der Einfachheit halber" wieder eine Vorgabe einzusetzen, faellt
-    // es hier auf - egal welche.
+    // "der Einfachheit halber" die Vorgabe schon hier einzusetzen,
+    // faellt es auf - egal welche.
     for (const char* start : {"", "123", "kurz", "windkanal24"}) {
       Config c;
       c.net.ap_pass = start;

@@ -120,6 +120,19 @@ code { background: #0c1116; padding: 1px 5px; border-radius: 4px; font-size: .9e
 .banner.warn { background: #3b3115; color: #ffe6b8; border-color: #6b5a24; }
 .banner.bad  { background: #4a1414; color: #ffd4d4; border-color: #7d2222; }
 
+/* Hinweis "Standardpasswort aktiv": Text links, Schliesskreuz rechts.
+   Das Kreuz ist absichtlich gross genug fuer einen Daumen (36 px) -
+   ein Hinweis, den man nicht wegbekommt, ist ein Dialog. */
+.pwhint { display: flex; align-items: center; gap: 10px; }
+.pwhint > span { flex: 1 1 auto; }
+.hintclose {
+  flex: 0 0 auto; width: 36px; height: 36px; line-height: 1;
+  font-size: 1.4rem; border-radius: 8px; cursor: pointer;
+  background: transparent; color: inherit;
+  border: 1px solid currentColor; opacity: .75;
+}
+.hintclose:hover, .hintclose:focus-visible { opacity: 1; }
+
 /* ---------- Reiter ---------- */
 #tabs {
   display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px;

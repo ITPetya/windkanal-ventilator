@@ -139,24 +139,57 @@ def main():
 
     # --- Zusatz: keine doppelten ids ---------------------------------
     # Zwei Elemente mit derselben id: document.getElementById liefert
-    # das erste, und das zweite ist tot. Beim Zwangsdialog ist das
-    # genau passiert - das Feld fuer das bisherige Passwort hiess wie
-    # das im Reiter System.
+    # das erste, und das zweite ist tot. Beim inzwischen entfernten
+    # Zwangsdialog ist das genau passiert - das Feld fuer das
+    # bisherige Passwort hiess wie das im Reiter System.
     ids = re.findall(r'\bid="([^"]+)"', html)
     doppelt = sorted({i for i in ids if ids.count(i) > 1})
     check(not doppelt, "doppelte id im HTML: %s" % doppelt)
 
     # --- Zusatz: Bedienelemente, an denen etwas haengt ----------------
     # Jedes Element hier traegt eine Funktion, die ohne es wortlos
-    # ausfaellt: Der Zwangsdialog braucht den Ausweg (Abmelden) und das
-    # Feld fuer das bisherige Passwort, der Selbsttest seinen Knopf.
-    for ident in ("pwForceOld", "pwForceOldRow", "pwForceOldLabel",
-                  "pwForceLogout", "pwForceErr", "selftestBtn",
-                  "selftestHint"):
+    # ausfaellt: der Hinweis auf das Standardpasswort samt Schliesser,
+    # das Aendern im Reiter System, der Selbsttest.
+    for ident in ("pwHint", "pwHintText", "pwHintClose",
+                  "pwOld", "pwNew", "btnPw",
+                  "selftestBtn", "selftestHint"):
         check('id="%s"' % ident in html, "id '%s' fehlt im HTML" % ident)
         check("$('%s')" % ident in app,
               "id '%s' steht im HTML, wird aber in app.js nicht benutzt"
               % ident)
+
+    # --- Zusatz: der Zwangsdialog ist wirklich fort -------------------
+    # Er hat niemanden hereingelassen, der sein Passwort nicht mehr
+    # kannte. Bleibt ein Rest stehen - ein Aufruf, eine id, ein
+    # Ueberbleibsel im HTML -, faellt die Oberflaeche in genau dieses
+    # Verhalten zurueck, und zwar erst auf dem Geraet.
+    for rest in ("pwForce", "forcePasswordChange", "pendingOldPassword"):
+        check(rest not in html, "Rest des Zwangsdialogs im HTML: %s" % rest)
+        check(rest not in app, "Rest des Zwangsdialogs in app.js: %s" % rest)
+
+    # --- Zusatz: jeder benutzte Sprachschluessel ist in BEIDEN
+    #     Katalogen vorhanden ---------------------------------------
+    # t('...') mit einem Schluessel, den es nicht gibt, liefert in
+    # dieser Oberflaeche den Schluessel selbst - also steht dann
+    # "pw_default_active" in der Kopfzeile statt eines Satzes.
+    used = sorted(set(re.findall(r"\bt\('([a-z0-9_]+)'\)", app)))
+    # t() liest I18N_DYN, nicht I18N - der erste Katalog gehoert zu
+    # data-i18n im HTML.
+    dyn = re.search(r"const I18N_DYN = \{(.*?)\n\};", i18n, re.S)
+    dyn = dyn.group(1) if dyn else ""
+    de_block = re.search(r"de: \{(.*?)\n  \},", dyn, re.S)
+    en_block = re.search(r"en: \{(.*?)\n  \},", dyn, re.S)
+    if de_block and en_block:
+        de_keys = set(re.findall(r"^\s*'?([a-z0-9_]+)'?:",
+                                 de_block.group(1), re.M))
+        en_keys = set(re.findall(r"^\s*'?([a-z0-9_]+)'?:",
+                                 en_block.group(1), re.M))
+        fehlt_de = [k for k in used if k not in de_keys]
+        fehlt_en = [k for k in used if k not in en_keys]
+        check(not fehlt_de, "t() benutzt Schluessel ohne deutschen Text: %s"
+              % fehlt_de)
+        check(not fehlt_en, "t() benutzt Schluessel ohne englischen Text: %s"
+              % fehlt_en)
 
     print("Weboberflaeche: %d Pruefungen, %d Fehler"
           % (checks[0], len(failures)))

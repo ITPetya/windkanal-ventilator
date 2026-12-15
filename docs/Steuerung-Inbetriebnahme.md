@@ -85,53 +85,75 @@ wurde und unter welcher Adresse die Oberflaeche erreichbar ist. `?`
 zeigt die Tastenbefehle der Diagnosekonsole, `s` den Status, `d` die
 Sensordiagnose.
 
-### Erster Start: die Zugangsdaten abschreiben
+### Erster Start: die Standardpasswoerter
 
-**Es gibt kein Standardpasswort.** Beim ersten Start wuerfelt das
-Geraet seine eigenen Passwoerter und zeigt sie **genau einmal** - auf
-der seriellen Konsole und, falls eine Anzeige verbaut ist, dort:
+Ein frisches Geraet startet mit festen Passwoertern, die hier und in
+der Oberflaeche stehen:
+
+| wofuer | Wert |
+|---|---|
+| Oberflaeche `http://windkanal.local` | `windkanal` |
+| WLAN-Zugangspunkt `Windkanal-Ventilator` | `windkanal24` |
+
+Dieselben Zeilen schreibt die Firmware beim Start auf die serielle
+Konsole, solange das Anmeldepasswort der Standardwert ist:
 
 ```
   +---------------------------------------------------------+
-  |  ERSTER START - ZUGANGSDATEN DIESES GERAETS              |
-  |                                                          |
-  |  Jetzt abschreiben. Sie erscheinen NUR HIER und auf der   |
-  |  Anzeige, und nur bis das Passwort geaendert ist.         |
+  |  STANDARDPASSWORT AKTIV                                   |
   +---------------------------------------------------------+
-     WLAN "Windkanal-Ventilator"
-     Passwort:  qrst-uvwx-y234
-
      Oberflaeche http://windkanal.local
-     Passwort:  abcd-efgh-jkmn
+     Passwort:   windkanal
+     WLAN-Zugangspunkt "Windkanal-Ventilator"
+     Passwort:   windkanal24
 ```
 
-Die Passwoerter bestehen aus Kleinbuchstaben und Ziffern in
-Vierergruppen, ohne die Zeichen, die man beim Abschreiben verwechselt
-(kein i, l, o, 0, 1, keine Grossbuchstaben).
+**Bitte aendern.** Unter *System* > *Passwort aendern*, Feld *bisher*
+und ein neues mit mindestens 8 Zeichen. Solange der Standardwert gilt,
+zeigt die Oberflaeche oben den Hinweis *"Standardpasswort aktiv, unter
+System aenderbar"*. Er laesst sich wegklicken und kommt beim naechsten
+Oeffnen der Seite wieder.
 
-**Warum nicht ein Standardpasswort fuer alle:** Dieses Projekt ist
-veroeffentlicht. Ein Standardpasswort im Quelltext kennt jeder, der
-den Quelltext liest - und hier startet es einen Motor.
+**Warum ueberhaupt ein Standardpasswort, wo das Projekt doch
+veroeffentlicht ist?** Zwischenzeitlich wuerfelte jedes Geraet eigene
+Passwoerter und verlangte beim ersten Anmelden eine Aenderung. Das war
+in der Theorie richtig und in der Praxis unbrauchbar: Das Aufspielen
+der Firmware loescht die Konfiguration, das Geraet wuerfelt ein neues
+Passwort, und wer die serielle Konsole in diesem Moment nicht offen
+hatte, stand vor einem Fenster, das nach einem Passwort fragte, das
+niemand mehr kannte - und das Fenster liess ihn nicht weiter.
+
+Die Abwaegung dahinter: Wer in Funkreichweite ist, steht neben dem
+Ventilator und kann den netzseitigen Not-Aus-Zwischenstecker ziehen.
+Dass der Betreiber bei laufendem Geraet nicht mehr an die Oberflaeche
+kommt, waere die groessere Gefahr. Wer das Geraet in einem fremden Netz
+betreibt, aendert das Passwort - das dauert zehn Sekunden.
 
 Vorgehen:
 
-1. `pio device monitor -b 115200` **vor** dem ersten Einschalten
-   starten, sonst scrollt die Ausgabe vorbei. Sie laesst sich mit dem
-   Reset-Knopf wiederholen, solange das Passwort nicht geaendert ist.
-2. Beide Passwoerter notieren, **bevor** der Kasten zugeschraubt wird.
-3. Mit dem WLAN `Windkanal-Ventilator` verbinden, dann
+1. `pio device monitor -b 115200` starten (nicht zwingend - die
+   Passwoerter stehen oben in dieser Anleitung).
+2. Mit dem WLAN `Windkanal-Ventilator` verbinden, dann
    `http://windkanal.local` oder `http://192.168.4.1` aufrufen.
-4. Anmelden. Die Oberflaeche verlangt sofort ein **neues Passwort** -
-   vorher nimmt das Geraet keine Befehle ausser Stopp entgegen.
-5. Danach unter *System* die Zugangsdaten des vorhandenen WLANs
+3. Mit `windkanal` anmelden.
+4. Unter *System* ein eigenes Passwort setzen.
+5. Ebenfalls unter *System* die Zugangsdaten des vorhandenen WLANs
    eintragen (oder in `firmware/data/config.json` bzw. ueber
    `POST /api/config`).
 
 **Passwort verloren?** An der seriellen Konsole `p` druecken, dann
-innerhalb von 5 Sekunden noch einmal `p`. Das Geraet wuerfelt ein neues
-und zeigt es an. Wer an dieser Konsole sitzt, hat das Gehaeuse ohnehin
-offen - dagegen schuetzt kein Passwort, und ein Geraet, das man nach
-einem vergessenen Passwort wegwerfen muesste, waere schlechter.
+innerhalb von 5 Sekunden noch einmal `p`. Das Anmeldepasswort steht
+danach wieder auf `windkanal`, und alle Sitzungen sind beendet. Wer an
+dieser Konsole sitzt, hat das Gehaeuse ohnehin offen - dagegen schuetzt
+kein Passwort, und ein Geraet, das man nach einem vergessenen Passwort
+wegwerfen muesste, waere schlechter.
+
+**Update von einer aelteren Fassung?** Geraete, die mit gewuerfelten
+Passwoertern gelaufen sind und deren Anmeldepasswort nie geaendert
+wurde, setzen es beim ersten Start der neuen Firmware selbst auf
+`windkanal` zurueck (dazu das AP-Passwort auf `windkanal24`). Das steht
+als Ereignis `web.password_default` im Protokoll. Ein selbst gesetztes
+Passwort bleibt unangetastet.
 
 ---
 

@@ -36,17 +36,35 @@ nicht. Der zweite Teil ist der wichtigere.
 
 ### Zugangsdaten
 
-- [x] **Kein Standardpasswort.** Jedes Geraet wuerfelt beim ersten
-      Start Anmelde-, WLAN- und OTA-Passwort.
-- [x] Anzeige auf serieller Konsole **und** auf dem Display, genau
-      einmal, mit Rahmen.
-- [x] Aenderung beim ersten Anmelden erzwungen; vorher lehnt die
-      Firmware alles ab ausser `stop`, `disable`, `estop`.
-- [x] Konsolenbefehl `p` (zweimal) wuerfelt neu, wenn niemand es mehr
-      kennt.
-- [x] 10 Testfaelle, darunter: alle 31 Zeichen erreichbar, keine
-      verwechselbaren Zeichen, 500 Ziehungen ohne Wiederholung,
-      kaputte Zufallsquellen haengen nicht.
+Der Stand von Rev. 10c. Die Zwischenfassung mit gewuerfelten
+Erstpasswoertern und erzwungener Aenderung ist zurueckgenommen - sie
+sperrte in der Praxis den Betreiber aus, nicht den Fremden. Die
+Begruendung steht ausfuehrlich in `lib/core/Credentials.h`; hier nur,
+was geprueft ist.
+
+- [x] **Standardpasswoerter** `windkanal` (Oberflaeche) und
+      `windkanal24` (Zugangspunkt), an einer Stelle im Quelltext
+      (`lib/core/Credentials.h`). OTA bleibt gewuerfelt.
+- [x] Beide stehen in `README.md`, `docs/Steuerung-Inbetriebnahme.md`,
+      `docs/Steuerung-API.md` und auf der Flasher-Seite, jeweils mit
+      der Aufforderung, sie zu aendern.
+- [x] **Kein Zwang, keine Sperre.** Der Zwangsdialog ist entfernt,
+      ebenso die Ablehnung aller Befehle ausser Stopp. Statt dessen
+      ein wegklickbarer Hinweisstreifen; `check_web.py` prueft, dass
+      kein Rest des Dialogs stehengeblieben ist.
+- [x] **Neues Passwort:** mindestens 8 Zeichen, nicht nur Leerraum,
+      nicht gleich dem alten. Keine Sperrliste mehr.
+- [x] Konsolenbefehl `p` (zweimal) setzt auf `windkanal` zurueck, wenn
+      niemand das Passwort mehr kennt.
+- [x] **Altbestand:** Steht `ui_pass_initial` noch, setzt der Start
+      Anmelde- und AP-Passwort auf die Standardwerte zurueck und
+      schreibt `web.password_default` ins Protokoll. Nur am Rechner
+      geprueft (Testfaelle), **noch nicht am Geraet**.
+- [x] 14 Testfaelle, darunter: der Standardwert ist als neues Passwort
+      erlaubt, die Standardwerte sehen nicht nach gewuerfelten aus
+      (sonst setzte der Start sie bei jedem Hochlauf zurueck), alle 31
+      Zeichen des OTA-Vorrats erreichbar, 500 Ziehungen ohne
+      Wiederholung, kaputte Zufallsquellen haengen nicht.
 
 ### Sicherheit
 
@@ -82,13 +100,13 @@ nicht. Der zweite Teil ist der wichtigere.
 
 ### Pruefstand
 
-- [x] 4821 Einzelpruefungen in 382 Testfaellen, dazu 26 Pruefungen
+- [x] 4839 Einzelpruefungen in 386 Testfaellen, dazu 36 Pruefungen
       der Oberflaeche und 38 der Dokumentation. Alle gruen.
 - [x] Alle fuenf Umgebungen uebersetzen warnungsfrei: `esp32_stufe1`,
       `esp32_stufe2`, `esp32_display`, `esp32_stufe1-ota`,
       `esp32_stufe2-ota`.
-- [x] Belegung: Stufe 1 61,9 %, Stufe 2 63,3 %, mit Anzeige 67,6 % des
-      App-Slots.
+- [x] Belegung: Stufe 1 61,8 %, Stufe 2 63,2 %, mit Anzeige 67,5 % des
+      App-Slots. Oberflaeche 147 kB von 384 kB Dateisystem.
 - [x] `test/check_docs.py` prueft die Pintabellen in
       `docs/Elektroschema.md` 9.5 und `docs/Steuerung-Hardware.md`
       gegen `src/hal/Pins.h` - inklusive der Zusage, dass MOSI und SCK
@@ -96,10 +114,14 @@ nicht. Der zweite Teil ist der wichtigere.
       gemacht: falscher Pin in der Doku, fehlende Begleitmasse,
       wiederauferstandene RGB-LED, Ader 1 wieder auf 5 V, falscher
       Aufdruck - alle fallen auf.
-- [x] `test/check_web.py` prueft zusaetzlich auf doppelte HTML-ids und
-      darauf, dass die Bedienelemente des Zwangsdialogs und des
-      Selbsttests im HTML stehen **und** in `app.js` benutzt werden.
-      Gegenproben gemacht (Knopf entfernt, doppelte id eingebaut).
+- [x] `test/check_web.py` prueft zusaetzlich auf doppelte HTML-ids,
+      darauf, dass die Bedienelemente des Hinweisstreifens, der
+      Passwortaenderung und des Selbsttests im HTML stehen **und** in
+      `app.js` benutzt werden, darauf, dass vom Zwangsdialog nichts
+      uebrig ist, und darauf, dass jeder von `t()` benutzte
+      Sprachschluessel in beiden Katalogen steht. Gegenproben gemacht
+      (Knopf entfernt, doppelte id eingebaut, Schluessel geloescht,
+      `pwForce` wieder eingefuegt).
 - [x] `test_console.cpp` wirft die echten Sondierungsfolgen des
       ModemManager gegen die Burst-Regel der seriellen Konsole.
       Gegenproben gemacht: Grenze aufgeweicht, Kommando auf einen

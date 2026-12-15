@@ -168,57 +168,84 @@ bool WebServerApp::clientAuthorized(uint32_t id) const {
 // Start
 // =====================================================================
 
+/// Steht das Anmeldepasswort noch auf dem Standardwert?
+///
+/// Gerechnet, nicht gemerkt: Pruefsumme des Standardworts mit dem
+/// gespeicherten Salz gegen die gespeicherte Pruefsumme. Dadurch
+/// stimmt die Antwort auch dann noch, wenn jemand den Standardwert
+/// spaeter wieder einstellt - und es gibt keinen zweiten Schalter in
+/// der Konfiguration, der dazu im Widerspruch stehen koennte.
+bool WebServerApp::usesDefaultPassword() const {
+  const NetConfig& net = app_->config().net;
+  if (net.ui_pass_hash.empty()) return false;
+  return constantTimeEquals(
+      passwordHash(net.ui_pass_salt, credentials::kDefaultUiPassword),
+      net.ui_pass_hash);
+}
+
 void WebServerApp::begin(App& app, WifiManager& wifi) {
   app_ = &app;
   wifi_ = &wifi;
 
   NetConfig& net = app_->config().net;
 
-  // --- Erster Start: Zugangsdaten wuerfeln --------------------------
+  // --- Zugangsdaten beim Start ---------------------------------------
   //
-  // Es gibt kein Standardpasswort. Jedes Geraet bekommt seine eigenen,
-  // und sie stehen genau einmal im Klartext: auf der seriellen Konsole
-  // und auf der Anzeige. Danach nur noch als Pruefsumme.
+  // Fehlende Passwoerter bekommen ihren Standardwert (Oberflaeche
+  // "windkanal", Zugangspunkt "windkanal24"); das OTA-Passwort wird
+  // weiterhin gewuerfelt. Die Begruendung steht in Credentials.h.
   //
-  // Der Klartext wird in `initial_` gehalten, solange noch nichts
-  // geaendert wurde - die Anzeige braucht ihn, und wer den Kasten
-  // zuschraubt, bevor er ihn abgeschrieben hat, soll ihn dort noch
-  // finden. Nach der ersten Aenderung ist er fort.
+  // Dazu die Rueckwanderung: Geraete, die mit der Zwischenfassung
+  // gelaufen sind, tragen ein gewuerfeltes Erstpasswort, das niemand
+  // mehr kennt (gespeichert ist nur die Pruefsumme). Ein solches
+  // Geraet waere nach dem Update nicht mehr erreichbar. Steht
+  // `ui_pass_initial` noch, wird das Anmeldepasswort deshalb beim
+  // Start auf den Standardwert zurueckgesetzt.
+  //
+  // Dass das Zuruecksetzen den Zugang oeffnet, ist beabsichtigt: Das
+  // Passwort, das es ersetzt, kennt niemand - es schuetzt also
+  // niemanden, es sperrt nur aus.
   const bool need_ui = net.ui_pass_hash.empty();
   const bool need_ap = net.ap_pass.empty();
   const bool need_ota = net.ota_pass.empty();
+  // Ein Altbestand: Hash vorhanden, aber noch der gewuerfelte Erstwert.
+  const bool rolled_ui = !need_ui && net.ui_pass_initial;
+  // Beim Zugangspunkt geht es nicht ueber ein Merkmal in der
+  // Konfiguration, sondern ueber die Form: looksGenerated() trifft nur
+  // auf den gewuerfelten Vorrat in Vierergruppen zu. Ein selbst
+  // gesetztes Passwort faellt da praktisch nie hinein - und wenn, dann
+  // nur zusammen mit einem noch gewuerfelten Anmeldepasswort.
+  const bool rolled_ap = rolled_ui && credentials::looksGenerated(net.ap_pass);
 
-  if (need_ui || need_ap || need_ota) {
-    const credentials::Initial fresh =
-        credentials::makeInitial(&esp_random, need_ui, need_ap, need_ota);
-    if (need_ui) {
+  if (need_ui || need_ap || need_ota || rolled_ui || rolled_ap) {
+    const credentials::Initial fresh = credentials::makeInitial(
+        &esp_random, need_ui || rolled_ui, need_ap || rolled_ap, need_ota);
+    if (need_ui || rolled_ui) {
       net.ui_pass_salt = randomToken();
       net.ui_pass_hash = passwordHash(net.ui_pass_salt, fresh.ui);
-      net.ui_pass_initial = true;
-      initial_ui_pass_ = fresh.ui;
     }
-    if (need_ap) {
-      net.ap_pass = fresh.ap;
-      initial_ap_pass_ = fresh.ap;
-    }
+    if (need_ap || rolled_ap) net.ap_pass = fresh.ap;
     if (need_ota) net.ota_pass = fresh.ota;
+    // Das Merkmal aus der Zwischenfassung wird nicht mehr gefuehrt.
+    // Ob der Standardwert gilt, steht im Hash, nicht in einem Schalter,
+    // der auseinanderlaufen kann.
+    net.ui_pass_initial = false;
     app_->storage().saveConfig(app_->config(), app_->log());
-    app_->log().warn(
-        "web.initial_pass",
-        "Erster Start: Zugangsdaten gewuerfelt - auf serieller Konsole "
-        "und Anzeige ablesen, Anmeldepasswort wird beim ersten "
-        "Anmelden geaendert",
-        millis());
-  } else if (net.ui_pass_initial) {
-    // Geraet lief schon, das gewuerfelte Passwort ist aber noch nicht
-    // geaendert. Den Klartext haben wir nicht mehr (nur die
-    // Pruefsumme) - die Anzeige muss also sagen, wo er steht.
-    app_->log().warn("web.initial_pass_open",
-                     "Anmeldepasswort steht noch auf dem gewuerfelten "
-                     "Erstwert - in der Oberflaeche aendern",
-                     millis());
+    if (rolled_ui) {
+      app_->log().warn(
+          "web.password_default",
+          "Gewuerfeltes Erstpasswort gefunden - Anmeldepasswort auf den "
+          "Standardwert zurueckgesetzt, in der Oberflaeche aendern",
+          millis());
+    } else if (need_ui) {
+      app_->log().warn(
+          "web.password_default",
+          "Erster Start: Anmeldepasswort steht auf dem Standardwert - in "
+          "der Oberflaeche aendern",
+          millis());
+    }
   }
-  password_is_initial_ = net.ui_pass_initial;
+  password_is_initial_ = usesDefaultPassword();
 
   server_ = new AsyncWebServer(80);
   ws_ = new AsyncWebSocket("/ws");
@@ -507,10 +534,9 @@ std::string WebServerApp::infoJson() {
   prj["url"] = project::url();
 
   // Auch hier, nicht nur in /api/status und in der Antwort auf die
-  // Anmeldung: Die Oberflaeche holt /api/info bei jedem Neuladen. Wer
-  // die Seite mit gueltiger Sitzung neu laedt, bekam sonst eine
-  // Oberflaeche, die aussieht, als liesse sich damit fahren, waehrend
-  // jeder Befehl mit 403 zurueckkommt.
+  // Anmeldung: Die Oberflaeche holt /api/info bei jedem Neuladen, und
+  // nur so steht der Hinweisstreifen "Standardpasswort aktiv" auch
+  // nach einem Neuladen wieder da. Gesperrt wird dadurch nichts.
   doc["password_is_initial"] = password_is_initial_;
 
   // Die freigegebene Gasgrenze, damit die Oberflaeche sie benennen
@@ -1064,11 +1090,9 @@ std::string WebServerApp::hashPassword(const std::string& salt,
   return passwordHash(salt, password);
 }
 
-void WebServerApp::forgetSessionsAfterPasswordReset(
-    const std::string& plain) {
+void WebServerApp::forgetSessionsAfterPasswordReset() {
   sessions_.clear();
-  password_is_initial_ = true;
-  initial_ui_pass_ = plain;
+  password_is_initial_ = usesDefaultPassword();
 }
 
 void WebServerApp::handlePasswordPost(AsyncWebServerRequest* request,
@@ -1093,7 +1117,8 @@ void WebServerApp::handlePasswordPost(AsyncWebServerRequest* request,
     sendJson(request, 400, jsonError(check.reason_de));
     return;
   }
-  // Das gewuerfelte Erstpasswort darf nicht als "neues" durchgehen.
+  // Das bisherige Passwort darf nicht als "neues" durchgehen - sonst
+  // meldet die Oberflaeche "geaendert", und nichts hat sich geaendert.
   if (constantTimeEquals(passwordHash(net.ui_pass_salt, new_pass),
                          net.ui_pass_hash)) {
     sendJson(request, 400,
@@ -1103,10 +1128,9 @@ void WebServerApp::handlePasswordPost(AsyncWebServerRequest* request,
   net.ui_pass_salt = randomToken();
   net.ui_pass_hash = passwordHash(net.ui_pass_salt, new_pass);
   net.ui_pass_initial = false;
-  password_is_initial_ = false;
-  // Der Klartext der Erstwerte wird jetzt nicht mehr gebraucht.
-  initial_ui_pass_.clear();
-  initial_ap_pass_.clear();
+  // Nicht fest auf false: Wer den Standardwert wieder einstellt, soll
+  // den Hinweisstreifen auch wieder sehen.
+  password_is_initial_ = usesDefaultPassword();
   app_->storage().saveConfig(app_->config(), app_->log());
   // Alle Sitzungen beenden - neu anmelden.
   sessions_.clear();
@@ -1125,26 +1149,20 @@ void WebServerApp::handleCommand(AsyncWebServerRequest* request,
   const std::string cmd = strField(o, "cmd");
   const uint32_t now = millis();
 
-  // --- Solange das Erstpasswort gilt, wird nichts gefahren ----------
+  // Hier stand eine Sperre: Solange das gewuerfelte Erstpasswort galt,
+  // wurde jeder Befehl ausser Stopp mit 403 abgelehnt. Sie ist fort,
+  // zusammen mit dem gewuerfelten Erstpasswort und dem Zwangsdialog.
   //
-  // Ein Geraet, das noch sein gewuerfeltes Erstpasswort traegt, ist ein
-  // Geraet, bei dem jemand gerade erst das Gehaeuse zugeschraubt hat.
-  // Der Hinweis "bitte aendern" in der Oberflaeche reicht dafuer nicht:
-  // Hinweise werden weggeklickt.
+  // Was sie bewirkte: Wer das Erstpasswort nicht mehr kannte, bekam
+  // eine Oberflaeche, in der nichts ging, und einen Dialog, der nicht
+  // weiterfuehrte. Was sie verhindern sollte - ein frisches Geraet mit
+  // bekanntem Passwort faehrt los - verhindert sie nicht wirklich:
+  // Fahren kann ohnehin nur, wer in Funkreichweite steht, und wer dort
+  // steht, kann den Not-Aus-Zwischenstecker ziehen.
   //
-  // Stop-Befehle bleiben erlaubt. Ein Verbot, das auch das Anhalten
-  // verbietet, waere keine Sicherheitsmassnahme, sondern ein Fehler.
-  //
-  // Das Lebenszeichen braucht hier keine Ausnahme: Es kommt ueber
-  // /api/heartbeat und ueber den WebSocket, nicht als Befehl.
-  if (password_is_initial_ && cmd != "stop" && cmd != "disable" &&
-      cmd != "estop") {
-    sendJson(request, 403,
-             jsonError("Zuerst das Anmeldepasswort aendern. Das Geraet "
-                       "traegt noch das beim ersten Start gewuerfelte "
-                       "Passwort."));
-    return;
-  }
+  // An den uebrigen Sicherheitsregeln aendert das nichts: Nach jedem
+  // Neustart ist der Motor gesperrt, die Freigabe muss an der Anzeige
+  // bestaetigt werden, und Stopp hat immer Vorrang.
 
   if (!app_->lock(100)) {
     sendJson(request, 503, jsonError("Steuerung belegt"));

@@ -1,26 +1,45 @@
 // SPDX-License-Identifier: MIT
-// First-boot credentials: random passwords instead of a shared default.
+// Default passwords for a device that has to be usable before it is secure.
 // =====================================================================
-// Zugangsdaten beim ersten Start.
+// Zugangsdaten.
 //
-// Bis zur Veroeffentlichung stand hier ein Standardpasswort
-// ("windkanal24"). Fuer ein Einzelstueck war das vertretbar. Fuer ein
-// Projekt zum Nachbauen ist es das nicht: Ein Standardpasswort, das im
-// Quelltext auf GitHub steht, ist dasselbe wie gar keines. Wer ein
-// Nachbaugeraet im WLAN findet, kennt sein Passwort - und darf damit
-// einen Motor starten.
+// Dieses Projekt hatte drei Zustaende:
 //
-// Deshalb wuerfelt jedes Geraet beim ersten Start seine eigenen
-// Passwoerter und zeigt sie auf der seriellen Konsole und auf der
-// Anzeige. Der erste Anmeldevorgang verlangt eine Aenderung.
+//  1. Standardpasswoerter im Quelltext ("windkanal", "windkanal24").
+//  2. Vor der Veroeffentlichung: jedes Geraet wuerfelt beim ersten
+//     Start seine eigenen und verlangt beim ersten Anmelden eine
+//     Aenderung, bevor es irgendetwas tut.
+//  3. Wieder Standardpasswoerter, mit einem Hinweis in der
+//     Oberflaeche.
 //
-// Warum die Passwoerter lesbar sein muessen:
-// Sie werden von einer seriellen Konsole oder einem 4-Zoll-Display
-// abgelesen und auf einem Handy eingetippt. Ein Passwort aus
-// Zufallsbytes waere sicherer und wuerde doch das Gegenteil bewirken -
-// es wuerde abgeschrieben, falsch eingetippt, und am Ende klebte ein
-// Zettel mit "windkanal24" am Kasten. Also: kleine Buchstaben und
-// Ziffern ohne verwechselbare Zeichen, in Vierergruppen.
+// Warum zurueck? Stufe 2 war in der Theorie richtig und in der Praxis
+// unbrauchbar. Wer die Firmware aufspielt, loescht dabei die
+// Konfiguration; das Geraet wuerfelt ein neues Passwort, das nur auf
+// der seriellen Konsole steht. Wer die Konsole in dem Moment nicht
+// offen hatte, kommt nicht mehr hinein - und der Zwangsdialog laesst
+// ihn auch nicht weiter. Aus einer Sicherheitsmassnahme wurde eine
+// Tuerverriegelung von innen.
+//
+// Die Abwaegung dahinter:
+//
+//   Das Geraet haengt an einem eigenen Zugangspunkt oder in einem
+//   privaten WLAN. Wer in Funkreichweite ist, steht neben dem
+//   Ventilator und kann den netzseitigen Not-Aus-Zwischenstecker
+//   ziehen. Der Schutz vor dem Nachbarn im selben WLAN ist also
+//   schwaecher als der Schutz davor, dass der Betreiber bei laufendem
+//   Geraet nicht an die Oberflaeche kommt.
+//
+//   Wer das Geraet ausserhalb dieser Lage betreibt, aendert das
+//   Passwort - die Oberflaeche sagt es, die Anleitung sagt es, und
+//   geaendert ist es in zehn Sekunden.
+//
+// Was von Stufe 2 bleibt:
+//   - Das OTA-Passwort wird weiterhin gewuerfelt. Es wird nicht
+//     eingetippt, sondern steht in der Konfiguration; ein
+//     Standardwert haette hier nur Nachteile.
+//   - randomPassword() und looksGenerated() bleiben: das erste fuer
+//     OTA, das zweite, um gewuerfelte Altbestaende zu erkennen und
+//     beim Start auf den Standardwert zurueckzusetzen.
 // =====================================================================
 #pragma once
 
@@ -74,10 +93,16 @@ bool looksGenerated(const std::string& password);
 
 /// Taugt das Passwort, das jemand neu setzen will?
 ///
-/// Absichtlich knapp gehalten: Mindestlaenge und ein paar Woerter, die
-/// erfahrungsgemaess jeder zuerst probiert. Eine lange Sperrliste oder
-/// Regeln nach Art von "ein Sonderzeichen" erzeugen erwiesenermassen
-/// schlechtere Passwoerter, nicht bessere.
+/// Nur noch zwei Bedingungen: mindestens acht Zeichen, und nicht
+/// ausschliesslich Leerraum.
+///
+/// Die Sperrliste naheliegender Woerter ist weg. Sie verbot unter
+/// anderem "windkanal" - also genau den Standardwert, den jemand nach
+/// einem Fehlversuch wieder einstellen wollte, und das wortlos, weil
+/// die Fehlermeldung im Zwangsdialog nicht zu sehen war. Lange
+/// Sperrlisten und Regeln nach Art von "ein Sonderzeichen" erzeugen
+/// ohnehin erwiesenermassen schlechtere Passwoerter, nicht bessere.
+/// Die Laenge bleibt, weil WPA2 sie verlangt.
 struct PasswordCheck {
   bool ok = true;
   const char* reason_de = "";
@@ -88,6 +113,18 @@ PasswordCheck checkNewPassword(const std::string& password);
 /// Mindestlaenge fuer ein selbst gesetztes Passwort.
 constexpr unsigned kMinUserPasswordLength = 8;
 
+/// Standardpasswort der Oberflaeche.
+///
+/// Neun Zeichen, also ueber der Mindestlaenge, und es laesst sich
+/// ansagen, ohne es zu buchstabieren.
+constexpr const char* kDefaultUiPassword = "windkanal";
+
+/// Standardpasswort des eigenen Zugangspunkts.
+///
+/// Elf Zeichen - WPA2 verlangt mindestens acht, sonst nimmt der
+/// Zugangspunkt das Passwort gar nicht erst an.
+constexpr const char* kDefaultApPassword = "windkanal24";
+
 /// Alle drei Passwoerter eines frischen Geraets.
 struct Initial {
   std::string ui;
@@ -95,10 +132,11 @@ struct Initial {
   std::string ota;
 };
 
-/// Wuerfelt die Passwoerter, die beim ersten Start fehlen.
+/// Setzt die Passwoerter, die beim ersten Start fehlen.
 ///
-/// `had_*` sagt, was schon gesetzt war - ein Geraet, das nur sein
-/// OTA-Passwort verloren hat, soll nicht auch ein neues
+/// Oberflaeche und Zugangspunkt bekommen den Standardwert, OTA bekommt
+/// einen gewuerfelten. `need_*` sagt, was fehlt - ein Geraet, das nur
+/// sein OTA-Passwort verloren hat, soll nicht auch ein neues
 /// Anmeldepasswort bekommen.
 Initial makeInitial(RandomFn rnd, bool need_ui, bool need_ap, bool need_ota);
 

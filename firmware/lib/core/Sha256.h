@@ -10,9 +10,10 @@
 // Kernbibliothek frei von ESP-Abhaengigkeiten bleibt.
 //
 // Hinweis zur Einordnung: Das ist ein einfacher gesalzener Hash, keine
-// Schluesselableitung wie PBKDF2/scrypt. Fuer ein Geraet im lokalen
-// Schulnetz mit einem selbst gesetzten Passwort ist das angemessen; der
-// Hash liegt im Flash des ESP32 und wird nie ueber die API ausgeliefert.
+// Schluesselableitung wie PBKDF2/scrypt. Fuer ein Geraet in einem
+// abgegrenzten lokalen Netz mit einem selbst gesetzten Passwort ist das
+// angemessen; der Hash liegt im Flash des ESP32 und wird nie ueber die
+// API ausgeliefert.
 // Die Verbindung selbst ist unverschluesseltes HTTP - siehe
 // docs/Steuerung-API.md, Abschnitt "Was dieser Schutz nicht leistet".
 // =====================================================================

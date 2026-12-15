@@ -64,10 +64,11 @@ ESP32-DevKitC V4. Es wird nichts installiert.</p>
 <ul>
   <li>Der Motor muss <b>abgesteckt</b> sein. Beim Aufspielen startet das
       Gerät mehrfach neu.</li>
-  <li>Aufspielen <b>löscht die Konfiguration</b>, einschließlich der
-      Passwörter. Das Gerät würfelt danach neue und zeigt sie auf der
-      seriellen Konsole (115200 Baud) und auf der Anzeige. Diese
-      Passwörter abschreiben, bevor der Kasten zugeschraubt wird.</li>
+  <li>Aufspielen <b>löscht die Konfiguration</b>, einschließlich eines
+      selbst gesetzten Passworts. Danach gelten wieder die
+      Standardpasswörter: <code>windkanal</code> für die Oberfläche,
+      <code>windkanal24</code> für den WLAN-Zugangspunkt. Beide
+      anschließend unter <i>System</i> ändern.</li>
   <li>Browser: <b>Chrome, Edge oder Opera</b>. Firefox und Safari können
       kein Web Serial. Am Telefon geht es nicht.</li>
   <li>Unter Linux muss der Benutzer in der Gruppe <code>dialout</code>
@@ -120,13 +121,17 @@ ESP32-DevKitC V4. Es wird nichts installiert.</p>
 
 <h2>Danach</h2>
 <ol>
-  <li>Serielle Konsole öffnen (115200 Baud) und die gewürfelten
-      Passwörter abschreiben.</li>
-  <li>Das Gerät öffnet einen eigenen WLAN-Zugangspunkt. Verbinden,
-      dann <code>http://windkanal.local</code> oder
+  <li>Das Gerät öffnet einen eigenen WLAN-Zugangspunkt
+      <code>Windkanal-Ventilator</code>, Passwort
+      <code>windkanal24</code>. Verbinden, dann
+      <code>http://windkanal.local</code> oder
       <code>http://192.168.4.1</code> aufrufen.</li>
-  <li>Beim ersten Anmelden verlangt die Oberfläche ein neues Passwort.
-      Vorher fährt das Gerät nicht.</li>
+  <li>Anmelden mit <code>windkanal</code>.</li>
+  <li><b>Passwort ändern</b>, unter <i>System</i> &rarr; <i>Passwort
+      ändern</i>. Solange der Standardwert gilt, weist die Oberfläche
+      oben darauf hin. Wer das Gerät in einem fremden Netz betreibt,
+      sollte das nicht aufschieben: Das Passwort startet einen
+      Motor.</li>
   <li>Erste Schritte: <code>docs/Steuerung-Inbetriebnahme.md</code>.</li>
 </ol>
 

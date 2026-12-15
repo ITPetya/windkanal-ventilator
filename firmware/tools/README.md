@@ -15,13 +15,16 @@ with nothing to install.
    können kein Web Serial, und am Telefon geht es nicht.
 2. Motor **abstecken**. Beim Aufspielen startet das Gerät mehrfach neu.
 3. ESP32 per USB anschließen und auf die Schaltfläche drücken.
-4. Danach die serielle Konsole (115200 Baud) öffnen und die
-   **gewürfelten Passwörter abschreiben** – sie stehen dort genau
-   einmal.
+4. Danach mit dem WLAN-Zugangspunkt `Windkanal-Ventilator` verbinden
+   (Passwort `windkanal24`), `http://windkanal.local` öffnen und sich
+   mit `windkanal` anmelden.
+5. **Passwort ändern** unter *System*. Solange der Standardwert gilt,
+   weist die Oberfläche oben darauf hin.
 
-Aufspielen löscht die Konfiguration, einschließlich der Passwörter. Das
-ist beabsichtigt: Ein frisch aufgespieltes Gerät ist ein neues Gerät und
-würfelt neue Zugangsdaten.
+Aufspielen löscht die Konfiguration, einschließlich eines selbst
+gesetzten Passworts. Das ist beabsichtigt: Ein frisch aufgespieltes
+Gerät ist ein neues Gerät – danach gelten wieder die
+Standardpasswörter.
 
 Unter Linux muss der Benutzer in der Gruppe `dialout` sein, sonst
 erscheint das Gerät nicht in der Auswahl:

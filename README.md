@@ -594,21 +594,18 @@ Ist kein Systemcompiler fuer `pio test -e native` vorhanden, uebersetzt
 `bash firmware/test/run_host_tests.sh` die Tests mit g++, clang++ oder
 `python -m ziglang c++`.
 
-Beim ersten Start **wuerfelt das Geraet seine eigenen Passwoerter** -
-fuer das WLAN und fuer die Oberflaeche - und zeigt sie auf der
-seriellen Konsole (115200 Baud) und auf der Anzeige. Sie erscheinen
-dort genau einmal, also vor dem Zuschrauben abschreiben. Ein
-Standardpasswort gibt es nicht: In einem veroeffentlichten Projekt
-kennt es jeder, der den Quelltext liest, und hier startet es einen
-Motor.
+Die **Standardpasswoerter** sind `windkanal` fuer die Oberflaeche und
+`windkanal24` fuer den eigenen WLAN-Zugangspunkt. Mit dem Zugangspunkt
+`Windkanal-Ventilator` verbinden, `http://windkanal.local/` oder
+`http://192.168.4.1` oeffnen, anmelden - und das Passwort unter
+*System* aendern. Solange der Standardwert gilt, steht oben in der
+Oberflaeche ein Hinweis darauf; er laesst sich wegklicken.
 
-Dann mit dem Zugangspunkt `Windkanal-Ventilator` verbinden und
-`http://windkanal.local/` oder `http://192.168.4.1` oeffnen. Beim
-ersten Anmelden verlangt die Oberflaeche ein neues Passwort; vorher
-nimmt das Geraet keine Befehle ausser Stopp entgegen.
+Das OTA-Passwort wird weiterhin beim ersten Start gewuerfelt und steht
+in der Konfiguration - es wird nicht eingetippt.
 
-Passwort verloren: an der seriellen Konsole zweimal `p` druecken, das
-Geraet wuerfelt ein neues.
+Passwort verloren: an der seriellen Konsole zweimal `p` druecken, dann
+gilt wieder `windkanal`.
 
 **Ohne PlatformIO:** `bash firmware/tools/make_release.sh` baut eine
 Seite, die die Firmware direkt aus Chrome oder Edge aufspielt -
@@ -713,6 +710,32 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
 
 ## Status
 
+- [x] Rev. 10c (Steuerung): **Passwortzwang entfernt.**
+      Das Fenster "Passwort festlegen" kam nach jedem Versuch wieder,
+      und aus der Oberflaeche kam man nicht heraus. Entscheidung:
+      zurueck zu Standardpasswoertern.
+      * **Standardpasswoerter** `windkanal` (Oberflaeche) und
+        `windkanal24` (WLAN-Zugangspunkt), wie vor der
+        Veroeffentlichung. Das OTA-Passwort bleibt gewuerfelt.
+      * **Der Zwangsdialog ist fort**, ebenso die Sperre in der
+        Firmware, die bei Erstpasswort jeden Befehl ausser Stopp mit
+        403 ablehnte. An ihre Stelle tritt ein wegklickbarer Streifen
+        in der Kopfzeile: *"Standardpasswort aktiv, unter System
+        aenderbar"*. Geaendert wird im Reiter *System*, mit Feld
+        *bisher*.
+      * **Sperrliste weg.** Ein neues Passwort braucht nur noch
+        mindestens 8 Zeichen und darf nicht nur aus Leerraum bestehen.
+        `windkanal` ist wieder erlaubt - die alte Liste verbot genau
+        den Wert, den die Anleitung nannte.
+      * **Altbestaende**: Steht in der Konfiguration noch das
+        gewuerfelte Erstpasswort (`ui_pass_initial`), setzt der Start
+        es auf `windkanal` zurueck und schreibt
+        `web.password_default` ins Protokoll. Ein selbst gesetztes
+        Passwort bleibt unangetastet.
+      * Die uebrigen Sicherheitsregeln sind unveraendert: Nach jedem
+        Neustart gesperrt, Freigabe nur mit Bestaetigung an der
+        Anzeige, Stopp hat Vorrang, Gasgrenze fest, Not-Aus ist der
+        netzseitige Zwischenstecker.
 - [x] Rev. 10b (Steuerung): **nach dem ersten Hardwaretest.**
       * **Die Anzeige haengt an 3,3 V, nicht an 5 V** - Loetbruecke
         `J1` auf dem Modul ist geschlossen, sein Spannungsregler also
@@ -737,14 +760,8 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
         stecken Zeichen, die hier Kommandos sind. Unbekannte Zeichen
         loesen keine Statusausgabe mehr aus, und die Statuszeile nach
         einem Kommando kommt hoechstens einmal je Sekunde.
-      * **Erzwungene Passwortaenderung:** Nach dem Neuladen der Seite
-        war das bisherige Passwort nicht mehr bekannt, die Aenderung
-        schlug fehl und aus dem Fenster kam man nicht mehr heraus.
-        Jetzt fragt der Dialog das bisherige Passwort ab, wenn es
-        fehlt, zeigt den Fehler sichtbar und hat einen
-        Abmelden-Knopf. Ausserdem steht `password_is_initial` nun
-        auch in `/api/info`, damit der Dialog nach dem Neuladen
-        ueberhaupt erscheint.
+      * **Erzwungene Passwortaenderung entschaerft** - und in
+        Rev. 10c dann ganz entfernt, siehe dort.
       * Pull-up an `T_IRQ` ist geloetet (10 kOhm nach 3,3 V, im
         Kasten).
 - [x] Rev. 10 (Steuerung): **Anzeige-Hardware bekannt.** Modul
@@ -849,13 +866,14 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
       Uebersetzungen findet. Keine persoenlichen oder schulbezogenen
       Angaben mehr im Quelltext, in der Oberflaeche oder in der
       Dokumentation
-- [x] **Keine gemeinsamen Standardpasswoerter mehr.** Jedes Geraet
-      wuerfelt beim ersten Start eigene, zeigt sie auf Konsole und
-      Anzeige und verlangt beim ersten Anmelden eine Aenderung -
-      vorher nimmt es keine Befehle ausser Stopp entgegen. Dabei
-      gefunden: `validate()` ersetzte ein zu kurzes WLAN-Passwort
-      stillschweigend durch das alte Standardpasswort und haette die
-      ganze Aenderung lautlos rueckgaengig gemacht
+- [x] **Passwoerter.** Der Weg hin und zurueck: erst gewuerfelte
+      Erstpasswoerter mit erzwungener Aenderung, seit Rev. 10c wieder
+      `windkanal` / `windkanal24` mit einem Hinweis in der
+      Oberflaeche. Begruendung in `firmware/lib/core/Credentials.h`.
+      Geblieben ist der Fund von damals: `validate()` ersetzte ein zu
+      kurzes WLAN-Passwort stillschweigend - jetzt leert es den Wert,
+      und eine einzige Stelle beim Start setzt den Standardwert ein
+      und schreibt es ins Protokoll
 - [x] **Berstgefahr wird vor jeder Freigabe bestaetigt**, in der
       Oberflaeche mit Haekchen und auf der Anzeige in Rot. Die Firmware
       verlangt das Feld `hazard_ack` - ein Dialogfeld im Browser

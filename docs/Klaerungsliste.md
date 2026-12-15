@@ -46,6 +46,7 @@ unten in Abschnitt F. Freigegebene Teile waren davon nicht betroffen.
 | D7 | Fußplatte 21 und Prüfteil 30 als gedruckt bestätigen | Bauteilstatus |
 | D8 | Glockenschrauben: Einschraubtiefe 7,0 mm (2,3 d, 1 mm Reserve zum 8-mm-Gewindegrund) bestätigen oder 7,5 mm (2,5 d, Reserve 0,5 mm) wählen | 05 Rotoradapter (nur Senkungstiefe) |
 | D9 | Flash-Anschluss / Reverse-Schalter: Zugang nur vor dem Einbau oder bei abgenommenem Laufrad (Fenster in 07 sind nicht möglich, Bericht 21.3) – so akzeptiert? | 05, 07 |
+| D10 | **Passwörter: entschieden 15.12.2026.** Zurück zu Standardpasswörtern `windkanal` (Oberfläche) und `windkanal24` (Zugangspunkt), kein Zwang zur Änderung mehr, nur ein wegklickbarer Hinweis. Die gewürfelten Erstpasswörter mit Zwangsdialog sperrten in der Praxis den Betreiber aus. Begründung in `firmware/lib/core/Credentials.h`. **Offen bleibt:** Wer das Gerät außerhalb eines privaten Netzes betreibt, muss das Passwort selbst ändern – darauf weisen Oberfläche, Anleitung und Flasher-Seite hin, mehr kann die Firmware nicht tun | erledigt (Firmware) |
 
 ## E. Wer was danach macht
 

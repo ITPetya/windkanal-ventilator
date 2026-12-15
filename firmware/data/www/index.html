@@ -44,6 +44,16 @@
        Hintergrund-Totmann und andere Dinge, die man nicht in vier
        Sekunden Toast abhandeln darf. -->
   <div id="banner" class="banner" hidden></div>
+  <!-- Standardpasswort: ein Hinweis, keine Sperre.
+       Hier stand ein Zwangsdialog, der die Oberflaeche verdeckte, bis
+       das Passwort geaendert war. Er liess niemanden durch, der das
+       bisherige Passwort nicht mehr kannte - und das war nach jedem
+       Aufspielen der Fall. Jetzt: eine Zeile, die man wegklickt. -->
+  <div id="pwHint" class="banner warn pwhint" hidden>
+    <span id="pwHintText"></span>
+    <button type="button" id="pwHintClose" class="hintclose"
+            aria-label="Hinweis schließen" title="Hinweis schließen">×</button>
+  </div>
 </header>
 
 <!-- ============ Berstgefahr: vor jeder Freigabe-Anforderung ============
@@ -69,35 +79,6 @@
       <button id="hazCancel" class="btn big" type="button">Abbrechen</button>
     </div>
   </div>
-</div>
-
-<!-- ============ Erzwungene Passwortaenderung ============ -->
-<div id="pwForce" class="overlay" hidden>
-  <form id="pwForceForm" class="card login">
-    <h2 id="pwForceTitle">Passwort ändern</h2>
-    <p id="pwForceText" class="muted"></p>
-    <!-- Die Fehlermeldung steht VOR den Feldern, nicht hinter dem Knopf:
-         Auf einem kurzen Fenster lag sie sonst unterhalb des sichtbaren
-         Bereichs, und dann scheiterte die Änderung scheinbar wortlos. -->
-    <p id="pwForceErr" class="err" hidden></p>
-    <!-- Das bisherige Passwort wird nur verlangt, wenn es nicht mehr
-         bekannt ist - also nach dem Neuladen der Seite. Direkt nach der
-         Anmeldung bleibt die Zeile verborgen. -->
-    <div id="pwForceOldRow" hidden>
-      <label for="pwForceOld" id="pwForceOldLabel">Bisheriges Passwort</label>
-      <input type="password" id="pwForceOld" autocomplete="current-password">
-    </div>
-    <label for="pwNew1" id="pwNewLabel">Neues Passwort</label>
-    <input type="password" id="pwNew1" autocomplete="new-password" required minlength="8">
-    <label for="pwNew2" id="pwRepeatLabel">Noch einmal</label>
-    <input type="password" id="pwNew2" autocomplete="new-password" required minlength="8">
-    <button type="submit" class="btn primary big" id="pwForceGo">Ändern</button>
-    <!-- Kein Weg zurück wäre eine Falle: Wer das bisherige Passwort
-         nicht mehr weiß, muss wenigstens das Fenster verlassen können.
-         Gefahren wird deswegen trotzdem nicht - die Firmware lehnt
-         jeden Befehl ab, solange das Erstpasswort steht. -->
-    <button type="button" class="btn" id="pwForceLogout">Abmelden</button>
-  </form>
 </div>
 
 <!-- ============ Reiter ============ -->

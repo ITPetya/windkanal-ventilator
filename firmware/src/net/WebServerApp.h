@@ -66,12 +66,10 @@ class WebServerApp {
  public:
   static constexpr int kMaxLoginFails = 5;
   static constexpr uint32_t kLockoutMs = 30000;
-  // Es gibt kein Standardpasswort. Hier stand bis zur
-  // Veroeffentlichung `kDefaultPassword = "windkanal"`. Fuer ein
-  // Projekt zum Nachbauen waere das dasselbe wie gar keins: Wer den
-  // Quelltext liest, kennt das Passwort jedes Nachbaus. Stattdessen
-  // wuerfelt jedes Geraet beim ersten Start seine eigenen - siehe
-  // lib/core/Credentials.h.
+  // Die Standardpasswoerter stehen in lib/core/Credentials.h, nicht
+  // hier - zusammen mit der Begruendung, warum es sie ueberhaupt
+  // wieder gibt. Dort steht auch, was an ihre Stelle getreten ist:
+  // ein Hinweisstreifen in der Oberflaeche, solange sie gelten.
 
   void begin(App& app, WifiManager& wifi);
   void loop();
@@ -124,25 +122,21 @@ class WebServerApp {
   uint32_t last_telemetry_ms_ = 0;
   uint32_t last_event_seq_ = 0;
   bool ota_running_ = false;
-  /// Steht das Anmeldepasswort noch auf dem gewuerfelten Erstwert?
-  /// Solange das so ist, laesst die Oberflaeche nichts anderes zu, als
-  /// es zu aendern.
+  /// Steht das Anmeldepasswort noch auf dem Standardwert?
+  ///
+  /// Gesperrt wird dadurch nichts. Die Oberflaeche zeigt einen
+  /// Hinweisstreifen, den man wegklicken kann - mehr nicht. Der Wert
+  /// wird beim Start und nach jeder Aenderung aus dem gespeicherten
+  /// Hash gerechnet, siehe usesDefaultPassword().
   bool password_is_initial_ = false;
 
-  /// Der Klartext der gewuerfelten Zugangsdaten - nur in der Sitzung
-  /// nach dem allerersten Start, damit die Anzeige ihn zeigen kann.
-  /// Wird beim Aendern geleert und nie gespeichert.
-  std::string initial_ui_pass_;
-  std::string initial_ap_pass_;
+  /// Rechnet nach, ob die gespeicherte Pruefsumme die des
+  /// Standardworts ist.
+  bool usesDefaultPassword() const;
 
  public:
-  /// Klartext der Erst-Zugangsdaten fuer Anzeige und Konsole, oder
-  /// leer. Leer heisst: schon geaendert, oder das Geraet lief vorher
-  /// schon einmal.
-  const std::string& initialUiPassword() const { return initial_ui_pass_; }
-  const std::string& initialApPassword() const { return initial_ap_pass_; }
-
-  /// Muss das Anmeldepasswort noch geaendert werden?
+  /// Steht das Anmeldepasswort noch auf dem Standardwert? Fuer die
+  /// serielle Konsole und die Diagnose.
   bool passwordIsInitial() const { return password_is_initial_; }
 
   // --- Fuer das Zuruecksetzen ueber die serielle Konsole ------------
@@ -155,9 +149,9 @@ class WebServerApp {
   std::string hashPassword(const std::string& salt,
                            const std::string& password) const;
 
-  /// Nach dem Zuruecksetzen: alle Sitzungen beenden und den Klartext
-  /// uebernehmen, damit die Anzeige ihn zeigen kann.
-  void forgetSessionsAfterPasswordReset(const std::string& plain);
+  /// Nach dem Zuruecksetzen ueber die Konsole: alle Sitzungen beenden
+  /// und neu nachrechnen, ob jetzt der Standardwert gilt.
+  void forgetSessionsAfterPasswordReset();
 };
 
 }  // namespace wk

@@ -76,17 +76,18 @@ Verlaufslisten und Serverprotokollen.
 * `POST /api/password` mit `{"old": "...", "new": "..."}` aendert das
   Passwort (mindestens 8 Zeichen) und beendet **alle** Sitzungen.
 
-**Beim allerersten Start** gilt das Passwort `windkanal` (ANNAHME).
-Die Oberflaeche weist darauf hin, bis es geaendert wurde;
-`password_is_default` im Status sagt dasselbe maschinenlesbar.
+**Ab Werk** gilt das Passwort `windkanal` (Abschnitt 7d). Die
+Oberflaeche weist darauf hin, bis es geaendert wurde;
+`password_is_initial` im Status sagt dasselbe maschinenlesbar. Eine
+Sperre ist damit nicht verbunden.
 
 ### Was dieser Schutz nicht leistet
 
 Die Verbindung ist **unverschluesseltes HTTP**. Passwort und Token
 gehen im Klartext ueber das WLAN. Das ist eine bewusste Entscheidung:
 TLS auf dem ESP32 bedeutet selbstsignierte Zertifikate, Warnseiten im
-Browser und deutlich mehr Rechenzeit - bei einem Geraet im abgegrenzten
-Schulnetz steht der Aufwand in keinem Verhaeltnis. Der Zugriffsschutz
+Browser und deutlich mehr Rechenzeit - bei einem Geraet in einem
+abgegrenzten lokalen Netz steht der Aufwand in keinem Verhaeltnis. Der Zugriffsschutz
 verhindert versehentliche und neugierige Zugriffe, **keinen Angreifer
 im selben Netz**. Wer das braucht, haengt die Steuerung in ein eigenes
 WLAN oder VLAN.
@@ -696,53 +697,59 @@ wackelnder Kontakt zwischen gesperrt und frei.
 
 ---
 
-## 7d. Erster Start: gewuerfelte Zugangsdaten
+## 7d. Zugangsdaten
 
-Es gibt **kein Standardpasswort.** Jedes Geraet wuerfelt beim ersten
-Start sein eigenes Anmelde-, WLAN- und OTA-Passwort und zeigt sie auf
-der seriellen Konsole (115200 Baud) und auf der Anzeige. Danach nur
-noch als Pruefsumme.
+| wofuer | Standardwert |
+|---|---|
+| Anmeldung an der Oberflaeche und der API | `windkanal` |
+| WLAN-Zugangspunkt | `windkanal24` |
+| OTA | wird beim ersten Start gewuerfelt, steht in der Konfiguration |
 
-Solange das Anmeldepasswort auf dem Erstwert steht, meldet
-`/api/login`:
+Solange das Anmeldepasswort der Standardwert ist, melden `/api/login`,
+`/api/status` und `/api/info`:
 
 ```json
 { "ok": true, "token": "...", "password_is_initial": true }
 ```
 
-und `/api/command` lehnt **alles ab ausser `stop`, `disable` und
-`estop`**:
+**Das sperrt nichts.** Das Feld ist ein Hinweis fuer die Oberflaeche,
+die daraufhin einen wegklickbaren Streifen zeigt ("Standardpasswort
+aktiv, unter System aenderbar"). Ein Messrechnerprogramm kann es
+ignorieren oder in sein eigenes Protokoll schreiben.
 
-```json
-{ "ok": false, "error": "Zuerst das Anmeldepasswort aendern. Das Geraet traegt noch das beim ersten Start gewuerfelte Passwort." }
-```
+Hier stand bis zu dieser Fassung etwas anderes: Jedes Geraet wuerfelte
+seine Passwoerter, und `/api/command` lehnte alles ab ausser `stop`,
+`disable` und `estop`, bis jemand einmal am Browser gewesen war. Diese
+Sperre ist fort, samt dem Zwangsdialog in der Oberflaeche - sie hielt
+in erster Linie den Betreiber auf. Ein frisch aufgespieltes Geraet
+laesst sich also von Anfang an fernsteuern.
 
-Stop-Befehle bleiben erlaubt. Ein Verbot, das auch das Anhalten
-verbietet, waere kein Schutz, sondern ein Fehler. Das Lebenszeichen
-braucht keine Ausnahme - es kommt ueber `/api/heartbeat` und den
-WebSocket, nicht als Befehl.
-
-**`password_is_initial` steht in drei Antworten**, nicht nur in der
-auf die Anmeldung: auch in `/api/status` und in `/api/info`. Der Grund
-ist ein Fehler, der genau daran hing - die Oberflaeche holt bei jedem
-Neuladen `/api/info`, nicht die Anmeldeantwort. Wer die Seite mit
-gueltiger Sitzung neu lud, bekam deshalb eine vollstaendige
-Oberflaeche, in der jeder Befehl mit 403 zurueckkam, ohne dass
-irgendwo stand, warum. Eine Oberflaeche, die an dieser Stelle nur die
-Anmeldeantwort auswertet, hat denselben Fehler.
+**`password_is_initial` steht weiterhin in drei Antworten**, nicht nur
+in der auf die Anmeldung: auch in `/api/status` und in `/api/info`. Die
+Oberflaeche holt bei jedem Neuladen `/api/info`, nicht die
+Anmeldeantwort; ohne den Wert dort verschwaende der Hinweis beim ersten
+Neuladen.
 
 Geaendert wird mit `/api/password`:
 
 ```json
-{ "old": "abcd-efgh-jkmn", "new": "mein-neues-passwort" }
+{ "old": "windkanal", "new": "mein-neues-passwort" }
 ```
 
-Mindestens 8 Zeichen, und nicht gleich dem alten. Danach sind **alle
-Sitzungen ungueltig** - auch die eigene.
+Mindestens 8 Zeichen, nicht nur Leerraum, und nicht gleich dem alten.
+Eine Sperrliste naheliegender Woerter gibt es nicht mehr; auch
+`windkanal` darf wieder gesetzt werden. Danach sind **alle Sitzungen
+ungueltig** - auch die eigene.
 
-**Fuer ein Messrechnerprogramm heisst das:** Ein frisch aufgespieltes
-Geraet laesst sich nicht fernsteuern, bis jemand einmal am Browser war.
-Das ist Absicht.
+Antwortcodes: `200` geaendert, `400` zu kurz oder gleich dem alten,
+`403` das alte Passwort stimmt nicht, `401` keine gueltige Sitzung.
+
+**Update von einer aelteren Fassung:** Steht in der gespeicherten
+Konfiguration noch `ui_pass_initial` (also das gewuerfelte
+Erstpasswort, das niemand mehr kennt), setzt der Start das
+Anmeldepasswort auf `windkanal` zurueck und schreibt
+`web.password_default` ins Ereignisprotokoll. Ein selbst gesetztes
+Passwort bleibt unangetastet.
 
 ---
 

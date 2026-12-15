@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// First-boot credentials: random passwords instead of a shared default.
+// Default passwords, plus a random one for OTA.
 #include "Credentials.h"
 
 #include <algorithm>
@@ -65,40 +65,32 @@ PasswordCheck checkNewPassword(const std::string& password) {
     r.reason_en = "The password needs at least 8 characters.";
     return r;
   }
-  // Nur Leerzeichen zaehlt nicht als Passwort.
+  // Nur Leerraum zaehlt nicht als Passwort. Das ist keine Sperrliste,
+  // sondern der Fall "aus Versehen auf die Leertaste gekommen" - und
+  // ein Passwort, das man niemandem vorlesen kann, ohne zu zaehlen.
   if (password.find_first_not_of(" \t") == std::string::npos) {
     r.ok = false;
     r.reason_de = "Das Passwort besteht nur aus Leerzeichen.";
     r.reason_en = "The password is only whitespace.";
     return r;
   }
-  std::string lower;
-  lower.reserve(password.size());
-  for (char c : password) {
-    lower.push_back(static_cast<char>(
-        std::tolower(static_cast<unsigned char>(c))));
-  }
-  static const char* const kTooObvious[] = {
-      "windkanal", "windkanal24", "password", "passwort", "12345678",
-      "123456789", "1234567890", "qwertz123", "qwerty123", "ventilator",
-      "windtunnel", "admin123", "changeme", "0000000000",
-  };
-  for (const char* bad : kTooObvious) {
-    if (lower == bad) {
-      r.ok = false;
-      r.reason_de = "Dieses Passwort ist zu naheliegend.";
-      r.reason_en = "That password is too obvious.";
-      return r;
-    }
-  }
+  // Hier stand eine Sperrliste ("windkanal", "passwort", "12345678" und
+  // weitere). Sie ist absichtlich fort: Sie verbot unter anderem den
+  // eigenen Standardwert, und damit genau das Passwort, das jemand
+  // nach einem misslungenen Versuch wieder einstellen wollte.
   return r;
 }
 
 Initial makeInitial(RandomFn rnd, bool need_ui, bool need_ap,
                     bool need_ota) {
   Initial out;
-  if (need_ui) out.ui = randomPassword(rnd);
-  if (need_ap) out.ap = randomPassword(rnd);
+  // Oberflaeche und Zugangspunkt: der Standardwert aus dem Quelltext.
+  // Er steht in der Anleitung und auf der Flasher-Seite, und die
+  // Oberflaeche weist darauf hin, solange er gilt.
+  if (need_ui) out.ui = kDefaultUiPassword;
+  if (need_ap) out.ap = kDefaultApPassword;
+  // OTA wird nicht eingetippt, sondern aus der Konfiguration gelesen.
+  // Hier bleibt es beim gewuerfelten Wert.
   if (need_ota) out.ota = randomPassword(rnd);
   return out;
 }

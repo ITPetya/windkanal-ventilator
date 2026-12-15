@@ -304,15 +304,21 @@ void Config::validate(std::vector<std::string>* notes) {
   // auf GitHub steht - und meldete es als harmlose Anmerkung.
   //
   // Ein zu kurzes Passwort ist kein Wert, den man falten kann. Es ist
-  // ein fehlendes Passwort. Also wird es geleert, und der Start
-  // wuerfelt ein neues (WebServerApp::begin, Credentials.h). WPA2
+  // ein fehlendes Passwort. Also wird es geleert, und der Start setzt
+  // den Standardwert (WebServerApp::begin, Credentials.h). WPA2
   // verlangt mindestens 8 Zeichen; mit weniger kommt der Zugangspunkt
   // gar nicht hoch, es geht hier also nicht um Bequemlichkeit.
+  //
+  // Dass dabei wieder "windkanal24" herauskommt, ist seit der
+  // Rueckkehr zu Standardpasswoertern kein stilles Aufweichen mehr,
+  // sondern der dokumentierte Ausgangszustand - und die Anmerkung
+  // sagt es.
   if (!net.ap_pass.empty() && net.ap_pass.size() < 8) {
     net.ap_pass.clear();
     if (notes != nullptr) {
       notes->push_back(
-          "AP-Passwort zu kurz - es wird beim Start neu gewuerfelt");
+          "AP-Passwort zu kurz - beim Start gilt wieder der "
+          "Standardwert");
     }
   }
   if (net.language != "de" && net.language != "en") {

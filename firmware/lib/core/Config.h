@@ -224,18 +224,24 @@ struct NetConfig {
 
   /// Passwort des eigenen Zugangspunkts.
   ///
-  /// **Leer heisst: beim ersten Start wuerfeln.** Es gibt bewusst kein
-  /// Standardpasswort - ein Nachbau mit demselben Passwort wie alle
-  /// anderen Nachbauten ist ein offenes Geraet. Siehe Credentials.h.
+  /// **Leer heisst: beim Start auf den Standardwert setzen**
+  /// ("windkanal24", siehe Credentials.h). Wer das Geraet ausserhalb
+  /// eines privaten Netzes betreibt, aendert es in der Oberflaeche;
+  /// solange es gilt, weist die Oberflaeche darauf hin.
   std::string ap_pass;
   std::string ui_pass_hash;      ///< SHA-256(salt + Passwort), hex
   std::string ui_pass_salt;
   /// Passwort fuer OTA-Updates. Leer heisst ebenfalls: wuerfeln.
   std::string ota_pass;
 
-  /// Stehen die Zugangsdaten noch so, wie sie beim ersten Start
-  /// gewuerfelt wurden? Dann verlangt die Oberflaeche eine Aenderung,
-  /// bevor sie irgendetwas anderes zulaesst.
+  /// Nur noch fuer die Rueckwanderung: Geraete aus der Zwischenfassung
+  /// tragen hier `true` und ein gewuerfeltes Anmeldepasswort, das
+  /// niemand mehr kennt. WebServerApp::begin() setzt sie beim Start
+  /// auf den Standardwert zurueck und loescht das Merkmal.
+  ///
+  /// Ob der Standardwert gilt, wird nicht hier gefuehrt, sondern aus
+  /// dem Hash gerechnet (WebServerApp::usesDefaultPassword) - ein
+  /// zweiter Schalter waere ein zweiter Zustand, der auseinanderlaeuft.
   bool ui_pass_initial = false;
 
   /// Sprache der Oberflaeche beim ersten Oeffnen: "de" oder "en".

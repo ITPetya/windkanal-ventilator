@@ -71,7 +71,8 @@ void printHelp() {
       "  i        Netzwerk- und Sensordiagnose\n"
       "  e        letzte Ereignisse\n"
       "  c        Konfiguration als JSON\n"
-      "  p        Anmeldepasswort neu wuerfeln (zweimal druecken)\n"
+      "  p        Anmeldepasswort auf den Standardwert zuruecksetzen\n"
+      "           (zweimal druecken)\n"
       "  t        Anzeige pruefen: Selbsttest (nur bei gesperrtem Motor)\n"
       "  k        Touch kalibrieren (nur bei gesperrtem Motor)\n"
       "  ?        diese Hilfe\n"
@@ -376,7 +377,7 @@ void handleConsole() {
   }
 }
 
-/// Anmeldepasswort neu wuerfeln - fuer den Fall, dass niemand es mehr
+/// Anmeldepasswort zuruecksetzen - fuer den Fall, dass niemand es mehr
 /// kennt.
 ///
 /// Wer an dieser Konsole sitzt, hat das Gehaeuse offen und ein Kabel am
@@ -385,7 +386,8 @@ void handleConsole() {
 /// fuer das Zuruecksetzen auf Werkseinstellungen, das es sonst braeuchte.
 ///
 /// Zweimal druecken: Ein 'p', das versehentlich in ein Terminal
-/// geraet, soll niemanden aussperren.
+/// geraet, soll niemandem das Passwort unter den Fingern wegziehen.
+
 /// Vierpunkt-Kalibrierung des Touch anstossen.
 ///
 /// Die Kalibrierung laeuft in der Anzeigetask (App::displayStep) und
@@ -432,74 +434,71 @@ void displaySelfTest() {
       "  Ereignisprotokoll (Taste 'e').\n"));
 }
 
+/// Anmeldepasswort ueber die serielle Konsole zuruecksetzen.
+///
+/// Zweimal 'p' innerhalb von fuenf Sekunden. Gesetzt wird der
+/// Standardwert aus Credentials.h, nicht ein gewuerfelter: Ein
+/// gewuerfeltes Passwort, das nur hier einmal durchlaeuft, war genau
+/// der Weg, auf dem sich Leute ausgesperrt haben.
 void resetUiPassword() {
   static uint32_t armed_until_ms = 0;
   const uint32_t t = millis();
   if (armed_until_ms == 0 || static_cast<int32_t>(t - armed_until_ms) > 0) {
     armed_until_ms = t + 5000;
-    Serial.println(F(
-        "\n  Anmeldepasswort neu wuerfeln? Dann innerhalb von 5 Sekunden\n"
-        "  noch einmal 'p' druecken. Alle Sitzungen werden beendet."));
+    Serial.printf(
+        "\n  Anmeldepasswort auf \"%s\" zuruecksetzen? Dann innerhalb von\n"
+        "  5 Sekunden noch einmal 'p' druecken. Alle Sitzungen werden\n"
+        "  beendet.\n",
+        credentials::kDefaultUiPassword);
     return;
   }
   armed_until_ms = 0;
-  const std::string fresh = credentials::randomPassword(&esp_random);
   NetConfig& net = g_app.config().net;
   net.ui_pass_salt = g_web.newSalt();
-  net.ui_pass_hash = g_web.hashPassword(net.ui_pass_salt, fresh);
-  net.ui_pass_initial = true;
+  net.ui_pass_hash =
+      g_web.hashPassword(net.ui_pass_salt, credentials::kDefaultUiPassword);
+  net.ui_pass_initial = false;
   g_app.storage().saveConfig(g_app.config(), g_app.log());
-  g_web.forgetSessionsAfterPasswordReset(fresh);
+  g_web.forgetSessionsAfterPasswordReset();
   g_app.log().warn("web.password_reset",
-                   "Anmeldepasswort ueber die serielle Konsole neu "
-                   "gewuerfelt", t);
+                   "Anmeldepasswort ueber die serielle Konsole auf den "
+                   "Standardwert zurueckgesetzt", t);
   Serial.printf(
-      "\n  Neues Anmeldepasswort: %s\n"
-      "  Beim naechsten Anmelden verlangt die Oberflaeche eine\n"
-      "  Aenderung. Bis dahin faehrt das Geraet nicht.\n\n",
-      fresh.c_str());
+      "\n  Anmeldepasswort steht jetzt auf \"%s\".\n"
+      "  Bitte in der Oberflaeche unter \"System\" aendern.\n\n",
+      credentials::kDefaultUiPassword);
 }
 
-/// Die beim ersten Start gewuerfelten Zugangsdaten auf die Konsole.
+/// Die Zugangsdaten beim Start auf die Konsole.
 ///
-/// Das ist die einzige Stelle, an der sie im Klartext erscheinen - also
-/// auffaellig, mit Rahmen, und nicht zwischen zwei Statuszeilen
-/// versteckt. Wer das Gehaeuse schon zugeschraubt hat, findet sie
-/// ausserdem auf der Anzeige.
+/// Das Anmeldepasswort erscheint hier nur, solange es der
+/// Standardwert ist - der steht ohnehin in der Anleitung. Ein selbst
+/// gesetztes Passwort kennt die Firmware nicht mehr im Klartext und
+/// kann es also auch nicht zeigen.
 void printInitialCredentials() {
-  const std::string& ui = g_web.initialUiPassword();
-  const std::string& ap = g_web.initialApPassword();
-  if (ui.empty() && ap.empty()) {
-    if (g_web.passwordIsInitial()) {
-      // Geraet lief schon, Passwort aber nie geaendert. Den Klartext
-      // haben wir nicht mehr - also nicht so tun, als haetten wir ihn.
-      Serial.println(F(
-          "\n  !! Das Anmeldepasswort steht noch auf dem Erstwert vom\n"
-          "     ersten Start. Steht er nirgends mehr, hilft nur\n"
-          "     'passwort' auf dieser Konsole oder 'reset' (setzt alles\n"
-          "     zurueck und wuerfelt neu).\n"));
-    }
-    return;
-  }
-  Serial.println(F(
+  const NetConfig& net = g_app.config().net;
+  if (!g_web.passwordIsInitial()) return;
+  // Das Passwort des Zugangspunkts steht im Klartext in der
+  // Konfiguration, wird hier aber nur genannt, wenn es der
+  // Standardwert ist. Ein selbst gesetztes gehoert nicht in eine
+  // Konsolenausgabe, die jemand mitschneidet und weitergibt.
+  const bool ap_default = (net.ap_pass == credentials::kDefaultApPassword);
+  Serial.printf(
       "\n"
       "  +---------------------------------------------------------+\n"
-      "  |  ERSTER START - ZUGANGSDATEN DIESES GERAETS              |\n"
-      "  |                                                          |\n"
-      "  |  Jetzt abschreiben. Sie erscheinen NUR HIER und auf der   |\n"
-      "  |  Anzeige, und nur bis das Passwort geaendert ist.         |\n"
-      "  +---------------------------------------------------------+"));
-  if (!ap.empty()) {
-    Serial.printf("     WLAN \"%s\"\n     Passwort:  %s\n",
-                  g_app.config().net.ap_ssid.c_str(), ap.c_str());
-  }
-  if (!ui.empty()) {
-    Serial.printf("     Oberflaeche http://%s.local\n     Passwort:  %s\n",
-                  g_app.config().net.hostname.c_str(), ui.c_str());
-  }
-  Serial.println(F(
-      "\n     Beim ersten Anmelden verlangt die Oberflaeche ein neues\n"
-      "     Passwort. Bis dahin faehrt das Geraet nicht.\n"));
+      "  |  STANDARDPASSWORT AKTIV                                   |\n"
+      "  +---------------------------------------------------------+\n"
+      "     Oberflaeche http://%s.local\n"
+      "     Passwort:   %s\n"
+      "     WLAN-Zugangspunkt \"%s\"\n"
+      "     Passwort:   %s\n"
+      "\n"
+      "     Beides laesst sich in der Oberflaeche unter \"System\"\n"
+      "     aendern. Wer das Geraet in einem fremden Netz betreibt,\n"
+      "     sollte das tun.\n\n",
+      net.hostname.c_str(), credentials::kDefaultUiPassword,
+      net.ap_ssid.c_str(),
+      ap_default ? credentials::kDefaultApPassword : "(selbst gesetzt)");
 }
 
 }  // namespace
