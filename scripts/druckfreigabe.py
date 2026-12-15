@@ -34,6 +34,10 @@ OUT = ROOT / "druckfreigabe"
 BED, GAP, EDGE = 256.0, 8.0, 4.0
 DATUM = "11.12.2026"
 REV = "Rev. 7"
+# Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
+FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
+            13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -153,6 +157,9 @@ PLATTEN = [
     (13, "Klemmring Ventilator und Zugentlastungen", "PETG", [("15", 1), ("27", 2)]),
     (14, "Aderkrone Ventilator", "TPU for AMS 68D", [("17", 1)]),
     (15, "Fussplatte und Pruefteil C14", "PETG", [("21", 1), ("30", 1)]),
+    # Freigabe 15.12.2026 (Rev. 11): 06A/06B haengen an keinem offenen Messwert; Insel-/Ueberhangpruefung 0 Fundstellen
+    (16, "Statorstueck und Zentrierhuelse", "PETG", [("06A", 1), ("06D", 1)]),
+    (17, "Heckstueck", "PETG", [("06B", 1)]),
 ]
 
 
@@ -240,7 +247,7 @@ def pdf(nummer, titel, material, inhalt, layout, ordner):
     png = ordner / "_layout.png"
     bild(layout, png)
     el = [Paragraph(f"Druckanweisung Platte {nummer}: {titel}", H1),
-          Paragraph(f"Windkanal-Ventilator, {REV}, freigegeben am {DATUM}. Material: <b>{material}</b>. "
+          Paragraph(f"Windkanal-Ventilator, {FREIGABE.get(nummer, (REV, DATUM))[0]}, freigegeben am {FREIGABE.get(nummer, (REV, DATUM))[1]}. Material: <b>{material}</b>. "
                     "Drucker Bambu Lab P2S oder gleichwertig (Bauraum 256 x 256 mm), Düse 0,4 mm.", P),
           Spacer(1, 4)]
     kopf = ["Nr", "Bauteil", "Anz.", "Lage auf dem Bett", "Schicht", "Wände", "Infill", "Stützen"]
