@@ -24,7 +24,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 
 | Nr | Bauteil | Status | Platte / Bemerkung |
 |---|---|---|---|
-| 01 | Einlaufmodul | freigegeben | Platte 10, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 01 | Einlaufmodul | gedruckt | Platte 10, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 02 | Spinner | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 03 | Nabe (SLS) | konstruiert | Motormaße gemessen, Teil unverändert; wartet auf Prüfstück 13, sonst nur noch `base_length` (Achslage) |
 | 04 | Schaufel Rotor x 9 (SLS) | konstruiert | wartet auf Prüfstück 13 |
