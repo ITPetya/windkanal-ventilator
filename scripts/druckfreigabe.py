@@ -64,12 +64,14 @@ T = {
                hinweis="Baumstuetzen nur in der Kuppel (oberste ca. 30 %, Innenseite nicht sichtbar). Alternativ SLA.",
                nacharbeit="Stuetzen in der Kuppel entfernen, Senkungen pruefen."),
     "06": dict(name="Stator-Heckmodul", rot="achse_umgekehrt", lage="stehend, Gitterflansch unten", schicht="0,20 mm",
-               waende="4 (1,6 mm)", infill="20 %, Leitschaufeln und Strebe massiv", stuetzen="Nein",
-               hinweis="Naht an die Kabelstrebe malen, Scarf-Naht. Vorderflansch auf 45-Grad-Stuetzkegel, Leitschaufeln "
-                       "max. ca. 40 Grad, Kabel-Langloch senkrecht, 6 Kuehlluft-Hutzen stuetzfrei. Groesstes Teil "
-                       "(ca. 877 g): Slicer-Vorschau pruefen.",
-               nacharbeit="Einsaetze: 4 Motoradapter, 3 radial Heckkegel, 6 Gitterflansch, 4 Staenderaugen; Kabel-Langloch "
-                          "und Kuehlluft-Hutzen frei machen."),
+               waende="4 (1,6 mm)", infill="20 %, Leitschaufeln und Strebe massiv", stuetzen="JA, nur gemalt (Baum, nur Bauplatte)",
+               hinweis="KORREKTUR 15.12.: Die Nabe (Ring r 12 bis 33) beginnt bei z 74 frei in der Luft und haengt erst ab z 86 "
+                       "ueber die Kabelstrebe am Mantel. Die Leitschaufeln beginnen bei z 146 mit fast waagerechter Unterkante. "
+                       "Stuetzen malen: Unterseite der Nabe (z 74 bis 80) und Unterkanten der 13 Leitschaufeln. Typ Baum (auto), "
+                       "nur auf der Bauplatte. Kontaktschicht an der Nabe moeglichst PLA ueber AMS (Z-Abstand 0). "
+                       "Naht an die Kabelstrebe malen, Scarf-Naht. Vorderflansch auf 45-Grad-Stuetzkegel. Groesstes Teil (ca. 877 g).",
+               nacharbeit="Stuetzen entfernen, Nabenunterseite plan pruefen (Auflage Motoradapter/Heckkegel). Einsaetze: 4 Motoradapter, "
+                          "3 radial Heckkegel, 6 Gitterflansch, 4 Staenderaugen; Kabel-Langloch und Kuehlluft-Hutzen frei machen."),
     "08": dict(name="Heckkegel", rot="achse", lage="stehend, Spitze oben", schicht="0,16 mm (auf Platte 0,12)",
                waende="3 (1,2 mm)", infill="massiv (Wand 1,6 mm)", stuetzen="Nein",
                hinweis="Parabelkontur, innen erst auf den letzten mm steiler als 45 Grad.", nacharbeit="Senkungen pruefen."),

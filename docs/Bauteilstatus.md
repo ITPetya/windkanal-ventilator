@@ -29,7 +29,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 03 | Nabe (SLS) | konstruiert | Motormaße gemessen, Teil unverändert; wartet auf Prüfstück 13, sonst nur noch `base_length` (Achslage) |
 | 04 | Schaufel Rotor x 9 (SLS) | konstruiert | wartet auf Prüfstück 13 |
 | 05 | Rotoradapter (SLS) | konstruiert | Rev. 10: Gewindetiefe Glocke gemessen 8 mm, jetzt ISO 4762 M3 x 16 mit 7,0 mm Einschraubtiefe (Senkung 6,0 mm); wartet auf Entscheidung D8 (7,0 oder 7,5 mm) und Prüfstück 13 (SLS-Bestellung mit 03, 04) |
-| 06 | Stator-Heckmodul | freigegeben | Platte 11, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 06 | Stator-Heckmodul | freigegeben | Platte 11, freigegeben 14.12.2026; Druckanweisung 15.12. korrigiert: Nabe beginnt frei in der Luft (z 74 bis 86) und Leitschaufel-Unterkanten fast waagerecht, Stützen nötig (gemalt, Baum, nur Bauplatte). Stützfreie Variante beauftragt |
 | 07 | Motoradapter | konstruiert | Rev. 10: Gewindetiefe Grundplatte 4 mm (M3 x 12 greift 3 mm), Teil unverändert; Flash/Reverse sitzen am Mantel im drehenden Nabenmantel, Fenster in 07 nicht möglich (D9); kann nach Bestätigung von D9 freigegeben werden |
 | 08 | Heckkegel | freigegeben | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 09 | Schutzgitter | gedruckt | PLA |
