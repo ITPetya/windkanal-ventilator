@@ -3,20 +3,44 @@
 #include "TelemetryRing.h"
 
 #include <cstdio>
+#include <new>
 
 #include "Types.h"
 
 namespace wk {
 
 void TelemetryRing::setCapacity(std::size_t capacity) {
-  if (capacity < 10) capacity = 10;
-  capacity_ = capacity;
-  while (rows_.size() > capacity_) rows_.pop_front();
+  if (capacity < 1) capacity = 1;
+  if (capacity == buf_.size()) return;
+  // Neueste Zeilen behalten, in neuen Puffer umkopieren.
+  std::vector<TelemetryRow> neu;
+  try {
+    neu.resize(capacity);
+  } catch (const std::bad_alloc&) {
+    // Lieber kleiner als gar nicht: halbieren, bis es passt.
+    std::size_t c = capacity / 2;
+    while (c >= 1) {
+      try { neu.resize(c); break; } catch (const std::bad_alloc&) { c /= 2; }
+    }
+    if (neu.empty()) return;  // alten Puffer behalten
+    capacity = neu.size();
+  }
+  const std::size_t keep = (count_ < capacity) ? count_ : capacity;
+  for (std::size_t i = 0; i < keep; ++i) neu[i] = at(count_ - keep + i);
+  buf_.swap(neu);
+  start_ = 0;
+  count_ = keep;
 }
 
 void TelemetryRing::push(const TelemetryRow& row) {
-  rows_.push_back(row);
-  while (rows_.size() > capacity_) rows_.pop_front();
+  if (buf_.empty()) return;
+  if (count_ < buf_.size()) {
+    buf_[(start_ + count_) % buf_.size()] = row;
+    ++count_;
+  } else {
+    buf_[start_] = row;
+    start_ = (start_ + 1) % buf_.size();
+  }
 }
 
 const char* TelemetryRing::csvHeader() {
@@ -46,9 +70,9 @@ std::string TelemetryRing::csvRow(const TelemetryRow& r) {
 
 std::string TelemetryRing::toCsv() const {
   std::string out;
-  out.reserve(rows_.size() * 120 + 160);
+  out.reserve(count_ * 120 + 160);
   out += csvHeader();
-  for (const TelemetryRow& r : rows_) out += csvRow(r);
+  for (std::size_t i = 0; i < count_; ++i) out += csvRow(at(i));
   return out;
 }
 

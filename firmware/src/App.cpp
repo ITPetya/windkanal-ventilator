@@ -663,19 +663,7 @@ void App::controlStep() {
     row.state = static_cast<uint8_t>(st.state);
     row.mode = static_cast<uint8_t>(st.mode);
     row.fault = static_cast<uint8_t>(st.fault.code);
-    // Fehler 16.12.2026: Der Ringpuffer war auf 6000 Zeilen eingestellt
-    // (ca. 340 kB) - mehr, als der ESP32 ueberhaupt frei hat. Er wuchs nach
-    // dem Start, bis nach gut einer Minute kein Speicher mehr frei war und
-    // die Steuerung an beliebiger Stelle mit bad_alloc neu startete. Jetzt
-    // hoert er auf zu wachsen, sobald der Speicher knapp wird, und behaelt
-    // ab dann nur die neuesten Zeilen.
-    if (csv_.size() >= 100 && csv_.size() >= csv_.capacity() / 4 &&
-        heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) < 24u * 1024u &&
-        csv_.capacity() > csv_.size()) {
-      csv_.setCapacity(csv_.size());
-      Serial.printf("[CSV] Speicher knapp: Ringpuffer auf %u Zeilen begrenzt\n",
-                    static_cast<unsigned>(csv_.size()));
-    }
+    // Fester Ringpuffer (TelemetryRing), belegt beim Start einmal am Stueck.
     csv_.push(row);
   }
 

@@ -291,7 +291,7 @@ void Config::validate(std::vector<std::string>* notes) {
   // --- Netz ----------------------------------------------------------
   clampNote(net.telemetry_hz, 1u, 25u, "telemetry_hz", notes);
   clampNote(net.csv_hz, 1u, 50u, "csv_hz", notes);
-  clampNote(net.csv_rows, 100u, 3000u, "csv_rows", notes);  // 3000 x 56 B = 170 kB ist schon zu viel neben WLAN, Webserver und Anzeige
+  clampNote(net.csv_rows, 100u, 1500u, "csv_rows", notes);  // 3000 x 56 B = 170 kB ist schon zu viel neben WLAN, Webserver und Anzeige
   if (net.hostname.empty()) net.hostname = project::deviceName();
   if (net.ap_ssid.empty()) net.ap_ssid = project::apSsidDefault();
 

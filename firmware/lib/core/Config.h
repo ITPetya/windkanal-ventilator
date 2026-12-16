@@ -248,8 +248,8 @@ struct NetConfig {
   /// Jeder Browser merkt sich danach seine eigene Wahl; das hier ist
   /// nur die Vorgabe fuer ein frisches Geraet.
   std::string language = "de";
-  unsigned telemetry_hz = 10;
-  unsigned csv_rows = 1200;      ///< Ringpuffer fuer den CSV-Download (2 min bei 10 Hz; 6000 passten nicht in den Speicher)
+  unsigned telemetry_hz = 4;   ///< an die Oberflaeche; 10 Hz erzeugten zu viel Speicherverkehr (16.12.2026)
+  unsigned csv_rows = 600;       ///< Ringpuffer fuer den CSV-Download (fest belegt, 600 x 56 B = 34 kB; 6000 passten nicht in den Speicher)
   unsigned csv_hz = 10;
 };
 

@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <vector>
 #include <string>
 
 namespace wk {
@@ -43,14 +44,18 @@ struct TelemetryRow {
 
 class TelemetryRing {
  public:
-  explicit TelemetryRing(std::size_t capacity = 6000) : capacity_(capacity) {}
+  // Fester Ringpuffer: der Speicher wird einmal am Stueck belegt und danach
+  // nur ueberschrieben. Fehler 16.12.2026: Die alte deque wuchs Block fuer
+  // Block (bis 6000 Zeilen = 340 kB), zerstueckelte den Heap und brachte
+  // die Steuerung zum Absturz.
+  explicit TelemetryRing(std::size_t capacity = 600) { setCapacity(capacity); }
 
   void setCapacity(std::size_t capacity);
   void push(const TelemetryRow& row);
-  void clear() { rows_.clear(); }
-  std::size_t size() const { return rows_.size(); }
-  std::size_t capacity() const { return capacity_; }
-  const TelemetryRow& at(std::size_t i) const { return rows_[i]; }
+  void clear() { start_ = 0; count_ = 0; }
+  std::size_t size() const { return count_; }
+  std::size_t capacity() const { return buf_.size(); }
+  const TelemetryRow& at(std::size_t i) const { return buf_[(start_ + i) % buf_.size()]; }
 
   static const char* csvHeader();
   static std::string csvRow(const TelemetryRow& r);
@@ -59,8 +64,9 @@ class TelemetryRing {
   std::string toCsv() const;
 
  private:
-  std::size_t capacity_;
-  std::deque<TelemetryRow> rows_;
+  std::vector<TelemetryRow> buf_;
+  std::size_t start_ = 0;
+  std::size_t count_ = 0;
 };
 
 }  // namespace wk
