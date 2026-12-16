@@ -45,11 +45,23 @@ def kritische_masse():
     }
 
 
+STAND_OFFEN = ("Stand: bestellbereit, **nicht bestellt** und nicht freigegeben. Vor der Bestellung: "
+               "Prüfskript ohne Fehler, Freigabe (`scripts/druckfreigabe.py`).")
+
+
+def stand():
+    """Ein von Hand eingetragener Stand ('freigegeben am ...' oder 'bestellt am ...') bleibt erhalten."""
+    f = OUT / "BESTELLNOTIZ.md"
+    if f.exists():
+        for zeile in f.read_text(encoding="utf-8").splitlines():
+            if zeile.startswith("Stand:") and ("freigegeben am" in zeile.lower() or "bestellt am" in zeile):
+                return zeile
+    return STAND_OFFEN
+
+
 def notiz():
     km = kritische_masse()
-    z = ["# Bestellnotiz SLS (Rev. 11)", "",
-         "Stand: bestellbereit, **nicht bestellt** und nicht freigegeben. Vor der Bestellung: Prüfskript ohne Fehler, "
-         "Freigabe (`scripts/druckfreigabe.py`).", "",
+    z = ["# Bestellnotiz SLS (Rev. 11)", "", stand(), "",
          "| Teil | Datei | Stückzahl |", "|---|---|---|"]
     for p in teile():
         z.append(f"| {P.nr_txt(p['nr'])} {p['name']} | `{part_filename_stem(p)}.step` | {p['qty']} |")

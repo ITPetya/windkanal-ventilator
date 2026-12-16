@@ -2102,6 +2102,34 @@ als 45° (Überhang, mit Spannweite). Am alten 06 meldet sie die Nabe (Insel 171
 Fundstellen der übrigen Teile stehen in `docs/Druckempfehlungen.md` (bewertet in `params.PRINT_STUETZEN`,
 Teile unverändert).
 
+**23.6 Platte 17 zurückgezogen, 06B überarbeitet.** Zwei Fehler, die die Inselprüfung nicht fand: (1) Der
+45-Grad-Stützkegel unter dem Gitterflansch hatte einen geschlossenen dreieckigen Hohlraum (r 77-89, Drucklage
+z 128-146) mit waagerechter Ringdecke - als Überhang nur 3,8 mm breit und damit "kurze Brücke", als Hohlraum gar
+nicht gesucht. (2) Die Unterseite der Kabelstrebe lag fast waagerecht 12,5-16 mm über dem Bett und war nur an
+Nabe und Mantel getragen (46 mm frei); als Überhang 4 mm breit, also wieder "kurze Brücke". Änderung: Der Kegel hat
+statt des Hohlraums eine **nach hinten offene Tasche** (im Druck oben offen, keine Decke; Kegelwand 2 mm, Augen um
+die Gitter-Einsätze, Ständeraugen voll; das Schutzgitter 09, Scheibe Ø180, deckt sie ab). Ganz massiv wäre 06B
+46 g schwerer (599 g): Schwerpunkt 5,3 mm hinter der Dämpfermitte (Grenze 5) und Diffusoreintritt ohne Reserve
+(beides im Prüfskript nicht erfüllt). Die Strebe steht auf einer axialen Rippe ab der Trennebene (Bett), 1,6 mm breit, Flanken aus der konvexen Hülle mit
+Profil und Keil (78 Grad), Kabelkanal unverändert. Verlust der Rippe hinter dem Leitrad: stumpfe Vorderkante
+1,6 mm und Reibung der Flanken ca. 1,3 Pa (0,5 % von 250 Pa); die Rippe ist dünner als die Strebe (0,5 % gegen
+3,6 % des Umfangs) und liegt mittig zwischen zwei Leitschaufeln. Kanalbohrung 06B mit dem Vorhalt 0,25 mm (24.5,
+D13); 06A und 09 bleiben bei 0,15, Stufen je 0,05 mm.
+
+**23.7 Schichtprüfung und Hohlraumsuche** (`scripts/_schichten.py`, Prüfskript 1c). Jedes Druckteil wird in
+Drucklage alle 0,2 mm geschnitten; Material, das mehr als 0,4 mm über die Schicht darunter hinausragt, ist eine
+Fundstelle, bewertet mit der freien Weite (größter Abstand zur tragenden Schicht; kritisch über 4 mm). Am alten 06B
+findet sie die Strebe (freie Weite 22,5 mm) und den Hohlraum (36 cm³), am neuen keine. Hohlräume werden in der
+STEP-Datei als zweite Hülle gesucht (alle Druckteile, auch SLS: eingeschlossenes Pulver). Für jedes Teil liegen
+senkrechte Schnitte in Drucklage unter 0 und 90 Grad (06A/06B auch durch die Strebe) als PNG in `out/schnitte/`.
+Freigegebene und gedruckte Teile werden nur gemeldet. Ergebnis: kein Teil hat einen geschlossenen Hohlraum;
+kritischer Zuwachs bei 21 und 33 (gedruckt, Taschen Ø10,2), 18, 22/40, 23, 28 (in Bearbeitung, Klärungsliste D14).
+
+**23.8 Hall-Sensortasche 06A und Magnetradius 05** (nur gemeldet, 06A freigegeben). Tasche r 27,1, Magnete in 05
+auf r 28,0: 0,9 mm radialer Versatz. Feld am Sensor (Ladungsmodell, Br 1,2 T): 37 mT auf der Achse, 30 mT mit
+Versatz, 25 mT mit Lagetoleranz 2 x 0,15 mm - mehr als das Doppelte des größten Schaltpunkts DRV5023 (12 mT).
+Keine Änderung nötig.
+
 ## 24. Rev. 11: Laufrad einteilig (03 Laufrad, 04 entfällt)
 
 **24.1 Befund Prüfstück 13.** Das Nabensegment 13 (SLS PA12, Xometry) mit drei Schwalbenschwanznuten

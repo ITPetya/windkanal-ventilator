@@ -31,6 +31,16 @@
    "detail": "(alle Fundstellen zugeordnet)"
   },
   {
+   "name": "Schichtschnitte und Hohlraeume: Teile in Bearbeitung ohne kritischen Zuwachs (> 0,4 mm je Schicht mit freier Weite > 4 mm), ohne geschlossene Hohlraeume, ein Koerper; freigegebene/gedruckte Teile nur gemeldet",
+   "ok": true,
+   "detail": "(keine offenen Fundstellen; gemeldet: 21 (4 krit., 0 Hohlr.), 33 (4 krit., 0 Hohlr.))"
+  },
+  {
+   "name": "Rev. 11 06B nach Platte 17: kein Hohlraum im Stuetzkegel, Kabelstrebe steht auf dem Bett (kein kritischer Zuwachs), ein Koerper",
+   "ok": true,
+   "detail": "(0 kritisch, 0 Hohlraeume)"
+  },
+  {
    "name": "Spitzenspiel an allen Schaufeln = Soll (Spitze Ø148.45) + Schrumpfvorhalt +- 0,02 mm (CAD)",
    "ok": true,
    "detail": "(min 0.850 / max 0.850, Soll 0.775 + 0.075 -> auf Nennbohrung 150 0.775 mm)"
@@ -468,7 +478,7 @@
   {
    "name": "Rev. 11 Bestellordner bestellung_sls/: STEP 03 und 05 gleich out/parts, Notiz mit PA12, ohne Vapor Smoothing, ISO 2768-f, Stueckzahl und Spitzendurchmesser",
    "ok": true,
-   "detail": "(2/2 STEP gleich, Notiz 1962 Zeichen)"
+   "detail": "(2/2 STEP gleich, Notiz 2035 Zeichen)"
   },
   {
    "name": "Rev. 11 Laufrad Entpulverung: 9 Taschen nach hinten offen, Restwand Bohrung >= 1,5 mm, Haut >= 3 mm",
@@ -568,12 +578,12 @@
   {
    "name": "Alle 6 Starrkoerper-Eigenfrequenzen < 30 Hz (Faktor >= 3 zur Drehfrequenz)",
    "ok": true,
-   "detail": "(max 24.6 Hz, Faktor 3.73)"
+   "detail": "(max 24.7 Hz, Faktor 3.71)"
   },
   {
    "name": "Obere Abschaetzung (Haut x1,3, 68D E_XY x1,2): Faktor >= 2,5 (Isolation wirksam)",
    "ok": true,
-   "detail": "(max 34.0 Hz, Faktor 2.69)"
+   "detail": "(max 34.3 Hz, Faktor 2.67)"
   },
   {
    "name": "Kanalwand: alle Stufen 0..0,3 mm und nur nach aussen (inkl. Toleranz)",
@@ -628,7 +638,7 @@
   {
    "name": "Aderspitzen zum Gegenbund: Luft - axiale Verschiebung >= 2 mm",
    "ok": true,
-   "detail": "(4.0 - 0.16 mm)"
+   "detail": "(4.0 - 0.17 mm)"
   },
   {
    "name": "Kupplung: Masse <= 1/3 von Rev. 3 (585 g)",
@@ -648,22 +658,22 @@
   {
    "name": "Daempfer: Einfederung <= 2 mm, Last vorn/hinten 40-60 %",
    "ok": true,
-   "detail": "(1.01 mm, vorn 48 %)"
+   "detail": "(1.00 mm, vorn 49 %)"
   },
   {
    "name": "Daempfer axial symmetrisch zum Schwerpunkt (|dz| <= 5 mm)",
    "ok": true,
-   "detail": "(Schwerpunkt z 146.4, Daempfermitte 144.0)"
+   "detail": "(Schwerpunkt z 145.1, Daempfermitte 144.0)"
   },
   {
    "name": "Daempfer-Dauerspannung (Gewicht + Schub + Unterdruckzug) <= 5 MPa (0,45 Rm_Z, Kriechen)",
    "ok": true,
-   "detail": "(4.58 MPa)"
+   "detail": "(4.51 MPa)"
   },
   {
    "name": "Daempfer-Spannung kurzzeitig mit Anlaufmoment (40 A) <= 7,8 MPa (0,7 Rm_Z)",
    "ok": true,
-   "detail": "(6.80 MPa)"
+   "detail": "(6.72 MPa)"
   },
   {
    "name": "Sockel/Traeger ohne Verbindung zur Kanalseite (Abstand > 5 mm)",
@@ -708,7 +718,7 @@
   {
    "name": "Kippen durch Schub (4,4 N auf Achshoehe), alle Kanten: Sicherheit >= 3",
    "ok": true,
-   "detail": "(SF 8.7)"
+   "detail": "(SF 8.6)"
   },
   {
    "name": "Kippen durch Anlauf-/Bremsmoment (1.19 N*m, 40 A), alle Kanten: Sicherheit >= 3",
@@ -718,12 +728,12 @@
   {
    "name": "Kippen Moment + Schub gleichzeitig: Sicherheit >= 2",
    "ok": true,
-   "detail": "(SF 7.1)"
+   "detail": "(SF 7.0)"
   },
   {
    "name": "Kippwinkel (Schwerpunkt ueber die naechste Kante) >= 20 Grad in alle Richtungen",
    "ok": true,
-   "detail": "(48 Grad, Hebel 108 mm)"
+   "detail": "(49 Grad, Hebel 108 mm)"
   },
   {
    "name": "Rutschen (mu = 0,3) unter Schub: Sicherheit >= 2",
@@ -913,7 +923,7 @@
   {
    "name": "Muffe beruehrungsfrei ueber dem Stutzen: Spalt radial >= Toleranzkette (ausgerichtet: Summe; nicht nachgestellt mit Einfederung bei Daempferwand 1,2 mm: RSS)",
    "ok": true,
-   "detail": "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.53 mm, Einfederung 1.01 / 2.39 mm)"
+   "detail": "(Spalt 3.00 mm; ausgerichtet 1.83, nicht nachgestellt 2.52 mm, Einfederung 1.00 / 2.37 mm)"
   },
   {
    "name": "Diffusoreintritt Ø161 > Stutzen Ø155,2: auch beim groessten Versatz keine Kante gegen den Strom",
@@ -1041,6 +1051,11 @@
    "detail": "(U 0.14 g mm = 5.7 %; Tasche Ø2.0 x 2.2, Wand 1.00 mm; Feld ca. 37 mT bei 2.2 mm)"
   },
   {
+   "name": "Rev. 11 Abgleich Hall-Tasche 06A (freigegeben, nur gemeldet) mit dem Magnetradius 05: Feld am Sensor mit radialem Versatz und Lagetoleranz (2 x 0,15 mm) >= 2 x Schaltpunkt",
+   "ok": true,
+   "detail": "(Tasche r 27.1, Magnete r 28.0: Versatz 0.9 mm; Feld 37 mT auf der Achse, 30 mT mit Versatz, 25 mT mit Toleranz; Schaltpunkt 12 mT)"
+  },
+  {
    "name": "Rev. 11 Trennebene hinter der hintersten Schaufel-Hinterkante, Verlaengerung <= 5 mm",
    "ok": true,
    "detail": "(Hinterkante bis z 39.30, Trennebene z 39.5; Verlaengerung je Schnitt 4.6 / 1.2 / 0.3 / 0.4 / 1.3 mm, Nabe bis Spitze)"
@@ -1091,9 +1106,19 @@
    "detail": "(M_max 1.16 Nm; Mantel 42.5 Nm S 37; Nabe 3.15 Nm S 2.7; F_V 667 N / Auszug 1000 N)"
   },
   {
-   "name": "Rev. 11 Hohlraum im Stuetzkegel 06B: Bruecke unter der Deckhaut <= 8 mm, Wand und Deckhaut >= 1,6 mm (4 Bahnen/Schichten), Augen um die Gitter-Einsaetze",
+   "name": "Rev. 11 06B Tasche im Stuetzkegel nach hinten offen (keine Decke, kein Hohlraum): Kegelwand >= 1,6 mm, Rand an der Gitterauflage >= 2,4 mm, Augen um die Gitter-Einsaetze >= Einsatz + 2 x 1,6",
    "ok": true,
-   "detail": "(Bruecke 3.6 mm, Wand 2.0, Haut 1.6, Auge Ø7.6)"
+   "detail": "(Wand 2.0 mm, Rand 2.83 mm, Auge Ø7.6; Tasche ab z 170.0 bis zur Rueckseite z 186.0 offen)"
+  },
+  {
+   "name": "Rev. 11 06B Kabelstrebe: axiale Rippe ab Trennebene (Bett) bis zur Strebennase, Breite auf dem Bett >= 4 Bahnen, Flanken steiler als 45 Grad; Kabelkanal bleibt; Verlust hinter dem Leitrad <= 1 % Druck",
+   "ok": true,
+   "detail": "(Rippe 12.1 mm hoch, 1.6 mm auf dem Bett, Flanke >= 78 Grad; Verblockung Rippe 0.5 % / Strebe 3.6 % des Umfangs; Delta p ca. 1.3 Pa = 0.5 %)"
+  },
+  {
+   "name": "Rev. 11 D13: Kanalbohrung 06B mit Schrumpfvorhalt 0,25 mm, 06A und 09 bleiben 0,15: Stufe 06A/06B nach aussen (Rueckwaertsstufe), am Austritt zu 09 Vorwaertsstufe; beide << 1/10 Grenzschicht",
+   "ok": true,
+   "detail": "(R 06A 75.075 / 06B 75.125 / 09 75.075 mm CAD: Stufe 06A->06B +0.050, 06B->09 -0.050 mm; Grenzschicht 5.8 mm)"
   },
   {
    "name": "Rev. 11 ADXL345-Platine mit Stecker (12 mm hoch) frei durch beide Dichtringe",
@@ -1175,9 +1200,9 @@
    "dims": [
     190.0,
     180.0,
-    146.49999999999997
+    146.50000010000002
    ],
-   "m_g": 553.0915719720778
+   "m_g": 534.6681927633414
   },
   "06D": {
    "name": "Zentrierhuelse_Nabe",
@@ -1741,20 +1766,20 @@
   }
  },
  "schwingung": {
-  "m": 2.6915905931051194,
+  "m": 2.6731672138963813,
   "cg": [
-   0.6269380162770911,
-   -9.205488090230368,
-   146.4289425944314
+   0.7098248670766814,
+   -9.249567968458436,
+   145.06054295154578
   ],
   "nom": {
    "f": [
-    6.6562930914918965,
-    16.045505507017577,
-    16.40862124391982,
-    17.38674103713158,
-    19.779018746322524,
-    24.586332071715262
+    6.7130513800502065,
+    16.197350854949068,
+    16.532065069221304,
+    17.478321780170955,
+    19.845356640609097,
+    24.736389338455123
    ],
    "names": [
     "x quer",
@@ -1767,12 +1792,12 @@
   },
   "up": {
    "f": [
-    8.744946139519502,
-    19.86352725396254,
-    22.103814634541266,
-    24.403346102321606,
-    25.791751169667283,
-    34.03095868249783
+    8.81689748443074,
+    20.028615553013825,
+    22.327900170438276,
+    24.511236190951696,
+    25.845961806673905,
+    34.27078305814944
    ],
    "names": [
     "x quer",
@@ -1815,39 +1840,39 @@
    "torque_nmm": 1193.6620731892149,
    "ohne Moment": {
     "u": [
-     0.00734880264792749,
-     -0.8656800885874789,
-     -0.17014220445685418,
-     0.0007317406196318229,
-     2.1983314518079708e-05,
-     -0.00011911561378914076
+     0.008223699222954056,
+     -0.8568820176637604,
+     -0.17216085121292768,
+     0.000654045932853142,
+     2.4719341760276737e-05,
+     -0.00013394065593781598
     ],
     "u_coupling": [
-     0.0046767436494686895,
-     -0.7401638898039848,
-     -0.1633923927221005
+     0.005258807742633309,
+     -0.7455595367992076,
+     -0.16609366249902952
     ],
-    "sigma": 4.577635514795339,
-    "roll_deg": -0.006824821944228077,
-    "u_circ": 0.00902896352521687
+    "sigma": 4.505850734900244,
+    "roll_deg": -0.007674234290450725,
+    "u_circ": 0.01015270172008645
    },
    "Anlaufmoment": {
     "u": [
-     -0.5225529610635571,
-     -0.8602952575745074,
-     -0.169148410024544,
-     0.0007317406196318228,
-     -0.0015631724847929756,
-     0.008469980713385034
+     -0.5191303315386449,
+     -0.8507852635050154,
+     -0.1710356682083859,
+     0.000654045932853142,
+     -0.0015604364575507801,
+     0.00845515567123636
     ],
     "u_coupling": [
-     -0.33255026148433425,
-     -0.7401638898039848,
-     -0.16339239272210052
+     -0.33196819739117,
+     -0.7455595367992078,
+     -0.16609366249902954
     ],
-    "sigma": 6.801173676752372,
-    "roll_deg": 0.4852941474341686,
-    "u_circ": 0.6420245380745855
+    "sigma": 6.721494134679453,
+    "roll_deg": 0.4844447350879461,
+    "u_circ": 0.6409007998797162
    }
   },
   "steps": [
@@ -1876,59 +1901,59 @@
     "hi": 0.3000000000000028
    }
   ],
-  "sag": 1.0074412697781943,
-  "share_front": 0.4813158261966816,
+  "sag": 1.0005455432917065,
+  "share_front": 0.49184197729580165,
   "stab": {
-   "m": 5.351339598883943,
+   "m": 5.332916219675205,
    "cg": [
-    99.44446582606894,
-    -73.11448716750397,
-    160.60774250878137
+    99.82739387429069,
+    -73.3573660271689,
+    159.97080400958075
    ],
-   "h": 95.88551283249603,
+   "h": 95.6426339728311,
    "torque": 1.193662073189215,
-   "d_min": 0.10770073860662324,
-   "tilt_deg": 48.32146237092788,
-   "sf_thrust": 8.673626885039532,
-   "sf_torque": 7.188203189696122,
-   "sf_both": 7.1139621463631935,
-   "sf_slide": 3.579316463526237,
+   "d_min": 0.10842453634460167,
+   "tilt_deg": 48.58408253703641,
+   "sf_thrust": 8.595274415206948,
+   "sf_torque": 7.180238927882021,
+   "sf_both": 7.049698775128667,
+   "sf_slide": 3.566993735114574,
    "ohne_kasten": {
-    "m": 3.034579903176576,
+    "m": 3.0161565239678376,
     "cg": [
-     3.7392283305801732,
-     -25.82341897954022,
-     144.64646169917995
+     3.831700095381611,
+     -25.963992363030417,
+     143.42278502557036
     ],
-    "h": 143.17658102045976,
+    "h": 143.03600763696957,
     "torque": 1.193662073189215,
-    "d_min": 0.06773922833058017,
-    "tilt_deg": 25.319611914493215,
-    "sf_thrust": 4.429612479536842,
-    "sf_torque": 1.6893764454781144,
-    "sf_both": 1.6893764454781144,
-    "sf_slide": 2.0297201488746963
+    "d_min": 0.06783170009538161,
+    "tilt_deg": 25.371624319019755,
+    "sf_thrust": 4.354028486202497,
+    "sf_torque": 1.6814121836640143,
+    "sf_both": 1.6814121836640143,
+    "sf_slide": 2.017397420463033
    },
    "notaus": {
     "geraet": {
-     "m": 5.351339598883943,
-     "W": 52.49664146505148,
+     "m": 5.332916219675205,
+     "W": 52.31590811501376,
      "h_pilz": 0.1045,
-     "sf_tip": 9.881394358261819,
-     "d_cg": 0.16344446582606895,
+     "sf_tip": 9.879574906153024,
+     "d_cg": 0.16382739387429068,
      "d_p": 0.4305,
-     "sf_slide": 0.9149798487903088,
-     "mu_req": 0.3278760733327939
+     "sf_slide": 0.9138954486900827,
+     "mu_req": 0.3282651209501045
     },
     "geraet_alle": {
-     "m": 5.351339598883943,
-     "W": 52.49664146505148,
+     "m": 5.332916219675205,
+     "W": 52.31590811501376,
      "h_pilz": 0.1045,
-     "sf_tip": 2.600862422084095,
-     "d_cg": 0.11492598993991547,
+     "sf_tip": 2.603445434564178,
+     "d_cg": 0.1155806937237843,
      "d_p": 0.07540392266389181,
-     "sf_slide": 0.9149798487903088,
-     "mu_req": 0.3278760733327939
+     "sf_slide": 0.9138954486900827,
+     "mu_req": 0.3282651209501045
     },
     "platte": {
      "m": 0.504957788632726,
@@ -2045,15 +2070,15 @@
   "tol": {
    "unterlegplatte": 0.5,
    "setzen": 0.3,
-   "betrieb": 0.4325502614843343,
+   "betrieb": 0.43196819739117,
    "sattel": 0.3,
    "druck": 0.3
   },
-  "s_al": 1.8325502614843345,
-  "s_un": 2.531735848391394,
-  "sag_thin": 2.3880089357705354,
+  "s_al": 1.8319681973911701,
+  "s_un": 2.51622422060127,
+  "sag_thin": 2.3716635100247867,
   "margin": 2.9000000000000057,
-  "ax_need": 1.6633923927221006,
+  "ax_need": 1.6660936624990295,
   "ax_stop": 2.854309336266775,
   "w_strip": 43.799999999999976,
   "l_strip": 282.2923749962105,
@@ -2276,7 +2301,7 @@
    "down": "-Z",
    "inseln": [],
    "kritisch": [],
-   "n_kurz": 7,
+   "n_kurz": 6,
    "kurz_max": 3.8,
    "erlaubt": null,
    "hoehe": 146.5
@@ -2388,7 +2413,7 @@
    "kritisch": [],
    "n_kurz": 10,
    "kurz_max": 6.0,
-   "erlaubt": null,
+   "erlaubt": "Polsterplatte oben, Unterseite waagerecht, Bruecke ca. 9 mm in TPU - vor dem Druck klaeren (Klaerungsliste D14)",
    "hoehe": 50.0
   },
   "19": {
@@ -2867,7 +2892,2678 @@
    "hoehe": 1.6
   }
  },
+ "schichten": {
+  "01": {
+   "zuwachs": [
+    {
+     "z": 1.5,
+     "flaeche": 2378.5,
+     "weite": 2.8,
+     "lage": [
+      80.5,
+      0.0,
+      1.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "01_Einlaufmodul_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "02": {
+   "zuwachs": [
+    {
+     "z": 52.3,
+     "flaeche": 20.9,
+     "weite": 1.8,
+     "lage": [
+      2.3,
+      0.0,
+      -46.3
+     ],
+     "kritisch": false,
+     "z_bis": 52.5
+    },
+    {
+     "z": 51.9,
+     "flaeche": 21.1,
+     "weite": 0.9,
+     "lage": [
+      -4.3,
+      0.0,
+      -45.9
+     ],
+     "kritisch": false,
+     "z_bis": 52.1
+    },
+    {
+     "z": 51.3,
+     "flaeche": 19.5,
+     "weite": 0.7,
+     "lage": [
+      6.2,
+      0.0,
+      -45.3
+     ],
+     "kritisch": false,
+     "z_bis": 51.7
+    },
+    {
+     "z": 50.9,
+     "flaeche": 6.2,
+     "weite": 0.5,
+     "lage": [
+      -7.2,
+      -0.0,
+      -44.9
+     ],
+     "kritisch": false,
+     "z_bis": 51.1
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "02_Spinner_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": "Kuppel innen Ø28,5 (Stuetzen nur innen, Druckanweisung Platte 12)",
+   "begruendet": null
+  },
+  "03": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "03_Laufrad_SLS_PA12_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "05": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "05_Rotoradapter_SLS_PA12_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "06A": {
+   "zuwachs": [
+    {
+     "z": 1.9,
+     "flaeche": 0.9,
+     "weite": 4.0,
+     "lage": [
+      78.4,
+      20.0,
+      37.6
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      89.4,
+      0.0,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      45.9,
+      -75.3,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      41.1,
+      75.3,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      -45.9,
+      75.3,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      -45.9,
+      -75.3,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      -89.4,
+      -0.0,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 9.1,
+     "flaeche": 17.3,
+     "weite": 1.2,
+     "lage": [
+      79.4,
+      19.5,
+      30.4
+     ],
+     "kritisch": false,
+     "z_bis": 9.1
+    },
+    {
+     "z": 3.1,
+     "flaeche": 446.8,
+     "weite": 0.9,
+     "lage": [
+      79.0,
+      -0.0,
+      36.4
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 18.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      -35.0,
+      -97.1,
+      21.0
+     ],
+     "kritisch": false,
+     "z_bis": 18.5
+    },
+    {
+     "z": 18.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      35.0,
+      -97.1,
+      21.0
+     ],
+     "kritisch": false,
+     "z_bis": 18.5
+    },
+    {
+     "z": 18.1,
+     "flaeche": 1.1,
+     "weite": 0.5,
+     "lage": [
+      79.8,
+      11.9,
+      21.4
+     ],
+     "kritisch": false,
+     "z_bis": 18.1
+    },
+    {
+     "z": 18.1,
+     "flaeche": 1.1,
+     "weite": 0.5,
+     "lage": [
+      76.1,
+      26.5,
+      21.4
+     ],
+     "kritisch": false,
+     "z_bis": 18.1
+    },
+    {
+     "z": 39.3,
+     "flaeche": 2.7,
+     "weite": 0.5,
+     "lage": [
+      21.2,
+      0.0,
+      0.2
+     ],
+     "kritisch": false,
+     "z_bis": 39.3
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "06A_Statorstueck_FDM_PETG_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "06B": {
+   "zuwachs": [
+    {
+     "z": 63.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      35.0,
+      -97.1,
+      103.0
+     ],
+     "kritisch": false,
+     "z_bis": 63.5
+    },
+    {
+     "z": 63.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      -35.0,
+      -97.1,
+      103.0
+     ],
+     "kritisch": false,
+     "z_bis": 63.5
+    },
+    {
+     "z": 71.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      -0.0,
+      -25.2,
+      111.0
+     ],
+     "kritisch": false,
+     "z_bis": 71.5
+    },
+    {
+     "z": 71.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      -21.8,
+      12.6,
+      111.0
+     ],
+     "kritisch": false,
+     "z_bis": 71.5
+    },
+    {
+     "z": 71.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      22.9,
+      13.2,
+      111.0
+     ],
+     "kritisch": false,
+     "z_bis": 71.5
+    },
+    {
+     "z": 45.9,
+     "flaeche": 20.7,
+     "weite": 0.7,
+     "lage": [
+      45.0,
+      11.6,
+      85.4
+     ],
+     "kritisch": false,
+     "z_bis": 45.9
+    },
+    {
+     "z": 45.9,
+     "flaeche": 20.6,
+     "weite": 0.7,
+     "lage": [
+      52.7,
+      12.4,
+      85.4
+     ],
+     "kritisch": false,
+     "z_bis": 45.9
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "06B_Heckstueck_FDM_PETG_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "06D": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "06D_Zentrierhuelse_Nabe_FDM_PETG_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "07": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "07_Motoradapter_FDM_PETG_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "08": {
+   "zuwachs": [
+    {
+     "z": 70.9,
+     "flaeche": 1.6,
+     "weite": 1.1,
+     "lage": [
+      -0.0,
+      -0.0,
+      64.9
+     ],
+     "kritisch": false,
+     "z_bis": 70.9
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "08_Heckkegel_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "09": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "09_Schutzgitter_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "10": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "10_Pruefring_Gehaeusebohrung_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "11": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "11_Pruefstueck_Flansch_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "12": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "12_Pruefstueck_Schaufelfuss_SLS_PA12_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "13": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "13_Pruefstueck_Nabensegment_SLS_PA12_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "14": {
+   "zuwachs": [
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      86.0,
+      0.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      60.8,
+      -60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      60.8,
+      60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -0.0,
+      -86.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -0.0,
+      86.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -60.8,
+      60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -60.8,
+      -60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -86.0,
+      0.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "14_Klemmring_Diffusor_FDM_PETG_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "15": {
+   "zuwachs": [
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      86.0,
+      0.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      60.8,
+      -60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      60.8,
+      60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -0.0,
+      -86.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -0.0,
+      86.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -60.8,
+      60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -60.8,
+      -60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -86.0,
+      0.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.1,
+     "flaeche": 3.8,
+     "weite": 1.5,
+     "lage": [
+      79.5,
+      32.9,
+      6.1
+     ],
+     "kritisch": false,
+     "z_bis": 6.1
+    },
+    {
+     "z": 6.1,
+     "flaeche": 3.8,
+     "weite": 1.5,
+     "lage": [
+      -79.5,
+      -32.9,
+      6.1
+     ],
+     "kritisch": false,
+     "z_bis": 6.1
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "15_Klemmring_Ventilator_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "16": {
+   "zuwachs": [
+    {
+     "z": 1.5,
+     "flaeche": 2378.5,
+     "weite": 2.8,
+     "lage": [
+      80.5,
+      -0.0,
+      1.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "16_Aderkrone_Diffusor_FDM_TPU68D_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "17": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "17_Aderkrone_Ventilator_FDM_TPU68D_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "18": {
+   "zuwachs": [
+    {
+     "z": 47.1,
+     "flaeche": 268.8,
+     "weite": 4.6,
+     "lage": [
+      -9.9,
+      22.1,
+      0.0
+     ],
+     "kritisch": true,
+     "z_bis": 47.1
+    },
+    {
+     "z": 44.1,
+     "flaeche": 51.7,
+     "weite": 2.4,
+     "lage": [
+      -11.0,
+      19.1,
+      9.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.3
+    },
+    {
+     "z": 44.1,
+     "flaeche": 42.8,
+     "weite": 2.4,
+     "lage": [
+      -11.0,
+      19.1,
+      0.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.3
+    },
+    {
+     "z": 44.1,
+     "flaeche": 51.7,
+     "weite": 2.4,
+     "lage": [
+      -11.0,
+      19.1,
+      -9.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.3
+    },
+    {
+     "z": 44.1,
+     "flaeche": 27.5,
+     "weite": 1.8,
+     "lage": [
+      11.0,
+      19.1,
+      0.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.1
+    },
+    {
+     "z": 44.3,
+     "flaeche": 27.1,
+     "weite": 1.8,
+     "lage": [
+      10.5,
+      19.3,
+      9.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.1
+    },
+    {
+     "z": 44.3,
+     "flaeche": 27.1,
+     "weite": 1.8,
+     "lage": [
+      10.5,
+      19.3,
+      -9.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.1
+    },
+    {
+     "z": 3.3,
+     "flaeche": 9.0,
+     "weite": 0.8,
+     "lage": [
+      -8.0,
+      -21.7,
+      9.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 8.9,
+     "weite": 0.8,
+     "lage": [
+      8.0,
+      -21.7,
+      9.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 9.0,
+     "weite": 0.8,
+     "lage": [
+      -8.0,
+      -21.7,
+      -0.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 8.9,
+     "weite": 0.8,
+     "lage": [
+      8.0,
+      -21.7,
+      -0.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 8.9,
+     "weite": 0.8,
+     "lage": [
+      8.0,
+      -21.7,
+      -9.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 9.0,
+     "weite": 0.8,
+     "lage": [
+      -8.0,
+      -21.7,
+      -9.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    }
+   ],
+   "kritisch": 1,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "18_Daempferelement_FDM_TPU68D_x4.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": "Polsterplatte oben, Unterseite waagerecht, Bruecke ca. 9 mm in TPU - vor dem Druck klaeren (Klaerungsliste D14)",
+   "begruendet": null
+  },
+  "19": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "19_Zentrierlehre_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "20": {
+   "zuwachs": [
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      45.0,
+      -101.7,
+      79.0
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      45.0,
+      -101.7,
+      209.0
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -45.0,
+      -101.7,
+      79.0
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -45.0,
+      -101.7,
+      209.0
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 3.5,
+     "flaeche": 16.4,
+     "weite": 1.5,
+     "lage": [
+      32.7,
+      -104.5,
+      248.9
+     ],
+     "kritisch": false,
+     "z_bis": 3.5
+    },
+    {
+     "z": 3.5,
+     "flaeche": 16.4,
+     "weite": 1.5,
+     "lage": [
+      32.7,
+      -104.5,
+      170.9
+     ],
+     "kritisch": false,
+     "z_bis": 3.5
+    },
+    {
+     "z": 3.5,
+     "flaeche": 16.4,
+     "weite": 1.5,
+     "lage": [
+      -37.3,
+      -104.5,
+      248.9
+     ],
+     "kritisch": false,
+     "z_bis": 3.5
+    },
+    {
+     "z": 3.5,
+     "flaeche": 16.4,
+     "weite": 1.5,
+     "lage": [
+      -37.3,
+      -104.5,
+      170.9
+     ],
+     "kritisch": false,
+     "z_bis": 3.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "20_Ventilatortraeger_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "21": {
+   "zuwachs": [
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      72.0,
+      -160.5,
+      221.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      72.0,
+      -160.5,
+      34.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      -64.0,
+      -160.5,
+      221.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      -64.0,
+      -160.5,
+      34.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    }
+   ],
+   "kritisch": 4,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "21_Fussplatte_FDM_PETG_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": "4 Taschen von unten Ø10,2, Decke 5,5 mm ueber dem Bett: Bruecke ohne Stuetzen (wie 33, gedruckt)",
+   "begruendet": null
+  },
+  "22": {
+   "zuwachs": [
+    {
+     "z": 39.9,
+     "flaeche": 93.2,
+     "weite": 23.7,
+     "lage": [
+      242.3,
+      -126.1,
+      289.0
+     ],
+     "kritisch": true,
+     "z_bis": 39.9
+    },
+    {
+     "z": 68.1,
+     "flaeche": 46.0,
+     "weite": 9.6,
+     "lage": [
+      288.3,
+      -97.9,
+      288.8
+     ],
+     "kritisch": true,
+     "z_bis": 68.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      313.6,
+      -102.9,
+      283.3
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      313.6,
+      -102.9,
+      147.0
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      260.3,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      224.3,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      171.0
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      283.3
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 16.9,
+     "flaeche": 128.5,
+     "weite": 7.7,
+     "lage": [
+      87.9,
+      -149.1,
+      66.8
+     ],
+     "kritisch": true,
+     "z_bis": 16.9
+    },
+    {
+     "z": 16.9,
+     "flaeche": 128.5,
+     "weite": 7.7,
+     "lage": [
+      316.7,
+      -149.1,
+      275.2
+     ],
+     "kritisch": true,
+     "z_bis": 16.9
+    },
+    {
+     "z": 7.7,
+     "flaeche": 18.1,
+     "weite": 6.8,
+     "lage": [
+      84.3,
+      -158.3,
+      142.5
+     ],
+     "kritisch": true,
+     "z_bis": 7.7
+    },
+    {
+     "z": 7.7,
+     "flaeche": 2.7,
+     "weite": 6.8,
+     "lage": [
+      320.2,
+      -158.3,
+      276.7
+     ],
+     "kritisch": true,
+     "z_bis": 7.7
+    },
+    {
+     "z": 23.3,
+     "flaeche": 31.1,
+     "weite": 6.6,
+     "lage": [
+      296.3,
+      -142.7,
+      53.2
+     ],
+     "kritisch": true,
+     "z_bis": 23.3
+    },
+    {
+     "z": 24.3,
+     "flaeche": 29.3,
+     "weite": 6.0,
+     "lage": [
+      85.6,
+      -141.7,
+      56.0
+     ],
+     "kritisch": true,
+     "z_bis": 24.3
+    },
+    {
+     "z": 24.3,
+     "flaeche": 29.3,
+     "weite": 6.0,
+     "lage": [
+      319.0,
+      -141.7,
+      285.9
+     ],
+     "kritisch": true,
+     "z_bis": 24.3
+    },
+    {
+     "z": 36.5,
+     "flaeche": 25.4,
+     "weite": 5.5,
+     "lage": [
+      302.3,
+      -129.5,
+      288.8
+     ],
+     "kritisch": true,
+     "z_bis": 36.5
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      244.3,
+      -158.9,
+      248.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      284.3,
+      -158.9,
+      140.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      241.3,
+      -158.9,
+      94.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 11.5,
+     "flaeche": 8.7,
+     "weite": 2.2,
+     "lage": [
+      315.1,
+      -154.5,
+      287.4
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 8.7,
+     "weite": 2.2,
+     "lage": [
+      89.5,
+      -154.5,
+      54.6
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 12.9,
+     "flaeche": 15.3,
+     "weite": 2.2,
+     "lage": [
+      89.6,
+      -153.1,
+      58.6
+     ],
+     "kritisch": false,
+     "z_bis": 12.9
+    },
+    {
+     "z": 12.9,
+     "flaeche": 15.3,
+     "weite": 2.2,
+     "lage": [
+      315.0,
+      -153.1,
+      283.4
+     ],
+     "kritisch": false,
+     "z_bis": 12.9
+    },
+    {
+     "z": 11.5,
+     "flaeche": 49.0,
+     "weite": 2.0,
+     "lage": [
+      314.7,
+      -154.5,
+      273.6
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 435.2,
+     "weite": 1.8,
+     "lage": [
+      89.7,
+      -154.5,
+      154.5
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 3.1,
+     "flaeche": 24.8,
+     "weite": 1.7,
+     "lage": [
+      178.4,
+      -162.9,
+      88.5
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 3.1,
+     "flaeche": 24.8,
+     "weite": 1.7,
+     "lage": [
+      178.4,
+      -162.9,
+      238.5
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 3.1,
+     "flaeche": 24.8,
+     "weite": 1.7,
+     "lage": [
+      128.4,
+      -162.9,
+      88.5
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 3.1,
+     "flaeche": 24.8,
+     "weite": 1.7,
+     "lage": [
+      128.4,
+      -162.9,
+      238.5
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 2.1,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      302.1,
+      -163.9,
+      192.0
+     ],
+     "kritisch": false,
+     "z_bis": 2.1
+    },
+    {
+     "z": 2.1,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      302.1,
+      -163.9,
+      232.0
+     ],
+     "kritisch": false,
+     "z_bis": 2.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      106.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      113.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      120.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      127.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      134.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      141.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      148.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      155.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      162.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      169.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    }
+   ],
+   "kritisch": 17,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "22_Steuerkasten_FDM_PETG_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": "2 Inseln je 9 mm² in 11,5 mm Hoehe (Kastenecken) - vor der Freigabe klaeren (Klaerungsliste B8)",
+   "begruendet": null
+  },
+  "23": {
+   "zuwachs": [
+    {
+     "z": 28.1,
+     "flaeche": 60.6,
+     "weite": 10.5,
+     "lage": [
+      251.3,
+      -114.1,
+      104.0
+     ],
+     "kritisch": true,
+     "z_bis": 28.1
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      311.6,
+      -87.9,
+      283.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      311.6,
+      -87.9,
+      147.0
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      258.1,
+      -87.9,
+      58.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      222.1,
+      -87.9,
+      58.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      88.6,
+      -87.9,
+      58.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      88.6,
+      -87.9,
+      283.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      88.6,
+      -87.9,
+      171.0
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    }
+   ],
+   "kritisch": 1,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "23_Kastendeckel_FDM_PETG_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": "Rampe am Displayfeld 40 Grad (DISPLAY ramp_deg) - Stuetzen am Displayfeld oder Rampe 45 Grad (Klaerungsliste C7)",
+   "begruendet": null
+  },
+  "25": {
+   "zuwachs": [
+    {
+     "z": 13.1,
+     "flaeche": 32.0,
+     "weite": 0.8,
+     "lage": [
+      40.0,
+      13.1,
+      15.6
+     ],
+     "kritisch": false,
+     "z_bis": 13.1
+    },
+    {
+     "z": 13.1,
+     "flaeche": 32.0,
+     "weite": 0.8,
+     "lage": [
+      40.0,
+      13.1,
+      -15.6
+     ],
+     "kritisch": false,
+     "z_bis": 13.1
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "25_Kabelkanal_FDM_PETG_x4.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "26": {
+   "zuwachs": [
+    {
+     "z": 4.5,
+     "flaeche": 44.0,
+     "weite": 0.9,
+     "lage": [
+      40.0,
+      12.7,
+      -15.3
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 4.5,
+     "flaeche": 44.0,
+     "weite": 0.9,
+     "lage": [
+      40.0,
+      12.7,
+      15.3
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "26_Kabelkanal_Deckel_FDM_PETG_x4.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "27": {
+   "zuwachs": [
+    {
+     "z": 9.3,
+     "flaeche": 9.5,
+     "weite": 1.3,
+     "lage": [
+      -3.8,
+      9.3,
+      1.4
+     ],
+     "kritisch": false,
+     "z_bis": 9.5
+    },
+    {
+     "z": 9.3,
+     "flaeche": 9.5,
+     "weite": 1.3,
+     "lage": [
+      3.8,
+      9.3,
+      1.4
+     ],
+     "kritisch": false,
+     "z_bis": 9.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "27_Zugentlastung_FDM_PETG_x2.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "28": {
+   "zuwachs": [
+    {
+     "z": 40.5,
+     "flaeche": 86.9,
+     "weite": 10.0,
+     "lage": [
+      263.6,
+      -154.5,
+      232.8
+     ],
+     "kritisch": true,
+     "z_bis": 40.5
+    },
+    {
+     "z": 40.5,
+     "flaeche": 86.9,
+     "weite": 10.0,
+     "lage": [
+      237.6,
+      -154.5,
+      232.8
+     ],
+     "kritisch": true,
+     "z_bis": 40.5
+    }
+   ],
+   "kritisch": 2,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "28_Beruehrungsschutz_230V_FDM_PETG_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": "2 Taschen Ø10 von unten, Decke 40,5 mm: Bruecke ohne Stuetzen",
+   "begruendet": null
+  },
+  "29": {
+   "zuwachs": [
+    {
+     "z": 0.7,
+     "flaeche": 63.2,
+     "weite": 0.7,
+     "lage": [
+      0.0,
+      0.7,
+      0.0
+     ],
+     "kritisch": false,
+     "z_bis": 0.7
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "29_Fuss_FDM_TPU68D_x16.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": "Unterseite: Mulde Ø18 x 0,6 und Bohrung Ø10,7 (TPU, Bruecke); freigegeben, nicht geaendert",
+   "begruendet": null
+  },
+  "30": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "30_Pruefteil_C14_Ausschnitt_FDM_PETG_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "31": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "31_Einlaufduese_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "32": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "32_Einlaufgitter_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "33": {
+   "zuwachs": [
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      391.4,
+      -160.5,
+      139.2
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      391.4,
+      -160.5,
+      287.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      333.6,
+      -160.5,
+      287.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      333.6,
+      -160.5,
+      139.2
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 11.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      357.5,
+      -154.9,
+      291.0
+     ],
+     "kritisch": false,
+     "z_bis": 11.1
+    },
+    {
+     "z": 11.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      375.5,
+      -154.9,
+      291.0
+     ],
+     "kritisch": false,
+     "z_bis": 11.1
+    },
+    {
+     "z": 11.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      357.5,
+      -154.9,
+      135.2
+     ],
+     "kritisch": false,
+     "z_bis": 11.1
+    },
+    {
+     "z": 11.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      375.5,
+      -154.9,
+      135.2
+     ],
+     "kritisch": false,
+     "z_bis": 11.1
+    }
+   ],
+   "kritisch": 4,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "33_Notaus_Platte_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": "4 Taschen von unten Ø10,2 wie 21: Bruecke ohne Stuetzen, so gedruckt",
+   "begruendet": null
+  },
+  "34": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "34_Anschlussring_FDM_PETG_x1.png",
+   "status": "freigegeben",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "35": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "35_Austrittsdiffusor_vorn_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "36": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "36_Austrittsdiffusor_hinten_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "37": {
+   "zuwachs": [
+    {
+     "z": 122.7,
+     "flaeche": 13.2,
+     "weite": 1.5,
+     "lage": [
+      -75.2,
+      -40.3,
+      415.0
+     ],
+     "kritisch": false,
+     "z_bis": 122.7
+    },
+    {
+     "z": 122.7,
+     "flaeche": 13.2,
+     "weite": 1.5,
+     "lage": [
+      75.2,
+      -40.3,
+      415.0
+     ],
+     "kritisch": false,
+     "z_bis": 122.7
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "37_Diffusorsattel_vorn_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "38": {
+   "zuwachs": [
+    {
+     "z": 114.3,
+     "flaeche": 13.2,
+     "weite": 1.5,
+     "lage": [
+      -89.7,
+      -48.7,
+      603.0
+     ],
+     "kritisch": false,
+     "z_bis": 114.3
+    },
+    {
+     "z": 114.3,
+     "flaeche": 13.2,
+     "weite": 1.5,
+     "lage": [
+      89.7,
+      -48.7,
+      603.0
+     ],
+     "kritisch": false,
+     "z_bis": 114.3
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "38_Diffusorsattel_hinten_FDM_PETG_x1.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "39": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "39_Unterlegplatte_FDM_PETG_x48.png",
+   "status": "gedruckt",
+   "fest": true,
+   "erlaubt": null,
+   "begruendet": null
+  },
+  "40": {
+   "zuwachs": [
+    {
+     "z": 68.1,
+     "flaeche": 46.0,
+     "weite": 9.6,
+     "lage": [
+      288.3,
+      -97.9,
+      288.8
+     ],
+     "kritisch": true,
+     "z_bis": 68.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      313.6,
+      -102.9,
+      283.3
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      313.6,
+      -102.9,
+      147.0
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      260.3,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      224.3,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      171.0
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      283.3
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 16.9,
+     "flaeche": 128.5,
+     "weite": 7.7,
+     "lage": [
+      87.9,
+      -149.1,
+      66.8
+     ],
+     "kritisch": true,
+     "z_bis": 16.9
+    },
+    {
+     "z": 16.9,
+     "flaeche": 128.5,
+     "weite": 7.7,
+     "lage": [
+      316.7,
+      -149.1,
+      275.2
+     ],
+     "kritisch": true,
+     "z_bis": 16.9
+    },
+    {
+     "z": 31.1,
+     "flaeche": 21.0,
+     "weite": 6.9,
+     "lage": [
+      242.3,
+      -134.9,
+      289.2
+     ],
+     "kritisch": true,
+     "z_bis": 31.1
+    },
+    {
+     "z": 7.7,
+     "flaeche": 18.1,
+     "weite": 6.8,
+     "lage": [
+      84.3,
+      -158.3,
+      142.5
+     ],
+     "kritisch": true,
+     "z_bis": 7.7
+    },
+    {
+     "z": 7.7,
+     "flaeche": 2.7,
+     "weite": 6.8,
+     "lage": [
+      320.2,
+      -158.3,
+      276.7
+     ],
+     "kritisch": true,
+     "z_bis": 7.7
+    },
+    {
+     "z": 23.3,
+     "flaeche": 31.1,
+     "weite": 6.6,
+     "lage": [
+      296.3,
+      -142.7,
+      53.2
+     ],
+     "kritisch": true,
+     "z_bis": 23.3
+    },
+    {
+     "z": 24.3,
+     "flaeche": 29.3,
+     "weite": 6.0,
+     "lage": [
+      85.6,
+      -141.7,
+      56.0
+     ],
+     "kritisch": true,
+     "z_bis": 24.3
+    },
+    {
+     "z": 24.3,
+     "flaeche": 29.3,
+     "weite": 6.0,
+     "lage": [
+      319.0,
+      -141.7,
+      285.9
+     ],
+     "kritisch": true,
+     "z_bis": 24.3
+    },
+    {
+     "z": 36.5,
+     "flaeche": 25.4,
+     "weite": 5.5,
+     "lage": [
+      302.3,
+      -129.5,
+      288.8
+     ],
+     "kritisch": true,
+     "z_bis": 36.5
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      164.3,
+      -158.9,
+      248.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      241.3,
+      -158.9,
+      94.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      244.3,
+      -158.9,
+      248.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      284.3,
+      -158.9,
+      140.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 11.5,
+     "flaeche": 8.7,
+     "weite": 2.2,
+     "lage": [
+      315.1,
+      -154.5,
+      287.4
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 8.7,
+     "weite": 2.2,
+     "lage": [
+      89.5,
+      -154.5,
+      54.6
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 12.9,
+     "flaeche": 15.3,
+     "weite": 2.2,
+     "lage": [
+      89.6,
+      -153.1,
+      58.6
+     ],
+     "kritisch": false,
+     "z_bis": 12.9
+    },
+    {
+     "z": 12.9,
+     "flaeche": 15.3,
+     "weite": 2.2,
+     "lage": [
+      315.0,
+      -153.1,
+      283.4
+     ],
+     "kritisch": false,
+     "z_bis": 12.9
+    },
+    {
+     "z": 11.5,
+     "flaeche": 49.0,
+     "weite": 2.0,
+     "lage": [
+      314.7,
+      -154.5,
+      273.6
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 435.2,
+     "weite": 1.8,
+     "lage": [
+      89.7,
+      -154.5,
+      154.5
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 2.1,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      302.1,
+      -163.9,
+      232.0
+     ],
+     "kritisch": false,
+     "z_bis": 2.1
+    },
+    {
+     "z": 2.1,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      302.1,
+      -163.9,
+      192.0
+     ],
+     "kritisch": false,
+     "z_bis": 2.1
+    },
+    {
+     "z": 35.1,
+     "flaeche": 10.5,
+     "weite": 0.9,
+     "lage": [
+      242.3,
+      -130.9,
+      287.7
+     ],
+     "kritisch": false,
+     "z_bis": 35.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      106.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      113.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      120.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      127.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      134.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      141.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      148.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      155.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      162.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      169.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    }
+   ],
+   "kritisch": 17,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "40_Steuerkasten_24V_FDM_PETG_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": "wie 22: 2 Inseln je 9 mm² in 11,5 mm Hoehe (Kastenecken) - vor der Freigabe klaeren (Klaerungsliste B8)",
+   "begruendet": null
+  },
+  "41": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "41_Warnschild_Berstgefahr_FDM_PETG_x1.png",
+   "status": "konstruiert",
+   "fest": false,
+   "erlaubt": null,
+   "begruendet": null
+  }
+ },
  "teilung": {
+  "rib": {
+   "z_nase": 12.130466380949699,
+   "t_bett": 1.6,
+   "flanke_min": 77.95983161946401,
+   "ca": 20.130203176961803,
+   "q": 243.13504796745784,
+   "blockage_rib": 0.004844668897922141,
+   "blockage_strut": 0.03633501673441606,
+   "dp": 1.2672124496168438,
+   "dp_rel": 0.005068849798467375
+  },
+  "stufe_comp": 0.04999999999999716,
   "m_d": 0.21110164282471672,
   "m_max": 1.1638205213594845,
   "kt": 0.029841551829730376,
@@ -2934,5 +5630,5 @@
   "collisions": 0,
   "min_gap": 3.6577392578125
  },
- "params_hash": "5074f6141f262aec"
+ "params_hash": "39c2ab36222ea225"
 }

@@ -70,7 +70,7 @@ Segmenten.
 | 01 | Einlaufmodul | stehend, Diffusorflansch unten | 0,20 mm | 4 (1,6 mm) | 15 % | Nein - Rueckflansch auf 45°-Stuetzkegel, untere Blechschulter mit 45°-Unterseite. **Naht** in der Bohrung auf die Linie der oberen Flanschbohrung (Einbaulage oben) malen, Scarf-Naht, Wulst abschaben |
 | 02 | Spinner | stehend, Spitze oben | 0,12 mm | 3 (1,2 mm) | massiv (Wand 1,6 mm) | Innen: Baumstuetzen nur in der Kuppel (oberste ca. 30 %, Innenseite nicht sichtbar); alternativ SLA Tough-Resin |
 | 06A | Statorstueck (Rev. 11) | stehend, **Trennflaeche unten** (13 Schaufel-Hinterkanten auf dem Bett) | 0,20 mm | 4 (1,6 mm) | 20 %, Leitschaufeln massiv | Nein - Hinterkanten bis an die Trennebene verlaengert (0,8 mm breit auf dem Bett, erste Schicht langsam), Schaufelflaechen max. ca. 34° gegen die Senkrechte; Dicht- und Zentriernut unten offen mit 45°-Dach; Vorderflansch oben auf 45°-Stuetzkegel; Kopfauflagen der 6 Vorderflansch-Schrauben sind kurze Bruecken (Ø7,2). **Naht** an die Strebenseite (13,8°) malen |
-| 06B | Heckstueck (Rev. 11) | stehend, **Trennflaeche unten**, Gitterflansch oben | 0,20 mm | 4 (1,6 mm) | 20 %, Kabelstrebe massiv | Nein - Gitterflansch auf 45°-Stuetzkegel, Strebennase mit 45°-Keil (1,4 mm), hintere Staenderaugen mit 45°-Unterseite, Hutzen beginnen auf dem Bett, Zentriernut und Senkung unten mit 45°-Dach; Kabel-Langloch oben rund (Bruecke 5,5 mm). **Naht** an die Kabelstrebe malen |
+| 06B | Heckstueck (Rev. 11) | stehend, **Trennflaeche unten**, Gitterflansch oben | 0,20 mm | 4 (1,6 mm) | 20 %, Kabelstrebe massiv | Nein - Gitterflansch auf 45°-Stuetzkegel (Rev. 11: Tasche oben offen, kein Hohlraum), Kabelstrebe auf einer axialen Rippe ab dem Bett (1,6 mm breit, Flanken 78°), hintere Staenderaugen mit 45°-Unterseite, Hutzen beginnen auf dem Bett, Zentriernut und Senkung unten mit 45°-Dach; Kabel-Langloch oben rund (Bruecke 5,5 mm). **Naht** an die Kabelstrebe malen |
 | 06D | Zentrierhuelse Nabe (Rev. 11) | stehend | 0,20 mm | massiv | 100 % | Nein |
 | 07 | Motoradapter | liegend, Scheibe unten (Augen oben) | 0,20 mm | 5 (2,0 mm) | 60 % | Nein. **Waermebelastung:** sitzt direkt unter dem Regler im Motor; bei > 60 °C im Probelauf aus ASA oder als SLS-PA12 nachfertigen |
 | 08 | Heckkegel | stehend, Spitze oben | 0,16 mm | 3 (1,2 mm) | massiv (Wand 1,6 mm) | Nein - Parabelkontur, Innenseite erst auf den letzten mm steiler als 45° |
@@ -112,6 +112,16 @@ an der Schaufel-Hinterkante (z 39,5 ab Stator-Stirn) in 06A und 06B
 geteilt; beide liegen mit der Trennflaeche auf dem Bett. Die Gehaeuseteile
 (01, 06A, 06B) stehend mit der Rotationsachse senkrecht drucken, damit die
 Bohrung rund wird (06B 146,5 mm hoch, 06A 46,5 mm).
+
+**Schichtprüfung und Hohlräume (Rev. 11, Prüfskript 1c).** Seit Platte 17
+(06B, zurückgezogen) wird jedes Druckteil zusätzlich alle 0,2 mm geschnitten:
+Neues Material darf höchstens 0,4 mm (eine Bahn) über die Schicht darunter
+hinausragen, sonst wird die freie Weite (größter Abstand zur tragenden
+Schicht) gemeldet; über 4 mm (Brücke 8 mm) ist sie kritisch. **Geschlossene
+Hohlräume** (Volumenkörper mit mehr als einer Hülle) sind in Druckteilen
+nicht zulässig, außer ausdrücklich begründet (`params.HOHLRAUM_BEGRUENDET`,
+heute leer). Schnittbilder je Teil: `out/schnitte/`. Gemeldete Fundstellen:
+Klärungsliste D14.
 
 ### Inselpruefung (Rev. 11, Pruefskript Abschnitt 1b)
 

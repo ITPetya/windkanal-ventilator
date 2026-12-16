@@ -1560,8 +1560,15 @@ STATOR_TEILUNG = dict(
     seal_gap=1.2,             # mm, Wand zwischen Kanal und Dichtnut (Nut in 06A, mit 45-Grad-Dach)
     adxl_margin=1.0,          # mm, Durchgang fuer ADXL-Platine/-Kabel in beiden Flanschen (u > Sockeloberkante)
     te_bed_w=1.0,             # mm, Breite der verlaengerten Hinterkante auf dem Bett (>= 0,8 Mindestauflage + Reserve)
-    # Hohlraum im 45-Grad-Stuetzkegel unter dem Gitterflansch 06B (Masse und Schwerpunkt wie bisher, Daempfer)
-    grille_cavity=dict(wall=2.0, skin=1.6, boss_d=7.6, bridge_max=8.0),
+    # Rev. 11 (Platte 17 zurueckgezogen): der geschlossene Hohlraum im Stuetzkegel unter dem Gitterflansch entfaellt,
+    # Kegel massiv (keine geschlossenen Hohlraeume in Druckteilen). Kabelstrebe: axiale Rippe vom Bett (Trennebene)
+    # bis an die Strebennase, Breite auf dem Bett t_bett, Flanken aus der konvexen Huelle (steiler als 45 Grad)
+    strut_rib=dict(t_bett=1.6),   # mm (4 Bahnen 0,4)
+    # Masse/Schwerpunkt wie bisher (Daempfer, Diffusoreintritt): statt des Hohlraums eine nach hinten OFFENE Tasche im
+    # Stuetzkegel (im Druck oben offen, keine Decke); Kegelwand normal 2,0 mm, Augen um die Gitter-Einsaetze, die
+    # Staenderaugen bleiben voll. Das Schutzgitter 09 (Scheibe Ø180) deckt sie im Einbau ab.
+    grille_pocket=dict(wall=2.0, boss_d=7.6),
+    bore_comp_b=FDM_BORE_COMP_KUENFTIG,   # mm im Ø, Kanalbohrung 06B (D13; 06A freigegeben mit FDM_BORE_COMP)
     # Taschen in der Nabe 06B von hinten (offen nach oben im Druck), zwischen Gewindestangen und Heckkegel-Einsaetzen
     hub_pocket=dict(wall=1.6, gap_rod_deg=16.0, gap_insert_deg=12.0, z_clear=3.0),
     # Nabenstoss: Zentrierhuelse in Senkungen (zentriert 06B auch am Mantel), 3 Gewindestangen M3 von 06A (Einsatz)
@@ -1963,7 +1970,13 @@ PRINT_STUETZEN = {
     29: "Unterseite: Mulde Ø18 x 0,6 und Bohrung Ø10,7 (TPU, Bruecke); freigegeben, nicht geaendert",
     33: "4 Taschen von unten Ø10,2 wie 21: Bruecke ohne Stuetzen, so gedruckt",
     40: "wie 22: 2 Inseln je 9 mm² in 11,5 mm Hoehe (Kastenecken) - vor der Freigabe klaeren (Klaerungsliste B8)",
+    # Rev. 11 (Schichtpruefung 1c): Polsterplatte oben mit waagerechter Unterseite, freie Weite 4,6 mm (Bruecke ca.
+    # 9 mm, TPU), von der Inselpruefung als kurze Bruecke durchgelassen. Teil nicht geaendert: Klaerungsliste D14
+    18: "Polsterplatte oben, Unterseite waagerecht, Bruecke ca. 9 mm in TPU - vor dem Druck klaeren (Klaerungsliste D14)",
 }
+
+# Rev. 11 (nach Platte 17): geschlossene Hohlraeume in Druckteilen nur mit Begruendung (Pruefskript 1c)
+HOHLRAUM_BEGRUENDET = {}
 
 PRINT_SLS = dict(
     bbox_max=(100.0, 100.0, 100.0),

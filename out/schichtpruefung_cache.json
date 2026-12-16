@@ -1,0 +1,2618 @@
+{
+ "01_Einlaufmodul_FDM_PETG_x1.stl": {
+  "key": "bcaabcfcb3017dc0|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 1.5,
+     "flaeche": 2378.5,
+     "weite": 2.8,
+     "lage": [
+      80.5,
+      0.0,
+      1.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "01_Einlaufmodul_FDM_PETG_x1.png"
+  }
+ },
+ "02_Spinner_FDM_PETG_x1.stl": {
+  "key": "2f799938979ccfc6|+Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 52.3,
+     "flaeche": 20.9,
+     "weite": 1.8,
+     "lage": [
+      2.3,
+      0.0,
+      -46.3
+     ],
+     "kritisch": false,
+     "z_bis": 52.5
+    },
+    {
+     "z": 51.9,
+     "flaeche": 21.1,
+     "weite": 0.9,
+     "lage": [
+      -4.3,
+      0.0,
+      -45.9
+     ],
+     "kritisch": false,
+     "z_bis": 52.1
+    },
+    {
+     "z": 51.3,
+     "flaeche": 19.5,
+     "weite": 0.7,
+     "lage": [
+      6.2,
+      0.0,
+      -45.3
+     ],
+     "kritisch": false,
+     "z_bis": 51.7
+    },
+    {
+     "z": 50.9,
+     "flaeche": 6.2,
+     "weite": 0.5,
+     "lage": [
+      -7.2,
+      -0.0,
+      -44.9
+     ],
+     "kritisch": false,
+     "z_bis": 51.1
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "02_Spinner_FDM_PETG_x1.png"
+  }
+ },
+ "03_Laufrad_SLS_PA12_x1.stl": {
+  "key": "34e3e1a1be8e9bba|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|False|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "03_Laufrad_SLS_PA12_x1.png"
+  }
+ },
+ "05_Rotoradapter_SLS_PA12_x1.stl": {
+  "key": "629eb14bb93dd2bd|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|False|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "05_Rotoradapter_SLS_PA12_x1.png"
+  }
+ },
+ "06A_Statorstueck_FDM_PETG_x1.stl": {
+  "key": "c81a8ae971e61111|+Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0), ('Strebe', 13.846153846153847)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 1.9,
+     "flaeche": 0.9,
+     "weite": 4.0,
+     "lage": [
+      78.4,
+      20.0,
+      37.6
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      89.4,
+      0.0,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      45.9,
+      -75.3,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      41.1,
+      75.3,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      -45.9,
+      75.3,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      -45.9,
+      -75.3,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 34.5,
+     "flaeche": 23.1,
+     "weite": 1.9,
+     "lage": [
+      -89.4,
+      -0.0,
+      5.0
+     ],
+     "kritisch": false,
+     "z_bis": 34.5
+    },
+    {
+     "z": 9.1,
+     "flaeche": 17.3,
+     "weite": 1.2,
+     "lage": [
+      79.4,
+      19.5,
+      30.4
+     ],
+     "kritisch": false,
+     "z_bis": 9.1
+    },
+    {
+     "z": 3.1,
+     "flaeche": 446.8,
+     "weite": 0.9,
+     "lage": [
+      79.0,
+      -0.0,
+      36.4
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 18.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      -35.0,
+      -97.1,
+      21.0
+     ],
+     "kritisch": false,
+     "z_bis": 18.5
+    },
+    {
+     "z": 18.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      35.0,
+      -97.1,
+      21.0
+     ],
+     "kritisch": false,
+     "z_bis": 18.5
+    },
+    {
+     "z": 18.1,
+     "flaeche": 1.1,
+     "weite": 0.5,
+     "lage": [
+      79.8,
+      11.9,
+      21.4
+     ],
+     "kritisch": false,
+     "z_bis": 18.1
+    },
+    {
+     "z": 18.1,
+     "flaeche": 1.1,
+     "weite": 0.5,
+     "lage": [
+      76.1,
+      26.5,
+      21.4
+     ],
+     "kritisch": false,
+     "z_bis": 18.1
+    },
+    {
+     "z": 39.3,
+     "flaeche": 2.7,
+     "weite": 0.5,
+     "lage": [
+      21.2,
+      0.0,
+      0.2
+     ],
+     "kritisch": false,
+     "z_bis": 39.3
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "06A_Statorstueck_FDM_PETG_x1.png"
+  }
+ },
+ "06B_Heckstueck_FDM_PETG_x1.stl": {
+  "key": "bceb5b0024f62e41|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0), ('Strebe', 13.846153846153847)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 63.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      35.0,
+      -97.1,
+      103.0
+     ],
+     "kritisch": false,
+     "z_bis": 63.5
+    },
+    {
+     "z": 63.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      -35.0,
+      -97.1,
+      103.0
+     ],
+     "kritisch": false,
+     "z_bis": 63.5
+    },
+    {
+     "z": 71.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      -0.0,
+      -25.2,
+      111.0
+     ],
+     "kritisch": false,
+     "z_bis": 71.5
+    },
+    {
+     "z": 71.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      -21.8,
+      12.6,
+      111.0
+     ],
+     "kritisch": false,
+     "z_bis": 71.5
+    },
+    {
+     "z": 71.5,
+     "flaeche": 5.5,
+     "weite": 0.9,
+     "lage": [
+      22.9,
+      13.2,
+      111.0
+     ],
+     "kritisch": false,
+     "z_bis": 71.5
+    },
+    {
+     "z": 45.9,
+     "flaeche": 20.7,
+     "weite": 0.7,
+     "lage": [
+      45.0,
+      11.6,
+      85.4
+     ],
+     "kritisch": false,
+     "z_bis": 45.9
+    },
+    {
+     "z": 45.9,
+     "flaeche": 20.6,
+     "weite": 0.7,
+     "lage": [
+      52.7,
+      12.4,
+      85.4
+     ],
+     "kritisch": false,
+     "z_bis": 45.9
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "06B_Heckstueck_FDM_PETG_x1.png"
+  }
+ },
+ "06D_Zentrierhuelse_Nabe_FDM_PETG_x1.stl": {
+  "key": "9b789ce3a59c78ff|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "06D_Zentrierhuelse_Nabe_FDM_PETG_x1.png"
+  }
+ },
+ "07_Motoradapter_FDM_PETG_x1.stl": {
+  "key": "19786add2de1a731|+Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "07_Motoradapter_FDM_PETG_x1.png"
+  }
+ },
+ "08_Heckkegel_FDM_PETG_x1.stl": {
+  "key": "504c0f535c537b57|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 70.9,
+     "flaeche": 1.6,
+     "weite": 1.1,
+     "lage": [
+      -0.0,
+      -0.0,
+      64.9
+     ],
+     "kritisch": false,
+     "z_bis": 70.9
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "08_Heckkegel_FDM_PETG_x1.png"
+  }
+ },
+ "09_Schutzgitter_FDM_PETG_x1.stl": {
+  "key": "d1fe4072635c3e44|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "09_Schutzgitter_FDM_PETG_x1.png"
+  }
+ },
+ "10_Pruefring_Gehaeusebohrung_FDM_PETG_x1.stl": {
+  "key": "c6edcbf8e73f1229|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "10_Pruefring_Gehaeusebohrung_FDM_PETG_x1.png"
+  }
+ },
+ "11_Pruefstueck_Flansch_FDM_PETG_x1.stl": {
+  "key": "7c229bd16846c6f7|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "11_Pruefstueck_Flansch_FDM_PETG_x1.png"
+  }
+ },
+ "12_Pruefstueck_Schaufelfuss_SLS_PA12_x1.stl": {
+  "key": "889a80ee8ff4462c|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|False|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "12_Pruefstueck_Schaufelfuss_SLS_PA12_x1.png"
+  }
+ },
+ "13_Pruefstueck_Nabensegment_SLS_PA12_x1.stl": {
+  "key": "bdedc05fb5ccae9e|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|False|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "13_Pruefstueck_Nabensegment_SLS_PA12_x1.png"
+  }
+ },
+ "14_Klemmring_Diffusor_FDM_PETG_x1.stl": {
+  "key": "c7f5d060b99d2bb9|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      86.0,
+      0.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      60.8,
+      -60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      60.8,
+      60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -0.0,
+      -86.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -0.0,
+      86.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -60.8,
+      60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -60.8,
+      -60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -86.0,
+      0.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "14_Klemmring_Diffusor_FDM_PETG_x1.png"
+  }
+ },
+ "15_Klemmring_Ventilator_FDM_PETG_x1.stl": {
+  "key": "0e2602a137091201|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      86.0,
+      0.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      60.8,
+      -60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      60.8,
+      60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -0.0,
+      -86.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -0.0,
+      86.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -60.8,
+      60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -60.8,
+      -60.8,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -86.0,
+      0.0,
+      6.3
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.1,
+     "flaeche": 3.8,
+     "weite": 1.5,
+     "lage": [
+      79.5,
+      32.9,
+      6.1
+     ],
+     "kritisch": false,
+     "z_bis": 6.1
+    },
+    {
+     "z": 6.1,
+     "flaeche": 3.8,
+     "weite": 1.5,
+     "lage": [
+      -79.5,
+      -32.9,
+      6.1
+     ],
+     "kritisch": false,
+     "z_bis": 6.1
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "15_Klemmring_Ventilator_FDM_PETG_x1.png"
+  }
+ },
+ "16_Aderkrone_Diffusor_FDM_TPU68D_x1.stl": {
+  "key": "a1f4582f0a096d51|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 1.5,
+     "flaeche": 2378.5,
+     "weite": 2.8,
+     "lage": [
+      80.5,
+      -0.0,
+      1.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "16_Aderkrone_Diffusor_FDM_TPU68D_x1.png"
+  }
+ },
+ "17_Aderkrone_Ventilator_FDM_TPU68D_x1.stl": {
+  "key": "711ac2f72a11a5f1|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "17_Aderkrone_Ventilator_FDM_TPU68D_x1.png"
+  }
+ },
+ "18_Daempferelement_FDM_TPU68D_x4.stl": {
+  "key": "38aafd9501a637b5|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 47.1,
+     "flaeche": 268.8,
+     "weite": 4.6,
+     "lage": [
+      -9.9,
+      22.1,
+      0.0
+     ],
+     "kritisch": true,
+     "z_bis": 47.1
+    },
+    {
+     "z": 44.1,
+     "flaeche": 51.7,
+     "weite": 2.4,
+     "lage": [
+      -11.0,
+      19.1,
+      9.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.3
+    },
+    {
+     "z": 44.1,
+     "flaeche": 42.8,
+     "weite": 2.4,
+     "lage": [
+      -11.0,
+      19.1,
+      0.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.3
+    },
+    {
+     "z": 44.1,
+     "flaeche": 51.7,
+     "weite": 2.4,
+     "lage": [
+      -11.0,
+      19.1,
+      -9.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.3
+    },
+    {
+     "z": 44.1,
+     "flaeche": 27.5,
+     "weite": 1.8,
+     "lage": [
+      11.0,
+      19.1,
+      0.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.1
+    },
+    {
+     "z": 44.3,
+     "flaeche": 27.1,
+     "weite": 1.8,
+     "lage": [
+      10.5,
+      19.3,
+      9.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.1
+    },
+    {
+     "z": 44.3,
+     "flaeche": 27.1,
+     "weite": 1.8,
+     "lage": [
+      10.5,
+      19.3,
+      -9.0
+     ],
+     "kritisch": false,
+     "z_bis": 46.1
+    },
+    {
+     "z": 3.3,
+     "flaeche": 9.0,
+     "weite": 0.8,
+     "lage": [
+      -8.0,
+      -21.7,
+      9.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 8.9,
+     "weite": 0.8,
+     "lage": [
+      8.0,
+      -21.7,
+      9.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 9.0,
+     "weite": 0.8,
+     "lage": [
+      -8.0,
+      -21.7,
+      -0.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 8.9,
+     "weite": 0.8,
+     "lage": [
+      8.0,
+      -21.7,
+      -0.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 8.9,
+     "weite": 0.8,
+     "lage": [
+      8.0,
+      -21.7,
+      -9.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 3.3,
+     "flaeche": 9.0,
+     "weite": 0.8,
+     "lage": [
+      -8.0,
+      -21.7,
+      -9.0
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    }
+   ],
+   "kritisch": 1,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "18_Daempferelement_FDM_TPU68D_x4.png"
+  }
+ },
+ "19_Zentrierlehre_FDM_PETG_x1.stl": {
+  "key": "0e633b670e2c275b|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "19_Zentrierlehre_FDM_PETG_x1.png"
+  }
+ },
+ "20_Ventilatortraeger_FDM_PETG_x1.stl": {
+  "key": "d8aaf5953f796bee|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      45.0,
+      -101.7,
+      79.0
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      45.0,
+      -101.7,
+      209.0
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -45.0,
+      -101.7,
+      79.0
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 6.3,
+     "flaeche": 8.0,
+     "weite": 2.0,
+     "lage": [
+      -45.0,
+      -101.7,
+      209.0
+     ],
+     "kritisch": false,
+     "z_bis": 6.3
+    },
+    {
+     "z": 3.5,
+     "flaeche": 16.4,
+     "weite": 1.5,
+     "lage": [
+      32.7,
+      -104.5,
+      248.9
+     ],
+     "kritisch": false,
+     "z_bis": 3.5
+    },
+    {
+     "z": 3.5,
+     "flaeche": 16.4,
+     "weite": 1.5,
+     "lage": [
+      32.7,
+      -104.5,
+      170.9
+     ],
+     "kritisch": false,
+     "z_bis": 3.5
+    },
+    {
+     "z": 3.5,
+     "flaeche": 16.4,
+     "weite": 1.5,
+     "lage": [
+      -37.3,
+      -104.5,
+      248.9
+     ],
+     "kritisch": false,
+     "z_bis": 3.5
+    },
+    {
+     "z": 3.5,
+     "flaeche": 16.4,
+     "weite": 1.5,
+     "lage": [
+      -37.3,
+      -104.5,
+      170.9
+     ],
+     "kritisch": false,
+     "z_bis": 3.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "20_Ventilatortraeger_FDM_PETG_x1.png"
+  }
+ },
+ "21_Fussplatte_FDM_PETG_x1.stl": {
+  "key": "5a31f3a5c374db15|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      72.0,
+      -160.5,
+      221.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      72.0,
+      -160.5,
+      34.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      -64.0,
+      -160.5,
+      221.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      -64.0,
+      -160.5,
+      34.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    }
+   ],
+   "kritisch": 4,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "21_Fussplatte_FDM_PETG_x1.png"
+  }
+ },
+ "22_Steuerkasten_FDM_PETG_x1.stl": {
+  "key": "5f9865686eda79dc|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 39.9,
+     "flaeche": 93.2,
+     "weite": 23.7,
+     "lage": [
+      242.3,
+      -126.1,
+      289.0
+     ],
+     "kritisch": true,
+     "z_bis": 39.9
+    },
+    {
+     "z": 68.1,
+     "flaeche": 46.0,
+     "weite": 9.6,
+     "lage": [
+      288.3,
+      -97.9,
+      288.8
+     ],
+     "kritisch": true,
+     "z_bis": 68.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      313.6,
+      -102.9,
+      283.3
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      313.6,
+      -102.9,
+      147.0
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      260.3,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      224.3,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      171.0
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      283.3
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 16.9,
+     "flaeche": 128.5,
+     "weite": 7.7,
+     "lage": [
+      87.9,
+      -149.1,
+      66.8
+     ],
+     "kritisch": true,
+     "z_bis": 16.9
+    },
+    {
+     "z": 16.9,
+     "flaeche": 128.5,
+     "weite": 7.7,
+     "lage": [
+      316.7,
+      -149.1,
+      275.2
+     ],
+     "kritisch": true,
+     "z_bis": 16.9
+    },
+    {
+     "z": 7.7,
+     "flaeche": 18.1,
+     "weite": 6.8,
+     "lage": [
+      84.3,
+      -158.3,
+      142.5
+     ],
+     "kritisch": true,
+     "z_bis": 7.7
+    },
+    {
+     "z": 7.7,
+     "flaeche": 2.7,
+     "weite": 6.8,
+     "lage": [
+      320.2,
+      -158.3,
+      276.7
+     ],
+     "kritisch": true,
+     "z_bis": 7.7
+    },
+    {
+     "z": 23.3,
+     "flaeche": 31.1,
+     "weite": 6.6,
+     "lage": [
+      296.3,
+      -142.7,
+      53.2
+     ],
+     "kritisch": true,
+     "z_bis": 23.3
+    },
+    {
+     "z": 24.3,
+     "flaeche": 29.3,
+     "weite": 6.0,
+     "lage": [
+      85.6,
+      -141.7,
+      56.0
+     ],
+     "kritisch": true,
+     "z_bis": 24.3
+    },
+    {
+     "z": 24.3,
+     "flaeche": 29.3,
+     "weite": 6.0,
+     "lage": [
+      319.0,
+      -141.7,
+      285.9
+     ],
+     "kritisch": true,
+     "z_bis": 24.3
+    },
+    {
+     "z": 36.5,
+     "flaeche": 25.4,
+     "weite": 5.5,
+     "lage": [
+      302.3,
+      -129.5,
+      288.8
+     ],
+     "kritisch": true,
+     "z_bis": 36.5
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      244.3,
+      -158.9,
+      248.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      284.3,
+      -158.9,
+      140.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      241.3,
+      -158.9,
+      94.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 11.5,
+     "flaeche": 8.7,
+     "weite": 2.2,
+     "lage": [
+      315.1,
+      -154.5,
+      287.4
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 8.7,
+     "weite": 2.2,
+     "lage": [
+      89.5,
+      -154.5,
+      54.6
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 12.9,
+     "flaeche": 15.3,
+     "weite": 2.2,
+     "lage": [
+      89.6,
+      -153.1,
+      58.6
+     ],
+     "kritisch": false,
+     "z_bis": 12.9
+    },
+    {
+     "z": 12.9,
+     "flaeche": 15.3,
+     "weite": 2.2,
+     "lage": [
+      315.0,
+      -153.1,
+      283.4
+     ],
+     "kritisch": false,
+     "z_bis": 12.9
+    },
+    {
+     "z": 11.5,
+     "flaeche": 49.0,
+     "weite": 2.0,
+     "lage": [
+      314.7,
+      -154.5,
+      273.6
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 435.2,
+     "weite": 1.8,
+     "lage": [
+      89.7,
+      -154.5,
+      154.5
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 3.1,
+     "flaeche": 24.8,
+     "weite": 1.7,
+     "lage": [
+      178.4,
+      -162.9,
+      88.5
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 3.1,
+     "flaeche": 24.8,
+     "weite": 1.7,
+     "lage": [
+      178.4,
+      -162.9,
+      238.5
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 3.1,
+     "flaeche": 24.8,
+     "weite": 1.7,
+     "lage": [
+      128.4,
+      -162.9,
+      88.5
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 3.1,
+     "flaeche": 24.8,
+     "weite": 1.7,
+     "lage": [
+      128.4,
+      -162.9,
+      238.5
+     ],
+     "kritisch": false,
+     "z_bis": 3.1
+    },
+    {
+     "z": 2.1,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      302.1,
+      -163.9,
+      192.0
+     ],
+     "kritisch": false,
+     "z_bis": 2.1
+    },
+    {
+     "z": 2.1,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      302.1,
+      -163.9,
+      232.0
+     ],
+     "kritisch": false,
+     "z_bis": 2.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      106.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      113.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      120.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      127.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      134.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      141.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      148.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      155.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      162.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      169.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    }
+   ],
+   "kritisch": 17,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "22_Steuerkasten_FDM_PETG_x1.png"
+  }
+ },
+ "23_Kastendeckel_FDM_PETG_x1.stl": {
+  "key": "f5bd8dde7f0f0182|+Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 28.1,
+     "flaeche": 60.6,
+     "weite": 10.5,
+     "lage": [
+      251.3,
+      -114.1,
+      104.0
+     ],
+     "kritisch": true,
+     "z_bis": 28.1
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      311.6,
+      -87.9,
+      283.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      311.6,
+      -87.9,
+      147.0
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      258.1,
+      -87.9,
+      58.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      222.1,
+      -87.9,
+      58.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      88.6,
+      -87.9,
+      58.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      88.6,
+      -87.9,
+      283.5
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    },
+    {
+     "z": 1.9,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      88.6,
+      -87.9,
+      171.0
+     ],
+     "kritisch": false,
+     "z_bis": 1.9
+    }
+   ],
+   "kritisch": 1,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "23_Kastendeckel_FDM_PETG_x1.png"
+  }
+ },
+ "25_Kabelkanal_FDM_PETG_x4.stl": {
+  "key": "4230204e3e3baf7c|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 13.1,
+     "flaeche": 32.0,
+     "weite": 0.8,
+     "lage": [
+      40.0,
+      13.1,
+      15.6
+     ],
+     "kritisch": false,
+     "z_bis": 13.1
+    },
+    {
+     "z": 13.1,
+     "flaeche": 32.0,
+     "weite": 0.8,
+     "lage": [
+      40.0,
+      13.1,
+      -15.6
+     ],
+     "kritisch": false,
+     "z_bis": 13.1
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "25_Kabelkanal_FDM_PETG_x4.png"
+  }
+ },
+ "26_Kabelkanal_Deckel_FDM_PETG_x4.stl": {
+  "key": "9feeca164845e0dd|+Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 4.5,
+     "flaeche": 44.0,
+     "weite": 0.9,
+     "lage": [
+      40.0,
+      12.7,
+      -15.3
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    },
+    {
+     "z": 4.5,
+     "flaeche": 44.0,
+     "weite": 0.9,
+     "lage": [
+      40.0,
+      12.7,
+      15.3
+     ],
+     "kritisch": false,
+     "z_bis": 4.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "26_Kabelkanal_Deckel_FDM_PETG_x4.png"
+  }
+ },
+ "27_Zugentlastung_FDM_PETG_x2.stl": {
+  "key": "ff5a2a6739c30d74|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 9.3,
+     "flaeche": 9.5,
+     "weite": 1.3,
+     "lage": [
+      -3.8,
+      9.3,
+      1.4
+     ],
+     "kritisch": false,
+     "z_bis": 9.5
+    },
+    {
+     "z": 9.3,
+     "flaeche": 9.5,
+     "weite": 1.3,
+     "lage": [
+      3.8,
+      9.3,
+      1.4
+     ],
+     "kritisch": false,
+     "z_bis": 9.5
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "27_Zugentlastung_FDM_PETG_x2.png"
+  }
+ },
+ "28_Beruehrungsschutz_230V_FDM_PETG_x1.stl": {
+  "key": "55939ba7d6738061|+Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 40.5,
+     "flaeche": 86.9,
+     "weite": 10.0,
+     "lage": [
+      263.6,
+      -154.5,
+      232.8
+     ],
+     "kritisch": true,
+     "z_bis": 40.5
+    },
+    {
+     "z": 40.5,
+     "flaeche": 86.9,
+     "weite": 10.0,
+     "lage": [
+      237.6,
+      -154.5,
+      232.8
+     ],
+     "kritisch": true,
+     "z_bis": 40.5
+    }
+   ],
+   "kritisch": 2,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "28_Beruehrungsschutz_230V_FDM_PETG_x1.png"
+  }
+ },
+ "29_Fuss_FDM_TPU68D_x16.stl": {
+  "key": "972dbc745f1c8fd2|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 0.7,
+     "flaeche": 63.2,
+     "weite": 0.7,
+     "lage": [
+      0.0,
+      0.7,
+      0.0
+     ],
+     "kritisch": false,
+     "z_bis": 0.7
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "29_Fuss_FDM_TPU68D_x16.png"
+  }
+ },
+ "30_Pruefteil_C14_Ausschnitt_FDM_PETG_x1.stl": {
+  "key": "0c87a94c2af42597|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "30_Pruefteil_C14_Ausschnitt_FDM_PETG_x1.png"
+  }
+ },
+ "31_Einlaufduese_FDM_PETG_x1.stl": {
+  "key": "7865e5b1116c6f0d|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "31_Einlaufduese_FDM_PETG_x1.png"
+  }
+ },
+ "32_Einlaufgitter_FDM_PETG_x1.stl": {
+  "key": "d1bcd4608a90ff91|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "32_Einlaufgitter_FDM_PETG_x1.png"
+  }
+ },
+ "33_Notaus_Platte_FDM_PETG_x1.stl": {
+  "key": "96d274eee40217a8|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      391.4,
+      -160.5,
+      139.2
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      391.4,
+      -160.5,
+      287.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      333.6,
+      -160.5,
+      287.0
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 5.5,
+     "flaeche": 69.4,
+     "weite": 5.1,
+     "lage": [
+      333.6,
+      -160.5,
+      139.2
+     ],
+     "kritisch": true,
+     "z_bis": 5.5
+    },
+    {
+     "z": 11.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      357.5,
+      -154.9,
+      291.0
+     ],
+     "kritisch": false,
+     "z_bis": 11.1
+    },
+    {
+     "z": 11.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      375.5,
+      -154.9,
+      291.0
+     ],
+     "kritisch": false,
+     "z_bis": 11.1
+    },
+    {
+     "z": 11.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      357.5,
+      -154.9,
+      135.2
+     ],
+     "kritisch": false,
+     "z_bis": 11.1
+    },
+    {
+     "z": 11.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      375.5,
+      -154.9,
+      135.2
+     ],
+     "kritisch": false,
+     "z_bis": 11.1
+    }
+   ],
+   "kritisch": 4,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "33_Notaus_Platte_FDM_PETG_x1.png"
+  }
+ },
+ "34_Anschlussring_FDM_PETG_x1.stl": {
+  "key": "d7be61129284259c|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "34_Anschlussring_FDM_PETG_x1.png"
+  }
+ },
+ "35_Austrittsdiffusor_vorn_FDM_PETG_x1.stl": {
+  "key": "dc05b274d5e93c75|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "35_Austrittsdiffusor_vorn_FDM_PETG_x1.png"
+  }
+ },
+ "36_Austrittsdiffusor_hinten_FDM_PETG_x1.stl": {
+  "key": "e681faa8b3fda946|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "36_Austrittsdiffusor_hinten_FDM_PETG_x1.png"
+  }
+ },
+ "37_Diffusorsattel_vorn_FDM_PETG_x1.stl": {
+  "key": "407d55834420d52b|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 122.7,
+     "flaeche": 13.2,
+     "weite": 1.5,
+     "lage": [
+      -75.2,
+      -40.3,
+      415.0
+     ],
+     "kritisch": false,
+     "z_bis": 122.7
+    },
+    {
+     "z": 122.7,
+     "flaeche": 13.2,
+     "weite": 1.5,
+     "lage": [
+      75.2,
+      -40.3,
+      415.0
+     ],
+     "kritisch": false,
+     "z_bis": 122.7
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "37_Diffusorsattel_vorn_FDM_PETG_x1.png"
+  }
+ },
+ "38_Diffusorsattel_hinten_FDM_PETG_x1.stl": {
+  "key": "07c2a3b4a5951f11|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 114.3,
+     "flaeche": 13.2,
+     "weite": 1.5,
+     "lage": [
+      -89.7,
+      -48.7,
+      603.0
+     ],
+     "kritisch": false,
+     "z_bis": 114.3
+    },
+    {
+     "z": 114.3,
+     "flaeche": 13.2,
+     "weite": 1.5,
+     "lage": [
+      89.7,
+      -48.7,
+      603.0
+     ],
+     "kritisch": false,
+     "z_bis": 114.3
+    }
+   ],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "38_Diffusorsattel_hinten_FDM_PETG_x1.png"
+  }
+ },
+ "39_Unterlegplatte_FDM_PETG_x48.stl": {
+  "key": "3db85370783025e9|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "39_Unterlegplatte_FDM_PETG_x48.png"
+  }
+ },
+ "40_Steuerkasten_24V_FDM_PETG_x1.stl": {
+  "key": "ea632a4c4355469e|-Y|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [
+    {
+     "z": 68.1,
+     "flaeche": 46.0,
+     "weite": 9.6,
+     "lage": [
+      288.3,
+      -97.9,
+      288.8
+     ],
+     "kritisch": true,
+     "z_bis": 68.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      313.6,
+      -102.9,
+      283.3
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      313.6,
+      -102.9,
+      147.0
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      260.3,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      224.3,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      58.7
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 60.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      171.0
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 63.1,
+     "flaeche": 57.8,
+     "weite": 8.0,
+     "lage": [
+      91.0,
+      -102.9,
+      283.3
+     ],
+     "kritisch": true,
+     "z_bis": 63.1
+    },
+    {
+     "z": 16.9,
+     "flaeche": 128.5,
+     "weite": 7.7,
+     "lage": [
+      87.9,
+      -149.1,
+      66.8
+     ],
+     "kritisch": true,
+     "z_bis": 16.9
+    },
+    {
+     "z": 16.9,
+     "flaeche": 128.5,
+     "weite": 7.7,
+     "lage": [
+      316.7,
+      -149.1,
+      275.2
+     ],
+     "kritisch": true,
+     "z_bis": 16.9
+    },
+    {
+     "z": 31.1,
+     "flaeche": 21.0,
+     "weite": 6.9,
+     "lage": [
+      242.3,
+      -134.9,
+      289.2
+     ],
+     "kritisch": true,
+     "z_bis": 31.1
+    },
+    {
+     "z": 7.7,
+     "flaeche": 18.1,
+     "weite": 6.8,
+     "lage": [
+      84.3,
+      -158.3,
+      142.5
+     ],
+     "kritisch": true,
+     "z_bis": 7.7
+    },
+    {
+     "z": 7.7,
+     "flaeche": 2.7,
+     "weite": 6.8,
+     "lage": [
+      320.2,
+      -158.3,
+      276.7
+     ],
+     "kritisch": true,
+     "z_bis": 7.7
+    },
+    {
+     "z": 23.3,
+     "flaeche": 31.1,
+     "weite": 6.6,
+     "lage": [
+      296.3,
+      -142.7,
+      53.2
+     ],
+     "kritisch": true,
+     "z_bis": 23.3
+    },
+    {
+     "z": 24.3,
+     "flaeche": 29.3,
+     "weite": 6.0,
+     "lage": [
+      85.6,
+      -141.7,
+      56.0
+     ],
+     "kritisch": true,
+     "z_bis": 24.3
+    },
+    {
+     "z": 24.3,
+     "flaeche": 29.3,
+     "weite": 6.0,
+     "lage": [
+      319.0,
+      -141.7,
+      285.9
+     ],
+     "kritisch": true,
+     "z_bis": 24.3
+    },
+    {
+     "z": 36.5,
+     "flaeche": 25.4,
+     "weite": 5.5,
+     "lage": [
+      302.3,
+      -129.5,
+      288.8
+     ],
+     "kritisch": true,
+     "z_bis": 36.5
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      164.3,
+      -158.9,
+      248.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      241.3,
+      -158.9,
+      94.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      244.3,
+      -158.9,
+      248.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 7.1,
+     "flaeche": 15.6,
+     "weite": 3.0,
+     "lage": [
+      284.3,
+      -158.9,
+      140.0
+     ],
+     "kritisch": false,
+     "z_bis": 7.1
+    },
+    {
+     "z": 11.5,
+     "flaeche": 8.7,
+     "weite": 2.2,
+     "lage": [
+      315.1,
+      -154.5,
+      287.4
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 8.7,
+     "weite": 2.2,
+     "lage": [
+      89.5,
+      -154.5,
+      54.6
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 12.9,
+     "flaeche": 15.3,
+     "weite": 2.2,
+     "lage": [
+      89.6,
+      -153.1,
+      58.6
+     ],
+     "kritisch": false,
+     "z_bis": 12.9
+    },
+    {
+     "z": 12.9,
+     "flaeche": 15.3,
+     "weite": 2.2,
+     "lage": [
+      315.0,
+      -153.1,
+      283.4
+     ],
+     "kritisch": false,
+     "z_bis": 12.9
+    },
+    {
+     "z": 11.5,
+     "flaeche": 49.0,
+     "weite": 2.0,
+     "lage": [
+      314.7,
+      -154.5,
+      273.6
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 11.5,
+     "flaeche": 435.2,
+     "weite": 1.8,
+     "lage": [
+      89.7,
+      -154.5,
+      154.5
+     ],
+     "kritisch": false,
+     "z_bis": 11.5
+    },
+    {
+     "z": 2.1,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      302.1,
+      -163.9,
+      232.0
+     ],
+     "kritisch": false,
+     "z_bis": 2.1
+    },
+    {
+     "z": 2.1,
+     "flaeche": 13.8,
+     "weite": 1.4,
+     "lage": [
+      302.1,
+      -163.9,
+      192.0
+     ],
+     "kritisch": false,
+     "z_bis": 2.1
+    },
+    {
+     "z": 35.1,
+     "flaeche": 10.5,
+     "weite": 0.9,
+     "lage": [
+      242.3,
+      -130.9,
+      287.7
+     ],
+     "kritisch": false,
+     "z_bis": 35.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      106.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      113.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      120.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      127.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      134.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      141.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      148.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      155.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      162.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    },
+    {
+     "z": 60.1,
+     "flaeche": 0.7,
+     "weite": 0.5,
+     "lage": [
+      169.3,
+      -105.9,
+      288.8
+     ],
+     "kritisch": false,
+     "z_bis": 60.1
+    }
+   ],
+   "kritisch": 17,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "40_Steuerkasten_24V_FDM_PETG_x1.png"
+  }
+ },
+ "41_Warnschild_Berstgefahr_FDM_PETG_x1.stl": {
+  "key": "1c031ee115a21ac9|-Z|[('Schnitt 0', 0.0), ('Schnitt 90', 90.0)]|True|0.4|4.0|5463a277v1",
+  "res": {
+   "zuwachs": [],
+   "kritisch": 0,
+   "hohlraeume": [],
+   "koerper": 1,
+   "png": "41_Warnschild_Berstgefahr_FDM_PETG_x1.png"
+  }
+ }
+}

@@ -318,26 +318,10 @@
   }
  },
  "06B_Heckstueck_FDM_PETG_x1.stl": {
-  "key": "9cf37c1bc85043e6|-Z|0.2|45.0|8.0|v6",
+  "key": "bceb5b0024f62e41|-Z|0.2|45.0|8.0|v6",
   "res": {
    "inseln": [],
    "ueberhaenge": [
-    {
-     "flaeche": 1755.1,
-     "z": [
-      144.9,
-      144.9
-     ],
-     "spannweite": 3.6,
-     "laenge": 163.5,
-     "neigung": 90.0,
-     "lage": [
-      0.0,
-      -0.0,
-      184.4
-     ],
-     "kritisch": false
-    },
     {
      "flaeche": 263.2,
      "z": [

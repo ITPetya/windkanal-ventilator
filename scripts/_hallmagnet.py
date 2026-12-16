@@ -69,5 +69,25 @@ def rechnung():
     b_mt = 1200.0 / 2.0 * ((h_ + z_) / math.hypot(R_, h_ + z_) - z_ / math.hypot(R_, z_))
     wall = min(r_ring - tasche[0] / 2.0 - RA["lip_id"] / 2.0,
                P.D_HUB / 2.0 - r_ring - tasche[0] / 2.0)
-    return dict(b_mt=b_mt, wall=wall, m_mag=m_mag, r_ring=r_ring, m_rot=m_rot, m_lauf=m_lauf, u_zul=u_zul, var=var, tasche=tasche,
+    # Rev. 11: Abgleich Sensortasche 06A (r_sensor, freigegeben) mit dem Magnetradius in 05 (nur Meldung)
+    dr = abs(P.STATOR["sensor_r"] - r_ring)
+    b_off = feld(R_, h_, z_, dr)
+    b_off_tol = feld(R_, h_, z_, dr + 2 * H["pos_tol_r"])                    # + Lage Tasche 06A und Magnet 05
+    return dict(b_off=b_off, b_off_tol=b_off_tol, dr=dr, r_ring_pos=r_ring, b_mt=b_mt, wall=wall, m_mag=m_mag, r_ring=r_ring, m_rot=m_rot, m_lauf=m_lauf, u_zul=u_zul, var=var, tasche=tasche,
                 gap=gap, r_sensor=P.STATOR["sensor_r"], empf="A")
+
+
+def feld(R_, h_, z_, rho, br=1200.0, n=60):
+    """Axiales Feld (mT) eines axial magnetisierten Zylinders (Radius R_, Hoehe h_) im Abstand z_ vor der Stirn und
+    rho seitlich der Achse: Ladungsmodell (zwei Flaechenladungen +-Br), numerisch integriert. rho = 0 ergibt die
+    geschlossene Formel auf der Achse."""
+    import numpy as np
+    r = (np.arange(n) + 0.5) / n * R_
+    t = (np.arange(4 * n) + 0.5) / (4 * n) * 2 * math.pi
+    rr, tt = np.meshgrid(r, t)
+    dA = (R_ / n) * (2 * math.pi / (4 * n)) * rr
+    dx2 = (rr * np.cos(tt) - rho) ** 2 + (rr * np.sin(tt)) ** 2
+    b = 0.0
+    for zz, sg in ((z_, 1.0), (z_ + h_, -1.0)):
+        b += sg * np.sum(zz / (dx2 + zz ** 2) ** 1.5 * dA)
+    return br / (4 * math.pi) * b

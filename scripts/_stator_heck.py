@@ -15,7 +15,9 @@ Rev. 11: Trennebene z_split (STATOR_TEILUNG) direkt hinter der hintersten Schauf
       Dichtband 5 x 3 in einer Dachnut in 06A. Kein durchgehender Flansch (Masse auf den Daempfern).
   Fuegung Nabe: Zentrierhuelse 06D in je einer Senkung beider Teile (zentriert 06B auch am Mantel), 3 Gewindestangen
       M3 von den Einsaetzen in 06A durch die Nabenwand von 06B, Mutter in einer Senkung der Nabenrueckseite.
-  06B: Hohlraum im Stuetzkegel unter dem Gitterflansch, Taschen in der Nabe von hinten (Masse/Schwerpunkt).
+  06B: Taschen in der Nabe von hinten (Masse/Schwerpunkt, oben offen). Rev. 11 nach Platte 17: Stuetzkegel massiv
+      (der geschlossene Hohlraum entfaellt), Kabelstrebe mit axialer Rippe bis aufs Bett, Kanalbohrung mit dem
+      Schrumpfvorhalt 0,25 (06A bleibt 0,15: Stufe 0,05 mm nach aussen in Stroemungsrichtung).
 
 Koordinaten wie bisher: z = 0 = Stirnflaeche zum Einlaufmodul, Stroemung +Z.
 """
@@ -44,7 +46,8 @@ Z0 = A["stator_offset"]
 L = A["stator_heck_len"]
 R_HUB = ST["hub_od"] / 2.0
 R_BORE = ST["hub_bore"] / 2.0
-R_SHELL = P.bore_r_cad(P.DUCT_ID / 2.0)    # Rev. 5 Nachtrag: Schrumpfkompensation
+R_SHELL = P.bore_r_cad(P.DUCT_ID / 2.0)    # Rev. 5 Nachtrag: Schrumpfkompensation (06A, freigegeben)
+R_SHELL_B = P.DUCT_ID / 2.0 + P.STATOR_TEILUNG["bore_comp_b"] / 2.0   # Rev. 11 D13: 06B mit Vorhalt 0,25
 RO = P.SHELL_OD / 2.0
 Z_HUB_FRONT = A["stator_hub_front"] - Z0
 Z_HUB_REAR = A["stator_hub_rear"] - Z0
@@ -154,9 +157,10 @@ def te_ext_len():
     return out
 
 
-def strut_profile_pts(wedge=True):
+def strut_profile_pts(wedge=True, rib=False):
     """Kabelstrebe: symmetrisches Profil; Rev. 11 (06B, Nase unten) mit 45-Grad-Keil vor der runden Nase:
-    konvexe Huelle aus Profil und Spitze (0, z_a), z_a so, dass beide Keilflanken genau 45 Grad haben."""
+    konvexe Huelle aus Profil und Spitze (0, z_a), z_a so, dass beide Keilflanken genau 45 Grad haben.
+    rib=True (nach Platte 17): dazu die Rippe bis aufs Bett - konvexe Huelle mit (+-t_bett/2, Trennebene - 0,5)."""
     from params import profil
     from scipy.spatial import ConvexHull
     pts = np.array(profil.stacked_section(ST["strut_chord"], 0.0, 0.0, ST["strut_t_over_c"], P.STATOR_T_TE, 120))
@@ -164,16 +168,19 @@ def strut_profile_pts(wedge=True):
         return pts
     z_a = float(np.min(pts[:, 1] - np.abs(pts[:, 0])))
     allp = np.vstack([pts, [[0.0, z_a]]])
+    if rib:
+        tb, zb = TT["strut_rib"]["t_bett"] / 2.0, ZS - Z_STRUT - 0.5
+        allp = np.vstack([allp, [[-tb, zb], [tb, zb]]])
     h = ConvexHull(allp)
     return allp[h.vertices]
 
 
-def strut_solid(wedge=True):
-    pts = strut_profile_pts(wedge)
+def strut_solid(wedge=True, rib=False, r_shell=None):
+    pts = strut_profile_pts(wedge, rib)
     a = math.radians(STRUT_ANGLE)
     u = (math.cos(a), math.sin(a), 0.0)
     t = (-math.sin(a), math.cos(a), 0.0)
-    r0, r1 = R_HUB - 1.0, R_SHELL + 1.0
+    r0, r1 = R_HUB - 1.0, (R_SHELL if r_shell is None else r_shell) + 1.0
     pl = cq.Plane(origin=(r0 * u[0], r0 * u[1], Z_STRUT), xDir=t, normal=u)
     return cq.Workplane(pl).polyline([tuple(p) for p in pts]).close().extrude(r1 - r0)
 
@@ -483,40 +490,38 @@ def housing_b():
     rg = GM["outer_d"] / 2.0
     t_rear = SH["rear_flange_t"]
     pts = [
-        (R_SHELL, ZS), (R_F, ZS), (R_F, ZS + TT["t_land_b"]), (RO, ZS + TT["t_land_b"]),
-        (RO, L - t_rear - (rg - RO)), (rg, L - t_rear),   # 45-Grad-Stuetzkegel unter dem Gitterflansch
-        (rg, L), (R_SHELL, L),
+        (R_SHELL_B, ZS), (R_F, ZS), (R_F, ZS + TT["t_land_b"]), (RO, ZS + TT["t_land_b"]),
+        (RO, L - t_rear - (rg - RO)), (rg, L - t_rear),   # 45-Grad-Stuetzkegel unter dem Gitterflansch (massiv)
+        (rg, L), (R_SHELL_B, L),
     ]
     model = revolve_profile(pts).union(joint_bosses(+1))
-    model = model.cut(grille_cavity())
+    model = model.cut(grille_pocket())
     model = model.cut(cq.Workplane("XY").workplane(offset=L - FAST["insert_blind_depth"])
                       .pushPoints(bolt_circle_positions(GM["n_bolts"], GM["pcd"]))
                       .circle(FAST["insert_hole_d"] / 2.0).extrude(FAST["insert_blind_depth"] + 1))
     return model
 
 
-def grille_cavity_profile():
-    """Rev. 11: geschlossener Hohlraum im 45-Grad-Stuetzkegel unter dem Gitterflansch (Masse/Schwerpunkt).
-    Kegelwand GC.wall (normal), Decke steigt unter 45 Grad nach innen, oben flache Bruecke <= GC.bridge_max,
-    Deckhaut GC.skin unter der Gitterauflage. Gibt (Profilpunkte, Brueckenbreite) zurueck."""
-    GC = TT["grille_cavity"]
+def grille_pocket_profile():
+    """Rev. 11 (nach Platte 17): Tasche im 45-Grad-Stuetzkegel unter dem Gitterflansch, nach hinten offen (im Druck
+    oben, keine Decke, kein geschlossener Hohlraum). Innen der Mantel (senkrecht), aussen die Kegelwand (Wand normal
+    GP.wall, Innenseite steigt unter 45 Grad nach aussen), oben offen bis zur Gitterauflage."""
+    GP = TT["grille_pocket"]
     rg = GM["outer_d"] / 2.0
     t_rear = SH["rear_flange_t"]
-    o = GC["wall"] * math.sqrt(2.0)
-    rb = rg - o                                   # Kegelwand trifft die Flanschunterseite
-    z_top = L - GC["skin"]
-    rc = rb - (z_top - (L - t_rear))              # Ende der 45-Grad-Decke
-    pts = [(RO, L - t_rear - (rg - RO) + o), (rb, L - t_rear), (rc, z_top), (RO, z_top)]
-    return pts, rc - RO
+    o = GP["wall"] * math.sqrt(2.0)
+    rb = rg - o
+    z0 = L - t_rear - (rg - RO) + o
+    return [(RO, z0), (rb, L - t_rear), (rb, L + 1.0), (RO, L + 1.0)], rg - rb
 
 
-def grille_cavity():
-    GC = TT["grille_cavity"]
-    pts, _ = grille_cavity_profile()
+def grille_pocket():
+    GP = TT["grille_pocket"]
+    pts, _ = grille_pocket_profile()
     cav = revolve_profile(pts)
     bosses = (cq.Workplane("XY").workplane(offset=L - 30.0)
               .pushPoints(bolt_circle_positions(GM["n_bolts"], GM["pcd"]))
-              .circle(GC["boss_d"] / 2.0).extrude(31.0))
+              .circle(GP["boss_d"] / 2.0).extrude(31.0))
     return cav.cut(bosses).cut(lugs(("rear",), flip_rear=True))
 
 
@@ -557,7 +562,7 @@ def hub_b_pockets():
 def build_b():
     model = housing_b().union(hub_b().cut(hub_b_pockets())).union(lugs(("front", "rear"), flip_rear=True))
     model = model.union(adxl_pad()).union(adxl_rib_b())
-    model = model.union(strut_solid(True))
+    model = model.union(strut_solid(True, rib=True, r_shell=R_SHELL_B))
     model = model.intersect(_half(+1))
     model = model.cut(strut_channel())
     model = model.union(scoops()).cut(scoop_channels())
@@ -628,10 +633,51 @@ def rechnung():
     a_hub = math.pi * (R_HUB ** 2 - TT["sleeve_cb_r"] ** 2) - P.KUEHLUNG["scoop_count"] * P.KUEHLUNG["port_w"] * 6.0
     sig_hub = TT["rod_n"] * f_v0 / a_hub
     eng = TT["screw_len"] - TT["t_b"]
-    return dict(m_d=m_d, m_max=m_max, kt=kt, f_ax=f_ax, f_ax_max=f_ax_max, a_ring=a_ring,
+    rib = strut_rib_verlust()
+    return dict(rib=rib, stufe_comp=R_SHELL_B - R_SHELL, m_d=m_d, m_max=m_max, kt=kt, f_ax=f_ax, f_ax_max=f_ax_max, a_ring=a_ring,
                 e_shell=e_shell, e_shell_rss=e_shell_rss, e_hub=e_hub, play=play, mismatch=mismatch,
                 x=x, u=u, re_x=re_x, delta=delta, f_v0=f_v0, f_v=f_v, f_vs=f_vs, t_shell=t_shell, t_hub=t_hub,
                 s_shell=t_shell / m_max, s_hub=t_hub / m_max, f_seal=f_seal, f_seal_per=f_seal / TT["n_bolts"],
                 s_aus=TT["f_aus_n"] / f_v0, f_shear_rod=f_shear_rod, tau_rod=tau_rod, p_loch=p_lochl,
                 sig_hub=sig_hub, a_hub=a_hub, eng=eng, rod_len=rod_len(), omega=om_d,
                 seal=DN.dichtwirkung(TT["t_land_a"], roof=True, offset=P.SEAL_DACH["band_offset"]))
+
+
+def strut_rib_lage():
+    """Rippe in Drucklage: Hoehe (Trennebene bis Strebennase), Breite auf dem Bett, steilste Flanke (Grad gegen die
+    Waagerechte), Strebennase mit Keil ab Trennebene."""
+    q = strut_profile_pts(True, False)
+    r = strut_profile_pts(True, True)
+    z_nase = float(np.min(q[:, 1])) + Z_STRUT - ZS
+    h = r[np.argsort(r[:, 1])]
+    # Flanken der Huelle: Kanten zwischen aufeinanderfolgenden Huellpunkten mit Steigung
+    from scipy.spatial import ConvexHull
+    hull = ConvexHull(r)
+    angs = []
+    for a, b in hull.simplices:
+        dx, dz = abs(r[a, 0] - r[b, 0]), abs(r[a, 1] - r[b, 1])
+        if dx < 1e-9 or dz < 1e-6 or min(r[a, 1], r[b, 1]) > np.min(q[:, 1]) + 1.0:
+            continue                       # senkrecht, Bettkante oder nicht im Rippenbereich
+        angs.append(math.degrees(math.atan2(dz, dx)))
+    del h
+    return dict(z_nase=z_nase, t_bett=TT["strut_rib"]["t_bett"], flanke_min=min(angs) if angs else 90.0)
+
+
+def strut_rib_verlust():
+    """Verblockung/Verlust der Rippe hinter dem Leitrad (Abschaetzung): stumpfe Vorderkante t_bett x Kanalhoehe
+    (c_w 1,0) + Reibung der zusaetzlichen Flanken (c_f 0,005), bezogen auf den Ringquerschnitt; Staudruck mit der
+    mittleren Axialgeschwindigkeit hinter dem Leitrad (drallfrei)."""
+    lg = strut_rib_lage()
+    h = (R_SHELL_B - R_HUB) / 1000.0
+    a_ring = math.pi * ((R_SHELL_B / 1000.0) ** 2 - (R_HUB / 1000.0) ** 2)
+    ca = P.Q_DESIGN / a_ring
+    q = 0.5 * P.RHO_LUFT * ca ** 2
+    a_front = lg["t_bett"] / 1000.0 * h
+    a_wet = 2.0 * lg["z_nase"] / 1000.0 * h
+    f = (1.0 * a_front + 0.005 * a_wet) * q
+    dp = f / a_ring
+    t_max = ST["strut_chord"] * ST["strut_t_over_c"]
+    return dict(z_nase=lg["z_nase"], t_bett=lg["t_bett"], flanke_min=lg["flanke_min"], ca=ca, q=q,
+                blockage_rib=lg["t_bett"] / (2 * math.pi * (R_HUB + R_SHELL_B) / 2.0),
+                blockage_strut=t_max / (2 * math.pi * (R_HUB + R_SHELL_B) / 2.0),
+                dp=dp, dp_rel=dp / P.DP_T_DESIGN)

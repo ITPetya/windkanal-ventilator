@@ -662,6 +662,11 @@ Netzteil steht auf **230 V**, und das **Laufrad ist abgenommen**.
       Festigkeit (Gasgrenze, Durchgehen 8448 1/min), Unwucht, Eigenfrequenzen,
       Spitzenspiel mit SLS-Toleranz und Kriechen, Containment (Berechnungen
       Kap. 18, Bericht 24). Nichts bestellt.
+- [x] Rev. 11: Platte 17 (06B) zurueckgezogen und 06B ueberarbeitet: Stuetzkegel ohne
+      Hohlraum (Tasche nach hinten offen), Kabelstrebe auf axialer Rippe ab dem Bett, Kanalbohrung mit
+      Vorhalt 0,25 (D13). Neue **Schichtpruefung** (0,2 mm, Zuwachs <= 0,4 mm/Schicht)
+      und **Hohlraumsuche** fuer alle Druckteile, Schnittbilder in `out/schnitte/`
+      (Pruefskript 1c; Fundstellen D14). Hall-Tasche 06A gegen Magnetradius 05 geprueft.
 - [x] Rev. 11 Zusatz: D3 (2 Magnete Ø2 x 2 gegenueber in 05, gleicher Pol nach
       aussen, 2 Impulse/U - Firmware: einstellbar), D8 (7,0 mm), D9 (Zugang nur
       zerlegt) umgesetzt. Bohrung 01 gemessen (149,8 / 150,0 / 149,9):

@@ -1613,6 +1613,36 @@ def build(R):
                   fuss="Insel: Flaeche einer Schicht ohne Ueberdeckung mit der Schicht darunter (beginnt in der Luft). "
                        "Ueberhang: Unterseite flacher als 45 Grad, nicht auf dem Bett; Spannweite = groesster Inkreis "
                        "der Draufsicht. Kurz: Scheitel waagerechter Bohrungen, Bruecken ueber Senkungen/Nuten bis 8 mm.")
+    sch = R.get("schichten", {})
+    if sch:
+        k.tabelle("Schichtschnitte alle 0,2 mm und geschlossene Hohlraeume (Pruefskript 1c, alle Druckteile)",
+                  ["Nr", "Teil", "Status", "Zuwachs > 0,4 / kritisch", "groesste freie Weite", "Hohlraeume"],
+                  [[n, d.get("png", "").split("_")[1] if d.get("png") else "", d["status"][:12],
+                    f"{len(d['zuwachs'])} / {d['kritisch']}",
+                    f(max((z['weite'] for z in d["zuwachs"]), default=0.0), 1) + " mm",
+                    ", ".join(f"{f(h['volumen'] / 1000, 1)} cm³" for h in d["hohlraeume"]) or "-"] for n, d in sch.items()],
+                  fuss="Neues Material ausserhalb der um 0,4 mm erweiterten Schicht darunter; freie Weite = groesster "
+                       "Abstand zur tragenden Schicht, kritisch > 4 mm (Bruecke 8 mm). Hohlraum = Volumenkoerper mit mehr als "
+                       "einer Huelle. Freigegebene und gedruckte Teile werden nur gemeldet. Schnittbilder: out/schnitte/.")
+    rb_ = rc["rib"]
+    k.nachweis("Kabelstrebe 06B auf dem Bett, Verblockung hinter dem Leitrad",
+               "Platte 17 wurde zurueckgezogen: Die Strebenunterseite lag fast waagerecht 12-16 mm ueber dem Bett und war "
+               "nur an Nabe und Mantel (46 mm auseinander) getragen. Wie viel kostet eine Rippe bis aufs Bett?") \
+        .g('h_"R"', rb_["z_nase"], "mm", "Trennebene bis Strebennase (mit 45-Grad-Keil)", 1) \
+        .g('t_"Bett"', rb_["t_bett"], "mm", "4 Bahnen", 1) \
+        .g('c_a', rb_["ca"], "m/s", "Q / Ringflaeche hinter dem Leitrad", 1) \
+        .g('c_w', 1.0, "", "stumpfe Vorderkante", 1, annahme=("Widerstandsbeiwert der stumpfen Rippenvorderkante 1,0, Reibung c_f 0,005",
+                                                                "ebene Platte quer angestroemt; vorsichtig", None)) \
+        .such("Druckverlust der Rippe") \
+        .formel('Delta p = (c_w t_"Bett" h + c_f 2 h_"R" h) q / A_"Ring"', "Eck") \
+        .erg(f'Delta p = {v(rb_["dp"], 1, "Pa")} = {v(rb_["dp_rel"] * 100, 1)} % "von" Delta p_t') \
+        .bew("<= 1 % des Auslegungsdrucks", rb_["dp_rel"] <= 0.01,
+             f"Die Rippe ist duenner als die Strebe ({f(rb_['blockage_rib'] * 100, 1)} % gegen {f(rb_['blockage_strut'] * 100, 1)} % "
+             f"des Umfangs) und liegt mittig zwischen zwei Leitschaufeln: Die groesste Verblockung bleibt die der Strebe. "
+             f"Flanken {f(rb_['flanke_min'], 0)} Grad (steiler als 45). Kabelkanal unveraendert. Der Stuetzkegel unter dem "
+             f"Gitterflansch hat statt des Hohlraums eine nach hinten offene Tasche (kein geschlossener Hohlraum). Kanalbohrung 06B mit Vorhalt 0,25 (D13): Stufe "
+             f"zu 06A +{f(rc['stufe_comp'], 2)} mm (nach aussen), zum Gitter 09 -{f(rc['stufe_comp'], 2)} mm, gegen "
+             f"{f(rc['delta'], 1)} mm Grenzschicht vernachlaessigbar.")
     k.nachweis("Lage der Trennebene", "Wo endet die hinterste Schaufel, und wie lang wird die Verlaengerung?") \
         .g('z_"HK,max"', SHT.ZS - min(SHT.te_ext_len()), "mm", "Profilschnitte, ab Stator-Stirn", 2) \
         .g('z_"T"', SHT.ZS, "mm", "params.STATOR_TEILUNG", 1) \

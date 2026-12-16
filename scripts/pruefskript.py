@@ -360,6 +360,12 @@ def rev10_nachtrag(check):
           and HMp["anzahl"] == 2 and HMp["impulse_je_u"] == HMp["anzahl"],
           f"(U {A['u_ges']:.2f} g mm = {A['anteil_g63']*100:.1f} %; Tasche Ø{h['tasche'][0]:.1f} x {h['tasche'][1]:.1f}, "
           f"Wand {h['wall']:.2f} mm; Feld ca. {h['b_mt']:.0f} mT bei {h['gap'] + 0.5:.1f} mm)")
+    check("Rev. 11 Abgleich Hall-Tasche 06A (freigegeben, nur gemeldet) mit dem Magnetradius 05: Feld am Sensor mit "
+          "radialem Versatz und Lagetoleranz (2 x 0,15 mm) >= 2 x Schaltpunkt",
+          h["b_off_tol"] >= 2 * HMp["sensor_bop_mt"],
+          f"(Tasche r {h['r_sensor']:.1f}, Magnete r {h['r_ring_pos']:.1f}: Versatz {h['dr']:.1f} mm; Feld {h['b_mt']:.0f} mT "
+          f"auf der Achse, {h['b_off']:.0f} mT mit Versatz, {h['b_off_tol']:.0f} mT mit Toleranz; Schaltpunkt "
+          f"{HMp['sensor_bop_mt']:.0f} mT)")
     return dict(dichtnut=vr, hall=h)
 
 
@@ -412,7 +418,8 @@ def laufrad_rev11(check):
     check("Rev. 11 Bestellordner bestellung_sls/: STEP 03 und 05 gleich out/parts, Notiz mit PA12, ohne Vapor Smoothing, "
           "ISO 2768-f, Stueckzahl und Spitzendurchmesser",
           all(gleich) and len(gleich) == 2 and "PA12" in nt and "kein Vapor Smoothing" in nt
-          and P.TOLERANCE_CLASS_SLS_SLA in nt and f"Ø{P.LAUFRAD['d_tip']:.2f}" in nt and "nicht bestellt" in nt,
+          and P.TOLERANCE_CLASS_SLS_SLA in nt and f"Ø{P.LAUFRAD['d_tip']:.2f}" in nt
+          and ("nicht bestellt" in nt or "freigegeben am" in nt.lower() or "bestellt am" in nt),
           f"({sum(gleich)}/2 STEP gleich, Notiz {len(nt)} Zeichen)")
     g = P.NABE
     check("Rev. 11 Laufrad Entpulverung: 9 Taschen nach hinten offen, Restwand Bohrung >= 1,5 mm, Haut >= 3 mm",
@@ -462,6 +469,70 @@ def insel_pruefung(check):
     check("Inseln/Ueberhaenge > 8 mm nur bei Teilen mit vorgesehenen Stuetzen (params.PRINT_STUETZEN, "
           "Druckempfehlungen)", not offen,
           f"({', '.join(offen) if offen else 'alle Fundstellen zugeordnet'})")
+    return out
+
+
+def bauteilstatus():
+    """Status je Teilenummer aus docs/Bauteilstatus.md (erste Tabelle mit Nr | Bauteil | Status)."""
+    st = {}
+    for line in (ROOT_DIR / "docs" / "Bauteilstatus.md").read_text(encoding="utf-8").splitlines():
+        c = [x.strip() for x in line.split("|")]
+        if len(c) > 4 and c[1] and c[1][0].isdigit() and c[1] not in st:
+            st[c[1]] = c[3].lower()
+    return st
+
+
+def schicht_pruefung(check):
+    """Rev. 11 (nach Platte 17): Schichtschnitte alle 0,2 mm (Zuwachs <= 0,4 mm je Schicht), geschlossene
+    Hohlraeume (mehr als eine Huelle) und Schnittbilder (out/schnitte/) fuer alle Druckteile (scripts/_schichten.py).
+    Freigegebene und gedruckte Teile: Fundstellen nur melden."""
+    from scripts import _schichten as SS
+    from scripts._geom_utils import part_filename_stem
+    print("\n" + "=" * 78)
+    print(f"1c) SCHICHTSCHNITTE ALLE {SS.H_LAYER:.1f} mm (ZUWACHS <= {SS.ZUWACHS:.1f} mm/SCHICHT), GESCHLOSSENE "
+          "HOHLRAEUME, SCHNITTBILDER (scripts/_schichten.py, out/schnitte/)")
+    print("=" * 78)
+    status = bauteilstatus()
+    extra = {"06A": 180.0 / P.Z_STATOR, "06B": 180.0 / P.Z_STATOR}
+    out = {}
+    for part in P.PARTS:
+        if part["process"] not in ("FDM", "SLS", "SLA"):
+            continue
+        nr = P.nr_txt(part["nr"])
+        stem = part_filename_stem(part)
+        stl, stp = ROOT_DIR / "out" / "parts" / f"{stem}.stl", ROOT_DIR / "out" / "parts" / f"{stem}.step"
+        if not (stl.exists() and stp.exists()):
+            continue
+        win = [("Schnitt 0", 0.0), ("Schnitt 90", 90.0)] + ([("Strebe", extra[nr])] if nr in extra else [])
+        fdm = part["process"] == "FDM"
+        r = SS.pruefe_cached(stl, stp, P.PRINT_ORIENT.get(part["nr"]) if fdm else "-Z", f"{nr} {part['name']}", win, fdm)
+        stt = status.get(nr, "?")
+        fest = stt.startswith("freigegeben") or stt.startswith("gedruckt") or stt.startswith("geliefert")
+        krit = [f for f in r["zuwachs"] if f["kritisch"]]
+        print(f"  {nr:>3s} {part['name']:28s} {part['process']:3s} {stt[:12]:12s} Zuwachs-Fundstellen "
+              f"{len(r['zuwachs']):3d} (kritisch {len(krit)}), Hohlraeume {len(r['hohlraeume'])}, Koerper {r['koerper']}"
+              + ("  [nur melden]" if fest and (krit or r["hohlraeume"] or r["koerper"] != 1) else ""))
+        for f in krit[:6]:
+            print(f"        ZUWACHS freie Weite {f['weite']:.1f} mm, {f['flaeche']:.0f} mm², Hoehe {f['z']:.1f}-"
+                  f"{f['z_bis']:.1f}, bei {f['lage']} (Teilkoordinaten)")
+        if len(krit) > 6:
+            print(f"        ... {len(krit) - 6} weitere")
+        for h in r["hohlraeume"]:
+            print(f"        HOHLRAUM {h['volumen']:.0f} mm³ bei {h['lage']}, Huelle {h['bbox']}")
+        out[nr] = dict(r, status=stt, fest=fest, erlaubt=P.PRINT_STUETZEN.get(part["nr"]),
+                       begruendet=P.HOHLRAUM_BEGRUENDET.get(part["nr"]))
+    offen = [k for k, v in out.items() if not v["fest"] and (
+        (v["kritisch"] and not v["erlaubt"]) or (v["hohlraeume"] and not v["begruendet"]) or v["koerper"] != 1)]
+    check("Schichtschnitte und Hohlraeume: Teile in Bearbeitung ohne kritischen Zuwachs (> 0,4 mm je Schicht mit "
+          f"freier Weite > {SS.WEITE_OK:.0f} mm), ohne geschlossene Hohlraeume, ein Koerper; freigegebene/gedruckte "
+          "Teile nur gemeldet", not offen,
+          f"({', '.join(offen) if offen else 'keine offenen Fundstellen'}; gemeldet: "
+          + (", ".join(f"{k} ({v['kritisch']} krit., {len(v['hohlraeume'])} Hohlr.)" for k, v in out.items()
+                       if v["fest"] and (v["kritisch"] or v["hohlraeume"] or v["koerper"] != 1)) or "keine") + ")")
+    b = out.get("06B")
+    check("Rev. 11 06B nach Platte 17: kein Hohlraum im Stuetzkegel, Kabelstrebe steht auf dem Bett (kein "
+          "kritischer Zuwachs), ein Koerper", b is not None and not b["hohlraeume"] and b["kritisch"] == 0
+          and b["koerper"] == 1, f"({b['kritisch'] if b else '-'} kritisch, {len(b['hohlraeume']) if b else '-'} Hohlraeume)")
     return out
 
 
@@ -535,12 +606,29 @@ def rev11_teilung(check, solids):
           rc["s_shell"] >= 2 and rc["s_hub"] >= 2 and rc["s_aus"] >= 1.25,
           f"(M_max {rc['m_max']:.2f} Nm; Mantel {rc['t_shell']:.1f} Nm S {rc['s_shell']:.0f}; Nabe {rc['t_hub']:.2f} Nm "
           f"S {rc['s_hub']:.1f}; F_V {rc['f_v0']:.0f} N / Auszug {TT['f_aus_n']:.0f} N)")
-    _cav, _br = SH.grille_cavity_profile()
-    GC_ = TT["grille_cavity"]
-    check("Rev. 11 Hohlraum im Stuetzkegel 06B: Bruecke unter der Deckhaut <= 8 mm, Wand und Deckhaut >= 1,6 mm "
-          "(4 Bahnen/Schichten), Augen um die Gitter-Einsaetze", _br <= GC_["bridge_max"] and GC_["wall"] >= 1.6
-          and GC_["skin"] >= 1.6 and GC_["boss_d"] >= P.FASTENER_M3["insert_hole_d"] + 2 * 1.6,
-          f"(Bruecke {_br:.1f} mm, Wand {GC_['wall']:.1f}, Haut {GC_['skin']:.1f}, Auge Ø{GC_['boss_d']:.1f})")
+    _pp, _rim = SH.grille_pocket_profile()
+    GP_ = TT["grille_pocket"]
+    check("Rev. 11 06B Tasche im Stuetzkegel nach hinten offen (keine Decke, kein Hohlraum): Kegelwand >= 1,6 mm, "
+          "Rand an der Gitterauflage >= 2,4 mm, Augen um die Gitter-Einsaetze >= Einsatz + 2 x 1,6",
+          GP_["wall"] >= 1.6 and _rim >= 2.4 and GP_["boss_d"] >= P.FASTENER_M3["insert_hole_d"] + 2 * 1.6
+          and _pp[2][1] > SH.L,
+          f"(Wand {GP_['wall']:.1f} mm, Rand {_rim:.2f} mm, Auge Ø{GP_['boss_d']:.1f}; Tasche ab z {_pp[0][1]:.1f} bis "
+          f"zur Rueckseite z {SH.L:.1f} offen)")
+    rb_ = rc["rib"]
+    check("Rev. 11 06B Kabelstrebe: axiale Rippe ab Trennebene (Bett) bis zur Strebennase, Breite auf dem Bett "
+          ">= 4 Bahnen, Flanken steiler als 45 Grad; Kabelkanal bleibt; Verlust hinter dem Leitrad <= 1 % Druck",
+          rb_["t_bett"] >= 4 * P.PRINT_FDM["nozzle_d"] - 1e-9 and rb_["flanke_min"] >= 45.0 and rb_["dp_rel"] <= 0.01
+          and P.STATOR["strut_channel_w"] < P.STATOR["strut_chord"] * P.STATOR["strut_t_over_c"] - 2 * 1.6,
+          f"(Rippe {rb_['z_nase']:.1f} mm hoch, {rb_['t_bett']:.1f} mm auf dem Bett, Flanke >= {rb_['flanke_min']:.0f} Grad; "
+          f"Verblockung Rippe {rb_['blockage_rib'] * 100:.1f} % / Strebe {rb_['blockage_strut'] * 100:.1f} % des Umfangs; "
+          f"Delta p ca. {rb_['dp']:.1f} Pa = {rb_['dp_rel'] * 100:.1f} %)")
+    r09 = P.bore_r_cad(P.DUCT_ID / 2.0)          # Schutzgitter 09 (gedruckt) hinter 06B, Vorhalt 0,15
+    check("Rev. 11 D13: Kanalbohrung 06B mit Schrumpfvorhalt 0,25 mm, 06A und 09 bleiben 0,15: Stufe 06A/06B nach "
+          "aussen (Rueckwaertsstufe), am Austritt zu 09 Vorwaertsstufe; beide << 1/10 Grenzschicht",
+          0.0 <= rc["stufe_comp"] <= rc["delta"] / 10.0 and SH.R_SHELL_B - r09 <= rc["delta"] / 10.0
+          and abs(SH.R_SHELL_B - P.DUCT_ID / 2 - P.FDM_BORE_COMP_KUENFTIG / 2) < 1e-9,
+          f"(R 06A {SH.R_SHELL:.3f} / 06B {SH.R_SHELL_B:.3f} / 09 {r09:.3f} mm CAD: Stufe 06A->06B +{rc['stufe_comp']:.3f}, "
+          f"06B->09 -{SH.R_SHELL_B - r09:.3f} mm; Grenzschicht {rc['delta']:.1f} mm)")
     g = SH.adxl_geom()
     import cadquery as _cq
     bl, bw = P.SENSORS["adxl_board"]
@@ -641,6 +729,7 @@ def main():
               g.get("le_flat") and g.get("foot_h", 0) >= 0.6 and g["slat_t"] >= FD["min_bed_width"],
               f"(Dicke {g['slat_t']} / Speiche {g['spoke_t']} mm)")
     insel = insel_pruefung(check)
+    schichten = schicht_pruefung(check)
 
     _, info = asm_mod.main()
     parts = info["parts"]
@@ -1510,7 +1599,7 @@ def main():
                                                        "static", "steps", "sag", "share_front", "stab",
                                                        "coupling_mass", "sockel", "manschette",
                                                        "manschette_up", "diffusor")},
-                        austritt=rev7, insel=insel, teilung=rev11,
+                        austritt=rev7, insel=insel, schichten=schichten, teilung=rev11,
                         schwingung_konst=dict(f_rot=SW.F_ROT, f_target=SW.F_TARGET, mu=SW.MU_FLOOR,
                                               thrust_n=SW.THRUST_N),
                         explosion=dict(n_samples=explosion_result["n_samples"], n_bool=explosion_result["n_bool"],
