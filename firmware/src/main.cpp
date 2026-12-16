@@ -15,6 +15,7 @@
 // Regeltakt damit nicht verzoegern.
 // =====================================================================
 #include <Arduino.h>
+#include <esp_heap_caps.h>
 
 #include "App.h"
 #include "Console.h"
@@ -116,8 +117,10 @@ void printStatus() {
     Serial.print(F(")  "));
   }
   if (f.temperature) Serial.printf("%4.1fC  ", static_cast<double>(s.temp_c));
-  Serial.printf("%s%s\n", st.fault.active() ? faultText(st.fault.code) : "-",
-                g_app.sensors().simulating() ? "  [SIMULATION]" : "");
+  Serial.printf("%s%s  Heap %u/%u kB\n", st.fault.active() ? faultText(st.fault.code) : "-",
+                g_app.sensors().simulating() ? "  [SIMULATION]" : "",
+                static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_8BIT) / 1024),
+                static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) / 1024));
 }
 
 /// Status ausgeben, aber hoechstens einmal je Sekunde.

@@ -283,7 +283,9 @@ void WebServerApp::loop() {
   pushTelemetry();
   pushEvents();
   // Abgemeldete Clients aufraeumen
-  if (ws_ != nullptr) ws_->cleanupClients();
+  // Hoechstens 3 Verbindungen: Nach einem Neuladen der Seite bleibt die
+  // alte Verbindung sonst stehen, bis TCP sie aufgibt, und sammelt Daten.
+  if (ws_ != nullptr) ws_->cleanupClients(3);
 }
 
 uint32_t WebServerApp::clients() const {
@@ -1470,7 +1472,7 @@ void WebServerApp::pushTelemetry() {
   const uint32_t now = millis();
   if (now - last_telemetry_ms_ < period) return;
   last_telemetry_ms_ = now;
-  ws_->textAll(telemetryJson().c_str());
+  sendToReadyClients(telemetryJson());
 }
 
 void WebServerApp::pushEvents() {
@@ -1486,7 +1488,21 @@ void WebServerApp::pushEvents() {
   doc["items"] = items;
   std::string out;
   serializeJson(doc, out);
-  ws_->textAll(out.c_str());
+  sendToReadyClients(out);
+}
+
+// Fehler 16.12.2026: textAll() reiht jede Nachricht fuer jeden Client ein
+// (bis 32 je Client, je ca. 2 kB). Ein Client, der nicht abholt - z. B. die
+// alte Seite nach einem Neuladen -, band so bis zu 64 kB, der Speicher lief
+// voll und die Steuerung stuerzte ab. Jetzt bekommt nur, wer seine letzte
+// Nachricht schon abgeholt hat; wer haengt, verpasst Bilder, nicht mehr.
+void WebServerApp::sendToReadyClients(const std::string& msg) {
+  if (ws_ == nullptr) return;
+  for (AsyncWebSocketClient& c : ws_->getClients()) {
+    if (c.status() != WS_CONNECTED) continue;
+    if (c.queueLen() >= 2) continue;
+    c.text(msg.c_str(), msg.size());
+  }
 }
 
 }  // namespace wk

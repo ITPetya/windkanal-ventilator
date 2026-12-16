@@ -102,6 +102,7 @@ class WebServerApp {
 
   void pushTelemetry();
   void pushEvents();
+  void sendToReadyClients(const std::string& msg);
 
   // Angemeldete WebSocket-Clients. Die Anmeldung laeuft ueber die erste
   // Nachricht ({"t":"auth","token":"..."}), nicht ueber die Adresse:
