@@ -507,7 +507,7 @@ def schicht_pruefung(check):
         fdm = part["process"] == "FDM"
         r = SS.pruefe_cached(stl, stp, P.PRINT_ORIENT.get(part["nr"]) if fdm else "-Z", f"{nr} {part['name']}", win, fdm)
         stt = status.get(nr, "?")
-        fest = stt.startswith("freigegeben") or stt.startswith("gedruckt") or stt.startswith("geliefert")
+        fest = stt.startswith(("freigegeben", "gedruckt", "geliefert", "bestellt"))
         krit = [f for f in r["zuwachs"] if f["kritisch"]]
         print(f"  {nr:>3s} {part['name']:28s} {part['process']:3s} {stt[:12]:12s} Zuwachs-Fundstellen "
               f"{len(r['zuwachs']):3d} (kritisch {len(krit)}), Hohlraeume {len(r['hohlraeume'])}, Koerper {r['koerper']}"

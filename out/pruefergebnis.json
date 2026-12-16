@@ -478,7 +478,7 @@
   {
    "name": "Rev. 11 Bestellordner bestellung_sls/: STEP 03 und 05 gleich out/parts, Notiz mit PA12, ohne Vapor Smoothing, ISO 2768-f, Stueckzahl und Spitzendurchmesser",
    "ok": true,
-   "detail": "(2/2 STEP gleich, Notiz 2035 Zeichen)"
+   "detail": "(2/2 STEP gleich, Notiz 2108 Zeichen)"
   },
   {
    "name": "Rev. 11 Laufrad Entpulverung: 9 Taschen nach hinten offen, Restwand Bohrung >= 1,5 mm, Haut >= 3 mm",
@@ -2983,7 +2983,7 @@
    "hohlraeume": [],
    "koerper": 1,
    "png": "03_Laufrad_SLS_PA12_x1.png",
-   "status": "freigegeben",
+   "status": "bestellt",
    "fest": true,
    "erlaubt": null,
    "begruendet": null
@@ -2994,7 +2994,7 @@
    "hohlraeume": [],
    "koerper": 1,
    "png": "05_Rotoradapter_SLS_PA12_x1.png",
-   "status": "freigegeben",
+   "status": "bestellt",
    "fest": true,
    "erlaubt": null,
    "begruendet": null

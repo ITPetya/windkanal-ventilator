@@ -1,8 +1,8 @@
 {
  "revision": 11,
  "revision_label": "Rev. 11 (Stator-Heckmodul 06 geteilt in 06A/06B, stuetzfrei; Inselpruefung)",
- "commit": "14c65e4",
- "commit_text": "14c65e4 + Aenderungen",
+ "commit": "6248489",
+ "commit_text": "6248489 + Aenderungen",
  "datum": "16.12.2026",
  "params_hash": "39c2ab36222ea225",
  "kapitel": [
@@ -5960,7 +5960,7 @@
       [
        "96",
        "Rev. 11 Bestellordner bestellung_sls/: STEP 03 und 05 gleich out/parts, Notiz mit PA12, ohne Vapor Smoothing, ISO 2768-f, Stueckzahl und Spitzendurchmesser",
-       "(2/2 STEP gleich, Notiz 2035 Zeichen)",
+       "(2/2 STEP gleich, Notiz 2108 Zeichen)",
        "ja"
       ],
       [
@@ -7634,7 +7634,7 @@
       [
        "03",
        "Laufrad",
-       "freigegeben",
+       "bestellt",
        "0 / 0",
        "0,0 mm",
        "-"
@@ -7642,7 +7642,7 @@
       [
        "05",
        "Rotoradapter",
-       "freigegeben",
+       "bestellt",
        "0 / 0",
        "0,0 mm",
        "-"
