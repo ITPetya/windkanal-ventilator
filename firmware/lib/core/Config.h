@@ -249,7 +249,7 @@ struct NetConfig {
   /// nur die Vorgabe fuer ein frisches Geraet.
   std::string language = "de";
   unsigned telemetry_hz = 10;
-  unsigned csv_rows = 6000;      ///< Ringpuffer fuer den CSV-Download
+  unsigned csv_rows = 1200;      ///< Ringpuffer fuer den CSV-Download (2 min bei 10 Hz; 6000 passten nicht in den Speicher)
   unsigned csv_hz = 10;
 };
 
