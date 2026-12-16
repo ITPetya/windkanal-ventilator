@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -82,6 +82,10 @@ T = {
                 nacharbeit="Einsaetze: 6 Gitterflansch, 3 radial Heckkegel, 2 Staenderaugen; Kabel-Langloch und Hutzen frei machen."),
     "06D": dict(name="Zentrierhuelse Nabe", rot="achse", lage="stehend", schicht="0,20 mm", waende="massiv",
                 infill="100 %", stuetzen="Nein", hinweis="", nacharbeit="Entgraten, in beide Senkungen probieren."),
+    "07": dict(name="Motoradapter", rot="achse_umgekehrt", lage="liegend, Scheibe unten (Augen oben)", schicht="0,20 mm",
+               waende="5 (2,0 mm)", infill="60 %", stuetzen="Nein",
+               hinweis="Sitzt direkt unter dem Regler im Motor. Beim Probelauf Temperatur beobachten: ueber 60 Grad aus ASA oder SLS-PA12 nachfertigen.",
+               nacharbeit="Bohrung Ø6,2 fuer DS18B20 frei machen, Senkungen fuer die Grundplattenschrauben (M3 x 12, greift 3 mm) entgraten."),
     "08": dict(name="Heckkegel", rot="achse", lage="stehend, Spitze oben", schicht="0,16 mm (auf Platte 0,12)",
                waende="3 (1,2 mm)", infill="massiv (Wand 1,6 mm)", stuetzen="Nein",
                hinweis="Parabelkontur, innen erst auf den letzten mm steiler als 45 Grad.", nacharbeit="Senkungen pruefen."),
@@ -161,6 +165,8 @@ PLATTEN = [
     # Freigabe 15.12.2026 (Rev. 11): 06A/06B haengen an keinem offenen Messwert; Insel-/Ueberhangpruefung 0 Fundstellen
     (16, "Statorstueck und Zentrierhuelse", "PETG", [("06A", 1), ("06D", 1)]),
     (18, "Heckstueck", "PETG", [("06B", 1)]),
+    # Freigabe 16.12.2026: Motoradapter, D9 bestaetigt (Flash/Reverse nur zerlegt erreichbar), Motormasse gemessen
+    (19, "Motoradapter", "PETG", [("07", 1)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]

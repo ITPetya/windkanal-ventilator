@@ -395,7 +395,9 @@ function buildPartsList(ordered) {
 
     const label = document.createElement("span");
     label.className = "label";
-    label.innerHTML = `${meta.name.replace(/_/g, " ")}<small>${meta.process} · ${meta.material}</small>`;
+    const ds = druckstand(meta);
+    li.dataset.druck = ds.cat;
+    label.innerHTML = `${meta.name.replace(/_/g, " ")}<small>${meta.process} · ${meta.material}${ds.cat === "kauf" && ds.text === "Kaufteil" ? "" : `<span class="druck-text"> · ${ds.text}</span>`}</small>`;
     label.addEventListener("click", () => showInfo(partObj));
 
     const cb = document.createElement("input");
@@ -410,6 +412,54 @@ function buildPartsList(ordered) {
     ul.appendChild(li);
   }
 }
+
+/* ---------------------------------------------------------------------
+ * Druckstand (assets/status.json aus docs/Bauteilstatus.md, scripts/export_status.py):
+ * gedruckte Teile schimmern gruen, noch nicht gedruckte rot, Kauf- und
+ * bestellte Teile bleiben unveraendert.
+ * ------------------------------------------------------------------- */
+let STATUS = {};
+let druckOn = false;
+const DRUCK_FARBE = { gedruckt: new THREE.Color(0x22c55e), offen: new THREE.Color(0xef4444) };
+function partNr(id) {
+  let m = id.match(/^m(\d{3})_/);
+  if (m) return m[1];
+  m = id.match(/^(\d{2}[A-Z]?)_/);
+  return m ? m[1] : null;
+}
+function druckstand(meta) {
+  const id = meta.id;
+  if (id.startsWith("k_")) return { cat: "offen", text: "Handkonstruktion, nicht gedruckt" };
+  const nr = partNr(id);
+  if (!nr || nr === "00" || /^2\d\d$/.test(nr)) return { cat: "kauf", text: "Kaufteil" };
+  const s = STATUS[nr];
+  if (s === "gedruckt") return { cat: "gedruckt", text: "gedruckt" };
+  if (s === "bestellt") return { cat: "kauf", text: "bestellt" };
+  return { cat: "offen", text: s ? s + ", nicht gedruckt" : "nicht gedruckt" };
+}
+function setDruck(on) {
+  druckOn = on;
+  document.body.classList.toggle("druck-on", on);
+  for (const p of parts) {
+    const farbe = on ? DRUCK_FARBE[druckstand(p.meta).cat] : null;
+    p.druckFarbe = farbe || null;
+    for (const m of p.meshes) {
+      const mat = m.material;
+      if (!mat.emissive) continue;
+      if (!m.userData.em0) m.userData.em0 = { c: mat.emissive.clone(), i: mat.emissiveIntensity ?? 1 };
+      if (!farbe) { mat.emissive.copy(m.userData.em0.c); mat.emissiveIntensity = m.userData.em0.i; }
+    }
+  }
+}
+frameHooks.push(() => {
+  if (!druckOn) return;
+  const k = 0.22 + 0.12 * Math.sin(performance.now() / 350);
+  for (const p of parts) {
+    if (!p.druckFarbe) continue;
+    for (const m of p.meshes) if (m.material.emissive) { m.material.emissive.copy(p.druckFarbe); m.material.emissiveIntensity = k; }
+  }
+});
+document.getElementById("druckToggle").addEventListener("change", (e) => setDruck(e.target.checked));
 
 document.getElementById("partsShowAll").addEventListener("click", () => {
   for (const p of parts) if (inSystem(p)) { p.group.visible = true; p.visible = true; }
@@ -594,8 +644,9 @@ sectionAxisBtns.forEach((btn) => {
 Promise.all([
   fetch("assets/parts.json").then((r) => r.json()),
   fetch("assets/systeme/systeme.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  fetch("assets/status.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
 ])
-  .then(([manifest, extra]) => loadAll(manifest, extra))
+  .then(([manifest, extra, status]) => { STATUS = status || {}; return loadAll(manifest, extra); })
   .catch((e) => {
     console.error(e);
     document.getElementById("loading").textContent = "Fehler beim Laden der Baugruppe.";

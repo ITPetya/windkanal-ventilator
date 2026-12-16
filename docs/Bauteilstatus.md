@@ -35,7 +35,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 06A | Statorstück (Rev. 11) | gedruckt | Platte 16, freigegeben 15.12.2026 (kein offener Messwert; Insel- und Überhangprüfung ohne Fundstelle); Vorderflansch, Mantel, Leitrad, vorderer Nabenteil mit Motorsitz, vordere Ständeraugen, ADXL-Sockel; Druck Trennfläche unten, ohne Stützen (Inselprüfung 0 Fundstellen) |
 | 06B | Heckstück (Rev. 11) | freigegeben | Platte 18, freigegeben 16.12.2026 nach Überarbeitung (Platte 17 zurückgezogen): Stützkegel ohne Hohlraum, Kabelstrebe mit Rippe ab Bett; eigene Prüfung mit Längs- und Querschnitten, eine Hülle |
 | 06D | Zentrierhülse Nabe (Rev. 11) | gedruckt | Platte 16, freigegeben 15.12.2026 (kein offener Messwert; Insel- und Überhangprüfung ohne Fundstelle); in den Senkungen beider Naben |
-| 07 | Motoradapter | konstruiert | Rev. 10: Gewindetiefe Grundplatte 4 mm (M3 x 12 greift 3 mm), Teil unverändert; Flash/Reverse sitzen am Mantel im drehenden Nabenmantel, Fenster in 07 nicht möglich (D9); D9 bestätigt (Rev. 11: Zugang nur zerlegt), kann freigegeben werden |
+| 07 | Motoradapter | freigegeben | Platte 19, freigegeben 16.12.2026: Motormaße gemessen (Rev. 10), D9 bestätigt (Flash/Reverse nur zerlegt erreichbar); liegend ohne Überhang, eine Hülle. Bei über 60 Grad im Probelauf aus ASA oder SLS-PA12 nachfertigen |
 | 08 | Heckkegel | gedruckt | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 09 | Schutzgitter | gedruckt | PLA |
 | 10 | Prüfring Gehäusebohrung | gedruckt | vermessen, Schrumpfvorhalt +0,15 mm umgesetzt |

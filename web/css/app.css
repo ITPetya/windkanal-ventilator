@@ -270,3 +270,13 @@ body.sheet-open .system-hint { display: none; }
 }
 .notice p { margin: 0 0 8px; color: var(--text-dim); }
 .alpha { margin: 4px 0; font-size: 20px; font-weight: 600; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+
+/* Druckstand in der Bauteilliste */
+.druck-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; font-size: 14px; }
+.druck-toggle .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.druck-toggle .dot.ok { background: #22c55e; }
+.druck-toggle .dot.no { background: #ef4444; margin-left: 6px; }
+#partsList .druck-text { display: none; }
+body.druck-on #partsList .druck-text { display: inline; }
+body.druck-on #partsList li[data-druck="gedruckt"] { box-shadow: inset 4px 0 0 #22c55e; background: rgba(34, 197, 94, 0.08); }
+body.druck-on #partsList li[data-druck="offen"] { box-shadow: inset 4px 0 0 #ef4444; background: rgba(239, 68, 68, 0.08); }
