@@ -46,7 +46,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 15 | Klemmring Ventilator | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 16 | Aderkrone Diffusor (TPU) | freigegeben | Platte 21, freigegeben 16.12.2026 mit flacher Dichtnut (D10: Dachvariante nicht übernommen, ihr Ringdach bliebe eine Brücke); Nut mit PLA-Stütze drucken; Auslass passt sich an |
 | 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 20 (vorher 14), freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
+| 18 | Dämpferelement x 4 (TPU) | freigegeben | Platte 21, freigegeben 16.12.2026 als Erstausführung (Wand 1,6 mm); Klopftest am Aufbau (Spitzen unter 30 Hz) entscheidet über einen Nachdruck mit 1,2 mm |
 | 19 | Zentrierlehre | gedruckt | Platte 8 |
 | 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
 | 21 | Fußplatte | gedruckt | Platte 15 |

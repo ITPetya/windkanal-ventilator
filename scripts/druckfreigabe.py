@@ -97,6 +97,10 @@ T = {
                waende="2 (Adern 0,8 mm), Bund und Flansch 4", infill="100 %", stuetzen="Nur in der Dichtnut (malen)",
                hinweis="Dichtnut 5,5 x 1,5 liegt unten auf dem Bett (Ringbrücke). Stützen nur in die Nut malen, Material Stütze und Kontaktschicht PLA über das AMS, Z-Abstand 0 (PLA haftet nicht an TPU). Adern stehen senkrecht, Äste unter 45 Grad.",
                nacharbeit="PLA aus der Nut ziehen, Schaumstoffband 5 x 3 einkleben."),
+    "18": dict(name="Daempferelement", rot="flach", lage="stehend, Standplatte unten, Ringebenen senkrecht", schicht="0,16 mm",
+               waende="Ring 4 Bahnen (1,6 mm)", infill="100 %", stuetzen="Ja, nur innen oben (malen)",
+               hinweis="Erstausfuehrung mit Wand 1,6 mm. Stuetze nur unter den flachen Scheitel der Ringe (ca. 22 mm), Baum, nur auf der Bauplatte, Stuetze und Kontaktschicht PLA ueber das AMS, Z-Abstand 0. Nach dem Klopftest (Spitzen unter 30 Hz) evtl. mit 1,2 mm Wand nachdrucken.",
+               nacharbeit="PLA-Stuetze aus dem Ring ziehen."),
     "15": dict(name="Klemmring Ventilator", rot="achse", lage="liegend, Fase unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein", hinweis="8 mm hoch, Augen fuer Einsaetze.",
                nacharbeit="8 Einsaetze; 2 Stiftbohrungen Ø3 nachbohren, Stifte einpressen."),
@@ -175,8 +179,8 @@ PLATTEN = [
     # Freigabe 16.12.2026: Motoradapter, D9 bestaetigt (Flash/Reverse nur zerlegt erreichbar), Motormasse gemessen
     (19, "Motoradapter und Klemmring Diffusor", "PETG", [("07", 1), ("14", 1)]),
     (20, "TPU: Aderkrone Ventilator und Fuesse", "TPU for AMS 68D", [("17", 1), ("29", 16)]),
-    # 16.12.2026: 14 und 16 freigegeben, der handgezeichnete Auslass passt sich an (Nutzerentscheidung). Daempfer 18 kommen nach dem Klopftest auf Platte 21 dazu.
-    (21, "TPU: Aderkrone Diffusor", "TPU for AMS 68D", [("16", 1)]),
+    # 16.12.2026: 14 und 16 freigegeben, der handgezeichnete Auslass passt sich an (Nutzerentscheidung). Daempfer 18 als Erstausfuehrung (Wand 1,6) dazu, der Klopftest entscheidet ueber einen Nachdruck.
+    (21, "TPU: Aderkrone Diffusor und Daempfer", "TPU for AMS 68D", [("16", 1), ("18", 4)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]
