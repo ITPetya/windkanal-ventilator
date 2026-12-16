@@ -18,9 +18,11 @@ Senkrechte Ordnung (alles global, Z = 0 ist die Kanalachse):
   194 bis 198   Geberplatine über dem Wellenende
   207 bis 217   Kopfplatte mit vier Drahtaugen und dem Anschlag
 
-Drucklage: auf der Rückplatte liegend (Druckrichtung Y). Dann sind
-alle Wände senkrecht und die einzigen Überhänge sind die runden
-Lagersitze, die als Kreise stützfrei drucken.
+Drucklage: auf der Rückplatte liegend (Außenfläche Y = -30 auf dem
+Bett, Druckrichtung +Y). Dann sind alle Wände senkrecht und die
+einzigen Überhänge sind die runden Lagersitze und Bohrungen, die als
+Kreise stützfrei drucken. Geprüft mit scripts/_schichtpruefung.py.
+Rev. 3: Anschlag und Widerstandsauge auf Teil 136 (Anschlagjoch).
 """
 
 import pathlib
@@ -59,45 +61,52 @@ def build():
         for sy in (-1.0, 1.0):
             s = s.cut(B.zylinder_z(P.Z_FRAME_TOP - ft - 1.0, ft + 2.0, 1.4,
                                    X + sx * W["pendel_x"], sy * W["pendel_y"]))
-    # Anschlag und Verdrehsicherung auf den beiden Zugstäben
-    for sx, d in ((-1.0, W["stop_bohrung"]), (1.0, W["stop_lose"])):
-        xs = X + sx * W["zugstab_x"]
-        s = s.union(B.quader(xs - 8.0, xs + 8.0, W["zugstab_y"] - 6.0, Y0,
-                             P.Z_FRAME_TOP - ft, P.Z_FRAME_TOP))
-        s = s.cut(B.zylinder_z(P.Z_FRAME_TOP - ft - 1.0, ft + 2.0, d,
-                               xs, W["zugstab_y"]))
+    # Anschlag, Verdrehsicherung und Widerstandsauge sitzen seit Rev. 3
+    # auf dem Anschlagjoch 136, das von außen an die Rückplatte
+    # geschraubt wird: sie ragten 16 mm unter die Rückplatte, und so
+    # war die Drucklage "auf der Rückplatte" nicht druckbar (die
+    # Rückplatte hätte 16 mm frei über dem Bett begonnen). Hier bleiben
+    # nur drei Einsätze M3 in der Außenfläche der Rückplatte.
+    for (xe, ze) in P.ANSCHLAGJOCH["schrauben"]:
+        s = s.cut(B.zylinder_y(Y0 - 1.0, P.FASTENER_M3["insert_blind_depth"] + 1.0,
+                               P.FASTENER_M3["insert_hole_d"], xe, ze))
     s = s.cut(B.zylinder_z(P.Z_FRAME_TOP - ft - 1.0, ft + 2.0, 10.0, X, 0.0))
 
-    # Motorflansch bei X = 88 bis 93 und Außenlager der Schnecke
+    # Motorflansch bei X = 88 bis 93 und Außenlager der Schnecke.
+    # Rev. 3: Motor um 45 Grad gedreht (P.motorschrauben), die Platte
+    # reicht deshalb von Z_WHEEL - 25 bis an die Kopfplatte und in Y
+    # 25 mm zu beiden Seiten der Motorachse. Die obere Rippe auf der
+    # Motorseite entfällt (sie lag vor zwei Schraubenköpfen); die
+    # verlängerte Platte verbindet stattdessen mit der Kopfplatte.
     sc = P.SCHNECKE
     ym = sc["achsabstand"]
-    s = s.union(B.quader(X + 18.0, X + 23.0, ym - 20.0, ym + 20.0,
-                         P.Z_WHEEL - 20.0, P.Z_WHEEL + 20.0))
+    s = s.union(B.quader(X + 18.0, X + 23.0, ym - 25.0, ym + 25.0,
+                         P.Z_WHEEL - 25.0, P.Z_FRAME_TOP - ft))
     s = s.cut(B.zylinder_x(X + 17.0, 7.0, P.MOTOR["flange_boss_d"] + 0.4, ym, P.Z_WHEEL))
-    r = P.MOTOR["bolt_pcd"] / 2.0
-    for a in (-r, r):
-        for b in (-r, r):
-            s = s.cut(B.zylinder_x(X + 17.0, 7.0, P.MOTOR["bolt_d"],
-                                   ym + a, P.Z_WHEEL + b))
+    for (yb, zb) in P.motorschrauben():
+        s = s.cut(B.zylinder_x(X + 17.0, 7.0, P.MOTOR["bolt_d"], yb, zb))
     s = s.union(B.quader(X - 26.0, X - 19.0, ym - 12.0, ym + 12.0,
                          P.Z_WHEEL - 12.0, P.Z_WHEEL + 12.0))
     s = s.cut(B.zylinder_x(X - 27.0, 9.0, P.TRAVERSE["bearing_d"], ym, P.Z_WHEEL))
     # zwei Rippen, in X unterbrochen, damit sie Lager und Zellen freilassen
-    for zz in (P.Z_WHEEL - 27.0, P.Z_WHEEL + 12.0):
-        for xa, xb in ((X - 26.0, X - 12.0), (X + 8.0, X + 23.0)):
+    for zz, abschnitte in ((P.Z_WHEEL - 27.0, ((X - 26.0, X - 12.0), (X + 8.0, X + 23.0))),
+                           (P.Z_WHEEL + 12.0, ((X - 26.0, X - 12.0),))):
+        for xa, xb in abschnitte:
             s = s.union(B.quader(xa, xb, Y1 - 4.0, ym + 20.0, zz, zz + 5.0))
+    # Weg für Schraube und Schlüssel der unteren Motorschraube (Y = 17,
+    # Z = 163,6) am oberen Lagerbock vorbei; der Lagersitz Ø22 behält
+    # 2,5 mm Wand in +Y.
+    s = s.cut(B.quader(X - 17.5, X + 18.0, 13.5, 21.0, P.Z_BEARING_2 + 0.5,
+                       P.Z_BEARING_2 + W["bock"][1] + 1.0))
 
     # Anlenkaugen der zwei Auftriebszellen (Stabgelenk in Y, je 30 mm)
     for xl, zl, yl in zip(W["lug_x"], W["zelle_lift_z"], W["lug_y"]):
         s = s.union(B.quader(xl - 7.0, xl + 7.0, Y1 - 6.0, yl + 2.0,
                              zl + 4.0, zl + 14.0))
-        s = s.cut(B.zylinder_y(Y1 - 7.0, yl - Y1 + 8.0, W["stab_d"] + 0.3,
+        # Bohrung für das Stabgelenk, zur Zelle hin offen (bis Rev. 2
+        # endete sie 1 mm vor der Stirn: ein geschlossener Hohlraum)
+        s = s.cut(B.zylinder_y(Y1 - 7.0, yl - Y1 + 10.0, W["stab_d"] + 0.3,
                                xl, zl + 9.0))
-    # Anlenkauge der Widerstandszelle (Stab in X, außen neben der Rückplatte)
-    xd, yd, zd = W["lug_drag"]
-    s = s.union(B.quader(xd - 6.0, xd + 6.0, yd - 2.0, Y0, zd - 5.0, zd + 5.0))
-    s = s.cut(B.zylinder_x(xd - 7.0, 14.0, W["stab_d"] + 0.3, yd, zd))
-
     # Geberhalter über dem Wellenende
     s = s.union(B.quader(X - 15.0, X + 15.0, Y0, 2.0,
                          P.Z_ENCODER, P.Z_ENCODER + 4.0))

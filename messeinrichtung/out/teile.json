@@ -12,8 +12,8 @@
         132.0,
         134.0
       ],
-      "volumen_cm3": 474.4,
-      "masse_g": 603.0,
+      "volumen_cm3": 479.9,
+      "masse_g": 609.0,
       "gueltig": true,
       "datei": "101_Messstreckenmodul_A_FDM_PETG_x1.step"
     },
@@ -200,12 +200,12 @@
       "material": "PETG",
       "process": "FDM",
       "bbox": [
-        102.0,
-        83.0,
+        84.0,
+        72.0,
         122.0
       ],
-      "volumen_cm3": 178.6,
-      "masse_g": 227.0,
+      "volumen_cm3": 172.3,
+      "masse_g": 219.0,
       "gueltig": true,
       "datei": "113_Messrahmen_FDM_PETG_x1.step"
     },
@@ -228,18 +228,18 @@
     {
       "nr": 115,
       "name": "Portalfuss",
-      "qty": 2,
+      "qty": 4,
       "material": "PETG",
       "process": "FDM",
       "bbox": [
-        90.0,
-        90.0,
+        70.0,
+        80.0,
         42.0
       ],
-      "volumen_cm3": 125.1,
-      "masse_g": 159.0,
+      "volumen_cm3": 95.1,
+      "masse_g": 121.0,
       "gueltig": true,
-      "datei": "115_Portalfuss_FDM_PETG_x2.step"
+      "datei": "115_Portalfuss_FDM_PETG_x4.step"
     },
     {
       "nr": 116,
@@ -252,8 +252,8 @@
         140.0,
         31.0
       ],
-      "volumen_cm3": 59.9,
-      "masse_g": 76.0,
+      "volumen_cm3": 70.0,
+      "masse_g": 89.0,
       "gueltig": true,
       "datei": "116_Portalstrebe_FDM_PETG_x2.step"
     },
@@ -264,12 +264,12 @@
       "material": "PETG",
       "process": "FDM",
       "bbox": [
-        110.0,
+        190.0,
         244.0,
         22.0
       ],
-      "volumen_cm3": 254.8,
-      "masse_g": 324.0,
+      "volumen_cm3": 373.8,
+      "masse_g": 475.0,
       "gueltig": true,
       "datei": "117_Portalquerhaupt_FDM_PETG_x1.step"
     },
@@ -432,10 +432,170 @@
       "masse_g": 64.0,
       "gueltig": true,
       "datei": "126_Fanggitter_Klemmplatte_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 127,
+      "name": "Wellensperre",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        41.0,
+        33.5,
+        13.0
+      ],
+      "volumen_cm3": 9.5,
+      "masse_g": 12.0,
+      "gueltig": true,
+      "datei": "127_Wellensperre_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 128,
+      "name": "Rollenleiste",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        190.0,
+        16.0,
+        47.5
+      ],
+      "volumen_cm3": 66.5,
+      "masse_g": 84.0,
+      "gueltig": true,
+      "datei": "128_Rollenleiste_FDM_PETG_x2.step"
+    },
+    {
+      "nr": 129,
+      "name": "Laufrad",
+      "qty": 12,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        4.0,
+        13.0,
+        13.0
+      ],
+      "volumen_cm3": 0.3,
+      "masse_g": 0.0,
+      "gueltig": true,
+      "datei": "129_Laufrad_FDM_PETG_x12.step"
+    },
+    {
+      "nr": 130,
+      "name": "Rollenhaenger",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        57.0,
+        116.0,
+        136.0
+      ],
+      "volumen_cm3": 68.1,
+      "masse_g": 86.0,
+      "gueltig": true,
+      "datei": "130_Rollenhaenger_FDM_PETG_x2.step"
+    },
+    {
+      "nr": 131,
+      "name": "Gewichtstraeger",
+      "qty": 4,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        30.0,
+        30.0,
+        46.0
+      ],
+      "volumen_cm3": 4.1,
+      "masse_g": 5.0,
+      "gueltig": true,
+      "datei": "131_Gewichtstraeger_FDM_PETG_x4.step"
+    },
+    {
+      "nr": 132,
+      "name": "Rauchsondenfuehrung",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        22.0,
+        10.0,
+        32.0
+      ],
+      "volumen_cm3": 6.6,
+      "masse_g": 8.0,
+      "gueltig": true,
+      "datei": "132_Rauchsondenfuehrung_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 133,
+      "name": "Tuftlehre",
+      "qty": 1,
+      "material": "PLA",
+      "process": "FDM",
+      "bbox": [
+        35.8,
+        7.6,
+        90.0
+      ],
+      "volumen_cm3": 5.8,
+      "masse_g": 7.0,
+      "gueltig": true,
+      "datei": "133_Tuftlehre_FDM_PLA_x1.step"
+    },
+    {
+      "nr": 134,
+      "name": "Kamerabruecke",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        190.0,
+        87.0,
+        20.0
+      ],
+      "volumen_cm3": 74.6,
+      "masse_g": 95.0,
+      "gueltig": true,
+      "datei": "134_Kamerabruecke_FDM_PETG_x1.step"
+    },
+    {
+      "nr": 135,
+      "name": "Leuchtenhalter",
+      "qty": 2,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        124.0,
+        24.7,
+        32.6
+      ],
+      "volumen_cm3": 16.4,
+      "masse_g": 21.0,
+      "gueltig": true,
+      "datei": "135_Leuchtenhalter_FDM_PETG_x2.step"
+    },
+    {
+      "nr": 136,
+      "name": "Anschlagjoch",
+      "qty": 1,
+      "material": "PETG",
+      "process": "FDM",
+      "bbox": [
+        102.0,
+        16.0,
+        57.0
+      ],
+      "volumen_cm3": 11.6,
+      "masse_g": 15.0,
+      "gueltig": true,
+      "datei": "136_Anschlagjoch_FDM_PETG_x1.step"
     }
   ],
-  "volumen_gesamt_cm3": 3992.0,
-  "masse_gesamt_g": 5069.0,
+  "volumen_gesamt_cm3": 4691.0,
+  "masse_gesamt_g": 5957.0,
   "bauraum": [
     256.0,
     256.0,

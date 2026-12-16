@@ -14,7 +14,11 @@ Prüft, was man an einer Zeichnung nicht sieht:
     Zahnspiel, Düsenanschluss).
   5 Die Wanddruckbohrungen liegen in der Wand und nicht in einer
     Tasche, einem Fenster oder einer Verdickung.
-  6 Mindestwände und Mindeststege der kritischen Stellen.
+  6 Zentrierstifte und Flanschbild.
+  7 Mindestwände und Mindeststege der kritischen Stellen.
+  8 Bauplan (docs/Bauplan.md): Sichtlinie durch das Fenster, Streben an
+    den Beinen, Querhaupt auf den Kernbohrungen, Motorschrauben
+    erreichbar, Schnurhöhe des Kalibrieraufbaus, Lage der Rauchsonde.
 
 Aufruf:  python scripts/pruefskript.py [--schnell]
 """
@@ -57,6 +61,107 @@ def passt_in_bauraum(bb):
     return (quadrat <= grenze and masse[0] <= grenze), f"gedreht ({quadrat:.0f} mm)"
 
 
+def _schnitt(a, b):
+    try:
+        return a.intersect(b).Volume()
+    except Exception:                                     # noqa: BLE001
+        return float("nan")
+
+
+def bauplan(teile):
+    """Block 8. Jede Prüfung steht für einen Fehler, der im Entwurf
+    schon einmal gemacht wurde (Rev. 2 des Portals und des Messrahmens)."""
+    X = P.X_MODEL
+    PO = P.PORTAL
+    F = P.FENSTER
+    # 8.1 Sichtlinie: Zylinder Ø84 (Öffnung des Rahmens 104) von der
+    # Außenfläche des Rahmens bis 140 mm davor muss frei sein. Die
+    # Teile des Tischaufbaus (Stufe 1) sind in Stufe 6 nicht angebaut.
+    y_rahmen = -(P.MS["w"] / 2 + F["wall"] + F["frame_t"])
+    sicht = B.zylinder_y(y_rahmen - 140.0, 140.0 - 0.2, F["frame_hole_d"], X, 0.0).val()
+    frei = True
+    for (nr, name), obj in sorted(teile.items()):
+        if nr in (101, 102, 104, 208, 127, 128, 129, 130, 131):
+            continue
+        v = _schnitt(obj.val(), sicht)
+        if not v < 1.0:
+            frei = False
+            pruefe(False, f"Sichtlinie durch Fenster 104 verdeckt von {nr} {name}: {v:.0f} mm3")
+    if frei:
+        pruefe(True, "Sichtlinie Ø84 vor dem Fenster frei (Tischaufbau abgebaut)")
+    # 8.2 Streben 116 liegen an beiden Beinen ihres Paares an
+    alu = {k: v for k, v in teile.items() if k[0] == 207}
+    for (nr, name), obj in sorted(teile.items()):
+        if nr != 116:
+            continue
+        bb = obj.val().BoundingBox()
+        anliegend = [k for k, a in alu.items()
+                     if abs(a.val().BoundingBox().center.x - bb.center.x) < 1.0
+                     and obj.val().distance(a.val()) < 0.05]
+        pruefe(len(anliegend) == 2,
+               f"{name} bei X = {bb.center.x:.0f} liegt an {len(anliegend)} von 2 Beinen an")
+    # 8.3 Querhaupt: jede M8-Bohrung über einer Kernbohrung eines Beins
+    qh = [o for k, o in teile.items() if k[0] == 117][0].val()
+    z_mitte = P.Z_CROSSHEAD + PO["querhaupt"][2] / 2
+    n_ok, n = 0, 0
+    for xl in PO["x_legs"]:
+        for sy in (-1.0, 1.0):
+            for ay in (-PO["kern_y"], PO["kern_y"]):
+                n += 1
+                yk = sy * PO["y_leg"] + ay
+                loch = not qh.isInside(B.cq.Vector(xl, yk, z_mitte))
+                daneben = qh.isInside(B.cq.Vector(xl + 6.0, yk, z_mitte))
+                n_ok += loch and daneben
+    pruefe(n_ok == n, f"Querhaupt: {n_ok} von {n} Bohrungen M8 über den Kernbohrungen")
+    # 8.4 Motorschrauben: Kopfraum Ø6,6 x 3,5 und Schlüsselweg Ø4 x 25
+    # vor der Motorplatte (X + 18) frei von Teil 113
+    mr = [o for k, o in teile.items() if k[0] == 113][0].val()
+    dk, hk = P.MOTOR["schraube_kopf"]
+    for (yb, zb) in P.motorschrauben():
+        kopf = B.zylinder_x(X + 18.0 - hk - 0.5, hk + 0.5, dk + 1.0, yb, zb).val()
+        weg = B.zylinder_x(X + 18.0 - hk - 25.0, 25.0, 4.0, yb, zb).val()
+        vk, vw = _schnitt(mr, kopf), _schnitt(mr, weg)
+        pruefe(vk < 0.5 and vw < 0.5,
+               f"Motorschraube Y {yb:.1f} Z {zb:.1f}: Kopfraum {vk:.1f} mm3, "
+               f"Schlüsselweg {vw:.1f} mm3 im Messrahmen")
+    # 8.5 Schnurhöhe: Rillengrund oben = Kerbengrund + halbe Schnur
+    R = P.ROLLE
+    oben = R["achse_z"] + R["rille_d"] / 2 + P.KALIBRIER["schnur_d"] / 2
+    kerbe = P.KALIBRIER["kreuz"][2] / 2 - 1.5 + P.KALIBRIER["schnur_d"] / 2
+    pruefe(abs(oben - kerbe) < 0.05,
+           f"Schnur an der Rolle Z {oben:.2f} = an der Kerbe Z {kerbe:.2f} mm")
+    soll = sorted(X + s * r for s in (-1, 1) for r in (20.0, 40.0))
+    pruefe(sorted(P.ROLLENLEISTE["rollen_x"]) == soll
+           and sorted(P.ROLLENHAENGER["rollen_y"]) == [-40.0, -20.0, 20.0, 40.0],
+           "Rollen fluchten mit den Kerben des Kalibrierkreuzes (r = 20 und 40)")
+    # Gewichtsschnur der Rollenleiste läuft außerhalb der Leiste ab
+    ab = P.ROLLENLEISTE["achse_y"] + R["rille_d"] / 2
+    leiste = P.ROLLENLEISTE["y0"] + P.ROLLENLEISTE["dicke"]
+    pruefe(ab - leiste >= 2.0, f"Gewichtsschnur {ab - leiste:.1f} mm neben der Rollenleiste")
+    # 8.6 Rauchsonde: Austritt vor der Profilnase, Feld neben Wanddruckreihe
+    RS = P.RAUCHSONDE
+    x_spitze = RS["port_x"] + RS["biegeradius"] + RS["spitze"]
+    abstand = P.PROFIL["x_le"] - x_spitze
+    pruefe(abstand >= 0.4 * P.PROFIL["chord"],
+           f"Rauchsonde endet {abstand:.0f} mm ({abstand / P.PROFIL['chord']:.2f} c) "
+           f"vor der Profilnase")
+    x_kegel = P.MS_FLANGE["thickness"] + P.MS_FLANGE["cone"]
+    pruefe(RS["port_x"] - RS["pad"][0] / 2 >= x_kegel - TOL,
+           f"Anschlussfeld der Rauchsonde beginnt hinter dem Flanschkegel (X {x_kegel:.0f})")
+    pz_ober = RS["port_z"] + RS["pad"][1] / 2
+    pruefe(pz_ober <= -P.WANDDRUCK["wall_pad"][1] / 2,
+           f"Anschlussfeld (bis Z {pz_ober:.0f}) überdeckt keine Wanddruckbohrung")
+    a = [o for k, o in teile.items() if k[0] == 101][0].val()
+    loch = not a.isInside(B.cq.Vector(RS["port_x"], P.MS["w"] / 2 + 2.0, RS["port_z"]))
+    pruefe(loch, "Bohrung der Rauchsonde in Modul A vorhanden")
+    # 8.7 Tufts liegen auf dem Profil, nicht in den Endscheibenspalten
+    import importlib
+    tuft = importlib.import_module("scripts.133_tuftlehre")
+    rand = max(abs(z) for _, z in tuft.punkte())
+    pruefe(rand <= P.PROFIL["span"] / 2 - 10.0,
+           f"Tufts bis |Z| = {rand:.0f} mm, 10 mm vor den Endscheiben")
+
+
 def main(schnell=False):
     teile = baugruppe.alles(mit_optional=True, mit_kaufteilen=True)
     print("1/6  Gueltigkeit und Zusammenhang")
@@ -77,7 +182,18 @@ def main(schnell=False):
     print("\n3/6  Durchdringungen")
     # Teile, die sich im Kanal abwechseln und nie gleichzeitig eingebaut
     # sind: jedes Paar aus zwei verschiedenen Gruppen wird übersprungen.
-    alternativ = [{103}, {105}, {122}, {108, 203}, {124}]
+    # Die Tuftlehre 133 sitzt auf dem Profil 108, nie mit den Lehren.
+    alternativ = [{103}, {105}, {122}, {108, 203, 133}, {124}]
+    # Bauplan Stufe 1: Tischaufbau ohne Kanal und ohne Winkelantrieb.
+    # Teile aus TISCH werden nur gegen den Tischaufbau geprüft.
+    TISCH = {127, 128, 129, 130, 131}
+    IM_TISCHAUFBAU = TISCH | {106, 113, 114, 115, 116, 117, 122, 136,
+                              201, 202, 204, 205, 207, 210, 211}
+
+    def nicht_zusammen(na, nb):
+        if na in TISCH and nb not in IM_TISCHAUFBAU:
+            return True
+        return nb in TISCH and na not in IM_TISCHAUFBAU
 
     def gruppe(nr):
         for i, g in enumerate(alternativ):
@@ -99,7 +215,7 @@ def main(schnell=False):
                     or ba.zmin > bb_.zmax - TOL or bb_.zmin > ba.zmax - TOL):
                 continue
             ga, gb = gruppe(a[0]), gruppe(b[0])
-            if ga != gb and (ga >= 0 and gb >= 0):
+            if (ga != gb and (ga >= 0 and gb >= 0)) or nicht_zusammen(a[0], b[0]):
                 alt += 1
                 continue
             paare += 1
@@ -248,6 +364,10 @@ def main(schnell=False):
         - P.SEAL["groove_w"] / 2 - P.MS_FLANGE["bolt_d"] / 2
     pruefe(nut_rand >= P.SEAL["hole_margin"],
            f"Abstand Dichtnut zu Schraubenloch {nut_rand:.2f} mm")
+
+    zeilen.append("")
+    zeilen.append("8/8  Bauplan: Portal, Kalibrieraufbau, Sichtbarmachung")
+    bauplan(teile)
 
     print("\n".join(zeilen))
     print(f"\n{len(fehler)} Fehler, {len(warnung)} Warnungen")

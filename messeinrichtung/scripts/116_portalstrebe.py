@@ -2,8 +2,9 @@
 # SPDX-FileCopyrightText: 2026 windkanal-ventilator contributors
 """Teil 116: Portalstrebe (2 Stück).
 
-Verbindet die beiden Portalprofile vor und hinter dem Waagengehäuse zu
-einem Rahmen. Sie berührt die Messstrecke nicht: der Kraftpfad der
+Verbindet je zwei gegenüberliegende Portalprofile (bei X = -10 und
+X = 150) vor und hinter dem Waagengehäuse zu einem Rahmen. Bis Rev. 2
+standen die Profile bei X = 80 und die Streben berührten sie nicht. Sie berührt die Messstrecke nicht: der Kraftpfad der
 Waage bleibt Tisch - Portal - Festrahmen - Zelle - Messrahmen, ohne
 Umweg über den Kanal (Konzept 3.8, A1).
 """
@@ -17,7 +18,7 @@ from scripts import _bau as B           # noqa: E402
 
 NAME = "Portalstrebe"
 PO = P.PORTAL
-X_STREBE = (-10.0, 150.0)          # vor und hinter dem Gehäuse
+X_STREBE = PO["x_legs"]            # an den Beinpaaren vor und hinter dem Gehäuse
 
 
 def build(x=None):
@@ -33,8 +34,10 @@ def build(x=None):
         for az in (-4.0, 19.0):
             s = s.cut(B.zylinder_y(sy * yi - (9.0 if sy > 0 else 0.0), 9.0, 5.3,
                                    x, z0 + az))
-    # Materialtasche in der Mitte
-    s = s.cut(B.quader(x - 9.0, x + 9.0, -yi + 30.0, yi - 30.0, z0 + 4.0, z0 + 11.0))
+    # Rev. 3: keine Materialtasche mehr. Bis Rev. 2 lag hier ein
+    # geschlossener Hohlraum im Balken (z0 + 4 bis z0 + 11), den nur eine
+    # Hohlraumprüfung findet; offen wäre er in Drucklage eine Brücke von
+    # 11 mm. 20 g mehr Material, dafür steifer.
     return s
 
 

@@ -32,9 +32,10 @@ MODULE = {
     112: ("112_gehaeuse_deckel", [{}]),
     113: ("113_messrahmen", [{}]),
     114: ("114_festrahmen", [{}]),
-    115: ("115_portalfuss", [dict(sy=1.0), dict(sy=-1.0)]),
+    115: ("115_portalfuss", [dict(ix=i, sy=s) for i in (0, 1) for s in (1.0, -1.0)]),
     116: ("116_portalstrebe", [dict(x=-10.0), dict(x=150.0)]),
     117: ("117_portalquerhaupt", [{}]),
+    136: ("136_anschlagjoch", [{}]),
     118: ("118_schneckenrad", [{}]),
     119: ("119_schnecke", [{}]),
     120: ("120_traversenarm", [{}]),
@@ -50,6 +51,19 @@ OPTIONAL = {
     103: ("103_fluchtlehre", [{}]),
     105: ("105_nullwinkellehre", [{}]),
     122: ("122_kalibrierkreuz", [{}]),
+    # Bauplan Stufe 1: Waage auf dem Tisch (Kalibrierung)
+    127: ("127_wellensperre", [{}]),
+    128: ("128_rollenleiste", [dict(sy=1.0), dict(sy=-1.0)]),
+    129: ("129_laufrad", [dict(ort=o) for o in (
+        [("leiste", s, x) for s in (1.0, -1.0) for x in P.ROLLENLEISTE["rollen_x"]]
+        + [("haenger", s, y) for s in (1.0, -1.0) for y in (-40.0, 40.0)])]),
+    130: ("130_rollenhaenger", [dict(sx=1.0), dict(sx=-1.0)]),
+    131: ("131_gewichtstraeger", [dict(nr=i) for i in range(4)]),
+    # Bauplan Stufe 6: Sichtbarmachung
+    132: ("132_rauchsondenfuehrung", [{}]),
+    133: ("133_tuftlehre", [{}]),
+    134: ("134_kamerabruecke", [{}]),
+    135: ("135_leuchtenhalter", [dict(oben=True), dict(oben=False)]),
     124: ("124_einlegeschale", [dict(idx=0, sy=-1.0), dict(idx=1, sy=-1.0),
                                 dict(idx=0, sy=1.0), dict(idx=1, sy=1.0)]),
 }
@@ -100,18 +114,21 @@ def kaufteile():
         W["lug_drag"][0] - W["stab_l"], W["stab_l"], W["stab_d"],
         W["lug_drag"][1], W["lug_drag"][2])
     mb = P.MOTOR["body"]
+    ym = P.SCHNECKE["achsabstand"]
     out[(206, "Motor_NEMA14")] = B.quader(X + 23.0, X + 23.0 + mb[2],
-                                         P.SCHNECKE["achsabstand"] - mb[0] / 2,
-                                         P.SCHNECKE["achsabstand"] + mb[0] / 2,
-                                         P.Z_WHEEL - mb[1] / 2, P.Z_WHEEL + mb[1] / 2)
+                                         ym - mb[0] / 2, ym + mb[0] / 2,
+                                         P.Z_WHEEL - mb[1] / 2, P.Z_WHEEL + mb[1] / 2
+                                         ).rotate((0, ym, P.Z_WHEEL), (1, ym, P.Z_WHEEL),
+                                                  P.MOTOR["drehung_grad"])
     pr = P.PORTAL
-    for sy in (-1.0, 1.0):
-        out[(207, f"Alu_30x60_{int(sy)}")] = B.quader(
-            pr["x_leg"] - pr["profil"][0] / 2, pr["x_leg"] + pr["profil"][0] / 2,
-            sy * pr["y_leg"] - pr["profil"][1] / 2,
-            sy * pr["y_leg"] + pr["profil"][1] / 2,
-            -P.AXIS_HEIGHT + P.PORTAL["fuss"][2],
-            -P.AXIS_HEIGHT + P.PORTAL["fuss"][2] + pr["laenge"])
+    for i, xl in enumerate(pr["x_legs"]):
+        for sy in (-1.0, 1.0):
+            out[(207, f"Alu_30x60_{i + 1}_{int(sy)}")] = B.quader(
+                xl - pr["profil"][0] / 2, xl + pr["profil"][0] / 2,
+                sy * pr["y_leg"] - pr["profil"][1] / 2,
+                sy * pr["y_leg"] + pr["profil"][1] / 2,
+                -P.AXIS_HEIGHT + P.PORTAL["fuss"][2],
+                -P.AXIS_HEIGHT + P.PORTAL["fuss"][2] + pr["laenge"])
     # PMMA-Scheiben der zwei Fenster
     F = P.FENSTER
     y_pad = -(P.MS["w"] / 2 + F["wall"])

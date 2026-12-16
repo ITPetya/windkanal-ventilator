@@ -138,6 +138,25 @@ def wanddruckreihe(s):
     return s
 
 
+def rauchsondenanschluss(s):
+    """Anschluss für die Rauchsonde (Bauplan Stufe 6) in der rechten Wand
+    von Modul A: flaches Feld 22 x 32 x 8, Bohrung Ø2,1 für das
+    Messingrohr Ø2 und zwei Einsätze M3 für die Führung (Teil 132).
+    Ohne Sonde steckt ein Blindstift Ø2 bündig in der Bohrung; die
+    Innenwand bleibt glatt (Stufe in der Wand <= 0,05 mm)."""
+    R = P.RAUCHSONDE
+    px, pz, pt = R["pad"]
+    x, z = R["port_x"], R["port_z"]
+    s = s.union(B.quader(x - px / 2, x + px / 2, Y_BODY, Y_BODY + pt,
+                         z - pz / 2, z + pz / 2))
+    s = s.cut(B.zylinder_y(Y_IN - 0.5, Y_BODY + pt - Y_IN + 1.0, R["bohrung_d"], x, z))
+    for dz in (-R["schraube_dz"], R["schraube_dz"]):
+        s = s.cut(B.zylinder_y(Y_BODY + pt - P.FASTENER_M3["insert_blind_depth"],
+                               P.FASTENER_M3["insert_blind_depth"] + 1.0,
+                               P.FASTENER_M3["insert_hole_d"], x, z + dz))
+    return s
+
+
 def decke_boden(s, x0, decke=True, boden=None):
     """Verdickung von Decke und Boden auf 12 mm. Die Decke braucht die
     ganze Fläche, weil das Waagengehäuse (120 x 108) darauf dichtet; im
@@ -235,6 +254,7 @@ def modul(idx):
     s = fenster(s, xm)
     if idx == 0:
         s = wanddruckreihe(s)
+        s = rauchsondenanschluss(s)
     s = s.cut(B.kanal_innen(x0 - 1.0, x0 + L + 1.0))
     s = flansch_features(s, x0)
     if idx == 0:

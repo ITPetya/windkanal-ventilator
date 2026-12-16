@@ -352,6 +352,17 @@ GEHAEUSE = dict(
 # das Spaltbudget der Endscheiben ein (Konzept 4.4).
 #   E I (Alu 30x60, I_y = 9 cm^4)  = 6,3e9 N mm^2
 #   E I (PETG 30x60 hohl, 3 mm)    = 8,2e8 N mm^2, also 7,7-fach weicher
+#
+# Rev. 3 (Bauplan Stufe 1): vier Beine statt zwei. Bis Rev. 2 standen
+# zwei Profile bei X = 80, Y = +-100. Das linke stand damit 6 mm vor dem
+# Fenster 104 (Fenster X 25 bis 115, Profil X 65 bis 95) und verdeckte
+# dessen Mitte: kein Profilwechsel durch das Fenster, keine
+# Kalibrierschnur in Y, keine Kamera. Dazu lagen die M8-Bohrungen des
+# Querhaupts bei X = 70, also 10 mm neben den Kernbohrungen der Profile,
+# und die Streben 116 bei X = -10 und 150 berührten die Profile nicht.
+# Die Streben zeigen, wo die Beine hingehören: jetzt stehen vier Profile
+# bei X = -10 und X = 150, Y = +-100, die Streben verbinden je ein Paar,
+# und vor dem Fenster sind X 5 bis 135 frei (Entscheidungen E32).
 PORTAL = dict(
     profil=(30.0, 60.0),       # X, Y
     laenge=447.0,   # Oberkante genau an der Unterkante des Querhaupts
@@ -359,15 +370,17 @@ PORTAL = dict(
     i_y=90000.0,               # mm^4, Biegung in Y (Auftriebsrichtung)
     i_x=30000.0,               # mm^4, Biegung in X (Widerstandsrichtung)
     y_leg=100.0,               # Abstand der Profilmitten von der Kanalmitte;
-                               # innen bleiben 6 mm Luft zum Gehäuseflansch,
-                               # außen bleibt das Querhaupt mit 244 mm im
-                               # Bauraum 256
-    x_leg=80.0,                # über der Modellachse
-    n_legs=2,
-    fuss=(90.0, 90.0, 12.0),
-    kopf=(70.0, 90.0, 12.0),
-    querhaupt=(110.0, 244.0, 8.0),    # X, Y, Plattendicke
-    querhaupt_rippe=(10.0, 14.0),     # Breite, Höhe der zwei Längsrippen
+                               # innen bleiben 4 mm Luft zum Flansch der
+                               # Messstrecke (132 breit), außen bleibt das
+                               # Querhaupt mit 244 mm im Bauraum 256
+    x_legs=(-10.0, 150.0),     # vor und hinter dem Fenster, +-80 um X_MODEL
+    n_legs=4,
+    kern_y=15.0,               # Kernbohrungen des Profils 30 x 60 bei +-15
+    fuss=(70.0, 80.0, 12.0),   # X, Y, Dicke der Fußplatte
+    fuss_y=(60.0, 140.0),      # |Y| der Fußplatte: 5 mm Luft zu Teil 125
+    fuss_hoehe=30.0,           # Köcher um das Profil
+    querhaupt=(190.0, 244.0, 8.0),    # X, Y, Plattendicke
+    querhaupt_rippe=(10.0, 14.0),     # Breite, Höhe der Rippen
     querhaupt_steg=25.0,
 )
 
@@ -405,7 +418,14 @@ SCHNECKE["achsabstand"] = (SCHNECKE["d_rad"] + SCHNECKE["d_schnecke"]) / 2.0
 # Lagerreibung, also unter 2 mNm gegen 100 mNm Haltemoment.
 MOTOR = dict(typ="NEMA14", body=(35.2, 35.2, 28.0), shaft_d=5.0,
              bolt_pcd=26.0, bolt_d=3.1, flange_boss_d=22.0, step_deg=1.8,
-             haltemoment_nm=0.10)
+             haltemoment_nm=0.10,
+             # Rev. 3: Motor um 45 Grad um seine Achse gedreht. In der
+             # alten Lage waren drei der vier Schraubenköpfe vom oberen
+             # Lagerbock und von der oberen Rippe verdeckt (Prüfskript
+             # Block 8). Gedreht liegen die Schrauben auf 0, 90, 180 und
+             # 270 Grad, also 18,4 mm über, unter, vor und hinter der Achse.
+             drehung_grad=45.0,
+             schraube_kopf=(5.6, 3.0))         # Ø und Höhe des Kopfes, ISO 4762
 MOTOR_TRAVERSE = dict(typ="NEMA17", body=(42.3, 42.3, 40.0), shaft_d=5.0,
                       bolt_pcd=31.0, bolt_d=3.4, step_deg=1.8)
 GEBER = dict(typ="AS5048A", board=(20.0, 20.0, 1.6), magnet_d=6.0,
@@ -485,6 +505,82 @@ SCHALE = dict(thickness=12.5, length=MS["length"], height=MS["h"],
               h_reduced=75.0)
 
 # ---------------------------------------------------------------------------
+# 7a. Stufe 1 des Bauplans: Waage auf dem Tisch (docs/Bauplan.md)
+# ---------------------------------------------------------------------------
+# Schnurhöhe: Mitte der Dyneema-Schnur in den Kerben des Kalibrierkreuzes
+# (Kerbengrund bei kt/2 - 1,5 = 2,5 mm über der Kanalachse, Schnur 0,2).
+KAL_SCHNUR_Z = KALIBRIER["kreuz"][2] / 2.0 - 1.5 + KALIBRIER["schnur_d"] / 2.0
+
+# Wellensperre (Teil 127): ersetzt in Stufe 1 das Schneckenrad. Nabe auf
+# der Welle an der Stelle des Rades, Arm zum Außenlagerbock der Schnecke,
+# Zapfen in dessen Lagersitz Ø13. Verbindet Welle und Messrahmen, also
+# eine innere Kraft wie später der Schneckentrieb; kein Nebenpfad.
+WELLENSPERRE = dict(nabe_d=20.0, hoehe=13.0, zapfen_d=12.9, zapfen_l=6.0,
+                    ohr=(16.0, 12.0), schlitz=1.2)
+
+# Anschlagjoch (Teil 136): trägt die zwei Augen auf den Zugstäben
+# (Anschlag 0,20 mm und Verdrehsicherung) und das Auge der
+# Widerstandsanlenkung. Bis Rev. 2 waren sie Teil des Messrahmens 113 und
+# ragten 16 mm unter dessen Rückplatte; so war 113 nicht druckbar.
+# Drei Schrauben M3 in Einsätze der Rückplatte.
+ANSCHLAGJOCH = dict(dicke=4.0, z_leiste=(203.0, 217.0),
+                    schrauben=((55.0, 212.0), (85.0, 212.0), (96.7, 182.0)))
+
+# Umlenkrolle: Kugellager 683 (3 x 7 x 3) in einem gedruckten Laufrad
+# (Teil 129) auf einer Schraube M3 als Achse. Die Schnur liegt im
+# Rillengrund; dessen Oberkante liegt auf KAL_SCHNUR_Z.
+ROLLE = dict(lager="683", lager_d=7.0, lager_b=3.0, achse_d=3.0,
+             rille_d=11.0, rand_d=13.0, breite=4.0, spiel=0.5, wange=3.0)
+ROLLE["achse_z"] = KAL_SCHNUR_Z - KALIBRIER["schnur_d"] / 2.0 - ROLLE["rille_d"] / 2.0
+
+# Rollenleiste (Teil 128, 2 Stück): an den Außenflächen der zwei Beine
+# einer Seite, Rollen für Kräfte in Y bei X = 70 -+ 20 und -+ 40 (die
+# Kerben des Kreuzes). Die Lage folgt aus den Beinen, also aus den
+# Bohrungen des Querhaupts: keine Ausrichtung auf dem Tisch nötig.
+ROLLENLEISTE = dict(y0=PORTAL["y_leg"] + PORTAL["profil"][1] / 2.0,   # 130
+                    dicke=12.0, z=(-46.0, -20.0),
+                    rollen_x=tuple(X_MODEL + d for d in (-40.0, -20.0, 20.0, 40.0)),
+                    achse_y=140.0, schraube_z=-33.0)
+
+# Rollenhänger (Teil 130, 2 Stück): auf den Streben 116 bei X = 150 und
+# X = -10, Rollen für Kräfte in X bei Y = -+ 20 und -+ 40.
+ROLLENHAENGER = dict(achse_x_abstand=30.0,          # Achse 30 mm vor der Strebenmitte
+                     rollen_y=(-40.0, -20.0, 20.0, 40.0),
+                     traeger_z=(-20.0, -12.0), band_y=50.0, band_t=6.0)
+
+# Gewichtsträger (Teil 131, 4 Stück): Schale mit Stift, Eigenmasse wird
+# gewogen und gehört zur Last.
+GEWICHTSTRAEGER = dict(schale_d=30.0, schale_h=16.0, wand=1.6, boden=2.0,
+                       stift_d=4.5, stift_h=46.0, oese_d=1.8)
+
+# ---------------------------------------------------------------------------
+# 7b. Stufe 6 des Bauplans: Sichtbarmachung (docs/Bauplan.md, Stufe 6)
+# ---------------------------------------------------------------------------
+# Rauchsonde: Messingrohr 2 x 0,25 durch einen Anschluss in der rechten
+# Wand von Modul A (gegenüber dem Fenster), stromauf des Modells. Das Rohr
+# läuft in Y bei z = port_z, steigt am Ende senkrecht auf die Höhe der
+# Beobachtung und biegt in Strömungsrichtung. Ohne Sonde steckt ein
+# Blindstift Ø2 bündig in der Bohrung.
+RAUCHSONDE = dict(port_x=30.0, port_z=-30.0, rohr_d=2.0, rohr_innen=1.5,
+                  bohrung_d=2.1, pad=(22.0, 32.0, 8.0),       # X, Z, Dicke in Y
+                  schraube_dz=11.0, fuehrung_t=10.0, oring=(1.0, 4.2),
+                  steig=30.0, spitze=6.0, biegeradius=4.0,
+                  v_max=10.0)                                  # m/s im Rauchbetrieb
+
+# Wollfäden (Tufts): Lehre zum Anzeichnen der Klebestellen auf der dem
+# Fenster zugewandten Profilseite (Teil 133).
+TUFT = dict(laenge=8.0, xc=(0.10, 0.30, 0.50, 0.70),
+            z=(-35.0, -21.0, -7.0, 7.0, 21.0, 35.0),           # Reihen 1 und 3
+            z_versetzt=(-28.0, -14.0, 0.0, 14.0, 28.0),        # Reihen 2 und 4
+            lehre_t=1.6, lehre_spalt=0.15, loch_d=1.2, lehre_h=90.0)
+
+# Kamera und Licht durch Fenster 104 (Teile 134, 135)
+KAMERA = dict(bruecke_z=(-104.0, -84.0), bruecke_t=12.0, schraube_z=-94.0,
+              arm_x=(55.0, 85.0), arm_y=-205.0, arm_z=(-104.0, -92.0),
+              stativ_d=6.6)                                    # 1/4-20 UNC
+LEUCHTE = dict(neigung=35.0, breite=12.0, laenge=120.0, t=5.0)
+
+# ---------------------------------------------------------------------------
 # 8. Düse (vorgezogen aus M5, Konzept 6)
 # ---------------------------------------------------------------------------
 DUESE = dict(
@@ -539,7 +635,7 @@ PARTS = [
     dict(nr=112, name="Gehaeuse_Deckel", process="FDM", material="PETG", qty=1),
     dict(nr=113, name="Messrahmen", process="FDM", material="PETG", qty=1),
     dict(nr=114, name="Festrahmen", process="FDM", material="PETG", qty=1),
-    dict(nr=115, name="Portalfuss", process="FDM", material="PETG", qty=2),
+    dict(nr=115, name="Portalfuss", process="FDM", material="PETG", qty=4),
     dict(nr=116, name="Portalstrebe", process="FDM", material="PETG", qty=2),
     dict(nr=117, name="Portalquerhaupt", process="FDM", material="PETG", qty=1),
     dict(nr=118, name="Schneckenrad", process="FDM", material="PETG", qty=1),
@@ -554,7 +650,42 @@ PARTS = [
     dict(nr=125, name="Fuss_Messstrecke", process="FDM", material="PETG", qty=2),
     dict(nr=126, name="Fanggitter_Klemmplatte", process="FDM", material="PETG",
          qty=1, note="Zwischenteil, klemmt das Gewebe gegen 123"),
+    # Bauplan Stufe 1 (Waage auf dem Tisch, Kalibrierung)
+    dict(nr=127, name="Wellensperre", process="FDM", material="PETG", qty=1,
+         note="nur Stufe 1, ersetzt das Schneckenrad"),
+    dict(nr=128, name="Rollenleiste", process="FDM", material="PETG", qty=2),
+    dict(nr=129, name="Laufrad", process="FDM", material="PETG", qty=12),
+    dict(nr=130, name="Rollenhaenger", process="FDM", material="PETG", qty=2),
+    dict(nr=131, name="Gewichtstraeger", process="FDM", material="PETG", qty=4),
+    dict(nr=136, name="Anschlagjoch", process="FDM", material="PETG", qty=1,
+         note="Rev. 3: Anschlag und Widerstandsauge, vorher an 113"),
+    # Bauplan Stufe 6 (Sichtbarmachung)
+    dict(nr=132, name="Rauchsondenfuehrung", process="FDM", material="PETG", qty=1),
+    dict(nr=133, name="Tuftlehre", process="FDM", material="PLA", qty=1),
+    dict(nr=134, name="Kamerabruecke", process="FDM", material="PETG", qty=1),
+    dict(nr=135, name="Leuchtenhalter", process="FDM", material="PETG", qty=2),
 ]
+
+# Bauplan-Stufe je Teil (docs/Bauplan.md). Teile ohne Eintrag gehören zu
+# Stufe 3 (Einbau in den Kanal).
+STUFE = {106: 1, 113: 1, 114: 1, 136: 1, 115: 1, 116: 1, 117: 1, 122: 1, 127: 1,
+         128: 1, 129: 1, 130: 1, 131: 1,
+         105: 2, 118: 2, 119: 2,
+         108: 4, 124: 4,
+         120: 5,
+         132: 6, 133: 6, 134: 6, 135: 6}
+
+
+def motorschrauben():
+    """(y, z) der vier Schrauben des NEMA14 am Messrahmen, Lage nach
+    MOTOR['drehung_grad'] um die Motorachse (Y = Achsabstand, Z = Rad)."""
+    r = MOTOR["bolt_pcd"] / 2.0 * math.sqrt(2.0)
+    out = []
+    for k in range(4):
+        a = math.radians(MOTOR["drehung_grad"] + 45.0 + 90.0 * k)
+        out.append((SCHNECKE["achsabstand"] + r * math.cos(a),
+                    Z_WHEEL + r * math.sin(a)))
+    return out
 
 # ---------------------------------------------------------------------------
 # 10. Abgeleitete Größen und Nachweise (das Prüfskript liest sie)
