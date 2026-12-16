@@ -1004,7 +1004,7 @@ void WebServerApp::registerRoutes() {
   // --- Statische Dateien ---------------------------------------------
   srv.serveStatic("/", LittleFS, "/www/")
       .setDefaultFile("index.html")
-      .setCacheControl("max-age=86400");
+      .setCacheControl("no-cache");  // 16.12.: max-age=86400 mischte nach uploadfs alte und neue Dateien
 
   srv.onNotFound([this](AsyncWebServerRequest* r) {
     if (r->url().startsWith("/api/")) {
