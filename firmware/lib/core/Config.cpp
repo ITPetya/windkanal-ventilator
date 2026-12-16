@@ -289,7 +289,7 @@ void Config::validate(std::vector<std::string>* notes) {
   // gefalteten Werts.
 
   // --- Netz ----------------------------------------------------------
-  clampNote(net.telemetry_hz, 1u, 25u, "telemetry_hz", notes);
+  clampNote(net.telemetry_hz, 1u, 5u, "telemetry_hz", notes);  // mehr belastet den Speicher (16.12.2026)
   clampNote(net.csv_hz, 1u, 50u, "csv_hz", notes);
   clampNote(net.csv_rows, 100u, 1500u, "csv_rows", notes);  // 3000 x 56 B = 170 kB ist schon zu viel neben WLAN, Webserver und Anzeige
   if (net.hostname.empty()) net.hostname = project::deviceName();
