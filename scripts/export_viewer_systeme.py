@@ -273,7 +273,7 @@ def mess_stages(ids, alles=False):
         dict(name="Gehaeusedeckel (S10)", keys=k("m112_"), dir=Y),
         dict(name="Gehaeuse-Oberschale (S10)", keys=k("m111_"), dir=Y),
         dict(name="Waage mit Zellen, Festrahmen und Antrieb (S9, S8, S6)",
-             keys=k("m113_", "m114_", "m118_", "m119_", "m206_", "m202_", "m210_", "m204_", "m205_", "m211_"),
+             keys=k("m113_", "m114_", "m136_", "m118_", "m119_", "m206_", "m202_", "m210_", "m204_", "m205_", "m211_"),
              dir=Y),
         dict(name="Gehaeuse-Unterschale (S10)", keys=k("m110_"), dir=Y),
         dict(name="Portal: Streben und Profile (S7)", keys=k("m116_", "m207_"), dir=Y, s_force=270.0),
