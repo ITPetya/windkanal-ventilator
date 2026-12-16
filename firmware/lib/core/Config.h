@@ -249,7 +249,7 @@ struct NetConfig {
   /// nur die Vorgabe fuer ein frisches Geraet.
   std::string language = "de";
   unsigned telemetry_hz = 4;   ///< an die Oberflaeche; 10 Hz erzeugten zu viel Speicherverkehr (16.12.2026)
-  unsigned csv_rows = 600;       ///< Ringpuffer fuer den CSV-Download (fest belegt, 600 x 56 B = 34 kB; 6000 passten nicht in den Speicher)
+  unsigned csv_rows = 300;       ///< Ringpuffer fuer den CSV-Download (fest belegt, 300 x 56 B = 17 kB = 30 s bei 10 Hz; 6000 passten nicht in den Speicher)
   unsigned csv_hz = 10;
 };
 

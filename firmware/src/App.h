@@ -191,7 +191,7 @@ class App {
   void drainReleaseNotes(uint32_t now);
 
   Config cfg_;
-  EventLog log_{200};
+  EventLog log_{80};   // 16.12.2026: 200 Ereignisse mit Texten belegten ca. 25 kB; alles steht ohnehin in events.log
   FanController ctrl_;
   ReleaseGate release_{};
 

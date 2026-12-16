@@ -211,17 +211,12 @@ bool DisplayPanel::begin(const std::string& wanted, const uint16_t* cal) {
   g_lcd->setRotation(1);           // quer, 480 x 320
   g_lcd->fillScreen(kBg);
 
-  // Streifenpuffer EINMAL belegen. Schlaegt es fehl, wird direkt
-  // gezeichnet - langsamer, aber der Betrieb haengt nicht daran.
-  g_band = new LGFX_Sprite(g_lcd);
-  if (g_band != nullptr) {
-    g_band->setColorDepth(16);
-    have_sprite_ = (g_band->createSprite(kWidth, kBandHeight) != nullptr);
-    if (!have_sprite_) {
-      delete g_band;
-      g_band = nullptr;
-    }
-  }
+  // Streifenpuffer: NICHT belegen. Fehler 16.12.2026: Der Puffer
+  // (480 x 40 x 2 = 38 kB) wurde angelegt, aber nie benutzt - gezeichnet
+  // wird direkt auf die Anzeige. Er fehlte dem uebrigen Programm, das mit
+  // 6 kB freiem Speicher keine Webseiten mehr ausliefern konnte.
+  g_band = nullptr;
+  have_sprite_ = false;
 
   // Hintergrundbeleuchtung: Zeitgeber aus Pins.h, NICHT der des
   // Reglersignals.
