@@ -1,3 +1,9 @@
+/* Das hidden-Attribut muss immer gewinnen. Ohne diese Regel ueberschreibt
+   z. B. .overlay { display: flex } das Attribut: der Berstgefahr-Dialog
+   stand dann schon beim Laden ueber allem und liess sich weder bestaetigen
+   noch abbrechen (Fehler 16.12.2026). */
+[hidden] { display: none !important; }
+
 /* SPDX-License-Identifier: MIT */
 /* =====================================================================
    Weboberflaeche der Ventilatorsteuerung - mobil zuerst
