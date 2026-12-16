@@ -224,7 +224,12 @@ void WebServerApp::begin(App& app, WifiManager& wifi) {
       net.ui_pass_salt = randomToken();
       net.ui_pass_hash = passwordHash(net.ui_pass_salt, fresh.ui);
     }
-    if (need_ap || rolled_ap) net.ap_pass = fresh.ap;
+    if (need_ap || rolled_ap) {
+      net.ap_pass = fresh.ap;
+      // Der Zugangspunkt laeuft schon (WifiManager::begin kommt vorher) -
+      // mit dem alten Passwort. Neu starten, damit gilt, was angezeigt wird.
+      if (wifi_ != nullptr && wifi_->mode() == NetMode::AccessPoint) wifi_->startAccessPoint();
+    }
     if (need_ota) net.ota_pass = fresh.ota;
     // Das Merkmal aus der Zwischenfassung wird nicht mehr gefuehrt.
     // Ob der Standardwert gilt, steht im Hash, nicht in einem Schalter,

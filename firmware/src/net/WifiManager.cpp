@@ -2,6 +2,8 @@
 // Joins a known network, otherwise opens its own access point.
 #include "WifiManager.h"
 
+#include "Credentials.h"
+
 #include <Arduino.h>
 #include <ESPmDNS.h>
 #include <WiFi.h>
@@ -57,6 +59,11 @@ bool WifiManager::tryConnect(const std::string& ssid, const std::string& pass) {
 }
 
 void WifiManager::startAccessPoint() {
+  // Fehler 16.12.2026: Der Zugangspunkt startete, bevor die Zugangsdaten
+  // geprueft waren (WebServerApp::begin). Fehlte das Passwort oder stand
+  // noch ein altes, gewuerfeltes drin, lief das WLAN mit etwas anderem,
+  // als die Konsole anzeigte. WPA2 braucht mindestens 8 Zeichen.
+  if (cfg_->net.ap_pass.size() < 8) cfg_->net.ap_pass = credentials::kDefaultApPassword;
   WiFi.mode(WIFI_AP);
   const bool ok = WiFi.softAP(cfg_->net.ap_ssid.c_str(), cfg_->net.ap_pass.c_str(),
                               /*channel=*/6, /*ssid_hidden=*/0,
