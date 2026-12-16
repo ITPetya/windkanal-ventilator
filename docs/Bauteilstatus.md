@@ -45,7 +45,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 14 | Klemmring Diffusor | konstruiert | wartet auf den Handauslass (Flansch) |
 | 15 | Klemmring Ventilator | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 16 | Aderkrone Diffusor (TPU) | konstruiert | wartet auf den Handauslass; Rev. 10 Nachtrag: Variante mit Dachnut (stützfrei) in `varianten/dichtnut_dach/`, Entscheidung D10 |
-| 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 14, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 20 (vorher 14), freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
 | 19 | Zentrierlehre | gedruckt | Platte 8 |
 | 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
@@ -56,12 +56,12 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
 | 27 | Zugentlastung x 2 | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 28 | Berührungsschutz 230 V | konstruiert | Rev. 10: C14-Bautiefe gemessen (30 mm mit Leitungen), passt unverändert (18 mm frei bis zur Haubenwand); Freigabe mit 22 |
-| 29 | Fuß x 16 (TPU) | freigegeben | Platte 9 |
+| 29 | Fuß x 16 (TPU) | freigegeben | Platte 20 (vorher 9) |
 | 30 | Prüfteil C14-Ausschnitt | gedruckt | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
 | 31 | Einlaufdüse (Einlaufschutz) | gedruckt | Platte 7, gedruckt bis 14.12.2026 |
 | 32 | Einlaufgitter | gedruckt | PLA |
 | 33 | Not-Aus-Platte | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
-| 34 | Anschlussring | freigegeben | Platte 6 |
+| 34 | Anschlussring | gedruckt | Platte 6 |
 | 35 | Austrittsdiffusor vorn | gedruckt | Platte 3, gedruckt bis 14.12.2026 |
 | 36 | Austrittsdiffusor hinten | gedruckt | Platte 4, gedruckt bis 14.12.2026 |
 | 37 | Diffusorsattel vorn | gedruckt | Platte 5, gedruckt bis 14.12.2026 |

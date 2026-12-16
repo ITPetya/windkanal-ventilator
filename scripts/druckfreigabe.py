@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11", "16.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -153,20 +153,20 @@ PLATTEN = [
     (7, "Einlaufduese", "PETG oder PLA", [("31", 1)]),
     (8, "Zentrierlehre, Pruefstueck Flansch, Unterlegplatten", "PETG (Zentrierlehre auch PLA)",
      [("19", 1), ("11", 1), ("39", 8)]),
-    (9, "Fuesse", "TPU for AMS 68D", [("29", 16)]),
+    # Platten 9 und 14 (nicht gedruckt) am 16.12.2026 in Platte 20 zusammengelegt
     # Freigabe 14.12.2026: Form haengt an keinem offenen Messwert (Sensitivitaetspruefung)
     (10, "Einlaufmodul", "PETG", [("01", 1)]),
     # Platte 11 (Stator-Heckmodul 06) am 15.12.2026 zurueckgezogen (nicht gedruckt): Stuetzen an Nabe und
     # Leitschaufeln noetig. Rev. 11: 06A/06B stuetzfrei, Freigabe folgt (Eintraege "06A".."06D" in T vorbereitet).
     (12, "Spinner und Heckkegel", "PETG (Spinner alternativ SLA)", [("02", 1), ("08", 1)]),
     (13, "Klemmring Ventilator und Zugentlastungen", "PETG", [("15", 1), ("27", 2)]),
-    (14, "Aderkrone Ventilator", "TPU for AMS 68D", [("17", 1)]),
     (15, "Fussplatte und Pruefteil C14", "PETG", [("21", 1), ("30", 1)]),
     # Freigabe 15.12.2026 (Rev. 11): 06A/06B haengen an keinem offenen Messwert; Insel-/Ueberhangpruefung 0 Fundstellen
     (16, "Statorstueck und Zentrierhuelse", "PETG", [("06A", 1), ("06D", 1)]),
     (18, "Heckstueck", "PETG", [("06B", 1)]),
     # Freigabe 16.12.2026: Motoradapter, D9 bestaetigt (Flash/Reverse nur zerlegt erreichbar), Motormasse gemessen
     (19, "Motoradapter", "PETG", [("07", 1)]),
+    (20, "TPU: Aderkrone Ventilator und Fuesse", "TPU for AMS 68D", [("17", 1), ("29", 16)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]
