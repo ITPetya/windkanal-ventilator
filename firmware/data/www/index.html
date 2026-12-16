@@ -81,6 +81,23 @@
   </div>
 </div>
 
+<!-- ============ Freigabe in der Oberflaeche bestaetigen ============
+     Nur im Uebergangsbetrieb "Freigabe auch in der Oberflaeche".
+     Spiegelt die Abfrage der Anzeige; bestaetigt werden kann an
+     beiden Stellen, was zuerst kommt, gilt. -->
+<div id="webPrompt" class="overlay" hidden>
+  <div class="card hazardbox">
+    <h2 id="wpTitle" class="hazard">Freigabe bestätigen</h2>
+    <p id="wpText"></p>
+    <p class="big"><b id="wpLeft">–</b></p>
+    <p id="wpErr" class="err" hidden></p>
+    <div class="row">
+      <button id="wpYes" class="btn primary big" type="button">Bestätigen</button>
+      <button id="wpNo" class="btn big" type="button">Ablehnen</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ Reiter ============ -->
 <nav id="tabs">
   <button class="tab active" data-tab="run" data-i18n="bedienen">Bedienen</button>

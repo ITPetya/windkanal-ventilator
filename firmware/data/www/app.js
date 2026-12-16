@@ -16,6 +16,7 @@
 
 const $ = (id) => document.getElementById(id);
 const api = (path) => path;
+let variantNow = '';
 
 let token = localStorage.getItem('wk_token') || '';
 let ws = null;
@@ -661,9 +662,10 @@ function applyRelease(d) {
 
   // Der Pruefbetrieb ohne Anzeige bleibt sichtbar, solange er laeuft -
   // wer ihn eingeschaltet hat, soll es nicht vergessen koennen.
+  updateWebPrompt(r);
   if (r.no_display_ok) {
-    banner('Freigabe ohne Anzeige ist eingeschaltet – am Gerät bestätigt ' +
-           'niemand, dass der Kanal frei ist. Nur für Prüfzwecke.',
+    banner('Übergangsbetrieb: Freigabe wird auch in der Oberfläche bestätigt. ' +
+           'Nur bestätigen, wenn du den Ventilator siehst und niemand in der Rotorebene steht.',
            'bad', 'release');
   } else if (banner._owner === 'release') {
     banner('', '', 'release');
@@ -2148,7 +2150,8 @@ function applyGuards(g) {
    unterscheidet trotzdem nicht - dahinter liegt dieselbe Elektronik.
    Der Wert steuert nur, welcher Hinweis hier erscheint.
    --------------------------------------------------------------------- */
-let variantNow = '';
+// variantNow steht oben bei den Zustandsvariablen: setLang() laeuft beim
+// Start und ruft applyVariant() schon vor dieser Stelle auf (Fehler 16.12.).
 
 function applyVariant(v) {
   variantNow = v || '';
@@ -2231,3 +2234,43 @@ $('langBtn').onclick = () => {
   // nach dem Umschalten weiter in der alten Sprache da.
   showPasswordHint(passwordIsDefault);
 };
+
+
+/* ---------------------------------------------------------------------
+   Freigabe in der Oberflaeche bestaetigen (Uebergangsbetrieb)
+   Die Firmware nimmt confirm_release/reject_release nur an, wenn
+   "Freigabe auch in der Oberflaeche" eingeschaltet ist. Die Anzeige
+   zeigt dieselbe Abfrage; was zuerst bestaetigt, gilt.
+   ------------------------------------------------------------------- */
+let wpBusy = false;
+function updateWebPrompt(r) {
+  const box = $('webPrompt');
+  const p = r && r.no_display_ok ? r.prompt : null;
+  if (!p) { box.hidden = true; $('wpErr').hidden = true; return; }
+  const secs = Math.max(0, Math.ceil((p.remaining_ms || 0) / 1000));
+  $('wpTitle').textContent = p.reconfirm ? 'Lauf weiter freigeben?' : 'Freigabe bestätigen';
+  $('wpText').textContent = p.reconfirm
+    ? 'Der Ventilator läuft seit 5 Minuten. Ohne Bestätigung fährt er herunter.'
+    : 'Freigabe angefordert' + (p.who ? ' von ' + p.who : '') +
+      '. Ventilator sichtbar, Schutzeinrichtungen montiert, niemand in der Rotorebene?';
+  $('wpLeft').textContent = secs + ' s';
+  if (box.hidden) { box.hidden = false; $('wpYes').focus(); }
+}
+async function webPromptAnswer(cmd) {
+  if (wpBusy) return;
+  wpBusy = true;
+  $('wpYes').disabled = $('wpNo').disabled = true;
+  try {
+    const ok = await command(cmd);
+    if (ok === false) throw new Error('abgelehnt');
+    $('webPrompt').hidden = true;
+  } catch (e) {
+    $('wpErr').textContent = 'Nicht angenommen: ' + (e && e.message ? e.message : e);
+    $('wpErr').hidden = false;
+  } finally {
+    wpBusy = false;
+    $('wpYes').disabled = $('wpNo').disabled = false;
+  }
+}
+$('wpYes').onclick = () => webPromptAnswer('confirm_release');
+$('wpNo').onclick = () => webPromptAnswer('reject_release');
