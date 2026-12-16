@@ -16,7 +16,7 @@ Jedes Bauteil hat genau einen Status:
 Regel: Ein Teil wird **freigegeben**, indem es in `druckfreigabe/Platte_N/` aufgenommen wird
 (`scripts/druckfreigabe.py`). Danach wird an diesem Teil nichts mehr ohne ausdrückliche
 Rückfrage geändert; nötige Änderungen werden eine neue Teilnummer oder Revision.
-Gedruckte Platten heißen `Platte_N_gedruckt/` (Inhalt bleibt zum Nachdrucken).
+Gedruckte Platten heißen `Platte_NN_gedruckt/` (zweistellig, damit sie richtig sortiert sind) (Inhalt bleibt zum Nachdrucken).
 Nach dem Druck hier auf **gedruckt** setzen.
 
 Stand: 15.12.2026, Rev. 11 (Stator-Heckmodul 06 geteilt in 06A/06B, stützfrei; Inselprüfung aller FDM-Teile)
@@ -42,9 +42,9 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 11 | Prüfstück Flansch | gedruckt | Platte 8 |
 | 12 | Prüfstück Schaufelfuß (SLS) | freigegeben | geliefert, geprüft; Lehre (Klärungsliste D2) |
 | 13 | Prüfstück Nabensegment (SLS) | freigegeben | geliefert, geprüft; Lehre: Schwalbenschwanz in SLS PA12 ungeeignet (D2) |
-| 14 | Klemmring Diffusor | konstruiert | wartet auf den Handauslass (Flansch) |
+| 14 | Klemmring Diffusor | freigegeben | Platte 19, freigegeben 16.12.2026: der handgezeichnete Auslass passt sich an (Nutzerentscheidung); Gegenflansch Innen Ø150, außen Ø190, 8 x Ø3,4 auf LK 172, 6 mm, plan |
 | 15 | Klemmring Ventilator | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 16 | Aderkrone Diffusor (TPU) | konstruiert | wartet auf den Handauslass; Rev. 10 Nachtrag: Variante mit Dachnut (stützfrei) in `varianten/dichtnut_dach/`, Entscheidung D10 |
+| 16 | Aderkrone Diffusor (TPU) | freigegeben | Platte 21, freigegeben 16.12.2026 mit flacher Dichtnut (D10: Dachvariante nicht übernommen, ihr Ringdach bliebe eine Brücke); Nut mit PLA-Stütze drucken; Auslass passt sich an |
 | 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 20 (vorher 14), freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
 | 19 | Zentrierlehre | gedruckt | Platte 8 |

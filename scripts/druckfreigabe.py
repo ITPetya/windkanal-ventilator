@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11", "16.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11", "16.12.2026"), 21: ("Rev. 11", "16.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -89,6 +89,14 @@ T = {
     "08": dict(name="Heckkegel", rot="achse", lage="stehend, Spitze oben", schicht="0,16 mm (auf Platte 0,12)",
                waende="3 (1,2 mm)", infill="massiv (Wand 1,6 mm)", stuetzen="Nein",
                hinweis="Parabelkontur, innen erst auf den letzten mm steiler als 45 Grad.", nacharbeit="Senkungen pruefen."),
+    "14": dict(name="Klemmring Diffusor", rot="achse", lage="liegend, Fase unten", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein",
+               hinweis="8 Augen fuer Einsaetze. Gegenflansch ist der handgezeichnete Auslass: Innen Ø150, aussen Ø190, 8 x Ø3,4 auf Lochkreis 172, 6 mm, plan.",
+               nacharbeit="8 Einsaetze M3 setzen."),
+    "16": dict(name="Aderkrone Diffusor", rot="achse", lage="stehend, Flansch unten, Adern oben", schicht="0,16 mm",
+               waende="2 (Adern 0,8 mm), Bund und Flansch 4", infill="100 %", stuetzen="Nur in der Dichtnut (malen)",
+               hinweis="Dichtnut 5,5 x 1,5 liegt unten auf dem Bett (Ringbrücke). Stützen nur in die Nut malen, Material Stütze und Kontaktschicht PLA über das AMS, Z-Abstand 0 (PLA haftet nicht an TPU). Adern stehen senkrecht, Äste unter 45 Grad.",
+               nacharbeit="PLA aus der Nut ziehen, Schaumstoffband 5 x 3 einkleben."),
     "15": dict(name="Klemmring Ventilator", rot="achse", lage="liegend, Fase unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein", hinweis="8 mm hoch, Augen fuer Einsaetze.",
                nacharbeit="8 Einsaetze; 2 Stiftbohrungen Ø3 nachbohren, Stifte einpressen."),
@@ -165,8 +173,10 @@ PLATTEN = [
     (16, "Statorstueck und Zentrierhuelse", "PETG", [("06A", 1), ("06D", 1)]),
     (18, "Heckstueck", "PETG", [("06B", 1)]),
     # Freigabe 16.12.2026: Motoradapter, D9 bestaetigt (Flash/Reverse nur zerlegt erreichbar), Motormasse gemessen
-    (19, "Motoradapter", "PETG", [("07", 1)]),
+    (19, "Motoradapter und Klemmring Diffusor", "PETG", [("07", 1), ("14", 1)]),
     (20, "TPU: Aderkrone Ventilator und Fuesse", "TPU for AMS 68D", [("17", 1), ("29", 16)]),
+    # 16.12.2026: 14 und 16 freigegeben, der handgezeichnete Auslass passt sich an (Nutzerentscheidung). Daempfer 18 kommen nach dem Klopftest auf Platte 21 dazu.
+    (21, "TPU: Aderkrone Diffusor", "TPU for AMS 68D", [("16", 1)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]
@@ -291,7 +301,7 @@ def pdf(nummer, titel, material, inhalt, layout, ordner):
     el.append(Spacer(1, 3))
     el.append(Paragraph("Danach in GitHub den Status der Teile in <b>docs/Bauteilstatus.md</b> von "
                         "<b>freigegeben</b> auf <b>gedruckt</b> setzen (mit Datum).", P))
-    SimpleDocTemplate(str(ordner / f"Druckanweisung_Platte_{nummer}.pdf"), pagesize=A4,
+    SimpleDocTemplate(str(ordner / f"Druckanweisung_Platte_{nummer:02d}.pdf"), pagesize=A4,
                       leftMargin=14 * mm, rightMargin=14 * mm, topMargin=12 * mm, bottomMargin=12 * mm,
                       title=f"Druckanweisung Platte {nummer}", author="Windkanal-Projekt").build(el)
     png.unlink()
@@ -303,7 +313,7 @@ GEDRUCKT = {1, 3, 4, 5, 6, 7, 8, 10, 12, 13, 15, 16}
 
 
 def ordnername(nummer):
-    return f"Platte_{nummer}_gedruckt" if nummer in GEDRUCKT else f"Platte_{nummer}"
+    return f"Platte_{nummer:02d}_gedruckt" if nummer in GEDRUCKT else f"Platte_{nummer:02d}"
 
 
 def main():
@@ -312,7 +322,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     for nummer, titel, material, inhalt in PLATTEN:
         ordner = OUT / ordnername(nummer)
-        for alt_ordner in (OUT / f"Platte_{nummer}", OUT / f"Platte_{nummer}_gedruckt"):
+        for alt_ordner in (OUT / f"Platte_{nummer}", OUT / f"Platte_{nummer}_gedruckt", OUT / f"Platte_{nummer:02d}", OUT / f"Platte_{nummer:02d}_gedruckt"):
             if alt_ordner != ordner and alt_ordner.exists():
                 if ordner.exists():
                     for f in alt_ordner.iterdir():
