@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -76,8 +76,9 @@ T = {
                 nacharbeit="Einsaetze: 6 Schraubenaugen Mantelstoss, 3 Nabe (Gewindestangen), 4 Motoradapter, 2 Staenderaugen; Nut entgraten."),
     "06B": dict(name="Heckstueck", rot="achse", lage="stehend, Trennflaeche unten, Gitterflansch oben",
                 schicht="0,20 mm", waende="4 (1,6 mm)", infill="20 %, Kabelstrebe massiv", stuetzen="Nein",
-                hinweis="Gitterflansch auf 45-Grad-Stuetzkegel (innen hohl, Bruecke 3,6 mm), Nabentaschen oben offen, Strebennase mit 45-Grad-Keil, hintere Staenderaugen mit "
-                        "45-Grad-Unterseite. Kabel-Langloch oben rund (Bruecke 5,5 mm). Naht an die Kabelstrebe malen.",
+                hinweis="Rev. 11 nach Platte 17: Gitterflansch auf 45-Grad-Stuetzkegel, Tasche nach hinten offen (kein Hohlraum). Kabelstrebe steht mit "
+                        "einer 1,6 mm Rippe auf dem Bett und wird nach oben stromlinienfoermig breiter; Kabelkanal 5 mm mit rundem Dach. Hintere Staenderaugen "
+                        "mit 45-Grad-Unterseite. Erste Schicht an der Rippe beobachten. Naht an die Kabelstrebe malen.",
                 nacharbeit="Einsaetze: 6 Gitterflansch, 3 radial Heckkegel, 2 Staenderaugen; Kabel-Langloch und Hutzen frei machen."),
     "06D": dict(name="Zentrierhuelse Nabe", rot="achse", lage="stehend", schicht="0,20 mm", waende="massiv",
                 infill="100 %", stuetzen="Nein", hinweis="", nacharbeit="Entgraten, in beide Senkungen probieren."),
@@ -159,6 +160,7 @@ PLATTEN = [
     (15, "Fussplatte und Pruefteil C14", "PETG", [("21", 1), ("30", 1)]),
     # Freigabe 15.12.2026 (Rev. 11): 06A/06B haengen an keinem offenen Messwert; Insel-/Ueberhangpruefung 0 Fundstellen
     (16, "Statorstueck und Zentrierhuelse", "PETG", [("06A", 1), ("06D", 1)]),
+    (18, "Heckstueck", "PETG", [("06B", 1)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]
