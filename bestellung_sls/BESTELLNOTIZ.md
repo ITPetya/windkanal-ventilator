@@ -1,6 +1,6 @@
 # Bestellnotiz SLS (Rev. 11)
 
-Stand: bestellbereit, **nicht bestellt** und nicht freigegeben. Vor der Bestellung: Prüfskript ohne Fehler, Freigabe (`scripts/druckfreigabe.py`).
+Stand: **freigegeben am 16.12.2026** zur Bestellung (Spitzendurchmesser 148,45 mm, Nutzerentscheidung D12). Prüfskript 221/221, Freigabeprüfung: je ein Volumenkörper mit einer Hülle, Achsschnitte ohne Wand unter 1,5 mm.
 
 | Teil | Datei | Stückzahl |
 |---|---|---|
