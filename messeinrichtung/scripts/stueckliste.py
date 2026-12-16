@@ -31,8 +31,19 @@ import sys
 
 HIER = pathlib.Path(__file__).resolve().parent.parent
 
-SPALTEN = ["Pos", "Stufe", "Bezeichnung", "Spezifikation", "Menge",
+SPALTEN = ["Pos", "Stufe", "Bauplan", "Bezeichnung", "Spezifikation", "Menge",
            "Bezugsquelle Beispiel (DE)", "Preis EUR", "Alternative"]
+
+# Spalte "Stufe": Dringlichkeit (1 zwingend, 2 spart Zeit, 3 nur schön).
+# Spalte "Bauplan": in welcher Stufe von docs/Bauplan.md die Position
+# zuerst gebraucht wird (Rev. 3). Pos 28 (Filament) verteilt sich auf
+# mehrere Stufen, siehe ANTEIL.
+BAUPLAN = {1: 1, 2: 1, 3: 1, 4: 3, 5: 3, 6: 3, 7: 1, 8: 3, 9: 2, 10: 2, 11: 2,
+           12: 2, 13: 2, 14: 1, 15: 1, 16: 1, 17: 1, 18: 3, 19: 3, 20: 3, 21: 3,
+           22: 3, 23: 1, 24: 3, 25: 3, 26: 3, 27: 1, 28: 1, 29: 1, 30: 3, 31: 3,
+           32: 6, 33: 1, 34: 1, 35: 1, 36: 1, 37: 1, 38: 2, 39: 6, 40: 6, 41: 6,
+           42: 6, 43: 6, 44: 6, 45: 6, 46: 6}
+ANTEIL = {28: {1: 40, 3: 25, 6: 5}}
 
 # Pos, Stufe, Bezeichnung, Spezifikation, Menge, Bezugsquelle, Preis, Alternative
 KAUFTEILE = [
@@ -149,8 +160,8 @@ KAUFTEILE = [
      "Filamenthandel", 70,
      "ASA für die Teile im Luftstrom; PLA nur für Lehren, nicht für tragende Teile"),
     (29, 1, "Aluminiumprofil Portal",
-     "30 x 60 Nut 8, 2 x 447 mm, mit Nutsteinen und Schrauben", "1 Satz",
-     "Profilhandel (Motedis, Dold)", 25,
+     "30 x 60 Nut 8, 4 x 447 mm (Rev. 3: vier Beine), mit Nutsteinen und Schrauben", "1 Satz",
+     "Profilhandel (Motedis, Dold)", 45,
      "Profil 30 x 30 doppelt, dann 40 % weniger steif (Konzept 4.2)"),
     (30, 2, "Drucksensor Waagengehäuse",
      "±1000 Pa, I2C, XGZP6847A, vierter Kanal", "1 Stück",
@@ -163,7 +174,66 @@ KAUFTEILE = [
     (32, 3, "Kamera",
      "Raspberry-Pi-Kamera oder USB-Webcam", "1 Stück",
      "Elektronikversand", 40,
-     "Handy am zweiten Fenster; Halterung und Fenster sind ohnehin vorgesehen"),
+     "Telefon auf der Kamerabrücke 134 (Bauplan Stufe 6)"),
+    # Rev. 3, Bauplan Stufe 1: Kalibrieraufbau und Prüfmittel
+    (33, 1, "Kugellager 683",
+     "3 x 7 x 3 mm, 2RS, für die Umlenkrollen (Laufrad 129)", "12 Stück",
+     "Technischer Handel, Amazon", 10,
+     "MR73; Reibung geht als Hysterese in die Kalibrierung ein (Bauplan K1-12)"),
+    (34, 1, "Portal-Ergänzung",
+     "M8 x 16 (8), M5 x 10 mit Nutstein Nut 8 (16), Holzschrauben 4 x 30 (16), M3 x 16 als Rollenachsen (12)",
+     "1 Satz", "Profilhandel, Baumarkt", 14,
+     "Hammermuttern statt Nutsteinen"),
+    (35, 1, "Prüfgewichtssatz",
+     "1 g bis 500 g, Klasse M1 (500 g: ±25 mg)", "1 Satz",
+     "Laborbedarf, Waagenhandel", 40,
+     "einzelne Gewichte 1, 2, 5, 10, 20, 50, 100, 200 g Klasse M1; Münzen nur für Schnelltests"),
+    (36, 1, "Feinwaage",
+     "0,01 g Auflösung, 200 g", "1 Stück",
+     "Haushaltswaren, Amazon", 15,
+     "Briefwaage 0,1 g, dann Gewichtsträger auf 0,1 g genau (0,02 % bei 500 g)"),
+    (37, 1, "Messmittel",
+     "Fühlerlehre 0,05 bis 1 mm, Messuhr 0,01 mm mit Magnetfuß", "1 Satz",
+     "Werkzeughandel", 30,
+     "geliehen; ohne Messuhr keine Messung der Portalsteifigkeit (K1-10)"),
+    # Bauplan Stufe 2
+    (38, 2, "Linienlaser",
+     "Laserpointer oder Kreuzlinienlaser Klasse 2, mit Halter", "1 Stück",
+     "Baumarkt", 10,
+     "Spiegel auf dem Kreuz und Lichtzeiger an der Wand"),
+    # Bauplan Stufe 6: Sichtbarmachung
+    (39, 3, "Nebelmaschine",
+     "400 W, CE-Zeichen, für Nebelfluid auf Wasser-Glykol-Basis", "1 Stück",
+     "Veranstaltungstechnik, Musikhandel", 40,
+     "geliehen; KEIN offenes Feuer, keine Räucherstäbchen, kein Ölrauch (SICHERHEIT.md 9)"),
+    (40, 3, "Nebelfluid",
+     "Wasser-Glykol, für die Nebelmaschine zugelassen, 1 l", "1 Flasche",
+     "Veranstaltungstechnik", 10,
+     "nur das vom Hersteller der Maschine zugelassene Fluid"),
+    (41, 3, "Membranpumpe",
+     "12 V, 0,3 bis 1 l/min, mit Drosselventil", "1 Stück",
+     "Elektronikversand, Aquaristik", 14,
+     "Aquarienluftpumpe mit Drossel (230 V, dann FI-Steckdose)"),
+    (42, 3, "Pufferbox und Schlauch",
+     "Kunststoffbehälter 10 l mit Deckel, Silikonschlauch 4 x 6, 2 m", "1 Satz",
+     "Haushaltswaren, Aquaristik", 10,
+     "jeder dichte Behälter mit Überlauföffnung"),
+    (43, 3, "Rauchsonde",
+     "Messingrohr Ø2 x 0,25 (300 mm), O-Ring 1 x 1, Madenschraube M3 mit Nylonspitze, Blindstift Ø2",
+     "1 Satz", "Modellbau", 8,
+     "Edelstahlkanüle Ø2"),
+    (44, 3, "Beleuchtung",
+     "LED-Streifen 12 V neutralweiß, 2 x 12 cm, selbstklebend, mit CE-Steckernetzteil", "1 Satz",
+     "Elektronikversand", 15,
+     "Taschenlampe mit Diffusor; UV nur ≥ 385 nm, ≤ 3 W"),
+    (45, 3, "Kamerahalter",
+     "Kugelkopf mit 1/4\"-Schraube, Telefonklemme", "1 Satz",
+     "Fotohandel, Amazon", 12,
+     "Webcam direkt mit 1/4\"-Gewinde"),
+    (46, 3, "Wollfäden",
+     "Glanzgarn fluoreszierend und weiß (etwa 0,15 mm), Sekundenkleber", "1 Satz",
+     "Kurzwaren", 6,
+     "Nähseide 0,2 mm (Konzept 9); echtes Wollgarn ist zu dick und zu steif"),
 ]
 
 # Bezeichnung, Verfahren, Werkstoff, Menge, Anbieter, Preis, Alternative
@@ -183,17 +253,32 @@ FREMD_SONST = [
 ]
 
 
+def bauplan_summe(b):
+    """Summe der Positionen, die in Bauplan-Stufe b zuerst gebraucht
+    werden; Pos 28 nach ANTEIL aufgeteilt."""
+    summe = 0
+    for z in KAUFTEILE:
+        if z[0] in ANTEIL:
+            summe += ANTEIL[z[0]].get(b, 0)
+        elif BAUPLAN[z[0]] == b:
+            summe += z[6]
+    return summe
+
+
 def kaufteile_schreiben(ziel):
     with open(ziel, "w", newline="", encoding="utf-8-sig") as f:
         s = csv.writer(f, delimiter=";")
         s.writerow(SPALTEN)
         for z in KAUFTEILE:
-            s.writerow(list(z[:6]) + [f"{z[6]}", z[7]])
+            s.writerow(list(z[:2]) + [BAUPLAN[z[0]]] + list(z[2:6]) + [f"{z[6]}", z[7]])
         for stufe, text in ((1, "Summe Stufe 1 (zwingend)"),
                             (2, "Summe Stufe 2 (spart Zeit)"),
                             (3, "Summe Stufe 3 (nur schön)")):
             summe = sum(z[6] for z in KAUFTEILE if z[1] == stufe)
-            s.writerow(["", stufe, text, "", "", "", f"{summe}", ""])
+            s.writerow(["", stufe, "", text, "", "", "", f"{summe}", ""])
+        for b in range(1, 7):
+            s.writerow(["", "", b, f"Summe Bauplan-Stufe {b} (docs/Bauplan.md)", "", "", "",
+                        f"{bauplan_summe(b)}", ""])
     return len(KAUFTEILE)
 
 

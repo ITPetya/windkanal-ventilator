@@ -1,5 +1,5 @@
 ﻿Pos;Bezeichnung;Verfahren;Werkstoff;Menge;Bezugsquelle Beispiel (DE);Preis EUR (geschätzt);Alternative
-D1;101 Messstreckenmodul A;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);104;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D1;101 Messstreckenmodul A;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);106;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D2;102 Messstreckenmodul B;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);99;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D3;103 Fluchtlehre;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);6;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D4;104 Fensterrahmen;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);20;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
@@ -11,11 +11,11 @@ D9;109 Labyrinthbuchse;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung n
 D10;110 Gehaeuse Unterschale;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);55;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D11;111 Gehaeuse Oberschale;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);53;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D12;112 Gehaeuse Deckel;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);24;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
-D13;113 Messrahmen;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);39;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D13;113 Messrahmen;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);38;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D14;114 Festrahmen;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);16;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
-D15;115 Portalfuss;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);55;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
-D16;116 Portalstrebe;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);26;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
-D17;117 Portalquerhaupt;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);56;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D15;115 Portalfuss;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;4 Stück;3D-Druckdienst (örtlich oder online);84;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D16;116 Portalstrebe;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);31;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D17;117 Portalquerhaupt;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);82;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D18;118 Schneckenrad;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);1;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D19;119 Schnecke;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);1;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D20;120 Traversenarm;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);2;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
@@ -26,7 +26,17 @@ D24;124 Einlegeschale a;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung 
 D25;124 Einlegeschale b;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);76;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D26;125 Fuss Messstrecke;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);109;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
 D27;126 Fanggitter Klemmplatte;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);11;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
-;Summe Druckteile;;;;;878;selbst drucken: etwa 70 EUR Filament (Stückliste Pos. 28)
+D28;127 Wellensperre;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);2;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D29;128 Rollenleiste;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);29;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D30;129 Laufrad;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;12 Stück;3D-Druckdienst (örtlich oder online);1;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D31;130 Rollenhaenger;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);30;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D32;131 Gewichtstraeger;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;4 Stück;3D-Druckdienst (örtlich oder online);4;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D33;132 Rauchsondenfuehrung;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);1;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D34;133 Tuftlehre;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PLA;1 Stück;3D-Druckdienst (örtlich oder online);1;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D35;134 Kamerabruecke;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);16;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D36;135 Leuchtenhalter;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;2 Stück;3D-Druckdienst (örtlich oder online);7;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+D37;136 Anschlagjoch;FDM-Druck, Schichthöhe 0,20 mm, Wand 3 bis 4, Füllung nach docs/Montage.md 1;PETG;1 Stück;3D-Druckdienst (örtlich oder online);3;selbst drucken: jeder FDM-Drucker ab 250 x 250 x 250 mm Bauraum
+;Summe Druckteile;;;;;1033;selbst drucken: etwa 70 EUR Filament (Stückliste Pos. 28)
 F1;PMMA-Zuschnitte;Lasern oder Sägen und Entgraten;PMMA 3 mm;3 Teile (2 x 102 x 102, 1 x 70 x 70);Zuschnittdienst des Kunststoffhandels;20;"selbst sägen und mit 400er Papier planschleifen; Kanten müssen dicht anliegen"
 F2;Zuschnitt Fanggittergewebe;Scheren oder Wasserstrahl;Edelstahlgewebe 1,2 / 22;1 Stück 124 x 124 mm;Drahtgewebehandel (Zuschnitt auf Maß);10;mit der Blechschere schneiden und die Ränder in der Nut abkanten (Montage 4a)
 F3;Reiben der Stiftbohrungen;Reiben Ø3 H7;PETG-Druckteile;8 Bohrungen;nicht nötig: Handreibahle Ø3 H7 aus dem Werkzeughandel;12;Bohrung Ø2,9 drucken und mit der Reibahle von Hand nacharbeiten (Montage 3)

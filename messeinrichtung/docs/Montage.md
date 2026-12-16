@@ -54,11 +54,12 @@ großen Druck die Elefantenfußkompensation im Slicer prüfen.
 | 110 | Gehäuse Unterschale | 1 | stehend, Fußflansch unten | 0,20 | 3 (1,2) | 10 % | **Ja, nur unter dem äußeren Stoßflansch** (Ring 10 mm breit, Außenseite, unkritisch). Sonst nichts |
 | 111 | Gehäuse Oberschale | 1 | stehend, unterer Stoßflansch unten | 0,20 | 3 (1,2) | 10 % | **Ja, unter dem oberen Stoßflansch** |
 | 112 | Gehäuse Deckel | 1 | liegend, Fenstertasche nach oben | 0,20 | 4 (1,6) | 20 % | Nein |
-| 113 | Messrahmen | 1 | **liegend auf der Rückplatte, Druckrichtung Y** | 0,16 | 4 (1,6) | 30 %, Lagerböcke massiv | Nein. In dieser Lage sind alle Wände senkrecht und die Lagersitze Ø22 runde Löcher. Lagersitze nach dem Druck mit einer Reibahle oder dem Lager selbst (warm) auf Maß bringen |
+| 113 | Messrahmen | 1 | **liegend auf der Rückplatte, Druckrichtung Y** | 0,16 | 4 (1,6) | 30 %, Lagerböcke massiv | Nein. In dieser Lage sind alle Wände senkrecht und die Lagersitze Ø22 runde Löcher. Lagersitze nach dem Druck mit einer Reibahle oder dem Lager selbst (warm) auf Maß bringen. **Rev. 3:** erst seit Anschlag und Widerstandsauge auf 136 sitzen, liegt die Rückplatte wirklich auf dem Bett (vorher ragten die Augen 16 mm darunter) |
+| 136 | Anschlagjoch (Rev. 3) | 1 | liegend, Anlagefläche unten | 0,16 | massiv | 100 % | Nein. Anschlagbohrung Ø6,4 steht senkrecht, maßhaltig |
 | 114 | Festrahmen | 1 | liegend, Stabkrägen nach oben | 0,16 | 4 (1,6) | 40 % | Nein |
-| 115 | Portalfuss | 2 | stehend, Fußplatte unten | 0,20 | 4 (1,6) | 25 % | Nein, die Profiltasche ist ein senkrechter Schacht |
-| 116 | Portalstrebe | 2 | liegend | 0,20 | 4 (1,6) | 25 % | Nein |
-| 117 | Portalquerhaupt | 1 | liegend, **Rippen nach oben**, 244 mm diagonal auf dem Bett | 0,20 | 4 (1,6) | 20 % | Nein. Mit 244 mm Länge bleiben nur 6 mm Rand, Bett vorher kalibrieren |
+| 115 | Portalfuss | **4** | stehend, Fußplatte unten | 0,20 | 4 (1,6) | 25 % | Nein, die Profiltasche ist ein senkrechter Schacht |
+| 116 | Portalstrebe | 2 | **auf der Seite** (X-Fläche unten) | 0,20 | 4 (1,6) | 25 % | Nein |
+| 117 | Portalquerhaupt | 1 | liegend, **Rippen nach oben**, 190 x 244 gerade auf dem Bett | 0,20 | 4 (1,6) | 20 % | Nein. Mit 244 mm Länge bleiben nur 6 mm Rand, Bett vorher kalibrieren |
 | 118 | Schneckenrad | 1 | liegend, Zähne senkrecht | **0,08** | 3 | massiv | Nein. Kleine Schichthöhe, weil die Zahnflanken sonst treppig werden. Nach dem Druck mit der Schnecke von Hand einlaufen lassen |
 | 119 | Schnecke | 1 | **stehend, Achse senkrecht** | **0,08** | 3 | massiv | Nein. Stehend ist jede Schicht ein Kreisring mit kleinem Vorsprung, also stützfrei; liegend wäre das Gewinde unbrauchbar |
 | 120 | Traversenarm | 1 | liegend, Druckleitung senkrecht zur Bettebene | 0,12 | 3 (1,2) | massiv | Nein. Die Leitung Ø1,3 nach dem Druck mit einem 1,2-mm-Bohrer von Hand durchstoßen und mit Druckluft prüfen |
@@ -69,6 +70,13 @@ großen Druck die Elefantenfußkompensation im Slicer prüfen.
 | 124 | Einlegeschale a (mit Nase) | 2 | liegend, Nase flach | 0,20 | 3 (1,2) | 10 % | Nein. Nur für den Wandversuch nach A4, Druck kann warten |
 | 124 | Einlegeschale b | 2 | liegend | 0,20 | 3 (1,2) | 10 % | Nein |
 | 125 | Fuss Messstrecke | 2 | stehend, Fußplatte unten | 0,20 | 4 (1,6) | 15 % | **Ja, innen im Hohlkasten** (Decke 62 x 82 mm, von außen nicht sichtbar) |
+| 127 bis 131 | Kalibrieraufbau (Bauplan Stufe 1) | siehe Platte 104 | siehe Druckanweisung | 0,20 | | | Nein |
+| 132 bis 135 | Sichtbarmachung (Bauplan Stufe 6) | 1/1/1/2 | 132, 134, 135: Anlagefläche unten; 133 stehend | 0,12 (133), 0,20 | | | Nein |
+
+**Rev. 3, Druckplatten:** Für Stufe 1 des Bauplans (`Bauplan.md`)
+erzeugt `scripts/druckfreigabe.py` die Platten 101 bis 104 mit
+Schichtprüfung; sie liegen als ENTWURF in `druckvorbereitung/` und sind
+**nicht freigegeben**. Die Einstellungen dort gehen dieser Tabelle vor.
 
 Die Lage von **108** und **119** ist nicht verhandelbar, bei allen
 anderen Teilen ist sie eine Empfehlung.
@@ -160,30 +168,38 @@ im Betrieb vom Unterdruck selbst angesaugt).
 *Prüfung:* Scheibe innen bündig mit der Wand, keine Lücke am O-Ring.
 
 **S6 Waage vormontieren, außerhalb des Kanals.**
-Messrahmen 113: zwei Lager 608 einsetzen, Schneckenrad 118 auf der
-Welle klemmen, Schnecke 119 auf die Motorwelle (zwei Klemmschrauben),
-Außenlager 686 aufstecken, NEMA14 anschrauben. Festrahmen 114 mit den
-beiden Zugstäben Ø6 bestücken.
+Messrahmen 113: zwei Lager 608 einsetzen, Anschlagjoch 136 mit drei
+M3 an die Rückplatte schrauben. **Rev. 3, Reihenfolge:** zuerst den
+NEMA14 (um 45 Grad gedreht, vier Schrauben M3 mit niedrigem Kopf
+DIN 7984) anschrauben, solange Welle und Rad noch nicht eingebaut
+sind. Erst dann Schnecke 119 auf die Motorwelle (zwei
+Klemmschrauben), Außenlager 686 aufstecken, Welle mit Schneckenrad 118.
+In Bauplan-Stufe 1 entfallen Motor, Schnecke und Rad; an die Stelle
+des Rades tritt die Wellensperre 127. Festrahmen 114 mit den beiden
+Zugstäben Ø6 bestücken.
 *Prüfung:* Welle dreht sich mit dem Motor 1:20, Spiel am Rad von Hand
 unter 0,2 Grad (am Hebel der Nullwinkellehre gemessen: 0,15 mm auf
 80 mm). Selbsthemmung prüfen: am Rad drehen, die Schnecke darf sich
 nicht mitdrehen.
 
-**S7 Portal.**
-Portalfüße 115 auf die Tischplatte schrauben (Y = ±100 von der
-Kanalmitte, X = 70), Aluprofile einsetzen und klemmen, Streben 116 bei
-X = -10 und X = 150 anschrauben, Querhaupt 117 auflegen und mit vier M8
-in die Kernbohrungen der Profile schrauben.
+**S7 Portal (Rev. 3: vier Beine).**
+Vier Portalfüße 115 lose auf die Tischplatte stellen (X = -10 und
+X = 150, Y = ±100 von der Kanalmitte), Aluprofile einsetzen und mit je
+zwei M5 in die Nuten der breiten Seite klemmen. Querhaupt 117 auflegen
+und mit acht M8 in die Kernbohrungen schrauben; es legt die Lage der
+Beine zueinander fest. Dann die Streben 116 bei X = -10 und X = 150 an
+die Innennuten, zuletzt die Füße auf den Tisch schrauben.
 *Prüfung:* Querhaupt waagerecht, Unterkante 290 ± 1 mm über der
 Kanalachse. Mit der Hand am Querhaupt ziehen: der Weg an der Oberkante
 darf bei etwa 50 N Zug nicht über 0,2 mm liegen (entspricht k ≥
-250 N/mm; gerechnet sind 462 N/mm, params.portal_steifigkeit).
+250 N/mm; gerechnet sind 782 N/mm mit vier Beinen, Rev. 3, params.portal_steifigkeit).
 
 **S8 Waage einhängen.**
 Vier Pendeldrähte Ø0,5 vom Querhaupt zur Kopfplatte des Messrahmens,
 Länge 73 mm, Klemmhülsen in den Senkungen. Festrahmen an die zwei
 Zugstäbe hängen und am Querhaupt klemmen; die Kopfplatte des
-Messrahmens läuft dabei mit der Bohrung Ø6,4 über den vorderen Stab.
+Messrahmens läuft dabei mit der Bohrung Ø6,4 im Anschlagjoch 136
+über den vorderen Stab.
 Wellenende von unten in die Lager schieben und die obere Endscheibe
 noch einmal ausrichten.
 *Prüfung:* Messrahmen hängt frei, Anschlagspiel rundum 0,20 mm
@@ -301,7 +317,7 @@ Voraussetzung dafür, dass die gerechneten Unsicherheiten stimmen:
 | M1-2 | Endscheibenspalt rundum, bei 0 und bei 20 Grad | Fühlerlehre | Spaltbudget 0,620 von 0,80 mm |
 | M1-3 | Winkelwiederholbarkeit des Zungensitzes an fünf gedruckten Profilen | Nullwinkellehre 105 und Messschieber | ANNAHME 17, ersetzt die Stiftlöcher; erwartet 0,14 Grad |
 | M1-4 | Auslenkung der unteren Endscheibe unter 2,8 N Querlast am Profil | Messuhr | gerechnete Profilbiegung 0,145 mm |
-| M1-5 | Steifigkeit des Portals in Y und X | Federwaage und Messuhr | gerechnet 462 und 154 N/mm |
+| M1-5 | Steifigkeit des Portals in Y und X | Federwaage und Messuhr | gerechnet 782 und 261 N/mm (Rev. 3, vier Beine; vorher 462 und 154) |
 | M1-6 | Reibmoment der Labyrinthbuchse (Welle ohne Profil durchdrehen) | Federwaage am Hebel | darf die Momentmessung nicht verfälschen |
 | M1-7 | Selbsthemmung der gedruckten Schnecke | Hand am Rad | ANNAHME 38 (mu = 0,2) |
 | M1-8 | Leckvolumen des Gehäuses (Schlauch abgeklemmt) | Druckkanal 4 | Modell in Konzept 3.8 |

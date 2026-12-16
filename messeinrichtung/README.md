@@ -107,12 +107,20 @@ messeinrichtung/
                              Sicherungen, Pruefung (nur Kleinspannung)
   docs/Schnittstellen.md   - was der Ventilator koennen muss, und die
                              Aenderungswuensche an ihn
-  docs/Entscheidungen.md   - jede Festlegung mit Begruendung (E3 bis E31)
+  docs/Entscheidungen.md   - jede Festlegung mit Begruendung (E3 bis E37)
+  docs/Bauplan.md          - Bau in 6 Stufen mit Einkauf, Platten, Pruefung
+                             und Abnahme (Rev. 3)
+  docs/Schnittstelle_Handmessstrecke.md - was eine selbst gezeichnete
+                             Messstrecke fuer Waage, Fenster, Portal einhaelt
+  docs/Bauteilstatus.md    - Status je Teil (konstruiert, druckbereit, ...)
   docs/Reifegrad.md        - was nachbaubar und was ungeprueft ist
   docs/Pruefung_Handteile.md - Verfahren, um fremde Kanalteile zu pruefen
   params/parameters.py     - alle Masse der Mechanik an einer Stelle,
                              dazu die Nachweise
-  scripts/1xx_*.py         - je ein Bauteil (101 bis 126) mit Begruendung
+  scripts/1xx_*.py         - je ein Bauteil (101 bis 136) mit Begruendung
+  scripts/druckfreigabe.py - Druckplatten ab 101 (Entwurf oder Freigabe)
+  scripts/_schichtpruefung.py - Inseln, Ueberhaenge, Hohlraeume, eine Huelle
+  messrechner/kalibrierung.py - Gewichtskalibrierung der Waage (Stufe 1)
   scripts/_bau.py, _messstrecke.py, _gehaeuse.py - gemeinsame Bausteine
   scripts/baugruppe.py     - alle Teile und Kaufteile in Einbaulage
   scripts/pruefskript.py   - Gueltigkeit, Bauraum, Durchdringungen,
@@ -147,7 +155,7 @@ messeinrichtung/
 | Fanggitter | eigenes Zwischenteil vor dem Auslass, Edelstahlgewebe Ø1,2 / Masche 22, weichgegluellt; haelt 45 J (100 g bei 30 m/s) |
 | Profilwechsel | 60 bis 90 s, Formschluss ueber eine Zunge in der Endscheibe und zwei Stahlstaebe Ø3 in der Spannweite |
 | Kosten | 522 Euro zwingend, 21 Euro spart Zeit, 40 Euro Kamera (spaeter); kein SLS, keine Fremdfertigung noetig |
-| Druckteile | 27 Teile, 3992 cm3, etwa 3,5 kg PETG (ohne die vier Einlegeschalen 2,7 kg), groesstes Teil 244 mm |
+| Druckteile | 36 Teilenummern (Rev. 3: 127 bis 136 fuer Bauplan-Stufen 1 und 6), 4691 cm3 massiv gerechnet, groesstes Teil 244 mm |
 
 ## Etappen
 

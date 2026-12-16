@@ -179,3 +179,27 @@ Gehörschutz nötig macht.
 6. Niemand in der Rotorebene, Not-Aus im Stehen erreichbar.
 7. Augenschutz auf, Gehörschutz griffbereit.
 8. Erst dann Gas geben, und zwar langsam.
+
+## 9. Sichtbarmachung mit Nebel (Bauplan Stufe 6)
+
+Rauch nur aus einer **handelsüblichen Nebelmaschine mit CE-Zeichen**
+und dem dafür zugelassenen Fluid auf Wasser-Glykol-Basis. **Kein
+offenes Feuer**: keine Räucherstäbchen, keine Rauchpatronen, kein
+brennendes oder verdampftes Öl. Ausführlich in `docs/Bauplan.md` 6.4.
+
+1. **Brandmelder:** Nebel löst optische Melder aus. Nur in Räumen ohne
+   Aufschaltung auf eine Brandmeldeanlage oder nach Absprache mit dem
+   Betreiber. Melder nie abkleben oder abschalten.
+2. **Lüftung:** höchstens 2 min Nebel je Lauf, danach lüften. Personen
+   mit Asthma oder Allergien nicht im Raum.
+3. **Heiß:** die Düse der Nebelmaschine wird über 200 °C heiß; Abstand
+   zu Druckteilen mindestens 0,5 m, Nebel über die Pufferbox führen.
+4. **Strom:** Nebelmaschine nur an einer Steckdose mit FI-Schutzschalter,
+   Kabel fern vom Fanggitter. Pumpe und LED mit 12 V aus einem
+   CE-Steckernetzteil.
+5. **Rauchbetrieb nur bis 10 m/s.** Die Sonde ist gegen Ansaugen
+   gesichert (Führung 132, Kragen, Knick); vor jedem Lauf von Hand
+   ziehen (hält ≥ 5 N).
+6. **UV** nur UV-A ≥ 385 nm, ≤ 3 W, nicht in die Lampe sehen.
+7. **Reinigung:** PMMA nur mit Wasser und Spülmittel, kein Alkohol.
+   Sensoren vor dem Ausblasen der Druckbohrungen abziehen.

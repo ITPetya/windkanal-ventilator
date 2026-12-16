@@ -141,8 +141,10 @@ das ist in der Spalte Grund vermerkt.
 | Nr | Merkmal | Maß | Grund |
 |---|---|---|---|
 | J1 | über der Decke | nichts außerhalb von 120 x 108 mm um x = 70 höher als z = 62, außer Buchse und Traversenlager | das Waagengehäuse steht dort |
-| J2 | seitlich | bei y = ±100 muss von der Tischplatte bis z = 290 nichts im Weg sein | dort stehen die beiden Aluprofile des Portals |
-| J3 | bei x = -10 und x = 150 | die Portalstreben queren dort bei z = 155 und 194 | nichts in diesen Ebenen anbauen |
+| J2 | Beine des Portals (Rev. 3) | vier Aluprofile 30 x 60 bei **x = -10 und 150, y = ±100**: im Bereich x -30..10 und 130..170, \|y\| 65..135 muss von der Tischplatte bis z = 290 nichts im Weg sein; die Messstrecke ist dort höchstens \|y\| ≤ 66 breit (Flansch) | bis Rev. 2 standen zwei Profile bei x = 80, das linke vor dem Fenster (`Bauplan.md` 0) |
+| J3 | Streben des Portals | queren bei x -25..5 und 135..165, \|y\| ≤ 70, **z 87 bis 118** | nichts in diesen Bereichen anbauen (bis Rev. 2 stand hier fälschlich z = 155 und 194) |
+| J4 | Portalfüße | auf dem Tisch bei x_Bein ± 35, \|y\| 60..140, bis z = -127 | Füße der Messstrecke dort innerhalb \|y\| ≤ 55 |
+| J5 | Sichtlinie vor dem Fenster | Zylinder Ø84 von y = -64 bis -204 um x = 70, z = 0 frei | Kamera der Sichtbarmachung (`Schnittstelle_Handmessstrecke.md` F5) |
 
 ## K. Dichtheit, Material, Druck
 
@@ -165,6 +167,14 @@ das ist in der Spalte Grund vermerkt.
   die Freiräume respektieren.
 - Die **Befestigung der Füße** (angedruckt statt angeschraubt ist in
   Ordnung, wenn I3 und I5 erfüllt bleiben).
+- Der **Anschluss der Rauchsonde** (Rev. 3, Modul A, rechte Wand bei
+  x = 30, z = -30): optional, Maße in
+  `Schnittstelle_Handmessstrecke.md` Q1 bis Q4. Dort steht auch die
+  Forderung nach einer dunklen Wand gegenüber dem Fenster (Q4).
+
+Eine Zusammenfassung dessen, was die Messeinrichtung von einer
+handgezeichneten Messstrecke braucht (Waagendurchführung, Fenster,
+Portal, Sichtbarmachung), steht in `Schnittstelle_Handmessstrecke.md`.
 
 ## M. Prüfung vor dem Druck
 

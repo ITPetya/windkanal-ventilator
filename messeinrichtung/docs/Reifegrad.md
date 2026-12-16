@@ -26,9 +26,12 @@ hält, die es nicht ist.
 | Fluchtlehre, Nullwinkellehre, Kalibrierkreuz | 103, 105, 122 | A | Hilfsmittel und Lehren; das Kalibrierkreuz braucht Prüfgewichte, die selbst herzustellen sind (Konzept 12) |
 | Fensterrahmen mit Scheibe | 104 | A | Scheibe ist Kaufteil (PMMA 3 mm); Dichtheit **ungemessen** (Messliste 8) |
 | Endscheiben, Beispielprofil | 106 bis 108 | A | Zunge und zwei Biegestäbe Ø3 statt durchgehender Welle; Winkelstreuung des Zungensitzes **ungemessen** (Messliste 4) |
-| Waage: Messrahmen, Festrahmen, Labyrinthbuchse | 109, 113, 114 | A | Steifigkeit und Eigenfrequenz gerechnet (Konzept 4.1, 4.3); Übersprechen, Drift und Reibmoment der Buchse sind **ungemessen** (Messliste 2, 3, 14a) |
+| Waage: Messrahmen, Festrahmen, Labyrinthbuchse | 109, 113, 114 | A | Steifigkeit und Eigenfrequenz gerechnet (Konzept 4.1, 4.3); Übersprechen, Drift und Reibmoment der Buchse sind **ungemessen** (Messliste 2, 3, 14a). Rev. 3: 113 druckbar gemacht (E33); 113/114 druckbereit, Platte 103 (Entwurf), Freigabe erst nach Ausmessen der Zellen |
 | Waagengehäuse, drei Schalen | 110 bis 112 | A | Dichtheit und Entlastungsschlauch gerechnet (Konzept 3.8); Gehäusedruck im Betrieb **ungemessen** (Messliste 14) |
-| Portal: Fuß, Strebe, Querhaupt | 115 bis 117 | A | Steifigkeit gerechnet (Konzept 4.2), **ungemessen** (Messliste 14a) |
+| Portal: Fuß, Strebe, Querhaupt | 115 bis 117 | A | Rev. 3: vier Beine (E32). Steifigkeit gerechnet (Konzept 4.2), **ungemessen** (Bauplan K1-10). Druckbereit, Platten 101/102 (Entwurf) |
+| Anschlagjoch | 136 | A | Rev. 3 (E33); Hysteresefreiheit der Fuge **ungemessen** (Bauplan K1-9) |
+| Kalibrieraufbau: Wellensperre, Rollen, Gewichtsträger | 127 bis 131 | A | druckbereit, Platte 104 (Entwurf); Rollenreibung **ungemessen** (Bauplan K1-12) |
+| Sichtbarmachung: Rauchsondenführung, Tuftlehre, Kamerabrücke, Leuchtenhalter | 132 bis 135 | A | konstruiert und geprüft (Prüfskript 8), **nie benutzt**; Verfahren in Bauplan 6 |
 | Winkelantrieb: gedruckte Schnecke 1:20 und Rad | 118, 119 | A | Selbsthemmung gerechnet; Zahnbild und Verschleiß **ungeprüft** (Messliste 15). Druckrichtung von 119 ist nicht verhandelbar (Montage 1) |
 | Nachlauftraverse: Arm und Lager | 120, 121 | A | Haltekraft ohne Strom **ungeprüft** (Messliste 20) |
 | Fanggitter: Rahmen und Klemmplatte | 123, 126 | A | Formschluss gerechnet für den 100-g-Fall (45 J, Entscheidungen E25); Gewebe und Bruchdehnung **am Kauf zu prüfen** (Messliste 23, 24) |

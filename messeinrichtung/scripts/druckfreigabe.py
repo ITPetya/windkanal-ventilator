@@ -60,39 +60,40 @@ GEDRUCKT = set()
 # Teil: Name, Richtung aufs Bett (für _schichtpruefung), Lage in Worten,
 # Schicht, Wände, Infill, Stützen, Hinweis, Nacharbeit
 T = {
-    106: dict(name="Endscheibe oben", unten="+Z", lage="Oberseite (Nabe) unten",
-              schicht=0.2, waende="4 (1,6 mm)", infill="100 %", stuetzen="Nein",
+    106: dict(name="Endscheibe oben", unten="+Z", lage="Oberseite (Nabe) unten, Zungentasche oben",
+              schicht=0.16, waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein",
               hinweis="Taschenfläche für die Profilzunge liegt oben; Maß der Tasche nach dem "
                       "Druck mit der Zunge eines Probeprofils prüfen (Presssitz 0,05).",
               nacharbeit="Klemmschlitz entgraten, Bohrung Ø8 mit Reibahle H7 nacharbeiten, "
                          "Einsatz M3 für die Rändelschraube."),
     113: dict(name="Messrahmen", unten="-Y", lage="Rückplatte unten (Außenfläche Y = -30)",
-              schicht=0.2, waende="5 (2,0 mm)", infill="40 % Gyroid", stuetzen="Nein",
+              schicht=0.16, waende="4 (1,6 mm)", infill="30 %, Lagerböcke massiv",
+              stuetzen="Nein",
               hinweis="Präzisionsteil der Waage. Lagersitze Ø22 und Ø13 drucken als waagerechte "
                       "Kreise; Bett plan, erste Schicht langsam. Großes Teil (ca. 220 g): "
                       "Slicer-Vorschau prüfen.",
               nacharbeit="Lagersitze 608 mit Lager probieren (Schiebesitz, Loctite 641 erst nach "
                          "Abnahme); 3 Einsätze M3 in der Rückplatte (Joch 136), Einsätze der Zellen "
                          "und des Motors; Bohrungen Ø0,9 der Stabgelenke mit Bohrer 0,9 durchstoßen."),
-    114: dict(name="Festrahmen", unten="-Z", lage="Unterseite unten", schicht=0.2,
-              waende="5 (2,0 mm)", infill="40 % Gyroid", stuetzen="Nein",
+    114: dict(name="Festrahmen", unten="-Z", lage="Unterseite unten, Stabkrägen oben", schicht=0.16,
+              waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein",
               hinweis="Trägt die Zellen: plan drucken, kein Verzug (Brim 3 mm bei PETG empfohlen).",
               nacharbeit="Einsätze der Zellen, Zugstabbohrungen Ø6 mit Bohrer 6,0 nacharbeiten."),
     115: dict(name="Portalfuß", unten="-Z", lage="Fußplatte unten", schicht=0.2,
-              waende="4 (1,6 mm)", infill="30 %", stuetzen="Nein",
+              waende="4 (1,6 mm)", infill="25 %", stuetzen="Nein",
               hinweis="Köcher 30,4 x 60,4 für das Profil; nach dem Druck mit dem Profilende probieren.",
               nacharbeit="Gewinde M5 in die Klemmbohrungen schneiden oder M5-Einsätze einschmelzen."),
     116: dict(name="Portalstrebe", unten="-X", lage="auf der Seite liegend (X-Fläche unten)",
-              schicht=0.2, waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein",
+              schicht=0.2, waende="4 (1,6 mm)", infill="25 %", stuetzen="Nein",
               hinweis="Bohrungen M5 liegen waagerecht und drucken als Kreise.",
               nacharbeit="keine"),
     117: dict(name="Portalquerhaupt", unten="-Z", lage="Platte unten, Rippen oben", schicht=0.2,
-              waende="4 (1,6 mm)", infill="30 % Gyroid", stuetzen="Nein",
+              waende="4 (1,6 mm)", infill="20 %", stuetzen="Nein",
               hinweis="244 mm lang, füllt das Bett fast ganz: Brim nur innen, Bett ganz sauber. "
                       "Größtes Teil der Stufe (ca. 475 g).",
               nacharbeit="Bohrungen Ø1,4 der Pendeldrähte mit Bohrer 1,4 durchstoßen."),
-    122: dict(name="Kalibrierkreuz", unten="-Z", lage="Kreuz unten, Zunge oben", schicht=0.2,
-              waende="4 (1,6 mm)", infill="100 %", stuetzen="Nein",
+    122: dict(name="Kalibrierkreuz", unten="-Z", lage="Kreuz unten, Zunge oben", schicht=0.16,
+              waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein",
               hinweis="Kerben (1,2 breit) oben auf den Armen: Kerbengrund ist die Schnurhöhe.",
               nacharbeit="Kerbengrund mit Feile 1 mm entgraten, Zunge in die Tasche von 106 probieren."),
     127: dict(name="Wellensperre", unten="-Z", lage="Unterseite unten", schicht=0.2,
@@ -116,7 +117,7 @@ T = {
               hinweis="Öse Ø1,8 als waagerechte Bohrung.",
               nacharbeit="Jeden Träger auf der Feinwaage wiegen und die Masse aufschreiben."),
     136: dict(name="Anschlagjoch", unten="+Y", lage="Anlagefläche an der Rückplatte unten",
-              schicht=0.2, waende="massiv", infill="100 %", stuetzen="Nein",
+              schicht=0.16, waende="massiv", infill="100 %", stuetzen="Nein",
               hinweis="Anschlagbohrung Ø6,4 steht senkrecht zur Bettebene: maßhaltig.",
               nacharbeit="Anschlagbohrung auf Ø6,40 messen (Stiftlehre), Bohrung Ø0,9 durchstoßen."),
 }

@@ -1253,7 +1253,10 @@ Optional, erst wenn der Grundaufbau läuft (Reihenfolge der Empfehlung):
    Waagenwerte angezweifelt werden.
 4. **Rauch** nur mit Absaugung und nur, wenn der Raum es zulässt
    (Rauchmelder, Lüftung, Hausordnung). Nicht empfohlen für den Dauerbetrieb des
-   Optimierers.
+   Optimierers. **Rev. 3:** ausgearbeitet in `Bauplan.md` Stufe 6
+   (Nebelmaschine mit Wasser-Glykol-Fluid, kein offenes Feuer, Sonde
+   durch die rechte Wand, Rauch nur bis 10 m/s; Wollfäden aus
+   Glanzgarn 0,15 mm, 8 mm lang, auf einem eigenen Profil).
 
 ---
 
@@ -1900,7 +1903,7 @@ waren falsch, nicht nur unglücklich:
 | 1 | Profil auf zwei Stiften Ø2 auf r = 25 mm, Welle Ø8 durch das Profil | **Zunge 20 x 4,4 x 4 mm in der Endscheibe, zwei Stahlstäbe Ø3 in der Spannweite**, Welle endet über dem Profil | **war unbaubar.** NACA 0012 mit c = 40 ist bei c/4 4,84 mm dick (Welle braucht 8,2) und bei r = 25 nur 1,2 mm (Stiftloch braucht 2,2). Siehe 8 |
 | 2 | Endscheibenspalt 0,60 mm | **0,80 mm**, Budget 0,620 mm | **Rechenfehler in 4.4:** die Biegung des Profils selbst (0,145 mm mit zwei Stäben, 0,466 mm ohne) fehlte in der Bilanz |
 | 3 | vier justierbare Anschlagbacken mit Messingstiften, 0,25 / 0,30 mm | **eine Bohrung Ø6,4 über dem Zugstab Ø6**, 0,20 mm rundum | ein Maßpaar statt vier Justagen, in jeder Richtung gleich, nichts kann sich verstellen. Kraft am Anschlag 4,0 / 0,62 N |
-| 4 | Portal gedruckt | **zwei Aluminiumprofile 30 x 60 x 447 mm** | gedruckt hohl 30 x 60: I = 11,7 cm⁴ aus PETG (E = 2000) gegen 9 cm⁴ aus Alu (E = 70000), also **7,7-fach weicher**. Die Portalnachgiebigkeit steht direkt im Spaltbudget. Dazu 1,1 kg Filament und etwa 20 h Druckzeit gespart. k = 462 N/mm in Y, 154 N/mm in X |
+| 4 | Portal gedruckt | **zwei Aluminiumprofile 30 x 60 x 447 mm** (Rev. 3: vier, bei X = -10 und 150, E32) | gedruckt hohl 30 x 60: I = 11,7 cm⁴ aus PETG (E = 2000) gegen 9 cm⁴ aus Alu (E = 70000), also **7,7-fach weicher**. Die Portalnachgiebigkeit steht direkt im Spaltbudget. Dazu 1,1 kg Filament und etwa 20 h Druckzeit gespart. k = 462 N/mm in Y, 154 N/mm in X |
 | 5 | Flansch 160 x 160 mm mit Zentrierbund 100 x 100 | **132 x 132 mm, zwei Stifte Ø3 diagonal** | der Bund wäre an der Messstrecke ein 100-mm-Bund im Kanal 100 x 100, also nicht herstellbar; Stifte zentrieren besser als ein gedruckter Bund (0,05 statt 0,15 mm). Flanschmaß an den Kanal angepasst, siehe `Schnittstellen.md` 2 |
 | 6 | Winkelantrieb NEMA17 | **NEMA14** | das Waagengehäuse ist 108 mm breit, NEMA17 passt nicht hinein. Nötiges Moment am Rad 2 mNm (Reibung Labyrinth plus Luftmoment), NEMA14 liefert 100 mNm. Reserve 50-fach |
 | 7 | Hebelarm der Auftriebszellen 120 mm | **70 mm** | der Arm muss in das Gehäuse passen. Folge: u(c_m) steigt von 0,77 auf **1,32 %**, bleibt unter dem Ziel 2 % |

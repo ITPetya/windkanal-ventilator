@@ -130,10 +130,12 @@ bewusst nicht angefasst worden:
 
 ```bash
 cd messeinrichtung
-python -m unittest discover -s messrechner/tests -t . -q   # 102 Tests
+python -m unittest discover -s messrechner/tests -t . -q   # 112 Tests
+python -m unittest scripts.test_schichtpruefung            # 5 Tests
 python scripts/konzept_rechnung.py                         # Zahlen des Konzepts
 python scripts/pruefskript.py                              # Geometrie, 0 Fehler
 python scripts/stueckliste.py                              # Stücklisten neu
+python scripts/druckfreigabe.py                            # Platten 101-104, Schichtprüfung
 firmware/test/run_host_tests.sh                            # 191 Pruefungen
 grep -rL SPDX-License-Identifier --include="*.py" --include="*.js" \
      --include="*.css" --include="*.html" --include="*.h" --include="*.cpp" .

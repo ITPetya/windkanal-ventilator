@@ -470,3 +470,89 @@ Ordners. Eine abgeschriebene Zahl an zwei Stellen veraltet garantiert,
 eine erzeugte Datei nicht. Dieselben Zahlen stehen zusätzlich in Worten
 in `Montage.md` 4a und `Schnittstellen.md` 6, damit man sie auch ohne
 Werkzeug findet.
+
+### E32: Das Portal steht auf vier Beinen vor und hinter dem Fenster
+
+Bis Rev. 2 standen zwei Aluprofile bei X = 80, Y = ±100. Das linke
+stand damit 6 mm vor dem Fensterrahmen 104 (Rahmen bei Y = -64,
+Fenster bei X = 70). Profilwechsel, Kalibrierschnüre und Kamera wären
+nur um das Profil herum möglich gewesen. Dazu kamen drei weitere
+Fehler: Die Bohrungen M8 im Querhaupt lagen 10 mm neben den
+Kernbohrungen, die Streben 116 berührten die Profile nicht, und die
+Fußklemmung zielte auf eine Nut, die es nicht gibt.
+
+Rev. 3: vier Beine bei X = -10 und X = 150, also genau dort, wo die
+Streben schon standen. Das Querhaupt wird 190 x 244 mm groß und legt
+mit 8 x M8 die Lage aller Beine fest. Die gerechnete Steifigkeit steigt
+auf 782 N/mm in Y und 261 N/mm in X (vier Kragarme, die Streben nicht
+mitgerechnet; Rev. 2 nannte 462 und 154). Mehrkosten: zwei Profile (20 EUR), zwei Füße (240 g PETG).
+
+Folge: Die Vorschläge P1 bis P4 (E30) gingen von zwei Füßen 115 aus
+und sind vor einem Bau neu zu prüfen.
+
+### E33: Anschlag und Widerstandsauge sitzen auf einem eigenen Joch
+
+Die Schichtprüfung (`scripts/_schichtpruefung.py`) hat am Messrahmen
+113 zwei Fehler gefunden. Die beiden Bohrungen der Auftriebsaugen
+waren beidseitig geschlossene Hohlräume. Außerdem ragten die
+Anschlagaugen und das Widerstandsauge 16 mm unter die Rückplatte, und
+die vorgeschriebene Drucklage „auf der Rückplatte“ war deshalb nicht
+druckbar. Zuvor war beim Nachrechnen der Motorschrauben aufgefallen,
+dass drei von vier Köpfen des NEMA14 verbaut waren.
+
+Entscheidung: Die drei Augen kommen auf ein eigenes Teil 136
+(Anschlagjoch, 15 g), das mit drei M3 an die Rückplatte geschraubt
+wird. Der Motor wird um 45 Grad gedreht, und die Montage beginnt mit
+dem Motor. Die Fuge am Joch trägt höchstens 4 N (Anschlag) und 1 N
+(Widerstand), die Klemmkraft liegt bei etwa 3 x 400 N. Ob sie
+hysteresefrei ist, misst die Abnahme der Stufe 1 (K1-5, K1-9).
+Verworfen: die Rückplatte auf 46 mm verdicken (200 g mehr bewegte
+Masse) und Stützen unter 9500 mm² Rückplatte.
+
+### E34: Druckbereit ist nicht freigegeben
+
+Nach der Regel in `docs/Bauteilstatus.md` auf main gilt ein Teil als
+freigegeben, sobald es in `druckfreigabe/` liegt. Die vorbereiteten
+Platten der Stufe 1 liegen deshalb in `druckvorbereitung/`, ihre
+Anweisungen tragen den Vermerk ENTWURF, und `druckfreigabe.zip` entsteht
+erst, wenn der Nutzer eine Platte in `FREIGABE` einträgt. Neuer Status
+„druckbereit“ in `docs/Bauteilstatus.md` dieses Ordners.
+
+Grund: Platte 103 hängt am Lochbild der gekauften Zellen (Messliste 1).
+Eine Freigabe vor dem Ausmessen würde ein Teil festschreiben, das sich
+noch ändern muss.
+
+### E35: Sensorwahl für die Druckkanäle ist vor der Bestellung zu klären
+
+`Elektroschema_Messknoten.md` 7 nennt drei SDP810 (feste Adresse, daher
+der Multiplexer). Die Stückliste nennt SDP810 für den Nachlauf, AMS5915
+für den Staudruck und XGZP6847A für die Dichtheit. Beide Varianten
+funktionieren. Die Firmware muss aber zur gekauften passen. Offen bis
+vor Stufe 3; nichts wird bestellt, bevor das entschieden ist.
+
+### E36: Sichtbarmachung mit Nebelfluid, Rauch nur bei kleiner Geschwindigkeit
+
+Konzept 9 empfahl Rauch nur „wenn der Raum es zulässt“. Rev. 3 legt
+das Verfahren fest: CE-Nebelmaschine mit Wasser-Glykol-Fluid,
+Pufferbox, 12-V-Pumpe, Sonde Ø2 durch die rechte Wand von Modul A bei
+X = 30, Z = -30. Rauch nur bis 10 m/s. Bei der Re-Zahl der Messung
+zeigen Wollfäden die Ablösung, auf einem eigenen schwarzen Profil.
+Kamera und Licht hängen am Portal bzw. am Fensterrahmen, nicht an der
+Waage.
+
+Grund: Offenes Feuer und Ölrauch sind im Wohn- oder Schulraum nicht
+vertretbar, und Ölrauch verschmutzt Sensoren und Profil. Bei 26 m/s
+zerfasert ein Rauchfaden, und die nötige Nebelmenge wäre groß.
+
+### E37: Kalibrierung auf dem Tisch, Moment über eine Wellensperre
+
+Stufe 1 kalibriert die Waage, bevor der Kanal steht. Das Moment des
+Kalibrierkreuzes muss dazu wie im Betrieb als innere Kraft zwischen
+Welle und Messrahmen fließen. Die Wellensperre 127 ersetzt dafür das
+Schneckenrad und greift in den Sitz des Außenlagers; am Messrahmen wird
+nichts geändert. Die Rollen für die Schnüre sitzen an den Beinen
+(Rollenleisten 128) und an den Streben (Rollenhänger 130). Ihre Lage
+folgt aus den Bohrungen des Querhaupts, angerissen wird nichts.
+Kräfte in X gibt es im Kanal später nicht mehr, weil kein Weg durch das
+Fenster führt. Die Matrix aus Stufe 1 gilt dort weiter; im Kanal werden
+nur Auftrieb und Moment nachgeprüft.
