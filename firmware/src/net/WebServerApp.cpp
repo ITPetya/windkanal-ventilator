@@ -1007,6 +1007,14 @@ void WebServerApp::registerRoutes() {
       .setCacheControl("no-cache");  // 16.12.: max-age=86400 mischte nach uploadfs alte und neue Dateien
 
   srv.onNotFound([this](AsyncWebServerRequest* r) {
+    // Browser fragen von sich aus nach Symbolen (favicon.ico, Apple
+    // touch icons). Bisher bekamen sie dafuer jedes Mal die ganze
+    // index.html (25 kB) - mehrfach je Seitenaufruf. Kurz abweisen.
+    const String u = r->url();
+    if (u.startsWith("/favicon") || u.startsWith("/apple-touch-icon")) {
+      r->send(204);
+      return;
+    }
     if (r->url().startsWith("/api/")) {
       sendJson(r, 404, jsonError("unbekannter Endpunkt"));
       return;

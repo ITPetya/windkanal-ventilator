@@ -11,6 +11,7 @@
 #include <freertos/task.h>
 
 #include <ctime>
+#include <new>
 
 #include "hal/Pins.h"
 
@@ -410,8 +411,39 @@ void App::displayStep() {
   in.energy_wh = energyWh();
   in.tunnel_mps = tunnel_mps_;
 
-  const Screen s = display_.build(in, now);
-  panel_.draw(s);
+  // Bild nur alle 200 ms neu bauen und zeichnen (5 Bilder je Sekunde,
+  // wie oben beschrieben); der Touch wird weiter alle 40 ms abgefragt.
+  // Fehler 16.12.2026: Das Bild wurde 25-mal je Sekunde gebaut. Jeder Bau
+  // legt Dutzende Zeichenketten auf dem Heap an. Waehrend der Webserver
+  // Dateien auslieferte, war kein Block mehr frei, operator new warf
+  // std::bad_alloc in DisplayModel::build und die Steuerung startete neu
+  // (dabei zuckte der Motor). Ein Bild auszulassen ist harmlos, ein
+  // Neustart nicht.
+  static Screen s;
+  static uint32_t last_build_ms = 0;
+  static bool have_screen = false;
+  static bool low_heap_noted = false;
+  if (!have_screen || now - last_build_ms >= 200u) {
+    const size_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+    if (largest < 12u * 1024u) {
+      if (!low_heap_noted) {
+        Serial.printf("[Anzeige] wenig Speicher (groesster Block %u B) - Bild ausgelassen\n",
+                      static_cast<unsigned>(largest));
+        low_heap_noted = true;
+      }
+    } else {
+      try {
+        s = display_.build(in, now);
+        have_screen = true;
+        low_heap_noted = false;
+        last_build_ms = now;
+        panel_.draw(s);
+      } catch (const std::bad_alloc&) {
+        Serial.println("[Anzeige] Speicher voll beim Bildaufbau - Bild ausgelassen");
+      }
+    }
+  }
+  if (!have_screen) return;
 
   const TouchEvent ev = panel_.poll(s, now);
   switch (ev.kind) {
