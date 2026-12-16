@@ -32,9 +32,9 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 04 | Schaufel Rotor x 9 (SLS) | entfällt | Rev. 11: im Laufrad 03 aufgegangen |
 | 05 | Rotoradapter (SLS) | bestellt | SLS PA12 bei Xometry bestellt am 16.12.2026, eingefroren: keine Änderungen mehr; freigegeben 16.12.2026 zur Bestellung: 2 Magnettaschen Ø2,0 x 2,2 (D3), Einschraubtiefe 7,0 mm (D8), STEP in `bestellung_sls/`; Prüfung wie 03 | ISO 4762 M3 x 16 mit 7,0 mm Einschraubtiefe (D8 bestätigt, Senkung 6,0 mm); Rev. 11: 2 Magnettaschen Ø2,0 x 2,2 gegenüber (D3), Zugang Flash/Reverse nur zerlegt (D9); STEP und Bestellnotiz in `bestellung_sls/`; nicht freigegeben, nicht bestellt |
 | 06 | Stator-Heckmodul (bis Rev. 10) | zurückgezogen | Platte 11 (zurückgezogen), freigegeben 14.12.2026, **Freigabe am 15.12.2026 zurückgezogen, nicht gedruckt** (Nabe und Leitschaufel-Unterkanten brauchten Stützen); Dateien unter `druckfreigabe/_zurueckgezogen/Platte_11/`. Ersetzt durch 06A-06D |
-| 06A | Statorstück (Rev. 11) | freigegeben | Platte 16, freigegeben 15.12.2026 (kein offener Messwert; Insel- und Überhangprüfung ohne Fundstelle); Vorderflansch, Mantel, Leitrad, vorderer Nabenteil mit Motorsitz, vordere Ständeraugen, ADXL-Sockel; Druck Trennfläche unten, ohne Stützen (Inselprüfung 0 Fundstellen) |
+| 06A | Statorstück (Rev. 11) | gedruckt | Platte 16, freigegeben 15.12.2026 (kein offener Messwert; Insel- und Überhangprüfung ohne Fundstelle); Vorderflansch, Mantel, Leitrad, vorderer Nabenteil mit Motorsitz, vordere Ständeraugen, ADXL-Sockel; Druck Trennfläche unten, ohne Stützen (Inselprüfung 0 Fundstellen) |
 | 06B | Heckstück (Rev. 11) | konstruiert | Platte 17 am 15.12.2026 freigegeben und am selben Abend zurückgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter Unterseite frei zwischen Nabe und Mantel, Gitterflansch-Kegel mit geschlossenem Hohlraum; Dateien unter `druckfreigabe/_zurueckgezogen/Platte_17/`. **Überarbeitet (Rev. 11):** Stützkegel ohne Hohlraum (Tasche nach hinten offen, vom Gitter 09 abgedeckt), Kabelstrebe mit axialer Rippe ab dem Bett (1,6 mm, Kabelkanal bleibt), Kanalbohrung mit Vorhalt 0,25 (D13); Schicht- und Hohlraumprüfung ohne Fundstelle; nicht freigegeben; Mantel, Gitterflansch auf 45-Grad-Kegel, Kabelstrebe, Hutzen, hinterer Nabenteil (Heckkegel-Bund), hintere Ständeraugen; Druck Trennfläche unten, ohne Stützen |
-| 06D | Zentrierhülse Nabe (Rev. 11) | freigegeben | Platte 16, freigegeben 15.12.2026 (kein offener Messwert; Insel- und Überhangprüfung ohne Fundstelle); in den Senkungen beider Naben |
+| 06D | Zentrierhülse Nabe (Rev. 11) | gedruckt | Platte 16, freigegeben 15.12.2026 (kein offener Messwert; Insel- und Überhangprüfung ohne Fundstelle); in den Senkungen beider Naben |
 | 07 | Motoradapter | konstruiert | Rev. 10: Gewindetiefe Grundplatte 4 mm (M3 x 12 greift 3 mm), Teil unverändert; Flash/Reverse sitzen am Mantel im drehenden Nabenmantel, Fenster in 07 nicht möglich (D9); D9 bestätigt (Rev. 11: Zugang nur zerlegt), kann freigegeben werden |
 | 08 | Heckkegel | gedruckt | Platte 12, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 09 | Schutzgitter | gedruckt | PLA |
@@ -49,7 +49,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 18 | Dämpferelement x 4 (TPU) | konstruiert | nach dem Klopftest freigeben |
 | 19 | Zentrierlehre | gedruckt | Platte 8 |
 | 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
-| 21 | Fußplatte | freigegeben | Platte 15 (noch nicht gedruckt) |
+| 21 | Fußplatte | gedruckt | Platte 15 |
 | 22 | Steuerkasten | konstruiert | Rev. 10: GX16-8 (D-Loch), XT60 25 mm, ESP32-Platine 40 x 60 auf 4 Abstandshaltern M3, DC/DC auf 2 Augen M3 (47); wartet auf B1 (C14-Wand, Prüfteil 30) und B5a (Lage ESP32-Modul, USB-Öffnung) |
 | 23 | Kastendeckel | konstruiert | Rev. 10: Display 4.0 TFT SPI 18 Grad zum Bediener geneigt, versenkt mit Rampe, 4 Pfosten M3, Flachkabel 14-pol.; wartet auf Querabstand der Löcher (C2a, ANNAHME 55) und Glasmaß (C2c); noch nicht gedruckt |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
@@ -57,7 +57,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 27 | Zugentlastung x 2 | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 28 | Berührungsschutz 230 V | konstruiert | Rev. 10: C14-Bautiefe gemessen (30 mm mit Leitungen), passt unverändert (18 mm frei bis zur Haubenwand); Freigabe mit 22 |
 | 29 | Fuß x 16 (TPU) | freigegeben | Platte 9 |
-| 30 | Prüfteil C14-Ausschnitt | freigegeben | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
+| 30 | Prüfteil C14-Ausschnitt | gedruckt | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
 | 31 | Einlaufdüse (Einlaufschutz) | gedruckt | Platte 7, gedruckt bis 14.12.2026 |
 | 32 | Einlaufgitter | gedruckt | PLA |
 | 33 | Not-Aus-Platte | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
