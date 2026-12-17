@@ -858,17 +858,18 @@ def foot():
     return m
 
 
-def c14_test():
+def c14_test(test_t=None):
     """Pruefplatte mit dem C14-Ausschnitt in den Wanddicken test_t (liegend, y = Dicke)."""
+    test_t = IN["test_t"] if test_t is None else test_t
     cw, ch = IN["cutout"]
     t = IN["cutout_tol"]
     fw, fh = IN["frame"]
-    n = len(IN["test_t"])
+    n = len(test_t)
     pitch = fw + 12.0
     L = n * pitch + 6.0
     H = fh + 22.0
     m = box(0, L, 0, 3.0, 0, H)
-    for i, tt in enumerate(IN["test_t"]):
+    for i, tt in enumerate(test_t):
         xc = 3.0 + pitch * (i + 0.5)
         zc = H / 2.0 + 4.0
         m = m.cut(box(xc - fw / 2 - 3, xc + fw / 2 + 3, tt, 4.0, zc - fh / 2 - 3, zc + fh / 2 + 3))

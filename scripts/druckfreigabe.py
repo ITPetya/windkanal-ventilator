@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11", "16.12.2026"), 21: ("Rev. 11", "16.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11", "16.12.2026"), 21: ("Rev. 11", "16.12.2026"), 22: ("Rev. 11", "17.12.2026"), 23: ("Rev. 11", "17.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -56,6 +56,17 @@ T = {
                waende="3 (1,2 mm)", infill="100 %", stuetzen="Nein",
                hinweis="Drei Felder 1,5 / 2,0 / 2,5 mm (1/2/3 Punkte). ZUERST drucken: davon haengt der Steuerkasten ab.",
                nacharbeit="Kaltgeraete-Einbaustecker in jedes Feld einrasten, das passende Feld melden."),
+    "30B": dict(name="Pruefteil C14 duenn", rot="flach", rotz=90, lage="liegend, glatte Seite unten", schicht="0,20 mm",
+                waende="3 (1,2 mm)", infill="100 %", stuetzen="Nein",
+                hinweis="Wie Pruefteil 30, aber Felder 0,8 / 1,0 / 1,2 mm (1/2/3 Punkte). In 30 hat kein Feld gerastet.",
+                nacharbeit="Einbaustecker in jedes Feld druecken. Melden, in welchem Feld er sicher rastet und ohne Spiel sitzt."),
+    "41": dict(name="Warnschild Berstgefahr", rot="achse", lage="flach, Rueckseite unten (Schrift oben)", schicht="0,20 mm",
+               waende="2", infill="100 %", stuetzen="Nein",
+               hinweis="Zweifarbig mit AMS: Grundplatte gelb bis 1,0 mm, ab 1,0 mm schwarz (Schrift, Symbol, Rahmen 0,6 mm erhaben). "
+                       "In Bambu Studio: Objekt gelb zuweisen, dann Rechtsklick, Hoehenbereich hinzufuegen, ab 1,0 mm Filament schwarz. "
+                       "Glattes Bett fuer eine glatte Klebeflaeche.",
+               nacharbeit="Mit VHB 1,1 mm auf das Containmentblech H1 kleben, Mitte in der Rotorebene, bei 60 Grad am Umfang (Montageanleitung 22a). "
+                          "Das Schild biegt sich auf den Radius des Blechs."),
     "01": dict(name="Einlaufmodul", rot="achse", lage="stehend, Diffusorflansch unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
                hinweis="Rueckflansch auf 45-Grad-Stuetzkegel, Blechschulter mit 45-Grad-Unterseite. Naht in der Bohrung "
@@ -181,6 +192,9 @@ PLATTEN = [
     (20, "TPU: Aderkrone Ventilator und Fuesse", "TPU for AMS 68D", [("17", 1), ("29", 16)]),
     # 16.12.2026: 14 und 16 freigegeben, der handgezeichnete Auslass passt sich an (Nutzerentscheidung). Daempfer 18 als Erstausfuehrung (Wand 1,6) dazu, der Klopftest entscheidet ueber einen Nachdruck.
     (21, "TPU: Aderkrone Diffusor und Daempfer", "TPU for AMS 68D", [("16", 1), ("18", 4)]),
+    # 17.12.2026: Warnschild 41 haengt an nichts; eigene Platte wegen Farbwechsel. Pruefteil 30B: in 30 rastete kein Feld.
+    (22, "Warnschild Berstgefahr", "PETG gelb + schwarz (AMS)", [("41", 1)]),
+    (23, "Pruefteil C14 duenn", "PETG", [("30B", 1)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]

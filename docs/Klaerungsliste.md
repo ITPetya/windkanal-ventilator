@@ -15,7 +15,7 @@ unten in Abschnitt G. Freigegebene Teile waren davon nicht betroffen.
 
 | Nr | Was | Wie | Betrifft |
 |---|---|---|---|
-| B1 | C14 im Prüfteil 30 (jetzt Platte 15): welches Feld (1,5 / 2,0 / 2,5 mm) rastet sauber, passt der Ausschnitt 47,2 x 27,5 | Prüfteil drucken, einsetzen, Spiel und Rastung beurteilen | 22 Steuerkasten (`INLET["panel_t"]` bleibt ANNAHME 2,0 mm bis zum Ergebnis) |
+| B1 | C14 im Prüfteil 30 (jetzt Platte 15): welches Feld (1,5 / 2,0 / 2,5 mm) rastet sauber, passt der Ausschnitt 47,2 x 27,5 | Prüfteil drucken, einsetzen, Spiel und Rastung beurteilen. **17.12.2026:** in 30 rastete kein Feld, Prüfteil 30B (Platte 23) mit 0,8 / 1,0 / 1,2 mm drucken | 22 Steuerkasten (`INLET["panel_t"]` bleibt ANNAHME 2,0 mm bis zum Ergebnis) |
 | B5a | Lage und Größe des ESP32-Moduls auf der Platine 40 x 60 (Modell: ESP32-DevKitC 54,4 x 27,9 mittig zwischen den Löchern) und Höhe der USB-Buchse | Messschieber: Abstand Modulrand zur langen Platinenkante, Modul über der Platine | USB-Öffnung in 22 und 40 (jetzt 16 x 10 mm mit Reserve) |
 | B6a | DC/DC: Bauteilhöhe über der Platinenunterseite | Messschieber | Freiraum (ANNAHME 15 mm, darüber viel Platz) |
 | B8 | Rev. 11 Inselprüfung: 22 und 40 haben je 2 kleine Inseln (9 mm², 3 x 3 mm) in 11,5 mm Druckhöhe an zwei Kastenecken (Teilkoordinaten x 315 / z 287 und x 89 / z 55) | im Slicer an der Stelle ansehen; ggf. Stütze malen oder Form anpassen (vor der Freigabe von 22/40) | 22, 40 |

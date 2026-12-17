@@ -58,6 +58,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 28 | Berührungsschutz 230 V | konstruiert | Rev. 10: C14-Bautiefe gemessen (30 mm mit Leitungen), passt unverändert (18 mm frei bis zur Haubenwand); Freigabe mit 22 |
 | 29 | Fuß x 16 (TPU) | freigegeben | Platte 20 (vorher 9) |
 | 30 | Prüfteil C14-Ausschnitt | gedruckt | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
+| 30B | Prüfteil C14 dünn | freigegeben | Platte 23, freigegeben 17.12.2026: Felder 0,8 / 1,0 / 1,2 mm (1/2/3 Punkte), weil in 30 kein Feld gerastet hat; das passende Feld wird `INLET["panel_t"]` für 22 |
 | 31 | Einlaufdüse (Einlaufschutz) | gedruckt | Platte 7, gedruckt bis 14.12.2026 |
 | 32 | Einlaufgitter | gedruckt | PLA |
 | 33 | Not-Aus-Platte | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
@@ -68,7 +69,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 38 | Diffusorsattel hinten | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
 | 39 | Unterlegplatte x 48 | gedruckt | 48 von 48 gedruckt (Platten 5, 6, 8) |
 | 40 | Steuerkasten 24 V (Variante Plug and Play, Rev. 9) | konstruiert | statt 22 + 28 bei externem Tischnetzteil GST280A24; Rev. 10 wie 22 (GX16-8, XT60, ESP32-Platine, DC/DC); wartet auf Kaufteilmaße Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Ausschnitt, Wanddicke) und B5a |
-| 41 | Warnschild Berstgefahr (Rev. 9) | konstruiert | flach gedruckt (gelb, Schrift schwarz per Filamentwechsel), auf H1 in der Rotorebene geklebt; Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf`; kann freigegeben werden |
+| 41 | Warnschild Berstgefahr (Rev. 9) | freigegeben | Platte 22, freigegeben 17.12.2026: zweifarbig mit AMS (gelb bis 1,0 mm, darüber schwarz per Höhenbereich), flach, Rückseite unten; mit VHB auf H1 in der Rotorebene. Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf` bleibt als Alternative |
 | 42-44 | Halter Schutzkontakte | konzept | `docs/Konzept_Schutzkontakte.md`, noch nicht konstruiert |
 | H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, Blech 1,0 mm S235JR oder verzinkt, Zuschnitt je 281,9 x 109 mm, Laschen beim Einbau seitlich (STEP um -90° um die Achse gedreht), nach hinten gegen den Stützkegel; Teilfuge nachgewiesen (Berechnungen Kap. 7). Vorhandenes Blech 530 x 110 reicht nur für eine Halbschale. Wünsche Nr. 12-14 in `AENDERUNGSWUENSCHE.md` |
 

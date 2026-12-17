@@ -1086,6 +1086,7 @@ INLET = dict(
     tab=(4.8, 0.8),
     panel_t=2.0,              # mm Wand am Ausschnitt (Pruefteil: 1,5 / 2,0 / 2,5)
     test_t=(1.5, 2.0, 2.5),
+    test_t_b=(0.8, 1.0, 1.2),  # Pruefteil 30B (17.12.2026): in 30 rastete kein Feld, Wand zu dick
     vertical=False,
     u=158.0, v=26.0,          # Mitte, Kasten-lokal
 )
@@ -2044,6 +2045,7 @@ PARTS = [
     dict(nr=28, name="Beruehrungsschutz_230V", process="FDM", material="PETG", qty=1),
     dict(nr=29, name="Fuss", process="FDM", material="TPU68D", qty=16),
     dict(nr=30, name="Pruefteil_C14_Ausschnitt", process="FDM", material="PETG", qty=1),
+    dict(nr="30B", name="Pruefteil_C14_duenn", process="FDM", material="PETG", qty=1),
     dict(nr=31, name="Einlaufduese", process="FDM", material="PETG", qty=1),
     dict(nr=32, name="Einlaufgitter", process="FDM", material="PETG", qty=1),
     dict(nr=33, name="Notaus_Platte", process="FDM", material="PETG", qty=1),
