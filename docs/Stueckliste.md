@@ -229,8 +229,8 @@ Platz, Befestigung und GX16-Pins sind im Steuerkasten und am Ventilator vorberei
 | Bezeichnung | Anzahl | Stand | Bemerkung |
 |---|---|---|---|
 | **INA226**-Modul + Shunt 20 A / 75 mV (ANNAHME Lochabstand 70 mm) + 2 Gewindeeinsaetze M4 | 1 | kaufen | Leistungsmessung; Mulde und Shunt-Augen im Kasten vorhanden |
-| Hall-Sensor, digital, 3,3-V-tauglich, z. B. **TI DRV5023 (SOT-23)** | 1 | kaufen | Tasche Ø3,4 in der Statornaben-Stirn (TO-92 passt nicht); GX16 Pin 6 |
-| Magnet NdFeB Ø2 x 2 mm (2 gleiche, Rev. 11: D3) | 2 | kaufen | Rotoradapter, gegenueberliegende Taschen, gleicher Pol nach aussen (Suedpol zum Sensor), 2 Impulse/U |
+| Hall-Sensor **TI DRV5023FAQLPG (TO-92)**, ersatzweise DRV5023AJQLPG; Bezug Digikey/Mouser/LCSC | 2-3 | **wird bestellt (18.12.2026)** | Rev. 12 vorgesehen: neuer Sensorhalter fuer TO-92, weil der Motor wegen der umgeloeteten Kabel auf Distanz kommt (Tasche Ø3,4 in 06A entfaellt); GX16 Pin 6, Pull-up nach 3,3 V |
+| Magnet NdFeB Ø2 x 2 mm, **oder je 2 gestapelte Ø2 x 1 mm** (2 gleiche Stapel, Rev. 11: D3) | 2 (bzw. 4 x 2 x 1) | kaufen | Rotoradapter, gegenueberliegende Taschen, gleicher Pol nach aussen (Suedpol zum Sensor), 2 Impulse/U |
 | ADXL345-Modul (GY-291 o. ae.) + 2 Blechschrauben 2,5 x 8 | 1 | kaufen | Sockel am Stator-Heckmodul, **I2C** an der GX16-8 (Pins 4/5); Lochbild ANNAHME |
 | DS18B20 (wasserdichter Fuehler Ø6 oder TO-92) + Waermeleitpaste + 4,7 kΩ | 1 | kaufen | im Motoradapter an der Motorunterseite; GX16 Pin 7 |
 | Leitung LiYCY 8 x 0,25 geschirmt + GX16-8-Kabelstecker | Laenge Kasten -> Ventilator | kaufen (Stecker **vorhanden/bestellt**) | alle Stufe-2-Signale ueber die eine GX16-8 (Elektroschema 4.1) |
