@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11", "16.12.2026"), 21: ("Rev. 11", "16.12.2026"), 22: ("Rev. 11", "17.12.2026"), 23: ("Rev. 11", "17.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11", "16.12.2026"), 21: ("Rev. 11a", "18.12.2026"), 22: ("Rev. 11", "17.12.2026"), 23: ("Rev. 11", "17.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -108,10 +108,14 @@ T = {
                waende="2 (Adern 0,8 mm), Bund und Flansch 4", infill="100 %", stuetzen="Nur in der Dichtnut (malen)",
                hinweis="Dichtnut 5,5 x 1,5 liegt unten auf dem Bett (Ringbrücke). Stützen nur in die Nut malen, Material Stütze und Kontaktschicht PLA über das AMS, Z-Abstand 0 (PLA haftet nicht an TPU). Adern stehen senkrecht, Äste unter 45 Grad.",
                nacharbeit="PLA aus der Nut ziehen, Schaumstoffband 5 x 3 einkleben."),
-    "18": dict(name="Daempferelement", rot="flach", lage="stehend, Standplatte unten, Ringebenen senkrecht", schicht="0,16 mm",
-               waende="Ring 4 Bahnen (1,6 mm)", infill="100 %", stuetzen="Ja, nur innen oben (malen)",
-               hinweis="Erstausfuehrung mit Wand 1,6 mm. Stuetze nur unter den flachen Scheitel der Ringe (ca. 22 mm), Baum, nur auf der Bauplatte, Stuetze und Kontaktschicht PLA ueber das AMS, Z-Abstand 0. Nach dem Klopftest (Spitzen unter 30 Hz) evtl. mit 1,2 mm Wand nachdrucken.",
-               nacharbeit="PLA-Stuetze aus dem Ring ziehen."),
+    "18": dict(name="Daempferelement", rot="achse", lage="auf der Seite: Ringebenen waagerecht, Ringachse senkrecht", schicht="0,16 mm",
+               waende="Ring 4 Bahnen (1,6 mm)", infill="100 %", stuetzen="Ja, PLA ueber das AMS, nur in den zwei Spalten zwischen den Ringen",
+               hinweis="Rev. 11a (18.12.2026, Vorschlag Nutzer): auf der Seite gedruckt. Jede Schicht enthaelt den ganzen Ellipsenring, "
+                       "die Biegespannung in den Ringflanken laeuft damit in der Schicht statt quer zu den Schichtfugen; Wand ueberall exakt 1,6 mm. "
+                       "Ring 2 und 3 liegen ueber je 3 mm Luft: Stuetze Normal oder Baum, auch auf dem Modell, Stuetze und Kontaktschicht PLA, "
+                       "Z-Abstand 0, Kontaktschicht dicht. Die Platten-Bohrungen liegen waagerecht und drucken ohne Stuetze. "
+                       "Nach dem Klopftest (Spitzen unter 30 Hz) evtl. mit 1,2 mm Wand nachdrucken.",
+               nacharbeit="PLA-Streifen aus den zwei Spalten zwischen den Ringen herausbrechen; Ringunterseiten kurz pruefen."),
     "15": dict(name="Klemmring Ventilator", rot="achse", lage="liegend, Fase unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein", hinweis="8 mm hoch, Augen fuer Einsaetze.",
                nacharbeit="8 Einsaetze; 2 Stiftbohrungen Ø3 nachbohren, Stifte einpressen."),
