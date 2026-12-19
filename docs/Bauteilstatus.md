@@ -44,9 +44,9 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 13 | Prüfstück Nabensegment (SLS) | freigegeben | geliefert, geprüft; Lehre: Schwalbenschwanz in SLS PA12 ungeeignet (D2) |
 | 14 | Klemmring Diffusor | freigegeben | Platte 19, freigegeben 16.12.2026: der handgezeichnete Auslass passt sich an (Nutzerentscheidung); Gegenflansch Innen Ø150, außen Ø190, 8 x Ø3,4 auf LK 172, 6 mm, plan |
 | 15 | Klemmring Ventilator | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 16 | Aderkrone Diffusor (TPU) | freigegeben | Platte 21, freigegeben 16.12.2026 mit flacher Dichtnut (D10: Dachvariante nicht übernommen, ihr Ringdach bliebe eine Brücke); Nut mit PLA-Stütze drucken; Auslass passt sich an |
-| 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 20 (vorher 14), freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 18 | Dämpferelement x 4 (TPU) | freigegeben | Platte 21, freigegeben 16.12.2026 als Erstausführung (Wand 1,6 mm); **Rev. 11a 18.12.2026: Druck auf der Seite (Ringebenen waagerecht), PLA-Stütze nur in den Spalten zwischen den Ringen, Geometrie unverändert**; Klopftest am Aufbau (Spitzen unter 30 Hz) entscheidet über einen Nachdruck mit 1,2 mm |
+| 16 | Aderkrone Diffusor (TPU) | freigegeben | Platte 21 (ab 19.12.2026 allein auf der Platte), freigegeben 16.12.2026 mit flacher Dichtnut (D10: Dachvariante nicht übernommen, ihr Ringdach bliebe eine Brücke); Nut mit PLA-Stütze drucken; Auslass passt sich an |
+| 17 | Aderkrone Ventilator (TPU) | freigegeben | Platte 20 (vorher 14; ab 19.12.2026 allein auf der Platte, nach zwei Fehldrucken oben an den Adern: Mindestschichtzeit, Z-Hop), freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
+| 18 | Dämpferelement x 4 (TPU) | freigegeben | Platte 25 (bis 18.12.2026 Platte 21), freigegeben 16.12.2026 als Erstausführung (Wand 1,6 mm); **Rev. 11a 18.12.2026: Druck auf der Seite (Ringebenen waagerecht), PLA-Stütze nur in den Spalten zwischen den Ringen, Geometrie unverändert**; Klopftest am Aufbau (Spitzen unter 30 Hz) entscheidet über einen Nachdruck mit 1,2 mm |
 | 19 | Zentrierlehre | gedruckt | Platte 8 |
 | 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
 | 21 | Fußplatte | gedruckt | Platte 15 |
@@ -56,7 +56,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
 | 27 | Zugentlastung x 2 | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
 | 28 | Berührungsschutz 230 V | konstruiert | Rev. 10: C14-Bautiefe gemessen (30 mm mit Leitungen), passt unverändert (18 mm frei bis zur Haubenwand); Freigabe mit 22 |
-| 29 | Fuß x 16 (TPU) | freigegeben | Platte 20 (vorher 9) |
+| 29 | Fuß x 16 (TPU) | freigegeben | Platte 24 (vorher 9, dann 20), ab 19.12.2026 eigene Platte mit Brim 5 mm, weil die Füße auf Platte 20 verrutscht sind |
 | 30 | Prüfteil C14-Ausschnitt | gedruckt | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
 | 30B | Prüfteil C14 dünn | freigegeben | Platte 23, freigegeben 17.12.2026: Felder 0,8 / 1,0 / 1,2 mm (1/2/3 Punkte), weil in 30 kein Feld gerastet hat; das passende Feld wird `INLET["panel_t"]` für 22 |
 | 31 | Einlaufdüse (Einlaufschutz) | gedruckt | Platte 7, gedruckt bis 14.12.2026 |

@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11", "16.12.2026"), 21: ("Rev. 11a", "18.12.2026"), 22: ("Rev. 11", "17.12.2026"), 23: ("Rev. 11", "17.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11b", "19.12.2026"), 21: ("Rev. 11b", "19.12.2026"), 22: ("Rev. 11", "17.12.2026"), 23: ("Rev. 11", "17.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -106,9 +106,9 @@ T = {
                nacharbeit="8 Einsaetze M3 setzen."),
     "16": dict(name="Aderkrone Diffusor", rot="achse", lage="stehend, Flansch unten, Adern oben", schicht="0,16 mm",
                waende="2 (Adern 0,8 mm), Bund und Flansch 4", infill="100 %", stuetzen="Nur in der Dichtnut (malen)",
-               hinweis="Dichtnut 5,5 x 1,5 liegt unten auf dem Bett (Ringbrücke). Stützen nur in die Nut malen, Material Stütze und Kontaktschicht PLA über das AMS, Z-Abstand 0 (PLA haftet nicht an TPU). Adern stehen senkrecht, Äste unter 45 Grad.",
+               hinweis="Dichtnut 5,5 x 1,5 liegt unten auf dem Bett (Ringbrücke). Stützen nur in die Nut malen, Material Stütze und Kontaktschicht PLA über das AMS, Z-Abstand 0 (PLA haftet nicht an TPU). Adern stehen senkrecht, Äste unter 45 Grad. Allein auf der Platte. Adern oben: Kuehlung > Langsamer drucken fuer bessere Kuehlung ein, Mindestschichtzeit 8 bis 10 s, Bauteilluefter 100 %; Z-Hop beim Rueckzug 0,4 mm (Spirale); Qualitaet > Waende beim Verfahren vermeiden ein. Sonst wackeln die 0,8-mm-Adern und die Duese reisst sie mit.",
                nacharbeit="PLA aus der Nut ziehen, Schaumstoffband 5 x 3 einkleben."),
-    "18": dict(name="Daempferelement", rot="achse", lage="auf der Seite: Ringebenen waagerecht, Ringachse senkrecht", schicht="0,16 mm",
+    "18": dict(name="Daempferelement", rot="achse", abstand=10, lage="auf der Seite: Ringebenen waagerecht, Ringachse senkrecht", schicht="0,16 mm",
                waende="Ring 4 Bahnen (1,6 mm)", infill="100 %", stuetzen="Ja, PLA ueber das AMS, nur in den zwei Spalten zwischen den Ringen",
                hinweis="Rev. 11a (18.12.2026, Vorschlag Nutzer): auf der Seite gedruckt. Jede Schicht enthaelt den ganzen Ellipsenring, "
                        "die Biegespannung in den Ringflanken laeuft damit in der Schicht statt quer zu den Schichtfugen; Wand ueberall exakt 1,6 mm. "
@@ -121,7 +121,7 @@ T = {
                nacharbeit="8 Einsaetze; 2 Stiftbohrungen Ø3 nachbohren, Stifte einpressen."),
     "17": dict(name="Aderkrone Ventilator", rot="achse", lage="stehend, Flansch unten, Adern oben", schicht="0,16 mm",
                waende="2 (Adern 0,8 mm), Bund und Flansch 4", infill="100 %", stuetzen="Nein",
-               hinweis="TPU for AMS 68D. Adern stehen senkrecht, Aeste unter 45 Grad.",
+               hinweis="TPU for AMS 68D, allein auf der Platte. Adern stehen senkrecht, Aeste unter 45 Grad. Adern oben: Kuehlung > Langsamer drucken fuer bessere Kuehlung ein, Mindestschichtzeit 8 bis 10 s, Bauteilluefter 100 %; Z-Hop beim Rueckzug 0,4 mm (Spirale); Qualitaet > Waende beim Verfahren vermeiden ein. Sonst wackeln die 0,8-mm-Adern und die Duese reisst sie mit.",
                nacharbeit="Stiftbohrungen Ø3 nachbohren."),
     "27": dict(name="Zugentlastung", rot="flach", lage="Grundplatte unten", schicht="0,20 mm", waende="3 (1,2 mm)",
                infill="100 %", stuetzen="Nein", hinweis="Buegel Ø9 wird ueberbrueckt.", nacharbeit="keine"),
@@ -136,10 +136,10 @@ T = {
     "23": dict(name="Kastendeckel", rot="kopf", lage="Oberseite unten (Rippen oben)", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="30 % Gyroid oder Kubisch", stuetzen="Nein",
                hinweis="Rippen 17 x 2 mm stehen senkrecht.", nacharbeit="keine (Aufkleber \"230 V\")"),
-    "29": dict(name="Fuss", rot="flach", lage="Kontaktflaeche (Riffelung) unten, Zapfen oben", schicht="0,16 mm",
+    "29": dict(name="Fuss", rot="flach", abstand=12, lage="Kontaktflaeche (Riffelung) unten, Zapfen oben", schicht="0,16 mm",
                waende="massiv", infill="100 %", stuetzen="Nein",
-               hinweis="TPU for AMS 68D. Widerhaken am Zapfen 45 Grad angefast. Langsam drucken wie TPU ueblich.",
-               nacharbeit="keine"),
+               hinweis="TPU for AMS 68D. Brim 5 mm an jedem Fuss (Riffelung unten = kleine Haftflaeche). Platte entfetten, Texturplatte duenn Klebestift. Z-Hop beim Rueckzug 0,4 mm (Spirale), damit die Duese die Fuesse nicht verschiebt. Widerhaken am Zapfen 45 Grad angefast. Langsam drucken wie TPU ueblich.",
+               nacharbeit="Brim mit dem Cutter abschneiden."),
     "31": dict(name="Einlaufduese (Einlaufschutz)", rot="achse", lage="stehend, Flansch unten",
                schicht="0,20 mm", waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
                hinweis="PETG oder PLA. Nur fuer den Betrieb ohne Kanal (Probelauf). Die Ellipse oeffnet sich nach oben.",
@@ -193,12 +193,15 @@ PLATTEN = [
     (18, "Heckstueck", "PETG", [("06B", 1)]),
     # Freigabe 16.12.2026: Motoradapter, D9 bestaetigt (Flash/Reverse nur zerlegt erreichbar), Motormasse gemessen
     (19, "Motoradapter und Klemmring Diffusor", "PETG", [("07", 1), ("14", 1)]),
-    (20, "TPU: Aderkrone Ventilator und Fuesse", "TPU for AMS 68D", [("17", 1), ("29", 16)]),
+    # 19.12.2026 (Rev. 11b): Platte 20 zweimal oben an den Adern fehlgeschlagen, Fuesse verrutscht -> TPU-Teile einzeln
+    (20, "TPU: Aderkrone Ventilator", "TPU for AMS 68D", [("17", 1)]),
     # 16.12.2026: 14 und 16 freigegeben, der handgezeichnete Auslass passt sich an (Nutzerentscheidung). Daempfer 18 als Erstausfuehrung (Wand 1,6) dazu, der Klopftest entscheidet ueber einen Nachdruck.
-    (21, "TPU: Aderkrone Diffusor und Daempfer", "TPU for AMS 68D", [("16", 1), ("18", 4)]),
+    (21, "TPU: Aderkrone Diffusor", "TPU for AMS 68D", [("16", 1)]),
     # 17.12.2026: Warnschild 41 haengt an nichts; eigene Platte wegen Farbwechsel. Pruefteil 30B: in 30 rastete kein Feld.
     (22, "Warnschild Berstgefahr", "PETG gelb + schwarz (AMS)", [("41", 1)]),
     (23, "Pruefteil C14 duenn", "PETG", [("30B", 1)]),
+    (24, "TPU: Fuesse", "TPU for AMS 68D", [("29", 16)]),
+    (25, "TPU: Daempfer", "TPU for AMS 68D", [("18", 4)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]
@@ -236,21 +239,22 @@ def anordnen(items):
     boxes = [o[1].bounds for o in out]
     for nr, m, n in kleine:
         w, h = m.extents[:2]
+        sp = T.get(nr, {}).get("abstand", 4)   # mm Abstand, z. B. Platz fuer einen Brim
         gesetzt = 0
         yy = EDGE
         while yy + h <= BED - EDGE and gesetzt < n:
             xx = EDGE
             vorher = gesetzt
             while xx + w <= BED - EDGE and gesetzt < n:
-                frei = all(xx + w + 4 <= b[0][0] or xx - 4 >= b[1][0] or yy + h + 4 <= b[0][1] or yy - 4 >= b[1][1]
+                frei = all(xx + w + sp <= b[0][0] or xx - sp >= b[1][0] or yy + h + sp <= b[0][1] or yy - sp >= b[1][1]
                            for b in boxes)
                 if frei:
                     mm_ = m.copy(); mm_.apply_translation([xx, yy, 0]); out.append((nr, mm_))
                     boxes.append(mm_.bounds); gesetzt += 1
-                    xx += w + 4
+                    xx += w + sp
                 else:
                     xx += 4
-            yy += (h + 4) if gesetzt > vorher else 4
+            yy += (h + sp) if gesetzt > vorher else 4
         assert gesetzt == n, f"Teil {nr}: nur {gesetzt} von {n} passen"
     for nr, m in out:
         b = m.bounds
