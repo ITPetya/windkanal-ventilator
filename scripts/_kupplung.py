@@ -108,7 +108,8 @@ def crown(r_bore, phase_deg=0.0, seal=False, pins=False):
         g0, g1 = P.seal_groove_radii(FL["pcd"], FAST["clearance_hole_d"])
         from scripts import _dichtnut as DN      # Rev. 10 Nachtrag: Dachvariante (Nut liegt beim Druck unten)
         model = model.cut(DN.groove(g0, g1, 0.0, +1, tf, P.SEAL_DACH["aktiv"]))
-    model = model.union(veins(z_end, phase_deg), clean=False)   # clean() zerstoert die Adern-Kanten
+    if K.get("veins", True):
+        model = model.union(veins(z_end, phase_deg), clean=False)   # clean() zerstoert die Adern-Kanten
     return model
 
 

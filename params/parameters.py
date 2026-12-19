@@ -894,7 +894,9 @@ COUPLING = dict(
     crown_lobe_w=11.0,        # mm, Lappen um die 8 Schrauben
     crown_flange_r=91.5,      # mm, Aussenradius der Lappen (Lochkreis 172)
     crown_collar_ro=None,     # mm, Bund aussen = r_skin + skin_t + vein_gap + vein_h (Adern buendig), unten
-    n_veins=10,               # Adern je Krone
+    veins=False,              # Rev. 11c (19.12.2026, Nutzerentscheidung): Adern entfallen. Sie tragen laut Auslegung nichts
+                              # (Haut traegt 300 Pa allein, Adern frei mit Luft) und scheiterten zweimal im Druck.
+    n_veins=10,               # Adern je Krone (nur wenn veins=True)
     vein_w=0.8,               # mm, Breite in Umfangsrichtung (2 Bahnen)
     vein_h=1.5,               # mm, Hoehe radial (Schutz, nicht tragend)
     vein_gap=0.8,             # mm, radial frei zur Hautaussenseite (Rev. 5: 0,3 -> 0,8, Ausricht-Toleranz)

@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11b", "19.12.2026"), 21: ("Rev. 11b", "19.12.2026"), 22: ("Rev. 11", "17.12.2026"), 23: ("Rev. 11", "17.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 11", "17.12.2026"), 23: ("Rev. 11", "17.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -104,9 +104,9 @@ T = {
                waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein",
                hinweis="8 Augen fuer Einsaetze. Gegenflansch ist der handgezeichnete Auslass: Innen Ø150, aussen Ø190, 8 x Ø3,4 auf Lochkreis 172, 6 mm, plan.",
                nacharbeit="8 Einsaetze M3 setzen."),
-    "16": dict(name="Aderkrone Diffusor", rot="achse", lage="stehend, Flansch unten, Adern oben", schicht="0,16 mm",
-               waende="2 (Adern 0,8 mm), Bund und Flansch 4", infill="100 %", stuetzen="Nur in der Dichtnut (malen)",
-               hinweis="Dichtnut 5,5 x 1,5 liegt unten auf dem Bett (Ringbrücke). Stützen nur in die Nut malen, Material Stütze und Kontaktschicht PLA über das AMS, Z-Abstand 0 (PLA haftet nicht an TPU). Adern stehen senkrecht, Äste unter 45 Grad. Allein auf der Platte. Adern oben: Kuehlung > Langsamer drucken fuer bessere Kuehlung ein, Mindestschichtzeit 8 bis 10 s, Bauteilluefter 100 %; Z-Hop beim Rueckzug 0,4 mm (Spirale); Qualitaet > Waende beim Verfahren vermeiden ein. Sonst wackeln die 0,8-mm-Adern und die Duese reisst sie mit.",
+    "16": dict(name="Aderkrone Diffusor", rot="achse", lage="stehend, Flansch unten, Bund oben", schicht="0,16 mm",
+               waende="4 (1,6 mm)", infill="100 %", stuetzen="Nur in der Dichtnut (malen)",
+               hinweis="Dichtnut 5,5 x 1,5 liegt unten auf dem Bett (Ringbrücke). Stützen nur in die Nut malen, Material Stütze und Kontaktschicht PLA über das AMS, Z-Abstand 0 (PLA haftet nicht an TPU). Rev. 11c: ohne Adern (Flansch und Bund, 11 mm hoch). Allein auf der Platte.",
                nacharbeit="PLA aus der Nut ziehen, Schaumstoffband 5 x 3 einkleben."),
     "18": dict(name="Daempferelement", rot="achse", abstand=10, lage="auf der Seite: Ringebenen waagerecht, Ringachse senkrecht", schicht="0,16 mm",
                waende="Ring 4 Bahnen (1,6 mm)", infill="100 %", stuetzen="Ja, PLA ueber das AMS, nur in den zwei Spalten zwischen den Ringen",
@@ -119,9 +119,9 @@ T = {
     "15": dict(name="Klemmring Ventilator", rot="achse", lage="liegend, Fase unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein", hinweis="8 mm hoch, Augen fuer Einsaetze.",
                nacharbeit="8 Einsaetze; 2 Stiftbohrungen Ø3 nachbohren, Stifte einpressen."),
-    "17": dict(name="Aderkrone Ventilator", rot="achse", lage="stehend, Flansch unten, Adern oben", schicht="0,16 mm",
-               waende="2 (Adern 0,8 mm), Bund und Flansch 4", infill="100 %", stuetzen="Nein",
-               hinweis="TPU for AMS 68D, allein auf der Platte. Adern stehen senkrecht, Aeste unter 45 Grad. Adern oben: Kuehlung > Langsamer drucken fuer bessere Kuehlung ein, Mindestschichtzeit 8 bis 10 s, Bauteilluefter 100 %; Z-Hop beim Rueckzug 0,4 mm (Spirale); Qualitaet > Waende beim Verfahren vermeiden ein. Sonst wackeln die 0,8-mm-Adern und die Duese reisst sie mit.",
+    "17": dict(name="Aderkrone Ventilator", rot="achse", lage="stehend, Flansch unten, Bund oben", schicht="0,16 mm",
+               waende="4 (1,6 mm)", infill="100 %", stuetzen="Nein",
+               hinweis="TPU for AMS 68D, allein auf der Platte. Rev. 11c: ohne Adern (Flansch und Bund, 11 mm hoch).",
                nacharbeit="Stiftbohrungen Ø3 nachbohren."),
     "27": dict(name="Zugentlastung", rot="flach", lage="Grundplatte unten", schicht="0,20 mm", waende="3 (1,2 mm)",
                infill="100 %", stuetzen="Nein", hinweis="Buegel Ø9 wird ueberbrueckt.", nacharbeit="keine"),
