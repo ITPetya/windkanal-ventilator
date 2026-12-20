@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026"), 26: ("Rev. 13", "20.12.2026"), 27: ("Rev. 13", "20.12.2026"), 28: ("Rev. 13", "20.12.2026"), 29: ("Rev. 13", "20.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026"), 26: ("Rev. 13a", "20.12.2026"), 27: ("Rev. 13", "20.12.2026"), 28: ("Rev. 13a", "20.12.2026"), 29: ("Rev. 13", "20.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -81,15 +81,13 @@ T = {
                         "Je 1 Zylinderschraube ISO 4762 M3 x 6 mittig in den vorhandenen Einsatz, Kopf liegt versenkt im Boden.",
                 nacharbeit="Puck oben und unten in die Becher druecken (leichter Presssitz, 0,2 mm Uebermass)."),
     "22": dict(name="Steuerkasten", rot="flach", lage="Boden unten (offen nach oben)", schicht="0,20 mm",
-               waende="4 (1,6 mm)", infill="20 % Gyroid", stuetzen="Nein (Bruecken bis ca. 50 mm)",
-               hinweis="Rev. 13: 236 x 238 mm, fuellt das Bett fast ganz (Platte gerade, Rand vorher reinigen). Die Nut fuer die Schiene "
-                       "hat eine 45-Grad-Decke, Kabelbinder-Bruecken und Deckelauflagen drucken als Bruecke; in der Slicer-Vorschau pruefen, "
-                       "falls dort rot markiert: Baumstuetze nur auf der Bauplatte. C14-Feld 1,2 mm (Pruefteil 30B). "
+               waende="4 (1,6 mm)", infill="20 % Gyroid", stuetzen="Nein",
+               hinweis="Rev. 13a: 236 x 238 mm, fuellt das Bett fast ganz (Platte gerade, Rand vorher reinigen). Ueberhaenge entfernt: Deckelbloecke mit 45-Grad-Schraege zur Wand, Schlitz und Griffmulde am Rastarm mit 45-Grad-Decke, C14- und XT60-Tasche mit 45-Grad-Decke, USB-Oeffnung mit Spitzdach. Verbleibend nur noetige kurze Bruecken: Kabelbinder-Bruecken (3 mm), Senkungen im Boden, Oberkanten der Ausschnitte C14/XT60/GX16 (Passflaechen) und die 3-mm-Decke der Schienennut. C14-Feld 1,2 mm (Pruefteil 30B). "
                        "USB-Oeffnung 24 x 16 mm (vergroessert, B5a nicht gemessen). PETG verzieht bei grossen Flaechen: Bett 80 Grad, keine Zugluft.",
                nacharbeit="Gewindeeinsaetze M3 setzen (Netzteil, ESP32-Platine, DC/DC, Haube 28, Deckel). Rastarm vorsichtig gangbar machen."),
     "28": dict(name="Beruehrungsschutz 230 V", rot="kopf", lage="Oberseite unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="30 %", stuetzen="Nein",
-               hinweis="Schlitze 3 mm (fingersicher). Muss die 230-V-Klemmen und die C14-Rueckseite ganz abdecken.",
+               hinweis="Schlitze 3 mm (fingersicher). Rev. 13a: Laschen mit je zwei 45-Grad-Rippen (kopfueber gedruckt sonst frei haengend). Muss die 230-V-Klemmen und die C14-Rueckseite ganz abdecken.",
                nacharbeit="Mit 2 x M3 + Mutter unter dem Boden befestigen. Vor dem ersten Einschalten mit dem Finger pruefen: keine 230-V-Teile erreichbar."),
     "23A": dict(name="Kastendeckel ohne Display", rot="kopf", lage="Oberseite unten (Rippen oben)", schicht="0,20 mm",
                 waende="4 (1,6 mm)", infill="20 % Gyroid", stuetzen="Nein",

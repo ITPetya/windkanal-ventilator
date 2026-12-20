@@ -146,10 +146,17 @@ def latch_cuts(w_end):
     cut = rail_solid(Z0 - 1.0, Z(w_end), off=FP["rail_clear"])
     xr = FP["x"][1] + FP["rail_depth"] + FP["rail_clear"]
     cut = cut.union(box(X0 - 1, xr + 0.7, L["arm_top"], L["arm_top"] + 1.6, Z0 - 1, L["z_root"]))
+    # Rev. 13: Decke ueber dem Schlitz 45 Grad nach aussen steigend (vorher 7,7 mm waagerecht frei ueber dem
+    # Arm: beim Druck haengt sie durch und kann den 1,6-mm-Schlitz zudruecken)
+    yc, dx = L["arm_top"] + 1.6, (xr + 0.7) - (X0 - 1)
+    cut = cut.union(cq.Workplane("XY").polyline([(X0 - 1, yc - 0.01), (xr + 0.7, yc - 0.01), (X0 - 1, yc + dx)])
+                    .close().extrude(L["z_root"] - (Z0 - 1)).translate((0, 0, Z0 - 1)))
     cut = cut.union(box(xr, xr + 0.7, L["yt"], L["arm_top"] + 0.1, Z0 - 1, L["z_root"]))
     cut = cut.union(box(L["x0"], xr, L["yt"], L["arm_y0"], Z0 - 1, L["bump"][1] + 1.5))
     # Griffmulde ueber der Armspitze (Arm mit dem Fingernagel anheben)
-    cut = cut.union(box(X0 - 1, X0 + 9.0, L["arm_top"] + 1.6, L["arm_top"] + 9.0, Z0 - 1, Z0 + 6.0))
+    yg = L["arm_top"] + 1.6       # Rev. 13: Mulde mit 45-Grad-Decke statt waagerecht
+    cut = cut.union(cq.Workplane("XY").polyline([(X0 - 1, yg - 0.01), (X0 + 9.0, yg - 0.01), (X0 + 9.0, yg + 0.5),
+                                                 (X0 - 1, yg + 10.5)]).close().extrude(7.0).translate((0, 0, Z0 - 1)))
     tooth = (cq.Workplane("YZ").polyline([(L["arm_y0"] + 0.01, Z0), (L["tooth_y0"] + 0.6, Z0),
                                            (L["tooth_y0"], Z0 + 1.2), (L["tooth_y0"], L["z_back"]),
                                            (L["arm_y0"] + 0.01, L["z_back"])]).close()
@@ -436,6 +443,38 @@ def _free(xs, keep_out, margin):
     return [x for x in xs if all(abs(x - k) > margin + SLOT / 2 for k in keep_out)]
 
 
+def _poly_loft(p0, p1):
+    """Gerader Koerper zwischen zwei gleich langen Polygonen (globale Punkte)."""
+    w0 = cq.Wire.makePolygon([cq.Vector(*p) for p in p0], close=True)
+    w1 = cq.Wire.makePolygon([cq.Vector(*p) for p in p1], close=True)
+    return cq.Workplane("XY").add(cq.Solid.makeLoft([w0, w1], True))
+
+
+def lprism_vw(poly_vw, u0, u1):
+    """Prisma in Kasten-Koordinaten: Profil (v, w), extrudiert von u0 bis u1."""
+    return _poly_loft([(X(u0), Y(v), Z(w)) for (v, w) in poly_vw], [(X(u1), Y(v), Z(w)) for (v, w) in poly_vw])
+
+
+def lprism_uv(poly_uv, w0, w1):
+    """Prisma in Kasten-Koordinaten: Profil (u, v), extrudiert von w0 bis w1."""
+    return _poly_loft([(X(u), Y(v), Z(w0)) for (u, v) in poly_uv], [(X(u), Y(v), Z(w1)) for (u, v) in poly_uv])
+
+
+def lid_block_support(u, w, v_bot, a=4.0):
+    """Rev. 13: 45-Grad-Schraege unter einem Deckelblock (2a x 2a) zur naechsten Wand, damit die
+    Blockunterseite beim Druck (Boden unten) nicht frei ueberhaengt."""
+    d = 2 * a
+    if u - a <= W + 0.05:          # Wand bei u = W
+        return lprism_uv([(u - a, v_bot), (u + a, v_bot), (u - a, v_bot - d)], w - a, w + a)
+    if u + a >= SU - W - 0.05:     # Wand bei u = SU - W
+        return lprism_uv([(u - a, v_bot), (u + a, v_bot), (u + a, v_bot - d)], w - a, w + a)
+    if w - a <= W + 0.05:          # Wand bei w = W
+        return lprism_vw([(v_bot, w - a), (v_bot, w + a), (v_bot - d, w - a)], u - a, u + a)
+    if w + a >= SW - W - 0.05:     # Wand bei w = SW - W
+        return lprism_vw([(v_bot, w - a), (v_bot, w + a), (v_bot - d, w + a)], u - a, u + a)
+    raise AssertionError(f"Deckelblock ({u}, {w}) liegt an keiner Wand")
+
+
 def kasten(variante="netz"):
     """Steuerkasten. variante="netz": Teil 22 (Budget, LRS-350-24, C14, Haube 28).
     variante="24v": Teil 40 (Plug and Play, Rev. 9): ohne Netzteil-Augen, ohne C14 und ohne
@@ -461,6 +500,7 @@ def kasten(variante="netz"):
     # Deckel-Einsatzbloecke
     for (u, w) in lid_blocks():
         m = m.union(lbox(u - 4, u + 4, VT - 14.0, VT, w - 4, w + 4))
+        m = m.union(lid_block_support(u, w, VT - 14.0))          # Rev. 13: 45 Grad statt Ueberhang
         m = m.cut(lvcyl(u, w, M3["insert_hole_d"], VT - M3["insert_blind_depth"], 7))
     # Fussaufnahmen (Zapfen von unten)
     for (u, w) in K["feet_uw"]:
@@ -516,6 +556,10 @@ def kasten(variante="netz"):
         fw, fh = IN["frame"]
         m = m.cut(lbox(IN["u"] - fw / 2 - 3, IN["u"] + fw / 2 + 3, max(FL, IN["v"] - fh / 2 - 3), IN["v"] + fh / 2 + 3,
                        SW - W - 0.01, SW - IN["panel_t"]))
+        # Rev. 13: Decke der Tasche 45 Grad statt waagerecht (Ueberhang ueber die volle Taschenbreite)
+        vt_, dt_ = IN["v"] + fh / 2 + 3, W - IN["panel_t"]
+        m = m.cut(lprism_vw([(vt_ - 0.01, SW - W - 0.01), (vt_ - 0.01, SW - IN["panel_t"]), (vt_ + dt_, SW - W - 0.01)],
+                            IN["u"] - fw / 2 - 3, IN["u"] + fw / 2 + 3))
     else:
         # Einbau-Stecker Mini-Fit Jr. (Rastohren): Ausschnitt, Wand lokal von innen auf socket_wall_t
         u0, u1, v0, v1 = socket_cut_uv()
@@ -531,6 +575,9 @@ def kasten(variante="netz"):
         fw = xt["holes"] + xt["csk_d"] + 2.0
         m = m.cut(lbox(xt["u"] - fw / 2, xt["u"] + fw / 2, xt["v"] - 7.0, xt["v"] + 7.0,
                        SW - W - 0.01, SW - xt["wall_t"]))
+        dt_ = W - xt["wall_t"]
+        m = m.cut(lprism_vw([(xt["v"] + 6.99, SW - W - 0.01), (xt["v"] + 6.99, SW - xt["wall_t"]),
+                             (xt["v"] + 7.0 + dt_, SW - W - 0.01)], xt["u"] - fw / 2, xt["u"] + fw / 2))
     csk_h = (xt["csk_d"] - xt["hole_d"]) / 2.0 / math.tan(math.radians(xt["csk_deg"] / 2.0))
     for du in (-xt["holes"] / 2, xt["holes"] / 2):
         m = m.cut(lzcyl(xt["u"] + du, xt["v"], xt["hole_d"], SW - W - 1, W + 2))
@@ -542,6 +589,9 @@ def kasten(variante="netz"):
     uw, uh = CT["usb_opening"]
     m = m.cut(lbox(esp_u() - uw / 2, esp_u() + uw / 2, CT["usb_v"] - uh / 2, CT["usb_v"] + uh / 2,
                    -1, W + 1).edges("|Z").fillet(2.0))
+    # Rev. 13: spitzes 45-Grad-Dach ueber der Oeffnung (keine waagerechte Bruecke)
+    vt_ = CT["usb_v"] + uh / 2 - 2.0
+    m = m.cut(lprism_uv([(esp_u() - uw / 2, vt_), (esp_u() + uw / 2, vt_), (esp_u(), vt_ + uw / 2)], -1, W + 1))
     # Lueftung: Boden unter dem Netzteil, Rueckwand oben ueber den Klemmen 4-9 (Abluft nach hinten)
     keep = [a for (a, _) in psu_holes_uw()] + [u for (u, _) in K["feet_uw"]]
     us = _free([PSU["u0"] + 6.0 + 7.0 * i for i in range(16) if PSU["u0"] + 6.0 + 7.0 * i < PSU["u1"] - 5],
@@ -592,6 +642,11 @@ def hood():
     for (u, w) in hood_tabs_uw():
         tab = lbox(u - 5, u + 5, FL + 6.0, FL + 8.5, w - 5, wf + 0.01)
         m = m.union(tab.cut(lvcyl(u, w, M3["clearance_hole_d"], FL, 12)))
+        # Rev. 13: zwei 45-Grad-Rippen an den Laschenkanten (gedruckt kopfueber haengt die Lasche sonst frei);
+        # Mitte frei fuer den Schraubenkopf
+        L_ = wf - (w - 5)
+        for (a0, a1) in ((u - 5, u - 3.5), (u + 3.5, u + 5)):
+            m = m.union(lprism_vw([(FL + 8.49, wf + 0.01), (FL + 8.49, w - 5), (FL + 8.5 + L_, wf + 0.01)], a0, a1))
     for i in range(6):                         # Schlitze 3 mm (fingersicher)
         u = u1 - 14.0 - 8.0 * i
         m = m.cut(lbox(u - SLOT / 2, u + SLOT / 2, vt - t - 1, vt + 1, wf + 6, wf + 26).edges("|Y").fillet(1.49))
