@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026"), 26: ("Rev. 13", "20.12.2026"), 27: ("Rev. 13", "20.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026"), 26: ("Rev. 13", "20.12.2026"), 27: ("Rev. 13", "20.12.2026"), 28: ("Rev. 13", "20.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -80,6 +80,17 @@ T = {
                 hinweis="Rev. 13: 8 Stueck, 4 an den Traeger 20 (Becher nach unten), 4 an die Fussplatte 21 (Becher nach oben). "
                         "Je 1 Zylinderschraube ISO 4762 M3 x 6 mittig in den vorhandenen Einsatz, Kopf liegt versenkt im Boden.",
                 nacharbeit="Puck oben und unten in die Becher druecken (leichter Presssitz, 0,2 mm Uebermass)."),
+    "22": dict(name="Steuerkasten", rot="flach", lage="Boden unten (offen nach oben)", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="20 % Gyroid", stuetzen="Nein (Bruecken bis ca. 50 mm)",
+               hinweis="Rev. 13: 236 x 238 mm, fuellt das Bett fast ganz (Platte gerade, Rand vorher reinigen). Die Nut fuer die Schiene "
+                       "hat eine 45-Grad-Decke, Kabelbinder-Bruecken und Deckelauflagen drucken als Bruecke; in der Slicer-Vorschau pruefen, "
+                       "falls dort rot markiert: Baumstuetze nur auf der Bauplatte. C14-Feld 1,2 mm (Pruefteil 30B). "
+                       "USB-Oeffnung 24 x 16 mm (vergroessert, B5a nicht gemessen). PETG verzieht bei grossen Flaechen: Bett 80 Grad, keine Zugluft.",
+               nacharbeit="Gewindeeinsaetze M3 setzen (Netzteil, ESP32-Platine, DC/DC, Haube 28, Deckel). Rastarm vorsichtig gangbar machen."),
+    "28": dict(name="Beruehrungsschutz 230 V", rot="kopf", lage="Oberseite unten", schicht="0,20 mm",
+               waende="4 (1,6 mm)", infill="30 %", stuetzen="Nein",
+               hinweis="Schlitze 3 mm (fingersicher). Muss die 230-V-Klemmen und die C14-Rueckseite ganz abdecken.",
+               nacharbeit="Mit 2 x M3 + Mutter unter dem Boden befestigen. Vor dem ersten Einschalten mit dem Finger pruefen: keine 230-V-Teile erreichbar."),
     "01": dict(name="Einlaufmodul", rot="achse", lage="stehend, Diffusorflansch unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
                hinweis="Rueckflansch auf 45-Grad-Stuetzkegel, Blechschulter mit 45-Grad-Unterseite. Naht in der Bohrung "
@@ -216,7 +227,8 @@ PLATTEN = [
     (24, "TPU: Fuesse", "TPU for AMS 68D", [("29", 16)]),
     (25, "TPU: Daempfer", "TPU for AMS 68D", [("18", 4)]),
     # 20.12.2026 (Rev. 13): Ringdaempfer 18 gekrochen -> Puck auf Druck zwischen PETG-Kappen
-    (26, "Daempferkappen", "PETG", [("18K", 8)]),
+    (26, "Daempferkappen und Beruehrungsschutz 230 V", "PETG", [("18K", 8), ("28", 1)]),
+    (28, "Steuerkasten", "PETG", [("22", 1)]),
     (27, "TPU: Daempferpucks", "TPU for AMS 68D", [("18P", 4)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.

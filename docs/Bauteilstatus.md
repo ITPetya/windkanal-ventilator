@@ -52,12 +52,12 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 19 | Zentrierlehre | gedruckt | Platte 8 |
 | 20 | Ventilatorträger | gedruckt | Platte 1, gedruckt bis 14.12.2026 |
 | 21 | Fußplatte | gedruckt | Platte 15 |
-| 22 | Steuerkasten | konstruiert | Rev. 10: GX16-8 (D-Loch), XT60 25 mm, ESP32-Platine 40 x 60 auf 4 Abstandshaltern M3, DC/DC auf 2 Augen M3 (47); B1 geklärt 20.12.2026 (C14-Wand 1,2 mm, Modell neu erzeugt); wartet nur noch auf B5a (Lage ESP32-Modul, USB-Öffnung) |
+| 22 | Steuerkasten | freigegeben | **Platte 28, freigegeben 20.12.2026 (Rev. 13):** USB-Öffnung auf 24 x 16 mm vergrößert statt B5a zu messen; C14-Feld 1,2 mm; Rev. 10: GX16-8 (D-Loch), XT60 25 mm, ESP32-Platine 40 x 60 auf 4 Abstandshaltern M3, DC/DC auf 2 Augen M3 (47); B1 geklärt 20.12.2026 (C14-Wand 1,2 mm, Modell neu erzeugt); wartet nur noch auf B5a (Lage ESP32-Modul, USB-Öffnung) |
 | 23 | Kastendeckel | konstruiert | Rev. 10: Display 4.0 TFT SPI 18 Grad zum Bediener geneigt, versenkt mit Rampe, 4 Pfosten M3, Flachkabel 14-pol.; wartet auf Querabstand der Löcher (C2a, ANNAHME 55) und Glasmaß (C2c); noch nicht gedruckt |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
 | 27 | Zugentlastung x 2 | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |
-| 28 | Berührungsschutz 230 V | konstruiert | Rev. 10: C14-Bautiefe gemessen (30 mm mit Leitungen), passt unverändert (18 mm frei bis zur Haubenwand); Freigabe mit 22 |
+| 28 | Berührungsschutz 230 V | freigegeben | **Platte 26 (mit 18K), freigegeben 20.12.2026 (Rev. 13);** Rev. 10: C14-Bautiefe gemessen (30 mm mit Leitungen), passt unverändert (18 mm frei bis zur Haubenwand); Freigabe mit 22 |
 | 29 | Fuß x 16 (TPU) | gedruckt | gedruckt 20.12.2026 (gemeldet); Platte 24 (vorher 9, dann 20), ab 19.12.2026 eigene Platte mit Brim 5 mm, weil die Füße auf Platte 20 verrutscht sind |
 | 30 | Prüfteil C14-Ausschnitt | gedruckt | Platte 15, zuerst drucken (Steuerkasten hängt daran) |
 | 30B | Prüfteil C14 dünn | gedruckt | gedruckt 20.12.2026 (Platte 22); Platte 22 (vorher 23), freigegeben 17.12.2026: Felder 0,8 / 1,0 / 1,2 mm (1/2/3 Punkte), weil in 30 kein Feld gerastet hat; das passende Feld wird `INLET["panel_t"]` für 22 **Ergebnis: Feld 3 (1,2 mm) rastet** |
@@ -70,7 +70,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 37 | Diffusorsattel vorn | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
 | 38 | Diffusorsattel hinten | gedruckt | Platte 5, gedruckt bis 14.12.2026 |
 | 39 | Unterlegplatte x 48 | gedruckt | 48 von 48 gedruckt (Platten 5, 6, 8) |
-| 40 | Steuerkasten 24 V (Variante Plug and Play, Rev. 9) | konstruiert | statt 22 + 28 bei externem Tischnetzteil GST280A24; Rev. 10 wie 22 (GX16-8, XT60, ESP32-Platine, DC/DC); wartet auf Kaufteilmaße Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Ausschnitt, Wanddicke) und B5a |
+| 40 | Steuerkasten 24 V (Variante Plug and Play, Rev. 9) | zurückgestellt | 20.12.2026: nicht benötigt, 230-V-Variante 22 + 28 gewählt (C14 gekauft); statt 22 + 28 bei externem Tischnetzteil GST280A24; Rev. 10 wie 22 (GX16-8, XT60, ESP32-Platine, DC/DC); wartet auf Kaufteilmaße Einbau-Stecker Mini-Fit Jr. 39-01-2066 (Ausschnitt, Wanddicke) und B5a |
 | 41 | Warnschild Berstgefahr (Rev. 9) | gedruckt | gedruckt 20.12.2026 (Platte 22); Platte 22 (mit 30B und 07), freigegeben 17.12.2026: zweifarbig mit AMS (gelb bis 1,0 mm, darüber schwarz per Höhenbereich), flach, Rückseite unten; mit VHB auf H1 in der Rotorebene. Aufkleber-Vorlage `docs/pdf/Warnschild_Berstgefahr.pdf` bleibt als Alternative |
 | 42-44 | Halter Schutzkontakte | konzept | `docs/Konzept_Schutzkontakte.md`, noch nicht konstruiert |
 | H1 | Containmentblech, 2 Halbschalen (Handkonstruktion) | freigegeben | `konstruktion-hand/Containmentblech.stp`, Blech 1,0 mm S235JR oder verzinkt, Zuschnitt je 281,9 x 109 mm, Laschen beim Einbau seitlich (STEP um -90° um die Achse gedreht), nach hinten gegen den Stützkegel; Teilfuge nachgewiesen (Berechnungen Kap. 7). Vorhandenes Blech 530 x 110 reicht nur für eine Halbschale. Wünsche Nr. 12-14 in `AENDERUNGSWUENSCHE.md` |
