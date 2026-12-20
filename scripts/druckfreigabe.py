@@ -335,7 +335,7 @@ def pdf(nummer, titel, material, inhalt, layout, ordner):
 
 # Platten, die gedruckt sind: Ordner heisst dann Platte_N_gedruckt
 # (Inhalt bleibt, damit nachdrucken moeglich ist).
-GEDRUCKT = {1, 3, 4, 5, 6, 7, 8, 10, 12, 13, 15, 16, 18, 19, 20, 21, 24, 25}
+GEDRUCKT = {1, 3, 4, 5, 6, 7, 8, 10, 12, 13, 15, 16, 18, 19, 20, 21, 22, 24, 25}
 
 
 def ordnername(nummer):

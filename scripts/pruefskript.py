@@ -1368,7 +1368,7 @@ def main():
           not hit and SK.Z(KA["size"][2] - IN["panel_t"] - IN["depth"] - IN["free_behind"]) >= SK.Z(P.HOOD["w_front"] + P.HOOD["t"]),
           ("(frei" if not hit else f"({hit}") + f"; Leitungen bis w {KA['size'][2] - IN['panel_t'] - IN['depth']:.0f}, "
           f"Haube vorn bei w {P.HOOD['w_front'] + P.HOOD['t']:.0f})")
-    check("C14-Ausschnitt in der Wanddicke des Pruefteils (1,5/2,0/2,5 mm)", IN["panel_t"] in IN["test_t"],
+    check("C14-Ausschnitt in der Wanddicke eines Pruefteilfelds (30: 1,5/2,0/2,5; 30B: 0,8/1,0/1,2 mm)", IN["panel_t"] in tuple(IN["test_t"]) + tuple(IN["test_t_b"]),
           f"({IN['panel_t']:.1f} mm, Ausschnitt {IN['cutout'][0]+IN['cutout_tol']:.1f} x "
           f"{IN['cutout'][1]+IN['cutout_tol']:.1f} mm)")
     g16 = P.CONN["gx16"]

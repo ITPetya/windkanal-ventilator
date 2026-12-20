@@ -7,7 +7,7 @@
  "06A": "gedruckt",
  "06B": "gedruckt",
  "06D": "gedruckt",
- "07": "freigegeben",
+ "07": "gedruckt",
  "08": "gedruckt",
  "09": "gedruckt",
  "10": "gedruckt",
@@ -66,7 +66,7 @@
  "28": "konstruiert",
  "29": "gedruckt",
  "30": "gedruckt",
- "30B": "freigegeben",
+ "30B": "gedruckt",
  "31": "gedruckt",
  "32": "gedruckt",
  "33": "gedruckt",
@@ -77,5 +77,5 @@
  "38": "gedruckt",
  "39": "gedruckt",
  "40": "konstruiert",
- "41": "freigegeben"
+ "41": "gedruckt"
 }
