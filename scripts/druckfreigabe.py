@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026"), 26: ("Rev. 13", "20.12.2026"), 27: ("Rev. 13", "20.12.2026"), 28: ("Rev. 13", "20.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026"), 26: ("Rev. 13", "20.12.2026"), 27: ("Rev. 13", "20.12.2026"), 28: ("Rev. 13", "20.12.2026"), 29: ("Rev. 13", "20.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -91,6 +91,11 @@ T = {
                waende="4 (1,6 mm)", infill="30 %", stuetzen="Nein",
                hinweis="Schlitze 3 mm (fingersicher). Muss die 230-V-Klemmen und die C14-Rueckseite ganz abdecken.",
                nacharbeit="Mit 2 x M3 + Mutter unter dem Boden befestigen. Vor dem ersten Einschalten mit dem Finger pruefen: keine 230-V-Teile erreichbar."),
+    "23A": dict(name="Kastendeckel ohne Display", rot="kopf", lage="Oberseite unten (Rippen oben)", schicht="0,20 mm",
+                waende="4 (1,6 mm)", infill="20 % Gyroid", stuetzen="Nein",
+                hinweis="Rev. 13: Deckel ohne Displayfeld fuer den Betrieb ueber die Weboberflaeche. Rippen 17 x 2 mm stehen senkrecht. "
+                        "Spaeter durch 23 (mit Display) ersetzbar, gleiche Schrauben.",
+                nacharbeit="Aufkleber \"230 V\" anbringen. 7 x M3 in die Einsaetze der Wandbloecke."),
     "01": dict(name="Einlaufmodul", rot="achse", lage="stehend, Diffusorflansch unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
                hinweis="Rueckflansch auf 45-Grad-Stuetzkegel, Blechschulter mit 45-Grad-Unterseite. Naht in der Bohrung "
@@ -229,6 +234,7 @@ PLATTEN = [
     # 20.12.2026 (Rev. 13): Ringdaempfer 18 gekrochen -> Puck auf Druck zwischen PETG-Kappen
     (26, "Daempferkappen und Beruehrungsschutz 230 V", "PETG", [("18K", 8), ("28", 1)]),
     (28, "Steuerkasten", "PETG", [("22", 1)]),
+    (29, "Kastendeckel ohne Display", "PETG", [("23A", 1)]),
     (27, "TPU: Daempferpucks", "TPU for AMS 68D", [("18P", 4)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.

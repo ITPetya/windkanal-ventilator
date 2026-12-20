@@ -54,6 +54,7 @@ Offene Punkte mit Messanleitung: `docs/Klaerungsliste.md`
 | 21 | Fußplatte | gedruckt | Platte 15 |
 | 22 | Steuerkasten | freigegeben | **Platte 28, freigegeben 20.12.2026 (Rev. 13):** USB-Öffnung auf 24 x 16 mm vergrößert statt B5a zu messen; C14-Feld 1,2 mm; Rev. 10: GX16-8 (D-Loch), XT60 25 mm, ESP32-Platine 40 x 60 auf 4 Abstandshaltern M3, DC/DC auf 2 Augen M3 (47); B1 geklärt 20.12.2026 (C14-Wand 1,2 mm, Modell neu erzeugt); wartet nur noch auf B5a (Lage ESP32-Modul, USB-Öffnung) |
 | 23 | Kastendeckel | konstruiert | Rev. 10: Display 4.0 TFT SPI 18 Grad zum Bediener geneigt, versenkt mit Rampe, 4 Pfosten M3, Flachkabel 14-pol.; wartet auf Querabstand der Löcher (C2a, ANNAHME 55) und Glasmaß (C2c); noch nicht gedruckt |
+| 23A | Kastendeckel ohne Display | freigegeben | Platte 29, freigegeben 20.12.2026 (Rev. 13): geschlossene Platte mit vollen Rippen, für den Betrieb über die Weboberfläche; 23 (mit Display) folgt nach C2a/C2c |
 | 25 | Kabelkanal x 4 | gedruckt | PLA |
 | 26 | Kabelkanal-Deckel x 4 | gedruckt | PLA |
 | 27 | Zugentlastung x 2 | gedruckt | Platte 13, freigegeben 14.12.2026 (Form hängt an keinem offenen Messwert, Sensitivitätsprüfung) |

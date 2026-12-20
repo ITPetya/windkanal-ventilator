@@ -728,7 +728,8 @@ def vent_areas():
     return dict(floor=floor, rear=rear, lid=lid_a, hood=hood, n_floor=len(us))
 
 
-def lid():
+def lid(display=True):
+    """display=False: Deckel 23A ohne Displayfeld (geschlossen, volle Rippen), Rev. 13."""
     m = lbox(0, SU, VT, SV, 0, SW)
     rh, rt = K["lid_ribs_h"], K["lid_rib_t"]
     for u in K["lid_rib_pos"]:
@@ -736,8 +737,9 @@ def lid():
     for w in K["lid_rib_pos"]:
         m = m.union(lbox(W + 12, SU - W - 12, VT - rh, VT, w - rt / 2, w + rt / 2))
     # Rev. 10: Displayfeld (geneigtes Display, Rampe, Rahmen, Pfosten M3)
-    add, cut, bores = display_mount()
-    m = m.cut(display_field_cut()).cut(cut).union(add).cut(bores)
+    if display:
+        add, cut, bores = display_mount()
+        m = m.cut(display_field_cut()).cut(cut).union(add).cut(bores)
     for (u, w) in lid_blocks():
         m = m.cut(lvcyl(u, w, M3["clearance_hole_d"], VT - 1, K["lid_t"] + 2))
         m = m.cut(lvcyl(u, w, 6.2, SV - 1.8, 2))

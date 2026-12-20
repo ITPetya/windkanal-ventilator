@@ -2068,6 +2068,7 @@ PARTS = [
     dict(nr=21, name="Fussplatte", process="FDM", material="PETG", qty=1),
     dict(nr=22, name="Steuerkasten", process="FDM", material="PETG", qty=1),
     dict(nr=23, name="Kastendeckel", process="FDM", material="PETG", qty=1),
+    dict(nr="23A", name="Kastendeckel_ohne_Display", process="FDM", material="PETG", qty=1),
     dict(nr=25, name="Kabelkanal", process="FDM", material="PETG", qty=4),
     dict(nr=26, name="Kabelkanal_Deckel", process="FDM", material="PETG", qty=4),
     dict(nr=27, name="Zugentlastung", process="FDM", material="PETG", qty=2),
