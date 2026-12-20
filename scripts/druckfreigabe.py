@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 11", "17.12.2026"), 23: ("Rev. 11", "17.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -63,7 +63,7 @@ T = {
     "41": dict(name="Warnschild Berstgefahr", rot="achse", lage="flach, Rueckseite unten (Schrift oben)", schicht="0,20 mm",
                waende="2", infill="100 %", stuetzen="Nein",
                hinweis="Zweifarbig mit AMS: Grundplatte gelb bis 1,0 mm, ab 1,0 mm schwarz (Schrift, Symbol, Rahmen 0,6 mm erhaben). "
-                       "In Bambu Studio: Objekt gelb zuweisen, dann Rechtsklick, Hoehenbereich hinzufuegen, ab 1,0 mm Filament schwarz. "
+                       "In Bambu Studio: Objekt gelb zuweisen, dann Rechtsklick auf das SCHILD, Hoehenbereich hinzufuegen, ab 1,0 mm Filament schwarz (nur dieses Objekt; die anderen Teile bleiben einfarbig). "
                        "Glattes Bett fuer eine glatte Klebeflaeche.",
                nacharbeit="Mit VHB 1,1 mm auf das Containmentblech H1 kleben, Mitte in der Rotorebene, bei 60 Grad am Umfang (Montageanleitung 22a). "
                           "Das Schild biegt sich auf den Radius des Blechs."),
@@ -95,8 +95,8 @@ T = {
                 infill="100 %", stuetzen="Nein", hinweis="", nacharbeit="Entgraten, in beide Senkungen probieren."),
     "07": dict(name="Motoradapter", rot="achse_umgekehrt", lage="liegend, Scheibe unten (Augen oben)", schicht="0,20 mm",
                waende="5 (2,0 mm)", infill="60 %", stuetzen="Nein",
-               hinweis="Sitzt direkt unter dem Regler im Motor. Beim Probelauf Temperatur beobachten: ueber 60 Grad aus ASA oder SLS-PA12 nachfertigen.",
-               nacharbeit="Bohrung Ø6,2 fuer DS18B20 frei machen, Senkungen fuer die Grundplattenschrauben (M3 x 12, greift 3 mm) entgraten."),
+               hinweis="Rev. 12 (20.12.2026): Augen 8 mm statt 3 mm hoch, Platz fuer die umgeloeteten Motorkabel; Motor und Laufrad sitzen dadurch 5 mm weiter vorn. Sitzt direkt unter dem Regler im Motor. Beim Probelauf Temperatur beobachten: ueber 60 Grad aus ASA oder SLS-PA12 nachfertigen.",
+               nacharbeit="Motorschrauben jetzt ISO 4762 M3 x 16 (flache Senkung 1 mm auf der Rueckseite, greift 3 mm; nicht laenger!). Bohrung Ø6,2 fuer DS18B20 frei machen; der Fuehler muss jetzt 8 mm bis zur Motorunterseite ueberstehen. Senkungen entgraten."),
     "08": dict(name="Heckkegel", rot="achse", lage="stehend, Spitze oben", schicht="0,16 mm (auf Platte 0,12)",
                waende="3 (1,2 mm)", infill="massiv (Wand 1,6 mm)", stuetzen="Nein",
                hinweis="Parabelkontur, innen erst auf den letzten mm steiler als 45 Grad.", nacharbeit="Senkungen pruefen."),
@@ -198,8 +198,8 @@ PLATTEN = [
     # 16.12.2026: 14 und 16 freigegeben, der handgezeichnete Auslass passt sich an (Nutzerentscheidung). Daempfer 18 als Erstausfuehrung (Wand 1,6) dazu, der Klopftest entscheidet ueber einen Nachdruck.
     (21, "TPU: Aderkrone Diffusor", "TPU for AMS 68D", [("16", 1)]),
     # 17.12.2026: Warnschild 41 haengt an nichts; eigene Platte wegen Farbwechsel. Pruefteil 30B: in 30 rastete kein Feld.
-    (22, "Warnschild Berstgefahr", "PETG gelb + schwarz (AMS)", [("41", 1)]),
-    (23, "Pruefteil C14 duenn", "PETG", [("30B", 1)]),
+    # 20.12.2026: 22 und 23 zusammengelegt, dazu 07 Rev. 12 (Augen 8 mm). Farbwechsel nur am Schild (Hoehenbereich am Objekt).
+    (22, "Warnschild, Pruefteil C14 duenn, Motoradapter Rev. 12", "PETG (Schild gelb + schwarz per Hoehenbereich nur am Schild)", [("41", 1), ("30B", 1), ("07", 1)]),
     (24, "TPU: Fuesse", "TPU for AMS 68D", [("29", 16)]),
     (25, "TPU: Daempfer", "TPU for AMS 68D", [("18", 4)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter

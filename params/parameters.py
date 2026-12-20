@@ -615,7 +615,11 @@ CABLES = dict(
 MOTOR_ADAPTER = dict(
     od=48.0,                  # mm, sitzt buendig in einer Tasche der Statornabe
     thickness=6.0,
-    standoff_h=3.0,           # mm, 4 Auflageaugen: Kuehlluft stroemt unter der Motorunterseite
+    standoff_h=3.0,           # mm, 4 Auflageaugen: Kuehlluft stroemt unter der Motorunterseite (Lage im Achsplan, NICHT aendern:
+                              # daraus folgen die gedruckten Teile 01/06A)
+    standoff_extra=5.0,       # Rev. 12 (20.12.2026): Augen 5 mm hoeher (3 -> 8) fuer die umgeloeteten Motorkabel. Nur 07 aendert
+                              # sich; Motor, Rotoradapter und Laufrad sitzen real 5 mm weiter vorn als im Achsplan AXIAL
+                              # (Spitzen z 65-87 bleiben im Zylinder von 01 und im Containment; Spalt Mantel/Statornabe 6,5 mm)
     standoff_d=8.0,           # mm, Augen um die Motorschrauben
     window_d=16.0,            # mm, Mittelfenster: Kuehlluft, Kabel, Zugang Flash/Reverse
     recess_clearance_dia=0.3, # mm, Spiel im Durchmesser zur Tasche
@@ -625,7 +629,9 @@ MOTOR_ADAPTER = dict(
     counterbore_depth=3.2,
     # Rev. 10: Motor an 07: 4x ISO 4762 M3 x 12 von hinten; Klemmlaenge = Auge + Scheibe (9 mm) ->
     # Einschraubtiefe 3,0 mm, Gewindetiefe gemessen 4,0 mm (Reserve 1,0 mm wie an der Glocke)
-    base_screw_len=12.0,
+    base_screw_len=16.0,      # Rev. 12: M3 x 16 (Auge 8 + Platte 6 - Senkung 1 = 13 -> Einschraubtiefe 3,0)
+    base_screw_cbore_d=6.5,   # Rev. 12: Senkung fuer den Schraubenkopf von hinten (Kopf Ø5,5)
+    base_screw_cbore=1.0,     # mm tief
     base_screw_reserve=1.0,
 )
 

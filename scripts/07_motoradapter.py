@@ -38,7 +38,7 @@ from scripts._geom_utils import (bolt_circle_positions, annular_sector, export_p
 MA = P.MOTOR_ADAPTER
 MOTOR = P.MOTOR
 FAST = P.FASTENER_M3
-H = MA["standoff_h"]
+H = MA["standoff_h"] + MA.get("standoff_extra", 0.0)   # Rev. 12: 8 mm
 T = MA["thickness"] + H
 
 
@@ -52,6 +52,10 @@ def build():
     model = model.union(_holes(motor_pts, MA["standoff_d"], 0.0, H + 0.01))
     model = model.cut(_holes([(0, 0)], MA["window_d"], -1, T + 2))
     model = model.cut(_holes(motor_pts, FAST["clearance_hole_d"], -1, T + 2))
+    # Rev. 12: flache Senkung fuer die Motorschrauben auf der Rueckseite (Klemmlaenge -> M3 x 16)
+    cb = MA.get("base_screw_cbore", 0.0)
+    if cb > 0:
+        model = model.cut(_holes(motor_pts, MA["base_screw_cbore_d"], T - cb, cb + 1))
 
     stator_pts = bolt_circle_positions(MA["stator_bolt_count"], MA["stator_bolt_pcd"], 45.0)
     model = model.cut(_holes(stator_pts, FAST["clearance_hole_d"], -1, T + 2))

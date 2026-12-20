@@ -1117,8 +1117,8 @@ def main():
           f"(Einschraubtiefe {engage:.1f} mm = {engage / 3.0:.2f} d, hoechstens {engage + tol:.2f} von "
           f"{MO['bell_screw_max_depth']:.1f} mm; Vorgabe 2,5 d = 7,5 mm wuerde bis {7.5 + tol:.2f} mm reichen; "
           f"Kopf {head_in:.1f} mm unter der Zapfenstirn)")
-    base_eng = P.MOTOR_ADAPTER["base_screw_len"] - (P.MOTOR_ADAPTER["standoff_h"] + P.MOTOR_ADAPTER["thickness"])
-    check("Rev. 10 Motorschrauben ISO 4762 M3 x 12 durch 07: Einschraubtiefe >= 1 d, groesste Schraube >= 0,4 mm "
+    base_eng = P.MOTOR_ADAPTER["base_screw_len"] - (P.MOTOR_ADAPTER["standoff_h"] + P.MOTOR_ADAPTER.get("standoff_extra", 0.0) + P.MOTOR_ADAPTER["thickness"] - P.MOTOR_ADAPTER.get("base_screw_cbore", 0.0))
+    check(f"Rev. 12 Motorschrauben ISO 4762 M3 x {P.MOTOR_ADAPTER['base_screw_len']:.0f} durch 07: Einschraubtiefe >= 1 d, groesste Schraube >= 0,4 mm "
           "vor dem Gewindegrund (gemessen 4 mm)",
           base_eng >= 3.0 - 1e-9 and base_eng + 0.35 + 0.2 <= MO["base_screw_max_depth"] - 0.4 + 1e-9,
           f"(Klemmlaenge {P.MOTOR_ADAPTER['standoff_h'] + P.MOTOR_ADAPTER['thickness']:.0f} mm, Einschraubtiefe "
