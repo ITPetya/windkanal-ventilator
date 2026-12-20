@@ -37,7 +37,7 @@ REV = "Rev. 7"
 # Abweichende Freigabestaende je Platte (Nummer -> (Rev, Datum))
 FREIGABE = {10: ("Rev. 9", "14.12.2026"), 11: ("Rev. 9", "14.12.2026"), 12: ("Rev. 9", "14.12.2026"),
             13: ("Rev. 9", "14.12.2026"), 14: ("Rev. 9", "14.12.2026"), 15: ("Rev. 10", "14.12.2026"),
-            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026")}
+            16: ("Rev. 11", "15.12.2026"), 17: ("Rev. 11", "15.12.2026"), 18: ("Rev. 11", "16.12.2026"), 19: ("Rev. 11", "16.12.2026"), 20: ("Rev. 11c", "19.12.2026"), 21: ("Rev. 11c", "19.12.2026"), 22: ("Rev. 12", "20.12.2026"), 24: ("Rev. 11b", "19.12.2026"), 25: ("Rev. 11b", "19.12.2026"), 26: ("Rev. 13", "20.12.2026"), 27: ("Rev. 13", "20.12.2026")}
 
 ROT = {
     "flach": trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),       # Unterseite (-y) aufs Bett
@@ -67,6 +67,19 @@ T = {
                        "Glattes Bett fuer eine glatte Klebeflaeche.",
                nacharbeit="Mit VHB 1,1 mm auf das Containmentblech H1 kleben, Mitte in der Rotorebene, bei 60 Grad am Umfang (Montageanleitung 22a). "
                           "Das Schild biegt sich auf den Radius des Blechs."),
+    "18P": dict(name="Daempferpuck", rot="achse", lage="stehend", schicht="0,20 mm",
+                waende="2 (0,8 mm)", infill="Gyroid 15 % (Startwert, s. Test)", stuetzen="Nein",
+                hinweis="Rev. 13: ersetzt die gekrochenen Ringdaempfer 18. Arbeitet auf Druck wie die bewaehrten TPU-Druckerfuesse. "
+                        "Deck- und Bodenschichten je 4. ZUERST EINEN Puck drucken und testen: mit 1 kg (z. B. volle 1-l-Flasche) "
+                        "auf einer kleinen Platte belasten, Hoehe nach 1 min und nach 1 h messen, dann entlasten. "
+                        "Ziel: 0,5 bis 1,5 mm Einfederung, nach dem Entlasten wieder auf Ausgangshoehe. Zu weich: Infill +10 %, "
+                        "zu hart: -5 %. Vorne (Rotorseite) duerfen die Pucks 5 bis 10 % mehr Infill bekommen.",
+                nacharbeit="Infilldichte der gedruckten Pucks notieren und melden (vorn/hinten)."),
+    "18K": dict(name="Daempferkappe", rot="achse", lage="stehend, Boden unten (Becher oben)", schicht="0,20 mm",
+                waende="4 (1,6 mm)", infill="40 %", stuetzen="Nein",
+                hinweis="Rev. 13: 8 Stueck, 4 an den Traeger 20 (Becher nach unten), 4 an die Fussplatte 21 (Becher nach oben). "
+                        "Je 1 Zylinderschraube ISO 4762 M3 x 6 mittig in den vorhandenen Einsatz, Kopf liegt versenkt im Boden.",
+                nacharbeit="Puck oben und unten in die Becher druecken (leichter Presssitz, 0,2 mm Uebermass)."),
     "01": dict(name="Einlaufmodul", rot="achse", lage="stehend, Diffusorflansch unten", schicht="0,20 mm",
                waende="4 (1,6 mm)", infill="15 %", stuetzen="Nein",
                hinweis="Rueckflansch auf 45-Grad-Stuetzkegel, Blechschulter mit 45-Grad-Unterseite. Naht in der Bohrung "
@@ -202,6 +215,9 @@ PLATTEN = [
     (22, "Warnschild, Pruefteil C14 duenn, Motoradapter Rev. 12", "PETG (Schild gelb + schwarz per Hoehenbereich nur am Schild)", [("41", 1), ("30B", 1), ("07", 1)]),
     (24, "TPU: Fuesse", "TPU for AMS 68D", [("29", 16)]),
     (25, "TPU: Daempfer", "TPU for AMS 68D", [("18", 4)]),
+    # 20.12.2026 (Rev. 13): Ringdaempfer 18 gekrochen -> Puck auf Druck zwischen PETG-Kappen
+    (26, "Daempferkappen", "PETG", [("18K", 8)]),
+    (27, "TPU: Daempferpucks", "TPU for AMS 68D", [("18P", 4)]),
     # Platte 17 (06B Heckstueck) am 15.12.2026 zurueckgezogen (nicht gedruckt): Kabelstrebe mit fast waagerechter
     # Unterseite (z 12 bis 16, 46 mm frei), Gitterflansch-Kegel mit geschlossenem Hohlraum. Neue Freigabe nach Korrektur.
 ]

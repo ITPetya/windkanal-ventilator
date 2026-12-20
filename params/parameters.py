@@ -993,6 +993,25 @@ DAMPER = dict(                # TPU-for-AMS-68D-Federpaket: 3 elliptische Ringe 
 DAMPER["width"] = DAMPER["n_rings"] * DAMPER["b"] + (DAMPER["n_rings"] - 1) * DAMPER["ring_gap"]
 DAMPER["height"] = 2 * (DAMPER["c"] + DAMPER["t"] / 2.0 + DAMPER["pad_t"] - DAMPER["pad_sink"])
 
+# Rev. 13 (20.12.2026): Die Ringdaempfer 18 sind unter Dauerlast nach 1 bis 2 h stark eingefedert und gekrochen
+# (Auslegung: 4 MPa Biegespannung dauernd, Steifigkeit aus Datenblatt-E viel zu hoch angesetzt). Ersatz nach
+# bewaehrtem Muster der TPU-Druckerfuesse: ein TPU-Puck auf DRUCK (Gyroid-Infill, Steifigkeit ueber die Infill-
+# dichte im Slicer einstellbar) zwischen zwei PETG-Kappen. Die Kappen werden mit je 1 M3 x 6 an Traeger 20 und
+# Fussplatte 21 geschraubt (Kopf versenkt im Kappenboden), der Puck steckt mit leichtem Presssitz in beiden Kappen.
+# Gesamthoehe wie 18 (50 mm), Achshoehe bleibt. Nennspannung im Puck ca. 0,01 MPa statt 4 MPa.
+DAMPER2 = dict(
+    h_total=DAMPER["height"],  # 50 mm, wie 18
+    puck_d=30.0,               # mm
+    cap_floor=5.0,             # mm, Kappenboden
+    cap_cbore_d=6.5, cap_cbore=3.2,   # Senkung fuer den Kopf ISO 4762 M3 (Rest 1,8 mm, M3 x 6 greift 4,2 mm)
+    cap_wall=2.5,              # mm
+    cap_cup=6.0,               # mm, Becherhoehe ueber dem Boden
+    cap_fit=-0.2,              # mm, Becher-Innen-Ø = puck_d + cap_fit (TPU leicht eingepresst)
+    infill_start=15,           # %, Gyroid, Startwert fuer den Belastungstest (ANNAHME)
+)
+DAMPER2["puck_h"] = DAMPER2["h_total"] - 2 * DAMPER2["cap_floor"]
+DAMPER2["cap_od"] = DAMPER2["puck_d"] + DAMPER2["cap_fit"] + 2 * DAMPER2["cap_wall"]
+
 # ---------------------------------------------------------------------------
 # Rev. 5: Aufstellung. Der Ventilator steht ueber die 4 Daempfer (18) auf
 # einer flachen Fussplatte (21). Der Steuerkasten (22, ein Druckteil) steht
@@ -2042,6 +2061,8 @@ PARTS = [
     dict(nr=16, name="Aderkrone_Diffusor", process="FDM", material="TPU68D", qty=1),
     dict(nr=17, name="Aderkrone_Ventilator", process="FDM", material="TPU68D", qty=1),
     dict(nr=18, name="Daempferelement", process="FDM", material="TPU68D", qty=4),
+    dict(nr="18P", name="Daempferpuck", process="FDM", material="TPU68D", qty=4),
+    dict(nr="18K", name="Daempferkappe", process="FDM", material="PETG", qty=8),
     dict(nr=19, name="Zentrierlehre", process="FDM", material="PETG", qty=1),
     dict(nr=20, name="Ventilatortraeger", process="FDM", material="PETG", qty=1),
     dict(nr=21, name="Fussplatte", process="FDM", material="PETG", qty=1),
