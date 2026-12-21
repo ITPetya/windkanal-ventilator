@@ -1,6 +1,6 @@
 # Bestellnotiz SLS (Rev. 11)
 
-Stand: **bestellt am 17.12.2026 bei JLC3DP, SLS 3301PA (PA12, weiß), je 2 Stück, eingefroren (keine Änderungen mehr)**. Die Xometry-Bestellung vom 16.12.2026 wurde storniert. Freigegeben am 16.12.2026 zur Bestellung (Spitzendurchmesser 148,45 mm, Nutzerentscheidung D12). Prüfskript 221/221, Freigabeprüfung: je ein Volumenkörper mit einer Hülle, Achsschnitte ohne Wand unter 1,5 mm. Toleranz JLC: ±0,3 mm bis 100 mm, ±0,4 % darüber; Spitzendurchmesser nach Eingang messen.
+Stand: **bestellt bei PCBWay (Auftrag C-5C2W1134123A), eingefroren bis auf Rev. 13b (Rückfrage des Fertigers)**. Material und Stückzahl noch eintragen. JLC3DP (3301PA, je 2 Stück) war nur angefragt, nie bestellt (Korrektur 21.12.2026). Die Xometry-Bestellung vom 16.12.2026 wurde storniert. Freigegeben am 16.12.2026 zur Bestellung (Spitzendurchmesser 148,45 mm, Nutzerentscheidung D12). Prüfskript 221/221, Freigabeprüfung: je ein Volumenkörper mit einer Hülle, Achsschnitte ohne Wand unter 1,5 mm. Spitzendurchmesser nach Eingang messen.
 
 | Teil | Datei | Stückzahl |
 |---|---|---|
