@@ -736,7 +736,7 @@ CONTROL = dict(
     pwm_min_us=1000.0, pwm_max_us=2000.0,
     netzteil_v=24.0, netzteil_a_min=14.6,   # LRS-350-24: 14,6 A Nennstrom
     ina="INA226",             # Leistungsmessung zwischen Netzteil und Motor (High-Side)
-    shunt_mohm=2.0,           # 81,92 mV / 2 mOhm = 40,96 A Messbereich
+    shunt_mohm=1.5,           # 21.12.2026: Shunt 50 A / 75 mV gekauft -> 81,92 mV / 1,5 mOhm = 54,6 A Messbereich
     shunt_w=3.0,
     pid_kp=0.007, pid_ki=0.026, pid_kd=0.0,  # Startwerte (Bericht 13): %-Gas je 1/min bzw. je 1/min*s
     pid_ff=True,              # Vorsteuerung Gas = n_soll / (KV * U)
@@ -1403,9 +1403,9 @@ WARNSCHILD = dict(
 
 SENSORS = dict(
     # ADXL345-Modul (GY-291, 20,3 x 15,4 mm; Lochbild ANNAHME, nachmessen)
-    adxl_board=(20.3, 15.4),
-    adxl_hole_spacing=15.0,   # mm, 2 Loecher an einer Schmalseite (ANNAHME)
-    adxl_hole_edge=2.5,       # mm, Lochmitte vom Platinenrand
+    adxl_board=(20.4, 16.0),  # GEMESSEN 21.12.2026 (Lochbild 15 / 2,5 bestaetigt); Sockel 06A unveraendert, passt
+    adxl_hole_spacing=15.0,   # mm, 2 Loecher an einer Schmalseite (GEMESSEN 21.12.2026)
+    adxl_hole_edge=2.5,       # mm, Lochmitte vom Platinenrand (GEMESSEN 21.12.2026)
     adxl_pilot_d=2.1,         # mm, Kernloch fuer M2,5-Blechschraube / gewindeformend
     adxl_pad_zl=17.0,         # mm ab Stator-Stirn: ueber dem Leitrad (traegt den Motor)
     adxl_pad_h=4.0,           # mm, Aufdickung in Plattenmitte
