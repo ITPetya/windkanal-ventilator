@@ -125,6 +125,8 @@ def exits():
     g = pocket_geometry()
     s = math.radians(K["exit_sweep_deg"])
     zc = 0.5 * (g["z0"] + g["z1"])
+    if "exit_skin" in K:        # Rev. 13b: Kanal so weit nach vorn, dass hinten exit_skin Wand bleibt
+        zc = min(zc, RA["plate_t"] - K["exit_skin"] - K["exit_h"] / 2.0)
     r0 = g["r_out"] - 3.0
     out = None
     for a in exit_angles():

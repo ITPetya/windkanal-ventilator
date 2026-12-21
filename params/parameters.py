@@ -664,6 +664,8 @@ KUEHLUNG = dict(
     exit_count=9,              # 3 je Tasche der Deckplatte (Rev. 5: 6 -> 9, Erwaermung 10,6 -> 9,1 K)
     exit_w=10.0,              # mm, Kanalbreite (Umfang)
     exit_h=5.0,               # mm, Kanalhoehe (axial)
+    exit_skin=1.0,            # mm, Rev. 13b (21.12.2026, Rueckfrage PCBWay): Restwand hinter den Kanaelen; vorher 0,25 mm
+                              # (Kanal mittig in der Tasche, z 1,75-6,75 bei Platte 7). Kanal 0,75 mm nach vorn: z 1,0-6,0
     exit_sweep_deg=30.0,       # Neigung gegen die Drehrichtung (45 Grad liess nur 0,9 mm Steg, 30 Grad: 3,5 mm)
     inner_groove_r=(6.5, 13.0),   # mm, Ringnut in der Platte unter den vorderen Glockenoeffnungen
     inner_groove_depth=2.5,

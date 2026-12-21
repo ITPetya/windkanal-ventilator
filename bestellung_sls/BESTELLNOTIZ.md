@@ -35,3 +35,8 @@ Stand: **bestellt am 17.12.2026 bei JLC3DP, SLS 3301PA (PA12, weiß), je 2 Stüc
 
 - Spitzendurchmesser 03 an 3 Stellen messen, Nabenbohrung 03 und Zapfen 05 messen (Werte in die Klärungsliste)
 - Bohrungen aufreiben (Welle 05 Ø4,05, Magnettaschen Ø2,05), Montageanleitung Abschnitt 4
+
+
+## 21.12.2026: Rückfrage PCBWay (Auftrag C-5C2W1134123A, 05 Rotoradapter)
+
+PCBWay meldete 0,25 mm Restwand hinter den 9 Kühlluft-Austrittskanälen (Kanal z 1,75 bis 6,75 in der 7-mm-Deckplatte). Rev. 13b: Kanäle 0,75 mm nach vorn verschoben (z 1,0 bis 6,0), Restwand vorn und hinten je 1,0 mm, Querschnitt unverändert. Sonst keine Änderung (Volumenvergleich: nur diese zwei Bänder). Neue Datei: `05_Rotoradapter_SLS_PA12_x1.step` (Option A).
