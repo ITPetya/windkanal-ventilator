@@ -96,11 +96,12 @@ ein schmaler Dichtring und 6 Schraubenaugen aufeinander.
 4a. **ADXL345-Modul** auf den Sockel aussen ueber dem Leitrad (06A) schrauben
    (2x Blechschraube 2,5 x 8 in die Kernloecher Ø2,1, Loecher stromauf,
    Stiftleiste zur Kabelrinne). Lochbild vorher an der Platine pruefen
-   (ANNAHME 15 mm). Steif befestigen: Platine plan aufliegend, zusaetzlich
+   (15 mm, gemessen 21.12.2026). Steif befestigen: Platine plan aufliegend, zusaetzlich
    mit einem Tropfen Sekundenkleber - **kein** Schaumklebeband, sonst misst
-   der Sensor die Eigenschwingung der Befestigung. Leitung (SPI, 7 Adern
-   0,14 mm²: 3,3 V, GND, CS, SDO, SDI, SCL, INT1 - Belegung
-   `docs/Steuerung-Hardware.md`) durch den ADXL-Durchgang in beiden
+   der Sensor die Eigenschwingung der Befestigung. Betrieb ueber **I2C**
+   (Firmware): am Modul CS auf 3,3 V und SDO auf GND bruecken (Adresse 0x53).
+   Leitung 4 Adern 0,14 mm² (3,3 V, GND, SDA, SCL - Belegung
+   `docs/Steuerung-Hardware.md`, Zweig software-1212) durch den ADXL-Durchgang in beiden
    Dichtringen und weiter in der Rinne auf 06B zum Kabel-Langloch und dort
    aussen mit den Motorleitungen zum ESP32.
 
