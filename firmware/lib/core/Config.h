@@ -202,11 +202,11 @@ struct SensorConfig {
   /// 1,56 Hz Frequenzaufloesung - fuer die 1. Ordnung (91,7 Hz bei
   /// Nenndrehzahl) reichlich.
   unsigned adxl_window = 512;
-  float hall_pulses_per_rev = 1.0f;
+  float hall_pulses_per_rev = 2.0f;   ///< Rev. 11 (D3): 2 Magnete gegenueber im Rotoradapter
   unsigned hall_average = 4;     ///< gleitender Mittelwert ueber n Perioden
   unsigned hall_min_interval_us = 2000;  ///< Entprellung (=> max 30000 1/min)
-  float shunt_mohm = 2.0f;
-  float ina_max_current_a = 40.96f;
+  float shunt_mohm = 1.5f;       ///< 21.12.2026: gekaufter Shunt 50 A / 75 mV = 1,5 mOhm
+  float ina_max_current_a = 54.6f;  ///< 81,92 mV / 1,5 mOhm
   int blade_count = 9;           ///< Z_Rotor, bestimmt die Hauptordnung
   bool simulate = false;         ///< Simulationsbetrieb ohne Hardware
 };
