@@ -41,6 +41,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 #include "Config.h"
 #include "EventLog.h"
@@ -93,6 +94,8 @@ struct SensorDiagnostics {
 class SensorHub {
  public:
   void begin(Config& cfg, EventLog& log);
+  /// Sucht alle Adressen am I2C-Bus ab (Diagnose, Konsole 'b').
+  std::string scanI2c();
   void applyConfig();
 
   /// Im Regeltakt aufrufen. `throttle_pct` wird nur im

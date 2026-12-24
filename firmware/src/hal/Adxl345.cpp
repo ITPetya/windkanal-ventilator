@@ -76,9 +76,15 @@ bool Adxl345::begin(float odr_hz) {
 
   // Beide moeglichen Adressen probieren.
   present_ = false;
+  ack_low_ = ack_high_ = false;
+  id_low_ = id_high_ = 0;
   for (const uint8_t a : {kAddrLow, kAddrHigh}) {
     addr_ = a;
-    if (readRegister(kRegDevId) == kDeviceId) {
+    uint8_t id = 0;
+    const bool ack = readBuffer(kRegDevId, &id, 1);
+    if (a == kAddrLow) { ack_low_ = ack; id_low_ = id; }
+    else { ack_high_ = ack; id_high_ = id; }
+    if (ack && id == kDeviceId) {
       present_ = true;
       break;
     }

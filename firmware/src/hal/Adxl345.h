@@ -68,6 +68,13 @@ class Adxl345 {
 
   bool present() const { return present_; }
   uint8_t address() const { return addr_; }
+  /// Ergebnis der letzten Suche in begin(): hat die Adresse quittiert,
+  /// und welche Kennung (Register 0x00) kam zurueck? Fuer die Meldung,
+  /// wenn ein Nachbau eine andere Kennung als 0xE5 liefert.
+  bool ackLow() const { return ack_low_; }
+  bool ackHigh() const { return ack_high_; }
+  uint8_t idLow() const { return id_low_; }
+  uint8_t idHigh() const { return id_high_; }
   float odrHz() const { return odr_hz_; }
   /// Nyquist-Grenze der aktuellen Abtastrate.
   float nyquistHz() const { return 0.5f * odr_hz_; }
@@ -84,6 +91,10 @@ class Adxl345 {
   bool readBuffer(uint8_t reg, uint8_t* dst, std::size_t len);
 
   uint8_t addr_ = kAddrLow;
+  bool ack_low_ = false;
+  bool ack_high_ = false;
+  uint8_t id_low_ = 0;
+  uint8_t id_high_ = 0;
   bool present_ = false;
   float odr_hz_ = 800.0f;
   uint32_t overruns_ = 0;

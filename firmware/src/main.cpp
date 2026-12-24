@@ -70,6 +70,7 @@ void printHelp() {
       "           (je nach Betriebsart; Stufe 1 kennt nur Gas)\n"
       "  y        Simulationsbetrieb an/aus (nur im Stillstand)\n"
       "  i        Netzwerk- und Sensordiagnose\n"
+      "  b        I2C-Bus absuchen (INA226, ADXL345)\n"
       "  e        letzte Ereignisse\n"
       "  c        Konfiguration als JSON\n"
       "  p        Anmeldepasswort auf den Standardwert zuruecksetzen\n"
@@ -304,6 +305,7 @@ void handleConsole() {
       Serial.printf("Statusausgabe %s\n", g_print_status ? "an" : "aus");
       return;
     case 'i': printDiagnostics(); return;
+    case 'b': Serial.print(g_app.sensors().scanI2c().c_str()); return;
     case 'e': printEvents(); return;
     case 'c':
       Serial.println(g_app.config().toJson(false).c_str());

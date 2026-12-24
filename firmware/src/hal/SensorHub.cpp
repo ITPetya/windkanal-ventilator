@@ -135,7 +135,21 @@ void SensorHub::begin(Config& cfg, EventLog& log) {
                  t);
     }
   } else if (!simulate_) {
-    log_->warn("sensor.adxl345", "ADXL345 antwortet nicht (I2C 0x53/0x1D)", t);
+    char buf[160];
+    if (adxl_.ackLow() || adxl_.ackHigh()) {
+      // Ein Baustein quittiert, liefert aber nicht die Kennung 0xE5:
+      // meist ein Nachbau oder ein anderer Sensor auf der Adresse.
+      snprintf(buf, sizeof(buf),
+               "ADXL345: Adresse antwortet, aber Kennung falsch "
+               "(0x53: %s ID 0x%02X, 0x1D: %s ID 0x%02X, erwartet 0xE5)",
+               adxl_.ackLow() ? "ja" : "nein", adxl_.idLow(),
+               adxl_.ackHigh() ? "ja" : "nein", adxl_.idHigh());
+    } else {
+      snprintf(buf, sizeof(buf),
+               "ADXL345 antwortet nicht (I2C 0x53/0x1D, keine Quittung) - "
+               "CS an VCC? SDA/SCL? Versorgung?");
+    }
+    log_->warn("sensor.adxl345", buf, t);
   }
 #endif
 
@@ -385,6 +399,44 @@ bool SensorHub::spectrum(std::vector<float>* out, float* bin_hz) {
     xSemaphoreGive(g_vib_mutex);
   }
   return ok;
+}
+
+
+std::string SensorHub::scanI2c() {
+#if WK_WITH_ADXL345 || WK_WITH_INA226
+  I2cLock lock(200);
+  if (!lock.held) return "I2C-Bus belegt - noch einmal versuchen\n";
+  std::string out = "I2C-Suche (SDA GPIO21, SCL GPIO22):\n";
+  int found = 0;
+  for (uint8_t a = 0x08; a < 0x78; ++a) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() != 0) continue;
+    ++found;
+    char line[96];
+    const char* what = "";
+    if (a == 0x40) what = " (INA226)";
+    if (a == 0x53 || a == 0x1D) what = " (ADXL345)";
+    snprintf(line, sizeof(line), "  0x%02X gefunden%s", a, what);
+    out += line;
+    if (a == 0x53 || a == 0x1D) {
+      uint8_t id = 0;
+      Wire.beginTransmission(a);
+      Wire.write(static_cast<uint8_t>(0x00));
+      if (Wire.endTransmission(false) == 0 &&
+          Wire.requestFrom(a, static_cast<uint8_t>(1)) == 1) {
+        id = static_cast<uint8_t>(Wire.read());
+      }
+      snprintf(line, sizeof(line), ", Kennung 0x%02X%s", id,
+               id == 0xE5 ? " ok" : " (erwartet 0xE5)");
+      out += line;
+    }
+    out += "\n";
+  }
+  if (found == 0) out += "  nichts gefunden\n";
+  return out;
+#else
+  return "Kein I2C-Sensor in dieser Ausbaustufe\n";
+#endif
 }
 
 }  // namespace wk
