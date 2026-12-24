@@ -67,7 +67,7 @@ ist vorhanden und wird mit `pio run -e esp32_stufe2` uebersetzt.
 ## 2. Pinbelegung ESP32 (verbaut: 30-poliges DevKit, 4 MB)
 
 Massgeblich ist [Elektroschema.md](Elektroschema.md), Abschnitt 4.1
-(GX16-8) und 9 (Anzeige). Diese Tabelle bildet beides ab.
+(GX16-8) und 9 (Anzeige). Diese Tabelle bildet beides ab. **GX16-8-Belegung so verdrahtet am 24.12.2026** (Nutzer).
 
 **Verbaut ist ein 30-poliges DevKit** (2 x 15), kein DevKitC V4
 (2 x 19) - gemessen am Aufbau 14.12.2026. Fuer die Firmware aendert
@@ -77,14 +77,14 @@ hinter der Pinbelegung.
 
 | GPIO | Richtung | Funktion | GX16-8 | Beschaltung |
 |---|---|---|---|---|
-| **25** | OUT | **ESC-Servosignal** 50 Hz, 1000-2000 µs (LEDC-Kanal 0) | Pin 1 | 330 Ohm in Reihe; **10 kOhm Pull-down nach GND** (s. unten) |
-| GND | - | Masse Regler | Pin 2 | - |
-| 3V3 | - | Sensorversorgung (Stufe 2) | Pin 3 | max. 50 mA aus dem DevKit |
-| **21** | I/O | **I2C SDA** (ADXL345 ueber GX12, INA226 im Kasten) | Pin 4 | 4,7 kOhm Pull-up auf 3,3 V |
-| **22** | OUT | **I2C SCL** | Pin 5 | 4,7 kOhm Pull-up auf 3,3 V |
-| **34** | IN | **Hall-Sensor** Drehzahl, 1 Impuls/Umdrehung (Stufe 2) | Pin 6 | **nur Eingang, kein interner Pull-up**: 10 kOhm extern auf 3,3 V; 100 nF nach GND am Pin |
-| **27** | I/O | **DS18B20 Daten** (1-Wire, Stufe 2) | Pin 7 | 4,7 kOhm Pull-up auf 3,3 V |
-| GND | - | Masse Sensoren, Schirm | Pin 8 | Schirm nur kastenseitig auflegen |
+| **25** | OUT | **ESC-Servosignal** 50 Hz, 1000-2000 µs (LEDC-Kanal 0) | Pin 3 | 330 Ohm in Reihe; **10 kOhm Pull-down nach GND** (s. unten) |
+| GND | - | Masse Regler und Sensoren (gemeinsam) | Pin 2 | - |
+| 3V3 | - | Sensorversorgung (Stufe 2) | Pin 1 | max. 50 mA aus dem DevKit |
+| **21** | I/O | **I2C SDA** (ADXL345 ueber GX16-8, INA226 im Kasten) | Pin 7 | 4,7 kOhm Pull-up auf 3,3 V |
+| **22** | OUT | **I2C SCL** | Pin 6 | 4,7 kOhm Pull-up auf 3,3 V |
+| **34** | IN | **Hall-Sensor** Drehzahl, 2 Impulse/Umdrehung (2 Magnete, Stufe 2) | Pin 5 | **nur Eingang, kein interner Pull-up**: 10 kOhm extern auf 3,3 V; 100 nF nach GND am Pin |
+| **27** | I/O | **DS18B20 Daten** (1-Wire, Stufe 2) | Pin 4 | 4,7 kOhm Pull-up auf 3,3 V |
+| - | - | frei (24.12.2026: Kabel 7-adrig, alle Massen auf Pin 2) | Pin 8 | Schirm nur kastenseitig auflegen |
 | **36** | IN | INA226 **ALERT** (optional) | - | nur Eingang; Open-Drain, 10 kOhm Pull-up |
 | **18** | OUT | **LCD SCK** (SPI, 27 MHz) | X4 | Begleitmasse im Flachbandkabel |
 | **23** | OUT | **LCD MOSI** | X4 | Begleitmasse im Flachbandkabel |
