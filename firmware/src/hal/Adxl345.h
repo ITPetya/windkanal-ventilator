@@ -40,6 +40,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 namespace wk {
 
@@ -88,12 +89,24 @@ class Adxl345 {
   float maxAliasFreeRpm(int order) const;
   /// Zaehler fuer FIFO-Ueberlaeufe (Bus zu langsam oder Takt zu spaet).
   uint32_t overruns() const { return overruns_; }
+  /// Fehlgeschlagene Lesezugriffe (nach Wiederholung) und Zugriffe, die
+  /// erst im zweiten Verfahren gelangen.
+  uint32_t readErrors() const { return read_errors_; }
+  uint32_t readRetries() const { return read_retries_; }
+  /// true: Lesen mit Wiederholstart, false: mit STOP dazwischen.
+  bool repeatedStart() const { return rs_; }
+  /// Diagnose (Konsole 'a'): beide Leseverfahren je n-mal probieren.
+  std::string busTest(int n);
 
   uint8_t readRegister(uint8_t reg);
   void writeRegister(uint8_t reg, uint8_t value);
 
  private:
   bool readBuffer(uint8_t reg, uint8_t* dst, std::size_t len);
+  bool readOnce(uint8_t reg, uint8_t* dst, std::size_t len, bool rs);
+  bool rs_ = true;
+  uint32_t read_errors_ = 0;
+  uint32_t read_retries_ = 0;
 
   uint8_t addr_ = kAddrLow;
   bool ack_low_ = false;

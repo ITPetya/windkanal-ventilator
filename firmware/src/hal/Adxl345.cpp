@@ -44,14 +44,13 @@ uint8_t Adxl345::readRegister(uint8_t reg) {
   return value;
 }
 
-bool Adxl345::readBuffer(uint8_t reg, uint8_t* dst, std::size_t len) {
+bool Adxl345::readOnce(uint8_t reg, uint8_t* dst, std::size_t len, bool rs) {
   Wire.beginTransmission(addr_);
   Wire.write(reg);
-  // Mit STOP statt Wiederholstart: Der ADXL-Nachbau (Kennung 0xE6) und
-  // der ESP32-Arduino-Kern scheitern beim Wiederholstart sporadisch
-  // ("i2cWriteReadNonStop returned Error -1"). Der Registerzeiger
-  // bleibt ueber das STOP erhalten (so lesen auch gaengige Bibliotheken).
-  if (Wire.endTransmission(true) != 0) return false;
+  // rs = true: Wiederholstart (Datenblatt). rs = false: STOP dazwischen.
+  // Der Nachbau mit Kennung 0xE6 verhaelt sich nicht bei beiden gleich;
+  // begin() stellt fest, welches Verfahren er beherrscht.
+  if (Wire.endTransmission(!rs) != 0) return false;
   const std::size_t got = Wire.requestFrom(addr_, static_cast<uint8_t>(len));
   if (got != len) {
     // Rest verwerfen, damit der naechste Zugriff nicht verschoben liest
@@ -60,6 +59,54 @@ bool Adxl345::readBuffer(uint8_t reg, uint8_t* dst, std::size_t len) {
   }
   for (std::size_t i = 0; i < len; ++i) dst[i] = static_cast<uint8_t>(Wire.read());
   return true;
+}
+
+bool Adxl345::readBuffer(uint8_t reg, uint8_t* dst, std::size_t len) {
+  if (readOnce(reg, dst, len, rs_)) return true;
+  // Ein Wiederholungsversuch im selben Verfahren - einzelne Aussetzer
+  // auf dem langen Kabel zur Turbine sollen keinen Block kosten.
+  ++read_retries_;
+  if (readOnce(reg, dst, len, rs_)) return true;
+  ++read_errors_;
+  return false;
+}
+
+std::string Adxl345::busTest(int n) {
+  std::string out;
+  char line[128];
+  const uint8_t keep = addr_;
+  for (const uint8_t a : {kAddrLow, kAddrHigh}) {
+    addr_ = a;
+    for (const bool rs : {true, false}) {
+      int id_ok = 0, id_read = 0, burst_ok = 0;
+      uint8_t last_id = 0;
+      for (int k = 0; k < n; ++k) {
+        uint8_t id = 0;
+        if (readOnce(kRegDevId, &id, 1, rs)) {
+          ++id_read;
+          last_id = id;
+          if (idOk(id)) ++id_ok;
+        }
+        uint8_t raw[6];
+        if (readOnce(kRegDataX0, raw, 6, rs)) ++burst_ok;
+        delay(2);
+      }
+      snprintf(line, sizeof(line),
+               "  0x%02X %-14s Kennung gelesen %2d/%d, davon richtig %2d "
+               "(zuletzt 0x%02X), 6 Byte am Stueck %2d/%d\n",
+               a, rs ? "Wiederholstart" : "mit STOP", id_read, n, id_ok,
+               last_id, burst_ok, n);
+      out += line;
+    }
+  }
+  addr_ = keep;
+  snprintf(line, sizeof(line),
+           "  im Betrieb: %s, Adresse 0x%02X, Wiederholungen %lu, Fehler %lu\n",
+           rs_ ? "Wiederholstart" : "mit STOP", addr_,
+           static_cast<unsigned long>(read_retries_),
+           static_cast<unsigned long>(read_errors_));
+  out += line;
+  return out;
 }
 
 bool Adxl345::begin(float odr_hz) {
@@ -82,16 +129,35 @@ bool Adxl345::begin(float odr_hz) {
   present_ = false;
   ack_low_ = ack_high_ = false;
   id_low_ = id_high_ = 0;
+  // Je Adresse beide Leseverfahren, je dreimal: Der Nachbau (0xE6)
+  // beantwortet mal das eine, mal das andere zuverlaessig. Das erste
+  // Verfahren, das dreimal hintereinander die richtige Kennung liefert,
+  // gilt fuer den Betrieb.
   for (const uint8_t a : {kAddrLow, kAddrHigh}) {
     addr_ = a;
-    uint8_t id = 0;
-    const bool ack = readBuffer(kRegDevId, &id, 1);
-    if (a == kAddrLow) { ack_low_ = ack; id_low_ = id; }
-    else { ack_high_ = ack; id_high_ = id; }
-    if (ack && idOk(id)) {
-      present_ = true;
-      break;
+    for (const bool rs : {true, false}) {
+      int good = 0;
+      for (int k = 0; k < 3; ++k) {
+        uint8_t id = 0;
+        const bool ack = readOnce(kRegDevId, &id, 1, rs);
+        if (ack) {
+          if (a == kAddrLow) { ack_low_ = true; id_low_ = id; }
+          else { ack_high_ = true; id_high_ = id; }
+        }
+        if (ack && idOk(id)) ++good;
+        delay(2);
+      }
+      if (good == 3) {
+        rs_ = rs;
+        present_ = true;
+        break;
+      }
     }
+    if (present_) break;
+  }
+  if (present_) {
+    // Die gefundene Adresse fuer die Meldungen festhalten
+    if (addr_ == kAddrLow) ack_low_ = true; else ack_high_ = true;
   }
   if (!present_) return false;
 

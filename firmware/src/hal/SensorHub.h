@@ -96,6 +96,8 @@ class SensorHub {
   void begin(Config& cfg, EventLog& log);
   /// Sucht alle Adressen am I2C-Bus ab (Diagnose, Konsole 'b').
   std::string scanI2c();
+  /// ADXL345: beide Leseverfahren probieren (Konsole 'a').
+  std::string adxlBusTest();
   void applyConfig();
 
   /// Im Regeltakt aufrufen. `throttle_pct` wird nur im

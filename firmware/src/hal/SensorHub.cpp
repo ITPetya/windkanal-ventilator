@@ -120,7 +120,8 @@ void SensorHub::begin(Config& cfg, EventLog& log) {
     log_->info("sensor.adxl345",
                "ADXL345 erkannt auf 0x" +
                    std::string(diag_.adxl_address == 0x53 ? "53" : "1D") +
-                   (adxl_.isClone() ? " (Nachbau, Kennung 0xE6)" : "") + ", " +
+                   (adxl_.isClone() ? " (Nachbau, Kennung 0xE6)" : "") +
+                   (adxl_.repeatedStart() ? ", Wiederholstart" : ", Lesen mit STOP") + ", " +
                    i2(static_cast<int>(adxl_.odrHz())) + " Hz",
                t);
     if (!diag_.blade_order_measurable) {
@@ -402,6 +403,16 @@ bool SensorHub::spectrum(std::vector<float>* out, float* bin_hz) {
   return ok;
 }
 
+
+std::string SensorHub::adxlBusTest() {
+#if WK_WITH_ADXL345
+  I2cLock lock(500);
+  if (!lock.held) return "I2C-Bus belegt - noch einmal versuchen\n";
+  return std::string("ADXL345-Bustest (je 20 Versuche):\n") + adxl_.busTest(20);
+#else
+  return "ADXL345 nicht in dieser Ausbaustufe\n";
+#endif
+}
 
 std::string SensorHub::scanI2c() {
 #if WK_WITH_ADXL345 || WK_WITH_INA226
