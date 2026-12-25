@@ -328,7 +328,7 @@ void SensorHub::update(uint32_t now_ms, float throttle_pct, float dt_s) {
 #endif
 }
 
-void SensorHub::readVibrationBlock(float f_rot_hz) {
+std::size_t SensorHub::readVibrationBlock(float f_rot_hz) {
   static float ax[kBlock];
   static float ay[kBlock];
   static float az[kBlock];
@@ -342,36 +342,38 @@ void SensorHub::readVibrationBlock(float f_rot_hz) {
     // so viele Werte erzeugen, wie in der verstrichenen Zeit angefallen
     // waeren, hoechstens einen Block
     std::size_t want = static_cast<std::size_t>(fs * dt_ms / 1000.0f);
-    if (want == 0) return;
+    if (want == 0) return 0;
     if (want > kBlock) want = kBlock;
     last_vib_ms_ = now;
     sim_.fillVibration(ax, ay, az, want, fs);
     n = want;
   } else {
 #if WK_WITH_ADXL345
-    if (!diag_.adxl_present) return;
+    if (!diag_.adxl_present) return 0;
     // Der Busmutex wird hier EINMAL je Block genommen - innerhalb von
     // Adxl345::readFifo liegen sonst 16 einzelne Sperrzyklen, und
     // zwischen zwei Werten muss der FIFO ohnehin nachruecken. 20 ms
     // Wartezeit: Der INA226 haelt den Bus nie laenger als 1 ms.
     I2cLock lock(20);
-    if (!lock.held) return;
+    if (!lock.held) return 0;
     n = adxl_.readFifo(ax, ay, az, kBlock);
 #else
-    return;
+    return 0;
 #endif
   }
-  if (n == 0) return;
+  if (n == 0) return 0;
 
   if (g_vib_mutex != nullptr &&
       xSemaphoreTake(g_vib_mutex, pdMS_TO_TICKS(5)) == pdTRUE) {
     if (accu_.push(ax, ay, az, n, f_rot_hz)) ++vib_windows_;
     xSemaphoreGive(g_vib_mutex);
   }
+  return n;
 }
 
 void SensorHub::vibrationTaskBody() {
   last_vib_ms_ = millis();
+  TickType_t wake = xTaskGetTickCount();
   while (running_) {
     // Ohne Vibrationsmessung und ohne Simulation gibt es nichts zu tun;
     // dann schlaeft die Task lange und kostet nur ihren Stack.
@@ -383,12 +385,21 @@ void SensorHub::vibrationTaskBody() {
     const bool active = simulate_ || sensor_live;
     if (!active) {
       vTaskDelay(pdMS_TO_TICKS(200));
+      wake = xTaskGetTickCount();
       continue;
     }
     // Es gibt keine Interruptleitung (kein Pin in der GX16-8), also
     // wird im Rhythmus eines halben FIFO-Inhalts abgefragt.
-    vTaskDelay(pdMS_TO_TICKS(simulate_ ? 8 : 20));
-    readVibrationBlock(f_rot_hz_);
+    // Fester Takt (DelayUntil) statt "20 ms Pause nach dem Lesen": Ein
+    // Block dauert selbst bis 14 ms, mit Pause danach kamen nur rund
+    // 460 von 800 Werten je Sekunde an. Der FIFO lief dauerhaft ueber,
+    // die Fenster bestanden aus Bruchstuecken und der Effektivwert war
+    // falsch (am Projektaufbau 25.12.2026: konstant 0,116 g).
+    // Danach den FIFO leeren, solange volle Bloecke kommen.
+    vTaskDelayUntil(&wake, pdMS_TO_TICKS(simulate_ ? 8 : 20));
+    for (int k = 0; k < 3; ++k) {
+      if (readVibrationBlock(f_rot_hz_) < kBlock) break;
+    }
   }
   vTaskDelete(nullptr);
 }

@@ -131,7 +131,7 @@ class SensorHub {
   void vibrationTaskBody();
 
  private:
-  void readVibrationBlock(float f_rot_hz);
+  std::size_t readVibrationBlock(float f_rot_hz);
 
   Config* cfg_ = nullptr;
   EventLog* log_ = nullptr;
