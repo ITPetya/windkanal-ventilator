@@ -98,6 +98,8 @@ class SensorHub {
   std::string scanI2c();
   /// ADXL345: beide Leseverfahren probieren (Konsole 'a').
   std::string adxlBusTest();
+  /// ADXL345: Register und Rohwerte (Konsole 'r').
+  std::string adxlRawDump();
   void applyConfig();
 
   /// Im Regeltakt aufrufen. `throttle_pct` wird nur im

@@ -97,6 +97,8 @@ class Adxl345 {
   bool repeatedStart() const { return rs_; }
   /// Diagnose (Konsole 'a'): beide Leseverfahren je n-mal probieren.
   std::string busTest(int n);
+  /// Diagnose (Konsole 'r'): Register zuruecklesen, Rohwerte direkt.
+  std::string rawDump();
 
   uint8_t readRegister(uint8_t reg);
   void writeRegister(uint8_t reg, uint8_t value);

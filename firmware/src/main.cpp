@@ -72,6 +72,7 @@ void printHelp() {
       "  i        Netzwerk- und Sensordiagnose\n"
       "  b        I2C-Bus absuchen (INA226, ADXL345)\n"
       "  a        ADXL345-Bustest (beide Leseverfahren)\n"
+      "  r        ADXL345-Register und Rohwerte\n"
       "  e        letzte Ereignisse\n"
       "  c        Konfiguration als JSON\n"
       "  p        Anmeldepasswort auf den Standardwert zuruecksetzen\n"
@@ -308,6 +309,7 @@ void handleConsole() {
     case 'i': printDiagnostics(); return;
     case 'b': Serial.print(g_app.sensors().scanI2c().c_str()); return;
     case 'a': Serial.print(g_app.sensors().adxlBusTest().c_str()); return;
+    case 'r': Serial.print(g_app.sensors().adxlRawDump().c_str()); return;
     case 'e': printEvents(); return;
     case 'c':
       Serial.println(g_app.config().toJson(false).c_str());

@@ -414,6 +414,19 @@ std::string SensorHub::adxlBusTest() {
 #endif
 }
 
+std::string SensorHub::adxlRawDump() {
+#if WK_WITH_ADXL345
+  if (!diag_.adxl_present) return "ADXL345 beim Start nicht erkannt\n";
+  I2cLock lock(500);
+  if (!lock.held) return "I2C-Bus belegt - noch einmal versuchen\n";
+  std::string s = "ADXL345-Rohdaten (Fenster bisher " +
+                  std::to_string(vib_windows_) + "):\n";
+  return s + adxl_.rawDump();
+#else
+  return "ADXL345 nicht in dieser Ausbaustufe\n";
+#endif
+}
+
 std::string SensorHub::scanI2c() {
 #if WK_WITH_ADXL345 || WK_WITH_INA226
   I2cLock lock(200);

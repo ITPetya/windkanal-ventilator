@@ -109,6 +109,37 @@ std::string Adxl345::busTest(int n) {
   return out;
 }
 
+std::string Adxl345::rawDump() {
+  std::string out;
+  char line[160];
+  uint8_t r[5] = {0, 0, 0, 0, 0};
+  const uint8_t regs[5] = {kRegBwRate, kRegPowerCtl, kRegDataFormat,
+                           kRegFifoCtl, kRegFifoStatus};
+  for (int k = 0; k < 5; ++k) r[k] = readRegister(regs[k]);
+  snprintf(line, sizeof(line),
+           "  Register: BW_RATE 0x%02X (soll 0x0D)  POWER_CTL 0x%02X (soll 0x08)  "
+           "DATA_FORMAT 0x%02X (soll 0x0B)  FIFO_CTL 0x%02X (soll 0x80)  "
+           "FIFO_STATUS 0x%02X\n",
+           r[0], r[1], r[2], r[3], r[4]);
+  out += line;
+  out += "  Rohwerte direkt aus DATAX0..DATAZ1 (g), alle 20 ms:\n";
+  for (int k = 0; k < 10; ++k) {
+    uint8_t raw[6] = {0, 0, 0, 0, 0, 0};
+    const bool ok = readBuffer(kRegDataX0, raw, 6);
+    const int16_t x = static_cast<int16_t>((raw[1] << 8) | raw[0]);
+    const int16_t y = static_cast<int16_t>((raw[3] << 8) | raw[2]);
+    const int16_t z = static_cast<int16_t>((raw[5] << 8) | raw[4]);
+    const uint8_t lvl = readRegister(kRegFifoStatus);
+    snprintf(line, sizeof(line),
+             "   %s x %+7.3f  y %+7.3f  z %+7.3f   roh %02X %02X %02X %02X %02X %02X  FIFO %u\n",
+             ok ? "  " : "!!", x * kLsbG, y * kLsbG, z * kLsbG, raw[0], raw[1],
+             raw[2], raw[3], raw[4], raw[5], static_cast<unsigned>(lvl & 0x3F));
+    out += line;
+    delay(20);
+  }
+  return out;
+}
+
 bool Adxl345::begin(float odr_hz) {
   // Naechstliegende zulaessige Rate waehlen - und nie mehr, als der Bus
   // tragt. Bei 100 kHz braucht ein Wert 0,83 ms; ueber 800 Hz wuerde
