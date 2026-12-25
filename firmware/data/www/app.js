@@ -1823,9 +1823,15 @@ function pushChart(d) {
 function prepare(canvas) {
   const ratio = window.devicePixelRatio || 1;
   const width = canvas.clientWidth || 320;
-  const height = Number(canvas.getAttribute('height'));
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
+  // Die Sollhoehe beim ersten Aufruf merken: canvas.height ueberschreibt
+  // das height-Attribut. Wer es danach wieder liest, bekommt auf
+  // Bildschirmen mit Skalierung (Faktor > 1) jedes Mal das Vielfache -
+  // die Diagramme wuchsen mit jedem neuen Messwert ins Endlose.
+  if (!canvas.dataset.h) canvas.dataset.h = canvas.getAttribute('height') || '150';
+  const height = Number(canvas.dataset.h);
+  canvas.style.height = height + 'px';
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
   const ctx = canvas.getContext('2d');
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
