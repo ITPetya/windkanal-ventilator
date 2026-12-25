@@ -42,7 +42,15 @@ void SafetySupervisor::reset(uint32_t t_ms) {
 
 uint32_t SafetySupervisor::heartbeatAgeMs(uint32_t t_ms) const {
   if (!have_heartbeat_) return limits_.watchdog_ms + 1;
-  return elapsed(t_ms, last_heartbeat_ms_);
+  // Das Lebenszeichen kommt aus der Web-Task und kann JUENGER sein als
+  // der Zeitstempel, mit dem die Regelung diesen Durchlauf begonnen hat.
+  // Ohne diese Abfrage liefert die vorzeichenlose Differenz dann rund
+  // 4,29 Milliarden ms - und der Totmann loest aus, obwohl die
+  // Bedienung gerade erst ein Lebenszeichen geschickt hat (am
+  // Projektaufbau 25.12.2026: "Wert 4294967296.00, Grenze 2000.00").
+  const int32_t d = static_cast<int32_t>(t_ms - last_heartbeat_ms_);
+  if (d < 0) return 0;
+  return static_cast<uint32_t>(d);
 }
 
 bool SafetySupervisor::heartbeatLost(uint32_t t_ms) const {

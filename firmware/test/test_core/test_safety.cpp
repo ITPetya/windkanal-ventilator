@@ -40,6 +40,21 @@ void run_safety_tests() {
     CHECK(s.warnings() == kWarnNone);
   }
 
+  WK_CASE("Lebenszeichen juenger als der Pruefzeitpunkt loest nicht aus") {
+    // Die Web-Task stempelt das Lebenszeichen mit millis(), nachdem die
+    // Regelung ihren Zeitstempel schon genommen hat.
+    SafetySupervisor s;
+    s.configure(L, Features::all());
+    s.reset(1000);
+    s.heartbeat(1005);
+    CHECK(s.heartbeatAgeMs(1000) == 0u);
+    const Fault f = s.evaluate(healthy(), 1000, true, true, 6000.0f);
+    CHECK(f.code != FaultCode::Watchdog);
+    // echtes Ausbleiben loest weiterhin aus
+    const Fault g = s.evaluate(healthy(), 1005 + L.watchdog_ms + 10, true, true, 6000.0f);
+    CHECK(g.code == FaultCode::Watchdog);
+  }
+
   WK_CASE("Ueberdrehzahl hat die hoechste Prioritaet") {
     SafetySupervisor s;
     s.configure(L, Features::all());

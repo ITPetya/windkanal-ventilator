@@ -430,8 +430,14 @@ std::string SensorHub::adxlRawDump() {
   if (!diag_.adxl_present) return "ADXL345 beim Start nicht erkannt\n";
   I2cLock lock(500);
   if (!lock.held) return "I2C-Bus belegt - noch einmal versuchen\n";
-  std::string s = "ADXL345-Rohdaten (Fenster bisher " +
-                  std::to_string(vib_windows_) + "):\n";
+  char hdr[160];
+  snprintf(hdr, sizeof(hdr),
+           "ADXL345-Rohdaten (Fenster bisher %lu; letztes Fenster: RMS x %.3f "
+           "y %.3f z %.3f, gesamt %.3f g):\n",
+           static_cast<unsigned long>(vib_windows_),
+           static_cast<double>(vib_.rms_x_g), static_cast<double>(vib_.rms_y_g),
+           static_cast<double>(vib_.rms_z_g), static_cast<double>(vib_.rms_g));
+  std::string s = hdr;
   return s + adxl_.rawDump();
 #else
   return "ADXL345 nicht in dieser Ausbaustufe\n";

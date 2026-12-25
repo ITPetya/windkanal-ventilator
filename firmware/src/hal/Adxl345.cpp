@@ -137,6 +137,17 @@ std::string Adxl345::rawDump() {
     out += line;
     delay(20);
   }
+  // Derselbe Weg wie im Betrieb: ueber den FIFO
+  float fx[16], fy[16], fz[16];
+  const std::size_t n = readFifo(fx, fy, fz, 16);
+  snprintf(line, sizeof(line), "  %u Werte ueber den FIFO (wie im Betrieb):\n",
+           static_cast<unsigned>(n));
+  out += line;
+  for (std::size_t k = 0; k < n; ++k) {
+    snprintf(line, sizeof(line), "     x %+7.3f  y %+7.3f  z %+7.3f\n",
+             fx[k], fy[k], fz[k]);
+    out += line;
+  }
   return out;
 }
 
