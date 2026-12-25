@@ -119,7 +119,8 @@ void SensorHub::begin(Config& cfg, EventLog& log) {
   if (diag_.adxl_present) {
     log_->info("sensor.adxl345",
                "ADXL345 erkannt auf 0x" +
-                   std::string(diag_.adxl_address == 0x53 ? "53" : "1D") + ", " +
+                   std::string(diag_.adxl_address == 0x53 ? "53" : "1D") +
+                   (adxl_.isClone() ? " (Nachbau, Kennung 0xE6)" : "") + ", " +
                    i2(static_cast<int>(adxl_.odrHz())) + " Hz",
                t);
     if (!diag_.blade_order_measurable) {
@@ -141,7 +142,7 @@ void SensorHub::begin(Config& cfg, EventLog& log) {
       // meist ein Nachbau oder ein anderer Sensor auf der Adresse.
       snprintf(buf, sizeof(buf),
                "ADXL345: Adresse antwortet, aber Kennung falsch "
-               "(0x53: %s ID 0x%02X, 0x1D: %s ID 0x%02X, erwartet 0xE5)",
+               "(0x53: %s ID 0x%02X, 0x1D: %s ID 0x%02X, erwartet 0xE5/0xE6)",
                adxl_.ackLow() ? "ja" : "nein", adxl_.idLow(),
                adxl_.ackHigh() ? "ja" : "nein", adxl_.idHigh());
     } else {
@@ -427,7 +428,7 @@ std::string SensorHub::scanI2c() {
         id = static_cast<uint8_t>(Wire.read());
       }
       snprintf(line, sizeof(line), ", Kennung 0x%02X%s", id,
-               id == 0xE5 ? " ok" : " (erwartet 0xE5)");
+               id == 0xE5 ? " ok" : (id == 0xE6 ? " ok (Nachbau)" : " (erwartet 0xE5 oder 0xE6)"));
       out += line;
     }
     out += "\n";

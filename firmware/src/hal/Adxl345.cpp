@@ -84,7 +84,7 @@ bool Adxl345::begin(float odr_hz) {
     const bool ack = readBuffer(kRegDevId, &id, 1);
     if (a == kAddrLow) { ack_low_ = ack; id_low_ = id; }
     else { ack_high_ = ack; id_high_ = id; }
-    if (ack && id == kDeviceId) {
+    if (ack && idOk(id)) {
       present_ = true;
       break;
     }

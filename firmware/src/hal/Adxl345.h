@@ -46,6 +46,11 @@ namespace wk {
 class Adxl345 {
  public:
   static constexpr uint8_t kDeviceId = 0xE5;
+  /// Kennung verbreiteter Nachbauten (GY-291-Module): gleiche Register,
+  /// aber 0xE6 in DEVID. Am Projektmodul so gemessen (25.12.2026).
+  static constexpr uint8_t kDeviceIdClone = 0xE6;
+  static bool idOk(uint8_t id) { return id == kDeviceId || id == kDeviceIdClone; }
+  bool isClone() const { return present_ && (addr_ == kAddrLow ? id_low_ : id_high_) == kDeviceIdClone; }
   static constexpr float kLsbG = 0.0039f;   // FULL_RES: 3,9 mg/LSB
   static constexpr std::size_t kFifoDepth = 32;
   /// Standardadresse (SDO/ALT ADDRESS auf GND, so sind die ueblichen
