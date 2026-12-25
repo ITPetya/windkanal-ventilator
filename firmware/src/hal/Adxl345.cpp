@@ -148,6 +148,60 @@ std::string Adxl345::rawDump() {
              fx[k], fy[k], fz[k]);
     out += line;
   }
+
+  // Ein ganzes Stueck am Stueck ueber den FIFO: Ausreisser zaehlen.
+  // Einzelne kaputte Werte (Lesefehler) treiben den Effektivwert hoch,
+  // ohne dass man sie in 16 Werten sieht.
+  constexpr std::size_t kN = 256;
+  static float bx[kN], by[kN], bz[kN];
+  std::size_t got = 0;
+  const uint32_t t0 = millis();
+  while (got < kN && millis() - t0 < 1500) {
+    got += readFifo(bx + got, by + got, bz + got, kN - got);
+    delay(4);
+  }
+  snprintf(line, sizeof(line), "  %u Werte am Stueck in %lu ms:\n",
+           static_cast<unsigned>(got), static_cast<unsigned long>(millis() - t0));
+  out += line;
+  if (got < 8) return out;
+  float* ax[3] = {bx, by, bz};
+  const char* nm[3] = {"x", "y", "z"};
+  float mean[3];
+  for (int a = 0; a < 3; ++a) {
+    double sum = 0, sq = 0;
+    float mn = 1e9f, mx = -1e9f;
+    for (std::size_t k = 0; k < got; ++k) {
+      sum += ax[a][k];
+      if (ax[a][k] < mn) mn = ax[a][k];
+      if (ax[a][k] > mx) mx = ax[a][k];
+    }
+    mean[a] = static_cast<float>(sum / got);
+    for (std::size_t k = 0; k < got; ++k) {
+      const double d = ax[a][k] - mean[a];
+      sq += d * d;
+    }
+    snprintf(line, sizeof(line),
+             "   %s: Mittel %+7.3f  min %+7.3f  max %+7.3f  RMS %6.3f g\n", nm[a],
+             mean[a], mn, mx, std::sqrt(sq / got));
+    out += line;
+  }
+  int shown = 0, outliers = 0;
+  for (std::size_t k = 0; k < got; ++k) {
+    const float dx = bx[k] - mean[0], dy = by[k] - mean[1], dz = bz[k] - mean[2];
+    if (std::fabs(dx) > 0.15f || std::fabs(dy) > 0.15f || std::fabs(dz) > 0.15f) {
+      ++outliers;
+      if (shown < 10) {
+        snprintf(line, sizeof(line),
+                 "   Ausreisser #%u: x %+7.3f  y %+7.3f  z %+7.3f\n",
+                 static_cast<unsigned>(k), bx[k], by[k], bz[k]);
+        out += line;
+        ++shown;
+      }
+    }
+  }
+  snprintf(line, sizeof(line), "  Ausreisser (> 0,15 g vom Mittel): %d von %u\n",
+           outliers, static_cast<unsigned>(got));
+  out += line;
   return out;
 }
 
