@@ -51,7 +51,7 @@ constexpr bool isCommand(int ch) {
   return ch == 's' || ch == 'm' || ch == 'i' || ch == 'e' || ch == 'c' ||
          ch == 'p' || ch == 't' || ch == 'k' || ch == '?' || ch == 'f' ||
          ch == 'd' || ch == 'g' || ch == 'h' || ch == 'x' || ch == 'q' ||
-         ch == '+' || ch == '-' || ch == 'y';
+         ch == '+' || ch == '-' || ch == 'y' || ch == 'b';
 }
 
 /// Loest dieses Kommando eine Bewegung aus oder gibt eine Freigabe?
