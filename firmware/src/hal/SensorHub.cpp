@@ -423,7 +423,7 @@ std::string SensorHub::scanI2c() {
       uint8_t id = 0;
       Wire.beginTransmission(a);
       Wire.write(static_cast<uint8_t>(0x00));
-      if (Wire.endTransmission(false) == 0 &&
+      if (Wire.endTransmission(true) == 0 &&
           Wire.requestFrom(a, static_cast<uint8_t>(1)) == 1) {
         id = static_cast<uint8_t>(Wire.read());
       }

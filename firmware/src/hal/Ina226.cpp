@@ -40,7 +40,7 @@ bool Ina226::write16(uint8_t reg, uint16_t value) {
 bool Ina226::read16(uint8_t reg, uint16_t* value) {
   Wire.beginTransmission(addr_);
   Wire.write(reg);
-  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.endTransmission(true) != 0) return false;   // STOP, s. Adxl345.cpp
   if (Wire.requestFrom(static_cast<int>(addr_), 2) != 2) return false;
   const uint16_t hi = static_cast<uint16_t>(Wire.read());
   const uint16_t lo = static_cast<uint16_t>(Wire.read());

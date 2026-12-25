@@ -47,7 +47,11 @@ uint8_t Adxl345::readRegister(uint8_t reg) {
 bool Adxl345::readBuffer(uint8_t reg, uint8_t* dst, std::size_t len) {
   Wire.beginTransmission(addr_);
   Wire.write(reg);
-  if (Wire.endTransmission(false) != 0) return false;   // Wiederholstart
+  // Mit STOP statt Wiederholstart: Der ADXL-Nachbau (Kennung 0xE6) und
+  // der ESP32-Arduino-Kern scheitern beim Wiederholstart sporadisch
+  // ("i2cWriteReadNonStop returned Error -1"). Der Registerzeiger
+  // bleibt ueber das STOP erhalten, gemessen am Projektmodul 25.12.2026.
+  if (Wire.endTransmission(true) != 0) return false;
   const std::size_t got = Wire.requestFrom(addr_, static_cast<uint8_t>(len));
   if (got != len) {
     // Rest verwerfen, damit der naechste Zugriff nicht verschoben liest
