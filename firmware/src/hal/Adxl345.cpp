@@ -280,6 +280,14 @@ std::size_t Adxl345::readFifo(float* ax, float* ay, float* az,
   uint8_t level = fifoLevel();
   if (level >= kFifoDepth) ++overruns_;   // voll: es ist etwas verloren
   if (level > kFifoDepth) level = kFifoDepth;
+  // Die juengsten zwei Eintraege stehen lassen und erst im naechsten
+  // Durchlauf holen. Am Projektaufbau (Nachbau, Kennung 0xE6) waren
+  // Werte aus einem fast leeren FIFO um bis zu 0,25 g verfaelscht,
+  // Werte aus einem gefuellten FIFO dagegen sauber (25.12.2026,
+  // Konsole 'r'). Kostet nur 2,5 ms Verzoegerung bei 800 Hz.
+  constexpr uint8_t kKeep = 2;
+  if (level <= kKeep) return 0;
+  level = static_cast<uint8_t>(level - kKeep);
 
   std::size_t n = 0;
   while (level > 0 && n < max) {
